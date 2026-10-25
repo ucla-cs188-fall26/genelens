@@ -1,0 +1,51 @@
+﻿ExactTools display availability checkpoint - 2026-10-25
+
+Isolated D:/BioLens-Verification-Archive/worktrees/v5-exact-tools-availability-20261025
+Base d237d255 (root helper/App + reviewed33e7 no-op fix already present).
+Exact chronological commits c6dd102f (baseline),4b6834b2(source),d51beabe(tests).
+Root already integrated c6/4b as a47cb141/d612c571; next only d51beabe plus receipt.
+Production source only ExactTools.jsx and one read-only reconcile guard in
+workspace-annotation-commands.js. No App/pins/root/browser/server/build edits.
+
+Actual baseline 0PASS3FAIL991.3496ms: real viewer local contiguous inspection
+positive completed, then durable disjoint control remained enabled; fresh role
+change producer denied retained old callback before React but current Save still
+looked enabled; partial wired metadata also looked enabled. These are current
+control presentation failures, not evidence of a server permission bypass.
+Root separate native viewer-red evidence predates leaf integration.
+
+Final focused command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/exact-tools-availability-mounted.test.js tests/exact-tools-noop-currentness-mounted.test.js tests/exact-tools-disjoint-annotation-mounted.test.js tests/workspace-annotation-commands.test.js tests/exact-tools-keyboard-ownership.test.js
+Actual44PASS/0FAIL/cancel/skip/todo642.9129ms.
+D:/BioLens-Verification-Archive/audits/exact-tools-availability-final.log.
+First successor31PASS594.2689ms, expanded39PASS939.0495ms retained separately.
+
+Display contract: mutationAvailability/rangeAvailability are data only. No auth
+reader or getter is invoked by rendering. Both omitted preserves old caller API;
+partially wired/malformed metadata fails closed. Native disabled attributes plus
+literal event guards stop current unavailable handlers; primitive flag/reason
+changes retire old local scope, neutral fresh metadata objects do not. Reasons
+are linked to affected controls and keyboard reachable; identical reasons render
+once. Viewer range inspection retains real prepareExactRange(false persistence)
+semantics and scope notice. Note/numeric prepared drafts remain readable/editable;
+no new permission to save. Check recorded selection uses range availability and
+actual factory ownsWorkingCommand(true,true), permitting live viewer prefix-only
+inspection while historical/reference/source/actor guards remain authoritative.
+
+Tests cover actual App onSelect expression and actual menu dispatcher/gate source
+reachability, actual viewer command/local range and zero action, fresh role denial
+before React, current note retention, five session/work/history/nav/reference
+reasons, partial/accessor metadata, retained current callback across neutral render,
+and viewer actual canonical selection receipt read with no new action/no new edit
+permission. App source extraction is not whole-App or native/AT proof. Real current
+factory and actual leaf hooks are mounted; native DOM output is a controlled host.
+No localcurrent/save stub or assertion deletion. Original source/transport5case
+fixture e99a0b7f is independent and already root-integrated.
+
+Source coordination: selected reviewer received4b as3bff7f5f and c6 as455eb3d3
+before beginning mode/optional-precision source. No hierarchy/disclosure markup
+changes authored here. Future hierarchy fixture adaptations must deliberately open
+real precision disclosure, not call hidden controls as if native interaction proved.
+Full S09 task hierarchy/precision, all26-family parity, AT/physical devices/human
+and performance gates remain open. New V5.26 root-normalized proposal records the
+actual disjoint/pending/recovery evidence; this receipt does not replace it.
