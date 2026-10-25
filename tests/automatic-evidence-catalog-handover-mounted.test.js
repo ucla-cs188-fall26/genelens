@@ -7,9 +7,13 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { parse } from '@babel/parser';
 import { useTranscriptReadScope } from '../src/use-transcript-read-scope.js';
-import { createEvidenceDependencySource, EVIDENCE_DEPENDENCY_SOURCE as sourceBrand } from '../shared/evidence-selected-source.js';
+import { bindSelectedEvidenceRecord, EVIDENCE_DEPENDENCY_SOURCE as sourceBrand } from '../shared/evidence-selected-source.js';
+import { useTranscriptToolDependency } from '../src/use-transcript-tool-dependency.js';
+import { useWorkspaceFieldReceipt } from '../src/use-workspace-field.js';
+import { activateWorkspaceFieldActor } from '../src/workspace-field-owner.js';
+import { createSelectionIntent } from '../shared/selection-intent.js';
 import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
-import { createTranscriptCatalogReader, selectTranscriptCatalog } from '../shared/transcript-catalog.js';
+import { createTranscriptCatalogReader, selectTranscriptCatalog, selectTranscriptPrioritySource } from '../shared/transcript-catalog.js';
 import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
 import { evidenceWireResponse } from './helpers/evidence-wire-response.js';
 import { initialState, applyAction } from '../shared/model.js';
@@ -45,8 +49,12 @@ const flush = async () => {
     rowSlots: 0,
     keySlots: 0
   };
-async function fixture(run) {
-  let actorLive=true;
+async function fixture(run, {
+  actualChild = false
+} = {}) {
+  let actorLive = true;
+  let selected = null;
+  const selectionIntent = createSelectionIntent();
   const previous = {
       fetch: globalThis.fetch,
       Worker: globalThis.Worker,
@@ -346,7 +354,7 @@ async function fixture(run) {
         dependencySourceOwner: sourceOwner
       }),
       projection = useMemo(() => createAutomaticProjectionReader(), []),
-      automatic = useMemo(()=>projection({
+      automatic = useMemo(() => projection({
         sourceData: work.state,
         state: work.state,
         historyIndex: null,
@@ -355,7 +363,7 @@ async function fixture(run) {
         analyses: [],
         evidenceTracks: evidence.tracks,
         hasEvidenceIntent: evidence.hasIntent
-      }, null),[projection,work.state,evidence.tracks,evidence.hasIntent]),
+      }, null), [projection, work.state, evidence.tracks, evidence.hasIntent]),
       readCatalog = useMemo(() => createTranscriptCatalogReader(transcriptModel), []),
       catalogModels = readCatalog(automatic.tracks),
       parsedModels = useMemo(() => selectTranscriptCatalog(catalogModels, null, {
@@ -383,18 +391,39 @@ async function fixture(run) {
         token: selectedToken,
         isCurrent: access.isCurrent
       } : null, [access]),
+      preferredReceipt = actualChild ? useWorkspaceFieldReceipt('workspace', 'preferred-transcript', 'input', '') : null,
+      candidate = actualChild ? selectTranscriptPrioritySource(readCatalog.sources(), {
+        workspaceId: 'workspace',
+        selectedModel: transcriptModel(selected),
+        genome: 'hg38',
+        chrom: 'chr1',
+        start: 20,
+        end: 40
+      }) : null,
+      childDependency = actualChild ? useTranscriptToolDependency({
+        referenceOwner: access,
+        remoteCurrent: access?.isCurrent,
+        workspaceId: 'workspace',
+        actorId: 'actor',
+        preferredReceipt,
+        selectionIntent,
+        selected,
+        candidate
+      }) : dependency,
       analysis = useAutomaticAnalysis({
         state: local.state,
         owner: 'workspace',
         taskOwner,
         transcripts: parsedModels,
-        preferredTranscript: transcriptSelectionKey(models[0]),
+        selected,
+        parsedSelected: transcriptModel(selected),
+        preferredTranscript: actualChild ? '' : transcriptSelectionKey(models[0]),
         settings,
         domain: 'project',
         referenceAccess: pair.scientific,
         referenceReadAccess: access,
         referenceReadScope: requiredRead,
-        referenceDependency: dependency
+        referenceDependency: childDependency
       });
     current = {
       scientific,
@@ -405,7 +434,9 @@ async function fixture(run) {
       analysis,
       evidence,
       catalogModels,
-      parsedModels
+      parsedModels,
+      candidate,
+      childDependency
     };
     return null;
   }
@@ -428,6 +459,7 @@ async function fixture(run) {
       workRef.current = work;
     };
   try {
+    if (actualChild) activateWorkspaceFieldActor('actor');
     root = createRoot({
       width: 20,
       height: 20
@@ -455,6 +487,12 @@ async function fixture(run) {
       }
       await flush();
     });
+    if (actualChild) {
+      const track = current.evidence.tracks.find(track => track.id === 'a');
+      selected = bindSelectedEvidenceRecord(track.features[0], track);
+      selectionIntent.invalidate();
+      await render();
+    }
     assert.equal(current.access?.isCurrent(), true);
     assert.ok(requests.some(row => !row.url.searchParams.has('context')));
     assert.ok(requests.some(row => row.url.searchParams.get('context') === 'transcript-tool'));
@@ -466,7 +504,9 @@ async function fixture(run) {
         return work;
       },
       workRef,
-      retireActor:()=>{actorLive=false;},
+      retireActor: () => {
+        actorLive = false;
+      },
       append,
       render,
       requests,
@@ -481,6 +521,7 @@ async function fixture(run) {
     governor.dispose();
     globalThis.setTimeout = previous.setTimeout;
     globalThis.clearTimeout = previous.clearTimeout;
+    if (actualChild) activateWorkspaceFieldActor(null);
     assert.deepEqual(governor.diagnostics().used, zero);
     globalThis.fetch = previous.fetch;
     globalThis.Worker = previous.Worker;
@@ -513,5 +554,54 @@ test('actual governed E catalogue B overlay retains original A P demand through 
   }));
   assert.equal(f.requests.length, requests.length);
 }));
-
-for(const reason of ['hide','remove-readd','version','actor','locus-ABA'])test('actual E continuity still retires original P demand for '+reason,()=>fixture(async f=>{const requests=[...f.requests];if(reason==='hide')f.append('overlay',{key:'a',enabled:false});else if(reason==='remove-readd'){f.append('removeTrack',{id:'a'});f.append('track',f.a);}else if(reason==='version')f.append('track',{...f.a,sourceVersion:'new-pin'});else if(reason==='actor')f.retireActor();else{f.append('browse',{genome:'hg38',chrom:'chr2',start:20,end:40});f.append('browse',{genome:'hg38',chrom:'chr1',start:20,end:40});}await f.render();assert.ok(requests.every(row=>row.signal.aborted),'old scope must not be preserved across '+reason);}));
+for (const reason of ['hide', 'remove-readd', 'version', 'actor', 'locus-ABA']) test('actual E continuity still retires original P demand for ' + reason, () => fixture(async f => {
+  const requests = [...f.requests];
+  if (reason === 'hide') f.append('overlay', {
+    key: 'a',
+    enabled: false
+  });else if (reason === 'remove-readd') {
+    f.append('removeTrack', {
+      id: 'a'
+    });
+    f.append('track', f.a);
+  } else if (reason === 'version') f.append('track', {
+    ...f.a,
+    sourceVersion: 'new-pin'
+  });else if (reason === 'actor') f.retireActor();else {
+    f.append('browse', {
+      genome: 'hg38',
+      chrom: 'chr2',
+      start: 20,
+      end: 40
+    });
+    f.append('browse', {
+      genome: 'hg38',
+      chrom: 'chr1',
+      start: 20,
+      end: 40
+    });
+  }
+  await f.render();
+  assert.ok(requests.every(row => row.signal.aborted), 'old scope must not be preserved across ' + reason);
+}));
+test('actual child preferred/selection/source guard preserves selected A P delivery through unrelated B routing update', () => fixture(async f => {
+  const old = f.current.childDependency,
+    selected = f.requests.filter(row => row.url.searchParams.get('context') === 'transcript-tool'),
+    ordinary = f.requests.filter(row => !row.url.searchParams.has('context'));
+  assert.equal(old.isCurrent(), true);
+  f.append('overlay', {
+    key: 'b',
+    enabled: false
+  });
+  await f.render();
+  assert.equal(old.isCurrent(), true, 'B update should retain the original child owner: ' + JSON.stringify({
+    ordinary: ordinary.map(row => row.signal.aborted),
+    selected: selected.map(row => row.signal.aborted),
+    selectedCount: f.requests.filter(row => row.url.searchParams.get('context') === 'transcript-tool').length
+  }));
+  assert.ok(ordinary.every(row => !row.signal.aborted));
+  assert.ok(selected.every(row => !row.signal.aborted), 'valid actual child A source remint retired selected P delivery');
+  assert.equal(f.requests.filter(row => row.url.searchParams.get('context') === 'transcript-tool').length, selected.length);
+}, {
+  actualChild: true
+}));
