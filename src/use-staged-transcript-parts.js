@@ -3,16 +3,16 @@ import {createStagedTranscriptParts} from './staged-transcript-parts.js';
 import {trackProjectionScheduler} from './staged-track-projection.js';
 
 const empty=Object.freeze([]);
-export function useStagedTranscriptParts({scope,sourceOwner:providedSourceOwner,sourceModels:providedSourceModels,models,displayed,min,max,isCurrent,enabled=true,scheduler=trackProjectionScheduler,workQuantum=2048}){
+export function useStagedTranscriptParts({scope,sourceOwner:providedSourceOwner,sourceModels:providedSourceModels,models,displayed,min,max,isCurrent,includeGeneExonCounts=false,enabled=true,scheduler=trackProjectionScheduler,workQuantum=2048}){
  const owner=useMemo(()=>Object.freeze({}),[scope]),sourceOwner=providedSourceOwner??owner,sourceModels=providedSourceModels??models;
- const request=useMemo(()=>Object.freeze({}),[owner,sourceOwner,sourceModels,models,displayed,min,max,enabled]);
+ const request=useMemo(()=>Object.freeze({}),[owner,sourceOwner,sourceModels,models,displayed,min,max,enabled,includeGeneExonCounts]);
  const committed=useRef(null),delivery=useRef(null),runtime=useRef(null),[revision,changed]=useState(0);
  useInsertionEffect(()=>{committed.current=request;return()=>{if(committed.current===request)committed.current=null;};},[request]);
  useInsertionEffect(()=>{
   const captured={request,isCurrent};delivery.current=captured;
   return()=>{if(delivery.current===captured)delivery.current=null;};
  },[request,isCurrent]);
- const input=useMemo(()=>({owner,sourceOwner,sourceModels,models,displayed,min,max,isCurrent(){
+ const input=useMemo(()=>({owner,sourceOwner,sourceModels,models,displayed,min,max,includeGeneExonCounts,isCurrent(){
   const captured=delivery.current;
   return enabled&&committed.current===request&&captured?.request===request&&(!captured.isCurrent||captured.isCurrent()===true)&&committed.current===request&&delivery.current===captured;
  }}),[request]);

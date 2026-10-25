@@ -1,12 +1,13 @@
-import {transcriptContextPartsWork} from '../shared/transcript-context.js';
+import {prepareTranscriptContextPartsWork} from '../shared/transcript-context.js';
 import {transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {projectionWorkControl} from '../shared/projection-work.js';
+import {geneExonsWork} from '../shared/gene-annotation.js';
 import {trackProjectionScheduler} from './staged-track-projection.js';
 
 const empty=Object.freeze([]);
 const unavailableGate=Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}});
-const sameView=(a,b)=>a?.models===b.models&&a.min===b.min&&a.max===b.max;
+const sameView=(a,b)=>a?.models===b.models&&a.min===b.min&&a.max===b.max&&(a.includeGeneExonCounts===true)===(b.includeGeneExonCounts===true);
 function* sourceMembershipWork(models,options){
  const work=projectionWorkControl(options),members=new Map();work.check();
  for(const model of models){
@@ -15,15 +16,28 @@ function* sourceMembershipWork(models,options){
  }
  work.check();return members;
 }
-function* preparedPartsWork(model,cached,retain,min,max,options){
- const work=projectionWorkControl(options),parts=cached?.parts||(yield* transcriptContextPartsWork(model,options)),index=cached?.index||new Map(),visible=retain?[]:null;
+function* preparedPartsWork(model,cached,retain,min,max,includeGeneExonCounts,options){
+ const work=projectionWorkControl(options),prepared=cached||(yield* prepareTranscriptContextPartsWork(model,options)),parts=prepared.parts,segments=prepared.segments,index=cached?.index||new Map(),visible=retain?[]:null,geometry=retain?[]:null;
  let count=0;
- for(const part of parts){
+ for(let position=0;position<parts.length;position++){
+  const part=parts[position];
   const receipt=work.step('transcript-prepared-part');if(receipt){yield receipt;work.check();}
   if(retain&&!cached){const bucket=index.get(part.id);if(bucket)bucket.push(part);else index.set(part.id,[part]);}
-  if(part.end>min&&part.start<max){count++;if(retain)visible.push(part);}
+  if(part.end>min&&part.start<max){count++;if(retain){visible.push(part);geometry.push(segments[position]);}}
  }
- work.check();return {count,...(retain?{parts,index,visible}:{})};
+ let visibleExons=null;
+ if(retain&&includeGeneExonCounts){
+  const exons=yield* geneExonsWork(model,options);visibleExons=0;
+  if(!Array.isArray(exons)){
+   // Preserve the original unusual native method/error boundary. Ordinary
+   // published exon arrays use the bounded sparse-aware scan below.
+   work.check();visibleExons=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128).length;work.check();
+  }else for(let position=0,length=exons.length;position<length;position++){
+   const receipt=work.step('transcript-visible-exon');if(receipt){yield receipt;work.check();}
+   if(position in exons&&exons[position].end>min&&exons[position].start<max)visibleExons=Math.min(128,visibleExons+1);
+  }
+ }
+ work.check();return {count,...(retain?{segments,parts,index,visible,geometry,visibleExons}:{})};
 }
 
 /** One current source membership index; full part arrays only for explicitly
@@ -106,7 +120,7 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
     const retain=retained.has(model),cached=cache.get(model),canonical=visibleMembers.has(model),displayed=captured.input.displayed.includes(model);
     let result;
     if(modelCounts.has(model)&&(!retain||cached?.intent===captured.intent))result={count:modelCounts.get(model)};
-    else result=yield* preparedPartsWork(model,cached,retain,captured.input.min,captured.input.max,options);
+    else result=yield* preparedPartsWork(model,cached,retain,captured.input.min,captured.input.max,captured.input.includeGeneExonCounts===true,options);
     if(canonical)total+=result.count*occurrences.get(model);
     yield {kind:'model-ready',model,result,retain,canonical,displayed};control.check();
    }
@@ -156,7 +170,7 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
   };
   const sectionFor=model=>{
    const entry=matching&&cache.get(model),ready=entry?.intent===capturedIntent&&owns();
-   return {model,status:ready?'ready':matching&&failure?'unavailable':'pending',parts:ready?entry.visible:empty};
+   return {model,status:ready?'ready':matching&&failure?'unavailable':'pending',parts:ready?entry.visible:empty,geometryParts:ready?entry.geometry:empty,visibleExons:ready?entry.visibleExons??null:null};
   };
   const sections=next.displayed.map(sectionFor);
   return {token:capturedIntent,membership:matching?membership?.api:null,status:matching&&counts&&owns()?'ready':matching&&failure?'unavailable':'pending',counts:matching&&owns()?counts:null,sections,sectionFor,currentModel,currentPart,isCurrent:owns};

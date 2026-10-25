@@ -77,12 +77,17 @@ export function transcriptContextParts(model){
  return transcriptDisplaySegments(model).map(part=>({...part,track:model.track??model.transcriptSource?.track,sourceVersion:model.sourceVersion??model.transcriptSource?.sourceVersion,[AUTOMATIC_PRESENTATION_GATE]:model[AUTOMATIC_PRESENTATION_GATE]}));
 }
 export function* transcriptContextPartsWork(model,options={}){
- const work=projectionWorkControl(options),parts=yield* transcriptDisplaySegmentsWork(model,options),result=[];
- for(const part of parts){
+ const prepared=yield* prepareTranscriptContextPartsWork(model,options);return prepared.parts;
+}
+// One enumeration, two original consumer shapes. Geometry must not gain the
+// canonical menu wrapper's track/version/scientific fields on its payload.
+export function* prepareTranscriptContextPartsWork(model,options={}){
+ const work=projectionWorkControl(options),segments=yield* transcriptDisplaySegmentsWork(model,options),result=[];
+ for(const part of segments){
   const receipt=work.step('canonical-part-wrap');if(receipt){yield receipt;work.check();}
   result.push({...part,track:model.track??model.transcriptSource?.track,sourceVersion:model.sourceVersion??model.transcriptSource?.sourceVersion,[AUTOMATIC_PRESENTATION_GATE]:model[AUTOMATIC_PRESENTATION_GATE]});
  }
- work.check();return result;
+ work.check();return {segments,parts:result};
 }
 export function currentTranscriptPart(models,record){
  const model=currentTranscriptModel(models,record);if(!model)return null;
