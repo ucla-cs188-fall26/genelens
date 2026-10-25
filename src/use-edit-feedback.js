@@ -30,6 +30,19 @@ export function useEditFeedback({owner,readContext,acceptDraft}){
     slot.latest=descriptor;publishState();return true;
    },
    dismiss(operationId){if(!read()||slot.latest?.operationId!==operationId)return false;slot.latest=null;slot.pair=null;publishState();return true;},
+   markNotIssued(originalDescriptor){
+    const captured=committed.current,latest=slot.latest;
+    const current=()=>!slot.retired&&committed.current===captured&&captured?.slot===slot&&slot.latest===latest;
+    if(!current()||latest?.persistence?.state!=='saving'||latest.operationId!==originalDescriptor?.operationId)return false;
+    try{
+     if(!sameBody(latest,originalDescriptor)||!current())return false;
+     // Cleanup of this exact existing local explanation needs no replacement
+     // actor/source eligibility grant. It never issues or acknowledges work.
+     const descriptor=Object.freeze({...latest,persistence:Object.freeze({state:'local-change',reason:'This edit was not sent. Your local draft is retained.'})});
+     if(!current())return false;
+     slot.latest=descriptor;publishState();return true;
+    }catch{return false;}
+   },
    acceptDraft(draft){
     const context=read(),delegate=committed.current?.acceptDraft;
     if(!context||typeof delegate!=='function'||slot.latest&&!sourceMatches(slot.latest,context))return false;
