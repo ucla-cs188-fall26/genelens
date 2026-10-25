@@ -97,7 +97,7 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
   }catch(error){if(work!==captured)return;cancel();failure=error;notify();}
  }
  function read(next){
-  const capturedIntent=intent,matching=input&&input.owner===next.owner&&sameView(input,next)&&input.displayed===next.displayed;
+  const capturedIntent=intent,matching=input&&input.owner===next.owner&&sameView(input,next)&&input.displayed===next.displayed&&sourceOwner===(next.sourceOwner??next.owner)&&sourceModels===(next.sourceModels??next.models);
   const owns=()=>current()&&matching&&capturedIntent===intent&&viewIndex!==null;
   const currentModel=record=>{
    if(!record||!owns())return null;
