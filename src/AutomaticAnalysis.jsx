@@ -36,6 +36,7 @@ import {download} from './api.js';
 import {persistentAnalysisSettings,restoreAutomaticSettings,preserveAutomaticRecovery,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
 import {recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled} from '../shared/transcript-dependency-diagnostic.js';
+import {createOrdinaryReferenceLeaseOwner} from '../shared/ordinary-reference-lease-owner.js';
 import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
@@ -113,25 +114,28 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const committedDemand=useRef(null);
   useLayoutEffect(()=>{committedDemand.current=demandToken;return()=>{if(committedDemand.current===demandToken)committedDemand.current=null;};},[demandToken]);
   const [dependencyState,setDependencyState]=useState(null);
+  const ordinaryLeaseOwner=useMemo(()=>paired?createOrdinaryReferenceLeaseOwner():null,[paired,workerOwner,physicalAccess,physicalReader]);
+  useEffect(()=>()=>ordinaryLeaseOwner?.dispose(),[ordinaryLeaseOwner]);
   useEffect(()=>{recordOrdinary('dependencies',null);},[ordinaryIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
   useEffect(()=>{
-    if(!enabled||!sourceIsCurrent(isSourceCurrent)||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
+    if(!enabled||!sourceIsCurrent(isSourceCurrent)||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome||paired&&!physicalCurrentNow){ordinaryLeaseOwner?.dispose();return;}
     const qualified=!!physicalAuthority?.source&&typeof physicalAuthority?.actorId==='string';
     const needed=qualified?transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:paired?undefined:chosenKey}):transcriptReferenceIntervals(models,state,{fullExons});
     const missing=needed.intervals;
-    if(needed.error){setCompletion({identity:ordinaryIdentity,segments:[],error:needed.error});return;}
-    if(!missing.length){setCompletion({identity:ordinaryIdentity,segments:[]});return;}
-    const controller=new AbortController(),leases=[];let stopped=false;
+    if(needed.error){ordinaryLeaseOwner?.dispose();setCompletion({identity:ordinaryIdentity,segments:[],error:needed.error});return;}
+    if(!missing.length){ordinaryLeaseOwner?.dispose();setCompletion({identity:ordinaryIdentity,segments:[]});return;}
+    const controller=new AbortController(),leases=[];let stopped=false,physicalGeneration;
     recordOrdinary('setup',controller);
-    const owns=()=>!stopped&&physicalCurrent();
+    const owns=()=>!stopped&&physicalCurrent()&&(!physicalGeneration||physicalGeneration.isCurrent());
     (async()=>{
+      if(paired)physicalGeneration=ordinaryLeaseOwner.open({identity:ordinaryIdentity,isCurrent:physicalCurrent,acquire:physicalReader,query:{source:physicalAuthority.source,genome:state.genome,chrom:state.chrom,consumerId:'automatic-transcript-flank',purpose:'transcript-flank'},intervals:missing});
       const segments=[];
       for(const interval of qualified?needed.acquisitionOrder:missing){
         if(!sourceIsCurrent(isSourceCurrent))return;
         if(qualified){
           if(!physicalCurrent()||typeof physicalReader!=='function')throw Error('Current reference store acquisition is unavailable.');
-          const lease=physicalReader({source:physicalAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-transcript-flank',generation:controller,purpose:'transcript-flank',signal:controller.signal});leases.push(lease);
-          const ready=await lease.ready;if(!owns()||ready.status!=='ready')throw Error(ready.error||'Reference coverage unavailable.');segments.push(lease.coverage());continue;
+          const lease=paired?physicalGeneration.acquire(interval):physicalReader({source:physicalAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-transcript-flank',generation:controller,purpose:'transcript-flank',signal:controller.signal});if(!paired)leases.push(lease);
+          const ready=paired?await physicalGeneration.ready(lease):await lease.ready;if(!owns()||ready.status!=='ready')throw Error(ready.error||'Reference coverage unavailable.');segments.push(lease.coverage());continue;
         }
         const segment=await readReference(interval,'transcript-flank',controller.signal,controller);
         if(segment.genome!==state.genome||segment.chrom!==state.chrom||segment.start!==interval.start||segment.end!==interval.end||segment.sequence?.length!==interval.end-interval.start)throw new Error('Reference completion identity mismatch.');
@@ -140,8 +144,8 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       const raw=qualified?{plan:needed,segments,actorId:physicalAuthority.actorId,source:physicalAuthority.source,isCurrent:owns}:null;
       const value=paired?{raw}:qualified?qualifyTranscriptDependencySegments(raw):{segments};
       if(owns())setCompletion({identity:ordinaryIdentity,...value});
-    })().catch(error=>{for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:ordinaryIdentity,segments:[],error:error.message});});
-    return()=>{recordOrdinary('cleanup',controller);stopped=true;controller.abort();for(const lease of leases)lease.release();};
+    })().catch(error=>{if(!stopped)physicalGeneration?.fail();for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:ordinaryIdentity,segments:[],error:error.message});});
+    return()=>{recordOrdinary('cleanup',controller);stopped=true;controller.abort();physicalGeneration?.cancel();for(const lease of leases)lease.release();};
   },[ordinaryIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
   // Selection adds demand independently; it never cancels ordinary completion.
   useEffect(()=>{
