@@ -14,25 +14,25 @@ const replaceOnce=(text,before,after)=>{expect(text.split(before).length,'indepe
 async function typeText(page,field,text){await field.click();await page.keyboard.press('Control+a');await page.keyboard.insertText(text);}
 
 for(const layout of ['studio','immersive'])for(const workflow of ['model','tissues','expression'])test(`${layout}: complete Tissue ${workflow} preparation retains original source without model submission`,async({page},testInfo)=>{
- const actor={id:`SIMULATED-tissue-${workflow}-${layout}`,name:'SIMULATED complete Tissue actor',guest:false};
+ const user={id:`SIMULATED-tissue-${workflow}-${layout}`,name:'SIMULATED complete Tissue actor',guest:false};
  const initial=applyAction(initialState(),{id:'SIMULATED-load',type:'load',payload:{genome:'custom',chrom:'SIMULATED-complete-tissue',start:0,sequence:'ACGT'.repeat(60),source:'SIMULATED',tracks:[]}});
- const work={id:`SIMULATED-tissue-${workflow}-${layout}`,name:'SIMULATED complete Tissue preparation',owner:actor.id,members:[actor.id],roles:{[actor.id]:'owner'},initial,state:structuredClone(initial),revision:0,events:[]},canonical=structuredClone(work);
+ const work={id:`SIMULATED-tissue-${workflow}-${layout}`,name:'SIMULATED complete Tissue preparation',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},initial,state:structuredClone(initial),revision:0,events:[]},canonical=structuredClone(work);
  const tissues=Array.from({length:51},(_,index)=>({name:`SIMULATED-T${index+1}`,feasible:true,clinical_risk:1}));
  const observations=tissues.map(row=>({gene:'SIMULATED-G',tissue:row.name,median_TPM:1,...(workflow==='expression'?{expression_variability:0.2}:{}),source:'SIMULATED declared fixture observation'}));
  const input={patient:{candidate_genes:[{gene:'SIMULATED-G',prior:0.1}],tissues:[{name:'SIMULATED-shadow'}],dispersion:9},config:{tissues,dispersion:'LEXICAL_DISPERSION'},expression:observations,method:'exact',unknown:'LARGE_UNKNOWN'};
  const raw=JSON.stringify(input).replace('"LEXICAL_DISPERSION"','5e0').replace('"LARGE_UNKNOWN"','900719925474099312345');let expectedRaw=raw,phase='boot',overflow=false;
- const inputKey='biolens:tool-draft:v2:'+JSON.stringify([actor.id,work.id,'research:tool:tissue','input']),kindKey='biolens:tool-draft:v2:'+JSON.stringify([actor.id,work.id,'research','kind']);
+ const inputKey='biolens:tool-draft:v2:'+JSON.stringify([user.id,work.id,'research:tool:tissue','input']),kindKey='biolens:tool-draft:v2:'+JSON.stringify([user.id,work.id,'research','kind']);
  const writes=[],unknown=[],errors=[],geometry=[];const keep=(rows,value)=>{if(rows.length>=48)overflow=true;else rows.push(value);};
  await page.addInitScript(({actor,id,layout,inputKey,kindKey,raw})=>{
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
   localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
   localStorage.setItem(inputKey,JSON.stringify({version:2,value:raw}));localStorage.setItem(kindKey,JSON.stringify({version:2,value:'tissue'}));
- },{actor:actor.id,id:work.id,layout,inputKey,kindKey,raw});
+ },{actor:user.id,id:work.id,layout,inputKey,kindKey,raw});
  page.on('pageerror',error=>keep(errors,error.message.slice(0,1024)));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
   if(request.method()!=='GET'){const body=request.postData()||'',bytes=Buffer.from(body);keep(writes,{phase,path,method:request.method(),bodyBytes:bytes.length,body:bytes.length<=1024?body:null,prefixBase64:bytes.subarray(0,1024).toString('base64'),bodySha256:createHash('sha256').update(bytes).digest('hex'),partial:bytes.length>1024});return route.fulfill({status:400,json:{error:'Local preparation authorizes no server mutation'}});}
-  let value;if(path==='/api/auth/me')value={user:actor};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;
+  let value;if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;
   else if(path==='/api/research/artifacts'||path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};else{keep(unknown,{phase,path});return route.fulfill({status:404,json:{error:'Undeclared complete Tissue fixture read'}});}
   return route.fulfill({json:value});

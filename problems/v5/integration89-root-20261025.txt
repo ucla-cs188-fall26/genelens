@@ -1,0 +1,21 @@
+Full integration89 root evidence — 2026-10-25
+
+Source ba6899f0, later84dfe466 documentation only during run. Original explicit
+unit launcher/Node22.23.4/venv Python, unchanged selection/deadlines/retries.
+5214PASS1FAIL,0cancelled/skipped,71087.6588ms. This run FAILED.
+Evidence D:/BioLens-Verification-Archive/audits/v5-eightyninth-integration-units-stage-20261025-a.
+
+Only failure: tests/e2e-auth-fixture-contract.test.js rejected new Tissue
+native spec auth/me alias value={user:actor}. Actual flat identity already had
+explicit guest:false and all six browser cases passed; source guard requires
+the reviewed user literal/response naming. Corrected fixture variable to user,
+retaining exact IDs, guest flag, actor ownership, route payloads and assertions.
+No checker/allowlist/deadline or application source changed for this correction.
+Original four contract cases now4PASS169.0023ms; TAP
+D:/BioLens-Verification-Archive/audits/v5-root-full89-fixture-correction-20261025-a.log.
+
+Classifier pipeline passed in this run. Earlier full88 timeout remains
+unexplained; this pass does not diagnose or erase it. Original full89 failure
+is retained. A fresh whole-suite verification and current build remain needed.
+GeneStructure ownership/staging, History filters, loading/performance and all
+original V5 completion gates remain separate unfinished work.
