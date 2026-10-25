@@ -19,3 +19,34 @@ and sibling .log. Original evidence retained. Isolated reviewer actual composed
 85c44bbd separately proves Save emits stale[0,1] after canonical[[0,3],[5,8]],
 and literal retained callback also emits stale annotation before held ACK.
 No corrected source integrated yet. Full V5 completion remains unproven.
+
+Subsequent core integration85c44bbd/c413ee06/644b08af/6a5b987c/c18da980/
+c13f14db -> root9c1d6d7e..a36760b1. Scoped existing selection intent now records
+pending/unconfirmed target flights, invalidating captured selection before issue.
+New exact save checks actual current canonical interval kind, captured scope/
+token/form/modal/source before dispatch. Generic independently supplied motif
+payloads remain separate; manual no-p fallback now also denies retired targets
+and gives current-context guidance. Existing retired-manual callback test formerly
+expected dispatch of captured old range; reviewed new-contract assertion requires
+no action plus current reason and a fresh current positive. Original draft/actor/
+source assertions preserved. SelectOnly path preserves original drag default,
+without annotation/lens side effects. Enclosing-span conversion is explicit and
+shows added gap bases. Outstanding tickets survive neutral mode/view rerenders.
+
+Root App bridge18d723ac, reviewed Appblobd5106dd4285b1f9c3e9aa4ad1ec9243ccff568dc:
+same existing stable scientificTaskOwner, captured exactSelectionToken, scoped
+child subscription, prepareExactRange/annotateExact/reconcile callbacks. New user
+commands cross original local-follow boundary. Scene drag selectRange and Canvas
+expressions unchanged; original canvas pin updated only after full delta review.
+Root eightfiles47PASS1998.9931ms, zero fail/cancel/skip/todo:
+exact-tools-disjoint-annotation-mounted, workspace-annotation-commands,
+exact-tools-keyboard-ownership, exact-tools-inspector-layout, exact-tools-dock-layout,
+follow-input-intent, follow-direct-command-boundaries, canvas-bridge-lifecycle-mounted
+(all tests/*.test.js). D:/BioLens-Verification-Archive/audits/v5-root-disjoint-scope-bridge-20261025-a.log
+Build PASS18.92s, original chunk warning; v5-root-disjoint-bridge-build-20261025-a.log.
+
+Known OPEN recovery boundary: after an unconfirmed choice with no original
+recorded event, later explicitly confirmed contiguous selection must safely
+retire only earlier unconfirmed fences. Current core does not yet implement this;
+reviewer actual red retained. Normal ACK native four-case run remains separate.
+No final S09/V5 completion or broad native acceptance claim.

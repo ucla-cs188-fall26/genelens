@@ -33,3 +33,20 @@ transcript-context-layout-mounted (all tests/*.test.js).
 D:/BioLens-Verification-Archive/audits/v5-root-canonical-parts-foundation-20261025-a.log
 Full96 on earlier source remains distinct; fresh combined build/full verification
 required after consumer/annotation batch. Original V5 goal remains incomplete.
+
+Prepared reader followthrough d4e669ce/f035cdc0/86fb7058/97bb7f28 reviewed ->
+rootec60d994/f21a1670/55c287fc/5ebe55f2. Current-source membership independent
+from viewport intent; selected parts can finish before complete unrelated counts.
+Full total stays null pending. Full retained part arrays limited to displayed
+models, original currentModel/currentPart field/scientific matching preserved.
+Old view/source ABA callbacks do not revive. Uncommitted different sourceOwner
+or sourceModels read is pending rather than borrowing prior ready data.
+Root fivefiles29PASS201.6013ms, zero fail/cancel/skip/todo:
+staged-transcript-parts, transcript-parts-work, canonical-transcript-work,
+transcript-context, transcript-display (all tests/*.test.js).
+D:/BioLens-Verification-Archive/audits/v5-root-staged-parts-reader-20261025-a.log
+Still not activated in consumer. Reviewer subsequently found actual canonical
+and display models are different wrappers: strict object-subset validation in
+this initial reader is not a valid connected App contract. Actual source-backed
+regression and correction are required BEFORE consumer activation; no silent
+canonical substitution or claim that this unused foundation solves rendering.
