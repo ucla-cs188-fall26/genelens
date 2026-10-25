@@ -1,6 +1,7 @@
 import React,{useInsertionEffect,useMemo,useRef,useState} from 'react';
+import {originalMetadataChunk} from '../shared/original-metadata-chunk.js';
 
-const PAGE=100,CHUNK=2048;
+const PAGE=100;
 const typeOf=value=>value===null?'null':Array.isArray(value)?'array':typeof value;
 const short=value=>value.length>80?`${value.slice(0,80)}… (${value.length} code units; inspect full key)` :value;
 const own=(value,key)=>Object.getOwnPropertyDescriptor(value,key);
@@ -28,7 +29,8 @@ export default function OriginalMetadataInspection({selection,value,enabled=true
  },[open,node,separateAggregationOriginals,path]);
  if(!enabled)return null;
  const length=view?.type==='array'?view.length:view?.keys?.length??view?.text?.length??0;
- const scalar=!!view&&view.text!==undefined,pages=Math.max(1,Math.ceil(length/(scalar?CHUNK:PAGE))),at=Math.min(page,pages-1);
+ const scalar=!!view&&view.text!==undefined,chunk=scalar?originalMetadataChunk(view.text,page):null,pages=scalar?chunk.pages:Math.max(1,Math.ceil(length/PAGE)),at=Math.min(page,pages-1);
+ const keyChunk=path.length?originalMetadataChunk(path.at(-1).key,navigation.keyPage??0):null;
  function descend(key){
   if(!current())return;
   const descriptor=own(node,key);
@@ -41,9 +43,9 @@ export default function OriginalMetadataInspection({selection,value,enabled=true
    <p>Original values, not scientific validation. One bounded page is displayed; all original fields and occurrences remain accessible.</p>
    {separateAggregationOriginals&&<p>Attached aggregation originalFeatures are available in Original observed records and its unchanged full export.</p>}
    <nav aria-label="Original metadata path"><button onClick={()=>change({path:[],page:0,keyPage:0,message:null})}>Metadata root</button><button disabled={!path.length} onClick={()=>change({path:path.slice(0,-1),page:0,keyPage:0,message:null})}>Parent metadata value</button><span>{path.length} levels; {path.length>8?'last 8 shown, every ancestor remains reachable through Parent.':'all ancestors shown.'}</span>{path.slice(-8).map((entry,offset)=>{const index=Math.max(0,path.length-8)+offset;return <button key={index} onClick={()=>change({path:path.slice(0,index+1),page:0,keyPage:0,message:null})}>{short(entry.key)}</button>;})}</nav>
-   {path.length>0&&<section aria-label="Full original field name"><p>Original field name: {path.at(-1).key.length} code units.</p><pre tabIndex={0}>{path.at(-1).key.slice((navigation.keyPage??0)*CHUNK,((navigation.keyPage??0)+1)*CHUNK)}</pre><button disabled={!(navigation.keyPage>0)} onClick={()=>change({keyPage:(navigation.keyPage??0)-1})}>Previous field-name chunk</button><button disabled={((navigation.keyPage??0)+1)*CHUNK>=path.at(-1).key.length} onClick={()=>change({keyPage:(navigation.keyPage??0)+1})}>Next field-name chunk</button></section>}
+   {keyChunk&&<section aria-label="Full original field name"><p>Original field name: {keyChunk.length} code units.</p><pre tabIndex={0}>{keyChunk.value}</pre><button disabled={keyChunk.page===0} onClick={()=>{if(keyChunk.page>0)change({keyPage:keyChunk.page-1});}}>Previous field-name chunk</button><button disabled={keyChunk.page>=keyChunk.pages-1} onClick={()=>{if(keyChunk.page<keyChunk.pages-1)change({keyPage:keyChunk.page+1});}}>Next field-name chunk</button></section>}
    <p role="status">Type: {view.type}. {scalar?`${length} code units.`:view.error?'':`${length} original ${view.type==='array'?'array occurrences':'own fields'}.`} Page {at+1} of {pages}.</p>
-   {view.error?<p role="status">{view.error}</p>:scalar?<pre tabIndex={0} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:300,overflow:'auto'}}>{view.text.slice(at*CHUNK,(at+1)*CHUNK)}</pre>:<ol start={at*PAGE+1}>{Array.from({length:Math.min(PAGE,Math.max(0,length-at*PAGE))},(_,offset)=>{
+   {view.error?<p role="status">{view.error}</p>:scalar?<pre tabIndex={0} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:300,overflow:'auto'}}>{chunk.value}</pre>:<ol start={at*PAGE+1}>{Array.from({length:Math.min(PAGE,Math.max(0,length-at*PAGE))},(_,offset)=>{
     const index=at*PAGE+offset,key=view.type==='array'?String(index):view.keys[index],descriptor=own(node,key),kind=!descriptor?'missing occurrence':Object.hasOwn(descriptor,'value')?typeOf(descriptor.value):'accessor unavailable';
     return <li key={index} data-original-metadata-index={index}><button onClick={()=>descend(key)}>Inspect {short(key)}</button><span> · {kind}</span></li>;
    })}</ol>}
