@@ -1,0 +1,69 @@
+Metadata keyboard descent - isolated review checkpoint 2026-10-25
+
+Base67b23ede. Ordered minimal chain0243c7d2 baseline/API,
+a92daf4e one production file,d034638c expanded tests,a81c09a8 interruption fix,
+then this receipt. Exact source src/OriginalMetadataInspection.jsx only.
+Exact new test tests/original-metadata-focus-mounted.test.js; API/receipt docs.
+No App/root/pin/native/browser/server/build/full-suite writes or runs.
+Root uncommitted full-key prewrap style is outside this delta: preserve on merge.
+
+Original V5 S05/MENU and all26/AC/IMM/LOAD/scientific gates remain authoritative.
+No native clipping, trusted keyboard, AT, human-success or performance claim.
+Actual navigator/refs/React execute; native host focus/connectivity is controlled.
+
+Evidence:
+1 First host reused one React Host type for all native tags, leaving an ol tag on
+  actual scalar text. Original scalar prerequisite failed336.63ms. Bounded
+  diagnostic isolated fixture fidelity; corrected host uses distinct component
+  type for every native tag, so native-type replacement truly unmounts old button.
+2 Qualified baseline0243 actual scalar and old-button-unmount prerequisites pass;
+  target missing-heading oracle fails0PASS1FAIL369.3081ms, not native evidence.
+3 Initial partial source attempt8PASS1FAIL756.2534ms: edit script had not replaced
+  old current/change block due exact multiline mismatch; explicit patch completed
+  intended implementation,9PASS676.9619ms. No altered test oracle/product rollback.
+4 Expanded old-handler test initially19PASS1FAIL650.7523ms because test read latest
+  mutable host.props.onClick after React reused native button. Corrected fixture
+  captures literal original callback before navigation;20PASS670.9027ms.
+5 Reentrant visibility check actualred12PASS1FAIL597.387ms; added current recheck
+  AFTER native visibility reads. First observation of that failing case was
+  interrupted after cyclic host-array diff formatting grew expensive; changed
+  only empty-array logical assertions to exact length0, retained interrupted
+  log separately. Bounded terminal red is the evidence, not interrupted run.
+6 New user focus then body counterexample13PASS2FAIL564.7694ms, beforecommit and
+  during reveal. ActiveElement body alone cannot distinguish new focus intent
+  from removed-invoker fallback. Narrow request-owned focusin watcher makes
+  interruption sticky. Exact cleanup on consume/supersede/owner/unmount; no new
+  owner/source authority. Final corresponding original cohort all green below.
+
+Behavior: literal root/current-value h4 and unique existing status description.
+Only explicit admitted Inspect descent may nearest-reveal and preventScroll focus.
+Existing local owner + event-owned nav intent checked before/after external reads
+and reveal. Old callback cannot erase newer pending navigation or revive same path.
+User focus wins, including other->body. Initial disclosure, neutral render, Parent,
+root, breadcrumb, pages/chunks and owner arrival do not auto-focus. Original values,
+types, ordering, accessors/missing positions, Unicode chunks, original records and
+exports remain owned by existing implementation. No new treeview/ARIA keyboard
+model, science command, navigation action, source read, timer or global query.
+
+Final exact command, explicit installed Node22.23.4:
+node --test tests/original-metadata-focus-mounted.test.js
+ tests/workspace-original-metadata-mounted.test.js tests/original-metadata-chunk.test.js
+ tests/feature-list-explicit-frame-mounted.test.js tests/feature-list-selected-source-mounted.test.js
+ tests/feature-list-page-ownership-mounted.test.js tests/reference-sequences.test.js
+ tests/reference-sequence-discovery.test.js
+38PASS0FAIL/cancel/skip/todo850.4464ms.
+Log D:/BioLens-Verification-Archive/audits/original-metadata-focus-final.log
+Earlier logs under same audits directory:
+original-metadata-focus-baseline-final.log
+original-metadata-focus-expanded.log and -expanded-corrected.log
+original-metadata-focus-visibility-red.log (interrupted observation)
+original-metadata-focus-visibility-red-bounded.log (terminal actualred)
+original-metadata-new-focus-body-red.log
+
+Remaining root native integration: actual keyboard Inspect scalar/empty/tail,
+same literal heading readable/contained in Inspector scrollarea, browser focus
+after removed control, newer real focus wins, no mutations/provider requests and
+original full originals/export unchanged. Root metadata/Frame/picker native queue
+has independent owner/fixture questions; these focused passes do not resolve them.
+Optional isCurrent existing API remains only a narrowing presentation reader;
+actual App precommit selection/source lifetime needs its own composed proof.

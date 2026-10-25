@@ -1,7 +1,8 @@
 Original metadata explicit descent focus - test/API freeze 2026-10-25
 Base67b23ede, isolated v5-metadata-descent-focus-20261025 worktree.
 Original V5 S05/MENU keyboard scope applies; V5.29 proposal is additive only.
-No product/App/root/native changes. Root local field-key prewrap style untouched.
+Isolated product a92daf4e/a81c09a8; no App/root/native changes.
+Root local field-key prewrap style untouched; preserve it when merging source.
 
 Actual ref-backed navigator baseline opens original disclosure, focuses literal
 Inspect original button, descends real original string, verifies exact scalar
@@ -43,7 +44,10 @@ Proposed API is internal only; existing public props remain unchanged.
 6 Closed disclosure, hidden/detached heading/root, selection/value/owner ABA,
   reentrant current reader/reveal, user focus change, exception and actual unmount
   retire request; no stale callback can revive it. StrictMode ref replay must not
-  perform a second scroll/focus. Listener-free local effect preferred.
+  perform a second scroll/focus. Initial listener-free preference was insufficient:
+  actual newfocus->body red requires one transient request-owned focusin listener
+  from explicit admission until layout attempt/retirement. Sticky interruption,
+  exact cleanup; no global query, timer, polling or source authority.
 
 Preserve original bounded100-entry pages/Last, all ancestor access, unknown keys,
 scalar Unicode chunks, accessors/missing occurrences without invoking getters,
