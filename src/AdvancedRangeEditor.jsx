@@ -6,7 +6,7 @@ import EditFeedback from './EditFeedback.js';
 import {useAdvancedEditReview} from './use-advanced-edit-review.js';
 import AdvancedEditComparison from './AdvancedEditComparison.jsx';
 
-export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
+export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   return (
                   <section ref={review.editorRootRef} className="editor-panel">
@@ -131,7 +131,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                             Delete
                           </button>
                         </div>
-                        {review.unavailable&&<p>{review.unavailable}</p>}
+                        {review.unavailable&&<p>{mutationUnavailableReason||review.unavailable}</p>}
                         {review.review?<AdvancedEditComparison comparisonRef={review.comparisonRef} headingRef={review.headingRef} review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}
                         <small>
                           Edits apply to the open sequence and are saved with

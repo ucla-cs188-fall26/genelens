@@ -29,9 +29,9 @@ for(const savedHeight of [null,900])for(const layout of ['studio','immersive'])t
   const selectionBox=await tools.boundingBox(),editorBox=await editor.boundingBox();expect(selectionBox).not.toBeNull();expect(editorBox).not.toBeNull();expect(selectionBox.y+selectionBox.height).toBeLessThanOrEqual(editorBox.y);await openExactPrecision(page);
   await tools.getByLabel('Disjoint selection intervals',{exact:true}).fill('3-4, 8-9');await tools.getByRole('button',{name:'Select disjoint intervals',exact:true}).click();await expect.poll(()=>held).toBe(true);
   const replace=editor.getByRole('button',{name:'Replace',exact:true});await expect(replace).toBeEnabled();await replace.click();
-  await expect(page.getByText('Wait for the current selection to be confirmed before editing DNA.',{exact:true})).toBeVisible();expect(writes.filter(row=>row.type==='edit')).toEqual([]);expect((await read()).state.sequence).toBe(original);
+  await expect(editor.getByText('Wait for the current selection to be confirmed before editing DNA.',{exact:true})).toBeVisible();expect(writes.filter(row=>row.type==='edit')).toEqual([]);expect((await read()).state.sequence).toBe(original);
   release();release=null;await expect.poll(async()=>(await read()).state.selection.kind).toBe('interval-set');
-  await replace.click();await expect(page.getByText('Choose one contiguous interval before editing DNA.',{exact:true})).toBeVisible();expect(writes.filter(row=>row.type==='edit')).toEqual([]);expect((await read()).state.sequence).toBe(original);
+  await replace.click();await expect(editor.getByText('Choose one contiguous interval before editing DNA.',{exact:true})).toBeVisible();expect(writes.filter(row=>row.type==='edit')).toEqual([]);expect((await read()).state.sequence).toBe(original);
   await tools.getByLabel('Selection first base',{exact:true}).fill('3');await tools.getByLabel('Selection last base',{exact:true}).fill('4');await tools.getByRole('button',{name:'Select exact interval',exact:true}).click();
   await expect.poll(async()=>{const selected=(await read()).state.selection;return [selected.kind,selected.start,selected.end];}).toEqual(['interval',2,4]);
   await editor.getByLabel('Replacement DNA',{exact:true}).fill('T');await replace.click();

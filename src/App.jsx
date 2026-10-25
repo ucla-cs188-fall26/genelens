@@ -435,7 +435,7 @@ export default function App() {
   const advancedScopeOwner=useMemo(()=>({}),[authIdentity.current,advancedModalSession]);
   const advancedScope=useAdvancedEditScope({owner:advancedScopeOwner,work,documentState:state,actorId:user?.id,authSession:authIdentity.current,generation:loadGeneration.current,historyIndex,selectionIntent,open:advancedEditing,writeOpen:rawSetAdvancedEditing,readCurrent:()=>{
     const current=workRef.current,actor=statusIdentity.current?.userId,session=authIdentity.current;
-    return {work:current,documentState:historyIndex===null?current?.state:inspectionDocument,actorId:actor,authSession:session,generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex,
+    return {work:current,documentState:historyIndex===null?(state.browsingReference?state:current?.state):inspectionDocument,actorId:actor,authSession:session,generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex,
       verified:session.phase==='verified'&&session.userId===actor,
       canRead:!!current&&workspaceHasMember(current,actor)&&advancedEditing&&shownPanel==='edit'&&!modal&&isCurrentModalSession(advancedModalSession)&&navigationPreviewRef.current?.workspaceId!==current.id};
   }});
@@ -1489,7 +1489,7 @@ export default function App() {
                   <AdvancedRangeEditor layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
                     onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit} reviewScope={advancedScope.scope} strand={activeStrand}
                     editFeedback={editFeedback.descriptor} onDismissEditFeedback={editFeedback.dismiss}
-                    replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject}
+                    replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject||state.browsingReference===true} mutationUnavailableReason={state.browsingReference?'Return to the working project before editing reference DNA.':null}
                     onClose={() => setAdvancedEditing(false)} onExport={() =>
                           download(
                             "biolens-sequence.fasta",
