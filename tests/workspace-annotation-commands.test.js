@@ -38,6 +38,19 @@ test('actual transient range command uses canonical selection intent and exact-s
  const f=fixture(),commands=f.create();commands.selectRange({start:1,end:3},false);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.values.setEditSequence,'CG');assert.deepEqual(f.values.selected,{name:'Selected sequence',kind:'Selection',selectionSource:nativeSelectionSource(f.input.work,f.input.user.id),start:101,end:103});assert.equal(f.calls.some(c=>c[0]==='action'||c[0]==='cursor'),false);const count=f.calls.length;commands.selectRange({start:1,end:3},false);assert.equal(f.calls.length,count);f.input.setEditSequence('new draft');commands.selectRange({start:1,end:3},false);assert.ok(f.calls.length>count+1);
 });
 
+test('exact numeric preview returns a private current local selection receipt without saving or presence',()=>{
+ for(const viewer of [false,true]){
+  const f=fixture();if(viewer){const work={...f.input.work,owner:'other',roles:{u:'viewer'}};f.input.work=work;f.input.workRef.current=work;}
+  const before=f.intent.capture(),receipt=f.create().previewExactRange({start:1,end:3});assert.equal(f.intent.isCurrent(before),false);assert.equal(f.intent.isCurrent(receipt),true);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.calls.some(call=>call[0]==='action'||call[0]==='cursor'||call[0]==='setLensOpen'),false);
+  f.intent.invalidate();assert.equal(f.intent.isCurrent(receipt),false);
+ }
+});
+
+test('exact preview refuses invalid coordinates and retired original selection modal actor or source',()=>{
+ for(const range of [null,{start:-1,end:2},{start:2,end:1},{start:0,end:5},{start:1.5,end:2}]){const f=fixture();assert.equal(f.create().previewExactRange(range),null);assert.deepEqual(f.calls,[]);}
+ for(const retire of [f=>f.intent.invalidate(),f=>{f.modalSession.current++;},f=>{f.input.statusIdentity.current.userId='other';},f=>{f.input.workRef.current={...f.input.work,id:'B'};},f=>{f.input.loadGeneration.current++;},f=>{f.input.committedDraftAcceptance.current.historyIndex=0;}]){const f=fixture(),commands=f.create();retire(f);assert.equal(commands.previewExactRange({start:1,end:3}),null);assert.deepEqual(f.calls,[]);}
+});
+
 test('actual final highlight command preserves annotation then cursor then selection ordering and strand',()=>{
  const f=fixture();f.create().selectRange({start:1,end:3});const durable=f.calls.filter(c=>c[0]==='action'||c[0]==='cursor');assert.deepEqual(durable,[['action','annotation',{kind:'highlight',start:1,end:3,label:'Highlight',strand:'+',color:'#abc'}],['cursor',{type:'cursor',position:1}],['action','selection',{kind:'interval',start:1,end:3,boundary:1,strand:'+',name:'Sequence range'}]]);assert.equal(f.calls.some(c=>c[0]==='setLensOpen'),false);f.input.historyIndex=0;f.calls.length=0;f.create().selectRange({start:0,end:1});assert.deepEqual(f.calls,[]);
 });
