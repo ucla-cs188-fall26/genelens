@@ -43,7 +43,7 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
     if(Object.is(next,previous))return;
     localIntent.current={};
     const nextStart=first?next:start,nextEnd=first?end:next,old=rangeDraft.current;
-    const draft={source:rangeSource,receipt:old?.source===rangeSource&&receiptCurrent(old.receipt)?old.receipt:null};rangeDraft.current=draft;
+    const draft={source:rangeSource,receipt:old?.source===rangeSource&&receiptCurrent(old.receipt)?old.receipt:null,formToken:selectionToken,parentStart:range.start,parentEnd:range.end};rangeDraft.current=draft;
     if(first)setStart(next);else setEnd(next);
     if(Number.isInteger(nextStart)&&Number.isInteger(nextEnd)&&nextStart>=1&&nextEnd>=nextStart&&nextEnd<=state.sequence.length){
       draft.receipt=null;
@@ -54,7 +54,8 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
   }
   useEffect(() => {
     const sameSource=rangeSync.current===rangeSource;rangeSync.current=rangeSource;
-    if(sameSource&&rangeDraft.current?.source===rangeSource&&receiptCurrent(rangeDraft.current.receipt))return;
+    const draft=rangeDraft.current;
+    if(sameSource&&draft?.source===rangeSource&&(receiptCurrent(draft.receipt)||draft.parentStart===range.start&&draft.parentEnd===range.end&&receiptCurrent(draft.formToken)))return;
     rangeDraft.current=null;setStart(range.start + 1);setEnd(range.end);
   }, [range.start, range.end,rangeSource,selectionToken]);
   // A previous pin's late acknowledgement must not overwrite the next entry.
