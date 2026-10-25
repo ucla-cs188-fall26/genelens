@@ -1,0 +1,45 @@
+Tissue Stage B source/focused checkpoint — 2026-10-25
+
+Isolated D worktree feature/v5-tissue-model-preparation, base b4c6ecbe.
+Stage A ends6d83babd and is separately reviewable. Stage B chronology:
+6802cdc7 API/pure tests;683a081a actual mounted baseline;
+842fac31 expanded original-owner controls;216e39d1 production.
+
+Baseline pure:0PASS/1fileFAIL64.958ms, missing new module; five bodies
+unreached. Baseline actual mounted:22PASS/1FAIL1072.8805ms, missing
+Inspect tissue row1; downstream oracles unreached. Initial successor
+36PASS/5FAIL1444.4685ms retained in tissue-row-first-successor.log:
+dynamic React label children broke original controlled-tree lookups.
+Explicit matching accessible labels fixed this without changing assertions.
+Expanded four-file successor44PASS878.3625ms.
+
+Final author14-file command:
+node --test tests/tissue-model-preparation.test.js tests/tissue-row-preparation.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-presentation.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/tissue-candidate-preparation.test.js tests/tissue-candidate-arrival-mounted.test.js tests/rare-research-preparation-fields-mounted.test.js tests/research-rare-preparation-mounted.test.js tests/research-nanopore-preparation-mounted.test.js tests/research-action-lifecycle-mounted.test.js tests/history-consumer-intent-mounted.test.js tests/computation-completion-intent-mounted.test.js
+106PASS/0FAIL/cancelled/skipped/todo2930.0364ms, diffcheck clean.
+Log tissue-row-cohort.log. Explicit installed Node22.23.4 and original
+root node_modules junction; no installation/browser/Python/model/build.
+
+Source files: shared/tissue-row-preparation.js and
+src/TissuePreparationPreview.jsx. No ResearchPanel/App/pin changes.
+Seven source-defined Tissue fields use effective config-over-patient
+dataset, source-span edits and original ordinal. Names are explicit,
+unique and reviewed; feasibility is an actual boolean. Five numeric
+fields preserve nonnegative fractional source semantics. Add omits
+unsupplied defaults; singleton deletion permits explicit empty tissues,
+matching original validate() rather than copying gene nonempty policy.
+Unknown source fields and shadow rows remain byte-for-byte unchanged.
+This is not certification that unknown constructor keys are accepted.
+
+Actual mounted tests cover same private receipt/owner transaction,
+mixed common/row draft carry, switching refusal while dirty, real-store
+ABA, current feasibility, unverified/retired actor refusal, readonly
+keyboard-copy access, reviewed rename/deletion, omitted Add fields and
+native-composition refusal. Gene original tests and arrival guards pass.
+Supplied expression remains unchanged; dependency reviews warn that
+coverage may need explicit repair. No inferred TPM or clinical source.
+
+Original S18 remains open: Stage C complete Expression preparation;
+actual native Tissue row arrival/readability/IME controls; full suite
+integration, device/human/performance/science gates. No Node count is
+substituted for those gates. Root local preparation task navigation and
+candidate arrival fixes must remain when integrating this leaf delta.
