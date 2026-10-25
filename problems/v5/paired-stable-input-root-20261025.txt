@@ -1,0 +1,28 @@
+Paired stable-input reference root evidence — 2026-10-25
+
+Reviewed exact successor51035cb2 versus original startup browser spec; retained
+every later body-history/cancellation/selection/overlay/canonical assertion.
+Integrated de3602df and decoder79c153c1 as94c62547. Separate workload pauses
+AA only until actual foreground response completion/exact data and model UI
+readiness, then uses actual Pause checkbox to unpause. No sleep/state injection,
+deadline/retry change or replacement of original A–E evidence.
+Actual strict decoder+original auth fixture contract8PASS215.1091ms:
+D:/BioLens-Verification-Archive/audits/v5-root-stable-input-fixture-20261025-a.log.
+
+Native actual result:0PASS4FAIL37607.415ms, no skips/flaky. Both layouts and
+both viewer/editor. Evidence retained at
+D:/BioLens-Verification-Archive/audits/v5-root-paired-stable-inputs-20261025-a.
+Viewer reaches line534: historical ordinaryA2000..2020 body canceled after B
+selection, contextualA canceled, new contextual+ordinaryB2500..2525 remain.
+Editor reaches line519: ordinaryA stays; identical contextualA URL cancels and
+restarts (terminal history contains two canceled contextualA plus active one)
+after unrelated B overlay; exact original pAfter===pBefore assertion fails.
+Only two intended canonical writes selection+overlay; errors/unknown empty.
+These observations are terminal custom browser-stream histories, not a proven
+causal lifetime transition or native HTTP abort/performance diagnosis.
+
+Existing committed-input diagnostic is being applied separately to isolate
+actual source/model/selection ownership transitions. Do not filter failed body
+history or weaken all-body assertions to manufacture a pass. Prior full90
+5215PASS and build remain their earlier source checkpoint, not proof of these
+native requirements. Loading acceptance and full V5 remain open.
