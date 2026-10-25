@@ -50,7 +50,8 @@ const flush = async () => {
     keySlots: 0
   };
 async function fixture(run, {
-  actualChild = false
+  actualChild = false,
+  twoModels = false
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -198,6 +199,10 @@ async function fixture(run, {
     details: {
       transcriptModel: models[0]
     }
+  });
+  if(twoModels)a.features.push({
+    ...a.features[0],id:'chosen-b',end:100,
+    details:{transcriptModel:{...models[0],id:'chosen-b',exons:[{start:0,end:30},{start:80,end:100}],cdsEnd:100}}
   });
   let wireFeatures = a.features, wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z';
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -370,12 +375,12 @@ async function fixture(run, {
       }, null), [projection, work.state, evidence.tracks, evidence.hasIntent]),
       readCatalog = useMemo(() => createTranscriptCatalogReader(transcriptModel), []),
       catalogModels = readCatalog(automatic.tracks),
-      parsedModels = useMemo(() => selectTranscriptCatalog(catalogModels, null, {
+      parsedModels = useMemo(() => selectTranscriptCatalog(catalogModels, twoModels?transcriptModel(selected):null, {
         genome: 'hg38',
         chrom: 'chr1',
         start: 20,
         end: 40
-      }), [catalogModels]),
+      }), [catalogModels,selected]),
       access = pair.read,
       qualifiedTrack = automatic.tracks.find(track => track.id === 'a'),
       requiredRead = useTranscriptReadScope({
@@ -513,6 +518,12 @@ async function fixture(run, {
       },
       append,
       render,
+      selectModel: async id => {
+        const track=current.evidence.tracks.find(track=>track.id==='a');
+        selected=bindSelectedEvidenceRecord(track.features.find(feature=>feature.id===id),track);
+        selectionIntent.invalidate();
+        await render();
+      },
       settleEvidence: async () => {
         for (let round = 0; round < 4; round++) await act(async () => {
           for (const [id, callback] of [...timers]) {
@@ -647,3 +658,15 @@ for(const change of ['model','provenance','signed-zero'])test('new ROOT '+change
   if(change==='signed-zero')assert.ok(Object.is(f.current.evidence.tracks.find(track=>track.id==='a').features[0].score,-0));
   if(change==='provenance')assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features[0].provenance.fetchedAt,'2026-10-25T00:00:00Z');
 }));
+
+test('actual selected model ordering preserves the same complete ordinary reference union lifetime',()=>fixture(async f=>{
+  const ordinary=f.requests.filter(row=>!row.url.searchParams.has('context'));
+  const before=f.current.parsedModels.map(model=>model.id);
+  assert.deepEqual(before,['chosen','chosen-b']);
+  assert.equal(f.current.requiredRead.qualified,true);
+  await f.selectModel('chosen-b');
+  assert.deepEqual(f.current.parsedModels.map(model=>model.id),['chosen-b','chosen'],'original scientific selection ordering remains observable');
+  assert.equal(f.current.requiredRead.qualified,true);
+  assert.ok(ordinary.every(row=>!row.signal.aborted),'same complete models with a new selected order must retain the original ordinary physical demand');
+  assert.equal(f.requests.filter(row=>!row.url.searchParams.has('context')).length,ordinary.length);
+},{actualChild:true,twoModels:true}));
