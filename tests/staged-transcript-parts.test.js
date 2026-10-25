@@ -4,6 +4,7 @@ import {createStagedTranscriptParts} from '../src/staged-transcript-parts.js';
 import {transcriptContextModels,transcriptContextParts,currentTranscriptModel,currentTranscriptPart} from '../shared/transcript-context.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {geneExons} from '../shared/gene-annotation.js';
+import {originalTranscriptDisplay} from './helpers/canonical-transcript-original.js';
 const model=(id,count=2)=>({id,name:id,start:0,end:count*10+5,strand:'-',transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'},details:{transcriptModel:{id,status:'noncoding',strand:'-',exons:Array.from({length:count},(_,index)=>({start:index*10,end:index*10+5})),cdsSegments:[],stopCodonSegments:[]}}});
 function scheduler(){let serial=0;const tasks=new Map();return {schedule(fn){tasks.set(++serial,fn);return serial;},cancel(id){tasks.delete(id);},get size(){return tasks.size;},step(){const row=tasks.entries().next().value;if(row){tasks.delete(row[0]);row[1]();}},drain(){let steps=0;while(tasks.size){assert.ok(++steps<100000);this.step();}}};}
 const input=(models,displayed=[models[0]])=>({owner:{},sourceOwner:{},models,sourceModels:models,displayed,min:0,max:100000,isCurrent:()=>true});
@@ -88,4 +89,10 @@ test('raw membership rejects retirement caused by the final current predicate wi
  const value={...input(models),isCurrent(){if(armed&&++calls===4){armed=false;reentered=true;reader.commit({...value,sourceOwner:{}});}return true;}};
  reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const gate=reader.read(value).membership.gateFor(models[0],{isCurrent:()=>true,subscribe:()=>()=>{}});armed=true;calls=0;
  assert.equal(gate.isCurrent(),false);assert.equal(reentered,true);reader.dispose();
+});
+
+test('prepared geometry preserves raw original part payload while menus retain the distinct canonical wrapper',()=>{
+ const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const section=reader.read(value).sections[0];
+ assert.deepEqual(section.geometryParts,originalTranscriptDisplay.transcriptDisplaySegments(models[0]).filter(part=>part.end>value.min&&part.start<value.max));assert.deepEqual(section.parts,transcriptContextParts(models[0]));
+ assert.equal(Object.hasOwn(section.geometryParts[0],'track'),false);assert.equal(Object.hasOwn(section.parts[0],'track'),true);reader.dispose();
 });
