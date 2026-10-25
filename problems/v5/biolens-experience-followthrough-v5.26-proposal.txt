@@ -1,0 +1,83 @@
+BioLens V5.26 implementation followthrough proposal — 2026-10-25
+Original V5 S09, S07, MENU13 and all26 surface families remain authoritative.
+This records a newly reproduced wrong-target workflow and its required intent/ACK
+contract. It is not a replacement specification or full V5/S09 acceptance claim.
+
+Observed scientific-target contradiction:
+ExactTools can select disjoint1–3,6–8 (six bases), yet its Save highlight/Text used
+local contiguous start/end left over from BEFORE that choice. Actual composed
+ExactTools?real annotation commands?canonical model1P3F1621.0486ms proves a saved
+[0,1) annotation despite acknowledged canonical[[0,3],[5,8]], and the same stale
+callback admission while selection ACK is held. selectIntervals did not invalidate
+the existing selection owner. Merely disabling after ACK cannot protect this gap:
+a new render before ACK still sees old canonical selection, and retained callbacks
+can bypass old enabled/disabled presentation. Manual annotate() no-p fallback had
+the same issue; generic explicit source-owned motif annotations are independent.
+
+Required interaction/ownership clarification under existing S09:
+1. Capture actual original event owner before request admission. Scoped pending
+   target changes retire stale callback capability synchronously, before React/ACK.
+   Stable owner is verified actor/session/workspace/load/history; neutral view/tool
+   updates do not erase an issued selection request. No new scientific state store.
+2. A pending or unconfirmed target cannot silently grant old contiguous range
+   eligibility. Actual current canonical interval-set also prevents contiguous
+   Save/Text. Both UI and real producer enforce this; old UI callbacks are inert.
+3. Show current separate intervals/covered bases honestly. Enclosing conversion
+   previews its span AND gap bases, requires deliberate choice, creates only a
+   confirmed contiguous selection, then requires a SEPARATE explicit Save. Existing
+   drag auto-highlight semantics remain distinct and unchanged. Numeric Select-only
+   conversion cannot accidentally reuse that drag-saving path or open an editor.
+4. Unknown outcome is not 'failed and safe to retry'. Bounded uncertainty metadata
+   keeps saving withheld, but a deliberately chosen confirmed contiguous target is
+   a reachable recovery path. No arbitrary two-failure trap. A returned/current
+   target must match the ACTUAL requested kind/start/end/boundary/strand/name, own
+   operation/actor and canonical revision/prefix before clearing older uncertainty.
+   Old ACK cannot erase newer pending tickets or another actor's scoped state.
+5. Selection requests were NOT in the durable operation recovery journal. Do not
+   promise an original-operation archive/Recovery route that does not exist. Use
+   the real available action: choose/confirm a contiguous target, or check an actual
+   recorded receipt. Existing annotation journals/immutable originals are unchanged.
+   Source metadata is a bounded uncertainty marker, not a reconstructed job history.
+
+Evidence, precise scope:
+- Root native original B: Studio highlight fails original20s pending-ACK disabled
+  assertion, within original120s case deadline; later assertions not reached. First
+  A selected zero tests due anchored grep, not an application pass/fail.
+- Root normal real-backend C:4PASS14238.427ms, two layouts×highlight/text. Actual
+  pending ACK prevents saving; canonical disjoint remains separate; selectOnly
+  creates no annotation; separate Save produces exactly the requested[1,5) mark.
+- Repeated recovery D exposed a further real defect: two aborted selection request
+  IDs absent from backend history, later actual contiguous target accepted but Save
+  stayed disabled. Hard failure-count cutoff rejected; no native oracle relaxed.
+- Corrected root combined E/L:8PASS25630.833ms, zero unexpected/skip/flaky. FOUR
+  annotation cases prove two absent failed selections, third confirmed[11,16)
+  target, preserved note, exactly one additional explicit annotation, no reload/
+  implicit save or failed-ID canonical event. Other FOUR are separate loading
+  checks, not additional annotation coverage.
+Root provenance: problems/v5/disjoint-annotation-native-root-20261025.txt and
+D:/BioLens-Verification-Archive/audits/v5-root-repeated-recovery-startup-20261025-e-l/report.json.
+Isolated current targeted three-file32PASS601.7702ms includes actual requested-ACK
+end/strand/boundary negatives, current contiguous/motif positives, manual no-p,
+scoped old-ACK/new-ticket/listener controls. Metadata prefix IDcopy is explicit
+selection-admission O(events), not a speed claim, DNA replay or render-time scan.
+Full98 had5fixture failures; actual real-control/transport adaptere99a0b7f preserves
+all five original authority/payload cases and is separately root-integrated. No
+claim that focused/native evidence proves current full-suite/performance/AT gates.
+
+Source-backed remaining scope and sequence:
+- S09 current-mode hierarchy remains separate: temporary Select should not expose
+  note/color/Save highlight; precision/disjoint/internal notation should not crowd
+  ordinary drag use. Selected reviewer owns that independent original requirement.
+- Permission clarity is source-confirmed reachable: Base-snapped range can enter
+  ExactTools for a live viewer while durable disjoint/save controls look enabled;
+  producer denies them. Add precise displayed current reasons while preserving
+  viewer local contiguous range inspection. Historical/reference modes need their
+  actual unavailable reason. Display metadata never replaces fresh producer guards.
+- S07 staged numeric widths passed root34focused+both native2PASS22176.75ms; this
+  does not implement pin/visibility/minimal defaults. Actual baseline0P3F492.4097ms
+  finds0of11checkboxes, ignored one-ID shelf filtering and missing shared Orbit
+  route. Shelf API/defaults/migration approved but full filtering/parity/optional
+  Immersive geometry remain unimplemented; original full Scene controls stayall11.
+Physical touch/virtual keyboards, Mac modifiers, IME/device/native AT, human pilot,
+all viewport sizes, full26-family parity and performance/load gates remain OPEN.
+No requirement is waived because a parent menu, module or test suite opens.
