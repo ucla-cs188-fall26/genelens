@@ -47,3 +47,7 @@ test('current contiguous save and independent source-owned motif annotation rema
  await chooseDisjoint(f.env);const work=f.workRef.current,payload={kind:'highlight',start:4,end:5,label:'SIMULATED independent motif'},expectedOwner={workspaceId:work.id,userId:f.actor,generation:1,historyIndex:null,session:f.modal.capture(),sourceKey:motifAnnotationSourceKey(work.state)};
  await act(async()=>f.current.commands.annotate(payload,{expectedOwner,propagateError:true}));assert.deepEqual(f.issued.filter(row=>row.type==='annotation').map(row=>[row.payload.start,row.payload.end]),[[0,1],[4,5]]);assert.deepEqual(f.errors,[]);
 }));
+
+for(const held of [false,true])test(`manual no-p annotation cannot borrow an old range after disjoint intent (${held?'held':'acknowledged'})`,()=>composed(async f=>{
+ const old=f.current.commands.annotate;await chooseDisjoint(f.env);await act(async()=>old());assert.deepEqual(f.issued.filter(row=>row.type==='annotation').map(row=>[row.payload.start,row.payload.end]),[],'manual fallback must not dispatch the stale contiguous target');
+},{holdSelection:held}));
