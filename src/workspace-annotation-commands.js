@@ -136,16 +136,24 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     } catch(error) {if(options.propagateError)throw error;}
   }
   const exactSelections=()=>selectionIntent.getSelectionSnapshot?.(exactSelectionScope)||[];
+  function confirmedExactRange(event,origin){
+    const current=workRef.current,events=current?.events,selected=current?.state.selection,p=event?.payload;
+    if(!ownsWorkingCommand()||current.id!==origin.workspaceId||!origin.prefix||!Number.isSafeInteger(current.revision)||!Array.isArray(events)||events.length<current.revision||!Number.isSafeInteger(event?.revision)||event.revision<=origin.revision||event.revision>current.revision||events[event.revision-1]?.id!==event.id||!origin.prefix.every((id,index)=>events[index]?.id===id))return false;
+    if(events.slice(event.revision,current.revision).some(row=>!row||['selection','browse','load','restore','batch','edit'].includes(row.type)))return false;
+    return event.type==='selection'&&event.userId===user.id&&p&&['base','interval','boundary'].includes(p.kind)&&selected?.targetKind===p.kind&&selected.domain==='project'&&selected.assembly===current.state.genome&&selected.contig===current.state.chrom&&selected.start===p.start&&selected.end===p.end&&selected.strand===p.strand;
+  }
   async function submitExactSelection(kind,payload,apply){
     if(!ownsWorkingCommand()||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession))return;
     if(exactSelections().some(record=>record.phase==='pending'))throw new Error('Wait for the current exact selection to be confirmed.');
+    if(exactSelections().length>=2)throw new Error('Review the unconfirmed selection operations before preparing another target.');
+    const current=workRef.current,prefix=Number.isSafeInteger(current.revision)&&current.revision>=0&&Array.isArray(current.events)&&current.events.length>=current.revision?current.events.slice(0,current.revision).map(event=>event?.id):null,origin={workspaceId:current.id,revision:current.revision,prefix:prefix?.every(id=>typeof id==='string'&&id.length)?prefix:null};
     const operationId=crypto.randomUUID(),identity={workspaceId:work.id,userId:user.id,operationId,type:'selection'},issueTicket=createOperationIssueTicket(identity),ticket=selectionIntent.beginSelection(exactSelectionScope,kind,operationId);
     if(!ticket)return;
     try{
       apply?.();
       if(!ownsWorkingCommand()||!isCurrentModalSession(formSession)){selectionIntent.settleSelection(ticket,'never-issued');return;}
       const event=await action('selection',payload,false,null,operationId,issueTicket);
-      if(event?.id===operationId&&event.type==='selection'&&event.userId===identity.userId)selectionIntent.settleSelection(ticket,'acknowledged');
+      if(event?.id===operationId&&event.type==='selection'&&event.userId===identity.userId)selectionIntent.settleSelection(ticket,kind==='contiguous'&&confirmedExactRange(event,origin)?'confirmed-contiguous':'acknowledged');
       else selectionIntent.settleSelection(ticket,'unconfirmed');
       return event;
     }catch(error){selectionIntent.settleSelection(ticket,isNeverIssuedFailure(error,identity)?'never-issued':'unconfirmed');throw error;}

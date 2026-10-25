@@ -7,15 +7,18 @@ export function readSelectionIntent(token){const captured=token&&captures.get(to
  */
 export function createSelectionIntent(){
  let last=null;const owner={},state={generation:0},scopes=new WeakMap(),tickets=new WeakMap(),empty=Object.freeze([]);
- const entryFor=(scope,create=false)=>{if(!scope||!['object','function'].includes(typeof scope))return null;let entry=scopes.get(scope);if(!entry&&create){entry={records:new Map(),listeners:new Set(),snapshot:empty};scopes.set(scope,entry);}return entry;};
+ const entryFor=(scope,create=false)=>{if(!scope||!['object','function'].includes(typeof scope))return null;let entry=scopes.get(scope);if(!entry&&create){entry={records:new Map(),listeners:new Set(),snapshot:empty,serial:0};scopes.set(scope,entry);}return entry;};
  const publish=entry=>{entry.snapshot=Object.freeze([...entry.records.values()]);for(const listener of [...entry.listeners])try{listener();}catch{/* Observers cannot change admitted intent. */}};
  const beginSelection=(scope,kind,operationId)=>{
-  if(!['interval-set','contiguous'].includes(kind))return null;const entry=entryFor(scope,true);if(!entry)return null;
-  state.generation++;const ticket=Object.freeze({owner});tickets.set(ticket,entry);entry.records.set(ticket,Object.freeze({ticket,kind,operationId,phase:'pending'}));publish(entry);return ticket;
+  if(!['interval-set','contiguous'].includes(kind))return null;const entry=entryFor(scope,true);if(!entry||entry.records.size>=2||[...entry.records.values()].some(record=>record.phase==='pending'))return null;
+  state.generation++;const ticket=Object.freeze({owner});tickets.set(ticket,entry);entry.records.set(ticket,Object.freeze({ticket,kind,operationId,phase:'pending',serial:++entry.serial}));publish(entry);return ticket;
  };
  const settleSelection=(ticket,outcome='acknowledged')=>{
   const entry=tickets.get(ticket),record=entry?.records.get(ticket);if(!record)return false;
-  if(outcome==='acknowledged'||outcome==='never-issued'){entry.records.delete(ticket);tickets.delete(ticket);}
+  if(outcome==='confirmed-contiguous'&&record.kind==='contiguous'){
+   for(const previous of entry.records.values())if(previous.serial<record.serial&&previous.phase==='unconfirmed'){entry.records.delete(previous.ticket);tickets.delete(previous.ticket);}
+   entry.records.delete(ticket);tickets.delete(ticket);
+  }else if(outcome==='acknowledged'||outcome==='never-issued'){entry.records.delete(ticket);tickets.delete(ticket);}
   else if(outcome==='unconfirmed')entry.records.set(ticket,Object.freeze({...record,phase:'unconfirmed'}));else return false;
   publish(entry);return true;
  };
