@@ -1,4 +1,5 @@
 import {observeReferenceTiming,referenceTimingNow} from './reference-timing-observer.js';
+import {recordReferenceStoreCause,referenceStoreDiagnosticEnabled} from './reference-store-cause-diagnostic.js';
 const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
 const priorities={'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'};
 const classes={'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'};
@@ -30,6 +31,7 @@ export function createGovernedReferenceStore(options,createCore){
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
  const records=new Map(),consumerErrors=new WeakMap(),dependencyErrors=new WeakMap();
+ const trace=(event,record,delivery,cause=null,status=null)=>{if(referenceStoreDiagnosticEnabled(globalThis.window))recordReferenceStoreCause(globalThis.window,{event,cause,status,task:record.task,delivery,source:record.task.query.source,start:record.task.query.start,end:record.task.query.end,kind:delivery.kind,winner:delivery.winner===true,subscribers:delivery.subscribers.size});};
  const clock=options.timingNow??referenceTimingNow;
  function physical(record,delivery,event){
   const bits={'request-queued':1,'network-start':2,'decode-start':4};
@@ -60,8 +62,8 @@ export function createGovernedReferenceStore(options,createCore){
  }
  function recordFor(task){let record=records.get(task);if(!record){let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});record={task,active:true,deliveries:new Map(),ready,resolve,reject,chosen:null,observed:null,error:null};records.set(task,record);}return record;}
  function finishUnstarted(delivery){if(delivery.granted&&!delivery.started&&!delivery.finished){delivery.finished=true;delivery.head.finish();}}
- function retireDelivery(delivery){
-  if(delivery.retired)return;delivery.retired=true;if(!delivery.winner)physical(delivery.record,delivery,'retired');
+ function retireDelivery(delivery,cause){
+  if(delivery.retired)return;delivery.retired=true;trace('delivery-retired',delivery.record,delivery,cause);if(!delivery.winner)physical(delivery.record,delivery,'retired');
   for(const ticket of delivery.subscribers.values())ticket.release();delivery.subscribers.clear();delivery.controller.abort();finishUnstarted(delivery);
   if(!delivery.winner){delivery.rawPin?.release();delivery.rawPin=null;}
  }
@@ -95,6 +97,7 @@ export function createGovernedReferenceStore(options,createCore){
     const purpose=[...delivery.subscribers.keys()].find(consumerCurrent)?.purpose;
     if(!purpose)throw abort();
     delivery.started=true;
+    trace('delivery-start',record,delivery);
     const value=await delegate({...record.task.query,purpose,...(delivery.kind==='selected'?{dependencyContext:Object.freeze({context:'transcript-tool',workspaceId})}:{}),signal:delivery.controller.signal,isCurrent:()=>deliveryCurrent(delivery),
      onTiming:event=>timing(record,delivery,event),
      onValidatedResult:(body,allocation)=>{
@@ -103,13 +106,14 @@ export function createGovernedReferenceStore(options,createCore){
       validateObserved(record,body);
       const ticket=[...delivery.subscribers.values()].find(ticket=>ticket.snapshot().status==='admitted');if(!ticket)throw abort();
       delivery.rawPin=ticket.retain({token:body,cost:{readers:0,transientBytes:0,retainedBytes:2*allocation.frameBytes,rowSlots:0,keySlots:0}});delivery.rawValue=body;
+      trace('delivery-validated',record,delivery);
      },
-     onReaderCleanup:receipt=>{if(receipt?.status==='confirmed'&&!delivery.finished){delivery.finished=true;delivery.head.finish();notify(record);}}
+     onReaderCleanup:receipt=>{const status=receipt?.status;trace('delivery-cleanup',record,delivery,null,status);if(status==='confirmed'&&!delivery.finished){delivery.finished=true;delivery.head.finish();notify(record);}}
     });
     if(!deliveryCurrent(delivery))throw abort();
     if(value!==delivery.rawValue||!delivery.rawPin)throw qualified();
     if(record.error)throw record.error;
-    if(!record.chosen){record.chosen=delivery;delivery.winner=true;physical(record,delivery,'selected');for(const other of record.deliveries.values())retireDelivery(other);record.resolve(value);}
+    if(!record.chosen){record.chosen=delivery;delivery.winner=true;trace('delivery-chosen',record,delivery);physical(record,delivery,'selected');for(const other of record.deliveries.values())retireDelivery(other,'winner-selection');record.resolve(value);}
    }catch(error){
     delivery.error=error;
     if(delivery.kind==='selected'&&!delivery.retired&&current(record)&&error?.name!=='AbortError'&&error?.name!=='ResourceLimitError')for(const consumer of delivery.subscribers.keys())if(consumerCurrent(consumer))dependencyErrors.set(consumer,Object.freeze({status:'failed',reason:'Selected transcript dependency delivery failed.'}));
@@ -127,7 +131,7 @@ export function createGovernedReferenceStore(options,createCore){
   subscribed(task,consumer){
    const record=recordFor(task);record.joins??=new WeakMap();if(consumer.onPhysicalTiming)record.joins.set(consumer,new Map([...record.deliveries.values()].map(value=>[value,value.timingFlags])));if(record.chosen)return;
    const kind=kindOf(consumer);let delivery=record.deliveries.get(kind);
-   if(!delivery||delivery.retired){delivery={record,token:Object.freeze({}),timingFlags:0,kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);for(const subscriber of task.subscribers)record.joins.get(subscriber)?.set(delivery,0);physical(record,delivery,'request-queued');}
+   if(!delivery||delivery.retired){delivery={record,token:Object.freeze({}),timingFlags:0,kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);for(const subscriber of task.subscribers)record.joins.get(subscriber)?.set(delivery,0);trace('delivery-queued',record,delivery);physical(record,delivery,'request-queued');}
    const ticket=ledger.request({key:delivery.key,subscriber:consumer,priority:consumer.dependency?'structure':priority[consumer.purpose],reservation:native,onLastRelease:()=>delivery.controller.abort()});delivery.head??=ticket;delivery.subscribers.set(consumer,ticket);
    // A late coalesced join did not observe the original queue/start window.
    if(!delivery.started)observeReferenceTiming(consumer.onTiming,'request-queued');
@@ -138,13 +142,13 @@ export function createGovernedReferenceStore(options,createCore){
    if(record.delegate)startDelivery(record,delivery,record.delegate);
   },
   released(task,consumer){
-   const record=records.get(task);if(!record)return;for(const delivery of record.deliveries.values()){const ticket=delivery.subscribers.get(consumer);if(ticket){delivery.subscribers.delete(consumer);ticket.release();if(!delivery.subscribers.size)retireDelivery(delivery);}}
+   const record=records.get(task);if(!record)return;for(const delivery of record.deliveries.values()){const ticket=delivery.subscribers.get(consumer);if(ticket){delivery.subscribers.delete(consumer);ticket.release();if(!delivery.subscribers.size)retireDelivery(delivery,'last-delivery-subscriber');}}
    if(!task.subscribers.size&&!record.chosen)record.reject(abort());
   },
   describeTiming(task,consumer){const record=records.get(task),joins=record?.joins?.get(consumer);if(!record||!joins)return null;return Object.freeze({alternatives:Object.freeze([...record.deliveries.values()].map(delivery=>Object.freeze({token:delivery.token,early:joins.get(delivery)??7}))),selected:record.chosen?.token??null});},
   request(task,delegate){const record=recordFor(task);record.delegate=delegate;for(const delivery of record.deliveries.values())startDelivery(record,delivery,delegate);return record.ready;},
   admitted(task){releaseBodies(recordFor(task));},
-  finished(task){const record=records.get(task);if(!record)return;record.active=false;for(const delivery of record.deliveries.values())retireDelivery(delivery);releaseBodies(record);records.delete(task);},
+  finished(task){const record=records.get(task);if(!record)return;record.active=false;for(const delivery of record.deliveries.values())retireDelivery(delivery,'task-finished');releaseBodies(record);records.delete(task);},
   resourceFailure(task,error){return error?.name==='ResourceLimitError';},
   dependencyState(consumer){return dependencyErrors.get(consumer);},
   resourceState(consumer){
@@ -154,7 +158,7 @@ export function createGovernedReferenceStore(options,createCore){
    return null;
   },
   dispose(){
-   if(disposed)return;disposed=true;for(const record of records.values()){record.active=false;record.reject(abort());for(const delivery of record.deliveries.values())retireDelivery(delivery);releaseBodies(record);}records.clear();
+   if(disposed)return;disposed=true;for(const record of records.values()){record.active=false;record.reject(abort());for(const delivery of record.deliveries.values())retireDelivery(delivery,'store-disposed');releaseBodies(record);}records.clear();
    envelope.release();envelopePin?.release();envelopePin=null;if(envelopeGranted)envelope.finish();
   }
  };

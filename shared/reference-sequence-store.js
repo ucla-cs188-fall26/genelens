@@ -2,6 +2,7 @@ import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
 import {createGovernedReferenceStore} from './reference-store-resources.js';
 import {observeReferenceTiming} from './reference-timing-observer.js';
+import {recordReferenceStoreCause,referenceStoreDiagnosticEnabled} from './reference-store-cause-diagnostic.js';
 
 const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','prefetch']);
 const coverageOwners=new WeakMap();
@@ -51,6 +52,7 @@ export function createReferenceSequenceStore(options={}){
  return Object.hasOwn(options,'resources')?createGovernedReferenceStore(options,createCoreReferenceStore):createCoreReferenceStore(options);
 }
 function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*1024,maxPending=16,maxConsumers=64,maxSnapshotBytes=8*1024*1024,maxRequestBases=100000,now=()=>new Date().toISOString(),isCurrent=()=>true}={},hooks=null){
+ const trace=(event,task,consumer,cause=null,status=null)=>{if(referenceStoreDiagnosticEnabled(globalThis.window)){const query=task?.query??consumer.query;recordReferenceStoreCause(globalThis.window,{event,cause,status,task,consumer,source:query.source,start:query.start,end:query.end,generation:consumer?.generation,purpose:consumer?.purpose,ordinary:consumer?.consumerId==='automatic-transcript-flank',subscribers:task?.subscribers.size});}};
  if(typeof actorId!=='string'||!actorId.length||!sessionToken||typeof sessionToken!=='object'||typeof request!=='function')throw Error('Reference store requires explicit actor/session ownership and transport.');
  for(const value of [maxBytes,maxPending,maxConsumers,maxSnapshotBytes,maxRequestBases])if(!Number.isSafeInteger(value)||value<=0)throw Error('Invalid reference store bound.');
  const cache=new Map(),tasks=new Set(),consumers=new Set(),conflicts=new Set(),sourcePredicates=new Map();let cacheBytes=0,reservedBytes=0,serial=0,disposed=false,publicationErrors=0;
@@ -112,12 +114,13 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
  function notify(consumer){if(!consumer.released&&consumer.onUpdate){try{consumer.onUpdate(brand(consumerSnapshot(consumer)));}catch{consumer.publicationError=true;publicationErrors++;}}}
  function settle(consumer){
   if(consumer.done||consumer.tasks.size)return;
-  consumer.done=true;consumer.resolve(consumerSnapshot(consumer));
+  consumer.done=true;const value=consumerSnapshot(consumer);trace('consumer-settled',null,consumer,null,value.status);consumer.resolve(value);
  }
- function release(consumer){
+ function release(consumer,cause='explicit-release'){
   if(consumer.released)return;consumer.released=true;if(consumer.timingLifetime)consumer.timingLifetime.current=null;consumer.signal?.removeEventListener('abort',consumer.abort);
   consumers.delete(consumer);reservedBytes-=consumer.reserved;
-  for(const task of consumer.tasks){task.subscribers.delete(consumer);hooks?.released(task,consumer);if(!task.subscribers.size){tasks.delete(task);task.cancelled=true;task.controller.abort();}}
+  trace('consumer-release',null,consumer,cause);
+  for(const task of consumer.tasks){task.subscribers.delete(consumer);hooks?.released(task,consumer);if(!task.subscribers.size){trace('task-cancelled',task,consumer,'last-consumer');tasks.delete(task);task.cancelled=true;task.controller.abort();}}
   consumer.tasks.clear();settle(consumer);consumer.chunks=[];
  }
  function start(task){
@@ -126,7 +129,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
    try{
     const body=await (hooks?hooks.request(task,request):request({...task.query,signal:task.controller.signal,purpose:task.purpose,onTiming:stage=>{for(const consumer of [...task.subscribers])if(current()&&!task.cancelled&&!consumer.released)observeReferenceTiming(consumer.onTiming,stage);}}));
     if(!current()){dispose();return;}if(task.cancelled||!task.subscribers.size)return;
-    const chunk=admit(task,body);hooks?.admitted(task,body,chunk);for(const consumer of task.subscribers)consumer.chunks.push(chunk);
+    const chunk=admit(task,body);trace('task-admitted',task,null);hooks?.admitted(task,body,chunk);for(const consumer of task.subscribers)consumer.chunks.push(chunk);
    }catch(error){if(!task.cancelled&&!hooks?.resourceFailure(task,error))for(const consumer of task.subscribers)consumer.error=String(error?.message||'Reference request failed.').slice(0,1024);}
    finally{hooks?.finished(task);tasks.delete(task);for(const consumer of task.subscribers){consumer.tasks.delete(task);notify(consumer);settle(consumer);}task.subscribers.clear();}
   });
@@ -157,10 +160,10 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   if(tasks.size+needed.length>maxPending)throw Error('Reference pending request budget exhausted.');
   consumers.add(consumer);reservedBytes+=reserved;
   try{
-   for(const task of existing){task.subscribers.add(consumer);consumer.tasks.add(task);if(input.purpose==='visible-sequence')task.purpose=input.purpose;hooks?.subscribed(task,consumer);}
-   for(const part of needed){const task={query:{...query,...part},controller:new AbortController(),subscribers:new Set([consumer]),purpose:input.purpose,cancelled:false};tasks.add(task);consumer.tasks.add(task);hooks?.subscribed(task,consumer);start(task);}
-  }catch(error){release(consumer);throw error;}
-  consumer.abort=()=>release(consumer);input.signal?.addEventListener('abort',consumer.abort,{once:true});if(input.signal?.aborted)release(consumer);
+   for(const task of existing){task.subscribers.add(consumer);consumer.tasks.add(task);if(input.purpose==='visible-sequence')task.purpose=input.purpose;hooks?.subscribed(task,consumer);trace('consumer-joined',task,consumer);}
+   for(const part of needed){const task={query:{...query,...part},controller:new AbortController(),subscribers:new Set([consumer]),purpose:input.purpose,cancelled:false};tasks.add(task);consumer.tasks.add(task);hooks?.subscribed(task,consumer);trace('task-created',task,consumer);start(task);}
+  }catch(error){release(consumer,'acquire-failed');throw error;}
+  consumer.abort=()=>release(consumer,'signal-abort');input.signal?.addEventListener('abort',consumer.abort,{once:true});if(input.signal?.aborted)release(consumer,'signal-abort');
   if(lifetime?.current?.()&&!consumer.released){
    const groups=[...consumer.tasks].map(task=>hooks.describeTiming(task,consumer));
    if(groups.every(Boolean)&&initial.status!=='failed'){
@@ -178,7 +181,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   if(!consumer.released)settle(consumer);
   return {ready,snapshot:()=>consumerSnapshot(consumer),coverage:()=>brand(consumerSnapshot(consumer)),release:()=>release(consumer)};
  }
- function dispose(){if(disposed)return;disposed=true;for(const consumer of [...consumers])release(consumer);for(const key of [...cache.keys()])remove(key);conflicts.clear();sourcePredicates.clear();hooks?.dispose();}
+ function dispose(){if(disposed)return;disposed=true;for(const consumer of [...consumers])release(consumer,'store-disposed');for(const key of [...cache.keys()])remove(key);conflicts.clear();sourcePredicates.clear();hooks?.dispose();}
  function coverage(input){return brand(lookup(input));}
  hooks?.connect({notify,validatePayload,markConflict});
  return {lookup,acquire,coverage,dispose,stats:()=>freeze({bytes:cacheBytes,maxBytes,entries:cache.size,pending:tasks.size,consumers:consumers.size,reservedSnapshotBytes:reservedBytes,maxSnapshotBytes,publicationErrors,disposed})};
