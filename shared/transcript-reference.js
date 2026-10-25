@@ -11,6 +11,14 @@ export function localReferenceRequestIdentities({state,owner,domain,models,fullE
   };
 }
 
+// Physical all-model reads are independent of selected scientific display order.
+// Inspect only the already serialized request: never re-read caller model getters,
+// toJSON hooks, or substitute a name-only model fingerprint.
+export function ordinaryTranscriptRequestIdentity(serialized){
+  const request=JSON.parse(serialized);
+  return JSON.stringify({...request,models:request.models.map(model=>JSON.stringify(model)).sort()});
+}
+
 /** Missing immutable reference intervals, not edited working offsets. */
 export function transcriptReferenceIntervals(models,state,{fullExons=false,maxSegments=64,maxBases=100000}={}) {
   const intervals=[];

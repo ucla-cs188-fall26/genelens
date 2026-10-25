@@ -51,7 +51,8 @@ const flush = async () => {
   };
 async function fixture(run, {
   actualChild = false,
-  twoModels = false
+  twoModels = false,
+  qualifiedReads = true
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -431,7 +432,7 @@ async function fixture(run, {
         domain: 'project',
         referenceAccess: pair.scientific,
         referenceReadAccess: access,
-        referenceReadScope: requiredRead,
+        referenceReadScope: qualifiedReads?requiredRead:null,
         referenceDependency: childDependency
       });
     current = {
@@ -610,7 +611,7 @@ for (const reason of ['hide', 'remove-readd', 'version', 'actor', 'locus-ABA']) 
   }
   await f.render();
   assert.ok(requests.every(row => row.signal.aborted), 'old scope must not be preserved across ' + reason);
-}));
+},{actualChild:true,twoModels:true}));
 test('actual child preferred/selection/source guard preserves selected A P delivery through unrelated B routing update', () => fixture(async f => {
   const old = f.current.childDependency,
     selected = f.requests.filter(row => row.url.searchParams.get('context') === 'transcript-tool'),
@@ -664,9 +665,37 @@ test('actual selected model ordering preserves the same complete ordinary refere
   const before=f.current.parsedModels.map(model=>model.id);
   assert.deepEqual(before,['chosen','chosen-b']);
   assert.equal(f.current.requiredRead.qualified,true);
+  const workerBefore=f.workers.flatMap(worker=>worker.sent).at(-1);
+  assert.deepEqual(workerBefore.input.transcripts.map(model=>model.id),before);
+  const selectedBefore=f.requests.filter(row=>row.url.searchParams.get('context')==='transcript-tool');
   await f.selectModel('chosen-b');
   assert.deepEqual(f.current.parsedModels.map(model=>model.id),['chosen-b','chosen'],'original scientific selection ordering remains observable');
   assert.equal(f.current.requiredRead.qualified,true);
   assert.ok(ordinary.every(row=>!row.signal.aborted),'same complete models with a new selected order must retain the original ordinary physical demand');
   assert.equal(f.requests.filter(row=>!row.url.searchParams.has('context')).length,ordinary.length);
+  assert.ok(selectedBefore.every(row=>row.signal.aborted),'the old selected demand still retires');
+  assert.equal(f.current.candidate.model.id,'chosen-b');
+  assert.equal(f.current.childDependency.isCurrent(),true);
+  assert.ok(f.requests.some(row=>row.url.searchParams.get('context')==='transcript-tool'&&!selectedBefore.includes(row)&&!row.signal.aborted),'B owns a fresh selected demand; its first missing interval remains deliberately held');
+  const workerAfter=f.workers.flatMap(worker=>worker.sent).at(-1);
+  assert.deepEqual(workerAfter.input.transcripts.map(model=>model.id),['chosen-b','chosen']);
+  assert.notEqual(workerAfter.key,workerBefore.key,'scientific worker identity retains ordered catalogue semantics');
 },{actualChild:true,twoModels:true}));
+
+for(const change of ['model-change','model-removal'])test('ordinary neutral lifetime retires on '+change,()=>fixture(async f=>{
+  const ordinary=f.requests.filter(row=>!row.url.searchParams.has('context'));
+  const next=structuredClone(f.a.features);
+  if(change==='model-change')next[1].details.transcriptModel.geneticCode=2;
+  else next.pop();
+  f.setWireFeatures(next);
+  await act(async()=>{f.current.evidence.retry('a');await flush();});
+  await f.settleEvidence();
+  assert.ok(ordinary.every(row=>row.signal.aborted));
+},{actualChild:true,twoModels:true}));
+
+test('unqualified paired input retains original ordered full-scientific physical lifetime',()=>fixture(async f=>{
+  const ordinary=f.requests.filter(row=>!row.url.searchParams.has('context'));
+  await f.selectModel('chosen-b');
+  assert.deepEqual(f.current.parsedModels.map(model=>model.id),['chosen-b','chosen']);
+  assert.ok(ordinary.every(row=>row.signal.aborted),'unqualified path must retain its original ordered request lifetime');
+},{actualChild:true,twoModels:true,qualifiedReads:false}));

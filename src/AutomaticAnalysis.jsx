@@ -25,7 +25,7 @@ import {createTranscriptCatalogReader,selectTranscriptCatalog,selectTranscriptPr
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import {selectPrimerPair} from '../shared/primer-pair-selection.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
-import {transcriptReferenceIntervals,transcriptDependencyPlan,qualifyTranscriptDependencySegments,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
+import {transcriptReferenceIntervals,transcriptDependencyPlan,qualifyTranscriptDependencySegments,localReferenceRequestIdentities,ordinaryTranscriptRequestIdentity} from '../shared/transcript-reference.js';
 import AnalysisLayerControls from './AnalysisLayerControls.jsx';
 import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
@@ -99,6 +99,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     return()=>{cancelled=true;controller.abort();};
   },[haloIdentity,enabled,settings.paused,settings.motifs,isSourceCurrent,referenceAccess,referenceReader]);
   const referenceIdentity=requestIdentities.transcript;
+  const ordinaryIdentity=useMemo(()=>paired?ordinaryTranscriptRequestIdentity(referenceIdentity):referenceIdentity,[paired,referenceIdentity]);
   const [completion,setCompletion]=useState(null);
   const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
   const chosenKey=preferredTranscript||(selectedModel?transcriptSelectionKey(selectedModel):'');
@@ -110,10 +111,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   useEffect(()=>{
     if(!enabled||!sourceIsCurrent(isSourceCurrent)||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
     const qualified=!!physicalAuthority?.source&&typeof physicalAuthority?.actorId==='string';
-    const needed=qualified?transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey}):transcriptReferenceIntervals(models,state,{fullExons});
+    const needed=qualified?transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:paired?undefined:chosenKey}):transcriptReferenceIntervals(models,state,{fullExons});
     const missing=needed.intervals;
-    if(needed.error){setCompletion({identity:referenceIdentity,segments:[],error:needed.error});return;}
-    if(!missing.length){setCompletion({identity:referenceIdentity,segments:[]});return;}
+    if(needed.error){setCompletion({identity:ordinaryIdentity,segments:[],error:needed.error});return;}
+    if(!missing.length){setCompletion({identity:ordinaryIdentity,segments:[]});return;}
     const controller=new AbortController(),leases=[];let stopped=false;
     const owns=()=>!stopped&&physicalCurrent();
     (async()=>{
@@ -131,10 +132,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       }
       const raw=qualified?{plan:needed,segments,actorId:physicalAuthority.actorId,source:physicalAuthority.source,isCurrent:owns}:null;
       const value=paired?{raw}:qualified?qualifyTranscriptDependencySegments(raw):{segments};
-      if(owns())setCompletion({identity:referenceIdentity,...value});
-    })().catch(error=>{for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
+      if(owns())setCompletion({identity:ordinaryIdentity,...value});
+    })().catch(error=>{for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:ordinaryIdentity,segments:[],error:error.message});});
     return()=>{stopped=true;controller.abort();for(const lease of leases)lease.release();};
-  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
+  },[ordinaryIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
   // Selection adds demand independently; it never cancels ordinary completion.
   useEffect(()=>{
     if(!enabled||settings.paused||!physicalReader||!physicalAuthority?.source||!physicalCurrent()||!chosenKey)return;
@@ -155,14 +156,14 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     return()=>{controller.abort();for(const lease of leases)lease.release();};
   },[referenceIdentity,enabled,settings.paused,physicalReader,isSourceCurrent,physicalAccess,physicalAuthority?.source,referenceReadScope,physicalCurrentNow,demandToken]);
   const completedReference=useMemo(()=>{
-    if(completion?.identity!==referenceIdentity)return null;
-    if(!completion.raw)return completion;
+    if(completion?.identity!==ordinaryIdentity)return null;
+    if(!completion.raw)return paired?{...completion,identity:referenceIdentity}:completion;
     // This captured full scientific owner qualifies retained bytes anew. Old
     // workers and old outputs retain their original qualification callback.
     const raw=completion.raw,isCurrent=()=>raw.isCurrent()&&remoteIsCurrent();
     try{return {identity:referenceIdentity,...qualifyTranscriptDependencySegments({...raw,isCurrent})};}
     catch{return {identity:referenceIdentity,segments:[],isCurrent,error:'Transcript reference qualification is unavailable.'};}
-  },[completion,referenceIdentity,referenceAccess,isSourceCurrent]);
+  },[completion,ordinaryIdentity,referenceIdentity,referenceAccess,isSourceCurrent,paired]);
   const completionCurrent=!completedReference?.isCurrent||completedReference.isCurrent();
   const completionScope=useRef(null);
   useLayoutEffect(()=>{completionScope.current=completedReference;return()=>{if(completionScope.current===completedReference)completionScope.current=null;};},[completedReference]);
