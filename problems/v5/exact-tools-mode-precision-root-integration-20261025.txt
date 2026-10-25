@@ -1,0 +1,13 @@
+S09 root integration, 2026-10-25
+
+Integrated author mode/precision and neutral-ACK chain through 61aecf3b as root 0e7e76bb..009a88f5. Conflict resolution preserves the existing actual App AST viewer-route test and contextPatch/ownership fixtures while opening the actual native Precision selection disclosure.
+
+App bridge: destructures existing previewExactRange producer and passes it directly to ExactTools. Local follow boundary stops following only when requested coordinates differ, then delegates unchanged producer. Private receipt ownership and producer guards remain authoritative. App blob reviewed: 189ee5a32a1d091962b55a5b393c2589fa50d71f. Canvas source pin updated after this explicit review. Independent selected-followthrough source review found no concrete ownership issue.
+
+Focused verification: 13 files, 89 PASS, zero failures/cancel/skip/todo, 2236.6607 ms. Log D:/BioLens-Verification-Archive/audits/v5-root-s09-integration-20261025-a.log. Includes 10 author files plus exact-tool-availability, follow-direct-command-boundaries, canvas-bridge-lifecycle-mounted.
+Production build passed in 12.94 s; original large chunk warning retained. Log v5-root-s09-build-20261025-a.log.
+
+Actual real-server browser run A: 6 PASS, 2 FAIL. Both layouts passed new mode/optional precision/local preview/explicit save and all four repeated disjoint annotation recovery cases. Viewer cases failed at hidden Disjoint selection intervals: old helper filtered ancestors with an already-rooted has locator and opened no new disclosure. No runtime change was made for that failure. Replaced helper with shared exact-precision helper that clicks actual named summary and asserts open; all original viewer state/events/revision/journals/no-POST checks remain.
+Actual viewer successor B: 2 PASS in 9.3 s. Both layouts exact local range inspection with real viewer membership; no backend mutation or recovery journal change. Original failed artifacts retained. No deadlines/retries/assertions relaxed. Evidence directories D:/BioLens-Verification-Archive/audits/v5-root-s09-browser-20261025-{a,b}.
+
+This is focused S09 evidence, not full V5 completion or a new full-suite checkpoint. Shelf customization, saved ink inspection/restore, source catalogue scheduling/funding, broader device/AT/human and performance gates remain open.

@@ -1,14 +1,10 @@
 import {test,expect} from '@playwright/test';
+import {openExactPrecision} from './helpers/exact-precision.js';
 
 async function json(response){expect(response.ok(),await response.text()).toBeTruthy();return response.json();}
 async function command(page,label){
  await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');
  const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();
-}
-async function revealPrecision(tools,field){
- // Activate real native disclosures, including a nested precision section.
- for(const details of await tools.locator('details').filter({has:field}).all())if(await details.getAttribute('open')===null)await details.locator(':scope > summary').click();
- await expect(field).toBeVisible();
 }
 for(const layout of ['studio','immersive'])test(`${layout}: exact range inspection stays local in a real viewer workspace`,async({page,browser,baseURL},testInfo)=>{
  await json(await page.request.post('/api/auth/guest',{data:{}}));
@@ -26,9 +22,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact range inspecti
   const journal=()=>client.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([key])=>/recovery|journal/.test(key))));const originalJournal=await journal();
   await command(client,'Base-snapped range');
   const tools=client.getByRole('region',{name:'Exact genomic tools',exact:true});await expect(tools).toBeVisible();await expect(tools).toContainText(/read.only/);await expect(tools).toContainText(/local inspection/);
-  const disjoint=tools.getByLabel('Disjoint selection intervals',{exact:true});await revealPrecision(tools,disjoint);await expect(tools.getByRole('button',{name:'Select disjoint intervals',exact:true})).toBeDisabled();
+  const disjoint=tools.getByLabel('Disjoint selection intervals',{exact:true});await openExactPrecision(client);await expect(disjoint).toBeVisible();await expect(tools.getByRole('button',{name:'Select disjoint intervals',exact:true})).toBeDisabled();
   for(const name of ['Save highlight','Add anchored text','Place pin']){const control=tools.getByRole('button',{name,exact:true});if(await control.count())await expect(control).toBeDisabled();}
-  const first=tools.getByLabel('Selection first base',{exact:true}),last=tools.getByLabel('Selection last base',{exact:true});await revealPrecision(tools,first);await first.fill('3');await last.fill('6');await tools.getByRole('button',{name:'Select exact interval',exact:true}).click();await expect(first).toHaveValue('3');await expect(last).toHaveValue('6');
+  const first=tools.getByLabel('Selection first base',{exact:true}),last=tools.getByLabel('Selection last base',{exact:true});await expect(first).toBeVisible();await first.fill('3');await last.fill('6');await tools.getByRole('button',{name:'Select exact interval',exact:true}).click();await expect(first).toHaveValue('3');await expect(last).toHaveValue('6');
   const inspector=client.locator('.inspector');if(!await inspector.isVisible())await command(client,'Properties panel');await expect(inspector.getByRole('heading',{name:'Selected sequence',exact:true})).toBeVisible();
   await expect.poll(async()=>(await inspector.locator('.inspection dd').allTextContents()).slice(2,4).map(value=>value.replace(/\D/g,''))).toEqual(['1003','1006']);
   const after=await read();expect(after.state).toEqual(baseline.state);expect(after.events).toEqual(baseline.events);expect(after.revision).toBe(baseline.revision);expect(await journal()).toEqual(originalJournal);expect(writes).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);

@@ -372,6 +372,9 @@ export default function App() {
       // Actual same-target pointer ownership is handled by capture instead.
       if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
       return commands.selectRange(next,...args);
+    },previewExactRange:next=>{
+      if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
+      return commands.previewExactRange(next);
     }};
   };
   const createWorkspaceRevisionCommands=input=>localCommands(buildWorkspaceRevisionCommands(input),['undo','confirmVersionRestore','resolvePreservedConflict','selectNamedVersion']);
@@ -676,7 +679,7 @@ export default function App() {
     }else updateView(patch);
   }
   const exactToolsAvailability=exactToolAvailability({verified:!!user?.id&&authPhase==='verified'&&authIdentity.current.phase==='verified'&&authIdentity.current.userId===user.id&&statusIdentity.current?.userId===user.id,workspaceId:work?.id,historyIndex,navigationPending:!!navigationPreview,browsingReference:state.browsingReference===true,viewer:!!viewerProject});
-  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,annotateExact,reconcileExactSelections,exactSelectionToken}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope:scientificTaskOwner,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
+  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,previewExactRange,annotateExact,reconcileExactSelections,exactSelectionToken}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope:scientificTaskOwner,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
   const sceneCardLifetime=useMemo(()=>({}),[work?.id,user?.id,historyIndex]);
   const committedSceneCardLifetime=useRef(null);
   useLayoutEffect(()=>{committedSceneCardLifetime.current=sceneCardLifetime;return()=>{if(committedSceneCardLifetime.current===sceneCardLifetime)committedSceneCardLifetime.current=null;};},[sceneCardLifetime]);
@@ -1389,7 +1392,7 @@ export default function App() {
                     onSelectIntervals={selectIntervals}
                     selectionIntent={selectionIntent} selectionScope={scientificTaskOwner} selectionToken={exactSelectionToken} onReconcileSelection={reconcileExactSelections}
                     mutationAvailability={exactToolsAvailability.mutationAvailability} rangeAvailability={exactToolsAvailability.rangeAvailability}
-                    onRange={prepareExactRange} onPin={placePin} onAnnotation={payload => annotateExact(payload,{scope:scientificTaskOwner,selectionToken:exactSelectionToken,propagateError:true})} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
+                    onRange={prepareExactRange} onPreviewRange={previewExactRange} onPin={placePin} onAnnotation={payload => annotateExact(payload,{scope:scientificTaskOwner,selectionToken:exactSelectionToken,propagateError:true})} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
                     <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
