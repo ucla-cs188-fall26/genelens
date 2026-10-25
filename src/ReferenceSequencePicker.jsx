@@ -5,18 +5,23 @@ export default function ReferenceSequencePicker({assembly, sequences, disabled, 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [limit, setLimit] = useState(50);
+  const intent=useRef({}),latest=useRef({query:'',category:'all',limit:50}),[navigationIntent,setNavigationIntent]=useState(intent.current);
   const matching = useMemo(() => filterReferenceSequences(sequences, query, category), [sequences, query, category]);
-  const owner=useMemo(()=>({}),[assembly,sequences,disabled,onOpen,onRetry,unavailableReason,query,category,limit]),committed=useRef(null);
+  const owner=useMemo(()=>({}),[assembly,sequences,disabled,onOpen,onRetry,unavailableReason,query,category,limit,navigationIntent]),committed=useRef(null);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
-  const current=()=>committed.current===owner;
+  const current=()=>committed.current===owner&&intent.current===navigationIntent;
+  const retireIntent=()=>{const next={};intent.current=next;setNavigationIntent(next);};
+  function changeQuery(next){if(committed.current!==owner||typeof next!=='string'||next===latest.current.query)return;latest.current={...latest.current,query:next,limit:50};retireIntent();setQuery(next);setLimit(50);}
+  function changeCategory(next){if(committed.current!==owner||typeof next!=='string'||next===latest.current.category)return;latest.current={...latest.current,category:next,limit:50};retireIntent();setCategory(next);setLimit(50);}
+  function showNext(){if(!current()||latest.current.limit>=matching.length)return;const next=latest.current.limit+50;latest.current={...latest.current,limit:next};retireIntent();setLimit(next);}
   return <details className="sidebar-section">
     <summary>Reference sequences</summary>
     <section aria-label="Reference sequence catalog">
       <small>Assembly: {assembly}. Categories are inferred from sequence names; other sequences remain discoverable.</small>
       {disabled&&<p role="status">{unavailableReason||'Reference sequence browsing is unavailable in this context.'}</p>}
       {disabled&&typeof onRetry==='function'&&<button onClick={()=>{if(current())onRetry();}}>Retry reference metadata</button>}
-      <label>Find reference sequence<input value={query} onChange={event => {setQuery(event.target.value); setLimit(50);}} /></label>
-      <label>Sequence category<select value={category} onChange={event => {setCategory(event.target.value); setLimit(50);}}>
+      <label>Find reference sequence<input value={query} onChange={event=>changeQuery(event.target.value)} /></label>
+      <label>Sequence category<select value={category} onChange={event=>changeCategory(event.target.value)}>
         <option value="all">All sequences</option>
         <option value="chromosome">Named chromosomes</option>
         <option value="alternate">Alternate loci</option>
@@ -29,7 +34,7 @@ export default function ReferenceSequencePicker({assembly, sequences, disabled, 
         aria-label={`Open reference sequence ${sequence.name}`}>
         {sequence.name} · {sequence.size.toLocaleString()} bp
       </button>)}
-      {matching.length > limit && <button onClick={() => setLimit(value => value + 50)}>Show next 50 sequences</button>}
+      {matching.length > limit && <button onClick={showNext}>Show next 50 sequences</button>}
     </section>
   </details>;
 }
