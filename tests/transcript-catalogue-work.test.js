@@ -47,3 +47,12 @@ test('representative logical outputs fit original policy while pathological and 
 test('source retirement between work slices cannot publish partial catalogue',()=>{
  let live=true;const work=parseTranscriptCatalogueWork([gene(),gene('second')],{workQuantum:1,isCurrent:()=>live});assert.equal(work.next().done,false);live=false;assert.throws(()=>work.next(),{name:'AbortError'});
 });
+for(const field of ['cdsStart','cdsEnd','transl_table'])test('preflight bounds genePred numeric coercion '+field,()=>{
+ const input=gene();input.details[field]=Array(10000).fill('0');
+ assert.throws(()=>drain(countTranscriptCatalogueWork([input])),{name:'ResourceLimitError'});
+});
+test('primitive numeric strings retain scientific values and count temporary string units',()=>{
+ const input=gene();Object.assign(input.details,{cdsStart:'0',cdsEnd:'30',transl_table:'11'});
+ const counts=drain(countTranscriptCatalogueWork([input]));assert.equal(counts.stringUnits,805);
+ assert.deepEqual(drain(transcriptModelWork(input)),transcriptModel(input));
+});
