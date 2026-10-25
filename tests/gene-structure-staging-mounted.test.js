@@ -14,7 +14,7 @@ test('actual GeneStructure fixture retains original current evidence and referen
 }));
 
 test('actual GeneStructure defers non-gene evidence to owned scheduled work without initial interactive marks',()=>mountedGene(async f=>{
- assert.equal(f.meshes().length,0,'cold current layer must stage rather than synchronously project');assert.equal(f.scheduler.size,2,'shared scheduler owns one catalogue and one evidence continuation');await f.scheduler.drain();assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='A'));assert.equal(f.scheduler.size,0);
+ assert.equal(f.meshes().length,0,'cold current layer must stage rather than synchronously project');assert.equal(f.scheduler.size,3,'shared scheduler owns one catalogue, one parts/membership and one evidence continuation');await f.scheduler.drain();assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='A'));assert.equal(f.scheduler.size,0);
 }));
 
 test('actual GeneStructure retains ready source while independently staging newly arrived evidence',()=>mountedGene(async f=>{
