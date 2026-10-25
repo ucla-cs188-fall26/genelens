@@ -1,0 +1,51 @@
+S11 viewport ink inspection - isolated evidence, 2026-10-25
+
+Base root 7800f515; source ViewportInkList blob before change:
+650083b26181099112b72e09f3be1f4aa7b4498c.
+No App edit, source-pin update, browser/server/build/full-suite launch.
+
+Actual baseline 813394c1: six original tests, 5 passed / 1 failed, 879.4469 ms.
+The real model produced seven marks. Actual mounted list first passed original
+newest-six/removal controls, Older-to-tail, unchanged originals/no-write checks,
+then failed only missing read-only Inspect. Original five removal tests passed.
+Log: D:/BioLens-Verification-Archive/audits/viewport-ink-inspection-baseline.log.
+
+Production checkpoint 25f4e253: exact selected occurrence inspection; real SVG
+polyline uses all retained normalized points in original order, and note text
+starts at the retained first point. No implicit Remove/Restore/save. Original
+removal behavior/payload and six-row paging retained. Duplicate row keys use
+source occurrence index plus ID. Schema-known clones preserve selected data;
+unknown literal records remain inspectable without scientific eligibility.
+Original five plus baseline successor: 6/6, 335.8373 ms.
+
+Expanded first run: 10 passed / 1 failed, 451.7378 ms. The failed retained-row
+test captured a controlled host node whose props were updated by React, then
+called its NEW onClick. It did not retain the old literal callback. Corrected
+the adapter to capture onClick itself; no product change for that failure.
+Successor: 11/11, 388.9024 ms. Both outputs retained as
+viewport-ink-inspection-expanded.log and
+viewport-ink-inspection-expanded-successor.log in the same audit directory.
+
+Expanded controls cover duplicate IDs/same labels and exact 1024-point preview,
+canonical neutral clones and literal current callback retention, unknown-clone
+retirement, readonly/history inspection, no implicit removal/navigation, exact
+literal-record/index explicit Restore callback, pre-React parent-epoch denial,
+old Close/new owner, changed occurrence, reentrant availability retirement,
+and a held restore permitting other inspection while late old errors are ignored.
+Pure tests cover actual model schema, precise clone changes, all original point
+values/order, original five-field anchor and bounds/compatibility, and accessor
+metadata/capabilities not invoked by new helper readers.
+
+Final command (all three paths exist):
+node --test tests/viewport-ink-inspection-data.test.js tests/viewport-ink-inspection-mounted.test.js tests/viewport-ink-list.test.js
+Result: 16 passed / 0 failed / 0 skipped, 480.0142 ms.
+Explicit runtime: C:/Program Files/nodejs/node.exe v22.23.4.
+Output: D:/BioLens-Verification-Archive/audits/viewport-ink-inspection-owned-cohort.log.
+These are controlled source/React assertions, not browser performance evidence.
+
+Parent read scope and actual Locate/Restore view App bridge are not implemented
+here. See viewport-ink-inspection-api-20261025.txt for exact proposed junction,
+neutral-prefix semantics and the real model/updateView span-clamp mismatch.
+Current child-only omission of the optional bridge is explanation-only progress,
+not final acceptance that every saved view is unavailable. Root integration and
+actual native/focus/keyboard/AT/geometry/human/device gates remain open.

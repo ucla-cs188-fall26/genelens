@@ -6,11 +6,11 @@ export function useViewportInkInspection({annotations,workspaceId,userId,isLive,
  const lifetime=useMemo(()=>({}),[owner,workspaceId,userId,isLive,readOnly]),initial=useMemo(()=>({lifetime,ticket:{}}),[lifetime]);
  const [stored,setStored]=useState(null),[outcome,setOutcome]=useState(null),choice=stored?.lifetime===lifetime?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false);
  useInsertionEffect(()=>{const entry={lifetime,choice,annotations,owner,isCurrent:capability.isCurrent,readRestoreAvailability,onRestoreSavedView};committed.current=entry;if(intent.current?.lifetime!==lifetime)intent.current=choice;return()=>{if(committed.current===entry)committed.current=null;};});
- const ready=!!owner&&typeof capability.isCurrent==='function';
+ const opaque=owner!==null&&['object','function'].includes(typeof owner),ready=opaque&&typeof capability.isCurrent==='function';
  function current(record,index,records){
   try{
    const entry=committed.current,same=()=>entry&&committed.current===entry&&entry.lifetime===lifetime&&entry.choice.ticket===choice.ticket&&intent.current?.ticket===choice.ticket&&entry.owner===owner&&sameViewportInkRecord(record,entry.annotations[index]);
-   if(!same()||!owner||typeof entry.isCurrent!=='function')return null;
+   if(!same()||!opaque||typeof entry.isCurrent!=='function')return null;
    const captured={records,record,index};
    return entry.isCurrent(captured)===true&&same()&&entry.isCurrent(captured)===true&&same()?entry:null;
   }catch{return null;}

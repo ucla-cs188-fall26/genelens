@@ -1,0 +1,84 @@
+S11 saved viewport ink - child API / proposed App bridge, 2026-10-25
+
+Child production is isolated. The App bridge below is PROPOSED, not implemented
+or validated. Root owns App. Original S11 and full V5 remain authoritative.
+
+ViewportInkList additive props:
+  inspectionScope: {owner: opaque object/function, isCurrent(captured): boolean}
+  readRestoreAvailability(record, index): {enabled: boolean, reason?: string}
+  onRestoreSavedView(record, index, inspectionScope): existing navigation result
+captured is {records, record, index}, using the original render's array and
+literal occurrence. It is never an ID-only lookup or fresh recapture after an
+external reader. Missing/partial scope disables the new Inspect action with a
+visible connection explanation; the original removal API remains unchanged.
+
+The child scope is insertion-committed, with no new authority refs written by
+render. An opaque owner plus workspace/user/live/readOnly lifetime and a local
+inspection ticket fence old callbacks. Event admission invokes the current
+parent predicate, checks literal committed entry/owner/ticket and occurrence,
+then repeats the parent guard. The original records are never mutated.
+Canonical clones are compared only by actual model schema: six record fields,
+five anchor fields, and every normalized point in order (max 1024). Unknown
+records remain inspectable by literal identity under the current parent owner;
+unknown/malformed clones cannot certify a harmless replacement.
+
+Proposed root read-scope hook (or equivalent exact junction):
+  useViewportInkReadScope({owner, work, historyIndex, records,
+    readWork, readHistory, readRecords, isCurrent})
+owner derives from actual verified auth session/actor/workspace/load/history.
+readers are insertion-committed or existing synchronous owner refs, not render
+authority writes. The hook always mounts before any boot gate and withholds
+admission for absent work/owner. Parent isCurrent validates exact authIdentity,
+verified phase, actor/status, work ID, load generation and committed history.
+It must remain false for the retired session/workspace/source after ABA.
+
+Source-grounded neutral ACK proposal:
+- Reuse existing advanceOriginalRecordsSourceReceipt full event-prefix proof
+  and sequenceEpoch, rather than its track-only epoch. That existing helper
+  compares source string fields/literal sequence strings without scanning DNA.
+- Add a separate ink incarnation for canonical freeformAnnotation or
+  removeFreeformAnnotation tail events, hard source changes and unknown types.
+- Only actual non-ink model cases can certify a neutral event: view, selection,
+  track/removeTrack/overlay, annotation/updateAnnotation/removeAnnotation/
+  restoreAnnotation, bookmark/removeBookmark/conflictResolution, rename,
+  analysis/training/generation/research. Hard/batch/load/restore/browse retain
+  the existing source guard; no blanket unknown-event allowlist.
+- Every admission compares the captured occurrence index to CURRENT records
+  through sameViewportInkRecord. A view ACK may clone canonical records without
+  changing them; a changed/reordered occurrence does not borrow a new target.
+- Pre-React freeform A-to-B-to-A event tails retire the old scope even if final
+  record values match. No generic memo, mutable proof cache, all-record JSON,
+  feature scan, or data-store duplication is proposed.
+- Complete-prefix/source proof remains O(events), and a canonical occurrence
+  comparison is O(points<=1024). No speed or all-workload claim follows.
+Root must review malformed/missing-prefix behavior separately: unknown recorded
+provenance is not scientific ineligibility, but an incomplete prefix cannot
+certify old capabilities harmless. Current read-only snapshot admission needs
+an honest distinct policy rather than inventing missing history.
+
+Restore saved view location:
+- readRestoreAvailability is PURE, never GET/provider/poll/mutation. Disabled
+  availability has a visible reason; inspection remains available.
+- The original model stores only genome/chrom/sceneLevel/center/span. It does
+  not store camera orientation or viewport dimensions. Preview says so.
+- The shared child helper checks original schema/bounds and assembly/chromosome
+  compatibility. Final current-source/navigation bounds belong to root.
+- IMPORTANT: model allows spans through 5e9, while actual updateView clamps at
+  4e9 and clamps custom centers/spans to current DNA extents. Do not enable a
+  promised exact restore that will silently clamp and fail sameAnchor. Either
+  the current existing navigation path can represent the five fields unchanged,
+  or explain the concrete limitation. Do not fabricate a genomic interval.
+- Actual updateView rejects replay. Root must deliberately support a local
+  replay-view route or explain that restore is unavailable there; do not deny
+  replay read-only inspection. A current viewer can use existing local view
+  semantics where admitted. The child adds no mutation permission.
+- On click, re-read availability, recheck owner/occurrence, then call only the
+  original guarded navigation callback. Reentrant replacement denies it.
+  Issued async completion does not block another read-only inspection; old
+  errors cannot attach to a new local inspection ticket.
+
+Integration proof still required: actual App hook placement/current refs,
+canonical event/neutral ACK/clone/replay/source ABA, actual navigation payload
+and no-POST/view-only ledger where appropriate. Literal heading/invoker focus,
+native keyboard/close return, narrow geometry, AT/human/device and all 26-family
+acceptance remain open. No App or native result is claimed by this child API.

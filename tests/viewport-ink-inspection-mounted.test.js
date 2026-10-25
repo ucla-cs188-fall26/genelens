@@ -73,3 +73,9 @@ test('restore rechecks after its availability reader, and a held restore does no
   await click(buttons(env).find(node=>label(node)==='Inspect Viewport stroke 2 (saved mark 2)'));assert.ok(preview(env));await act(async()=>{reject(Error('Old restore failed'));await held;});assert.equal(env.nativeNodes().filter(node=>node.props.role==='status').length,0);
  });
 });
+
+test('partial or primitive-owner metadata never pretends the new inspection connection is ready',async()=>{
+ for(const inspectionScope of [undefined,{owner:{}},{isCurrent:()=>true},{owner:'actor-A',isCurrent:()=>true}])await mountedChrome('ViewportInkList',{annotations:recordedInk(1),workspaceId:'A',userId:'actor-A',inspectionScope},async({env})=>{
+  const inspect=buttons(env).find(node=>label(node)==='Inspect Viewport stroke 1 (saved mark 1)');assert.equal(inspect.props.disabled,true);await act(async()=>inspect.props.onClick({currentTarget:inspect}));assert.equal(preview(env),undefined);
+ });
+});
