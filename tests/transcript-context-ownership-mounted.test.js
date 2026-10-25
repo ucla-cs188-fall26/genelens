@@ -17,8 +17,8 @@ async function mount(Component,initial,run){
  finally{await act(async()=>root.unmount());if(old===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=old;}
 }
 function reportTree(observation){
- function Child({channel,publisherKey,value}){const token=useMemo(()=>({}),[publisherKey]);useLayoutEffect(()=>{observation.publishers.push({token,channel});channel.claim(token);return()=>channel.release(token);},[channel,token]);useLayoutEffect(()=>{channel.publish(token,value);},[channel,token,value]);return null;}
- return function Parent({scope='A',publisherKey='first',value=external,strict=false}){const result=useTranscriptContextReport([scope]);observation.current=result;useLayoutEffect(()=>{observation.commits++;});const child=React.createElement(Child,{channel:result.channel,publisherKey,value});return strict?React.createElement(React.StrictMode,null,child):child;};
+ function Child({channel,publisherKey,value,preparation}){const token=useMemo(()=>({}),[publisherKey]);useLayoutEffect(()=>{observation.publishers.push({token,channel});channel.claim(token);return()=>channel.release(token);},[channel,token]);useLayoutEffect(()=>{channel.publish(token,value,preparation);},[channel,token,value,preparation]);return null;}
+ return function Parent({scope='A',publisherKey='first',value=external,preparation,strict=false}){const result=useTranscriptContextReport([scope]);observation.current=result;useLayoutEffect(()=>{observation.commits++;});const child=React.createElement(Child,{channel:result.channel,publisherKey,value,preparation});return strict?React.createElement(React.StrictMode,null,child):child;};
 }
 test('child initial layout claim and report reach actual parent on the first committed mount',async()=>{
  const seen={publishers:[],commits:0},Parent=reportTree(seen);await mount(Parent,{},async()=>{const {owner,...counts}=seen.current.report;assert.ok(owner);assert.deepEqual(counts,{models:3,displayedModels:2,parts:387,geometryParts:256});});
@@ -31,6 +31,26 @@ test('actor source replay and ABA owner changes reject retired claim publish and
 });
 test('strict child layout replay retains the current report and explicit empty-model clear has no action',async()=>{
  const seen={publishers:[],commits:0},Parent=reportTree(seen);await mount(Parent,{strict:true},async f=>{assert.equal(seen.current.report.models,3);await f.render({value:null});assert.equal(seen.current.report,null);const current=seen.publishers.at(-1);for(const invalid of [{...external,geometryParts:257},{...external,parts:1},{...external,models:NaN},{...external,external:false}])await act(async()=>current.channel.publish(current.token,invalid));assert.equal(seen.current.report,null);});
+});
+
+test('typed pending and unavailable reports preserve unknown totals and exact captured preparation without replacing successor publication',async()=>{
+ const pending={external:true,schema:'biolens-transcript-preparation/1',state:'pending',models:3,displayedModels:2,parts:null,geometryParts:null},preparation={currentModel:()=>null,currentPart:()=>null,isCurrent:()=>true},seen={publishers:[],commits:0},Parent=reportTree(seen);
+ await mount(Parent,{value:pending,preparation},async f=>{
+  assert.equal(seen.current.report.parts,null);assert.equal(seen.current.report.state,'pending');assert.equal(seen.current.report.preparation,preparation);
+  const retired=seen.publishers.at(-1);await f.render({publisherKey:'second',value:external});assert.equal(seen.current.report.parts,387);
+  await act(async()=>retired.channel.publish(retired.token,pending,preparation));assert.equal(seen.current.report.parts,387);
+  await f.render({value:{...pending,state:'unavailable'}});assert.equal(seen.current.report.state,'unavailable');assert.equal(seen.current.report.parts,null);
+ });
+});
+
+test('pending typed protocol refuses malformed counts state and retired complete preparation while preserving legacy complete rules',async()=>{
+ const pending={external:true,schema:'biolens-transcript-preparation/1',state:'pending',models:3,displayedModels:2,parts:null,geometryParts:null},seen={publishers:[],commits:0},Parent=reportTree(seen);
+ await mount(Parent,{},async()=>{
+  const active=seen.publishers.at(-1),before=seen.current.report;
+  for(const value of [{...pending,parts:0},{...pending,geometryParts:0},{...pending,state:'complete'},{...pending,displayedModels:4},{...pending,schema:'unknown'},{...pending,models:NaN}])await act(async()=>active.channel.publish(active.token,value));
+  assert.equal(seen.current.report,before);
+  await act(async()=>active.channel.publish(active.token,external,{currentModel:()=>null,currentPart:()=>null,isCurrent:()=>false}));assert.equal(seen.current.report,before);
+ });
 });
 
 function models(version='one',gate){return transcriptContextModels([{id:'source',kind:'genes',source:'SIMULATED',sourceVersion:version,[AUTOMATIC_PRESENTATION_GATE]:gate,features:[{id:'gene',name:'Same name',start:10,end:530,strand:'-',details:{transcriptModel:{id:'TX-A',status:'noncoding',strand:'-',exons:Array.from({length:129},(_,i)=>({start:10+i*4,end:12+i*4}))}}}]}],{min:0,max:600});}
