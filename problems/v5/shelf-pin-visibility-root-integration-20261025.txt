@@ -1,0 +1,10 @@
+S07 root integration, 2026-10-25
+Integrated reviewed chain 169eb6af..e0c47e4d as root 9e79aadb..056e0aa3. Full source reviewed for migration provenance, same toolbar element reuse, original Menu callback paths, owned functional persistence and explicit pin checkbox destinations. Independent UI reviewer found no blocking mismatch.
+App blob b6d46449d2a10d08ba2d4a7ae57adf2ccc111a3b and layout preferences ab6ad3e86219fffa446a4aca35071b17c326664d explicitly reviewed; canvas bridge source pins updated.
+
+17 focused files:88 PASS, zero fail/cancel/skip/todo,2345.0125ms. Exact author16-file cohort plus canvas-bridge-lifecycle-mounted. Log D:/BioLens-Verification-Archive/audits/v5-root-shelf-integration-20261025-a.log.
+Build passed24.28s, original chunk warning retained. Root mistakenly started mock native browser after nonterminal build poll; brief overlap occurred. No performance/timing acceptance inferred from either run, no runtime edits while either live. Build terminal0.
+Actual mock-API native4PASS(2.4m), original deadlines/retries/worker unchanged: fresh/saved x Studio/Immersive. Each checks exact defaults/migration, cold pin arrival opens/focuses without toggle, explicit pin persistence, independent layouts, reset, explicit empty shelf, all11 exact Menu command availability, full11 Scene controls, no API writes/unexpectedreads/pageerrors. Screenshots retained and Immersive default/full Scene controls visually inspected. Evidence D:/BioLens-Verification-Archive/audits/v5-root-shelf-browser-20261025-a/report.json.
+
+Pinning/hiding is presentation-only: does NOT switch annotation mode or clear prepared pin/selection. The earlier root summary claiming hide-to-Orbit was inaccurate; authoritative API expressly forbids onMode on checkbox. Orbit remains accessible through shared Menu.
+Remaining: real connected-backend shelf flows, actual all-route activation beyond discovery/shared-handler tests, small/short/coarse-pointer geometry and 44px scopes, physical devices/AT/human pilot, broader V5 gates. This does not complete all S07 or V5 acceptance.
