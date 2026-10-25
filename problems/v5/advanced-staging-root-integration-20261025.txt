@@ -1,0 +1,55 @@
+Root staged-edit source checkpoint,2026-10-25
+
+Core author98380d33..8f105332 integrated6db0f3c2..6c83b19a, owned comparison
+focus through62781ee9 and exact not-issued feedback hook through640b995a.
+Shared canonical splice validation extracted without altering original Number,
+DNA,range or100000-base checks. Private preparation receipts retain original
+factory target/source/actor and submitted bytes; preparation has no UUID/draft/
+journal/action. Confirmation remains original producer dispatch/ACK path.
+Exact not-issued cleanup is predispatch only and never marks unknown/saved work
+unsent. Generic typing/retry producer remains unchanged.
+
+Root17-file model/coordinates/history/edit-feedback/advanced cohort157PASS,
+2373.0429ms. Log v5-root-advanced-staging-integration-20261025-a.log under
+D:/BioLens-Verification-Archive/audits. Comparison DNA pre-wrap added7db113cd
+to keep bounded160-base excerpts plus context inside editor width; no native
+geometry/readability/AT acceptance inferred from this source style.
+
+Additional actual focus reds: author6ca19c9d13PASS2FAIL1023.7891ms and
+3fde2404 cumulative13PASS3FAIL1319.2075ms. Original UI reader or nearest reveal
+moves focus to another target then body; previous body fallback steals heading
+focus. Admission reader case occurs before layout, requiring observation from
+explicit request, not just a later committed layout reader.
+Root802efbc6 adds one transient request-owned focusin observation before first
+external current reader, sticky interruption through ref commit/reveal, and
+cleanup on failed/retired/superseded request, consumed focus, scope or unmount.
+No new scientific authority. Cancel cannot restore through interrupted intent.
+Root initial implementation14PASS2FAIL1120.5136ms retained-a (layout disposal
+incorrectly stopped successor observation). Corrected six-file cohort67PASS,
+1389.4541ms retained-b; final ref-missing/current-false exits explicitly clean
+observation. Logs v5-root-advanced-focus-interruption-20261025-{a,b}.log.
+Independent review/final cleanup controls requested before native acceptance.
+
+IMPORTANT incomplete App integration: App has not atomically wired prepared
+producer pair/reviewScope/strand/markNotIssued callback. The leaf currently takes
+its supported legacy local-preview fallback; pending/disjoint checks therefore
+remain at original producer confirmation in this intermediate source. This is
+not completion of first-click target validation. Root awaits the independently
+tested always-mounted preReact opening/source/selection scope bridge, then will
+wire all existing opening setter sites and producer pair together. Raw coordinate
+draft retention/atomic own-write receipt is separate ongoing work. Do not claim
+this checkpoint completes S12 or original browser target-guard cases.
+
+Build352cbbb3 PASS15.09s with original >1200kB chunk warning; precedes focusfix.
+Original transcript metadata nativeB5PASS1FAIL1.6min after readiness helper union:
+same Studio last-part disclosure closes after successful current action;
+pathcount0 for original20s expect. Four Gene/Helix cases and Immersive complete
+129-array/source/camera/geometry checks pass. Evidence retained
+D:/BioLens-Verification-Archive/audits/v5-root-original-transcript-metadata-browser-20261025-b
+This contradicts a claim that the helper union alone fixes the original failure.
+Source timing/selection transition remains under review; no repeated blind click,
+forceclick, retry, timeout increase or assertion removal.
+
+Full107 classifier startup/import timeout remains unresolved. No new full suite
+or native advanced completion claim. Original all26, science/performance/device/
+AT/human acceptance, prepared Inspector and funded loading/key stages stay open.
