@@ -1,0 +1,21 @@
+Integration96 root checkpoint - 2026-10-25
+
+Committed source d5bb3991. Original full selection tests/*.test.js, explicit
+Node22.23.4 and venv Python, original deadlines/concurrency/assertions unchanged.
+5307PASS, zero fail/cancel/skip/todo; 51559.9398ms.
+D:/BioLens-Verification-Archive/audits/v5-ninetysixth-integration-units-stage-20261025-a/result.json
+and siblingtest.log. Result.exitCode0, environmentRestoredtrue. Package-only
+launcher source identity supplemented by root committed source above; user dirty
+three private V4 verifier/bootstrap/stop files remain excluded from root commits.
+
+Production build for this runtime batch PASS22.93s with original chunk warning;
+exact16-file ordinary-growth cohort100PASS1443.7305ms. See original-growth root
+receipt for exact source review and unmodified startup J2P2F browser evidence.
+Earlier full95 ancestry loading timeout and full94 startup timeout remain valid
+failed observations; this later pass does not establish their causes or erase
+them. Full startup physical lifetime acceptance remains incomplete.
+
+Not V5 completion: urgent disjoint annotation stale-target regression remains
+red in isolated reviewer source; complete canonical transcript/part staging and
+toolbar pin/visibility work are pending. Original all26family performance,
+scientific correctness, native/device/AT/human and other explicit V5 gates remain.
