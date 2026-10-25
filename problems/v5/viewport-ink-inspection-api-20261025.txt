@@ -77,8 +77,18 @@ Restore saved view location:
   Issued async completion does not block another read-only inspection; old
   errors cannot attach to a new local inspection ticket.
 
+Child focus successor (see viewport-ink-focus-review-20261025.txt): private
+listRootRef/inspectionRef/headingRef are returned only to the actual ink list.
+Explicit Inspect uses current nearest reveal then a fresh guard before heading
+focus. Separate Close return ticket preserves the original occurrence/opening
+while its inline region unmounts; it requires the literal connected visible
+invoker. No new App prop, timer or global fallback is required by this successor.
+Observed occurrence replacement also retires the local opening, so values
+returning in a later render do not constitute a new explicit Inspect.
+
 Integration proof still required: actual App hook placement/current refs,
 canonical event/neutral ACK/clone/replay/source ABA, actual navigation payload
-and no-POST/view-only ledger where appropriate. Literal heading/invoker focus,
-native keyboard/close return, narrow geometry, AT/human/device and all 26-family
+and no-POST/view-only ledger where appropriate. Controlled heading/invoker focus
+is qualified in the successor receipt; native keyboard/close return, narrow
+geometry, AT/human/device and all 26-family
 acceptance remain open. No App or native result is claimed by this child API.

@@ -1,0 +1,78 @@
+S11 owned inspection focus successor - 2026-10-25
+
+Isolated base: child/API frozen through 964b76f9. No App/source-pin/native/
+server/build/full-suite changes. Parent read scope and Restore bridge remain
+unimplemented. These controlled assertions do not establish native focus,
+scroll clipping, keyboard sequence, AT, device or all-V5 acceptance.
+
+Ordered successor commits:
+311d0325 actual composed focus red
+dbe40110 owned literal heading/return-ticket source
+c92a790f focus replacement/visibility/cleanup controls
+03fed2c0 explicit nearest-reveal red
+5eabe37f nearest reveal and fresh focus/root checks
+7b18de67 observed occurrence ABA red (bounded assertion)
+35eb7d62 retire replaced local inspection opening
+cf07373f same-owner reopening, original proof arguments, StrictMode controls
+
+Only two production files change: src/use-viewport-ink-inspection.js and
+src/ViewportInkList.jsx. Native list/inspection/heading refs stay local. The
+existing createOrdinarySurfaceFocus owns its normal one-shot RAF return; no
+new timer, global query, DOM clone, source owner or navigation state is added.
+
+Explicit Inspect commits one current opening and literal invoker. It reveals
+the actual read-only heading nearest, rechecks source/occurrence/opening/root,
+visibility and intervening focus, then focuses it with preventScroll. List
+arrival and neutral renders do neither reveal nor focus. Source retirement or
+new focus during scroll prevents the subsequent focus transfer.
+
+Close uses a separate bounded return ticket after retiring the inspection
+opening. Return requires the same source occurrence/owner/opening and the exact
+connected visible literal button. mayRestore refuses unavailable invokers, so
+the shared helper does not execute its fallback query. New opening/owner,
+unrelated focus or unmount cancels pending work. Old Close cannot adopt a new
+opening even under the same outer owner. Native Escape behavior is not proven
+or added by this successor; the original broader keyboard gates remain.
+
+Retained actual results:
+- Initial actual component/ref focus baseline: 12 passed / 1 failed, 496.3745
+  ms. Arrival did not focus; explicit Inspect created the real heading but left
+  focus at its button. viewport-ink-focus-baseline.log.
+- First successor: 13/13, 515.5573 ms. Expanded visibility controls reached a
+  real hidden-origin failure, 6/7, 434.284 ms. Requiring a still-visible origin
+  fixed it; expanded original/inspection/data/focus cohort 23/23, 498.0266 ms.
+- Nearest-reveal actual invocation baseline 7 passed / 2 failed, 479.2821 ms.
+  Same unchanged tests after explicit reveal/recheck: 25/25, 1132.6023 ms.
+- An added observed occurrence A-to-B-to-A test initially used a host-object
+  deep assertion. Formatting its cyclic controlled host graph failed with
+  Array buffer allocation failed: 9 passed / 1 failed, 43278.1575 ms. This is
+  an author assertion-formatting failure, not the product counterexample.
+  The attempt is retained, not silently replaced.
+- The SAME logical oracle changed only to assert.ok(node===undefined), avoiding
+  host formatting. It reached a genuine 0/1 failure, 305.6539 ms: after a
+  committed occurrence replacement, returning old values resurrected/focused
+  the old local opening without a new Inspect. Local committed replacement now
+  retires that opening. Parent pre-React event ABA guard is still required.
+  The then-combined cohort passed 26/26, 537.5069 ms.
+- Extra StrictMode control first returned 28 passed / 1 failed, 569.062 ms.
+  Bounded diagnostic showed exactly button/h4 focus calls, then body, with the
+  heading still connected. The controlled host had modeled layout-effect
+  replay cleanup as physical DOM removal and explicitly reset activeElement.
+  Changed ONLY the host's physical connection bookkeeping to insertion lifetime;
+  layout/ref replay remains real. No product change for that adapter failure.
+
+Final exact command (all four files exist):
+node --test tests/viewport-ink-focus-mounted.test.js tests/viewport-ink-inspection-data.test.js tests/viewport-ink-inspection-mounted.test.js tests/viewport-ink-list.test.js
+Result: 29 passed / 0 failed / 0 skipped, 604.1272 ms.
+Runtime: explicit C:/Program Files/nodejs/node.exe v22.23.4.
+Retained output directory: D:/BioLens-Verification-Archive/audits/
+Final log: viewport-ink-focus-final-frozen.log.
+Earlier logs: viewport-ink-focus-expanded-first.log,
+viewport-ink-nearest-reveal-baseline.log,
+viewport-ink-observed-occurrence-baseline.log,
+viewport-ink-observed-occurrence-bounded-baseline.log,
+viewport-ink-focus-strict-final.log. Source metadata contains no benchmark claim.
+
+Remaining integration: actual verified App read-scope/complete-prefix/ink-event
+retirement and neutral ACK proof, saved-view Restore representability/bounds,
+actual native focus/scroll/Close/Escape and full original S01-S26 requirements.
