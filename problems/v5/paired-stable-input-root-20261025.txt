@@ -26,3 +26,13 @@ actual source/model/selection ownership transitions. Do not filter failed body
 history or weaken all-body assertions to manufacture a pass. Prior full90
 5215PASS and build remain their earlier source checkpoint, not proof of these
 native requirements. Loading acceptance and full V5 remain open.
+
+Diagnostic B (separate Studio editor only):0PASS1FAIL15219.079ms, same519.
+Report D:/BioLens-Verification-Archive/audits/v5-root-paired-stable-diagnostic-20261025-b/report.json.
+Four committed dependency rows, no overflow. SelectA owner11/model14/features18;
+overlayB owner19/model20/features21. ReferenceOwner9,remoteCurrent10,capture12,
+selected13,sourceKey15,modelKey16,brand17 remain identical. This identifies
+actual model/features object replacement at overlay publication as a concrete
+ownership dependency transition, unlike earlier diagnostic F which saw none.
+It supports the reprojected unchanged-source hypothesis; exact fix still needs
+source/funding/scientific lifetime review and original failing assertions.
