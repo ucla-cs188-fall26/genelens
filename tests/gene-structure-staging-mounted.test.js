@@ -4,6 +4,7 @@ import {act} from 'react';
 import {createRequire} from 'node:module';
 import {mountedSceneEvidence} from './helpers/staged-scene-fixture.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+import {transcriptContextModels} from '../shared/transcript-context.js';
 const THREE=createRequire(import.meta.url)('three');
 const mountedGene=run=>mountedSceneEvidence(run,{renderer:'GeneStructure'});
 const event=mesh=>({instanceId:0,object:mesh,intersections:[{object:mesh,instanceId:0}],point:new THREE.Vector3(1,2,3),ctrlKey:true,stopPropagation(){}});
@@ -52,4 +53,11 @@ test('actual GeneStructure reflects committed inspection permission changes with
  const gene={id:'TX',name:'TX',start:5,end:12,strand:'+',details:{transcriptModel:{id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:12}]}}};await f.render({canInspectTranscript:()=>true,data:{...f.props.data,tracks:[{id:'genes',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[gene]}]}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh);assert.equal(mesh.visible,true);
  await f.render({canInspectTranscript:()=>false});assert.equal(mesh.visible,false,'current permission revocation must notify physical gate subscribers');mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,0);
  await f.render({canInspectTranscript:()=>true});assert.equal(mesh.visible,true);mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1);
+}));
+
+test('actual canonical producer replacement retires fixed sourceRecordKey gene geometry and version callbacks without scientific gate',()=>mountedGene(async f=>{
+ const first={id:'genes',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[{id:'TX',sourceRecordKey:'fixed-original-key',name:'TX',sourceVersion:'v1',start:5,end:12,strand:'+',details:{transcriptModel:{id:'TX',status:'noncoding',strand:'+',cdsSegments:[],exons:[{start:5,end:12}]}}}]};
+ const options={min:0,max:36},models=transcriptContextModels([first],options);await f.render({data:{...f.props.data,tracks:[first]},transcriptModels:models});await f.scheduler.drain();const old=f.transcriptMeshes()[0];assert.ok(old);const click=old.__r3f.handlers.onClick,raycast=old.raycast,ray=f.instanceRayFor(old);click(event(old));assert.equal(f.selected.length,1);
+ const next=structuredClone(first);next.sourceVersion='v2';next.features[0].sourceVersion='v2';next.features[0].details.transcriptModel.exons[0].end=11;const replacement=transcriptContextModels([next],options);assert.notEqual(replacement,models);assert.notEqual(replacement[0],models[0]);assert.equal(replacement[0].sourceRecordKey,models[0].sourceRecordKey);assert.equal(models[0].details.transcriptModel.exons[0].end,12,'published old graph remains unchanged');
+ await f.render({data:{...f.props.data,tracks:[next]},transcriptModels:replacement});click(event(old));assert.equal(f.selected.length,1);const stale=[];raycast.call(old,ray,stale);assert.equal(stale.length,0,'captured original raycast cannot borrow a new model epoch');const current=f.transcriptMeshes()[0];assert.ok(current);current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,2);assert.equal(f.selected[1][0].end,11);assert.equal(f.selected[1][0].details.source.version,'v2','original geometry payload records source version inside details.source');
 }));
