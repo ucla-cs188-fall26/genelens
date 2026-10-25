@@ -1,0 +1,92 @@
+Original S24 recorded History filters, API/regression proposal, 2026-10-25
+
+Source snapshot99a8682b. Original specs/v5/biolens-menu-audit-v5.txt S24 requires
+filters by edits/annotations/navigation/analysis/actor. Current actual
+WorkspaceHistoryPanel.jsx129+ reverses every event with no filter controls.
+Recorded labels, canonical exact edit comparison and their ownership are
+implemented; do not describe these corrected lanes as still missing.
+No product/App/source pin/native/config change in this proposal checkpoint.
+
+Actual baseline tests/history-filter-controls-mounted.test.js
+3cases1PASS2FAIL803.2723ms. First case reaches ALL7 original occurrences in
+reverse order, invokes original revisions7..1 and retains duplicate IDs before
+missing family control. Second reaches correct full-prefix changed-source-scale
+label before missing actor control. Later filtered-row/scale/revision assertions
+are UNREACHED, not proof of correct filtering. Third passes actual closed fold
+avoidance and exact comparison retirement on changed literal initial while a
+distinct proposed filter presentation owner is unchanged. Real History/full
+children/hooks execute with controlled native hosts and callback boundary; no
+browser focus or actual App filter bridge/permissions proof. Supplied new owner
+props are currently ignored by old product, not invented implemented authority.
+
+Minimal exact proposed APIs, review before product
+WorkspaceHistoryPanel adds filterOwner and isCurrentFilterOwner(expectedOwner).
+Root makes a separate private memo owner for verified auth session pointer,
+actual actor ID and workspace ID ONLY; excludes historyIndex, head revision,
+ordinary view/hover/selection/DNA receipts and layout. Scope reader checks exact
+session/verified actor/statusIdentity/workRef before and after metadata readers.
+This is readonly presentation lifetime, never edit/scientific eligibility.
+Do not reuse workspaceCommands owner (depends historyIndex), sceneCardContext
+headState, or existing strict comparison historyOwner([historyInitial]).
+Full-head JSON can replace literal initial on harmless reads: filters should
+retain choice; exact comparison MUST still retire as current code requires.
+
+Commit current filter owner in insertion effect, no render authority writes.
+Every change/clear callback captures literal owner and rereads synchronous
+current predicate, then final committed identity before publishing local state.
+Old A/B/A callbacks may not clobber replacement document's filter. Local state
+bound per-owner means another owner's choices are not adopted. Close/open keeps
+current document filters and scroll; original default All/All unchanged.
+Supplied invalid/incomplete owner scope denies filter changes with nearby reason,
+not hidden History or scientific permission gating. Legacy omitted props keep
+existing readonly callers valid; production App must use real full scope.
+
+Controls
+Filter recorded actions: all, edits, annotations, navigation, analysis, other.
+Filter recorded actors: all, unavailable, actor:<literal recorded userId>.
+Prefix prevents reserved-value collisions (an actor ID literally all is valid).
+Same-name different actors remain distinct; use stable qualifiers/full identity
+disclosure rather than collapse by name. Missing/nonstring identity stays an
+honest unavailable bucket; do not infer actor from current user or later state.
+Clear filters is purely local. Show N of M recorded events and active criteria;
+zero means no recorded rows match, never biological absence or missing history.
+An explicitly selected revision outside filter remains selected with explanation;
+no implicit navigation/return-live or removal of its exact comparison.
+
+Metadata-only implementation boundary
+Suggested helper historyFilterRows(events) returns original event reference,
+original index, bounded metadata-known family Set and literal actor identity.
+Do not copy/reduce/replay DNA, read sequence/features, invoke getters or serialize
+payloads. Known edit/annotation/navigation/analysis keys derive actual recorded
+types; other/unknown remains filterable. For batch inspect ONLY existing bounded
+actions/type metadata, preserve actual nested limits (existing label helper
+uses depth32/action1000), never manufacture one subevent per action. A mixed
+transaction can match several families but appears ONCE per original occurrence.
+Malformed/unknown metadata stays Other/unknown, not guessed scientific truth.
+
+IMPORTANT order: retain historyEventSummaries over COMPLETE prefix as currently
+memoized; filter indexed rows AFTER that, then reverse. Summaries[originalIndex],
+original order/revision callbacks and duplicate occurrence keys stay exact.
+Never refold only filtered events: hiding a track addition would mislabel its
+later real scale update. No relabeling recorded analysis as new computation.
+No extra fold while hidden or on unchanged metadata/filter-only renders; original
+exact comparison memo/owner/focus behavior remains. No new saved field/store,
+network/model action, viewPOST or scientific state mutation from filtering.
+
+Expanded tests required AFTER root protocol review
+All/default identity/order/duplicates retained; each family and mixed/unknown
+batch; same-name actors and unavailable identities; reserved-ID values. Actor B
+filter hides source addition A but scale row retains original full-prefix label;
+original selection callback uses real revision/index. No implicit replay change.
+Current close/open/neutral ACK/initial clone preserve filter; source/session/
+workspace ABA denies retained callbacks before React. Exact initial replacement
+retires comparison independently; pending comparison cannot steal new focus.
+Metadata getters/DNA/features not visited by new helper; no hidden fold. No
+science/HTTP writes from filter/clear. Actual App owner bridge then native both
+layouts with mixed recorded rows and full original revision ledger. Large-list
+responsiveness, accessibility, device/AT/human/full26-family gates stay open.
+
+No extra version merely for status: this is original S24 missing implementation
+and a scope-preserving contract, not new requirements or completion. Root owns
+Export, Loading and final App merge. Account S23 remains a separate reviewed
+successor/native-pending lane and is not imported into this tree.

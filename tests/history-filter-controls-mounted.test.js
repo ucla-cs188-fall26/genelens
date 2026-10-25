@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {act} from 'react';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+
+const rows=all=>all.filter(node=>node.type==='button'&&node.props.className!==undefined&&/revision \d/.test(chromeText(node)));
+const revision=row=>Number(chromeText(row).match(/revision (\d+)/)[1]);
+const props=(initial,events,onSelectEvent=()=>{})=>({open:true,historyInitial:initial,events,headRevision:events.length,historyIndex:null,playing:false,speed:1,readOnly:true,diffFrom:0,diff:[],bookmarks:[],bookmarkName:'',onSelectEvent});
+function recorded(){
+ const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-filter',start:0,sequence:'AACCGGTT'}}),track={id:'SIMULATED-source',source:'SIMULATED',sourceVersion:'A',label:'SIMULATED signal',type:'bigWig',units:'fixture units',features:[]};
+ const event=(revision,type,payload,userId)=>({id:'SIMULATED-event-'+revision,revision,type,payload,userId,userName:userId?'Same recorded name':undefined,time:1700000000000+revision});
+ const events=[event(1,'track',track,'SIMULATED-actor-A'),event(2,'view',{center:4},'SIMULATED-actor-B'),event(3,'annotation',{kind:'highlight',start:1,end:3,label:'SIMULATED'},'SIMULATED-actor-A'),event(4,'track',{...track,scaleLock:[-2,2]},'SIMULATED-actor-B'),event(5,'edit',{start:0,end:1,sequence:'T'},'SIMULATED-actor-B'),event(6,'training',{id:'SIMULATED-model',status:'complete'},undefined),event(7,'view',{center:5},'SIMULATED-actor-A')];
+ events[6].id=events[1].id;return {initial,events};
+}
+
+test('actual default History retains every original occurrence/revision/order before requiring family/actor filters',async()=>{
+ const {initial,events}=recorded(),snapshot=structuredClone({initial,events}),selected=[],owner={};
+ await mountedChrome('WorkspaceHistoryPanel',{...props(initial,events,value=>selected.push(value)),filterOwner:owner,isCurrentFilterOwner:value=>value===owner},async({all,env})=>{
+  const current=rows(all);assert.deepEqual(current.map(revision),[7,6,5,4,3,2,1]);for(const row of current)await act(async()=>row.props.onClick());assert.deepEqual(selected,[7,6,5,4,3,2,1]);assert.equal(events[6].id,events[1].id,'original duplicate occurrences are retained');
+  assert.ok(env.nativeNodes().find(node=>node.tag==='select'&&node.props['aria-label']==='Filter recorded actions'),'History needs the original S24 event-family filter');
+  assert.ok(env.nativeNodes().find(node=>node.tag==='select'&&node.props['aria-label']==='Filter recorded actors'),'History needs the original S24 actor filter');
+ });assert.deepEqual({initial,events},snapshot);
+});
+test('actual full-prefix source-scale label stays tied to original row when filtering same-name actor identities',async()=>{
+ const {initial,events}=recorded(),selected=[],owner={};
+ await mountedChrome('WorkspaceHistoryPanel',{...props(initial,events,value=>selected.push(value)),filterOwner:owner,isCurrentFilterOwner:value=>value===owner},async({all,env,render})=>{
+  assert.match(chromeText(rows(all).find(row=>revision(row)===4)),/changed a source scale/,'canonical full-prefix label is correct before filtering');
+  const actor=env.nativeNodes().find(node=>node.tag==='select'&&node.props['aria-label']==='Filter recorded actors');assert.ok(actor,'exact actor filter must exist despite equal displayed names');
+  await act(async()=>actor.props.onChange({target:{value:'actor:SIMULATED-actor-B'}}));const filtered=rows(await render({}));assert.deepEqual(filtered.map(revision),[5,4,2]);assert.match(chromeText(filtered.find(row=>revision(row)===4)),/changed a source scale/,'do not fold a filtered prefix that omits the source addition');
+  await act(async()=>filtered.find(row=>revision(row)===4).props.onClick());assert.deepEqual(selected,[4]);
+ });
+});
+test('actual closed History does not fold and exact comparison still retires when its literal initial owner changes',async()=>{
+ const initial=initialState(),load={id:'SIMULATED-load',revision:1,type:'load',payload:{genome:'custom',chrom:'SIMULATED-filter',start:0,sequence:'AACCGGTT'}},edit={id:'SIMULATED-edit',revision:2,type:'edit',payload:{start:2,end:4,sequence:'T'}};edit.inverse=inverseAction(applyAction(initial,load),edit);
+ let headerFolds=0,comparisons=0;const events=Object.defineProperties([load,edit],{map:{value:function(...args){headerFolds++;return Array.prototype.map.apply(this,args);}},flatMap:{value:function(...args){comparisons++;return Array.prototype.flatMap.apply(this,args);}}}),owner={};
+ await mountedChrome('WorkspaceHistoryPanel',{...props(initial,events),open:false,filterOwner:owner,isCurrentFilterOwner:value=>value===owner},async({render})=>{
+  assert.equal(headerFolds,0);assert.equal(comparisons,0);let all=await render({open:true});assert.equal(headerFolds,1);
+  await act(async()=>all.find(node=>node.props['aria-label']==='Inspect recorded DNA edit SIMULATED-edit').props.onClick());assert.equal(comparisons,1);all=await render({});assert.ok(all.some(node=>node.props['aria-label']==='Recorded DNA edit comparison'));
+  await render({open:false});assert.equal(headerFolds,1);assert.equal(comparisons,1);all=await render({open:true,historyInitial:structuredClone(initial)});assert.equal(headerFolds,2);assert.equal(comparisons,1,'filter presentation owner cannot revive the old exact comparison');assert.equal(all.some(node=>node.props['aria-label']==='Recorded DNA edit comparison'),false);
+ });
+});
