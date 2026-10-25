@@ -58,6 +58,14 @@ test('every first-cohort automatic leaf focuses its actual original field withou
 test('all local layout leaves focus current native fields/actions; unavailable endpoints explain without reorder/reset',()=>mounted(async f=>{
  for(const leaf of workspaceSettingsLeaves.filter(row=>row.panel==='layout-arrangement')){await f.render(leaf.id);assert.equal(f.focuses.length,1,leaf.id);const target=f.focuses[0];assert.equal(target.props['data-settings-control']||target.props['data-settings-unavailable'],leaf.id);assert.equal(f.writes,0);}
 },{layout:true}));
+
+test('cold exact pin arrival reveals customization before focusing the original checkbox once without pinning',()=>mounted(async f=>{
+ const id='settings.layout.shelf.frame.pinned';await f.render(id);
+ assert.equal(f.focuses.length,1);const field=f.focuses[0];assert.equal(field.props['data-settings-control'],id);assert.equal(field.props.checked,true);
+ const details=[...f.nodes].find(node=>node.tag==='details');assert.equal(details.props.open,true);assert.equal(f.writes,0);
+ await f.render(id,{}, {reuseRequest:true});assert.equal(f.focuses.length,0);assert.equal(f.writes,0);
+ await act(async()=>field.props.onChange({target:{checked:false}}));assert.equal(f.writes,1);assert.equal(f.changes[0].shelfPins.includes('frame'),false);assert.equal(f.changes[0].shelfPins.length,10);
+},{layout:true}));
 test('off prerequisites focus real enable controls and explain without enabling or changing default mode',()=>mounted(async f=>{
  for(const [id,key,group]of [['settings.orfs.code','orfs','settings.orfs'],['settings.guides.pam','guides','settings.guides'],['settings.primers.template','primers','settings.primers']]){await f.render(id,{settings:{motifs:true,backgroundMode:'uniform',[key]:false}});assert.equal(f.focuses.length,1);assert.equal(f.focuses[0].props['data-settings-destination'],group);assert.equal(f.focuses[0].props.checked,false);assert.ok([...f.nodes].some(node=>node.props['data-settings-prerequisite']===id));}
  await f.render('settings.motifs.background.a',{settings:{motifs:true,backgroundMode:'uniform'}});assert.equal(f.focuses[0].props['data-settings-control'],'settings.motifs.background');assert.equal(f.focuses[0].props.value,'uniform');assert.equal(f.writes,0);
@@ -69,7 +77,7 @@ test('wrapping retains actual native values/handlers/identity; consumed requests
  await f.render('settings.orfs.code');await act(async()=>f.focuses[0].props.onChange({target:{value:'2'}}));assert.equal(f.changes[1].orfConfig.geneticCode,2);assert.deepEqual(f.changes[1].orfConfig.frames,[1,2,3]);
 }));
 test('layout reset and reorder still require their explicit native action after arrival',()=>mounted(async f=>{
- await f.render('settings.layout.reset');assert.equal(f.writes,0);await act(async()=>f.focuses[0].props.onClick());assert.equal(f.writes,1);assert.deepEqual(f.changes[0],{panelWidths:{inspector:290,tools:650},windowSizes:{},shelfOrder:[],shelfDensity:'comfortable',cardPositions:{}});
+ await f.render('settings.layout.reset');assert.equal(f.writes,0);await act(async()=>f.focuses[0].props.onClick());assert.equal(f.writes,1);const {shelfPins,...originalReset}=f.changes[0];assert.deepEqual(originalReset,{panelWidths:{inspector:290,tools:650},windowSizes:{},shelfOrder:[],shelfDensity:'comfortable',cardPositions:{}});assert.deepEqual(shelfPins,['orbit','select','dock','frame']);
  await f.render('settings.layout.shelf.frame.earlier');assert.equal(f.writes,1);await act(async()=>f.focuses[0].props.onClick());assert.equal(f.changes[1].shelfOrder.at(-2),'Frame opened DNA');
 },{layout:true}));
 test('actual React19 callback-ref cleanup is forwarded exactly once without extra null callbacks',()=>mounted(async f=>{
