@@ -14,7 +14,9 @@ export function* collectGeneStructureModelsWork({state,data,chromosomeOverview},
     const genes=chromosomeOverview.genes||[];
     for(let i=0,length=genes.length;i<length;i++){
       const receipt=work.step('gene-catalogue-overview');if(receipt){yield receipt;work.check();}
-      if(i in genes)records.push({...genes[i],transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}});
+      // Original map skips holes, then spread materializes them as undefined.
+      // Keep the ensuing original merge error rather than silently dropping it.
+      records.push(i in genes?{...genes[i],transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}}:undefined);
     }
   }
   const tracks=data?.tracks||[];
