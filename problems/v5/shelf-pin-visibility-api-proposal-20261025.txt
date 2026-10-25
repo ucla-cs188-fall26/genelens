@@ -1,0 +1,99 @@
+S07 persistent tool shelf choices — API/protocol proposal, 2026-10-25
+Source base09993c9c, actual original menu-auditS07 lines92–95 and IMM01–03/IMM10/
+MENU13 authoritative. Numeric slice now independently root native2PASS22176.75ms;
+this does NOT complete pin/visibility/minimal-default or full S07 acceptance.
+No production/App/CSS/pins changed in this checkpoint. Root review precedes hiding.
+
+Source findings:
+- StudioChrome.jsx17–38 sorts then renders all11 original buttons. No visibility
+  choice. shared/layout-preferences.js presentationKeys/defaults/normalizer only
+  shelfOrder/shelfDensity; stable11IDs already in arrangement-shelf.js.
+- Same WorkspaceViewportToolbar is used inline Studio and full Scene controls.
+  Blindly filtering it would remove tools from their fallback control surface too.
+- Actual Menu/command registry lacks Orbit molecule. bindWorkspaceMenuCommands
+  rejects onChooseTool('orbit') and onChooseTool('select'); its select route is
+  onSelect Base-snapped range. Shelf select uses actual chooseTool('select'), which
+  also clears numeric pin boundary/context. Do not claim exact callback equivalence
+  merely because both end with interactionMode select. Close this route gap BEFORE
+  any selected shelf item can be hidden. Existing other labels are not blanketproof.
+
+Recommended concrete defaults and rationale, subject to root review:
+- New/reset Studio: orbit,select,dock,frame. Four distinct common tasks: navigate
+  without editing, select a locus, open the canonical sequence editor, recover/frame
+  the opened locus. Annotation modes are intentionally prepared tasks, and source/
+  properties/history have complete shared Menu routes; they need not all persist.
+  This is a proposed product choice, not a measured optimality/user-preference claim.
+- New/reset Immersive: [] so default remains actual three primary controls and no
+  vertical rail. Deliberately chosen nonempty pins may show an OPTIONAL compact
+  shelf; never resurrect all11 merely because a user once had Studio preferences.
+- Existing saved Studio arrangement lacking field: migrate to all11, preserving
+  today's intentional accessible arrangement rather than silently removing it.
+  Existing saved Immersive lacking field: [] preserving today's absent rail.
+  Fresh user legacyView fallback must use fresh defaults, not classify as oldsaved.
+  Deliberate named reset uses new minimal defaults for exactly that named layout.
+- Explicit [] means no persistent tools, not unspecified/default. Unknown IDs and
+  duplicates normalize against exactly11stableIDs with bounded storage; order stays
+  original independent shelfOrder. Invalid metadata cannot create new command IDs.
+  Existing other preferences/drafts/pinned scientific content remain unchanged.
+
+Proposed data/API:
+shared arrangement-shelf exports bounded defaultShelfPins(layout), normalizeShelfPins
+and explicit map stable shelfID -> actual shared command route. New local-only
+presentation key shelfPins (IDs, max11); splitPresentation excludes it from saved
+view events. Original preference store/writer remains sole state/persistence owner.
+No scientific store/schema/field or provider changes.
+StudioToolShelf additive visibleToolIds; omitted preserves legacy all11 caller
+behavior, explicit[] no tools. Keep same actual original callbacks/pressed/busy/
+drag semantics. Full Scene controls explicitly remains ALL11 regardless pins.
+Persistent Studio receives filtered choice. Optional nondefault Immersive pins use
+same actual controls, not another mode/state owner; default remains no optional rail.
+Measured layout/occlusion/44px and default chrome union need actual native proof.
+Do not reuse a sidebar height/inset helper blindly for a differently shaped shelf.
+
+Exact shared-route requirement before hiding:
+Add actual connected Orbit and exact chooseTool select preparation routes through
+existing menu callback adapter/registry, not a no-op alias, mutation or timer. Proposed
+IDs view.tool.orbit / view.tool.select (final IDs reviewable). Existing Base-snapped
+range route stays unless separately reviewed; do not silently change its callbacks.
+Existing pin/highlight/text/draw/dock/collection/properties/history/frame routes each
+must be proven against actual original callback/args and applicable reasons. Orbit
+remains reachable even if ALL buttons unpinned, so active annotation mode cannottrap.
+Command checked/busy/replay/readOnly presentation derives existing shared resolver;
+no duplicated authority predicates. Hidden means presentation only: no onMode,
+selection clearing, cancellation, frame, job/action or evidence read on checkbox.
+
+Actual preferences controls and focus:
+Existing11rows retain native Earlier/Later and order. Add actual per-row checkbox
+'Keep [original tool label] in tool shelf', stable exact destination
+settings.layout.shelf.<stableID>.pinned alongside existing earlier/later IDs.
+Every new leaf gets complete shared metadata/current named-layout scope/persistence,
+actual checkbox ref and same provider. Arrival only reveals/focuses; never toggles.
+A native local Customize tool shelf disclosure can reduce22/33 always-visible
+controls, BUT must use existing one-shot reveal-before-focus/readiness for ALL
+original22+new11 exact fields, retaining user open/scroll and exact retirement.
+Do not close an original route just to collapse a dense list. No blanket prefix
+consumption. Bounded native details ordinary markup, not a fake ARIA listbox/menu.
+
+Mutation/lifetime:
+Reuse approved actual verified session/actor/layout+literal modal metadata and
+readLocalPresentationIdentity pending/current reader. Root current guard owns
+permission, local writer retains gesture/composition/storage barriers. Every retained
+checkbox/reorder callback denies retired owner/layout/modal before React, including
+ABA; neutral same-scope renders/current callbacks survive. Use actual writer's
+functional update to compose different checkbox changes against latest arrangement
+without a second pin store; exact target checked boolean, not toggle stalearray.
+Recheck owner inside that actual updater; stale updater must not cross layout/actor.
+Scope malformed/unknown handling and legacy omitted metadata explicitly.
+
+Regression acceptance before product/root review:
+Actual current component has22reorder controls and original button effects, then
+fails missing11pincheckbox/visibleToolIds behavior. Actual shared Menu current pin
+positive then missing exact Orbit/select route counterexample. Pure currentprefs
+retain existing arrangement science/private split; new default/migration tests stay
+explicit proposed until reviewed. Implementation cases include all11 per-control
+search/ref/no-toggle, hiddenitem actual shared callback once/currentdisabledreason,
+full Scene controls stillall11, Studio/Immersive independent pins/order and reset,
+no source/job/network writes, empty selection and active hidden mode retention,
+neutral/actor/layout/modal/localintent/reentrant negatives. Native complete Menu
+activation routes/defaultquietness/optionalpin geometry laterroot. AT/physicaltouch/
+human/performance/full26-family gates remain open; no new version merely for status.
