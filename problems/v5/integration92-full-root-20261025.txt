@@ -1,0 +1,25 @@
+Full integration92 root checkpoint — 2026-10-25
+
+Verified source89c18a69; laterc28d7274 documentation only during execution.
+Original complete unit selection via explicit Node22.23.4/existing venvPython,
+same deadlines/retries/thresholds, classifier diagnostics enabled.
+5248PASS0FAIL/cancelled/skipped/todo71032.4322ms. Evidence
+D:/BioLens-Verification-Archive/audits/v5-ninetysecond-integration-units-stage-20261025-a
+contains original test.log/result.json. Full91 failed source-pin checkpoint
+retained separately; only reviewed pin corrected with original assertions.
+Same-runtime production buildPASS19.99s; existing >1200kB chunkwarning unchanged.
+Log D:/BioLens-Verification-Archive/audits/v5-root-build-20261025-b.log.
+
+Checkpoint includes GeneStructure first staged consumer and scientific gates,
+History leaf+neutral callback controls (NOT fullApp persistence/settingsfocus),
+BED omission inventory, same-plan VCF review and funded unchanged-feature
+continuity. Actual stable native C2PASS2FAIL: editors both pass; viewer ordinary
+read lifetime still fails on selection reorder. No broad native acceptance.
+Original startup cases, physicalHTTP/device/performance/scientific/AT/human and
+all original V5 requirements remain authoritative. Generic semantic cache held.
+
+Ongoing owners: parallel reviewer implementing approved ordinary physical-union
+identity while preserving scientific order, UI reviewer fixing separate stable
+History presentation/replay arrival, Gene reviewer preparing full CPU stages.
+Fullgoal remains active and incomplete. Three preexisting user-dirty v4files
+remain excluded; no evidence/dependency cleanup or threshold change performed.
