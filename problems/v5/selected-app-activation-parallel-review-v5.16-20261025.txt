@@ -1,0 +1,51 @@
+V5.16 — ordinary complete-model physical lifetime candidate
+
+Root integrated bounded feature ownership and independently recorded74PASS.
+Unchanged stable-input native C now has both EDITORS PASS, both VIEWERS FAIL at
+the preserved ordinary-A cancellation assertion. This qualifies the editor fix;
+it does not qualify all selected-reference requirements or startup workloads.
+
+Actual ordinary red: 7dda34c7,12PASS1FAIL814.4235ms. API dd98f527 reviewed and
+approved before product. The actual test changes scientific ordered models
+[A,B] -> [B,A] while both remain privately source-qualified. Original ordinary
+effect aborted its existing demand solely on ordered serialized identity.
+
+Candidate changes only physical lifetime in qualified paired mode. Derive an
+ordinary identity from the ALREADY serialized original request: parse it, retain
+all context, sort full model JSON strings retaining multiplicity. Model objects
+and toJSON are not reread; no cache/fingerprint/name/cap substitutes semantics.
+Original scientific ordered identity/models/worker key stay unchanged. Ordinary
+union acquisition omits chosen selection; separate selected demand still moves
+to B. Unqualified/unpaired retains original identity and acquisition behavior.
+
+Physical completion remains under its captured physical identity/authority/read
+scope. Each new scientific use is qualified with current full authority and the
+original ordered scientific identity. Old worker/output callbacks keep captured
+qualification. No full scientific epoch, costs, partitions or caps weakened.
+
+Exact focused cohort:72PASS,0fail/cancel/skip/todo,959.6551ms.
+Log D:/BioLens-Verification-Archive/audits/v5-ordinary-union-lifetime-focused-20261025-a.log
+Files:
+tests/automatic-evidence-catalog-handover-mounted.test.js
+tests/transcript-ordinary-request-identity.test.js
+tests/automatic-reference-scope-overlay-mounted.test.js
+tests/automatic-analysis-hook-worker-mounted.test.js
+tests/automatic-analysis-hook.test.js
+tests/transcript-reference.test.js
+tests/transcript-read-scope.test.js
+tests/automatic-transcript-dependency-mounted.test.js
+tests/transcript-dependency-partition.test.js
+
+New positives verify old ordinary demand remains, old selected demand retires,
+new exact privately qualified B gets a selected demand, scientific model order
+and real worker execution key still change. The first selected missing interval
+is deliberately held; this does not assert downstream sequential intervals have
+already been acquired. New model-content/removal negatives retire old ordinary
+demands. Existing source hide/remove-readd/version/actor/locus-ABA controls now
+run with real child and two complete models. Unqualified actual hook explicitly
+retains its original cancellation behavior. Scope/worker/partition tests retain
+stale-result, noWorker, source-version, imported/ambiguous and full-science gates.
+
+Root full source review/integration and unchanged native repeat remain pending.
+V5.15 generic semantic cache HOLD/rejection remains unchanged; none included.
+Cold preparation, original startup evidence and broad V5 acceptance remain open.
