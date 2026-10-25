@@ -34,3 +34,17 @@ parts/geometry or establish CPU/frame/memory/latency targets. Original model
 alternatives remain complete; mesh representatives do not become the catalogue.
 Native Gene scene and original LOAD07/10/17/device/AT/human/full V5 gates remain
 open. Full90/build checkpoint predates these changes; new integration required.
+
+Nested cooperative foundation successor
+Reviewed318c8351 frozen oracles, ba49f142 newWork APIs,5adad6ae compatibility
+regression and f2abec26 exact legacy body restoration; rootb2c3527f.
+New geneExonsWork/mergeTranscriptDisplayRecordsWork/private source binderWork
+yield inside actual numeric-list/build/map/merge/dedup/finite-sort/bind loops.
+Original public synchronous bodies retained verbatim for arbitrary native
+method/getter compatibility. New Work contract is actual immutable published
+source data; no universal Proxy claim/new scientific validator/cap introduced.
+Root exact11-file cohort81PASS2323.2458ms, no failures/cancel/skip/todo.
+Full TAP D:/BioLens-Verification-Archive/audits/v5-root-gene-nested-work-20261025-a.log.
+This is shared foundation only: actual Gene catalogue controller/consumer is
+being implemented separately; current render still uses original sync path.
+No hitch/latency improvement claimed from unused Work APIs or unit timings.

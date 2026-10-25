@@ -104,3 +104,17 @@ Report D:/BioLens-Verification-Archive/audits/v5-root-paired-immersive-viewer-20
 This supplies the previously missing individual case evidence, not a retroactive
 combinedD pass or startup/performance certification. Original startup4 remains
 next distinct workload. Full current-source integration/build still required.
+
+Original startup H (not the stable-input successor)
+Unchanged original4 on7fbe851e:1PASS3FAIL41209.281ms, zero skipped/flaky.
+D:/BioLens-Verification-Archive/audits/v5-root-paired-startup-20261025-h/report.json.
+All three fail original445 all-historical-P-active before later overlay/handover
+assertions. Studio viewer:two canceled0..542 ordinary bodies, active2000 ordinary
+and selected. Immersive viewer:one canceled2000 ordinary, then active same2000
+ordinary and selected. Immersive editor:canceled0..542 then active2000 ordinary/
+selected. Studio editor passes with active ordinary+selected2000 and only exact
+selection/overlay writes. Every case records one visible0..542 region read,
+no page errors/unknown API reads. This is physical terminal history, not proof
+of cancellation cause or foreground-winner logical readiness. Prior narrow
+winner model does not explain the canceled distal2000 body. Source/lifetime
+diagnostic classification remains required; original assertions unchanged.
