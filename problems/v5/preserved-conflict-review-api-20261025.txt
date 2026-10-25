@@ -1,0 +1,102 @@
+S25 preserved conflict comparison - baseline/API for coordination,2026-10-25
+
+Original V5 S25 and V5.30 guided-review followthrough apply. All26,scientific,
+privacy,AT/device/human/performance requirements unchanged. NO production/App/
+runtime/pin/native/server/build/full-suite changes. S12 numeric/preparation work
+must coordinate before any shared producer/comparison refactor. This is API only.
+
+Isolated branchfeature/v5-conflict-review-protocol-20261025 in existing D worktree
+v5-feature-list-source-description-20261025. Prior FeatureList chain already root
+integrated, do not duplicate. New actual baseline cc55a0ca is intentionally RED;
+hold from root default test suite until corresponding reviewed product exists.
+Exact source blobs under test match reviewed root:
+src/RecoveryConflictDialog.jsx 1e4c5e6e02b91a4f14a45112083e237e5cf666cb
+src/workspace-revision-commands.js 57b1401a002a6844e237f924b8e92062d8a602d9
+
+Actual test tests/conflict-review-first-apply-mounted.test.js composes real dialog,
+real Modal/RecoveryInventory/original-operation hooks and real revision factory.
+Current identity/workspace/read-only journal/native host/HTTP response are controlled
+boundaries. No claim actual App auth/private storage or durable server was proven.
+Canonical SIMULATED working DNA origin1000; exact current local target[2,5),
+original open canonical conflict sequenceTT and revision1. Visible target/raw
+proposal/enabled Apply/no-prior-request prerequisites pass. First click then
+attempts POST /api/workspaces/work-A/conflicts/canonical-conflict/resolve with
+{revision:1,resolution:'apply-reviewed',payload:{start:2,end:5,sequence:'TT'}}.
+Required zero-before-comparison assertion FAILS. No remote write occurred because
+fetch is a controlled response boundary, not an actual backend.
+
+Combined exact three files23PASS1FAIL976.1424ms:
+node --test tests/conflict-review-first-apply-mounted.test.js
+ tests/conflict-resolution-owner-handlers.test.js tests/original-operation-recovery.test.js
+Log D:/BioLens-Verification-Archive/audits/conflict-review-first-apply-baseline.log
+New Keep current canonical endpoint positive and actor/head/lifetime retirement,
+readonly visible controls pass. Existing original-operation unknown/no-blind-retry
+and handler controls retain original assertions. Durability tests not rerun here;
+their existing server semantics remain mandatory, not certified by this fixture.
+
+Proposed minimal producer API, names for root source review:
+preparePreservedConflict(conflict,{isReviewCurrent})
+ -> {prepared:true,preview,receipt} | {prepared:false,reason}
+applyPreparedConflict(receipt)
+ -> original resolution request/outcome, with honest issued/not-issued metadata
+
+Preparation:
+- Resolve actual canonical OPEN conflict by original ID in currently admitted
+  workspace. Capture exact actor/session/work/load/history/modal opening/head,
+  canonical conflict operation/parent revision/sequence and current target.
+- Check original live-editable/source/navigation/revision guards before and after
+  narrowing UI reader and pure comparison. Actual root verified auth/session read
+  is necessary; fixture isCurrentInteraction true is NOT a real private actor proof.
+- Caller UI predicate may only narrow. No fresh current-target/source/callback
+  adoption after unknown/reentrant operations. Capture original modal session once,
+  recheck exact captured session; do not recapture it to certify a successor.
+- No HTTP/UUID/action/journal/draft/save-feedback during preparation. Reuse actual
+  canonical edit-splice/preview normalization already reviewed for S12; do not
+  duplicate server DNA validation or change ambiguity/size/coordinate rules.
+- Preview exact current working removed/inserted bases, bounded context/counts,
+  source/workspace/revision and boundary vs interval. Origin-adjusted working
+  positions are not an inferred genomic-reference mapping. Preserve original
+  proposal identity/target separately; do not substitute current source for its
+  missing historical provenance. Unknowns are labelled unavailable.
+
+Confirmation:
+- Opaque private receipt WeakMap binds ORIGINAL captured factory operation and
+  payload, not caller JSON/hash-only evidence. Partial wired pair fails closed.
+  Root must review wholly omitted legacy compatibility explicitly; no silent
+  Apply mutation fallback that bypasses required preview.
+- Recheck same actual actor/work/history/load/modal/head/permission/conflict and
+  narrowed UI opening/target intent before dispatch. Original strict head revision
+  stays strict, including neutral view ACK; explain re-review rather than weaken
+  endpoint concurrency. Pending/current disjoint selection may require S09 scope
+  integration, but first prove actual retained/pending factory counterexample.
+- One initial confirmation flight; invoke original endpoint with exact reviewed
+  revision/id/resolution/payload. Keep server conflict resolution semantics: edit
+  plus conflictResolution for apply; only resolution for keep-current; durable save
+  precedes broadcasts; exact retry retains original events and mismatch rejection.
+- Cancel sends nothing and preserves original proposal/current input. After issue,
+  preserve original ACK/unknown/reconciliation/receipt and durable retry rules;
+  closing does not claim cancellation or permit blind replacement requests.
+- Keep current stays deliberate original resolution action. Existing actor/export/
+  archival/recovery controls remain; archive is LOCAL, never server cancellation.
+
+UI/ownership contract for later review:
+- Review first, separate explicit Confirm; raw original available through bounded
+  lazy read-only inspection/export, never silently truncated or discarded.
+- Existing root range remains sole target state for first cohort. Any self-contained
+  editable target controls are a separate reviewed API, not a second range store.
+- Actual modal/current owner opening +local meaningful intent refs retire on
+  fields/Close/newer command/source/actor transitions before React. Same physical
+  field/value returning after ABA is not authority. Existing private original
+  recovery stores/IDs never become UI state or get migrated by inspection.
+- Explicit owned review heading reveal/focus and guarded literal Cancel return can
+  reuse reviewed S12 patterns after its queue settles; observe new focus intent
+  from admission through commit. No global query/timer or arrival autofocus.
+
+Required additions before product acceptance: exact local target/range payloads
+including boundary insertion, before/after canonical outcome, viewer/replay/auth
+unknown, source/selection/modal ABA, actor/work/load retirement, reentrant reads,
+pending/unconfirmed selection and strict head changes, double Confirm/issued ACK,
+unknown transport/durable exact retry. Existing owner/durability tests unchanged.
+Actual App and both-layout native/AT/geometry are later root-owned gates. This
+baseline establishes missing staged review, not a newly proved permission or
+stale-selection bug. S25 center grouping/naming/full parity remains open.
