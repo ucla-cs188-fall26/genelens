@@ -57,6 +57,12 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   for(const intent of remote){
    const name=sourceKey(intent),incarnation=committedSources.current?.incarnations.get(name);
    try{
+    const previous=routing?.actorToken===actorToken&&routing.readCurrent===dependencyScope.isCurrent&&routing.workspaceId===owner?routing.tokens.get(name):null;
+    const matches=()=>selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:previous},{actorId:scope.actorId,workspaceId:owner,sourceKey:name});
+    const member=()=>session.live&&session.token===actorToken&&committedSources.current?.actorToken===actorToken&&incarnation!==undefined&&committedSources.current.incarnations.get(name)===incarnation;
+    if(previous&&member()&&matches()&&actorCurrent()&&matches()&&member()){
+     tokens.set(name,previous);continue;
+    }
     const capturedSourceOwner=typeof sourceOwner.forSource==='function'?sourceOwner.forSource(intent,name):sourceOwner;
     const token=createEvidenceDependencySource({intent,assembly:location.genome,workspaceId:owner,actorId:scope.actorId,sessionToken:scope.sessionToken,ledger,readScope:dependencyScope,sourceOwner:capturedSourceOwner,
      isCurrent:()=>session.live&&actorCurrent()&&committedSources.current?.actorToken===actorToken&&incarnation!==undefined&&committedSources.current.incarnations.get(name)===incarnation});
