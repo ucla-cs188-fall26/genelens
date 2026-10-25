@@ -14,7 +14,7 @@ export function StudioMenu({ label, children, elementRef, onToggle }) {
 }
 
 export const shelfLabels=arrangementShelf.map(item=>item.label);
-export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy, order=[], density='comfortable' }) {
+export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy, order=[], density='comfortable',visibleToolIds }) {
   const tools = [
     ["Orbit molecule", Move3d, () => onMode("orbit"), mode === "orbit"],
     ["Select DNA in 3D", MousePointer2, () => onMode(mode === "select" ? "orbit" : "select"), mode === "select"],
@@ -28,7 +28,9 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
     ["Open history timeline", History, onHistory, false],
     ["Frame opened DNA", Maximize2, onFrame, false],
   ];
-  const ordered=[...tools].sort((a,b)=>{const rank=label=>order.includes(label)?order.indexOf(label):order.length+shelfLabels.indexOf(label);return rank(a[0])-rank(b[0]);});
+  const shown=visibleToolIds===undefined?tools:tools.filter(([label])=>Array.isArray(visibleToolIds)&&visibleToolIds.includes(arrangementShelf.find(item=>item.label===label)?.id));
+  const ordered=[...shown].sort((a,b)=>{const rank=label=>order.includes(label)?order.indexOf(label):order.length+shelfLabels.indexOf(label);return rank(a[0])-rank(b[0]);});
+  if(!ordered.length)return null;
   return <div className="studio-toolrail" data-density={density} role="toolbar" aria-label="Viewport tools">
     {ordered.map(([label, Icon, callback, active]) => <button key={label} type="button" title={label}
       draggable={label === "Pin between bases"} onDragStart={event => { if (label === "Pin between bases") { event.dataTransfer.setData("application/x-biolens-tool", "pin"); onMode("pin"); } }}
