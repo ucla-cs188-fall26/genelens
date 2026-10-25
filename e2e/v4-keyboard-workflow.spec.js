@@ -65,6 +65,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: keyboard-only search
   await activate(page,tools.getByRole('button',{name:'Place pin',exact:true}));
   await expect.poll(async()=>(await read()).state.annotations.find(a=>a.label==='Keyboard boundary')?.start).toBe(12);
   await page.keyboard.press('Escape');await menuAction(page,'Annotate','Highlight interval');
+  await activate(page,tools.locator('details.exact-precision > summary'));
+  await expect(tools.locator('details.exact-precision')).toHaveAttribute('open','');
   await enterText(page,tools.getByLabel('Selection first base',{exact:true}),'5');
   await enterText(page,tools.getByLabel('Selection last base',{exact:true}),'8');
   await activate(page,tools.getByRole('button',{name:'Select exact interval',exact:true}));

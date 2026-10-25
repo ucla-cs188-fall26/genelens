@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 import {withSceneControl} from './helpers/scene-controls.js';
 
@@ -11,7 +12,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: closed-editor broad 
  const errors=[];page.on('pageerror',error=>errors.push(error.message));const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBe(true);return response.json();};
  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  await withSceneControl(page,'Select DNA in 3D',async button=>{if(await button.getAttribute('aria-pressed')!=='true')await button.click();});
- await page.getByLabel('Selection first base',{exact:true}).fill('5');await page.getByLabel('Selection last base',{exact:true}).fill('8');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
+ await openExactPrecision(page);
+await page.getByLabel('Selection first base',{exact:true}).fill('5');await page.getByLabel('Selection last base',{exact:true}).fill('8');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
  await page.getByRole('button',{name:'Close exact tools',exact:true}).click();
  await expect(page.getByRole('region',{name:'Local sequence lens',exact:true})).toHaveCount(0);await expect(page.locator('.studio-bottom-dock .sequence-editor-surface')).toBeHidden();
  const viewport=page.getByLabel('3D genome viewport',{exact:true});await viewport.focus();await expect(viewport).toBeFocused();

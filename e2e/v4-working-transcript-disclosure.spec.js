@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 
 // Actual editor/importer/local producer; synthetic annotation/DNA, not biology,
@@ -20,7 +21,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: complete working tra
  await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();await page.getByLabel('Import format').selectOption('gff3');await page.getByLabel('Import content').fill(gff);await page.getByRole('button',{name:'Preview import',exact:true}).click();await page.getByRole('button',{name:'Import previewed data',exact:true}).click();await expect(page.getByRole('dialog',{name:'Import into BioLens'})).toBeHidden();
  const imported=await read(),models=imported.state.tracks.flatMap(track=>(track.features||[]).map(feature=>feature.details?.transcriptModel).filter(Boolean));
  for(const strand of ['+','-'])expect(models.find(model=>model.id===`SIMULATED-TX-${strand==='+'?'plus':'minus'}`)).toMatchObject({strand,version:'declared-v1',status:'ready',geneticCode:1});
- const annotate=page.locator('.studio-menu').filter({has:page.locator('summary').filter({hasText:/^Annotate$/})});await annotate.locator('summary').click();await annotate.getByRole('button',{name:'Highlight interval',exact:true}).click();await page.getByLabel('Selection first base',{exact:true}).fill('1');await page.getByLabel('Selection last base',{exact:true}).fill('609');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
+ const annotate=page.locator('.studio-menu').filter({has:page.locator('summary').filter({hasText:/^Annotate$/})});await annotate.locator('summary').click();await annotate.getByRole('button',{name:'Highlight interval',exact:true}).click();await openExactPrecision(page);
+await page.getByLabel('Selection first base',{exact:true}).fill('1');await page.getByLabel('Selection last base',{exact:true}).fill('609');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
  // Edit DNA deliberately reuses the already-open conventional editor. A
  // floating lens is mounted only when that dock is closed (App surface policy).
  await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:'Edit DNA directly',exact:true}).click();const editor=page.locator('.studio-bottom-dock').getByRole('textbox',{name:'Edit DNA bases directly',exact:true});await expect(editor).toBeFocused();expect((await editor.inputValue()).length).toBeLessThanOrEqual(200);await page.keyboard.type('A');

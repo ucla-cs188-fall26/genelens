@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
@@ -9,7 +10,8 @@ async function fixture(page){
 }
 async function selectLong(page,first=101,last=500){
  const annotateMenu=page.locator('.studio-menu').filter({has:page.locator('summary').filter({hasText:/^Annotate$/})});await annotateMenu.locator('summary').click();await annotateMenu.getByRole('button',{name:'Highlight interval',exact:true}).click();
- await page.getByLabel('Selection first base',{exact:true}).fill(String(first));await page.getByLabel('Selection last base',{exact:true}).fill(String(last));await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
+ await openExactPrecision(page);
+await page.getByLabel('Selection first base',{exact:true}).fill(String(first));await page.getByLabel('Selection last base',{exact:true}).fill(String(last));await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
  await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:'Edit DNA directly',exact:true}).click();
  return page.getByRole('region',{name:'Local sequence lens'}).getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
 }

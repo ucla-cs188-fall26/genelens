@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 for(const layout of ['studio','immersive'])test(`${layout}: returning from reference browsing preserves construct selection across collaborator insertion`,async({page,request})=>{
  const {user}=await(await page.request.post('/api/auth/guest',{data:{}})).json();let work=await(await page.request.post('/api/workspaces',{data:{name:`Working target ${layout}`}})).json();
@@ -13,6 +14,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: returning from refer
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  await page.getByRole('button',{name:'Select DNA in 3D',exact:true}).click();
+ await openExactPrecision(page);
  const first=page.getByLabel('Selection first base',{exact:true}),last=page.getByLabel('Selection last base',{exact:true});await first.fill('3');await last.fill('4');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
  await expect.poll(async()=>{const current=await(await page.request.get(`/api/workspaces/${work.id}`)).json();return [current.state.selection?.start,current.state.selection?.end];}).toEqual([2,4]);
  async function browse(query,chrom){const search=page.getByLabel('Search genome',{exact:true});await search.fill(query);await search.press('Enter');const suggestion=page.getByRole('option').filter({has:page.locator('strong').filter({hasText:new RegExp('^'+chrom+'$')})});await expect(suggestion).toContainText('SIMULATED');await suggestion.click();expect(simulatedSearches).toContain(query);await expect.poll(async()=>{const current=await(await page.request.get(`/api/workspaces/${work.id}`)).json();return current.state.browseLocation?.chrom;}).toBe(chrom);}

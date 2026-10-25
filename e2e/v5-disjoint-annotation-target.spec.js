@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 
 // Real application, API queue and backend. Biological inputs are simulated.
@@ -26,6 +27,7 @@ for(const layout of ['studio','immersive'])for(const mode of ['highlight','text'
   const palette=page.getByRole('dialog',{name:'Command palette',exact:true}),command=mode==='text'?'Anchored text':'Highlight interval';
   await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(command);await palette.getByRole('button',{name:command,exact:true}).click();
   const tools=page.getByRole('region',{name:'Exact genomic tools',exact:true}),save=tools.getByRole('button',{name:saveName,exact:true});
+  await openExactPrecision(page);
   await tools.getByLabel('Genomic annotation text',{exact:true}).fill('SIMULATED explicit target');
   await expect(save).toBeEnabled();
   await tools.getByLabel('Disjoint selection intervals',{exact:true}).fill('1-3, 6-8');await tools.getByRole('button',{name:'Select disjoint intervals',exact:true}).click();

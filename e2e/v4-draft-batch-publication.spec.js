@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {verifyProjectArchive} from '../shared/project-archive.js';
@@ -62,7 +63,8 @@ for(const layout of ['Studio','Immersive']){
   const f=await fixture(page,layout,false),observations=[];
   try{
    const annotate=page.locator('.studio-menu').filter({has:page.locator('summary').filter({hasText:/^Annotate$/})});await annotate.locator('summary').click();await annotate.getByRole('button',{name:'Highlight interval',exact:true}).click();
-   await page.getByLabel('Selection first base',{exact:true}).fill('3');await page.getByLabel('Selection last base',{exact:true}).fill('3');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
+   await openExactPrecision(page);
+await page.getByLabel('Selection first base',{exact:true}).fill('3');await page.getByLabel('Selection last base',{exact:true}).fill('3');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
    await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:'Edit DNA directly',exact:true}).click();
    const lens=page.getByRole('region',{name:'Local sequence lens'}),editor=lens.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});await expect(lens).toBeVisible();await expect(editor).toHaveValue(f.sequence);await expect(page.locator('.studio-bottom-dock')).toBeHidden();
    await expect(f.panel.getByRole('status').first()).toContainText('ready');await f.arm();await replaceThird(editor);await f.held();

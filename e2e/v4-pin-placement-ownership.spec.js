@@ -1,3 +1,4 @@
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 
 async function setup(page,layout){
@@ -27,6 +28,7 @@ for(const layout of ['studio','immersive']){
   try{
    await f.tools.getByRole('button',{name:'Place pin',exact:true}).click();await expect.poll(f.ready).toBe(true);
    await f.toolbar.getByRole('button',{name:'Select DNA in 3D',exact:true}).click();
+   await openExactPrecision(page);
    const first=f.tools.getByRole('spinbutton',{name:'Selection first base',exact:true}),last=f.tools.getByRole('spinbutton',{name:'Selection last base',exact:true});
    await first.fill('181');await last.fill('184');await f.tools.getByRole('button',{name:'Select exact interval',exact:true}).click();await expect(first).toHaveValue('181');await expect(last).toHaveValue('184');
    await releaseAndSettle(page,f);await expect(first).toHaveValue('181');await expect(last).toHaveValue('184');await expect(page.getByRole('textbox',{name:'Edit anchored annotation text',exact:true})).toHaveCount(0);
