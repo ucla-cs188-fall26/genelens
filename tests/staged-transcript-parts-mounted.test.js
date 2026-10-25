@@ -33,3 +33,8 @@ test('actual mounted permission and synchronous source revocation deny retained 
  await f.scheduler.drain();const part=f.value.sections[0].parts[0];await f.render({canInspect:()=>false});assert.equal(f.authority.part(part),false);assert.equal(f.calls.length,0);
  await f.render({canInspect:()=>true});let live=true;await f.render({isCurrent:()=>live});const original=f.authority;live=false;assert.equal(original.part(part),false);assert.equal(f.calls.length,0);
 }));
+
+test('equivalent current callback rerender preserves prepared identity and uses the latest committed revocation guard',()=>fixture(async f=>{
+ await f.scheduler.drain();const ready=f.value,part=ready.sections[0].parts[0];await f.render({isCurrent:()=>true});assert.equal(f.value,ready);assert.equal(f.scheduler.size,0);f.authority.part(part);assert.equal(f.calls.length,1);
+ await f.render({isCurrent:()=>false});assert.equal(f.value,ready);assert.equal(f.authority.part(part),false);assert.equal(f.calls.length,1);
+}));

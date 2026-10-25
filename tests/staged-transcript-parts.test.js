@@ -50,5 +50,5 @@ test('unrelated count completions do not publish per-model render churn; invalid
 
 test('read cannot borrow committed preparation for an uncommitted different source owner with identical models',()=>{
  const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const ready=reader.read(value),part=ready.sections[0].parts[0];
- const different={...value,sourceOwner:{}};const uncommitted=reader.read(different);assert.equal(uncommitted.status,'pending');assert.equal(uncommitted.counts,null);assert.equal(uncommitted.currentPart(part),null);assert.equal(ready.isCurrent(),true);reader.dispose();
+ for(const different of [{...value,sourceOwner:{}},{...value,sourceModels:[...models]}]){const uncommitted=reader.read(different);assert.equal(uncommitted.status,'pending');assert.equal(uncommitted.counts,null);assert.equal(uncommitted.currentPart(part),null);assert.equal(ready.isCurrent(),true);}reader.dispose();
 });
