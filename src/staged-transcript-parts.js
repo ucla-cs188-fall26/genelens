@@ -43,7 +43,7 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
    if(!live||capturedIntent!==intent||!info||!localGate||typeof localGate!=='object')return unavailableGate;
    let models=locals.get(localGate);if(!models){models=new WeakMap();locals.set(localGate,models);}
    let gate=models.get(model);if(gate)return gate;
-   const member=()=>live&&active&&capturedIntent===intent&&current()&&infoFor(model)===info&&transcriptSourceIdentity(model)===info.key&&model[AUTOMATIC_PRESENTATION_GATE]===info.scientific&&live&&capturedIntent===intent&&current();
+   const member=()=>live&&active&&capturedIntent===intent&&current()&&infoFor(model)===info&&transcriptSourceIdentity(model)===info.key&&model[AUTOMATIC_PRESENTATION_GATE]===info.scientific&&live&&capturedIntent===intent&&current()&&live&&active&&capturedIntent===intent&&infoFor(model)===info;
    gate=Object.freeze({
     isCurrent:()=>member()&&automaticGateCurrent(localGate)&&member(),
     subscribe(listener){
