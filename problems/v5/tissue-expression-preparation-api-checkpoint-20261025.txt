@@ -1,0 +1,53 @@
+Tissue Stage C exact Expression API/test-first boundary — 2026-10-25
+
+Stages A/B are frozen throughabe305db, not assumed root-integrated.
+This refines approvedee77eaa9 C using actual tissue.py web_run/options.
+No new validator, solver rule, training/provider action or App route.
+
+API shared/tissue-expression-preparation.js:
+readTissueExpressionPreparation(raw,index?), tissueExpressionFields,
+patchTissueExpressionField(raw,index,key,draft),
+prepareTissueExpressionIdentity(raw,index,key,value),
+prepareTissueExpressionDeletion(raw,index), appendTissueExpression(raw,row).
+Same source-span scanner, original-root expression only (no config merge),
+original ordinals/order, original bytes on refusal. Missing expression is
+omitted/synthetic-on-explicit-Run; explicit empty remains supplied empty.
+Dict-of-columns and other DataFrame-compatible Advanced representations
+stay Advanced JSON without a new original-Run denial or conversion.
+
+Fields: gene,tissue,median_TPM,expression_variability,source. Ordinary
+identifiers and declared source text are explicit strings, no trim/casefold
+or fabricated source certification. TPM and variability are finite >=0,
+fractions allowed. Preserve every unknown field and shadow/duplicate
+neighbor byte. Duplicate active selected keys refuse ambiguous patch.
+No import_expression() default-source behavior: web_run constructs the
+DataFrame directly. Whole missing variability column defaults to0 only
+inside original options(); a missing cell in a present column becomes
+NaN and fails. Reader must expose this distinction without inserting0.
+
+Gene/tissue identity changes require explicit review and refuse duplicate
+exact pairs; no row merge/cascade. Add requires explicitly supplied pair
+and TPM. If variability exists elsewhere, ordinary Add requires an
+explicit variability number; otherwise omission remains omission. This
+only validates the new ordinary prepared row, not arbitrary original
+Advanced JSON or existing clean Run. Unknown original source preserved.
+Deleting a row is reviewed; deleting last row leaves[] (never synthetic).
+No inferred coverage rows/TPM/clinical provenance or implicit replacement.
+
+Actual leaf reuses one current selected dataset transaction with
+kind=expression, exact original input receipt, row identity and opaque
+owner. Inspect uses the original expression table's50-row pagination,
+not a second unbounded roster. Current draft/review/IME blocks switching
+between all three datasets; raw/generic fields and deferred acceptedA
+Run maintain their original semantics. Explicit inspected gene field
+uses the same one-shot owned reveal/focus helper; no render focus writes.
+Mutation-free readonly fields remain keyboard-readable/copyable.
+
+Tests before product: real supplied root-vs-config ambiguity; omitted/
+empty/dict-of-columns; lexical unknown preservation; pair uniqueness;
+whole-column-vs-partial variability; Add explicit omissions; review
+rename/delete dependencies; last-row deletion; all1001-row access;
+actual mounted mixed drafts/IME/guarded current change; actualstore ABA,
+actor/source/readonly retirement and held notification retry. Existing
+acceptedRunA/slowlookups must remain unchanged while preparing B. Full
+native/device/human/science/performance gates remain outside this cohort.
