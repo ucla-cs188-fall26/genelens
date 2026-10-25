@@ -43,3 +43,9 @@ retirement, no serializer calls. Controlled hosts are not native focus/geometry.
 Open: explicit opened-object Object.keys is native atomic; arbitraryProxy/exotic
 graph semantics not certified; per-tree heap/derived funding not solved. No App
 edits, native/full/build/model execution or full V5/performance acceptance claim.
+
+Additive bounded-depth correction after this initial receipt: TESTb72a8fa3
+actual12-level0P1F324.8576ms exposed unbounded breadcrumb controls. FIXc8bdecd1
+renders last8 ancestors plus Parent/root; all original ancestors remain reachable,
+no data/depth truncation. Same five-file cohort now24PASS872.5935ms, diffcheckclean.
+Log original-metadata-bounded-final.log. Original failures/earlier results retained.
