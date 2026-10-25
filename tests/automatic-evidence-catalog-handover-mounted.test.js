@@ -851,6 +851,18 @@ test('stage2 missing or refused captured scientific scope cannot allocate a cata
  assert.deepEqual(f.usage(),before);
 },{coldSupport:true}));
 
+test('stage2 exposed lifetime signal observes real retirement rather than synthetic abort events',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,descriptor=ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope),held=await descriptor.acquire({}),unblock=await f.blockEvidenceRetained();
+ let settled=false;const waiting=descriptor.acquire({});waiting.then(()=>{settled=true;},()=>{settled=true;});
+ try{
+  assert.ok(held.retirementSignal instanceof AbortSignal);assert.equal(held.retirementSignal.aborted,false);
+  held.retirementSignal.dispatchEvent(new Event('abort'));await flush();
+  assert.equal(settled,false);assert.equal(held.isCurrent(),true);
+  await act(async()=>{f.current.evidence.cancel('a');await flush();});
+  await assert.rejects(waiting,{name:'AbortError'});assert.equal(held.retirementSignal.aborted,true);
+ }finally{unblock();held.release();}
+},{coldSupport:true}));
+
 test('default-off original E publication grants no preparation registration',()=>fixture(async f=>{
   assert.equal(ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope),null);
 }));
