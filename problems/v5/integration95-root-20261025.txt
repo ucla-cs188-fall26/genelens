@@ -1,0 +1,25 @@
+Integration95 root evidence - 2026-10-25
+
+Committed source 6981f914. Original full unit selection, explicit Node22.23.4
+and venv Python, original concurrency/deadlines/assertions unchanged.
+5301 tests: 5300 PASS, 1 FAIL, zero cancelled/skipped/todo; 56893.274ms.
+This full run FAILED. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-ninetyfifth-integration-units-stage-20261025-a/result.json
+and test.log in the same directory.
+
+All eight full94 failing cases passed in this run, including original clean
+startup persistence. This does not establish a cause or fix for its earlier
+five-second readiness timeout.
+
+Remaining failure: original ancestry-full-vcf-pipeline public 23,770-marker
+case reaches unchanged classifier inference deadline. Last verified optional
+stage array-load-begin (+501.9057ms); total test40353.5909ms includes pipeline
+and owned process termination, not solely inference. No stage-end observed.
+The exact import/array-loading cause is still unestablished; earlier isolated
+warm predictions are not full-suite performance acceptance. No inference
+timeout, numeric tolerances, model input, marker count or result assertion changed.
+
+Parallel review also reproduced independent gene-source catalogue growth
+canceling required ordinary coverage and disjoint ExactTools saves writing an
+old contiguous annotation. Their candidate corrections remain separate pending
+root integration/verification. Full V5 completion remains unproven.
