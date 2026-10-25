@@ -1,0 +1,68 @@
+S12 explicit comparison focus - qualified isolated receipt, 2026-10-25
+
+Core staging endpoint8f105332 remains independent. Additive focus chain:
+6d704819 API;538799e7 actualref red;68a32ae1 source;eacd3568 expanded tests;
+followed by this receipt. No App/pins/browser/server/build/full suite authored.
+
+Actual source files: src/use-advanced-edit-review.js,
+src/AdvancedRangeEditor.jsx,src/AdvancedEditComparison.jsx.
+Tests: tests/advanced-edit-review-focus-mounted.test.js,
+tests/helpers/mounted-advanced-edit-review.js (optional hostFactory/StrictMode).
+The actual component/producer/model execute. Native refs/focus/visibility and
+layout/event loop remain controlled. This is not actual App/HTTP/browser proof.
+
+Retained baseline:
+First custom host allowed real resize refs but omitted window listeners; setup
+failed windowundefined,0PASS1FAIL302.877ms, focus assertion unreached. Corrected
+controlled window/panel listeners preserve actual resize child and reach actual
+comparison h3 prerequisite. Real target red0PASS1FAIL305.3552ms:
+literal comparison heading did not receive focus after explicit Replace.
+Logs advanced-edit-review-focus-baseline.log and
+advanced-edit-review-focus-baseline-corrected.log under D:/BioLens-Verification-
+Archive/audits (no scientific or native inference from either fixture run).
+
+Source behavior: literal requesting button, root/section/h3 refs, one opening
+record keyed existing private review ticket/scope, insertion committed authority.
+Explicit successful preparation only nearest-reveals once, rechecks current
+scope/root/targets/native active focus, then preventScroll focuses titled heading.
+Current Cancel sets a new closing intent before any return, uses existing
+createOrdinarySurfaceFocus with immediate guarded literal return before unmount.
+No guessed fallback (mayRestore requires exact visible invoker), global query,
+timer, new scientific authority or callback adoption. Parent owns editor Close.
+Neutral ACK, initial mount, result updates and owner arrival never refocus.
+
+Focus13 cases: initial nofocus; explicit once+neutral preservation; Cancel literal
+return/reopen oldcallback; newer focus before refcommit; reentrant owner/newfocus/
+hidden/throw during reveal; hidden invoker; precommit source-owner retirement;
+external focus/unmount listener teardown; actual field ABA; ownerB thenA no
+resurrection; StrictMode refs. Root/source retirement is controlled by original
+reviewScope predicate, not inferred from equality of values or UI props.
+
+Exact six-file result66PASS1189.3955ms:
+node --test tests/advanced-edit-review-focus-mounted.test.js
+ tests/advanced-edit-staging-mounted.test.js tests/advanced-edit-selection-owner.test.js
+ tests/advanced-edit-prepared-receipts.test.js tests/advanced-edit-preview.test.js
+ tests/workspace-history-editor-boundaries.test.js
+Log D:/BioLens-Verification-Archive/audits/advanced-edit-review-focus-expanded.log
+
+Broader exact16-file result151PASS1374.5659ms, no fail/skip/cancel/todo:
+the six above plus tests/model.test.js tests/coordinate-model.test.js
+tests/canonical-history-edit.test.js tests/edit-operation-descriptor.test.js
+tests/edit-feedback-evidence.test.js tests/edit-feedback-owner-mounted.test.js
+tests/edit-feedback-producers-mounted.test.js tests/edit-feedback-draft-pair-mounted.test.js
+tests/edit-feedback-recovery-mounted.test.js tests/edit-feedback-app-mounted.test.js
+Log D:/BioLens-Verification-Archive/audits/advanced-edit-review-focus-original-cohort.log
+
+App bridge obligation remains root-owned: actual reviewScope predicate must retire
+source/selection intent/session/workspace/load/history/surface/new modal BEFORE
+React. Private producer receipt source guard solely authorizes Confirm; it is not
+exposed as an inspection getter, nor replaced by this UI scope. Same neutral
+view/scale ACK should preserve current review. Actual App extraction tests must
+prove these bindings. Current helper UI owner boundary is explicitly controlled.
+
+Native followthrough after source review: both layouts/strands, real first click
+Review -> visible actual focused heading, keyboard-read comparison, preserved raw
+fields/caret, Cancel literal invoker, no action/UUID until separate Confirm; exact
+payload/canonical DNA/feedback ledger after issue. Include Inspector+advanced+exact
+at narrow viewport; existing1440x1000 Inspector-closed geometry is insufficient.
+Original V5 all26 scope and AT/device/human/performance gates remain open.
