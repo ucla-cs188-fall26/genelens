@@ -509,6 +509,15 @@ async function fixture(run, {
       },
       append,
       render,
+      settleEvidence: async () => {
+        for (let round = 0; round < 4; round++) await act(async () => {
+          for (const [id, callback] of [...timers]) {
+            timers.delete(id);
+            callback();
+          }
+          await flush();
+        });
+      },
       requests,
       workers,
       a,
@@ -594,6 +603,7 @@ test('actual child preferred/selection/source guard preserves selected A P deliv
     enabled: false
   });
   await f.render();
+  await f.settleEvidence();
   assert.equal(old.isCurrent(), true, 'B update should retain the original child owner: ' + JSON.stringify({
     ordinary: ordinary.map(row => row.signal.aborted),
     selected: selected.map(row => row.signal.aborted),
