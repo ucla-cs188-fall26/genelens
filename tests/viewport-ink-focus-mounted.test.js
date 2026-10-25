@@ -17,3 +17,47 @@ test('actual explicit Inspect focuses its readonly heading and Close returns to 
   const dismiss=close(env);dismiss.focus();await act(async()=>dismiss.props.onClick());await act(async()=>flush());assert.ok(doc.activeElement===invoker,'Close must return to its literal current visible invoker');
  });
 });
+
+test('intervening focus before opening commit or during deferred Close is never stolen',async()=>{
+ await viewportInkFocus(props(),async({env,doc,frames,external,flush})=>{
+  const invoker=inspect(env),outside=external();invoker.focus();await act(async()=>{invoker.props.onClick({currentTarget:invoker});outside.focus();});assert.ok(doc.activeElement===outside,'new focus before commit must win');
+  const dismiss=close(env);await act(async()=>dismiss.props.onClick());await act(async()=>flush());assert.ok(doc.activeElement===outside,'programmatic Close from outside must not restore');
+  invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const next=close(env);next.focus();await act(async()=>next.props.onClick());assert.equal(frames.size,1);outside.focus();assert.equal(frames.size,0);await act(async()=>flush());assert.ok(doc.activeElement===outside,'focus after Close must cancel the pending return');
+ });
+});
+
+test('return requires a connected visible literal invoker, without guessing a fallback',async()=>{
+ for(const change of [node=>{node.isConnected=false;},node=>{node.hiddenForTest=true;},node=>{node.visibility='hidden';}])await viewportInkFocus(props(),async({env,doc,frames,flush})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const dismiss=close(env);dismiss.focus();await act(async()=>dismiss.props.onClick());assert.equal(frames.size,1);change(invoker);await act(async()=>flush());assert.ok(doc.activeElement===doc.body,'unavailable invoker must not be replaced by a guessed target');
+ });
+});
+
+test('neutral canonical clone commits do not refocus; old Close cannot adopt a new opening or owner',async()=>{
+ const initial=props();await viewportInkFocus(initial,async({env,render,doc,external,frames,flush})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const oldClose=close(env).props.onClick,outside=external();outside.focus();
+  await render({annotations:structuredClone(annotations),inspectionScope:{...initial.inspectionScope}});assert.ok(doc.activeElement===outside,'same-owner neutral commit must not refocus');
+  await render({inspectionScope:{owner:{},isCurrent:()=>true}});const fresh=inspect(env);fresh.focus();await act(async()=>fresh.props.onClick({currentTarget:fresh}));const currentHeading=heading(env);assert.ok(doc.activeElement===currentHeading);await act(async()=>oldClose());await act(async()=>flush());assert.ok(heading(env)===currentHeading,'old Close must not close new inspection');assert.ok(doc.activeElement===currentHeading,'old Close must not focus another invoker');assert.equal(frames.size,0);
+ });
+});
+
+test('new inspection cancels an earlier return ticket and unmount removes exact focus listeners/frames',async()=>{
+ let retained;await viewportInkFocus(props(),async({env,doc,frames,listeners,flush})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const dismiss=close(env);dismiss.focus();await act(async()=>dismiss.props.onClick());assert.equal(frames.size,1);
+  invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));await act(async()=>flush());assert.ok(doc.activeElement===heading(env),'new opening owns focus');assert.equal(frames.size,0);
+  const currentClose=close(env);currentClose.focus();await act(async()=>currentClose.props.onClick());assert.equal(frames.size,1);retained={frames,listeners};
+ });
+ assert.equal(retained.frames.size,0);assert.equal(retained.listeners.size,0);
+});
+
+test('retired source capability denies Close before React and does not return focus',async()=>{
+ let allowed=true;const initial=props();initial.inspectionScope.isCurrent=()=>allowed;
+ await viewportInkFocus(initial,async({env,doc,frames,flush})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const target=heading(env),oldClose=close(env).props.onClick;allowed=false;await act(async()=>oldClose());await act(async()=>flush());assert.ok(doc.activeElement===target);assert.equal(frames.size,0);
+ });
+});
+
+test('an invoker hidden before the opening commit cannot authorize heading focus',async()=>{
+ await viewportInkFocus(props(),async({env,doc})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>{invoker.props.onClick({currentTarget:invoker});invoker.hiddenForTest=true;doc.activeElement=doc.body;});assert.ok(doc.activeElement===doc.body,'hidden origin must not authorize a new focus transfer');
+ });
+});
