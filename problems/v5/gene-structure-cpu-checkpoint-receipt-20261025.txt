@@ -1,0 +1,82 @@
+GeneStructure actual staged catalogue checkpoint — 2026-10-25
+
+Base: 543e014d759ff5b67dd7b2b1f63fe9385fe56a7c.
+Candidate source: cbfeb477 (isolated tree; not a root integration receipt).
+Tree: D:/BioLens-Verification-Archive/worktrees/v5-gene-model-work-20261025
+
+Chronological commits after base:
+318c8351 frozen nested original source/oracles and missing Work API regressions
+ba49f142 cooperative nested exon/merge/private source binding
+5adad6ae native legacy synchronous method/getter counterexample
+f2abec26 original synchronous bodies restored; separate Work APIs retained
+2a5e55b0 frozen literal original GeneStructure catalogue expression and tests
+7d16171f complete source/view generators and stable finite-distance sort
+6e49aa8e actual THREE GeneStructure consumer red tests
+6f3b8da1 actual source/view reader, committed hook and GeneStructure binding
+898b64f6 original mounted scheduler adapters, controller controls, sparse red
+cbfeb477 exact original sparse overview materialization failure restored
+
+Actual results, all separately retained locally:
+gene-model-internals-baseline.log: 1 PASS, 7 FAIL, 474.8993 ms (missing APIs).
+gene-model-legacy-baseline.log: 8 PASS, 1 FAIL, 94.6649 ms.
+gene-model-legacy-successor.log: 81 PASS, 2355.6264 ms, 11 files.
+gene-catalogue-work-baseline.log: 0 PASS, 1 FAIL, 70.5535 ms (missing module).
+gene-consumer-baseline.log: 1 PASS, 2 FAIL, 1054.8078 ms.
+gene-consumer-cohort.log: 68 PASS, 3 FAIL, 2505.6055 ms. Original fixtures
+assumed synchronous catalogue completion or one pending evidence continuation.
+Original final model counts, exact selected payload, source version, permission,
+and retired-raycast assertions remain; adapters now explicitly drain the owned
+fake scheduler. There are two independent owned lanes on that shared scheduler:
+catalogue and non-gene evidence. Neither lane has multiple pending callbacks.
+gene-catalogue-sparse-baseline.log: 4 PASS, 1 FAIL, 92.2563 ms. Original map then
+spread materialized sparse overview holes as undefined, followed by merge error;
+the new source collector now preserves that error instead of dropping a model.
+gene-cpu-full-focused.log: 118 PASS, 0 FAIL/cancel/skip/todo, 2457.0908 ms,
+16 files, explicit C:/Program Files/nodejs/node.exe v22.23.4.
+git diff --check: PASS.
+
+Exact focused command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/gene-catalogue-staging-mounted.test.js tests/gene-structure-model-work.test.js tests/staged-gene-structure.test.js tests/gene-model-internals-work.test.js tests/gene-structure-staging-mounted.test.js tests/staged-scene-evidence-mounted.test.js tests/scene-molecular-boundary.test.js tests/staged-scene-evidence.test.js tests/evidence-surface-ctrl-mounted.test.js tests/gene-annotation.test.js tests/transcript-display.test.js tests/transcript-context.test.js tests/evidence-selected-source-batch.test.js tests/evidence-selected-source.test.js tests/evidence-selected-source-registration.test.js tests/v5-biggene-pred.test.js
+
+Production contract:
+Actual published model graphs use replacement ownership described by the first
+checkpoint producer receipt. Work consumes immutable source graphs without a
+full DNA/model clone, public registrar, Object.isFrozen trust check or cache of
+mutable semantic input. No universal Proxy/accessor/custom-array-method promise
+is made for Work APIs. The original public synchronous geneExons,
+mergeTranscriptDisplayRecords and bindSelectedEvidenceRecords bodies remain
+literal legacy implementations, including native odd-shape behavior.
+
+Each source collection captures the exact enabled gene track references and
+matching overview. Complete original collection/merge output is retained without
+a new model limit. View span filtering and nearest sort preserve original order,
+tie semantics, selected transcript identity and two-representative display.
+Sparse features are skipped as original flatMap did; sparse overview spread
+failure is retained. Private binding stays within its original module/realm.
+Original scientific gates remain attached and independently checked by leaves.
+Finite ordinary distance sorting cooperates; unusual numeric-string/nonfinite
+comparators retain the original native atomic sort fallback, explicitly open
+for responsiveness. No biology or coordinate validation is added.
+
+One fair scheduled continuation per catalogue lane performs bounded work quantum
+2048, including nested exon parsing, mapped cross-products, grouping, segment
+dedup/merge, output collection, visible spans, sort copies and selection lookup.
+The source catalogue survives viewport replacement; only the latest view may
+be adopted. Source/actor/history retirement clears old private context and work.
+Compatible prior view annotation remains labelled known/noninteractive while
+new view work is pending. No partial catalogue or false No gene annotation is
+published. Current original callback and raycast gates retire before adoption.
+Unrelated non-gene source arrivals do not restart ready gene geometry.
+
+Remaining original LOAD07/17 work, not waived:
+This is mounted algorithm/output/ownership evidence, not native latency evidence.
+No App, source-pin, server, browser, Python, model, full suite or build was run.
+Actual root integration/source review remains required. App canonical
+transcriptContextModels and part-count catalogue still synchronously prepare;
+they require coordinated producer followthrough. Representative TranscriptParts
+and geometry construction still include synchronous work. Track-header scope
+comparison is linear in track count; arbitrary metadata JSON stringify and the
+unusual-comparator native fallback are atomic costs, not hidden responsiveness
+guarantees. No original records, caps, scientific gates or performance thresholds
+were reduced. Native Gene switching/picking and before/after main-thread trace
+evidence remain required, along with the original device and human gates.
