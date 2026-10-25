@@ -76,3 +76,8 @@ for(const timing of ['reveal','reader'])test('new target then body during advanc
  setRevealObserver(()=>{if(timing==='reveal')interrupt();else f.onReadCurrent=()=>{f.onReadCurrent=null;interrupt();};});
  await requestReview(env,focus);assert.equal(reveals.length,1,'actual nearest reveal prerequisite');assert.ok(doc.activeElement===doc.body,'intervening focus intent must not be stolen even after it returns to body');assert.equal(focuses.length,0);assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);
 }));
+
+test('new target then body in initial request admission reader cannot grant later heading focus',()=>focusFixture(async({env,f,doc,focus,focuses,reveals})=>{
+ const other={isConnected:true};f.onReadCurrent=()=>{f.onReadCurrent=null;focus(other);focus(doc.body);};
+ await requestReview(env,focus);assert.equal(reveals.length,1,'actual preparation/refcommit reaches current heading reveal');assert.ok(doc.activeElement===doc.body,'newer focus during initial current/onPrepare admission must remain authoritative');assert.equal(focuses.length,0);assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);
+}));
