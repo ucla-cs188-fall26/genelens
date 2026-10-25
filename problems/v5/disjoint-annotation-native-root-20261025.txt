@@ -1,0 +1,21 @@
+Disjoint annotation native regression - 2026-10-25
+
+Root added e2e/v5-disjoint-annotation-target.spec.js (3ea1b08d): real backend,
+actual App/action queue, simulated96base construct, bothlayouts/highlight+text.
+Expected pending interval-set ACK disables manual exact Save; after ACK actual
+disjoint coverage remains distinct. Explicit contiguous Select is selection only,
+followed by a separate Save producing exactly one correctly ranged annotation.
+No automatic envelope over gaps or previous-range fallback permitted.
+
+First A selected zero tests because anchored grep matched no full test title;
+not a testcase pass/fail. Corrected selection only (removed ^), assertions same.
+Native B original Studio highlight case FAILS at pending-ACK Save toBeDisabled:
+actual Save remains enabled while selection POST is held. Original20s expectation
+and120s case deadline unchanged. Other future assertions not reached. Existing
+production build is the exact original pre-fix App/ExactTools runtime reviewed
+in ordinary-growth root receipt; later helper hardening not included in dist.
+D:/BioLens-Verification-Archive/audits/v5-root-disjoint-native-red-20261025-b/report.json
+and sibling .log. Original evidence retained. Isolated reviewer actual composed
+85c44bbd separately proves Save emits stale[0,1] after canonical[[0,3],[5,8]],
+and literal retained callback also emits stale annotation before held ACK.
+No corrected source integrated yet. Full V5 completion remains unproven.

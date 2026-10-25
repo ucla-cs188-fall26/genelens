@@ -42,3 +42,13 @@ winner/cancellation-cause evidence remains required before changing any assertio
 D:/BioLens-Verification-Archive/audits/v5-root-paired-startup-growth-20261025-j/report.json
 contains separately encoded complete body/ordinary-input ledgers. No full startup
 pass claimed and no original assertion narrowed to exclude historical bodies.
+
+Hardening followup bf1b62cd/b3f73e8a reviewed -> rootd4564ed6/8cdb7d32.
+Every open validates original serialized full-model strings and primitive request
+context. Malformed input retires unprovable prior ownership. Descriptor-only
+prototype checks disable transfer without invoking inherited toJSON getters;
+context comparison does not serialize a new object or reread scientific models.
+Explicit old-generation fail/late completion and same-value source epoch controls
+preserve current ownership and deny retired callbacks. Exact10files86PASS1120.3802ms:
+D:/BioLens-Verification-Archive/audits/v5-root-ordinary-growth-hard-followup-20261025-a.log
+This followup postdates full96; no retroactive full-source/native pass claimed.
