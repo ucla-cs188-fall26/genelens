@@ -1,0 +1,25 @@
+Classifier diagnostic delivery attribution — 2026-10-25
+
+Base bf0e310f. Test 16398eb9: actual parser red 0 PASS / 2 FAIL,
+98.4205 ms. Product 4523e72d: bounded sanitized package-relative stack fields
+and actual timeout adapter delivery; 8 PASS, 102.1914 ms, no skips/cancellations.
+Command: & 'C:/Program Files/nodejs/node.exe' --test
+tests/classifier-package-attribution.test.js tests/classifier-stage-diagnostic.test.js
+Node v22.23.4. No dependency installation/junction needed for these pure tests.
+
+Existing faulthandler filenames were reduced to basename internally. Existing
+full108 report therefore cannot recover its discarded package path. No unchanged
+raw full108 stderr was available to this author. Fixtures model the original
+faulthandler grammar, not a claimed recovered api.py path. Next governed run only
+can establish whether its package is pandas or another allowlisted package.
+
+New fields: module (<=120 characters and <=9 relative path segments) and origin
+(site-packages or package-path). These describe reported filename syntax only,
+not trusted module allocation identity. Allowed roots numpy/scipy/sklearn/pandas.
+No installation/user prefix, locals, payload, URL or arbitrary attributes added.
+Malformed/traversal/empty segments and nonallowlisted site-package roots omitted.
+Unknown paths preserve original file/line/function. Existing ordinary stderr
+tail remains unchanged. Existing 8-frame/13-stage/8192-feed/256-line bounds remain.
+No Python execution, package imports, prewarm, inference, extra attempt, scientific
+input/output change, or original 30s inference/5s cleanup deadline change.
+This fixes delivery attribution; intermittent classifier timeout remains open.
