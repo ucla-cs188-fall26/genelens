@@ -1,0 +1,50 @@
+S07 prospective native followthrough - 2026-10-25
+
+Status: AUTHORED, UNRUN. No browser/server/build/full suite launched by author.
+Original V5 and the approved shelf API remain authoritative. This is native
+test planning for an existing requirement, not a new version or new gate.
+
+Candidate: e2e/v5-shelf-pin-visibility.spec.js. Four cases: each actual layout
+with explicitly fresh versus saved preference provenance. Shared strict fixture
+pattern comes from e2e/v5-layout-width-drafts.spec.js: real initialState/applyAction
+custom load, explicit start=0, 96 bases, verified owner, canonical revision 0,
+empty event log, controlled declared GETs, all non-GETs rejected and recorded.
+Automatic local layers are explicitly paused as in the original width fixture.
+
+Fresh means the actor layout namespace is absent before boot; it does not mean
+a fabricated guest/session flag. Existing verified users therefore initially
+boot Studio. The fresh Immersive case switches using the actual shared command
+after verifying both initialized arrangements. Saved means an actual serialized
+two-layout namespace exists, with neither arrangement declaring shelfPins.
+That case must retain all eleven saved Studio shortcuts and empty Immersive.
+This distinction avoids testing fresh defaults with a fixture that was already
+saved. Other layout widths and pin choices are independently checked.
+
+Every case:
+- Verifies initial shelf identities against approved fresh/saved defaults.
+- Inspects all eleven exact existing Menu command IDs by the real displayed
+  shelf label, requiring one current enabled route without invoking it.
+- Cold exact Free-form annotation pin arrival opens Customize tool shelf and
+  focuses the original checkbox, leaving its value/preferences unchanged.
+- One explicit checkbox click changes only its pin membership. Close returns
+  to Search; switching layouts and reopening retains the choice independently.
+- Explicit Reset applies the approved defaults. Explicitly clearing remaining
+  checkboxes leaves an empty rail without losing any of the eleven Menu routes.
+- Actual Scene controls still exposes all eleven original shelf buttons.
+- Canonical work/sequence/events/revision remain byte-equivalent in the fixture;
+  the strict scientific/network mutation ledger stays empty.
+
+Artifacts use testInfo.outputPath and bounded terminal diagnostics in finally,
+including pageerror stacks and overflow flags even if an earlier assertion
+fails. Screenshots: initial shelf and full Scene controls. No forced click,
+synthetic input, app-state injection, warmup, retries, or deadline overrides.
+
+Author verification is syntax only:
+C:/Program Files/nodejs/node.exe --check e2e/v5-shelf-pin-visibility.spec.js
+Terminal exit 0. No native result or screenshot exists yet for these cases.
+
+Remaining original acceptance is explicit: actual browser execution after root
+source review; native stale-owner/modal/permission and storage-error behavior;
+all controls' operation effects beyond route availability; real union geometry,
+44px targets, narrow/short/zoom viewports, physical touch/platform/IME/AT and
+human pilot. The four planned cases do not close the entire 26-family scope.
