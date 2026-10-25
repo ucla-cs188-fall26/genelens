@@ -1,0 +1,62 @@
+Root advanced App integration,2026-10-25
+
+Original staged source a8c34605 remained intermediate and was not represented as
+finished App integration. Hook611c0a09/268862d9/570d2f89 integrated15687b9a,
+db08aa51,8cf8c4ec. Atomic App bridgee19ee564 connects original factory preparation
+and confirmation pair, exact not-issued feedback cleanup, active strand and
+opaque reviewScope. All existing advanced-open references use hook.setOpen.
+History setters retire opening before forwarding original boolean/updater; panel
+setters retire on non-edit/functional task transition. Modal capture is included
+in parent owner and checked through original private modal-session reader.
+
+Actual READ context uses verified auth/session/current actor, public DTO member
+helper, workspace/load/history refs, active advanced/edit presentation, no modal,
+no owned pending navigation. Source hook guards original complete prefix, source
+mutation ABA, displayed source fields and private native selection generation.
+Neutral view ACK does not replace original source/opening owner. This is a
+presentation/read narrowing guard; original factory permissions/exact targets and
+server authorization remain the only mutation authority.
+
+First root focused App cohort27PASS2FAIL1069ms: reviewed App blob pin stale and
+old feedback adjacency regex omitted new markNotIssued binding. Updated exact
+callback assertion and reviewed pine25eb921:34PASS2261.1752ms. Artifacts:
+D:/BioLens-Verification-Archive/audits/v5-root-advanced-app-bridge-20261025-{a,b}.log
+No source eligibility behavior changed to satisfy those fixtures.
+
+Independent review found a genuine displayed/working-context mismatch for
+browsed reference: hook captured displayed browsingState while live reader
+returned project state, denying even current Close. Root8ac81c90 returns matching
+displayed reference context for readonly inspection, explicitly disables mutation
+and explains Return to the working project before editing reference DNA.
+Original producer's browsed DNA refusal unchanged. App reviewed blob now
+61ec295fd0e75797878115b95e0e56ff0228d25b. Old history boundary regex updated to
+preserve history/readonly guards plus new reference disabling. Combined nine-file
+App/scope/focus/staging/feedback/boundary/key cohort75PASS2628.7101ms; prior74P1F
+3123ms old-history-regex failure retained in-a. Logs
+v5-root-advanced-app-key-integration-20261025-{a,b}.log under same audits root.
+Independent actual App reader/leaf browsed Close test awaits root integration.
+
+Native A sourcee19ee564: Studio original exon diagnostic PASS35.8s. Four advanced
+cases failed strict text lookup because current reason appears in BOTH inline
+editor status and global toast. Guard correctly refused pending edit, rather
+than absent reason. Test now scopes exact existing reason to editor, preserving
+original no-edit/sequence/geometry assertions. Evidence directory
+v5-root-advanced-owned-and-exon-diagnostic-20261025-a (1P4F58.5s).
+Native B source8ac81c90 four advanced cases PASS27.8s, both layouts x default and
+saved900-height arrangements, original120s/20s/one worker/no retries. Original
+pending/disjoint refusal, confirmed contiguous target, geometry and exact
+{start:2,end:4,sequence:T} payload retained. Added actual comparison heading focus
+and viewport visibility; working3-4/origin-adjusted1003-1004 and12to11 length;
+no mutation before Confirm; Cancel restores literal Replace and retains T with
+no edit; re-review Confirm yields exactlyone edit/original expected DNA.
+D:/BioLens-Verification-Archive/audits/v5-root-advanced-owned-browser-20261025-b
+report.json and original artifacts. Builds A16.93s/B15.38s, original chunk warning.
+
+Native Studio exon now has one successful diagnostic run; two earlier original
+failures remain unresolved. Neither a passing retry nor metadata helper union
+proves their timing cause. Bounded metadata DOM observation is diagnostic only;
+no DOM/state mutation, repeated clicks, weakened arrays or deadline changes.
+
+Original all26 acceptance still open; numeric raw coordinate retention/own-write
+receipt implementation pending. Classifier startup/import timeout unresolved.
+Full108 now running against8ac81c90; this receipt does not claim its outcome.

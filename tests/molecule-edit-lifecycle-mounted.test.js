@@ -28,7 +28,9 @@ const pins={
  // Root reviewed owned selected-part/source-membership scheduling and raw
  // geometry delivery; original BasePairs geometry/color/glyph effects unchanged.
  '../src/SceneMolecularRenderers.jsx':'59872ddc613738035b31a1e48682464b718fb2b5',
- '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
+ // Reviewed exact canonical splice validation extraction; original edit and
+ // BasePairs lifecycle computations/oracles remain unchanged.
+ '../shared/model.js':'c6410ed771c9c585e06f6059b9f157fde71ecdee',
  './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };
 for(const [path,expected] of Object.entries(pins)){

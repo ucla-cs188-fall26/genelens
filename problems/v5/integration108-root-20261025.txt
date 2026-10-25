@@ -1,0 +1,44 @@
+Root full108,2026-10-25
+Original full command/explicitPython/source8ac81c90.5597tests,5582PASS15FAIL,
+0cancel/skip/todo,72782.397ms. Result passedfalse,exit1,environmentRestoredtrue.
+D:/BioLens-Verification-Archive/audits/v5-hundredeighth-integration-units-20261025-a
+Original evidence retained; no worker/deadline/retry/assertion/cap changes.
+
+Thirteen fixture failures after new source integration:
+- ordinary-surface-app-mounted selected actual raw panel state but omitted new
+  actual setPanel wrapper declaration, causing12 ReferenceErrors. Capture now
+  includes actual advancedScopeControls ref+setPanel declaration, preserving
+  original family/layout/field/scroll/dock/Escape tests, not a fake panel writer.
+- molecule-edit-lifecycle-mounted stopped at original model blob947b... pin.
+  Reviewed unchanged Number/DNA/range/100000 validation extraction into canonical
+  splice helper, updated model pin c6410ed771c9c585e06f6059b9f157fde71ecdee.
+  Original Molecule/BasePairs source/effects/geometry and assertions unchanged.
+Four-file actual ordinary/molecule/model/history cohort36PASS1073.7851ms.
+D:/BioLens-Verification-Archive/audits/v5-root-advanced-original-fixture-repair-20261025-a.log
+
+Two unresolved timed failures:
+- public23770-marker VCF classifier original30s inference timer. Last stage
+  array-load-begin(+62.6845ms), sampled loader get_data/get_code/exec_module/
+  _load_unlocked/_find_and_load_unlocked/_find_and_load/api.py31/
+  _call_with_frames_removed. No exact package/file or cause established.
+  Stage clock begins inside Python, not parent spawn; don't subtract as total
+  import duration. No scientific dependency/model/input/deadline changes.
+- startup-persistence interrupted remote submissions case: Server did not start
+  within original5000ms, stderr blank. Its mandatory persistence-before-listen
+  assertion remains intact; not relaxed/delayed/removed. Read-only startup audit
+  assigned. No demonstrated shared cause with classifier timeout.
+No competing heavy agent cohort was reported during this run; unlike107, this
+does not establish a competing-load cause. Original full concurrency preserved.
+
+After full terminal, actual browsed App reader/real scope/Advanced Close regression
+integrated2tests; safe reference mutation disabling and current Close both pass.
+S20 actual NewWorkspace accessible name/exact workspace count source2lines
+integrated without changing creation loop/state/routes/authority. Combined seven
+files including repaired original fixtures54PASS876.7655ms; log
+v5-root-creation-browsed-original-cohort-20261025-a.log under same audits root.
+This is a focused result, not successful original full-suite acceptance.
+
+Advanced real-server4PASS27.8s retained. Original exon readiness ordering now
+waits SAME canonical count+1 and existing visible613/614/+ before interacting
+with metadata; all114 original exon assertions remain. Native rerun pending.
+Original all26/scientific/performance/device/AT/human gates remain open; goal active.
