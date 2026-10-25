@@ -5,15 +5,16 @@ import {createRoot} from '@react-three/fiber';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {initialState,applyAction} from '../shared/model.js';
+import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 
 async function fixture(run){
  const {useAdvancedCoordinateDraft}=await import('../src/use-advanced-coordinate-draft.js');
  const {useAdvancedEditScope}=await import('../src/use-advanced-edit-scope.js');
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const actor=createVerifiedToolActor('numeric-owner'),selectionIntent=createSelectionIntent(),owner={},session={},initial=initialState(),load={id:'load',type:'load',revision:1,payload:{genome:'custom',chrom:'local',start:0,sequence:'AACCGGTATA'}},work={id:'raw-coordinate-buffer',initial,state:applyAction(initial,load),revision:1,events:[load]};let value,root,opening,live=true,writes=[],intents=0,setRange;
- function Parent(){const [range,writeRange]=useState({start:1,end:5}),[open,writeOpen]=useState(true);setRange=selectionIntent.wrap(writeRange);opening=useAdvancedEditScope({owner,work,actorId:'numeric-owner',authSession:session,generation:1,historyIndex:null,selectionIntent,open,writeOpen,readCurrent:()=>({work,actorId:'numeric-owner',authSession:session,generation:1,historyIndex:null,verified:true,canRead:live})});value=useAdvancedCoordinateDraft({workspaceId:work.id,sourceKey:'source-A',actorId:'numeric-owner',range,length:10,selectionIntent,scope:opening.scope,sourceScope:opening.sourceScope,onDraftIntent:()=>{intents++;},onCommitRange:next=>{writes.push(next);writeRange(next);}});return null;}
+ const actor=createVerifiedToolActor('numeric-owner'),selectionIntent=createSelectionIntent(),owner={},session={},initial=initialState(),load={id:'load',type:'load',revision:1,payload:{genome:'custom',chrom:'local',start:0,sequence:'AACCGGTATA'}},work={id:'raw-coordinate-buffer',initial,state:applyAction(initial,load),revision:1,events:[load]};let value,root,opening,notify=null,live=true,writes=[],intents=0,setRange;
+ function Parent(){const [range,writeRange]=useState({start:1,end:5}),[open,writeOpen]=useState(true);setRange=selectionIntent.wrap(writeRange);opening=useAdvancedEditScope({owner,work,actorId:'numeric-owner',authSession:session,generation:1,historyIndex:null,selectionIntent,open,writeOpen,readCurrent:()=>({work,actorId:'numeric-owner',authSession:session,generation:1,historyIndex:null,verified:true,canRead:live})});value=useAdvancedCoordinateDraft({workspaceId:work.id,sourceKey:'source-A',actorId:'numeric-owner',range,length:10,selectionIntent,scope:opening.scope,sourceScope:opening.sourceScope,onDraftIntent:()=>{intents++;notify?.();},onCommitRange:next=>{writes.push(next);writeRange(next);}});return null;}
  const render=async()=>act(async()=>root.render(React.createElement(Parent)));
- try{root=createRoot({width:20,height:20});await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await run({get value(){return value;},get writes(){return writes;},get intents(){return intents;},render,actor,selectionIntent,external:next=>setRange(next),close:()=>opening.setOpen(false),reopen:()=>opening.setOpen(true),retire:()=>{live=false;}});}
+ try{root=createRoot({width:20,height:20});await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await run({get value(){return value;},get writes(){return writes;},get intents(){return intents;},render,actor,selectionIntent,notify:fn=>{notify=fn;},writeRaw:raw=>workspaceFieldStore.set(workspaceFieldStore.acquire(work.id,'advanced-coordinate-ui:source-A','input',null),raw),external:next=>setRange(next),close:()=>opening.setOpen(false),reopen:()=>opening.setOpen(true),retire:()=>{live=false;}});}
  finally{if(root)await act(async()=>root.unmount());actor.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('actual parent buffer keeps partial text without range writes; valid explicit paired commit carries unrelated partial field',()=>fixture(async f=>{
@@ -29,4 +30,8 @@ test('external range ABA cannot adopt old raw draft, and actor revocation reject
  await act(async()=>f.value.change('start','-'));const old=f.value.change;
  await act(async()=>{f.external({start:2,end:6});f.external({start:1,end:5});assert.equal(f.value.commit(),false);});assert.equal(f.value.start,'1');
  await act(async()=>f.actor.activate(null));assert.equal(old('start','8'),false);assert.deepEqual(f.writes,[]);
+}));
+test('reentrant raw notification cannot overwrite a newer field write or borrow returned actor authority',()=>fixture(async f=>{
+ f.notify(()=>f.writeRaw({start:'4',end:'8'}));await act(async()=>assert.equal(f.value.change('start','-'),false));assert.equal(f.value.start,'4');assert.equal(f.value.end,'8');assert.deepEqual(f.writes,[]);
+ f.notify(()=>{f.actor.activate(null);f.actor.activate('numeric-owner');});await act(async()=>assert.equal(f.value.change('end','2'),false));assert.deepEqual(f.writes,[]);
 }));
