@@ -48,7 +48,9 @@ compare frozen full outputs and cache order, held inside-pair abort/return,
 same-cache newer invocation, complete cache hit and explicit refresh. Worker
 protocol fixture already steps actual automatic-analysis.worker.js; add old
 primer hold->newest result, no partial old publication. Actual noWorker hook
-test must use its real scheduler/owner, not just drain then call it cancelled.
+preserves existing failure and explicit current-owner retry after Worker
+restoration: there is no mainthread fallback scheduler to invent or label
+cancelled. Include literal old Worker callback retirement after owner change.
 Existing quantum/deadlines/worker protocol and scientific result equality stay.
 No source implementation until root reads this API/test boundary. This slice
 does not close GeneStructure geometry, central3D, renderer timing or other

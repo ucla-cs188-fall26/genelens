@@ -51,6 +51,15 @@ async function fixture(run){
 }
 const requests=worker=>worker.posts.filter(message=>message.type!=='cancel');
 
+test('actual genomic primer hook without Worker retains explicit failure and owned retry rather than synchronous fallback',()=>fixture(async f=>{
+ const sequence='ACGT'.repeat(200),props={...initial(),state:{...initial().state,sequence,reference:sequence},range:{start:300,end:350},settings:{...settings,motifs:false,orfs:false,guides:false,primers:true,primerTemplate:'genomic',primerLength:20}};
+ f.setWorker(undefined);await f.render(props);assert.equal(f.workers.length,0);assert.equal(f.value.status,'failed');assert.equal(f.value.result,null);
+ f.restoreWorker();await f.render({...props,layout:'immersive'});assert.equal(f.workers.length,0,'no automatic retry or blocking mainthread fallback');await act(async()=>f.value.runNow());assert.equal(f.workers.length,1);
+ const old=f.workers[0],task=requests(old)[0],literal=old.onmessage;assert.equal(task.input.settings.primers,true);assert.equal(task.input.settings.primerTemplate,'genomic');
+ await f.render({...props,taskOwner:{}});assert.equal(old.terminated,true);await act(async()=>literal({data:{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)}}));assert.equal(f.value.result,null);
+ const current=f.workers[1],latest=requests(current)[0];await f.deliver(current,{id:latest.id,key:latest.key,result:runAutomaticAnalysis(latest.input)});assert.equal(f.value.status,'ready');assert.equal(f.value.result.primers.template,'genomic working sequence');
+}));
+
 test('actual ORF hook without Worker reports failure and only explicit current-owner retry can publish',()=>fixture(async f=>{
  const props={...initial(),settings:{...settings,motifs:false,orfs:true,orfMinLength:3}};f.setWorker(undefined);
  await f.render(props);assert.equal(f.workers.length,0);assert.equal(f.value.status,'failed');assert.equal(f.value.result,null);

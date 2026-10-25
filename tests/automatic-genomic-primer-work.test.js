@@ -41,6 +41,12 @@ test('genomic work preserves original errors fast-path statuses and100kb source 
  let live=false;assert.throws(()=>drain(analysis.primerCandidatesWork('ACGT',null,{}, {isCurrent:()=>live})),{name:'AbortError'});
 });
 
+test('the real default genomic pair window suspends at default2048 quantum rather than relying on tiny test options',()=>{
+ assert.equal(typeof analysis.primerCandidatesWork,'function');const sequence='A'.repeat(800),target={start:300,end:350};
+ const actual=drain(analysis.primerCandidatesWork(sequence,target));assert.deepEqual(actual.result,original(sequence,target));assert.equal(actual.result.total,6561);assert.ok(actual.receipts.length>=3);assert.ok(actual.receipts.every(row=>row.phase==='genomic-primer-pair'&&row.units<=2048));
+ const input=make(20),pipeline=drain(analysis.runAutomaticAnalysisWork(input));assert.ok(pipeline.receipts.some(row=>row.phase==='genomic-primer-pair'),'actual default pipeline must suspend inside pair work');assert.deepEqual(pipeline.result,originalRun(input));
+});
+
 test('held genomic pair cancellation and return publish no partial results or further work',()=>{
  assert.equal(typeof analysis.primerCandidatesWork,'function');
  for(const mode of ['abort','return']){let live=true,calls=0;const work=analysis.primerCandidatesWork('A'.repeat(800),{start:300,end:350},{length:15,flank:40,cap:1},{workQuantum:1,isCurrent:()=>{calls++;return live;}});hold(work);
