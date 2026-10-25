@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {useMemo} from 'react';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
 import {createWorkspaceTransport} from '../src/workspace-transport.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
@@ -12,14 +14,12 @@ function attribute(source,name,from=0){
  for(;index<source.length;index++){const char=source[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}
  assert.equal(depth,0);return source.slice(begin,index);
 }
-function exactCallbacks(commands){
+const ownerExpression=app.match(/const scientificTaskOwner=([^;]+);/)?.[1];assert.ok(ownerExpression);
+const actualScientificOwner=Function('useMemo','user','work','historyIndex','authIdentity','loadGeneration','return ('+ownerExpression+');');
+function exactCallbacks(commands,scientificTaskOwner,selectionIntent){
  const from=app.indexOf('<ExactTools');assert.ok(from>=0);
- const names=['selectRange','placePin','annotate','selectIntervals'],values=names.map(name=>commands[name]);
- const onRange=Function(...names,'return ('+attribute(app,'onRange',from)+');')(...values);
- const onAnnotation=Function(...names,'return ('+attribute(app,'onAnnotation',from)+');')(...values);
- const range=attribute(tools,'onClick',tools.indexOf('<button disabled={!validRange}'));
- const annotation=attribute(tools,'onClick',tools.indexOf('onClick={() => Promise.resolve(onAnnotation'));
- return Function('onRange','onAnnotation','start','end','text','mode','color','strand','onError','return {range:('+range+'),annotation:('+annotation+')};')(onRange,onAnnotation,2,3,'Original exact note','highlight','#123456','+',error=>{throw error;});
+ const names=['selectRange','prepareExactRange','placePin','annotate','annotateExact','selectIntervals','reconcileExactSelections','exactSelectionToken','scientificTaskOwner','selectionIntent'],values=names.map(name=>name==='scientificTaskOwner'?scientificTaskOwner:name==='selectionIntent'?selectionIntent:commands[name]);
+ return Object.fromEntries(['onRange','onAnnotation','onPin','onSelectIntervals','onReconcileSelection','selectionToken','selectionScope','selectionIntent'].map(name=>[name,Function(...names,'return ('+attribute(app,name,from)+');')(...values)]));
 }
 async function fixture(run){
  const priorFetch=globalThis.fetch,priorStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),priorDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
@@ -31,13 +31,16 @@ async function fixture(run){
  globalThis.fetch=async(url,options)=>{const request=JSON.parse(options.body);requests.push({url,request});const current=workRef.current,event={...request,revision:current.revision+1,userId:'annotation-user',time:1};return {ok:true,json:async()=>({event,workspace:{...current,state:applyAction(current.state,event),revision:event.revision,events:[...current.events,event]}})};};
  const transport=createWorkspaceTransport(transportInput),intent=createSelectionIntent(),input={historyIndex:null,state,work,user:transportInput.user,activeStrand:'+',interactionMode:'highlight',preparedNote:'Prepared',color:'#123456',range:{start:1,end:3},annotation:'Original manual',annotationFormIntent:{current:0},shownView:{span:36},socket:{current:{readyState:1,send:value=>cursor.push(JSON.parse(value))}},workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent:intent,captureModalSession:()=>1,isCurrentModalSession:value=>value===1,action:transport.action,isCurrentInteraction:()=>lifetime.current===captured};
  for(const key of ['setSelected','setPropertiesOpen','setRange','setEditSequence','setNoteEditor','setNotice','setNumericPinBoundary','setInteractionMode','setContextMenu','setLensOpen','setFocusToken','setAnnotation'])input[key]=value=>ui.push([key,value]);
- const commands=createWorkspaceAnnotationCommands(input);
- try{await run({input,commands,exact:exactCallbacks(commands),requests,ui,cursor,lifetime,workRef,state,work,async drain(){await transportInput.queue.current.catch(()=>{});}});}finally{await transportInput.queue.current.catch(()=>{});globalThis.fetch=priorFetch;if(priorStorage)Object.defineProperty(globalThis,'localStorage',priorStorage);else delete globalThis.localStorage;if(priorDocument)Object.defineProperty(globalThis,'document',priorDocument);else delete globalThis.document;}
+ let commands;const authIdentity={current:{phase:'verified',userId:input.user.id}};
+ try{await mountedChrome('ExactTools',{},async({env})=>{
+  const buttons=env.nativeNodes().filter(node=>node.tag==='button'),range=buttons.filter(node=>chromeText(node)==='Select exact interval'),annotation=buttons.filter(node=>chromeText(node)==='Save highlight');assert.equal(range.length,1);assert.equal(annotation.length,1);
+  await run({input,commands,exact:{range:range[0].props.onClick,annotation:annotation[0].props.onClick},requests,ui,cursor,lifetime,workRef,state,work,async drain(){await transportInput.queue.current.catch(()=>{});}});
+ },{componentExport:'ExactTools',useProps:()=>{const owner=actualScientificOwner(useMemo,input.user,input.work,input.historyIndex,authIdentity,loadGeneration);commands=createWorkspaceAnnotationCommands({...input,exactSelectionScope:owner});return {state:input.state,range:input.range,strand:input.activeStrand,mode:input.interactionMode,color:input.color,noteText:'Original exact note',onError:error=>{throw error;},...exactCallbacks(commands,owner,intent)};}});}finally{await transportInput.queue.current.catch(()=>{});globalThis.fetch=priorFetch;if(priorStorage)Object.defineProperty(globalThis,'localStorage',priorStorage);else delete globalThis.localStorage;if(priorDocument)Object.defineProperty(globalThis,'document',priorDocument);else delete globalThis.document;}
 }
 
 test('actual retained exact interval/manual/pin callbacks cannot issue to B before rerender',{timeout:30000},()=>fixture(async f=>{
  f.workRef.current={...f.work,id:'annotation-owned-B'};
- f.exact.range();await f.commands.annotate();await f.commands.placePin({offset:2});f.commands.selectIntervals([{start:1,end:3}]);await assert.rejects(f.exact.annotation(),/original annotation source changed/);await f.drain();
+ f.exact.range();await f.commands.annotate();await f.commands.placePin({offset:2});f.commands.selectIntervals([{start:1,end:3}]);await assert.rejects(f.exact.annotation(),error=>{assert.equal(error.message,'The exact selection is separate, pending, unconfirmed or changed. Choose and confirm one contiguous interval before saving.');return true;});await f.drain();
  assert.deepEqual(f.requests,[]);assert.deepEqual(f.ui,[]);assert.deepEqual(f.cursor,[]);
 }));
 
