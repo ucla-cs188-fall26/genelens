@@ -1,4 +1,5 @@
-import {useInsertionEffect,useMemo,useRef} from 'react';
+import {useEffect,useInsertionEffect,useMemo,useRef} from 'react';
+import {recordTranscriptDependencyInputs} from '../shared/transcript-dependency-diagnostic.js';
 import {readSelectionIntent} from '../shared/selection-intent.js';
 import {EVIDENCE_DEPENDENCY_SOURCE,selectedEvidenceSourceMatches} from '../shared/evidence-selected-source.js';
 import {workspaceFieldReceiptCurrent} from './use-workspace-field.js';
@@ -9,9 +10,10 @@ import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automa
 export function useTranscriptToolDependency({referenceOwner,remoteCurrent,workspaceId,actorId,preferredReceipt,selectionIntent,selected,candidate}){
  const committed=useRef(null),freshCapture=selectionIntent?.capture?.();
  const capture=useMemo(()=>freshCapture,[freshCapture?.owner,freshCapture?.generation]);
- const track=candidate?.track,model=candidate?.model,sourceKey=candidate?.sourceKey,modelKey=candidate?.modelKey,brand=track?.[EVIDENCE_DEPENDENCY_SOURCE];
- const owner=useMemo(()=>Object.freeze({}),[referenceOwner,remoteCurrent,workspaceId,actorId,preferredReceipt,capture,selected,model,sourceKey,modelKey,brand,track?.features]);
+ const track=candidate?.track,model=candidate?.model,sourceKey=candidate?.sourceKey,modelKey=candidate?.modelKey,brand=track?.[EVIDENCE_DEPENDENCY_SOURCE],features=track?.features;
+ const owner=useMemo(()=>Object.freeze({}),[referenceOwner,remoteCurrent,workspaceId,actorId,preferredReceipt,capture,selected,model,sourceKey,modelKey,brand,features]);
  useInsertionEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
+ useEffect(()=>{recordTranscriptDependencyInputs(globalThis.window,{owner,referenceOwner,remoteCurrent,workspaceId,actorId,preferredReceipt,capture,selected,model,sourceKey,modelKey,brand,features});},[owner]);
  return useMemo(()=>{
   if(!referenceOwner)return null;
   const plain=()=>committed.current===owner&&referenceOwner.actorId===actorId&&workspaceFieldReceiptCurrent(preferredReceipt)&&readSelectionIntent(capture);
