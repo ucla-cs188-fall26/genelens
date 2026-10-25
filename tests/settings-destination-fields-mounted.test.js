@@ -52,6 +52,8 @@ async function mountedOriginalLayoutAnchor(){
   return {create:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children),get nodes(){return [...nativeNodes];},snapshot:()=>({children:[...nativeNodes].map(node=>({type:node.tag,props:node.props}))})};
  };
  try{await mountedChrome('LayoutArrangement',{layout:'studio',presentation:{panelWidths:{inspector:317}},onChange:()=>mutations++},async({env})=>{
+  assert.equal(env.nativeNodes().filter(node=>node.props['data-settings-destination']==='settings.layout').length,1,'one actual layout heading remains');
+  assert.equal(env.nativeNodes().filter(node=>node.props['data-settings-control']==='settings.layout.properties-width').length,1,'one original width focus target remains');
   assert.deepEqual(focuses.map(node=>node.tag),['input']);assert.equal(mutations,0);assert.equal(focuses[0].props.value,317);assert.ok(focuses[0]===env.nativeNodes().find(node=>node.props['data-settings-control']==='settings.layout.properties-width'),'the parent group ref is the literal original width input');assert.equal(listeners.size,0);
  },{hostFactory,settingsProviderProps:()=>({open:true,owner:{},panel:'layout-arrangement',request:{id:'settings.layout',token:{},isCurrent:()=>true}})});assert.equal(nativeNodes.size,0,'all real native refs are retired on unmount');assert.equal(listeners.size,0);
  }finally{if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;}

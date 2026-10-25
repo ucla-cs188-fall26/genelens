@@ -10,6 +10,7 @@ import {createPrimitiveExecutionKeyReader} from '../shared/primitive-execution-k
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
 import {transcriptSelectionKey} from '../shared/transcript-selection.js';
 import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
+import {recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled} from '../shared/transcript-dependency-diagnostic.js';
 import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
 import {phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
 
@@ -22,7 +23,7 @@ assert.equal(declaration.length,1);
 const bindings={useEffect,useLayoutEffect,useMemo,useRef,useState,bindLocalResult,transcriptModel,
  createLatestOnlyController,createPrimitiveExecutionKeyReader,localExecutionDependencies,
  transcriptSelectionKey,transcriptReferenceIntervals,localReferenceRequestIdentities,
- bindSelectionOnlyResult,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication,
+ recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled,bindSelectionOnlyResult,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication,
  EMPTY_MODELS:[],EMPTY_SEGMENTS:[]};
 const body=source.slice(declaration[0].declaration.start,declaration[0].declaration.end)
  .replaceAll('import.meta.url',JSON.stringify(new URL('../src/AutomaticAnalysis.jsx',import.meta.url).href));

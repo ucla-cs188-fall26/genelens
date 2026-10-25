@@ -1,0 +1,33 @@
+Integration94 root evidence — 2026-10-25
+
+Runtime sourcecfa15b03, original full unit selection/explicit Node22.23.4 and
+venvPython/deadlines unchanged.5293PASS8FAIL0cancelled/skipped/todo54982.1782ms.
+This full run FAILED. Original evidence
+D:/BioLens-Verification-Archive/audits/v5-ninetyfourth-integration-units-stage-20261025-a.
+
+Six failures in three source-extracted hook fixtures: selection-binding-mounted,
+v5-reference-science-authority, variant-hook-owner omitted actual newly imported
+recordOrdinaryTranscriptInputs/transcriptDiagnosticEnabled. Added real shared
+module imports and actual Function bindings only; all original motif/store/
+retired-worker/noWorker assertions preserved, no predicate or Worker stubs added.
+
+One layout settings anchor fixture expected the width input inline in parent.
+Actual field is now real LayoutWidthField child under same SettingsControl.
+Reviewed335710de and integratedb7f5b5d4: recursive actual LayoutArrangement,
+real child/hook/settings provider, original inputfocus/value317/noactions kept.
+Root added native heading/field uniqueness assertions corresponding to original
+source uniqueness checks; listener consumption and unmount ref cleanup asserted.
+Collection and other settings fixture cases unchanged.
+
+One clean startup-persistence case timed out at original5s readiness deadline,
+empty captured server output; no server cause established. Same unchanged test
+passes focused with explicit same Python. No timeout/concurrency/rate change or
+claim that a later pass explains/resolves the full-run timeout.
+
+Exact five affected files now22PASS1337.4941ms; zero failures/cancel/skip/todo.
+Full TAP D:/BioLens-Verification-Archive/audits/v5-root-full94-corrections-20261025-b.log.
+Earlier four-file followup9PASS1339.1028ms retained separately as
+v5-root-full94-fixture-startup-followup-20261025-a.log. Full94 not retroactively
+passed; new full-source verification/build remains needed. Startup browser
+physical lifetime, S09 disjoint annotation correctness and original broad V5
+performance/science/device/AT/human/menu gates remain open.
