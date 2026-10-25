@@ -11,7 +11,7 @@ export default function AdvancedEditComparison({review,onConfirm,onCancel,readPr
   <p>Remove {p.removed.length} bases; insert {p.inserted.length} bases. Length {p.beforeLength} → {p.afterLength}.</p>
   {!p.inserted.length&&p.removed.length>0&&<p>The empty replacement deletes this interval.</p>}
   <p>Comparison uses forward working DNA. Current display strand: {p.displayStrand||'unavailable'}.</p>
-  <label>Before</label><pre>{p.context.left}[{short(p.removed)}]{p.context.right}</pre><label>After</label><pre>{p.context.left}[{short(p.inserted)}]{p.context.right}</pre>
+  <label>Before</label><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{p.context.left}[{short(p.removed)}]{p.context.right}</pre><label>After</label><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{p.context.left}[{short(p.inserted)}]{p.context.right}</pre>
   <p>Workspace {value(p.source.workspaceId)} · {value(p.source.genome)} / {value(p.source.chrom)} · original revision {value(p.source.revision)}.</p>
   <small>Sequence-shape validation only. Biological function has not been evaluated.</small>
   <div><button type="button" onClick={()=>{const current=readPreview();if(current)download('biolens-advanced-edit-comparison.json',JSON.stringify(current,null,2),'application/json');}}>Export complete comparison</button><button type="button" disabled={review.phase!=='review'} onClick={onConfirm}>Confirm {kind}</button><button type="button" onClick={onCancel}>Cancel review</button></div>
