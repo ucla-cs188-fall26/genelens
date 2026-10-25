@@ -214,6 +214,16 @@ test('actual tissue feasibility current positive and readonly copy preserve lite
  await f.render({owner:{},readOnly:true});await act(async()=>f.button('Inspect tissue row 1').props.onClick());assert.equal(field('name').props.readOnly,true);assert.equal(field('name').props.disabled,undefined);assert.equal(field('name').props.value,'blood');
 },{editable:true,candidateProvider:true}));
 
+test('actual tissue feasibility refuses omitted advanced and invalid select values before creating a draft or write',()=>fixture(async f=>{
+ let notifications=0;await f.render({onCandidateInputIntent:()=>{notifications++;}});
+ for(const feasible of [undefined,'advanced original']){
+  const row={name:'blood',...(feasible===undefined?{}:{feasible})},raw=JSON.stringify({tissues:[row]});f.externalWrite(raw);await f.render({input:raw});await act(async()=>f.button('Inspect tissue row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-option-field']==='feasible'),handler=field().props.onChange,count=f.changes.length;
+  for(const value of ['','__advanced__','invalid','TRUE']){await act(async()=>handler({target:{value}}));assert.equal(f.changes.length,count,value+' creates no write');assert.equal(notifications,0,value+' creates no input intent');assert.equal(f.guard().status,'ready',value+' creates no raw draft');assert.equal(f.currentRaw(),raw);}
+  await act(async()=>field().props.onChange({target:{value:'true'}}));assert.equal(JSON.parse(f.changes.at(-1)).tissues[0].feasible,true);await act(async()=>field().props.onChange({target:{value:'false'}}));assert.equal(JSON.parse(f.changes.at(-1)).tissues[0].feasible,false);
+  notifications=0;
+ }
+},{editable:true,candidateProvider:true}));
+
 test('actual expression tail row editing preserves original index opaque source and mixed IME drafts',()=>fixture(async f=>{
  for(let page=0;page<20;page++)await act(async()=>f.button('Next expression page').props.onClick());const inspect=f.button('Inspect expression row 1001');assert.ok(inspect,'actual expression original ordinal inspection');await act(async()=>inspect.props.onClick());
  const field=key=>f.nodes().find(node=>node.props?.['data-tissue-expression-field']===key);assert.equal(field('gene').props.value,'G1000');assert.equal(field('median_TPM').props.value,'1000');assert.equal(field('expression_variability').props.value,'');
