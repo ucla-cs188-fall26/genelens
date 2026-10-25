@@ -24,6 +24,7 @@ const imports=[
   ['{transcriptSelectionKey}','transcript-selection.js'],
   ['{transcriptReferenceIntervals,localReferenceRequestIdentities}','transcript-reference.js'],
   ['{localExecutionDependencies}','local-execution-memo.js'],
+  ['{recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled}','transcript-dependency-diagnostic.js'],
   ['{phaseDiagnosticTask,recordWorkerPhase}','phase-diagnostic.js'],
 ].map(([names,file])=>`import ${names} from ${JSON.stringify(new URL('../shared/'+file,import.meta.url).href)};`).join('\n');
 const workerURL="new URL('./automatic-analysis.worker.js',import.meta.url)";
