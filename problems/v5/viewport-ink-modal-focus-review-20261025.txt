@@ -1,0 +1,44 @@
+S11 explicit modal composition focus correction - 2026-10-25
+
+Successor to 9af4f44d. Root reported native E: all four cases reached actual
+inspection heading focus, complete 1024-point preview and saved-location restore,
+then failed at Close return. This author did not launch or independently certify
+that browser run. Root retains its original failures and owns native verification.
+
+Source cause matches actual WorkspaceModal/useModalFocus/createModalFocusOwner:
+click capture schedules parent handoff before the leaf schedules deferred return.
+Removing the focused inspection child leaves body active. Parent RAF runs first,
+focuses the modal's preferred Close, and that focus invalidates child return.
+
+Root-approved narrow contract:
+ViewportInkList/useViewportInkInspection additive returnFocusBeforeClose boolean,
+default false. Project annotations App composition supplies true; root owns that
+App prop. True configures the EXISTING ordinary-surface-focus helper with an
+immediate schedule callback and no queued cancellation work. The separate closing
+ticket is established first, so original source/occurrence/opening/root and
+literal connected/visible invoker checks remain. Focus returns before the child
+unmounts; parent handoff subsequently finds deliberate focus inside its dialog.
+Default false preserves the original deferred standalone contract and all held
+RAF/focus/unmount tests. No global owner change, new timer or fallback is added.
+
+Test-only helper composes the actual createModalFocusOwner with controlled native
+parent/child refs. Parent handoff is invoked before the real leaf Close callback,
+matching actual capture order. This is actual owner+leaf composition, not a whole
+WorkspaceModal browser/geometry proof. Parent's existing finite selectors are
+supported; unknown global queries and guessed local child fallback queries throw.
+
+4a91087c: two-case baseline 1 passed / 1 failed, 309.3592 ms. Standalone deferred
+return inside that modal reproduces displacement to the parent Close. Explicit
+true composition fails its literal return-before-unmount assertion.
+c539106d: exact two production files only; additive flag and helper configuration.
+
+Final exact command, all paths exist:
+node --test tests/viewport-ink-focus-mounted.test.js tests/viewport-ink-inspection-data.test.js tests/viewport-ink-inspection-mounted.test.js tests/viewport-ink-list.test.js
+31 passed / 0 failed / 0 skipped, 750.5655 ms. Original deferred tests unchanged.
+Explicit runtime C:/Program Files/nodejs/node.exe v22.23.4.
+Logs D:/BioLens-Verification-Archive/audits/viewport-ink-modal-close-baseline.log
+and viewport-ink-modal-close-successor.log.
+
+No root/App/pin/browser/server/build/full-suite changes by author. Actual App prop,
+native Close return, clipped scroll geometry, broader keyboard/AT/device/human and
+all original 26-family acceptance remain root-owned/open until measured.
