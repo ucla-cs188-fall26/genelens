@@ -1,5 +1,6 @@
 S12 advanced edit staging - proposed producer/leaf API, 2026-10-25
-Status: API FOR ROOT REVIEW. No staged-UI product or App bridge authored.
+Status: isolated staged leaf/producer implemented through 52b2a3a7 for root review.
+No App bridge authored; root must connect the complete pair and current UI scope.
 The separate selected-target producer correction is frozen through b0f74e92.
 
 Actual UI baseline 98380d33 mounts the real AdvancedRangeEditor and child hooks,
@@ -11,8 +12,8 @@ producer/model boundary, not actual App/HTTP/native proof. Baseline log:
 D:/BioLens-Verification-Archive/audits/advanced-edit-staging-mounted-baseline.log
 
 Recommended new producer methods (original applyEdit/editDNA remain APIs):
-  prepareAdvancedEdit(mode, {isReviewCurrent}) -> {preview, receipt} | refusal
-  applyPreparedEdit(receipt) -> the original operation/ACK/recovery result
+  prepareAdvancedEdit(mode, {isReviewCurrent}) -> {prepared:true, preview, receipt} | refusal
+  applyPreparedEdit(receipt) -> {issued,reason}; original feedback owns ACK/recovery
 Root passes those as distinct onPrepareEdit/onConfirmEdit child props. Do NOT
 signal preparation by a new argument to old onApplyEdit: a legacy callback that
 ignores that argument could mutate DNA while the UI merely requests a preview.

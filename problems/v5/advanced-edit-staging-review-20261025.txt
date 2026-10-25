@@ -1,0 +1,75 @@
+S12 staged advanced edit review - isolated checkpoint 2026-10-25
+
+Original V5/S12 and all 26 surface requirements remain authoritative. This is
+controlled leaf/producer/model proof, not actual App/native/AT/geometry acceptance.
+Root owns App and source-pin changes. No browser/server/build/full suite run here.
+
+Chronological chain after already integrated guard b0f74e92:
+98380d33 2190877e f592ef56 05c1e312 931dedc6 7b47c0ff 582d3500
+b45df79e 33b5cb58 989e38b4 52b2a3a7, followed by this receipt.
+Do not include foreign timing/App changes. The separate peer use-edit-feedback
+markNotIssued source f98c0a07 and fixture1ede6949 are independently reviewed.
+
+Production net:
+shared/model.js; shared/advanced-edit-preview.js;
+src/workspace-editor-controller.js; src/AdvancedRangeEditor.jsx;
+src/AdvancedEditComparison.jsx; src/use-advanced-edit-review.js.
+Test net:
+tests/advanced-edit-preview.test.js;
+tests/advanced-edit-prepared-receipts.test.js;
+tests/advanced-edit-staging-mounted.test.js;
+tests/helpers/mounted-advanced-edit-review.js;
+tests/workspace-history-editor-boundaries.test.js.
+
+Retained evidence, Node22.23.4 explicit installed executable:
+- First actual staging baseline 98380d33:10PASS3FAIL589.9973ms. Each original
+  mutation click issued before comparison. Preconditions/real producer reached.
+- Expanded actual owned leaf/factory/model:44PASS1011.3375ms at b45df79e.
+- Legacy boundary old dataURL compiler failed before assertions (relative new
+  hook import); corrected33b5 uses real mountedChrome component/hook/children,
+  captures actual returned JSX/keys, preserves History path and original payloads.
+  Necessary field/Close wrappers prove literal event delegation; mutations now
+  intentionally require separate Confirm. Original5PASS416.0877ms.
+- Copy baseline989:17PASS3FAIL1088.0743ms. Terminal/empty insertion descriptions
+  and held-confirmation feedback reached actual leaf and failed honestly.
+- Corrected52b2 five-file cohort:53PASS1186.6948ms, no skip/cancel/todo:
+  node --test tests/advanced-edit-staging-mounted.test.js
+    tests/advanced-edit-prepared-receipts.test.js tests/advanced-edit-preview.test.js
+    tests/advanced-edit-selection-owner.test.js
+    tests/workspace-history-editor-boundaries.test.js
+  Log D:/BioLens-Verification-Archive/audits/advanced-edit-review-copy-final.log
+- Broader original14file cohort at989 (before copy-only successor):117PASS
+  718.4329ms. Exact files: advanced-edit-selection-owner, advanced-edit-prepared-
+  receipts, advanced-edit-preview, model, coordinate-model, canonical-history-edit,
+  edit-operation-descriptor, edit-feedback-evidence, edit-feedback-owner-mounted,
+  edit-feedback-producers-mounted, edit-feedback-draft-pair-mounted,
+  edit-feedback-recovery-mounted, edit-feedback-app-mounted,
+  workspace-history-editor-boundaries (all tests/*.test.js).
+  Log D:/BioLens-Verification-Archive/audits/advanced-edit-staging-original-cohort.log
+- Peer reported composed unchanged7b producer +f98 hook:6files50PASS849.367ms.
+  This is peer evidence, not an author rerun or actual App proof.
+
+Contract: first click validates canonical exact payload and prepares immutable
+comparison/opaque receipt only. No UUID/draft/journal/feedback/action until Confirm.
+Original captured factory permission/source/selection guards remain authoritative.
+Caller UI predicate only narrows them. One issue flight; original issued ACK,
+unknown/conflict/recovery paths continue even after subsequent local field change.
+Legacy wholly omitted pair has weaker local-only scope; partial pair fails closed.
+Full bytes retained and explicitly exportable; displayed changed DNA is bounded.
+Origin-adjusted WORKING coordinates are not asserted genomic reference mappings.
+Proven preissue refusal marks exact original descriptor only via peer hook; no
+false cancellation after action entry or unknown transport outcome.
+
+Root App junction, atomically:
+onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit}
+reviewScope={opaqueOwnerAndCommittedIsCurrent} strand={activeStrand}
+Factory receives onEditNotIssued={actualFeedback.markNotIssued} when peer merged.
+UI scope must synchronously retire external surface dismissal/replacement/new
+modal, session/actor/work/load/history and local input intent before React; same
+neutral view/scale ACK must preserve it. No latest-factory adoption on Confirm.
+
+Remaining concrete followthrough: actual App extraction/current modal/surface
+bridge, native before/after both layouts/strands/payloads and raw drafts, owned
+explicit comparison reveal/focus and intervening-focus retirement, small viewport
+including Inspector+advanced+exact composition. Existing native guard geometry
+proof was1440x1000 Inspector closed only. No all-layout/AT/device/human completion.
