@@ -14,7 +14,7 @@ async function panel(run,{viewer=false,selection=null,receipt='actual',hold=fals
  const action=(type,payload,history,navigation,id)=>{actions.push({type,payload});if(hold&&type==='selection')return new Promise(resolve=>{held=()=>resolve(accept(type,payload,id));});return Promise.resolve(accept(type,payload,id));};
  await mountedChrome('ExactTools',{},async value=>{
   await openExactPrecision(value.env);
-  try{await run({...value,workRef,intent,actions,socketMessages,get current(){return current;},echo:async range=>act(async()=>echo(range)),ack:async()=>act(async()=>held?.())});}
+  try{await run({...value,workRef,intent,actions,socketMessages,get current(){return current;},echo:async range=>act(async()=>echo(range)),neutralAck:async()=>act(async()=>accept('view',{center:4,span:8})),ack:async()=>act(async()=>held?.())});}
   finally{if(held)await act(async()=>held());}
  },{componentExport:'ExactTools',useProps:()=>{
   const [work,setWork]=useState(workRef.current),[range,rawRange]=useState({start:0,end:2}),[selected,rawSelected]=useState(null),[text,rawText]=useState(''),[mode,rawMode]=useState('highlight'),[boundary,rawBoundary]=useState(null),[lens,setLensOpen]=useState(false),[properties,setPropertiesOpen]=useState(false),[note,setNoteEditor]=useState(null),[notice,setNotice]=useState(''),[context,setContextMenu]=useState(null),[focus,setFocusToken]=useState(0),[annotation,setAnnotation]=useState('');updateWork=setWork;echo=rawRange;
@@ -41,6 +41,23 @@ for(const receipt of ['declined','clone'])test(receipt+' receipt cannot claim ow
  await f.echo({start:3,end:6});
  assert.equal(field(f.env,'Selection first base').props.value,4);assert.equal(field(f.env,'Selection last base').props.value,6);assert.deepEqual(f.actions,[]);
 },{receipt}));
+test('actual neutral view ACK recaptures factory token without replacing an owned invalid numeric draft',()=>panel(async f=>{
+ await act(async()=>field(f.env,'Selection last base').props.onChange({target:{value:'6'}}));
+ await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'8'}}));
+ const before=f.current.commands.exactSelectionToken;
+ await f.neutralAck();
+ assert.notEqual(f.current.commands.exactSelectionToken,before);assert.equal(f.intent.isCurrent(before),true);
+ assert.equal(field(f.env,'Selection first base').props.value,8);assert.equal(field(f.env,'Selection last base').props.value,6);
+ assert.equal(button(f.env,'Save highlight').props.disabled,true);assert.deepEqual(f.actions,[]);
+}));
+test('actual neutral view ACK preserves an initially invalid numeric draft without preview authority',()=>panel(async f=>{
+ await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'8'}}));
+ const before=f.current.commands.exactSelectionToken;
+ await f.neutralAck();
+ assert.notEqual(f.current.commands.exactSelectionToken,before);assert.equal(f.intent.isCurrent(before),true);
+ assert.equal(field(f.env,'Selection first base').props.value,8);assert.equal(field(f.env,'Selection last base').props.value,2);
+ assert.equal(button(f.env,'Save highlight').props.disabled,true);assert.deepEqual(f.actions,[]);
+}));
 test('a fresh external intent for identical coordinates retires the owned invalid draft',()=>panel(async f=>{
  await act(async()=>field(f.env,'Selection last base').props.onChange({target:{value:'6'}}));
  await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'8'}}));
