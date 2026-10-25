@@ -1,0 +1,39 @@
+Workspace original metadata navigator API — 2026-10-25
+Proposed narrow source contract before activation.
+
+Actual WorkspaceInspector maps Object.entries(metadata) immediately and renders
+JSON.stringify(v,null,2) for every nested object inside an open details section.
+maxHeight300/overflow:auto only clips pixels, not serialization/DOM string cost.
+Aggregation originalFeatures has an existing separate owned observed-record path;
+retain its exclusion and export unchanged. No new scientific catalogue or mutation.
+
+New OriginalMetadataInspection({selection,value,enabled=true,isCurrent?}) leaf:
+- Closed initial disclosure: no Object.keys/Object.entries/JSON.stringify work.
+- One current original node/path, never recursively render all descendants.
+- Explicit open or own field/array occurrence selects child at original pointer;
+  100 rows per page, all pages accessible. Breadcrumbs return exact ancestors.
+- Display exact types, null, own property names and array indices/original order.
+  String values/key labels use bounded2048-code-unit chunks or bounded label with
+  explicit full-key inspection, never imply omitted suffix absent. All string
+  chunks reachable. Empty differs missing/undefined. No value normalization.
+- Original graph remains untouched; unsupported accessor/exotic runtime values
+  are explicitly unavailable, no getter execution or invented JSON replacement.
+  Published canonical JSON is the supported value contract, not arbitrary Proxy.
+- Captured committed selection/value/enabled owner; every literal navigation,
+  disclosure and page callback checks original owner before/after optional
+  captured current predicate. Selection/value ABA retires old literal callbacks.
+  Hidden/disabled closes do not schedule a later reveal or focus change.
+- No new fetch, download, Run, Apply, draft, journal, camera or source edits.
+  Existing observed-original export remains unchanged and complete.
+
+Known explicit limits: Object.keys on an explicitly opened ordinary object is a
+native atomic boundary. Current ancestor references/path and one page only are
+retained, not whole rendered descendant trees. This is not heap/funding/device
+performance acceptance, nor a generic graph authority or server permission.
+
+Actualleaf regression-first: WorkspaceInspector closed arrival with instrumented
+nested original serializer must call it zero times (baseline currently calls it).
+Composed navigator controls then demonstrate >1000 occurrence final-page access,
+exact scalar/string chunks/type/empty values/long key, stale callback ABA, hidden,
+throw/reentrant predicate, original graph unchanged and no serializer calls.
+Actual native focus/readability/large flat-key scheduling remains separate.
