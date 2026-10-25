@@ -61,7 +61,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const physicalAccess=paired?referenceReadAccess:referenceAccess;
   const physicalReader=paired?physicalAccess?.acquire:referenceReader;
   const physicalAuthority=paired?physicalAccess:referenceAuthority;
-  const physicalCurrent=()=>{try{return paired?sourceIsCurrent(isSourceCurrent)&&sourceIsCurrent(referenceReadScope?.isCurrent)&&!!physicalAccess&&physicalAccess.source?.assembly===state.genome&&physicalAccess.chrom===state.chrom&&physicalAccess.isCurrent()===true:remoteIsCurrent();}catch{return false;}};
+  const physicalCurrent=()=>{try{return paired?sourceIsCurrent(isSourceCurrent)&&typeof referenceReadScope?.isCurrent==='function'&&referenceReadScope.isCurrent()===true&&!!physicalAccess&&physicalAccess.source?.assembly===state.genome&&physicalAccess.chrom===state.chrom&&physicalAccess.isCurrent()===true:remoteIsCurrent();}catch{return false;}};
   const physicalCurrentNow=physicalCurrent();
   const sourceScope=useRef(null);
   useLayoutEffect(()=>{const scope={predicate:isSourceCurrent};sourceScope.current=scope;return()=>{if(sourceScope.current===scope)sourceScope.current=null;};},[isSourceCurrent]);
