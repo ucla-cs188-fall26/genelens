@@ -1,0 +1,95 @@
+V5.27 implementation followthrough proposal - 2026-10-25
+Status: SOURCE-REVIEW PROPOSAL ONLY. No S11 product, native result, or new
+acceptance gate is claimed. Original V5 and menu-audit S01-S26 remain binding.
+
+1. Evidence and sequencing
+
+S07 now has an isolated implementation checkpoint, 82 controlled tests passing,
+and four authored/unrun native cases. That closes neither native shelf parity
+nor full S07. Root must review/integrate/run the existing work before any native
+claim. Numeric width native evidence is separately recorded in the root receipt.
+
+The next independent concrete gap is original S11 saved viewport ink inspection.
+Current root 7800f515 src/ViewportInkList.jsx has only Remove per row, raw ID and
+anchor fields, and Newer/Older pagination. It has no Inspect, mark preview,
+Locate, or unavailable-frame explanation. Canonical source blob:
+650083b26181099112b72e09f3be1f4aa7b4498c (same in the isolated review tree).
+Original specs/v5/biolens-menu-audit-v5.txt S11 explicitly requires label/preview,
+inspect/locate where possible, and an unavailable-frame reason for view ink.
+This is an existing unimplemented interaction, not a newly invented requirement.
+
+App currently passes actual state.freeformAnnotations, workspace/user IDs,
+live/readOnly flags and an existing guarded removal callback. The annotation
+overlay defines screen-space ink separately from base-coordinate annotations.
+Current list rows do not supply evidence that a mark has a genomic interval.
+The proposal must not convert center/span or normalized stroke points to one.
+
+2. First bounded implementation proposal
+
+Keep the six-row newest-first list and exact original records. Give each row a
+plain label: recorded nonempty label, otherwise a neutral viewport stroke/note
+description with a distinguishing recorded ID. Inspect is the primary read-only
+action; Remove remains a separately named action with the current original
+mutation guard. Do not reuse removal as selection or infer Undo support.
+
+Inspection reveals one selected original occurrence: label, attachment rule,
+recorded source/view metadata with unknowns explicit, and a read-only SVG preview
+from the actual retained normalized points. Preserve order and every point;
+malformed coordinates produce an honest unavailable-preview explanation rather
+than fabricated coordinates or silent scientific normalization. Do not eagerly
+serialize or render all saved strokes. Original metadata may be disclosed lazily.
+
+Use an occurrence identity, not ID alone: duplicate recorded IDs must remain
+separate inspectable occurrences. This does not change the existing remove-by-ID
+producer or claim that it can delete only one malformed duplicate occurrence.
+Label an ambiguous removal unavailable if the current original producer cannot
+identify one target safely; root must review that separate mutation issue first.
+
+3. Proposed child/App lifetime junction (not yet approved or implemented)
+
+The child needs optional inspectionScope={owner,isCurrent}, a current committed
+read-only capability, plus the same actual annotations array. The proposed
+predicate receives the captured literal array/occurrence and validates current
+verified session/actor/workspace/load/history and actual membership. It must
+recheck after external readers/focus callbacks and before any deferred focus.
+An absent/partial capability cannot pretend the new owned action is available.
+Root owns the actual App bridge and must choose existing verified references;
+the child cannot invent isCurrent:true or derive permission from display data.
+
+Do not key the inspection lifetime to every render, hover, or unrelated view ACK.
+Keep current occurrence inspection and list page across harmless updates. Exact
+source/list/occurrence replacement, actor/workspace/history/load replacement,
+unmount and A-to-B-to-A invalidate retained callbacks before dispatch/focus.
+Read-only/replay/unknown-source originals remain inspectable under a current
+read capability; they do not become current scientific inputs or editable data.
+
+The first slice can honestly explain Locate as unavailable. A subsequent actual
+Locate API requires root-reviewed exact view-anchor/current assembly/source
+compatibility and an existing navigation callback. It must never manufacture a
+genomic Frame command for viewport ink. Inspection itself has no navigation,
+selection, annotation, provider request, or scientific store write.
+
+4. Meaningful regression-first cases before product
+
+- Actual current list: six original rows/newest order/remove callback and paging
+  assertions pass, then original S11 Inspect/preview assertion reaches red.
+- Two same-label/distinct-record occurrences and duplicate IDs retain literal
+  records/order. Inspecting the tail does not remove, navigate, or write.
+- Read-only/replay marks offer read-only inspection and truthful removal reason.
+- Valid points preview exactly; malformed/unknown metadata remains available as
+  recorded data with explicit preview/Locate limitations.
+- Same-owner neutral render/view ACK preserves page and inspection; old actor,
+  source, occurrence, history or opening callbacks deny after replacement/ABA.
+- Literal Inspect invoker, explicit Close/Escape and current visible return are
+  tested with actual child refs. No global query/timer or automatic focus on list
+  arrival; native behavior remains unproven until root executes browser cases.
+- Existing removal payload/recovery/permission tests remain unchanged unless an
+  actual producer contradiction justifies a separately reviewed correction.
+
+5. Remaining scope
+
+This proposal does not close S07, S09, S11 or all 26 surfaces. Existing authored
+native S07 cases, original disjoint/uncertainty/permission controls, full shared
+route/control parity, geometry/44px/short/zoom, physical devices/platform/IME,
+AT and human-pilot gates remain. Further version changes require new concrete
+evidence or a substantive implementation contract, not status-only churn.
