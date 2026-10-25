@@ -1,0 +1,61 @@
+S07 tool shelf implementation checkpoint - 2026-10-25
+
+Original V5/menu-audit S07 remains authoritative. This is scoped implementation
+evidence, not complete S07 or full 26-family acceptance. No browser was run.
+
+The original actual-component baseline had 0 passes / 3 failures. It retained
+the original eleven-tool callback and 22 reorder controls before identifying
+missing pin choices, ignored visible IDs, and the absent exact Orbit route.
+The route foundation closes Orbit and Select DNA in 3D before filtering tools;
+the existing Base-snapped range route is unchanged.
+
+Fresh/reset Studio defaults are orbit/select/dock/frame. Fresh/reset Immersive
+defaults are empty. A real saved Studio arrangement without the new field
+retains all eleven tools; real saved Immersive retains empty. Explicit empty
+choices stay empty. The initialization call distinguishes actual saved data
+from its fabricated legacy-presentation fallback. Shelf pins are a bounded
+private presentation field, independent of tool order and scientific history.
+
+The persistent Studio toolbar receives filtered IDs through a clone of the
+original toolbar element. Explicit Immersive pins use that same element's
+original callbacks in shelf-only mode. Scene controls receives the original
+unfiltered toolbar element and retains all eleven tools. Default Immersive has
+no optional shelf. Original busy/pressed/drag callbacks remain in the shelf.
+
+Each tool has one exact pin checkbox destination. Existing 22 reorder routes
+remain. Exact shelf arrival opens the native customization disclosure through
+the existing non-consuming readiness mechanism, then focuses the actual field.
+Arrival does not pin, reorder, reset, change modes, or dispatch source actions.
+Owned row actions recheck session/layout/modal admission inside the original
+functional private writer. A denied nullish functional patch aborts before
+render/storage, rather than persisting an empty patch. All-omitted metadata
+retains legacy object-patch behavior; partial scoped metadata fails closed.
+
+Retained focused evidence:
+- New migration baseline: 0/4, 109.2656 ms; successor plus original layout tests
+  12/12, 119.9832 ms.
+- Denied functional updater baseline: 0/1, 158.4161 ms, actual storage-write
+  assertion. Successor plus migration/visibility: 7/7, 276.9633 ms.
+- Original shelf baseline successor: 3/3, 274.1185 ms.
+- Expanded first cohort: 50/53, 1151.0849 ms. Three additive compatibility
+  assertions were reached: reset adds exact approved pins; original registry
+  cohorts exclude the exact named eleven-pin partition; optional omitted shelf
+  props preserve the original callback-object shape. Original assertions remain.
+- Final exact fourteen-file cohort below: 74/74, 1460.8343 ms, no skips/failures.
+
+Verified existing test paths / exact final command:
+node --test tests/shelf-pin-visibility-baseline-mounted.test.js tests/shelf-preference-migration.test.js tests/shelf-visibility-mounted.test.js tests/layout-shelf-actions-mounted.test.js tests/layout-setter-identity-mounted.test.js tests/layout-preferences.test.js tests/settings-leaf-registry.test.js tests/settings-leaf-fields-mounted.test.js tests/settings-destination-fields-mounted.test.js tests/layout-width-drafts-mounted.test.js tests/local-layout-reset-mounted.test.js tests/workspace-menu-commands.test.js tests/workspace-menubar-availability-mounted.test.js tests/workspace-viewport-chrome-boundaries.test.js
+
+Runtime: explicit C:/Program Files/nodejs/node.exe, v22.23.4. Every path was
+checked with Test-Path before execution. Retained sanitized final output:
+D:/BioLens-Verification-Archive/audits/shelf-visibility-final-focused.log
+Expanded first output: shelf-expanded-first.log in the same directory.
+
+Remaining acceptance, not inferred from controlled components:
+- Actual App browser pin/unpin/reorder, independent layouts, current-owner and
+  modal retirement, storage failure, all hidden-tool Menu routes and reasons.
+- Real default/resting union geometry and 44px hit targets, explicit optional
+  shelf containment at small/short viewports, keyboard order and focus return.
+- Native disclosure arrival in both layouts and full Scene controls inventory.
+- Human pilot, physical devices, AT, broad IME/platform and all other original
+  26-family requirements. This checkpoint does not replace those gates.
