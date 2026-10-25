@@ -67,6 +67,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button {...menuRoute('onCommands')} onClick={onCommands}>Command palette <kbd>Ctrl K</kbd></button>
             <button {...menuRoute('onArrange')} onClick={onArrange}>Arrange this layout</button>
             <button {...menuRoute('onFrame')} onClick={onFrame}><Maximize2 size={14} />Frame opened DNA</button>
+            <button {...menuRoute('onChooseTool','orbit')} onClick={()=>onChooseTool('orbit')}>Orbit molecule</button>
             <button {...menuRoute('onResetHeadOn')} onClick={onResetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
             <button {...menuRoute('onToggleProperties')} onClick={onToggleProperties}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
             <button {...menuRoute('onToggleDock')} onClick={onToggleDock}><Scissors size={14} />Sequence dock</button>
@@ -87,6 +88,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
               <button key={id} {...menuRoute('onActivatePanel',id)} onClick={()=>onActivatePanel(id)}><Icon size={14} />{label}</button>)}
           </StudioMenu>
           <StudioMenu label="Annotate">
+            <button disabled={!!busy} {...menuRoute('onChooseTool','select')} onClick={()=>onChooseTool('select')}>Select DNA in 3D</button>
             <button disabled={!!busy} {...menuRoute('onSelect')} onClick={onSelect}><MousePointer2 size={14} />Base-snapped range</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','pin')} onClick={()=>onChooseTool("pin")}>Pin between bases</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','highlight')} onClick={()=>onChooseTool("highlight")}>Highlight interval</button>

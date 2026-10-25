@@ -8,6 +8,7 @@ const rows=[
  ['history.open','onActivatePanel',['history']],['design.open','onActivatePanel',['analysis']],['models.open','onActivatePanel',['training']],['protein.open','onActivatePanel',['alphafold']],['research.open','onActivatePanel',['research']],
  ['collaboration.follow','onFollow'],['layout.studio','onRequestLayout',['studio']],['layout.immersive','onRequestLayout',['immersive']],
  ['commands.open','onCommands'],['layout.arrange','onArrange'],['view.frame','onFrame'],['view.head-on','onResetHeadOn'],['view.properties','onToggleProperties'],['view.dock.toggle','onToggleDock'],['view.collection','onToggleCollection'],['view.reverse','onReverseComplement'],['view.theme','onToggleTheme'],['view.motion','onToggleMotion'],['view.conventional','onConventional'],['layout.reset-immersive','onImmersive'],['view.features','onFeatures'],['view.scene-controls','onSceneControls'],['workspace.status','onWorkspaceStatus'],['automatic.open','onToggleAutomatic'],
+ ['view.tool.orbit','onChooseTool',['orbit']],['view.tool.select','onChooseTool',['select']],
  ['annotate.select','onSelect'],['annotate.pin','onChooseTool',['pin']],['annotate.highlight','onChooseTool',['highlight']],['annotate.text','onChooseTool',['text']],['annotate.draw','onChooseTool',['draw']],['annotate.view-sketch','onChooseTool',['view-sketch']],
  ['annotations.open','onAnnotations'],['activity.open','onActivity'],['help.tutorial','onTutorial'],['help.hints','onHints'],
 ];
@@ -33,7 +34,7 @@ export function bindWorkspaceMenuCommands(execute){
  result.onRequestLayout=layout=>['studio','immersive'].includes(layout)?execute('layout.'+layout):reject(layout);
  const panels={history:'history.open',analysis:'design.open',training:'models.open',alphafold:'protein.open',research:'research.open'};
  result.onActivatePanel=panel=>Object.hasOwn(panels,panel)?execute(panels[panel]):reject(panel);
- const tools={pin:'annotate.pin',highlight:'annotate.highlight',text:'annotate.text',draw:'annotate.draw','view-sketch':'annotate.view-sketch'};
+ const tools={orbit:'view.tool.orbit',select:'view.tool.select',pin:'annotate.pin',highlight:'annotate.highlight',text:'annotate.text',draw:'annotate.draw','view-sketch':'annotate.view-sketch'};
  result.onChooseTool=tool=>Object.hasOwn(tools,tool)?execute(tools[tool]):reject(tool);
  return result;
 }

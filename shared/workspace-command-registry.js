@@ -30,6 +30,8 @@ const rows=[
  ['commands.open','Command palette','View','search commands menu'],
  ['view.search','Search genome','View','find gene chromosome location'],
  ['layout.arrange','Arrange this layout','View','settings width size reorder'],
+ ['view.tool.orbit','Orbit molecule','View','interaction orbit stop annotation mode'],
+ ['view.tool.select','Select DNA in 3D','Annotate','select dna 3d working interval'],
  ['view.frame','Frame opened DNA','View','fit frame zoom locus'],
  ['view.head-on','Reset to head-on view','View','camera rotation reset'],
  ['view.properties','Properties panel','View','inspector inspect selection'],
