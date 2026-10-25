@@ -56,6 +56,6 @@ test('read cannot borrow committed preparation for an uncommitted different sour
 test('actual canonical producer and separate scene display wrappers retain original presentation and canonical action outputs',()=>{
  const clock=scheduler(),raw=model('A'),track={id:'genes',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[raw]},models=transcriptContextModels([track],{min:0,max:1000}),displayed={...raw,transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'}},value=input(models,[displayed]);
  assert.notEqual(displayed,models[0]);const reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const prepared=reader.read(value);
- assert.equal(prepared.status,'ready');assert.deepEqual(prepared.sections[0].parts,transcriptContextParts(displayed));assert.deepEqual(prepared.counts,{models:1,displayedModels:1,parts:2,geometryParts:2});
+ assert.equal(prepared.status,'ready');assert.deepEqual(prepared.sections[0].parts,transcriptContextParts(displayed));assert.deepEqual(prepared.sectionFor(displayed),prepared.sections[0]);assert.equal(prepared.sectionFor({...displayed}).status,'pending','same-label unretained wrapper cannot borrow a prepared part array');assert.deepEqual(prepared.counts,{models:1,displayedModels:1,parts:2,geometryParts:2});
  for(const part of prepared.sections[0].parts)assert.deepEqual(prepared.currentPart(part),currentTranscriptPart(models,part));reader.dispose();
 });
