@@ -42,3 +42,35 @@ test('actual closed History does not fold and exact comparison still retires whe
   await render({open:false});assert.equal(headerFolds,1);assert.equal(comparisons,1);all=await render({open:true,historyInitial:structuredClone(initial)});assert.equal(headerFolds,2);assert.equal(comparisons,1,'filter presentation owner cannot revive the old exact comparison');assert.equal(all.some(node=>node.props['aria-label']==='Recorded DNA edit comparison'),false);
  });
 });
+
+test('retained current filters survive neutral renders, but older local intent cannot overwrite newer choice',async()=>{
+ const {initial,events}=recorded(),owner={},modal=createModalSession('history'),opening=modal.capture();let currentOwner=owner;
+ const bound={filterOwner:owner,filterOpening:opening,isCurrentFilterOwner:(expected,ticket)=>currentOwner===expected&&modal.isCurrent(ticket)};
+ await mountedChrome('WorkspaceHistoryPanel',{...props(initial,events),...bound},async({env,render})=>{
+  const select=label=>env.nativeNodes().find(node=>node.tag==='select'&&node.props['aria-label']===label);
+  const retained=select('Filter recorded actions').props.onChange;
+  await render({historyInitial:structuredClone(initial),historyIndex:2,playing:true});
+  await act(async()=>retained({target:{value:'navigation'}}));
+  assert.equal(select('Filter recorded actions').props.value,'navigation','neutral history/display/initial changes do not retire meaningful filter scope');
+  await act(async()=>retained({target:{value:'edits'}}));
+  assert.equal(select('Filter recorded actions').props.value,'navigation','old local intent cannot overwrite a newer choice');
+  const fresh=select('Filter recorded actors').props.onChange;
+  currentOwner={};await act(async()=>fresh({target:{value:'actor:SIMULATED-actor-B'}}));
+  assert.equal(select('Filter recorded actors').props.value,'all','synchronous owner replacement denies before React');
+ });
+});
+
+test('closing History retains choices while actual modal intent retires literal old callbacks before reopening',async()=>{
+ const {initial,events}=recorded(),owner={},modal=createModalSession('history');
+ const bound=()=>({filterOwner:owner,filterOpening:modal.capture(),isCurrentFilterOwner:(expected,ticket)=>expected===owner&&modal.isCurrent(ticket)});
+ await mountedChrome('WorkspaceHistoryPanel',{...props(initial,events),...bound()},async({env,render})=>{
+  const family=()=>env.nativeNodes().find(node=>node.tag==='select'&&node.props['aria-label']==='Filter recorded actions');
+  await act(async()=>family().props.onChange({target:{value:'analysis'}}));const old=family().props.onChange;
+  modal.intent();await act(async()=>old({target:{value:'edits'}}));assert.equal(family().props.value,'analysis');
+  await render({open:false,...bound()});await render({open:true,...bound()});
+  assert.equal(family().props.value,'analysis','same private owner retains filter choice through close/reopen');
+  await act(async()=>old({target:{value:'navigation'}}));assert.equal(family().props.value,'analysis');
+  await act(async()=>family().props.onChange({target:{value:'edits'}}));assert.equal(family().props.value,'edits');
+ });
+});
+
