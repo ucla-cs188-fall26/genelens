@@ -53,3 +53,13 @@ test('reentrant evidence or feedback callbacks cannot grant a changed advanced t
 test('partially connected target metadata fails closed rather than adopting a fresh capture',async()=>{
  const f=fixture();await f.commands({selectionIntent:f.intent}).applyEdit('replace');await f.commands({exactSelectionScope:f.scope}).applyEdit('replace');assert.deepEqual(f.issued,[]);assert.equal(f.failures.length,2);
 });
+
+test('actual existing evidence reader is rechecked after callback retirement before publishing a draft or issuing',async()=>{
+ const f=fixture();let editable=true,drafts=0;
+ const commands=f.scoped({readEditEvidence:()=>editable?f.workRef.current:null,onEditFeedback:()=>{editable=false;},onEditorDraft:()=>drafts++});
+ await commands.applyEdit('replace');assert.deepEqual(f.issued,[]);assert.equal(drafts,0);assert.equal(f.workRef.current.state.sequence,'AACCGGTTAACC');
+});
+test('generic explicit editDNA targets retain their original independent pending-selection contract',async()=>{
+ const f=fixture(),commands=f.scoped(),sequence=f.workRef.current.state.sequence;f.intent.beginSelection(f.scope,'contiguous','selection-pending');
+ await commands.editDNA({start:4,end:5,sequence:'A'},{expectedSequence:sequence,operationId:'explicit-task'});assert.deepEqual(f.issued,[{type:'edit',payload:{start:4,end:5,sequence:'A'}}]);
+});
