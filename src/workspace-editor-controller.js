@@ -8,6 +8,7 @@ import {prepareAnalysisDraft} from '../shared/automatic-analysis.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {acknowledgeEditFeedback,captureEditFeedback} from './edit-feedback-evidence.js';
+import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
 
 export function useAcknowledgedEditorDraft({localDraft,work,setLocalDraft}){
   useEffect(()=>{
@@ -38,8 +39,27 @@ export function useAutomaticDraftContext({work,historyIndex,browsingOutsideProje
   },[work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft]);
 }
 
-export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditFeedbackUnavailable,onEditorDraft,readEditEvidence}){
+export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditFeedbackUnavailable,onEditorDraft,readEditEvidence,selectionIntent,exactSelectionScope}){
   let feedbackGeneration=0;
+  const scopedTarget=selectionIntent!==undefined||exactSelectionScope!==undefined;
+  const targetReady=!!selectionIntent&&!!exactSelectionScope&&['object','function'].includes(typeof exactSelectionScope)&&['capture','isCurrent','getSelectionSnapshot'].every(key=>typeof selectionIntent[key]==='function');
+  const formTarget=targetReady?selectionIntent.capture():null;
+  const sourceCurrent=targetReady?createSettingsSourceGuard({...work,state}):null;
+  function targetReason(){
+    const current=workRef.current;
+    if(state.selection?.kind==='interval-set'||current?.state.selection?.kind==='interval-set')return 'Choose one contiguous interval before editing DNA.';
+    if(!scopedTarget)return null;
+    if(!targetReady)return 'The exact edit target connection is unavailable. Review the current target before editing DNA.';
+    try{
+      if(state.browsingReference||!sourceCurrent(current))return 'The original editable source changed. Review the current target before editing DNA.';
+      const records=selectionIntent.getSelectionSnapshot(exactSelectionScope);
+      if(!Array.isArray(records))return 'The exact edit target connection is unavailable. Review the current target before editing DNA.';
+      if(records.some(record=>record.phase==='pending'))return 'Wait for the current selection to be confirmed before editing DNA.';
+      if(records.length)return 'The selection outcome is unconfirmed. Choose and confirm one contiguous interval before editing DNA.';
+      if(!selectionIntent.isCurrent(formTarget))return 'The exact edit target changed. Review the current target before editing DNA.';
+      return null;
+    }catch{return 'The exact edit target connection is unavailable. Review the current target before editing DNA.';}
+  }
   function editDNA(payload, { expectedSequence, operationId, retry = false }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
@@ -48,20 +68,23 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
     return action("edit", payload, false, null, operationId);
   }
   async function applyEdit(mode) {
-    if (state.selection?.kind === "interval-set") return fail("Choose one contiguous interval before editing DNA.");
+    const initialReason=targetReason();if(initialReason)return fail(initialReason);
     const current=workRef.current,identity={workspaceId:work?.id,userId:user?.id};
     if(current?.id!==work?.id||readEditEvidence&& !readEditEvidence(identity))return fail('The original editable source is unavailable. Review this edit in its original workspace.');
+    const afterEvidence=targetReason();if(afterEvidence)return fail(afterEvidence);
     const owner=current;
     const active=()=>workRef.current?.id===owner.id&&(!readEditEvidence||!!readEditEvidence(identity));
     const operationId=crypto.randomUUID(),payload={start:range.start,end:mode==='insert'?range.start:range.end,sequence:mode==='delete'?'':editSequence.replace(/\s/g,'')};
-    let descriptor=null;
+    let descriptor=null,refusal=null;const retiredTarget={};
+    const requireTarget=()=>{refusal=targetReason();if(refusal)throw retiredTarget;};
     try{
       const draft=prepareAnalysisDraft(current.state,null,payload,`draft:${operationId}`);
       descriptor=captureEditFeedback({operationId,actorId:user?.id,workspaceId:current.id,source:undoSource(current.state),baseline:{acknowledgedRevision:current.revision,sequenceRevision:sequenceRevision(current.state).id},beforeSequence:current.state.sequence,beforeState:{...current.state,sequenceRevision:sequenceRevision(current.state)},splice:{...payload,sequence:payload.sequence.toUpperCase()},strand,draftGeneration:++feedbackGeneration,mapping:{status:'mapped',beforeRevision:sequenceRevision(current.state).id,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}});
-      onEditFeedback?.(descriptor);
-      onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
-      onEditFeedback?.(withEditStatus(descriptor,'saving'));
-    }catch(error){if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
+      requireTarget();onEditFeedback?.(descriptor);
+      requireTarget();onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
+      requireTarget();onEditFeedback?.(withEditStatus(descriptor,'saving'));
+    }catch(error){if(error===retiredTarget)return fail(refusal);if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
+    const beforeIssue=targetReason();if(beforeIssue)return fail(beforeIssue);
     try {
       const event=await action('edit',payload,false,null,operationId);
       if(!active())return;
