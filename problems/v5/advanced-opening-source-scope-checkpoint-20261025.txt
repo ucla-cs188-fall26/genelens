@@ -1,0 +1,53 @@
+Advanced parent opening/source bridge — 2026-10-25
+Priority standalone NEW hook, ahead of numeric raw-buffer production.
+TEST611c0a09 missing-new-module0P6F251.5298ms (capability baseline, not an existing
+algorithm failure). SOURCE268862d9 actual6PASS208.9824ms; existing source/selection
+threefile9PASS202.915ms. No App activation. Rootfocus802efbc6 included locally as
+2fac4869; no source overlap with current UI review/focus hook.
+
+API useAdvancedEditScope({owner,work,documentState,actorId,authSession,generation,
+ historyIndex,selectionIntent,open,writeOpen,readCurrent}) -> {scope,setOpen,retire}.
+scope={owner,isCurrent(expectedowner)}. readCurrent returns actual current:
+{work,documentState,actorId,authSession,generation,historyIndex,verified,canRead}.
+Missing/partial/readfalse/unknownscope denies. Root owns verified READ/member and
+actual presented-surface context in this reader. This is NOT DNA editing permission;
+existing mutationDisabled/privateproducer/readEditEvidence still own confirmation.
+
+Captured source combines actual header primitives and latest edit/batch/load/
+restore event ID; complete prefix/source guard rejects sourceABA while neutral
+view receipts preserve owner. Historical local inspection verifies selectedprefix
+and displayed document, not incorrectly matching current head DNA. Actual strict
+workspaceFieldStore actor epoch/availability and privately captured native
+selectionIntent token reject actor/targetABA before React. No semantic cache.
+O(events) prefix/cause scan and guard cost remain explicit, not a speed claim.
+
+Every setOpen call rotates private opening BEFORE forwarding original boolean or
+functional updater unchanged. Separate opaque React epoch state guarantees fresh
+owner after close/open ABA even finalboolean unchanged; no bookkeeping inside
+React updater replay. retire() rotates scope without altering raw open flag/data,
+for actual task-exit intent. Setter is presentation-only original writer, not
+caller authorization: existing root caller guards still required. Fields remain
+outside this scope, ready for parent-owned raw-buffer integration later.
+
+Root wiring placement without TDZ/hidden prerequisite
+Use actual rawSetAdvancedEditing as writeOpen; replace ALL original references
+with returned setOpen (transport/keyboard/dismiss/menu/docktoggle/dockclose/header).
+Call retire before task transition away from edit. Current raw setter declaration
+is290, transport consumes it444, scientificTaskOwner only declared495: do not
+read a laterconst while constructinghook. Hook can be placed after state/selection
+at425 with owner=actualauthsession (remaining actor/work/history/load source dims
+are independently captured) or root moves the owner definition earlier. Reader
+is LAZY, so later committedDraftAcceptance/READ/presentation refs are safe only
+inside readCurrent body, not evaluated during render. `canRead` must also reflect
+actual advanced presentation; readCurrent may close over later shownPanel lazily,
+while explicit task-exit retire provides BEFORE React invalidation.
+Root later wires onPrepare/onConfirm/notissued/strand +scope together atomically;
+do not publish root UI as paired before this. No numeric/store activation needed.
+
+Command Node22.23.4:
+node --test tests/advanced-editor-scope-mounted.test.js
+ tests/selection-intent.test.js tests/settings-source-guard.test.js
+9PASS0fail/cancel/skip/todo202.915ms; diffcheckclean.
+Log advanced-opening-scope-final.log. Actual mounted parent uses real sharedmodel,
+selectionIntent and strict actor fixture; controlled READ/transport interfaces.
+No native/App/full/heap/funding/science acceptance. No root edits/heavy jobs.
