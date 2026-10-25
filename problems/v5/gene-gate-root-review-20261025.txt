@@ -1,0 +1,26 @@
+GeneStructure first consumer gate root review — 2026-10-25
+
+Reviewed isolated working source SceneMolecularRenderers and proposed
+useGeneStructureGates before integration. Actual root App GenomeScene JSX
+passes workspaceId,userId,isLive,historyIndex; GenomeScene249 forwards props
+to actual GeneStructure. New optional lifetime props therefore have real
+production ownership inputs, not fixture-only actor/history values.
+
+NonGene staged reader keeps excludeGenes:true/fullOverflow:true; canonical
+models and selected-first two meshes remain distinct. Separate model gate
+captures committed membership/source identity and original scientific gate;
+original leaf combined gate remains necessary. Reentrant predicate and
+committed permission notification failures were reproduced by author and
+must be included in the integrated checkpoint.
+
+Review issue sent to owner before source freeze: transcriptSourceIdentity
+shortcircuits on sourceRecordKey. That label alone does not prove exon/CDS or
+version immutability for a mutable same-object model. Establish the real
+immutable producer/source scientific lifetime, or qualify this case through
+the correct existing source gate; do not claim arbitrary geometry/version
+currentness based on a label. No broad JSON cache or source policy waiver.
+
+Gene collection/merge/filter/sort/part preparation remains synchronous in this
+first checkpoint. This does not close central3D CPU/hitch targets. No root
+runtime changes or acceptance claim in this source review; author is freezing
+first product and focused proof for root integration.
