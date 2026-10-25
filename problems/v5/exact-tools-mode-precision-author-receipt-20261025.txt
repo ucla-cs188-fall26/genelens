@@ -1,0 +1,44 @@
+S09 isolated mode/precision source checkpoint
+
+Source4de752c8: optional native Precision selection; select mode has no annotation
+fields/actions; highlight/text show plain prepared bases and count before explicit
+Save; pin boundary remains primary. Availability metadata and authoritative factory
+guards remain unchanged. Numeric edits call the optional local preview only for
+meaningful valid ranges. Only the actual returned private selection receipt owns
+an echo. Invalid staged drafts survive their own preview and old selection ACK;
+new external selection intent/source retires that ownership. Canonical disjoint
+intervals remain separate until explicit conversion. No implicit persistence.
+
+Original red161f8341 had5FAIL. Updated actual native-node selectors reflect the
+mounted host's existing props.tag representation, not a product shortcut.
+Original semantic no-op/ABA tests remain. Old field workflows open actual native
+details first, including keyboard-only summary activation in keyboard workflow.
+688ed6b3 updates11 browser files/helper without removing workflow assertions.
+d244d3f1 adds2-layout actual app preview/explicit-save proof, authored UNRUN.
+Root's newer viewer permissions test already opens containing native disclosures;
+it needs no source change for this hierarchy.
+
+Focused command (all10 paths exist; no full/native/build/model job):
+node --test tests/exact-tools-preview-receipt-mounted.test.js
+ tests/exact-tools-mode-precision-mounted.test.js
+ tests/exact-tools-noop-mounted.test.js
+ tests/exact-tools-availability-mounted.test.js
+ tests/exact-tools-disjoint-annotation-mounted.test.js
+ tests/exact-tools-keyboard-ownership.test.js
+ tests/exact-tools-inspector-layout.test.js tests/exact-tools-dock-layout.test.js
+ tests/exact-selection-intent.test.js tests/workspace-annotation-commands.test.js
+
+64PASS0FAIL1016.4948ms. Log retained outside working tree:
+D:/BioLens-Verification-Archive/audits/v5-s09-mode-precision-author-20261025-c.log
+Earlier diagnostic runs a/b retained1failed new identical-coordinate test due to
+fixture deduplicated same-request submit, not demonstrated source failure; c uses
+actual intent.invalidate and next parent publication to prove that boundary.
+Separate broader67case run66PASS1FAIL: copied availability App-AST test cannot find
+new root App expression in this isolated6615 baseline. No App wiring was copied
+or edited to fake that gate. Root must run its current live App expression test.
+
+Root still owns onPreviewRange={previewExactRange} activation and actual native
+execution. Root factory7f9e1bef already present here via1b24df32; skip duplicate.
+Skip copied helper baseline64b2729a on root; exact helper already integrated there.
+Minimal new source/test chain161f8341,4de752c8,688ed6b3,d244d3f1 (f1eb review optional).
+Do not merge rejected generic cache ancestry from unrelated support tree.

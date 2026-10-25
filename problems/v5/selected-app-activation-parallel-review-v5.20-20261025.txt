@@ -1,0 +1,38 @@
+V5.20 - current concrete completion partition after S09 leaf freeze
+
+Last broad root receipt remains full99 source295da970:5345PASS51986.1037ms,
+build13.32s, causal startup4+repeated recovery4 all8PASS25630.833ms. Root later
+availability native2viewer+4recovery6PASS~28.5s and preview factory7f9 isolated
+28PASS are distinct receipts; none automatically qualifies the new hierarchy.
+
+S09 concrete source change4de752c8 now implements tool-specific hierarchy,
+optional precision and original returned private local-preview receipt. Actual
+mounted10file64PASS includes invalid staging, old ACK, same-coordinate external
+intent, no durable writes/presence, disjoint conversion refusal, availability,
+no-op and ABA. Root actual App preview bridge plus new2-layout native proof remain
+OPEN. Browser adaptations preserve original workflows and actually open precision.
+
+Actionable partition:
+- This lane: S09 leaf/receipt and native source audit; after root integration,
+  actual native precision/explicit-save result classification. No root App edits.
+- Root: canonical preview bridge and source-reviewed integration; native/full/
+  build leases; unactivated stage1 support chain review and funding integration.
+- UI peer: S07 shelf fresh/saved2layouts candidatef93aaf2b authored, native OPEN;
+  permission metadata and source-authoritative factories remain root/peer owned.
+- Canonical transcript peer: complete cooperative catalogue/parts/actions and
+  shared App reader bridge; memory allocation funding remains explicit. Stage1
+  receipt only certifies original feature-array support, not derived models or
+  O(models) indexes. No duplicate parser or semantic memo in this lane.
+
+Remaining source-backed performance boundary: support411/9c/d250 unactivated;
+complete catalogue/input-key cooperative stages2-4 proposal434 only. Cold16k
+~91ms remains OPEN. Generic frozen-object cache0e remains REJECTED for inherited
+version and Proxy toJSON counterexamples; no warmcache-to-cold acceptance claim.
+
+Original causal startup archives and prior failures remain; corrected startup
+requires exact native signal/task/delivery, admitted complete winner, READY exact
+target and cleanup proof for each retired body. Runtime diagnostic flagoff remains
+default. This scoped proof does not establish real-provider latency or all device
+and accessibility/usability acceptance. Original MENU13 multi-surface/optimizer/
+Research workflows remain individually tracked, not globally completed by these
+focused passes. Next work must retain concrete source ownership and evidence.
