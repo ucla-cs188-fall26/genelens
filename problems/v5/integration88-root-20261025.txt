@@ -1,0 +1,25 @@
+Full88 root checkpoint, 2026-10-25
+Sourceaeeb59de; original explicit launcher/Node22.23.4/.venv Python;
+original classifier30second deadline and all assertions/retries retained.
+Terminal5107pass6fail, zero cancel/skip/todo,57440.8587ms.
+D:/BioLens-Verification-Archive/audits/v5-eightyeighth-integration-units-stage-20261025-a
+This is FAILED complete-unit evidence, not replaced by focused green checks.
+
+Failures: public23770marker full-VCF test reaches classifier inference timeout;
+diagnostic laststage array-load-begin(+662.283ms). This stage wraps both numeric
+dependency imports and model load; it does not prove slow artifact I/O. Earlier
+full80 timeout remains retained; full81..87 greens did not diagnose recurrence.
+No deadline/resource/assertion increase authorized or made. Original same-test
+follow-up is separate and cannot retroactively pass this failed full run.
+
+Other failures: original screenshot source-policy requires literal testInfo
+variable, while new Rename browser case used alias info.outputPath (same actual
+per-test output location). Rename inline-handler extractor no longer matches
+owned hook, two actual changeWorkspace fixtures omit new setModal dependency,
+and callback inventory omits reviewed Rename route. Faithful fixture repairs
+are under review; original behavior/parity oracles must remain.
+
+Screenshot correction only renames alias info to testInfo in authored Rename
+case. Original screenshot policy passes1case215.0201ms; native four-case proof
+before rename remains in rename-root-integration-20261024.txt. No source policy
+relaxation or artifact path change. Remaining full integration is still needed.

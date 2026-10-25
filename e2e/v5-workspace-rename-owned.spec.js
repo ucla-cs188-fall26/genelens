@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 const terminal=new WeakMap();
-test.afterEach(async({page},info)=>{const read=terminal.get(page);if(read)await info.attach('rename-terminal-ledger',{body:JSON.stringify(read()),contentType:'application/json'});});
+test.afterEach(async({page},testInfo)=>{const read=terminal.get(page);if(read)await testInfo.attach('rename-terminal-ledger',{body:JSON.stringify(read()),contentType:'application/json'});});
 
 async function fixture(page,layout,{uncertain=false}={}){
  const user={id:'SIMULATED-rename-'+layout,name:'SIMULATED Rename actor',guest:false};
@@ -51,7 +51,7 @@ async function fixture(page,layout,{uncertain=false}={}){
 }
 
 for(const layout of ['studio','immersive']){
- test(`${layout}: original Rename pending save cannot close or overwrite reopened newer preparation`,async({page},info)=>{
+ test(`${layout}: original Rename pending save cannot close or overwrite reopened newer preparation`,async({page},testInfo)=>{
   await page.setViewportSize({width:1440,height:1000});const f=await fixture(page,layout);
   try{
    await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
@@ -59,13 +59,13 @@ for(const layout of ['studio','immersive']){
    let input=dialog.getByRole('textbox',{name:'Workspace name',exact:true});await input.fill('First submitted');await dialog.getByRole('button',{name:'Save name',exact:true}).click();await expect.poll(()=>f.writes.length).toBe(1);
    await expect(dialog.getByRole('button',{name:'Save name',exact:true})).toBeDisabled();await expect(dialog).toContainText('Saving submitted name');const same=await input.elementHandle();await input.fill('Newer draft');expect(await input.evaluate((node,prior)=>node===prior,same)).toBe(true);
    await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).toHaveCount(0);dialog=await f.open();input=dialog.getByRole('textbox',{name:'Workspace name',exact:true});await expect(input).toHaveValue('Newer draft');await expect(dialog.getByRole('button',{name:'Save name',exact:true})).toBeDisabled();expect(f.writes).toHaveLength(1);
-   await info.attach('rename-new-opening-pending',{body:await page.screenshot({path:info.outputPath('rename-new-opening-pending.png')}),contentType:'image/png'});
+   await testInfo.attach('rename-new-opening-pending',{body:await page.screenshot({path:testInfo.outputPath('rename-new-opening-pending.png')}),contentType:'image/png'});
    f.releaseFirst();await expect(dialog.getByRole('button',{name:'Save name',exact:true})).toBeEnabled();await expect(input).toHaveValue('Newer draft');await expect(dialog).not.toContainText('Workspace name saved.');await expect(dialog).not.toContainText('Submitted name saved.');await expect.poll(()=>f.journal().then(rows=>rows.length)).toBe(0);
    await dialog.getByRole('button',{name:'Save name',exact:true}).click();await expect(dialog).toHaveCount(0);await expect.poll(()=>f.writes.length).toBe(2);await expect.poll(()=>f.work.revision).toBe(2);
    const bodies=f.writes.map(row=>JSON.parse(row.body));expect(bodies.map(row=>({type:row.type,payload:row.payload,revision:row.revision,compact:row.compact}))).toEqual([{type:'rename',payload:{name:'First submitted'},revision:0,compact:true},{type:'rename',payload:{name:'Newer draft'},revision:1,compact:true}]);expect(bodies[0].id).not.toBe(bodies[1].id);expect(f.work.events.map(event=>event.id)).toEqual(bodies.map(row=>row.id));expect(f.work.state.name).toBe('Newer draft');f.check();
   }finally{f.releaseFirst();}
  });
- test(`${layout}: uncertain original Rename keeps its exact recovery operation and denies blind repetition`,async({page},info)=>{
+ test(`${layout}: uncertain original Rename keeps its exact recovery operation and denies blind repetition`,async({page},testInfo)=>{
   await page.setViewportSize({width:1440,height:1000});const f=await fixture(page,layout,{uncertain:true});
   try{
    await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
@@ -73,7 +73,7 @@ for(const layout of ['studio','immersive']){
    f.releaseFirst();await expect(dialog).toContainText('unresolved original operation');await expect(dialog.getByRole('button',{name:'Save name',exact:true})).toBeDisabled();await expect(input).toHaveValue('Uncertain submitted');
    const rows=await f.journal();expect(rows).toHaveLength(1);expect(rows[0].request).toMatchObject({id:body.id,type:'rename',payload:{name:'Uncertain submitted'},workspaceId:f.work.id});
    await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();dialog=await f.open();await expect(dialog.getByRole('textbox',{name:'Workspace name',exact:true})).toHaveValue('Uncertain submitted');await expect(dialog.getByRole('button',{name:'Save name',exact:true})).toBeDisabled();expect(f.writes).toHaveLength(1);expect(await f.journal()).toEqual(rows);expect(f.work).toEqual(f.original);f.check();
-   await info.attach('rename-original-recovery',{body:await page.screenshot({path:info.outputPath('rename-original-recovery.png')}),contentType:'image/png'});
+   await testInfo.attach('rename-original-recovery',{body:await page.screenshot({path:testInfo.outputPath('rename-original-recovery.png')}),contentType:'image/png'});
   }finally{f.releaseFirst();}
  });
 }
