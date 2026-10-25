@@ -134,7 +134,7 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
    const entry=matching&&cache.get(model),ready=entry?.intent===capturedIntent&&owns();
    return {model,status:ready?'ready':matching&&failure?'unavailable':'pending',parts:ready?entry.visible:empty};
   });
-  return {status:matching&&counts&&owns()?'ready':matching&&failure?'unavailable':'pending',counts:matching&&owns()?counts:null,sections,currentModel,currentPart,isCurrent:owns};
+  return {token:capturedIntent,status:matching&&counts&&owns()?'ready':matching&&failure?'unavailable':'pending',counts:matching&&owns()?counts:null,sections,currentModel,currentPart,isCurrent:owns};
  }
  return Object.freeze({
   commit(next){

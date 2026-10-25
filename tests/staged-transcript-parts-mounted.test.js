@@ -18,8 +18,8 @@ async function fixture(run){
 test('actual staged hook and authority expose independently ready selected parts without constructing unprepared action data',()=>fixture(async f=>{
  assert.equal(f.value.counts,null);assert.equal(f.authority.part({id:'missing'}),false);
  let reached=false;for(let i=0;i<100000&&f.scheduler.size;i++){await act(async()=>f.scheduler.step());if(f.value.sections[0].status==='ready'&&f.value.counts===null){reached=true;break;}}
- assert.ok(reached);const part=f.value.sections[0].parts[0];f.authority.part(part,{zoom:true});assert.equal(f.calls.length,1);assert.equal(f.calls[0][0],part);assert.deepEqual(f.calls[0][1],{zoom:true});
- await f.scheduler.drain();assert.equal(f.value.counts.parts,131);assert.equal(f.value.status,'ready');
+ assert.ok(reached);const part=f.value.sections[0].parts[0],selectedAuthority=f.authority;f.authority.part(part,{zoom:true});assert.equal(f.calls.length,1);assert.equal(f.calls[0][0],part);assert.deepEqual(f.calls[0][1],{zoom:true});
+ await f.scheduler.drain();assert.equal(f.value.counts.parts,131);assert.equal(f.value.status,'ready');assert.equal(f.authority,selectedAuthority,'unrelated count completion must not retire a begun current chooser interaction');
 }));
 
 test('actual mounted old prepared handlers cannot borrow A to B to A source or view ownership',()=>fixture(async f=>{
