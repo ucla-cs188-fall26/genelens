@@ -1,0 +1,50 @@
+Ordinary reference union lifetime API — proposal only
+
+Evidence: native stable-input C has both editors PASS after funded feature
+continuity. Both viewers retain original failure at line534: ordinary A aborts
+when selecting B. 7dda34c7 reproduces through actual E, automatic projection,
+catalogue, private child, read scope and automatic hook: 12PASS/1FAIL.
+Scientific model order changes [A,B] -> [B,A]; both are still source-qualified.
+
+Cause: localReferenceRequestIdentities serializes ordered models. The ordinary
+effect depends on that identity and owns all leases, so selection order retires
+ordinary work. The ordinary plan also uses chosenKey and acquisitionOrder even
+though its acquire requests correctly have no selected dependency context.
+
+Proposed changes, no implementation yet:
+1. Preserve existing halo/transcript identities and all scientific model arrays,
+   dedup precedence, worker DTO/order, selected keys and full qualification.
+2. Add an ordinaryTranscript identity derived from the existing full serialized
+   transcript identity, with ONLY its complete models array made order-neutral.
+   Parse the already produced JSON primitive, serialize each parsed model, sort
+   those full strings retaining multiplicity, then serialize the full request
+   context plus those strings. No name-only fingerprint, arbitrary object cache,
+   repeated toJSON invocation, new model cap or omitted model/version fields.
+3. Use this ordinary identity ONLY when paired access AND qualified read scope
+   are present. Unpaired/unqualified/import fallback keeps the old identity,
+   old request plan and original full-source lifetime.
+4. In the qualified paired ordinary effect use the complete original union plan
+   without selectedModelKey, preserving the original all-model segment/base
+   bounds and reconstruction validation. Its transport order is fixed sorted
+   union order. Selection-specific priority stays in the separate selected
+   effect; selection cannot replace ordinary identity/acquisition order.
+5. Store ordinary completion under its captured physical identity. The current
+   render may use those exact physical bytes only for the SAME identity and
+   still-current captured physical authority/read scope. Qualify anew under
+   the current full scientific capability and original ordered referenceIdentity.
+   Old completed scientific outputs/tasks retain their original qualification;
+   no old callback consults latest authority. Scientific input order still changes
+   and worker execution identity still changes on A->B as before.
+
+Required focused controls before acceptance:
+- Actual ordinary selection reorder keeps old physical demands; scientific order
+  demonstrably changes and selected demand still moves to exact B.
+- Changed model content, removal, version/pin, source hide/remove-readd and
+  actor/history/locus/DNA ABA retire old physical demands before new publication.
+- Source/current-model ambiguity retains original full fallback.
+- Original worker stale/result qualification and unpaired behavior cohorts pass.
+- Original interval/base caps and partition reconstruction remain unchanged.
+- Existing native4 assertions run unchanged after root review/integration.
+
+No generic semantic memo, App edits, capacity changes, source guard weakening or
+native execution is included in this proposal. Root review precedes source.
