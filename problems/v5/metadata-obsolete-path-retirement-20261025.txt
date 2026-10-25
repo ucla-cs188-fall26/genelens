@@ -1,0 +1,35 @@
+Metadata obsolete ancestor references — 2026-10-25
+Narrow source successor2e19d140 after Unicode5eba794a/receipt867e8658.
+
+Source review confirms state.path stored original ancestor/node references after
+owner replacement; render hid obsolete navigation but did not remove that state.
+New owner-keyed layout effect clears ONLY previous.owner!==currentowner state.
+Current successor navigation is preserved if already installed; no draft/source
+mutation, eager traversal, getter or new authority callback. Same-owner close can
+retain its path intentionally; disabled/source/selection/owner change retires it.
+
+Existing actual owner/selectionABA/hidden/disclosure/paging/Unicode tests reused;
+no mirror hook-state or nondeterministic GC test invented. Exact sixfile command
+from867e8658 now27PASS670.4411ms; diffcheckclean. Log
+metadata-obsolete-path-successor.log. This proves behavior/cohort compatibility,
+with source evidence that the live owned state drops obsolete references. React
+alternate fibers, retained literal callbacks or parent props can still hold old
+objects; no immediate collection/heap-release claim is made.
+
+Root integration metadata-only has NO preparedparts prerequisite.647e3d9b changes
+only new metadata import, originaldetails pointer and old eager-render block in
+WorkspaceInspector. Preserve root's current signature/legacy transcript props;
+do not adopt earlier pending0369a822 preparedparts signature through context.
+OriginalMetadataInspection/shared chunk are independent of transcript preparation.
+Root may run metadata-specific fourfiles:
+ tests/original-metadata-chunk.test.js
+ tests/workspace-original-metadata-mounted.test.js
+ tests/workspace-inspector-boundary.test.js
+ tests/density-summary-inspector-mounted.test.js
+The broader27case cohort additionally included pending preparedInspector test
+and existing transcript ownership tests, not an App activation claim.
+
+No source beyond this narrow successor; all metadata/fullparts chains frozen.
+Actual parent still omits optional current predicate: local readonly presentation
+lifetime only, no actor/server/scientific/action grant. Funding/native glyph and
+Object.keys atomic cost remain explicit. No root edits/heavy/native execution.
