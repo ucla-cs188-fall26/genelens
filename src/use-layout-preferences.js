@@ -32,7 +32,7 @@ export function useLayoutPreferences(user, legacyView) {
     identity.current = nextIdentity;
     const saved = readLocal(identity.current);
     const migratedSaved=saved??{arrangements:{studio:splitPresentation(legacyView)[0]}};
-    const next = initialLayoutPreferences(migratedSaved, !user.newSession, legacyView);
+    const next = initialLayoutPreferences(migratedSaved, !user.newSession, legacyView,{hasSavedPreferences:saved!==null});
     focusRequest.current={layout:next.layout,generation:focusGeneration.current};
     latest.current = next; setValue(next);
     try { localStorage.setItem(identity.current,JSON.stringify(next)); }

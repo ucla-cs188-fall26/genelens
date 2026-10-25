@@ -1,3 +1,4 @@
+import {arrangementShelf,defaultShelfPins,normalizeShelfPins} from './arrangement-shelf.js';
 export const layoutNames = ['studio', 'immersive'];
 export function cardPlacementKey(workspace,record,location={}){const anchor=record?.anchor;return JSON.stringify([workspace||'',anchor?.domain||record?.coordinateDomain||'reference',anchor?.assembly||record?.genome||location.genome||'',anchor?.contig||record?.chrom||location.chrom||'',record?.source?.id||record?.source||'',record?.track||'',record?.id||record?.name||record?.kind||'',anchor?.start??record?.start??null,anchor?.end??record?.end??null]);}
 export const WINDOW_SIZE_KEYS=Object.freeze(['automatic-context','scene-collection','tools','history','sequence-editor','properties','sequence-lens','genomic-context']);
@@ -11,7 +12,7 @@ export function normalizeWindowSizes(sizes={}){
   return width===undefined&&height===undefined?[]:[[key,{...(width!==undefined?{width}:{}),...(height!==undefined?{height}:{})}]];
  }));
 }
-export const presentationKeys = ['dockOpen', 'tracksOpen', 'dockHeight', 'pinnedCards', 'theme', 'reducedMotion', 'propertiesOpen', 'menuOpen','panelWidths','windowSizes','cardPositions','shelfOrder','shelfDensity','lastFocus'];
+export const presentationKeys = ['dockOpen', 'tracksOpen', 'dockHeight', 'pinnedCards', 'theme', 'reducedMotion', 'propertiesOpen', 'menuOpen','panelWidths','windowSizes','cardPositions','shelfOrder','shelfPins','shelfDensity','lastFocus'];
 export function normalizeArrangement(patch={}){
   const result={...patch};
   if('tracksOpen'in patch)result.tracksOpen=patch.tracksOpen===true;
@@ -25,6 +26,7 @@ export function normalizeArrangement(patch={}){
   if('cardPositions'in patch)result.cardPositions=Object.fromEntries(Object.entries(patch.cardPositions||{}).slice(0,100).filter(([,position])=>Number.isFinite(position?.x)&&Number.isFinite(position?.y)).map(([key,position])=>[key,{x:Math.max(0,Math.min(1,position.x)),y:Math.max(0,Math.min(1,position.y))}]));
   if('shelfOrder'in patch)result.shelfOrder=[...new Set((Array.isArray(patch.shelfOrder)?patch.shelfOrder:[]).filter(key=>typeof key==='string'&&key.length<100))].slice(0,100);
   if('shelfDensity'in patch)result.shelfDensity=patch.shelfDensity==='compact'?'compact':'comfortable';
+  if('shelfPins'in patch)result.shelfPins=normalizeShelfPins(patch.shelfPins);
   if('lastFocus'in patch)result.lastFocus=patch.lastFocus&&['id','label'].includes(patch.lastFocus.kind)&&typeof patch.lastFocus.value==='string'&&patch.lastFocus.value.length<=200?{kind:patch.lastFocus.kind,value:patch.lastFocus.value}:null;
   return result;
 }
@@ -55,11 +57,16 @@ export function dockVisibility(presentation={}, {graphicsLost=false,keepDraftDoc
  const editorOpen=!!presentation.dockOpen||graphicsLost||keepDraftDock,tracksVisible=!!presentation.tracksOpen||graphicsLost;
  return {editorOpen,tracksVisible,containerOpen:editorOpen||tracksVisible};
 }
-export function initialLayoutPreferences(saved, existingUser = true, legacyView = {}) {
+export function initialLayoutPreferences(saved, existingUser = true, legacyView = {}, {hasSavedPreferences=saved!=null}={}) {
   const layout = layoutNames.includes(saved?.layout) ? saved.layout : existingUser ? 'studio' : 'immersive';
   return { layout, arrangements: Object.fromEntries(layoutNames.map(name => [name, {
     dockOpen: false, tracksOpen: false, dockHeight: 28, pinnedCards: [], propertiesOpen: false, menuOpen: false,panelWidths:{},windowSizes:{},cardPositions:{},shelfOrder:[],shelfDensity:'comfortable',lastFocus:null,
     ...migrateArrangement(saved?.arrangements?.[name] || {},legacyView),
+    shelfPins:hasSavedPreferences
+      ? Object.hasOwn(saved?.arrangements?.[name]||{},'shelfPins')
+        ? normalizeShelfPins(saved.arrangements[name].shelfPins)
+        : name==='studio'?arrangementShelf.map(row=>row.id):[]
+      : defaultShelfPins(name),
   }])) };
 }
 function migrateArrangement(arrangement,legacyView){
