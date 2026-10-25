@@ -81,6 +81,9 @@ original selection callback uses real revision/index. No implicit replay change.
 Current close/open/neutral ACK/initial clone preserve filter; source/session/
 workspace ABA denies retained callbacks before React. Exact initial replacement
 retires comparison independently; pending comparison cannot steal new focus.
+If duplicate edit IDs are ambiguous in full history, hiding one through a filter
+must NOT make exact comparison falsely unique: pass the original full events to
+canonicalHistoryEdit unchanged, preserving its conservative ambiguity result.
 Metadata getters/DNA/features not visited by new helper; no hidden fold. No
 science/HTTP writes from filter/clear. Actual App owner bridge then native both
 layouts with mixed recorded rows and full original revision ledger. Large-list
