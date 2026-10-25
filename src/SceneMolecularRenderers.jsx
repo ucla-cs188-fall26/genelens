@@ -5,7 +5,6 @@ import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentat
 import Line from './StableLine.jsx';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
-import {createViewportEvidenceReader,createEvidenceSelectionReader} from './evidence-projection-cache.js';
 import {annotationFragments,semanticDetail} from './scene-targets.js';
 import {TranscriptParts,GeneSpanMarker} from './SceneTranscriptRenderers.jsx';
 import TranscriptContextPresentation from './TranscriptContextPresentation.jsx';
@@ -24,6 +23,7 @@ import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplayLabe
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {useStagedSceneEvidence} from './use-staged-scene-evidence.js';
+import {useGeneStructureGates} from './use-gene-structure-gates.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import {bindSelectedEvidenceRecords} from '../shared/evidence-selected-source.js';
@@ -33,7 +33,7 @@ const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
 function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hits.length;THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);if(this.userData.readyBases)for(let i=hits.length-1;i>=first;i--){const ready=this.userData.readyBases[Math.floor(hits[i].instanceId/2)];if(!(typeof ready==='function'?ready():ready))hits.splice(i,1);}}}
-function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels}){
+function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom&&state.overlays?.genes!==false&&state.overlays?.[chromosomeOverview.track?.id]!==false;
@@ -42,25 +42,29 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     return mergeTranscriptDisplayRecords(records).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)).sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center,state.overlays]);
   const displayedGenes=useMemo(()=>prioritizeTranscripts(genes,selectedFeature,2),[genes,selectedFeature]);
-  const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
-  const readSelection=useMemo(()=>createEvidenceSelectionReader(),[]);
-  const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,excludeGenes:true});
-  const tracks=useMemo(()=>readSelection(projection,selectedFeature,binLimit,{fullOverflow:true}),[projection,selectedFeature,binLimit,readSelection]);
+  const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
+  const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
+  const tracks=stagedEvidence.tracks;
+  const models=canonicalTranscriptModels||genes;
+  const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope]);
+  const registeredModels=useMemo(()=>[...genes,...models],[genes,models]);
+  const modelGateFor=useGeneStructureGates({owner:modelOwner,models:registeredModels,canInspect:canInspectTranscript});
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
-    <TranscriptContextPresentation models={canonicalTranscriptModels||genes} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel} geneView/>
+    <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} geneView/>
     {displayedGenes.map((gene,index)=>{
       const y=2-index*1.6,exons=geneExons(gene),visible=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128),color=geneColor(gene.name);
       const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
       const feature={...gene,kind:"Gene structure",description:`Transcript ${transcriptDisplayIdentity(gene)}. Thick CDS and thin UTR parts use declared coding bounds; outlined exons have unknown or noncoding status. Connecting line represents introns. If exon metadata is unavailable, only gene boundaries are shown.`};
       return <group key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
         {spans.map((segment,i)=><Line key={i} points={[[x(Math.max(min,segment.start)),0,0],[x(Math.min(max,segment.end)),0,0]]} color={color} lineWidth={2}/>)}
-        <TranscriptParts gene={gene} min={min} max={max} center={view.center} span={view.span} color={color} onSelect={onSelect} onHover={onHover} showControls={false}/>
+        <TranscriptParts gene={gene} projectionGate={modelGateFor(gene)} min={min} max={max} center={view.center} span={view.span} color={color} onSelect={onSelect} onHover={onHover} showControls={false}/>
         <Html position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visible.length>=128?" · exon detail capped at 128":""}</Html>
       </group>;
     })}
-    <EvidenceLanes tracks={tracks} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
+    {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<Html position={[0,-1.1,.3]} center style={{pointerEvents:'none',fontSize:11,color:'#b9c4cd'}}><div data-gene-evidence-status={stagedEvidence.status}>Reference evidence: {stagedEvidence.status}. Ready sources remain available; pending or unavailable sources do not establish absence.</div></Html>}
+    <EvidenceLanes tracks={tracks} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
       return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
