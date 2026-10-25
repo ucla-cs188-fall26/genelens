@@ -80,8 +80,9 @@ TAP v5-root-ordinary-union-lifetime-20261025-a.log in existing audits.
 
 Combined D reference-VCF2 + unchanged stable4 browser cases:5PASS1FAIL,
 193682.685ms, original deadlines/no retries. Both VCF cases and Studio viewer/
-editor plus Immersive editor pass. Immersive viewer times out120141ms before
-any fixture API reads (regionReads empty); terminal page observations unavailable
+editor plus Immersive editor pass. Immersive viewer times out120141ms with
+no recorded region reads; other successful GETs are not counted by this ledger.
+Terminal page observations are unavailable
 after timeout/closure, then unroute reports closed page. This does not prove
 its request lifetime passes or diagnose the startup timeout. Full report
 D:/BioLens-Verification-Archive/audits/v5-root-union-and-reference-vcf-20261025-d/report.json.
