@@ -55,7 +55,7 @@ function preparationDescriptor(reference,publishedCounts,intentUnits,priority){
    wrapper=createEvidencePayloadOwnership({...capturedScope,pin:wrapperPin});wrapperPin=null;
    if(signal?.aborted||!preparationCurrent(captured))throw abort();
    let released=false;const retainedSupport=support,retainedWrapper=wrapper;
-   const result=Object.freeze({features:captured.features,counts:publishedCounts,isCurrent:()=>!released&&preparationCurrent(reference.deref()),release(){if(released)return;released=true;retainedSupport.release();retainedWrapper.release();}});
+   const result=Object.freeze({features:captured.features,counts:publishedCounts,retirementSignal:retirement,isCurrent:()=>!released&&preparationCurrent(reference.deref()),release(){if(released)return;released=true;retainedSupport.release();retainedWrapper.release();}});
    support=null;wrapper=null;return result;
   }finally{support?.release();wrapper?.release();wrapperPin?.release();finishPreparationTicket(ticket);}
  }});

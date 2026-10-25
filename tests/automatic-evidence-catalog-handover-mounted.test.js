@@ -14,6 +14,7 @@ import { activateWorkspaceFieldActor } from '../src/workspace-field-owner.js';
 import { createSelectionIntent } from '../shared/selection-intent.js';
 import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
 import * as ownedEvidence from '../src/use-owned-evidence-tracks.js';
+import {prepareOwnedTranscriptCatalogue} from '../src/owned-transcript-catalogue-preparation.js';
 import { createTranscriptCatalogReader, selectTranscriptCatalog, selectTranscriptPrioritySource } from '../shared/transcript-catalog.js';
 import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
 import { evidenceWireResponse } from './helpers/evidence-wire-response.js';
@@ -770,6 +771,85 @@ test('actual owned E producer exposes a funded preparation support input only fo
   assert.ok(support);
   support.release();support.release();
 },{twoModels:true,coldSupport:true}));
+
+test('stage2 actual owned output co-admits separately and releases its exact derived funding',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
+ const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
+ assert.deepEqual(result.models,createTranscriptCatalogReader(transcriptModel)([track]));assert.equal(result.models.length,2);assert.equal(result.isCurrent(),true);
+ assert.ok(f.usage().retainedBytes>before.retainedBytes);assert.ok(Object.isFrozen(result.models));
+ result.release();result.release();assert.equal(result.isCurrent(),false);assert.deepEqual(f.usage(),before);
+},{twoModels:true,coldSupport:true}));
+
+for(const retirement of ['caller','source'])test('stage2 queued derived admission cancels on '+retirement+' without parsing or leaking',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage(),caller=new AbortController(),waitingBefore=f.fundingScope.ledger.diagnostics().waiting;
+ let unblock,finished=false;const phases=[];
+ const operation=prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,signal:caller.signal,workQuantum:1,schedule:async receipt=>{
+  phases.push(receipt.phase);if(!unblock)unblock=await f.blockEvidenceRetained();
+ }});
+ const observed=operation.then(value=>{finished=true;return value;},error=>{finished=true;throw error;});observed.catch(()=>{});
+ await flush();assert.ok(unblock);assert.equal(finished,false);assert.ok(f.fundingScope.ledger.diagnostics().waiting>waitingBefore,'actual derived ticket waits on the filled same actor ledger');assert.equal(phases.includes('catalogue-model'),false);
+ if(retirement==='caller')caller.abort();else await act(async()=>{f.current.evidence.cancel('a');await flush();});
+ await assert.rejects(observed,{name:'AbortError'});unblock();
+ assert.equal(phases.includes('catalogue-model'),false);assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features.length,2);
+ if(retirement==='caller')assert.deepEqual(f.usage(),before);
+},{twoModels:true,coldSupport:true}));
+
+test('stage2 captured source ABA before grant cannot publish using a later owner',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a');let unblock;const phases=[];
+ const operation=prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:async receipt=>{phases.push(receipt.phase);if(!unblock)unblock=await f.blockEvidenceRetained();}});
+ operation.catch(()=>{});await flush();assert.ok(unblock);
+ f.append('overlay',{key:'a',enabled:false});f.append('overlay',{key:'a',enabled:true});unblock();
+ await assert.rejects(operation,{name:'AbortError'});assert.equal(phases.includes('catalogue-model'),false);
+},{twoModels:true,coldSupport:true}));
+
+test('stage2 completed output retires immediately but retains physical funding until explicit release',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
+ const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()});
+ const retained=f.usage();f.append('overlay',{key:'a',enabled:false});
+ assert.equal(result.isCurrent(),false);assert.deepEqual(f.usage(),retained);
+ result.release();assert.deepEqual(f.usage(),before);
+},{twoModels:true,coldSupport:true}));
+
+test('stage2 unknown manual and Proxy arrays cannot gain admission or trigger inspection',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage();let probes=0;
+ const proxy=new Proxy(features,{get(){probes++;throw Error('unowned proxy probe');},getPrototypeOf(){probes++;throw Error('unowned proxy probe');}});
+ for(const input of [[...features],proxy])await assert.rejects(prepareOwnedTranscriptCatalogue(input,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent}),{name:'ResourceLimitError'});
+ assert.equal(probes,0);assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
+test('stage2 actual4000 genePred records co-admit and preserve the complete legacy catalogue',t=>fixture(async f=>{
+ const rows=Array.from({length:4000},(_,index)=>({id:'SIMULATED-'+index,name:'SIMULATED-'+index,start:0,end:65,strand:'+',details:{genome:'hg38',chrom:'chr1',exonStarts:[0,20,40],exonEnds:[10,30,65],cdsStart:0,cdsEnd:65}}));
+ f.setWireFeatures(rows);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a');assert.equal(track.features.length,4000);
+ const before=f.usage(),phases=[],began=performance.now();
+ const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:128,schedule:receipt=>{phases.push(receipt.phase);return Promise.resolve();}});
+ t.diagnostic('Controlled4000 endpoint only '+(performance.now()-began).toFixed(3)+'ms; '+phases.length+' yielded slices; no timing acceptance threshold.');
+ assert.equal(result.models.length,4000);assert.ok(phases.includes('catalogue-property-copy'));assert.ok(phases.includes('catalogue-exon-build'));
+ assert.deepEqual(result.models,createTranscriptCatalogReader(transcriptModel)([track]));result.release();assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
+test('stage2 scheduler failures after admission refund original support and every derived ticket',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
+ for(const phase of ['catalogue-row-count','catalogue-model'])await assert.rejects(prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:receipt=>{
+  if(receipt.phase===phase)throw Error('SIMULATED controlled scheduler failure');return Promise.resolve();
+ }}),/SIMULATED controlled scheduler failure/);
+ assert.deepEqual(f.usage(),before);assert.equal(track.features.length,2);
+},{twoModels:true,coldSupport:true}));
+
+test('stage2 repeated generations retain no historical model owner or ordinary quota',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
+ for(let generation=0;generation<8;generation++){
+  const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()});
+  assert.equal(result.models.length,2);result.release();assert.deepEqual(f.usage(),before);
+ }
+},{twoModels:true,coldSupport:true}));
+
+test('stage2 missing or refused captured scientific scope cannot allocate a catalogue',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage();
+ await assert.rejects(prepareOwnedTranscriptCatalogue(features,{scope:f.fundingScope}),TypeError);
+ await assert.rejects(prepareOwnedTranscriptCatalogue(features,{scope:f.fundingScope,isCurrent:()=>false}),{name:'AbortError'});
+ assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
 
 test('default-off original E publication grants no preparation registration',()=>fixture(async f=>{
   assert.equal(ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope),null);
