@@ -21,6 +21,8 @@ const datasets={
  expression:{read:readTissueExpressionPreparation,fields:tissueExpressionFields,patch:patchTissueExpressionField,identity:prepareTissueExpressionIdentity,remove:prepareTissueExpressionDeletion,append:appendTissueExpression,identifiers:['gene','tissue'],attribute:'data-tissue-expression-field'}
 };
 const kindFor=record=>Object.hasOwn(datasets,record?.kind)?record.kind:'candidate';
+const datasetTitle={candidate:'candidate genes',tissue:'tissue options',expression:'expression observations'};
+const reviewTitle={candidate:'Candidate',tissue:'Tissue',expression:'Expression'};
 function cell(value){
  if(value===undefined)return 'Omitted';
  if(value===null)return 'Explicit null';
@@ -44,7 +46,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  const patchPrepared=(raw,key,draft)=>{
   const permit=writePermit.current,match=/^\$(candidate|tissue|expression):(\d+):([a-zA-Z_]+)$/.exec(key);
   if(match||key===pendingField.key){
-   if(!permit||permit.field!==key||!writable(permit.record))return {ok:false,text:raw,error:'This candidate no longer matches the current input or editing permissions. Inspect the current row again.'};
+   if(!permit||permit.field!==key||!writable(permit.record))return {ok:false,text:raw,error:'This row no longer matches the current input or editing permissions. Inspect the current row again.'};
    if(permit.review&&reviewRef.current!==permit.review)return {ok:false,text:raw,error:'This review is out of date. Prepare the change again.'};
    const review=permit.review;
    const kindMatches=match&&kindFor(permit.record)===match[1],adapter=kindMatches?datasets[match[1]]:null;
@@ -52,9 +54,9 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
    if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};
    return result;
   }
-  if(reviewRef.current||newRef.current)return {ok:false,text:raw,error:'Finish or cancel the candidate draft/review before committing another field.'};
+  if(reviewRef.current||newRef.current)return {ok:false,text:raw,error:'Finish or cancel the dataset draft/review before committing another field.'};
   if(candidateRef.current){
-   if(!writable(candidateRef.current))return {ok:false,text:raw,error:'The input or editing permissions changed. Revert this candidate’s unapplied drafts before changing other fields.'};
+   if(!writable(candidateRef.current))return {ok:false,text:raw,error:'The input or editing permissions changed. Revert this row’s unapplied drafts before changing other fields.'};
    if(!permit||permit.field!==key||permit.record!==candidateRef.current)return {ok:false,text:raw,error:'Finish the current preparation intent before committing.'};
    const result=patchCompleteField(raw,key,draft);if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};return result;
   }
@@ -93,14 +95,14 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  const editCandidate=(record,field,value)=>{if(!rowCurrent(record)||reviewRef.current||field.advancedOnly&&!['enum','boolean'].includes(field.type))return;fieldChanges.current.set(field.key,{generation:++serial.current,value});fields.change(['enum','boolean'].includes(field.type)?{...field,advancedOnly:false}:field,value);};
  async function commitCandidate(record,field,review=null){
   if(!writable(record)){
-   if(current()&&candidateRef.current===record&&!workspaceFieldStore.receiptCurrent(record.receipt))tell('The input or editing permissions changed. Revert this candidate’s unapplied drafts before changing other fields.');
+   if(current()&&candidateRef.current===record&&!workspaceFieldStore.receiptCurrent(record.receipt))tell('The input or editing permissions changed. Revert this row’s unapplied drafts before changing other fields.');
    return;
   }
   if(composing.current.has(field.key))return;
   if(review?reviewRef.current!==review:candidateRef.current!==record)return;
   if(field.key!==pendingField.key&&!fieldChanges.current.has(field.key))return;
   const generation=fieldChanges.current.get(field.key)?.generation;
-  try{let notification=onCandidateInputIntent?.(record.receipt);if(notification&&typeof notification.then==='function')notification=await notification;if(notification===false){tell('Preparation was not accepted. The candidate draft is retained.');return;}}catch{tell('Preparation notification failed. The unapplied candidate draft is retained.');return;}
+  try{let notification=onCandidateInputIntent?.(record.receipt);if(notification&&typeof notification.then==='function')notification=await notification;if(notification===false){tell('Preparation was not accepted. The dataset draft is retained.');return;}}catch{tell('Preparation notification failed. The unapplied dataset draft is retained.');return;}
   if(!writable(record)||fieldChanges.current.get(field.key)?.generation!==generation)return;
   if(review?reviewRef.current!==review:candidateRef.current!==record)return;
   writePermit.current={record,field:field.key,review};
@@ -114,13 +116,13 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
   event.preventDefault();return commitCandidate(record,field);
  };
  const chooseCandidate=(index,opener,kind='candidate')=>{
-  if(!current())return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert the current raw preparation drafts before switching candidates.');return;}
+  if(!current())return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert the current raw preparation drafts before switching datasets.');return;}
   const receipt=readInputReceipt?.(input)??null,record={scope,input,index,kind,identity:{},serial:++serial.current,receipt};candidateRef.current=record;fieldChanges.current=new Map();composing.current=new Set();setCandidate(record);setCandidateMessage(null);
   const document=opener?.ownerDocument,originalFocus=document?.activeElement;
   const request={token:{},record,isCurrent:()=>candidateArrivalRef.current===request&&current()&&candidateRef.current===record&&(!receipt||workspaceFieldStore.receiptCurrent(receipt))&&(!document||document.activeElement===originalFocus)};
   candidateArrivalRef.current=request;setCandidateArrival(request);
  };
- const closeCandidate=record=>{if(!current()||candidateRef.current!==record)return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert candidate drafts before closing.');return;}candidateRef.current=null;setCandidate(null);};
+ const closeCandidate=record=>{if(!current()||candidateRef.current!==record)return;if(!readOnly&&editable&&!fields.isReady()){tell(`Finish or revert ${kindFor(record)} drafts before closing.`);return;}candidateRef.current=null;setCandidate(null);};
  const beginReview=(record,field,result)=>{
   if(!writable(record))return;if(!result.ok){tell(result.error);return;}
   const review={scope,input,identity:{},record,receipt:record.receipt,field,result};reviewRef.current=review;setCandidateReview(review);
@@ -143,12 +145,13 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  const cancelReview=review=>{if(!current()||reviewRef.current!==review)return;fields.revert(review.field);reviewRef.current=null;setCandidateReview(null);newRef.current=null;setNewCandidate(null);};
  const beginAdd=(kind='candidate')=>{
   if(typeof kind!=='string'||!Object.hasOwn(datasets,kind))kind='candidate';
-  if(!current()||!fields.isReady()){tell('Finish or revert current preparation drafts before adding a candidate.');return;}
+  if(!current()||!fields.isReady()){tell(`Finish or revert current preparation drafts before adding a ${kind}.`);return;}
   const record={scope,input,kind,identity:{},receipt:readInputReceipt?.(input)??null};if(!writable(record)){tell('Dataset editing is unavailable for the current input. You can still inspect the data and edit the existing constraints.');return;}
   candidateRef.current=null;setCandidate(null);
   setCandidateMessage(null);
-  const definitions=datasets[kind].fields;
-  const adding={record,values:Object.fromEntries(definitions.map(field=>[field.key,''])),identity:{},generation:0,providedKeys:[]};newRef.current=adding;setNewCandidate(adding);fields.change(pendingField,'new dataset row');
+  const adapter=datasets[kind],definitions=adapter.fields,source=adapter.read(input);
+  const requiredKeys=Object.freeze([...adapter.identifiers,...(kind==='expression'?['median_TPM',...(source.variabilityColumnPresent?['expression_variability']:[])]:[])]);
+  const adding={record,values:Object.fromEntries(definitions.map(field=>[field.key,''])),identity:{},generation:0,providedKeys:[],requiredKeys,dependency:source.dependency||source.error};newRef.current=adding;setNewCandidate(adding);fields.change(pendingField,'new dataset row');
  };
  const editNew=(adding,key,value)=>{
   if(!current()||reviewRef.current||newRef.current?.identity!==adding.identity||!writable(adding.record))return;
@@ -158,7 +161,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
   if(newRef.current!==adding||!writable(adding.record))return;
   const adapter=datasets[kindFor(adding.record)];
   if(!adapter.identifiers.every(key=>adding.providedKeys.includes(key))){tell('Supply each identifier or deliberately choose an empty supplied identifier. No default record is created.');return;}
-  if(composing.current.size){tell('Finish native composition before reviewing the supplied candidate.');return;}
+  if(composing.current.size){tell(`Finish native composition before reviewing the supplied ${kindFor(adding.record)}.`);return;}
   const row=Object.fromEntries(adapter.identifiers.map(key=>[key,adding.values[key]]));
   for(const field of adapter.fields){const value=adding.values[field.key];if(adapter.identifiers.includes(field.key)||value==='')continue;if(field.type==='number'){if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())){tell(`Finish ${field.label} or leave it omitted.`);return;}row[field.key]=Number(value);}else row[field.key]=field.type==='boolean'?value==='true':value;}
   beginReview(adding.record,pendingField,adapter.append(input,row));
@@ -213,13 +216,13 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
     </section>;
    })}
    <section aria-label="Candidate dataset preparation">
-    <h5>Prepare supplied candidate genes</h5><p>{candidateModel.dependency||candidateModel.error}</p>
+    <h5>Prepare supplied {datasetTitle[newRef.current?.identity===newCandidate?.identity&&newCandidate?newKind:selectedKind]}</h5><p>{newRef.current?.identity===newCandidate?.identity&&newCandidate?newCandidate.dependency:candidateModel.dependency||candidateModel.error}</p>
     <button type="button" disabled={readOnly||typeof writeCandidateInput!=='function'} onClick={beginAdd}>Add supplied candidate</button>
     <button type="button" disabled={readOnly||typeof writeCandidateInput!=='function'} onClick={()=>beginAdd('tissue')}>Add supplied tissue</button>
     <button type="button" disabled={readOnly||typeof writeCandidateInput!=='function'} onClick={()=>beginAdd('expression')}>Add supplied expression</button>
     {candidate?.scope===scope&&selection!==null&&candidateRef.current===candidate&&<fieldset key={candidate.serial} aria-label={`Original ${selectedKind} editor`}>
      <legend>Original {selectedKind} row {candidate.index+1} · {candidateModel.path?.join('.')}</legend>
-     {!writable(candidate)&&<p role="status">The input or editing permissions changed. You can inspect this candidate; inspect the current row again before editing.</p>}
+     {!writable(candidate)&&<p role="status">The input or editing permissions changed. You can inspect this {selectedKind}; inspect the current row again before editing.</p>}
      {(candidateModel.fields||[]).map(field=><label key={field.key}>{field.label}
       {(field.type==='enum'||field.type==='boolean')&&writable(candidate)?<select {...{[datasets[selectedKind].attribute]:field.name}} value={field.advancedOnly?'__advanced__':fields.valueFor(field)} disabled={!!candidateReview} onChange={event=>{if(field.type==='boolean'&&!['true','false'].includes(event.target.value))return;editCandidate(candidate,field,field.type==='boolean'?event.target.value==='true':event.target.value);commitCandidate(candidate,field);}}>
        <option value="" disabled={field.provided}>Omitted — producer default {field.defaultHint}</option>{field.advancedOnly&&<option value="__advanced__">Advanced original value retained</option>}{(field.choices||['true','false']).map(value=><option key={value} value={value}>{value}</option>)}
@@ -228,11 +231,11 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
      </label>)}
      <button type="button" aria-label={`Review ${selectedKind} deletion`} disabled={!writable(candidate)} onClick={()=>deleteCandidate(candidate)}>Review {selectedKind} deletion</button>
      <button type="button" aria-label={`Close ${selectedKind}`} onClick={()=>closeCandidate(candidate)}>Close {selectedKind}</button>
-     {!writable(candidate)&&fields.dirty&&<button type="button" onClick={()=>restoreDraftInspection(candidate)}>Revert unapplied candidate drafts</button>}
+     {!writable(candidate)&&fields.dirty&&<button type="button" aria-label={`Revert unapplied ${selectedKind} drafts`} onClick={()=>restoreDraftInspection(candidate)}>Revert unapplied {selectedKind} drafts</button>}
     </fieldset>}
     {newCandidate?.record.scope===scope&&newRef.current?.identity===newCandidate.identity&&<fieldset aria-label={`New supplied ${newKind}`}>
      <legend>Explicit new {newKind} · omitted fields stay omitted</legend>
-     {datasets[newKind].fields.map(field=><label key={field.key}>{field.label}{!datasets[newKind].identifiers.includes(field.key)&&' (optional)'}
+     {datasets[newKind].fields.map(field=><label key={field.key}>{field.label}{newCandidate.requiredKeys.includes(field.key)?' (required)':' (optional)'}
       {field.type==='enum'||field.type==='boolean'?<select data-tissue-new-field={field.key} value={newCandidate.values[field.key]} disabled={!!candidateReview} onChange={event=>editNew(newCandidate,field.key,event.target.value)} onKeyDown={event=>cancelNewKey(event,newCandidate)}><option value="">Omitted</option>{(field.choices||['true','false']).map(value=><option key={value} value={value}>{value}</option>)}</select>:<input type="text" data-tissue-new-field={field.key} value={newCandidate.values[field.key]} readOnly={!!candidateReview} onChange={event=>editNew(newCandidate,field.key,event.target.value)} onKeyDown={event=>cancelNewKey(event,newCandidate)} onCompositionStart={()=>{if(current()&&!reviewRef.current&&writable(newCandidate.record)&&newRef.current?.identity===newCandidate.identity)composing.current.add('$new:'+field.key);}} onCompositionEnd={()=>{if(current()&&newRef.current?.identity===newCandidate.identity)composing.current.delete('$new:'+field.key);}}/>}
      </label>)}
      <button type="button" onClick={()=>editNew(newCandidate,datasets[newKind].identifiers[0],'')}>Use empty supplied identifier</button>
@@ -240,7 +243,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
      <button type="button" aria-label={`Review supplied ${newKind}`} disabled={!!candidateReview} onClick={()=>prepareAdd(newCandidate)}>Review supplied {newKind}</button>
      <button type="button" aria-label={`Cancel new ${newKind} and revert draft`} onClick={()=>cancelAdd(newCandidate)}>Cancel new {newKind} and revert draft</button>
     </fieldset>}
-    {candidateReview?.scope===scope&&reviewRef.current===candidateReview&&<fieldset aria-label={`${reviewKind==='tissue'?'Tissue':'Candidate'} change review`} aria-busy={candidateReview.confirming===true}><legend>Review {reviewKind} change</legend><p>{candidateReview.result.review.message}</p>
+    {candidateReview?.scope===scope&&reviewRef.current===candidateReview&&<fieldset aria-label={`${reviewTitle[reviewKind]} change review`} aria-busy={candidateReview.confirming===true}><legend>Review {reviewKind} change</legend><p>{candidateReview.result.review.message}</p>
      {!writable(candidateReview.record)&&<p role="status">This review no longer matches the current input or editing permissions. Your proposed change is kept for inspection. Cancel this review and inspect the current dataset again.</p>}
      <button type="button" aria-label={`Confirm ${reviewKind} change`} disabled={candidateReview.confirming||!writable(candidateReview.record)} onClick={()=>confirmReview(candidateReview)}>Confirm {reviewKind} change</button>
      <button type="button" aria-label={`Cancel change and revert ${reviewKind} draft`} onClick={()=>cancelReview(candidateReview)}>Cancel change and revert {reviewKind} draft</button>
