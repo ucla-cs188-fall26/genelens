@@ -1200,7 +1200,8 @@ export default function App() {
               <div className="browser-main">
                 <section className="browser-card">
                   {layout==='studio'&&<ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>workspaceCommands.invoke('view.scene-controls')}/>}
-                  {layout==='studio'&&modal!=='scene-controls'&&sceneControlToolbar}
+                  {layout==='studio'&&modal!=='scene-controls'&&React.cloneElement(sceneControlToolbar,{visibleToolIds:presentation.shelfPins})}
+                  {layout==='immersive'&&modal!=='scene-controls'&&presentation.shelfPins?.length>0&&<div className="optional-tool-shelf">{React.cloneElement(sceneControlToolbar,{visibleToolIds:presentation.shelfPins,shelfOnly:true})}</div>}
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
