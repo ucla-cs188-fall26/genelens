@@ -23,7 +23,9 @@ const pins={
  // all original BasePairs geometry/color/glyph effects and budgets unchanged.
  // Reviewed GeneStructure staged nonGene consumer and committed transcript
  // membership gates only; Molecule/BasePairs effect bodies remain unchanged.
- '../src/SceneMolecularRenderers.jsx':'614507027fbbe83e21dd2bddfcce1f19e1607955',
+ // Reviewed scheduled complete Gene catalogue/view consumer; those same
+ // Molecule/BasePairs effects are still unchanged.
+ '../src/SceneMolecularRenderers.jsx':'ea600aa686baa08343a08056db28a20290a8dfec',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
  './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };

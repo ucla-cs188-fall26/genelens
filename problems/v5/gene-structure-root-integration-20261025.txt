@@ -48,3 +48,42 @@ Full TAP D:/BioLens-Verification-Archive/audits/v5-root-gene-nested-work-2026102
 This is shared foundation only: actual Gene catalogue controller/consumer is
 being implemented separately; current render still uses original sync path.
 No hitch/latency improvement claimed from unused Work APIs or unit timings.
+
+Actual staged catalogue consumer successor
+Reviewed source7d16171f/6f3b8da1/cbfeb477 and deterministic scheduler adapters
+898b64f6; root chain5e1cee57..9847b502 includes literal original catalogue oracle.
+Source collection and view projection now actually consume nested Work APIs
+through one scheduled catalogue continuation; nonGene evidence remains separate.
+Complete source catalogue reused for same-source view changes. Compatible prior
+context is explicitly noninteractive while pending; source/actor clears it.
+Original full catalogue, order/ties, selected-first two geometry and scientific
+gates retained. No false NoGenes while unfinished. Legacy sync exports intact.
+
+Root review reproduced standalone viewA->B->A read-currentness revival:
+8e18fa05 actual5PASS1FAIL95.7887ms;1913a7b2 private committed view-intent token
+retires original read forever while NEW exactA may reuse immutable catalogue.
+Integratedb5d05ded. Exact16files119PASS2599.4584ms; TAP
+D:/BioLens-Verification-Archive/audits/v5-root-gene-catalogue-consumer-20261025-a.log.
+Reviewed Gene-only sourceea600aa6 for original Molecule lifecycle pin:
+two files4PASS1032.5079ms;v5-root-gene-consumer-reviewed-pin-20261025-a.log.
+
+Native proof and failed attempts
+Original e2e/v4-transcript-picking.spec.js first incorrectly run with UI-only
+mock runner:A0PASS4FAIL5913.219ms, API setup never reachedapplication. Root
+corrected configuration with original server, fresh isolated D/server-data,
+owned3111/reusefalse, same browser/deadlines and freshly built UI. BuildPASS
+13.51s, existing chunkwarning unchanged;v5-root-gene-server-build-20261025-c.log.
+Corrected B0PASS4FAIL90064.929ms stopped at historical choosername. ActualV5
+chooser Inspect transcript models (3) contains all3; no pointer assertion reached.
+Both failed reports retained under v5-root-gene-staged-transcript-picking-a/b
+(full folder suffix -20261025-a/-b in existing audits).
+
+Separate e2e/v5-transcript-picking.spec.js changes ONLY exact current chooser
+name, title and explanatory comment; originalV4 file untouched. All original
+three isoform options, real trusted 3D pointer CDS/orientedUTR geometry, source
+coordinates, strand, phase/source-segment and canonical scientific state checks
+remain. C4PASS10380.384ms, zero unexpected/skip/flaky, real isolated backend:
+D:/BioLens-Verification-Archive/audits/v5-root-gene-staged-transcript-picking-20261025-c/report.json.
+This is functional browser proof, not latency/frame/memory acceptance or a
+retroactive originalV4-label pass. App canonical catalogue/part counts, remaining
+geometry cost, cold source traces and original device/AT/human/V5 gates stay open.
