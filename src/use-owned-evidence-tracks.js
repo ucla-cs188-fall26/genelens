@@ -27,8 +27,8 @@ function awaitPreparationTicket(value,retirement,caller){
  return new Promise((resolve,reject)=>{
   let settled=false;
   const finish=(value,error)=>{if(settled)return;settled=true;retirement.removeEventListener('abort',stop);caller?.removeEventListener('abort',stop);if(error)reject(error);else resolve(value);};
-  const stop=()=>finish(null,abort());
-  retirement.addEventListener('abort',stop,{once:true});caller?.addEventListener('abort',stop,{once:true});
+  const stop=()=>{if(retirement.aborted||caller?.aborted)finish(null,abort());};
+  retirement.addEventListener('abort',stop);caller?.addEventListener('abort',stop);
   observed.then(value=>finish(value,null),error=>finish(null,error));
  });
 }
