@@ -1,0 +1,50 @@
+Account scoped pending/unknown affordance followthrough, 2026-10-25
+
+Separate successor to frozen90-case proof, approved by root. No App change,
+pending-edit capability, auth/submit/recovery guard weakening, source pin, root
+mutation, browser/heavy/config run or user-dirty v4 changes.
+
+86f76bf5 outside-default leaf baseline0P2F339.8449ms showed current scoped
+pending/unknown guards deny input callbacks while visible guest fields lack
+readonly/disabled native state. No browser snapback/AT claim from controlled
+hosts. Source actual guest form stays visible; this was an affordance mismatch.
+
+129c8695 actual App guest/no-user metadata junction baseline7cases5P2F547.9842ms:
+real owner/phase props +real modal token retirement, same literal input DOM/draft
+and denied old/current callbacks positive BEFORE missing readonly failure.
+Later reason/retry assertions unreached in red. This is actual App extraction,
+not only manually duplicated prop shapes or full auth-cookie transition proof.
+
+f7e4de67 marks credential inputs readonly ONLY for supplied scoped callers in
+pending/unknown, retaining exact controlled fields/values. Existing mode action
+buttons withheld. Actual App session status is reused; fallback caller without
+message sees Wait for verification or actual Retry session check guidance.
+No second editor/store, new auth requests, dropped drafts or permission grant.
+Original root requirement verified-only preparation remains.
+
+c8984dbb additional legacy omitted-scope baseline0P2F382.4241ms caught existing
+candidate's unscoped mode buttons being restricted despite original delegation.
+307a6544 confines native phase restrictions and owned-mode wrapper to scoped
+caller; old unscoped mode/field callbacks remain original behavior. Source
+predicate/session/auth submit semantics unchanged.
+
+Final SAME11files as account-successor-focused-receipt:94PASS0FAIL/cancel/skip/
+todo1299.6198ms. Added2 actual App phase cases and2 legacy phase cases to earlier
+90; does not replace original losses/whole full suite. Separate outside-default
+leaf baseline also now2PASS298.4046ms after8322722f adds fallback status and
+explicit retry-delegation positives. Scope remains controlled native hosts.
+
+Retained TAP D:/BioLens-Verification-Archive/audits/
+v5-account-successor-controlled-author-20261025/
+account-pending-affordance-baseline.log
+account-app-pending-affordance-baseline.log
+account-pending-affordance-successor.log
+account-legacy-phase-baseline.log
+account-final-affordance-cohort.log
+account-affordance-reason-positive.log
+Explicit Node v22.23.4; pipeline status never substituted for TAP counts.
+
+Native Account00a407ee is still prospective/unrun by author; normal verified
+typing remains part of those unchanged authored cases. Unknown/pending actual
+browser lifecycle, OS/AT/IME/human/server/storage security/all26 remain open.
+Parent must review exact source and integrate; no blind App/canvas pin refresh.

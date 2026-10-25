@@ -1,0 +1,94 @@
+Account S23 integration review receipt and exact junction proposal, 2026-10-25
+
+Root read-only snapshot99fad4a2. Isolated D:/BioLens-Verification-Archive/
+worktrees/v5-context-legacy-fixtures-20261024 was clean at89150c5a before this
+review. No root edits, App candidate edits, pins, heavy/native execution or
+user-dirty v4 files touched. Root owns Export S22. Original V5/S01-S26 remain.
+
+Frozen chronology (Account only, not intervening Rename commits)
+f8840a78 API+actual child baseline2P1F375.9989ms.
+3d2fb4ba +89ee9742 AccountDialog leaf source.
+65308057 +d2179ae8 mounted owner/modal/reentrant/incomplete-scope controls and
+faithful original creation/account fixture adapter.16P602.089ms for two files,
+before connected preparation callbacks were included.
+f2627290 versioned V5.23 proposal.
+04695197 actual App mode callback baseline11P1F677.3411ms.
+460f454c successor API amendment;26eb957d qualified V5.23 failure update.
+2026-10-25 adds actual App credential callback regression (commit adjacent to
+this receipt):13cases11P2F2203.8931ms, both failures current Cancel stranding.
+
+Exact evidence boundaries
+Actual AccountDialog/Modal hooks execute, controlled native hosts; real
+useModalSession and actual AST-extracted App.changeAuthMode/changeAuthField.
+Real mode/credential parent state updates are positive controls before failures.
+No field/owner authority is invented, no real auth/server/storage/AT/native proof.
+Existing draft values/callbacks/native constraints remain asserted. Source is
+NOT integration-ready: actual callbacks intentionally rotate the modal token,
+which is right for retiring old auth ACKs but currently strands the new leaf.
+Do not merge only the earlier green leaf and call connected Account complete.
+
+Retained TAP
+D:/BioLens-Verification-Archive/audits/v5-account-summary-controlled-author-20261024/final-unit.log
+D:/BioLens-Verification-Archive/audits/v5-account-summary-controlled-author-20261024/mode-baseline.log
+D:/BioLens-Verification-Archive/audits/v5-account-summary-controlled-author-20261024/auth-preparation-baseline-20261025.log
+Command: explicit C:/Program Files/nodejs/node.exe --test
+tests/account-summary-switch-mounted.test.js
+Latest actual13cases11P2F2203.8931ms, zero cancel/skip/todo; shell pipeline exit
+is not used to claim a pass. Node v22.23.4. No rerun of heavy/full suites.
+
+Exact additive App junction proposed, root-owned and NOT implemented here
+1. Existing AccountDialog receives:
+ accountOwner={authIdentity.current}
+ isCurrentAccountOwner={expected=>authIdentity.current===expected &&
+   expected?.phase==='verified' &&
+   (expected.userId??null)===(user?.id??null) &&
+   (statusIdentity.current?.userId??null)===(user?.id??null)}
+ captureModalSession={captureModalSession}
+ isCurrentModalSession={isCurrentModalSession}
+Null normalization preserves verified logged-out/no-user credential preparation;
+it is not edit permission. Unknown/pending still deny via actual phase/flags.
+No workspace/history/load/DNA/selection coupling: account identity is the scope.
+
+2. Root must preserve original changeAuthMode/changeAuthField invalidation and
+extend BOTH with explicit synchronous preparation successor, not recapture on
+arbitrary rerender. Proposed signatures:
+ changeAuthMode(mode, expected)
+ changeAuthField(field,value, expected)
+Capture owner=authIdentity.current and previousSession=captureModalSession().
+If expected supplied: require expected.owner===owner, expected.session===
+previousSession, actual isCurrentModalSession(previousSession), exact current
+verified identity/actor predicate above, and final predicate check after readers.
+Reject with no setters if any mismatch. Run ORIGINAL setModal(previous=>previous)
+and setAuthMode/setAuth. Return {owner,previousSession,
+session:captureModalSession()} for this successful explicit expected invocation.
+Omitted expected preserves original legacy callers; no new auth dispatch path.
+Root field wrappers forward second metadata argument, e.g.
+ onEmailChange={(event,expected)=>changeAuthField('email',event.target.value,expected)}
+Analogous name/password; onModeChange stays actual changeAuthMode.
+
+3. Leaf successor (protocol approval still required before product changes):
+current scoped mode/input event captures literal entry/ticket/session, checks
+same current owner/opening, invokes ORIGINAL callback with expected metadata,
+then admits only exact returned owner/prior/new-current session and same local
+invocation after final currentness checks. Rotate private UI ticket before React.
+No async promise, extra auth call/store, guessed field-value echo, global query,
+timer or grant to an old auth submission. Old Switch/Cancel/mode/input callbacks
+remain retired; legitimate current inputs/mode changes remain usable. Unscoped
+legacy callers preserve callback behavior. Unknown/invalid successor must not
+silently claim completion. New external modal/owner/reentrant replacement wins.
+
+Remaining before integration/native
+Review/approve protocol; actual parent+leaf current successor positive and wrong
+prior/owner/missing receipt/reentrancy/external replacement/field ABA negatives;
+then exact actual App prop/callback bridge and original auth lifecycle cohorts.
+Root-owned native both layouts: summary first, explicit Switch/cancel with same
+private input DOM/bytes, real typing+mode choice, current close/focus and no
+unintended auth/workspace POST. Preserve actual unknown/pending/session retry.
+Human/AT/device/IME/storage/server security/full26family parity remain open.
+
+Independent next original gap, no production here
+S24 still maps all history events in reverse without required family/actor
+filters. Filter AFTER full canonical summaries, retaining original indices,
+event occurrences/order/revision callback; never recompute scale labels from a
+filtered prefix. Same-name actors use recorded IDs; unknown metadata honest.
+No reducers/DNA/features/current-state borrowing, new store or writes on filter.

@@ -1,0 +1,96 @@
+Account S23 explicit preparation successor receipt, 2026-10-25
+
+Review checkpoint only; original V5/S01-S26 and native/human/device/AT/resource
+gates remain authoritative. No root mutation, source pins, browser/build/full
+suite/inference or user-dirty v4 changes. Root owns current Export/Loading work.
+Tree D:/BioLens-Verification-Archive/worktrees/v5-account-preparation-successor-20261025
+Base17497104 (Tissue-only forward from reviewed99fad4a2), dependency junction
+to existing root node_modules. Earlier Account source/tests/docs cherry-picked
+in isolation; no earlier Rename wording red or unrelated product carried here.
+
+Original actual connected baselines retained, not recertified as success
+Mode baseline11P1F677.3411ms and mode+credential baseline13cases11P2F2203.8931ms:
+real parent update occurs, old Cancel retires, current Cancel stranded because
+original modal invalidation must remain. Old earlier16PASS was child-only scope.
+Detailed older source/protocol retained in account-integration-review-receipt.
+
+Production successor1174e610 +0678d6ca +742f4c81
+App accountPreparationOwnerCurrent reads exact authIdentity pointer, verified
+phase and actual user/status actor, normalized null for verified no-user auth
+preparation. It grants no edit permission. Actual Account JSX passes this reader,
+literal owner and original capture/current modal functions. Both original field
+and mode callbacks accept optional expected owner/prior session. Mismatch denies
+before setters. Original setModal(previous=>previous) remains; capture only its
+deliberately issued successor IMMEDIATELY, before later state setters; recheck
+that exact successor and owner after setters. No fresh recapture after unrelated
+operation. Omitted metadata executes original legacy path unchanged.
+
+Account leaf accepts only exact returned own data owner/prior/new-current modal
+slots under same local invocation, with current owner/modal/readers rechecked.
+Local admission latch prevents reentrant/double invocation; successful successor
+rotates presentation intent before React. Invalid/async/accessor/missing receipt
+does not promote; fixed local explanation offers Close/reopen, no raw credential
+echo. No new auth request/store/path or revived old auth ACK. Same controlled
+credential form remains mounted/hidden across Switch/Cancel; tabs appear only
+during preparation, native pending/unknown disables action buttons. No autofocus.
+
+Initial successor test adaptation15be4278 actual helper/user/status readers.
+First run10P3F900.3537ms exposed unscoped nullable message render error;0678d6ca
+corrected truthy guard. Its raw data-module stack was tool-truncated; no unseen
+stack inspected. Original13 then13PASS4096.5437ms. Expanded broad run57P2F
+1290.0452ms: retained unscoped mode callbacks should delegate all old calls, and
+old field-forwarding regex needed additive expected metadata.742f4c81 preserves
+legacy callback semantics;5e24bf57 updates exact source forwarding check while
+keeping name/email/password values and original callback assertions. No waived
+behavior or product change merely to restore old signed-in default form.
+
+New regression evidence4545f5fd
+account-auth-preparation-successor:20 actual App callback/predicate cases over
+real modal-session kernel, controlled setters. Wrong owner/prior/phase denies;
+legacy and verified no-user positives; exact receipt/new-current/prior-retired;
+setter-triggered external modal or owner replacement and account/modal ABA deny.
+account-summary-switch-mounted:25 actual Account+full Modal/real React and
+useModalSession cases. Same field host/value retention, no auth invocation,
+precommit owner replacement, pending/unknown, stale Switch/Cancel/mode callbacks,
+wrong/missing/unchanged/accessor/async receipts, literal one invocation despite
+repeat/reentrancy, newer modal ABA and root-reader reentrancy controls.
+account-app-scope-mounted:5 actual App JSX +three actual callbacks +real child/
+modal hooks. Literal owner/predicate/modal props and all metadata wrappers,
+real typed parent changes, mode handoff/current Cancel, old auth scope remains
+retired, precommit session replacement, nullable verified user, unknown status,
+credential ABA and current same text route. No fabricated UI authority variable.
+Native hosts/auth submission callbacks remain controlled, not browser/HTTP proof.
+
+Final explicit Node v22.23.4 command, exact11files
+node --test tests/account-app-scope-mounted.test.js
+tests/account-auth-preparation-successor.test.js
+tests/account-summary-switch-mounted.test.js
+tests/auth-app-handlers.test.js
+tests/workspace-creation-account-boundaries.test.js
+tests/auth-gate-draft-retention.test.js
+tests/auth-session-controller.test.js
+tests/workspace-auth-transition-factory.test.js
+tests/modal-session.test.js
+tests/modal-session-mounted.test.js
+tests/modal-focus-mounted.test.js
+90PASS0FAIL/cancel/skip/todo1716.4907ms.50new actual composition cases plus40
+existing auth/modal assertions. Earlier5file62PASS1546.3094ms and11file final are
+different declared cohorts, not substitute full-suite/browser evidence.
+Complete sanitized final TAP D:/BioLens-Verification-Archive/audits/
+v5-account-successor-controlled-author-20261025/account-final-cohort.log.
+Other attempted/focused logs retained there; shell pipeline exit never used as
+test result. No runtime/performance claim from these durations.
+
+Frozen source blobs before root merge
+App e73e82267d167e1df43497aa7165a25e8c0587fa
+AccountDialog a332d64c10d6dba48b065aa4de5cc0194fc124fb
+Root must review App owned hunks and retain later Export/Loading/Tissue changes;
+do not copy author App blob over newer root, and do not blindly refresh pins.
+
+Remaining
+Root whole-source/fixture review and exact integrated focused run; existing full
+suite/build. Native both layouts summary->Switch->real typing->mode->Cancel,
+same private field DOM/draft, Close/focus return, zero unintended auth/workspace
+POST, guest and unknown retry. Real login/logout/server/storage security and
+physical IME/AT/human/full26family parity remain open. History S24 missing
+family/actor filters is separate source/API proposal, not implemented here.

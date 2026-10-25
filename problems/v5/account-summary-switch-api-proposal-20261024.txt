@@ -1,0 +1,62 @@
+Original S23 account summary/Switch account followthrough, 2026-10-24
+
+Current root AccountDialog.jsx7-29 renders the signed-in summary and Sign out,
+then unconditional register/login tabs and credential form, with guest-save
+copy even when guest=false. Original menu audit S23 explicitly requires summary
+first and explicit Switch account/Sign out. This is an existing requirement,
+not a new sharing/privacy claim. Sharing F12 fixes are not reopened here.
+
+Minimal leaf API: additive accountOwner opaque token supplied from actual
+auth-session identity (root wiring, not guessed userName/email). Presentation
+state alone chooses summary versus explicit credential preparation. Initial
+signed-in summary shows name, durable account explanation, Switch account and
+Sign out. Guest register/login stays initial existing form with honest browser
+guest vs durable ownership copy. Switch only reveals SAME existing controlled
+mode/name/email/password fields and callbacks; no implicit signout, submit,
+copying between actors, server request, workspace mutation or mode rewrite.
+Cancel switching returns summary and preserves existing parent-owned draft.
+Current callback/owner/pending/unknown barriers remain actual App-owned.
+
+accountOwner changes retire open switching intent (including same actor/session
+ABA); read-only presentation never grants auth authority. Unknown/pending session
+keeps truthful prior-account status and session retry reachable, existing submit
+and signout disabled. Explicit Switch/Cancel callbacks must capture current
+presentation owner; literal old callbacks cannot reveal or dismiss new owner's
+form. Do not reset passwords/form state inside leaf or introduce new storage.
+Root must review exact opaque token junction before App edits; no App edits in
+this checkpoint. Session verification/recovery and original auth callbacks stay.
+
+Actual mounted baseline: signed-in summary lacks Switch and exposes credentials
+immediately; guest positive and unknown-session disabled submit are controls.
+Follow-on controls: Switch/cancel retains exact controlled draft/callbacks;
+same-name different owner and A-B-A retire old UI callbacks; pending/unknown
+cannot start switch/submit; guest forms/native constraints unchanged; actual
+parent guard remains in charge of requests. Native focus/keyboard/modal return,
+browser actor lifecycle and AT/human remain separate verification gates.
+No version bump solely for status; this is original S23 implementation protocol.
+
+Actual mode-rotation counterexample and proposed narrow handoff
+04695197 actual App changeAuthMode +real modal controller+Account mounted:
+11PASS1FAIL677.3411ms. Existing changeAuthMode deliberately calls
+setModal(previous=>previous), rotating scope. Real Sign in fields update and old
+Cancel correctly retires, but current Cancel is stranded. No product fix yet.
+
+Proposed root-owned callback extension (approval before App edit): scoped leaf
+calls original onModeChange(mode,{owner,session}) only after exact current local
+ticket/owner/modal admission. Actual App validates supplied expectedowner and
+isCurrentModalSession(expected.session) BEFORE existing setters. After original
+setModal identity intent +setAuthMode, parent returns
+{owner,previousSession,session:captureModalSession()} for this synchronous exact
+mode intent. No token returned for failed/retired expected invocation. Omitted
+metadata retains original older caller behavior; no new auth dispatch path.
+
+Leaf accepts only current same entry/owner, exact returned previousSession,
+currently valid new session, and final synchronous owner check; then rotates
+its local presentation ticket before React and adopts ONLY this parent-issued
+mode successor. Old Switch/Cancel/mode callbacks stay retired. No arbitrary
+rerender recapture, no async permit, no global query/timer, and external modal
+replacement/reentrant owner change cannot be borrowed. Generic legacy leaf
+callers lacking scope retain original callbacks/mode behavior. Actual parent
+fixture must test wrong prior/owner, missing handshake, external replacement,
+reentrancy, and legitimate current mode successor. Preserve original auth-flight
+ACK invalidation; this presentation handoff must not revive old submissions.

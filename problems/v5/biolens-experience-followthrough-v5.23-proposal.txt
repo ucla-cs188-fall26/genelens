@@ -1,0 +1,114 @@
+BioLens V5.23 implementation followthrough proposal, 2026-10-24
+Original V5/S01-S26 and all original acceptance gates remain authoritative.
+This adds concrete S23 flow/lifetime detail, not reduced scope or completion.
+
+Evidence and ordinary-user problem
+Current AccountDialog before this candidate shows Signed in as/Sign out and
+unconditional register/login tabs/credential form. Register copy claims guest
+workspace saving even when guest=false. Original menu audit S23 explicitly
+requires signed-in summary first, explicit Switch account and Sign out. No new
+frame/AT/human evidence is invented: this is source plus actual mounted child.
+f8840a78 actual Account+Modal baseline2PASS1FAIL375.9989ms: signed summary and
+Signout positive then missing explicit Switch action. Credential-visibility
+assertion later in that case was unreached. Guest controlled fields/native
+validation and unknown-session retry/disabled submission positives passed.
+
+Proposed flow using original authority
+Signed-in Account opens to name/status, Switch account, Sign out and Close.
+Switch exposes SAME existing parent-controlled register/login fields and mode
+callbacks. Cancel switching returns summary without rewriting drafts, signing
+out, submitting, or selecting another account. A separate disclosure/presentation
+ticket is not authentication permission. Guest starts with existing credential
+preparation and honest browser guest versus durable-account explanation.
+Do not claim all workspaces are owned by the user (viewer memberships exist).
+
+Scope contract: accountOwner is actual App authIdentity.current. A synchronous
+isCurrentAccountOwner(expectedOwner) checks that literal owner before React can
+commit. Existing captureModalSession/isCurrentModalSession bind literal opening;
+same-session Close/reopen must not adopt old Switch/Cancel. Insertion-committed
+opening capture is retained across harmless rerenders, not recaptured to revive
+an expired session. Each Switch/Cancel advances its private UI ticket before
+React; old callbacks cannot act on later disclosure or account. Reentrant owner
+readers require final currentness check. No render authority writes, new store,
+new auth request path, password copy or weaker existing auth callback guards.
+All omitted scope props preserve old isolated caller compatibility; supplied
+incomplete scope denies visibly. Production App must wire the full real scope.
+
+Unknown/pending browser session keeps prior-account/verification status and
+actual retry reachable. It cannot start switching or submit/sign out. Existing
+native constraints and current parent-owned field drafts remain unchanged.
+No hidden second credential form or parallel field state: original form stays
+mounted/hidden, actual mode tabs only present during credential preparation.
+Explicit disclosure does not auto-submit or steal focus from another surface.
+
+Controlled evidence and remaining verification
+3d2fb4ba/89ee9742 leaf only;65308057/d2179ae8 actual React+full Modal controls
+prove field host identity and exact values across Switch/Cancel, no auth calls,
+synchronous owner replacement before React, local ticket retirement, modal
+intent rotation/unmount/reopen, pending/unknown, incomplete scope and reentrant
+reader denial. Original account assertions now mount real hooks and explicitly
+Switch before testing signed-in credentials.16PASS602.089ms for two files.
+Retained TAP D:/BioLens-Verification-Archive/audits/
+v5-account-summary-controlled-author-20261024/final-unit.log.
+
+Root App junction still unimplemented/unverified at this checkpoint. Requires
+source review +actual App extraction of real owner/predicate/modal prop bridge.
+Native both layouts: first summary, explicit Switch/cancel with retained literal
+draft, guest controls and unknown-session retry, keyboard focus/modal return,
+zero unintended auth/workspace POSTs. Real login/logout/server/storage security,
+browser account transitions, physical IME, AT/device/human and all26family gates
+remain open. Sharing F12 corrections are not reclassified as missing here.
+Rename S20 remains a separate integrated controlled47PASS/native-pending slice;
+Export S22 is parent-owned. Continue full original inventory after this flow.
+
+Connected mode-lifetime finding, later2026-10-24
+04695197 expands actual child composition with AST-extracted ORIGINAL App
+changeAuthMode and real useModalSession.11PASS1FAIL677.3411ms: intentional
+Switch->Sign in updates actual fields and old Cancel is inert, but CURRENT
+Cancel also becomes inert. The original mode callback deliberately rotates
+the modal session to invalidate old auth requests. Therefore earlier16PASS
+does not establish connected mode-tab usability; source is held, not accepted.
+Full TAP in the same audit directory mode-baseline.log. Narrow proposed fix is
+an explicit parent-issued synchronous mode-session successor, validated against
+exact invocation/owner/prior session and new current session; rotate the private
+UI ticket so old callbacks remain retired. Do not recapture on rerender, weaken
+original auth-flight invalidation, or silently accept another modal's token.
+Exact API amendment is in account-summary-switch-api-proposal-20261024.txt.
+Parent protocol review and actual App/child successor proof are still required.
+
+Resumed source review2026-10-25 at actual root99fad4a2
+Original changeAuthField ALSO rotates the modal session on every credential
+edit. New actual parent/child baseline f3cfb71e:13cases11P2F2203.8931ms, real
+credential update positive then current Cancel stranding. Thus the proposed
+explicit preparation successor must cover mode AND name/email/password, not
+only tab choice. Preserve original invalidation of old auth ACKs. Four actual
+owner/modal props alone are insufficient for integration; do not silently ship
+an unusable current form to make old callbacks inert. Exact scoped callbacks,
+nullable verified actor contract, currentness/ABA checks and remaining native
+gates are frozen in account-integration-review-receipt-20261025.txt. No App or
+successor product changes in this review. This refines original S23 flow and
+does not create a new version or relax original security/26-family acceptance.
+
+Approved successor followthrough2026-10-25, still pre-native
+Root approved explicit synchronous expectedowner/prior-session handoff for BOTH
+mode and credential edits. Isolated1174e610/0678d6ca/742f4c81 preserves original
+modal invalidation while admitting only its exact new-current successor after
+current parent state change; leaf local tickets/latch retire old UI callbacks.
+Actual App JSX/parent/kernel/real mounted child and original auth/modal cohorts:
+11files90PASS1716.4907ms,50new composition+40original assertions. Earlier
+counterexamples remain in history and are not relabeled as passes. Full receipt
+account-successor-focused-receipt-20261025.txt specifies sources, controls and
+attempts. Native/layout/focus/physical IME/AT and real server/security/durability
+still unverified; root must review/merge and run actual connected browser cases.
+No all-S23/all26family or release completion follows from controlled tests.
+
+Scoped pending-field affordance, later2026-10-25
+Actual App guest/no-user phase baseline reached current denied callbacks with
+retained literal fields/drafts, then failed native readonly attributes:5P2F,
+547.9842ms. Root approved honest readonly scoped fields/disabled mode buttons,
+Wait versus Retry guidance, preserving verified-only owner and legacy omitted
+scope. f7e4de67/307a6544 correct this; the SAME11file cohort is now94PASS,
+1299.6198ms (four explicit new controls), not a hidden replacement for90 or the
+original baselines. Detailed source/evidence account-pending-affordance-review-
+20261025.txt. Native preparation cases remain author-unrun; no new all-family
+or account-security completion claim, and no extra version merely for status.

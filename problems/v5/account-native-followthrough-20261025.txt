@@ -1,0 +1,43 @@
+Prospective connected Account native followthrough, 2026-10-25
+
+00a407ee NEW e2e/v5-account-summary-owned.spec.js. No browser/server execution,
+config/census/deadline change or root mutation by author. Node --check passed.
+Root source review/integration and runner handshake required before execution.
+Original S23/V5.23, all26families and original gates unchanged.
+
+Two cases, Studio and Immersive, declared1440x1000. Actual canonical custom
+load start0/240bases, canonical rename/view state, verified explicit non-guest
+actor and original owner role; immutable initial/state/revision/events ledger.
+Actual sole Search/Control+k->exact Account command, no controls warmup. Summary
+first; credential form hidden and no mode tabs, Signout remains available but
+is never invoked. Explicit Switch exposes same actual controlled fields.
+Native fill email/password; actual existing .auth-tabs mode buttons (not form
+submit) expose Your name, retain email/password host identity and bytes. Cancel
+hides same form; Switch restores; actual mode choice remains current. Close
+returns focus to original current Search; new Account opening retains private
+values but starts with summary. No fake auth callback/state injection/forceclick.
+
+Strict ALL browser non-GET records are denied and exactzero asserted, not an
+allowlist that silently admits auth/view/scientific writes. GET identities match
+installed controlled fixture conventions; unexpected routes/error/body/record
+overflow fail. Always afterEach attach bounded ledger even before first gate.
+Screenshots only testInfo.outputPath initial-account-summary and retained-account-
+preparation; all values are explicitly SIMULATED. No actual user credentials.
+
+Candidate-specific source checks: actual exported checkAuthFixture logic admits
+one exact auth/me {user} fixture; same screenshot-output guard predicates admit
+two per-test screenshot source calls. Node syntax check passed. Whole isolated
+auth-fixture scan attempted3P1F4857.1963ms, stops at existing first-visit LF-exact
+handshake string vs fresh CRLF checkout, before this candidate. No guard or old
+fixture/user-dirty file was changed, and no whole-scan pass claimed. Attempt
+retained under D:/BioLens-Verification-Archive/audits/
+v5-account-successor-controlled-author-20261025/native-fixture-policy-attempt.log.
+Root current checkout/run is authoritative for integrated fixture policy.
+
+This proves nothing until root runs it. Even green cases would establish only
+these connected signed-in preparation/cancel/focus/zero-write routes at declared
+viewport. Actual guest, pending/unknown/retry, browser account transitions,
+intentionally submitted login/logout, cookie/server security, persistence,
+physical IME/keyboard/AT/human and full26 parity remain separate gates. Current
+controlled90PASS covers specific ownership/lifecycle cases, not those native
+claims. Source/root instructions retain original auth mutation/recovery guards.

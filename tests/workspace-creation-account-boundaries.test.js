@@ -5,6 +5,8 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createMountedJsxTreeCapture} from './helpers/mounted-jsx-tree-capture.js';
+import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
+import {act} from 'react';
 const require=createRequire(import.meta.url);
 async function production(name,mounted=false){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
@@ -40,15 +42,18 @@ test('pending creation presentation disables only submission while retaining edi
  assert.equal(tree.props.onClose,close);assert.equal(all.find(n=>n.type==='button').props.disabled,true);assert.equal(all.find(n=>n.type==='input').props.onChange,name);assert.equal(all.find(n=>n.type==='input').props.disabled,undefined);assert.equal(all.find(n=>n.type==='textarea').props.onChange,sequence);assert.ok(all.some(n=>n.props?.role==='status'&&text(n).includes('Closing does not cancel')));
 });
 
-test('production account dialog preserves controlled register/login forms, mode choices and native validation',()=>{
+test('production account dialog preserves controlled register/login forms, mode choices and native validation',async()=>{
  const calls=[],close=()=>{},signout=()=>{},submit=()=>{},name=()=>{},email=()=>{},password=()=>{},base={userName:'Researcher',name:'Draft person',email:'draft@example.test',password:'retained password',onClose:close,onSignOut:signout,onSubmit:submit,onNameChange:name,onEmailChange:email,onPasswordChange:password,onModeChange:mode=>calls.push(mode)};
  for(const guest of [true,false])for(const mode of ['register','login']){
-  const tree=Account({...base,guest,mode}),all=nodes(tree),form=all.find(n=>n.type==='form');assert.equal(tree.type,'test-canonical-modal');assert.equal(tree.props.title,guest?'Save your research':'Your account');assert.equal(tree.props.onClose,close);assert.equal(form.props.onSubmit,submit);
+  await mountedChrome('AccountDialog',{...base,guest,mode},async f=>{
+  if(!guest)await act(async()=>f.env.nativeNodes().find(node=>node.tag==='button'&&node.props.children==='Switch account').props.onClick());
+  const tree=f.env.output,all=f.env.nativeNodes().map(node=>({type:node.tag,props:node.props})),form=all.find(n=>n.type==='form');assert.equal(tree.type.name,'Modal');assert.equal(tree.props.title,guest?'Save your research':'Your account');assert.equal(tree.props.onClose,close);assert.equal(form.props.onSubmit,submit);assert.equal(form.props.hidden,false);
   const fields=all.filter(n=>n.type==='input');assert.deepEqual(fields.map(n=>n.props['aria-label']),mode==='register'?['Your name','Email','Password']:['Email','Password']);
   for(const field of fields){assert.equal(field.props.required,true);if(field.props['aria-label']==='Your name'){assert.equal(field.props.value,base.name);assert.equal(field.props.onChange,name);}if(field.props['aria-label']==='Email'){assert.equal(field.props.type,'email');assert.equal(field.props.value,base.email);assert.equal(field.props.onChange,email);}if(field.props['aria-label']==='Password'){assert.equal(field.props.type,'password');assert.equal(field.props.minLength,10);assert.equal(field.props.value,base.password);assert.equal(field.props.onChange,password);}}
   const tabs=all.find(n=>n.props?.className==='auth-tabs');assert.deepEqual(tabs.props.children.map(n=>n.props.className),mode==='register'?['active','']:['','active']);tabs.props.children.forEach(n=>n.props.onClick());
   const signoutButton=all.find(n=>n.type==='button'&&text(n)==='Sign out');assert.equal(!!signoutButton,!guest);if(signoutButton)assert.equal(signoutButton.props.onClick,signout);
   assert.equal(all.find(n=>n.props?.type==='submit').props.className,'primary');
+  });
  }
  assert.deepEqual(calls,['register','login','register','login','register','login','register','login']);
 });
@@ -58,6 +63,6 @@ test('App keeps conditional modal mounts, shared draft owners, session guard and
  assert.match(app,/modal === "new" && <NewWorkspaceDialog name=\{newName\} sequence=\{newSequence\} preview=\{newSequencePreview\}/);assert.match(app,/onCreate=\{newDocument\}/);
  assert.match(app,/modal === "rename" && <RenameWorkspaceDialog name=\{renameDraft.name\}/);assert.match(app,/rename:name=>action\('rename',\{name\}\)/);assert.match(app,/refreshList,captureModalSession,isCurrentModalSession/);assert.match(app,/onNameChange=\{renameDraft.changeName\} onClose=\{renameDraft.close\} onSave=\{renameDraft.save\}/);
  assert.match(app,/modal === "auth" && <AccountDialog guest=\{user\?\.guest\?\?true\} userName=\{user\?\.name\|\|''\} mode=\{authMode\} name=\{auth\.name\} email=\{auth\.email\} password=\{auth\.password\}/);assert.match(app,/onModeChange=\{changeAuthMode\} onSubmit=\{signIn\}/);
- assert.match(app,/onSignOut=\{signOut\}/);assert.match(app,/onNameChange=\{e=>changeAuthField\('name',e\.target\.value\)\} onEmailChange=\{e=>changeAuthField\('email',e\.target\.value\)\} onPasswordChange=\{e=>changeAuthField\('password',e\.target\.value\)\}/);
+ assert.match(app,/onSignOut=\{signOut\}/);assert.match(app,/onNameChange=\{\(e,expected\)=>changeAuthField\('name',e\.target\.value,expected\)\} onEmailChange=\{\(e,expected\)=>changeAuthField\('email',e\.target\.value,expected\)\} onPasswordChange=\{\(e,expected\)=>changeAuthField\('password',e\.target\.value,expected\)\}/);
  assert.equal((app.match(/\{accountDialog\}/g)||[]).length,2,'Same controlled account dialog remains reachable in session gate and workspace');
 });

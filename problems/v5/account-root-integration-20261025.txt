@@ -1,0 +1,30 @@
+Account S23 root integration — 2026-10-25
+
+Reviewed complete author net17497104..c45a11bf, including source protocol,
+original test adaptation, focused receipts and native spec. Applied three-way
+to current root; retained later Export/Loading and local preparation changes.
+AccountDialog blob eb5a0e4627d5670a1729df6bc77a1f3c0275037e.
+Integrated App blob2b910acd (full hash remains in Git); updated only the App
+pin in the existing canvas lifecycle check after reviewing the exact hunks.
+
+Exact eleven Account/auth/modal files listed in author receipt:
+94PASS0FAIL/cancel/skip/todo1336.8798ms, root TAP
+D:/BioLens-Verification-Archive/audits/v5-root-account-integration-20261025-a.log.
+Existing canvas lifecycle plus separate pending-field affordance proof:
+8PASS0FAIL/cancel/skip/todo2358.5198ms, root TAP
+D:/BioLens-Verification-Archive/audits/v5-root-account-canvas-affordance-20261025-a.log.
+
+Unchanged native e2e/v5-account-summary-owned.spec.js, both Studio/Immersive:
+2PASS, browser summary33.7s. Report and artifacts retained at
+D:/BioLens-Verification-Archive/audits/v5-root-account-summary-owned-20261025-a.
+Actual summary, explicit Switch, real typing in three private fields, mode
+changes, same email host, Cancel/reopen draft retention, Close/Search focus,
+and strict zero POST/canonical mutation assertions all passed. Simulated
+account/API data; this is not real login/logout/server or physical device proof.
+
+Signed-in summary now precedes explicit credential preparation. Existing
+auth invalidation remains: each deliberate mode/field edit hands back only
+its exact parent-issued successor modal session under the same verified actor.
+Pending/unknown scoped credentials are read-only with a reason; no new auth
+request mechanism. Full V5, whole suite/build, broader native/AT/human/security
+gates remain open. Earlier full88 failures remain historical failures.

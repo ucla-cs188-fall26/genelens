@@ -742,11 +742,36 @@ export default function App() {
     await runAccountMutation(authMode,auth);
   }
   async function signOut(){await runAccountMutation('logout',{});}
-  function changeAuthField(field,value){
+  function accountPreparationOwnerCurrent(owner){
+    return !!owner&&authIdentity.current===owner&&owner.phase==='verified'&&
+      (owner.userId??null)===(user?.id??null)&&
+      (statusIdentity.current?.userId??null)===(user?.id??null);
+  }
+  function changeAuthField(field,value,expected){
+    if(expected!==undefined){
+      const owner=authIdentity.current,previousSession=captureModalSession();
+      if(expected?.owner!==owner||expected.session!==previousSession||!accountPreparationOwnerCurrent(owner)||!isCurrentModalSession(previousSession)||!accountPreparationOwnerCurrent(owner))return null;
+      setModal(previous=>previous);
+      const session=captureModalSession();
+      if(!accountPreparationOwnerCurrent(owner)||!isCurrentModalSession(session))return null;
+      setAuth(previous=>({...previous,[field]:value}));
+      if(!accountPreparationOwnerCurrent(owner)||!isCurrentModalSession(session)||!accountPreparationOwnerCurrent(owner))return null;
+      return {owner,previousSession,session};
+    }
     setModal(previous=>previous);
     setAuth(previous=>({...previous,[field]:value}));
   }
-  function changeAuthMode(mode){
+  function changeAuthMode(mode,expected){
+    if(expected!==undefined){
+      const owner=authIdentity.current,previousSession=captureModalSession();
+      if(expected?.owner!==owner||expected.session!==previousSession||!accountPreparationOwnerCurrent(owner)||!isCurrentModalSession(previousSession)||!accountPreparationOwnerCurrent(owner))return null;
+      setModal(previous=>previous);
+      const session=captureModalSession();
+      if(!accountPreparationOwnerCurrent(owner)||!isCurrentModalSession(session))return null;
+      setAuthMode(mode);
+      if(!accountPreparationOwnerCurrent(owner)||!isCurrentModalSession(session)||!accountPreparationOwnerCurrent(owner))return null;
+      return {owner,previousSession,session};
+    }
     setModal(previous=>previous);setAuthMode(mode);
   }
   async function changeWorkspace(event){
@@ -857,9 +882,10 @@ export default function App() {
   },[newSequence]);
   const documentCreationPending=!!documentSubmission&&documentSubmission.actor===statusIdentity.current?.userId&&documentSubmission.workspaceId===workRef.current?.id&&documentSubmission.generation===loadGeneration.current&&isCurrentModalSession(documentSubmission.session);
   const accountDialog=modal === "auth" && <AccountDialog guest={user?.guest??true} userName={user?.name||''} mode={authMode} name={auth.name} email={auth.email} password={auth.password}
+    accountOwner={authIdentity.current} isCurrentAccountOwner={accountPreparationOwnerCurrent} captureModalSession={captureModalSession} isCurrentModalSession={isCurrentModalSession}
     pending={authPhase==='pending'} sessionUnknown={authPhase==='unknown'} sessionMessage={authPhase==='pending'?'Verifying browser session. Other account changes are paused.':authPhase==='unknown'?`Browser session unknown. Editing is paused. ${authSessionError}`:authSessionError}
     onRetrySession={retrySessionCheck} onClose={()=>setModal(null)} onSignOut={signOut} onModeChange={changeAuthMode} onSubmit={signIn}
-    onNameChange={e=>changeAuthField('name',e.target.value)} onEmailChange={e=>changeAuthField('email',e.target.value)} onPasswordChange={e=>changeAuthField('password',e.target.value)}/>;
+    onNameChange={(e,expected)=>changeAuthField('name',e.target.value,expected)} onEmailChange={(e,expected)=>changeAuthField('email',e.target.value,expected)} onPasswordChange={(e,expected)=>changeAuthField('password',e.target.value,expected)}/>;
   const [sceneTyping,setSceneTyping]=useState(null),[sceneTypingController]=useState(()=>createSceneTypingHandoff(setSceneTyping));
   useLayoutEffect(()=>{sceneTypingController.reconcile();});
   const commandAnalysisState=historyIndex===null?work?.state:state;
