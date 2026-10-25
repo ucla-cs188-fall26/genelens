@@ -73,3 +73,8 @@ test('genomic explicit refresh bypasses only exact layer cache and fast-path com
  let checks=0;assert.throws(()=>drain(analysis.primerCandidatesWork('ACGT',null,{}, {isCurrent:()=>++checks===1})),{name:'AbortError'});assert.ok(checks>=2,'unresolved fast path does not publish after retirement');
  assert.deepEqual(analysis.primerCandidates(base.state.sequence,base.range,{workQuantum:0,isCurrent:()=>false}),original(base.state.sequence,base.range),'legacy sync signature ignores work-only keys');
 });
+
+test('genomic unresolved target inspection cannot publish after reentrant source retirement',()=>{
+ assert.equal(typeof analysis.primerCandidatesWork,'function');let live=true;
+ const target={get start(){live=false;return undefined;},end:2};assert.throws(()=>drain(analysis.primerCandidatesWork('ACGT',target,{}, {isCurrent:()=>live})),{name:'AbortError'});
+});
