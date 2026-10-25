@@ -1,0 +1,56 @@
+Central3D remaining GeneStructure staging — source/API proposal, 2026-10-25
+
+No product/test execution authorized by this document. Read root476fa1da
+SceneMolecularRenderers.jsx36-49 and GenomeScene249. Molecule's staged
+evidence integration does not cover the actual GeneStructure branch.
+This is source work evidence, not an observed hitch or performance diagnosis.
+
+Actual current render-critical work: overview genes copied with provenance,
+all enabled gene-track records copied/bound, merged, transcript span-filtered
+and center-sorted in useMemo dependent on min/max/center. Then synchronous
+createViewportEvidenceReader excludes genes and createEvidenceSelectionReader
+uses fullOverflow:true before EvidenceLanes. TranscriptParts/geometry remain
+separate costs after representative selection. Original selected transcript
+priority and two-representative limit must not be silently changed.
+
+Small first integration candidate: use EXISTING current root staged scene
+reader for GeneStructure's non-gene evidence (excludeGenes:true,
+fullOverflow:true, original normalization/maxima defaults), with same real
+scene workspace/actor/history/source+committed viewport owner discipline as
+Molecule. No App API or alternate selection algorithm. Preserve root's recent
+funded P projection reuse during unrelated E publication handover; use latest
+reader, not this older isolated worktree's reader snapshot. Keep independently
+ready track output while other source stages; pending source has no stale
+marks/raycasts/callbacks. Combine ephemeral gate with original scientific gate,
+never replace a scientific payload owner. Exact selected overflow/guide/source
+occurrence and original ordering remain. This alone does NOT fix gene-model
+merge/sort/transcript/geometry work or close central3D performance.
+
+Second checkpoint, separate root scope review: pure cooperative gene-model
+collection/merge/span-filter/ordering preparation from exact source snapshots.
+Original raw overview/track occurrence and source-version identities must be
+captured once per committed source, not re-copied for every camera frame.
+Preserve mergeTranscriptDisplayRecords/transcriptSpanSegments semantics and
+tie ordering, canonical selected-model alternatives and provenance/strand.
+Native sort cost stays explicitly atomic until independently addressed.
+Final-only per-source/viewport adoption with exact matching current owner;
+no partial transcript list falsely treated as full model. Pending/source-error
+presentation truthful and noninteractive, original source records inspectable.
+Do not fake default genes, silently drop rare isoforms or relabel stale scope.
+
+Regression boundary before either product: pin original actual GeneStructure
+source and original reader/merge output; record exact canonical gene inputs,
+selected-first two, alternative labels, exon/CDS/UTR/strand/splice metadata,
+all non-gene interval/signal/fullOverflow/guide selection results. Mount actual
+THREE GeneStructure with controlled scheduler, not a surrogate reader only.
+Hold sourceA, readyB then newC arrival keepsB's exact ready identity; viewport,
+actor/source/history ABA, overlay disable/unmount suppress retained raycasts,
+hover/selection/overflow/transcript callbacks, preserve scientific identity.
+Add actual funded P/newE handover control, source-current retirement, scheduling
+fairness and no partial cache publication. Every original projected record and
+canonical model remains accounted for; no cap reduction claimed as performance.
+
+Before/after real input/CPU/frame/memory evidence at exact source/workload is
+still necessary under original LOAD07/10/17 and strict targets; no cooperative
+helper or small mounted case proves p95/paint/central3D hitch resolution.
+Actual Mac/device/AT/human and scientific/provider gates remain unchanged.

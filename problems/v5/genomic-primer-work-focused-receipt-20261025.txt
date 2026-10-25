@@ -1,0 +1,42 @@
+Genomic primer internal work — focused author receipt, 2026-10-25
+
+Source API9935b790, corrected noWorker description6eae4a05. Root explicitly
+approved product after frozen tests. Test commits e3f43556/6eae4a05/
+734dfe12/f95cc976; final baseline15PASS9FAIL394.7194ms retained in
+genomic-primer-final-baseline.log. Original oracle positive/noWorker controls
+pass; missing helper/inside-pair suspension cases fail. No oracle edits.
+
+Additional real fast-path regression34921a67:9PASS1FAIL310.0407ms,
+genomic-primer-fastpath-baseline.log. Target.start getter retires the source
+during unresolved assessment; missing AbortError reproduced in first product.
+Final6db9a195 checks after exact target assessment, including fast refusal.
+
+Final product only shared/automatic-analysis.js16add4del. Add generator,
+retain sync API through drain, tick every physical pair including ambiguous
+and after cap, default2048, current checks at quantum/resume/completion and
+before/after fast-path assessment. Genomic reuse becomes existing reuseWork
+with exact original key/12-entry eviction/staged publication. No worker/hook
+protocol, retry/deadline/cap/scientific/default/result-schema change.
+Default helper/pipeline windows explicitly suspend, not merely quantum7 tests.
+Original source validation remains atomic<=100kb; no speed/long-task claim.
+
+Final16-file command, three new/expanded proof files +13old science oracles:
+node --test tests/automatic-genomic-primer-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/automatic-analysis-hook-worker-mounted.test.js tests/automatic-analysis.test.js tests/automatic-analysis-work.test.js tests/automatic-postprocess-work.test.js tests/automatic-guide-work.test.js tests/local-guide-work.test.js tests/automatic-transcript-primer-work.test.js tests/transcript-primer-work.test.js tests/local-orfs-work.test.js tests/local-orfs.test.js tests/transcript-consequences-work.test.js tests/variant-consequences-work.test.js tests/transcript-worker-cancellation.test.js tests/variant-worker-cancellation.test.js
+105PASS0FAIL/cancelled/skipped/todo872.4592ms, diffcheck clean.
+Retained genomic-primer-sixteen.log. Explicit Node22.23.4, existing junction.
+Frozen oracle Gitblob before+after1bed2a197b902b375e70e8749b31da4e36a0fb19.
+No installation/browser/inference/server/model/build/root mutation.
+
+Exact full coordinates/IDs/order/sequences/caps/totals/status/errors/target
+identity, default2048 and every ambiguous/after-cap pair, cache hits/explicit
+refresh/cancel/return/same-cache supersession all covered. Actual Worker
+protocol holds inside primer-pair work, retires old task and publishes exact
+newest result. Actual mounted noWorker retains explicit failure, no sync
+fallback, and only current-owner explicit retry can publish after restoration.
+Controlled worker/macrotask proof is not actual browser latency or biology.
+
+B/C Tissue source frozen separately through6cb1f0cf; root reports integrated
+B/C throughe352191a117PASS2350.0598ms, required-label successor pending.
+Full88 remains failed5107PASS6FAIL57440.8587ms; classifier recurrence is
+not attributed or fixed here. Original fullV5/device/human/science/performance
+gates unchanged; central3D GeneStructure work still separate and open.
