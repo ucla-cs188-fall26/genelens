@@ -16,6 +16,12 @@ _call_with_frames_removed488,_handle_fromlist1423. This locates the sampled wait
 in module loading, not a proven root cause or inference-math failure. Diagnostic
 sampling does not establish which file/device/resource caused the delay. Remains
 unresolved; no deadline/input/model change or blind green rerun.
+An isolated agent subsequently reported a74-case paid-coercion cohort taking
+42508.4539ms during this root batch, including a4000-record controlled case.
+Heavy-job serialization was therefore not fully maintained across agents. This
+is a possible competing-load confound, not a demonstrated timeout cause. Root
+reiterated that all heavy cohorts require shared queue coordination; this run
+cannot certify performance in isolation.
 
 Failure2 workspace-sidebar-header-boundaries.test.js expected old inline
 history/custom-only referenceDisabled expression after App now uses the shared
