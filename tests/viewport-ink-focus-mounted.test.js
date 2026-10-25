@@ -77,3 +77,12 @@ test('source retirement or intervening focus during nearest reveal prevents the 
   });
  }
 });
+
+test('an observed occurrence replacement cannot resurrect an old opening or focus when original values return',async()=>{
+ await viewportInkFocus(props(),async({env,render,doc,frames,flush})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const oldClose=close(env).props.onClick;
+  await render({annotations:[{...annotations[0],points:[[.3,.4],[.5,.6]]}]});assert.ok(heading(env)===undefined);
+  await render({annotations:structuredClone(annotations)});assert.ok(heading(env)===undefined,'old local opening must not reappear after observed occurrence ABA');
+  await act(async()=>oldClose());await act(async()=>flush());assert.equal(frames.size,0);assert.ok(doc.activeElement===doc.body);
+ });
+});
