@@ -49,3 +49,10 @@ test('closing an abort-aware archive read releases generation without requesting
  await act(async()=>{f.current.close();await pending;});assert.equal(signal.aborted,true);assert.equal(f.current.busy,false);assert.deepEqual(f.downloads,[]);
  f.setPrepare(async()=>({name:'new.json',text:'current'}));await act(async()=>f.current.open());await act(async()=>f.current.exportRow(f.row));assert.equal(f.downloads.length,1);assert.equal(f.downloads[0][0],'new.json');
 }));
+
+test('artifact metadata retirement cannot dispatch stale bytes after generation resolves',()=>fixture(async f=>{
+ let reads=0;
+ f.setPrepare(async()=>({get name(){reads++;f.retireSource();return 'retired.json';},text:'NEVER',type:'application/json'}));
+ await act(async()=>f.current.open());await act(async()=>f.current.exportRow(f.row));
+ assert.deepEqual(f.downloads,[]);assert.equal(reads,1);assert.equal(f.current.phase.status,'stopped');assert.equal(f.current.busy,false);
+}));

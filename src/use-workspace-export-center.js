@@ -50,10 +50,12 @@ export function useWorkspaceExportCenter(options){
    setPhase({ticket,id:row.id,status:'preparing',message:`Preparing ${row.label}…`});
    const artifact=await row.prepare({isCurrent:owns,signal:attempt.controller.signal});
    if(!owns())return false;
-   if(!artifact||typeof artifact.name!=='string'||typeof artifact.text!=='string')throw Error('The export producer did not return a complete artifact.');
-   entry.download(artifact.name,artifact.text,artifact.type||'application/json');
+   const {name,text,type}=artifact||{};
+   if(typeof name!=='string'||typeof text!=='string')throw Error('The export producer did not return a complete artifact.');
+   if(!owns())return false;
+   entry.download(name,text,type||'application/json');
    downloadRequested=true;
-   if(owns())setPhase({ticket,id:row.id,status:'requested',message:`Download requested: ${artifact.name}. Check your browser's downloads for completion.`});
+   if(owns())setPhase({ticket,id:row.id,status:'requested',message:`Download requested: ${name}. Check your browser's downloads for completion.`});
    return true;
   }catch(error){
    if(owns())setPhase({ticket,id:row.id,status:'failed',message:`Export generation failed: ${error.message}. Your selection is retained; you can try again.`});

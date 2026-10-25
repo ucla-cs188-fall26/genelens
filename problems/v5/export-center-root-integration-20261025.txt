@@ -30,3 +30,13 @@ native actor/history/source replacement and generation failure/abort/retry,
 external/provider file bridges beyond saved run records, large-workload
 responsiveness and original device/AT/human/full-family acceptance. Unit
 ownership checks do not replace these. Full V5 is not complete.
+
+Post-checkpoint metadata retirement regression: actual producer result name
+accessor retires captured source after generation resolved. Original controller
+still requested stale bytes;6PASS1FAIL168.8122ms retained in
+v5-root-export-artifact-retirement-red-20261025-a.log. Capture primitive artifact
+fields once and recheck original ownership after reads, before download.
+Same hook/artifact/original archive-download cohort14PASS208.4904ms, zero
+fail/cancel/skip/todo;v5-root-export-artifact-retirement-20261025-a.log under
+the existing audits directory. No original producer/serializer or browser
+download success claim changed; whole-source checkpoint predates this fix.
