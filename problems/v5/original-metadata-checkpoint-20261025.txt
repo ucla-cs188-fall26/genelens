@@ -1,0 +1,45 @@
+Original metadata lazy Inspector checkpoint — 2026-10-25
+
+API+actual WorkspaceInspector red0905171c:0PASS1FAIL1026.4759ms;
+original nested1001-occurrence serializer was called on ordinary arrival.
+Expanded tests/adapters35b78f30; source647e3d9b.
+
+Source: new OriginalMetadataInspection.jsx, narrow WorkspaceInspector replacement.
+Closed arrival performs no original-value enumeration/stringification. Explicit
+open enumerates ONE current object or reads array length, renders at most100 rows.
+Explicit nested navigation retains original references; no recursive stringify.
+All pages and original string/full-key chunks2048code-units remain reachable.
+Scalar types/null/empty/negativezero preserved, accessors shown unavailable without
+calling getters. No transformation/scientific data changes/export addition.
+
+WorkspaceInspector now passes original details object directly, avoiding a fresh
+aggregation clone per render. Attached originalFeatures remain in existing owned
+ObservedOriginalRecords, unchanged full export; navigator visibly identifies that
+separate location and omits only that exact aggregation property from its rows.
+Original source-details label retained. Captured committed selection/value/open
+owner retires old controls; optional predicate is rechecked with passive owner.
+No actor/server authority is invented by this local presentation lifetime.
+
+Final Node22.23.4 command:
+node --test tests/workspace-original-metadata-mounted.test.js
+ tests/workspace-inspector-boundary.test.js
+ tests/density-summary-inspector-mounted.test.js
+ tests/transcript-part-inspection-prepared-mounted.test.js
+ tests/transcript-context-ownership-mounted.test.js
+23PASS zero failures/cancellations/skips/todo760.0313ms; diffcheck clean.
+Log original-metadata-final.log in isolated worktree.
+
+Retained intermediate failures: first2P3F745.2289ms (two existing tests chose
+first closed details instead of original-record details; boundary compiler lacked
+new actual import). Next9P2F682.031ms (another old eager-tree assertion; fixture
+native host reused initial tag identity across different native tags). Corrected
+adapters target original-record summary, import actual new component, preserve
+source fields by exact original prop reference, use distinct native host types.
+No original URL/action/export/original-record/paging assertions removed.
+New actual leaf proves final1001st array occurrence, exact long string/full key
+chunks,0/false/null/empty/-0, accessor nonexecution, selectionABA/hidden/predicate
+retirement, no serializer calls. Controlled hosts are not native focus/geometry.
+
+Open: explicit opened-object Object.keys is native atomic; arbitraryProxy/exotic
+graph semantics not certified; per-tree heap/derived funding not solved. No App
+edits, native/full/build/model execution or full V5/performance acceptance claim.
