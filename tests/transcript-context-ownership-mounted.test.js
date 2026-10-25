@@ -49,7 +49,7 @@ test('pending typed protocol refuses malformed counts state and retired complete
   const active=seen.publishers.at(-1),before=seen.current.report;
   for(const value of [{...pending,parts:0},{...pending,geometryParts:0},{...pending,state:'complete'},{...pending,displayedModels:4},{...pending,schema:'unknown'},{...pending,models:NaN}])await act(async()=>active.channel.publish(active.token,value));
   assert.equal(seen.current.report,before);
-  await act(async()=>active.channel.publish(active.token,external,{currentModel:()=>null,currentPart:()=>null,isCurrent:()=>false}));assert.equal(seen.current.report,before);
+  await act(async()=>active.channel.publish(active.token,{...external,models:4,parts:516},{currentModel:()=>null,currentPart:()=>null,isCurrent:()=>false}));assert.equal(seen.current.report,before);
  });
 });
 
