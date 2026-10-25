@@ -20,7 +20,7 @@ test('confirmed contiguous settlement clears only earlier unconfirmed records in
  const earlier=intent.beginSelection(scope,'contiguous','earlier');intent.settleSelection(earlier,'unconfirmed');const later=intent.beginSelection(scope,'interval-set','later');intent.settleSelection(earlier,'confirmed-contiguous');assert.equal(intent.getSelectionSnapshot(scope)[0].ticket,later,'an old confirmed receipt must not erase a newer pending request');
 });
 
-test('bounded metadata withholds another request after two unconfirmed outcomes without losing originals',()=>{
- const intent=createSelectionIntent(),scope={};for(const id of ['first','second']){const ticket=intent.beginSelection(scope,'contiguous',id);assert.ok(ticket);intent.settleSelection(ticket,'unconfirmed');}
- const snapshot=intent.getSelectionSnapshot(scope);assert.equal(intent.beginSelection(scope,'contiguous','third'),null);assert.ok(intent.getSelectionSnapshot(scope)===snapshot);assert.deepEqual(snapshot.map(row=>row.operationId),['first','second']);assert.deepEqual(intent.getSelectionSnapshot({}),[],'fresh actor/session scope cannot inherit an earlier unresolved fence');
+test('bounded uncertainty marker allows explicit confirmed recovery after repeated unconfirmed outcomes',()=>{
+ const intent=createSelectionIntent(),scope={};for(let index=1;index<=8;index++){const ticket=intent.beginSelection(scope,'contiguous','failed-'+index);assert.ok(ticket);assert.ok(intent.getSelectionSnapshot(scope).length<=2);intent.settleSelection(ticket,'unconfirmed');const snapshot=intent.getSelectionSnapshot(scope);assert.equal(snapshot.length,1);assert.equal(snapshot[0].count,index);}
+ const recovery=intent.beginSelection(scope,'contiguous','explicit-new-target');assert.ok(recovery,'a hard failure count cannot permanently trap the user');assert.equal(intent.getSelectionSnapshot(scope).length,2);intent.settleSelection(recovery,'confirmed-contiguous');assert.deepEqual(intent.getSelectionSnapshot(scope),[]);assert.deepEqual(intent.getSelectionSnapshot({}),[],'fresh actor/session scope does not inherit an old fence');
 });
