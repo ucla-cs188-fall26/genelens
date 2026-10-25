@@ -7,7 +7,7 @@ import {mountedChrome} from './mounted-workspace-chrome.js';
 /** Actual parent field hooks/shared intent + real editor/producer/model.
  * UI ownership, permission reader and transport are controlled boundaries;
  * this is not the actual App auth/surface bridge or browser proof. */
-export async function mountedAdvancedEditReview(run,{pair='both',strand='+',replacementDNA='TT'}={}){
+export async function mountedAdvancedEditReview(run,{pair='both',strand='+',replacementDNA='TT',hostFactory}={}){
  const initial=initialState(),load={id:'load',userId:'actor',type:'load',revision:1,payload:{genome:'custom',chrom:'local',source:'SIMULATED',start:1000,sequence:'AACCGGTTAACC'}},owner={};
  const f={workRef:{current:{id:'A',owner:'actor',roles:{actor:'owner'},initial,state:applyAction(initial,load),events:[load],revision:1}},intent:createSelectionIntent(),selectionScope:{},uiCurrent:owner,editable:true,issued:[],feedback:[],drafts:[],failures:[],fieldEvents:[],closed:0,waitForIssue:null};
  f.canonical=event=>{const current=f.workRef.current,next={...event,revision:current.revision+1};f.workRef.current={...current,state:applyAction(current.state,next),events:[...current.events,next],revision:next.revision};return next;};
@@ -19,5 +19,5 @@ export async function mountedAdvancedEditReview(run,{pair='both',strand='+',repl
   useLayoutEffect(()=>{f.fields=fields;f.commands=commands;f.setRange=setRange;f.setReplacement=setReplacement;});
   return {...value,...fields,sequence:f.workRef.current.state.sequence,start:f.workRef.current.state.start,onClose:()=>f.closed++,onApplyEdit:commands.applyEdit,onPrepareEdit:['both','prepare-only'].includes(value.pair)?commands.prepareAdvancedEdit:undefined,onConfirmEdit:['both','confirm-only'].includes(value.pair)?commands.applyPreparedEdit:undefined,reviewScope:value.pair==='legacy'?undefined:{owner:value.uiOwner,isCurrent:candidate=>candidate===f.uiCurrent},onStartChange:event=>{f.fieldEvents.push({field:'start',event});setRange(previous=>({...previous,start:Number(event.target.value)}));},onEndChange:event=>{f.fieldEvents.push({field:'end',event});setRange(previous=>({...previous,end:Number(event.target.value)}));},onReplacementChange:event=>{f.fieldEvents.push({field:'replacement',event});setReplacement(event.target.value.toUpperCase());}};
  }
- return mountedChrome('AdvancedRangeEditor',props,context=>run({...context,f}),{useProps});
+ return mountedChrome('AdvancedRangeEditor',props,context=>run({...context,f}),{useProps,...(hostFactory?{hostFactory}:{})});
 }
