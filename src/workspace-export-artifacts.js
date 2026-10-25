@@ -8,12 +8,12 @@ import {serializeRetainedOriginalRecords} from '../shared/original-records-expor
 import {resolveFeatureContext} from '../shared/feature-context.js';
 
 const requireCurrent=predicate=>{if(predicate()!==true)throw Error('This export snapshot is no longer current.');};
-export async function prepareWorkspaceArchiveBundle({work,viewedState,historyIndex=null,draft=null,automatic={},readStructures,isCurrent=()=>true}){
+export async function prepareWorkspaceArchiveBundle({work,viewedState,historyIndex=null,draft=null,automatic={},readStructures,signal,isCurrent=()=>true}){
  requireCurrent(isCurrent);
  const capturedWork=structuredClone(work),capturedOptions=structuredClone({...automatic,viewedState,historyIndex,draft:draft?.owner===work.id?draft:null});
  const documentCapturedAt=new Date().toISOString();
  try{
-  requireCurrent(isCurrent);const structures=await readStructures(work.id);requireCurrent(isCurrent);
+  requireCurrent(isCurrent);const structures=await readStructures(work.id,{signal});requireCurrent(isCurrent);
   if(!Array.isArray(structures))throw Error('Invalid structure evidence response.');
   capturedWork.structureEvidence=structures;
   capturedWork.structureEvidenceFetch={status:'retrieved',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,note:'Evidence fetched after document capture; each snapshot retains its own original identity, not an atomic document/evidence snapshot.'};
@@ -32,7 +32,7 @@ export function captureWorkspaceExportSnapshot({work,viewedState,historyIndex=nu
  const state=projectExportState(work,historyIndex),descriptors=describeWorkspaceExports({work,historyIndex,draft});
  const current=()=>{try{return isCurrent()===true;}catch{return false;}};
  const generators={
-  'export.workspace':async context=>({name:'biolens-workspace.json',text:serializeProjectArchive(await prepareWorkspaceArchiveBundle({work,viewedState,historyIndex,draft,automatic,readStructures,isCurrent:context.isCurrent})),type:'application/json'}),
+  'export.workspace':async context=>({name:'biolens-workspace.json',text:serializeProjectArchive(await prepareWorkspaceArchiveBundle({work,viewedState,historyIndex,draft,automatic,readStructures,signal:context.signal,isCurrent:context.isCurrent})),type:'application/json'}),
   'export.fasta':()=>({name:'sequence.fasta',text:projectFastaExport(work,historyIndex),type:'text/plain'}),
   'export.annotations':()=>({name:'annotations.bed',text:exportAnnotationBed(state,work.id),type:'text/plain'}),
   'export.vcf':()=>({name:'working-copy-difference.vcf',text:exportVariantVcf(state),type:'text/plain'})

@@ -17,6 +17,7 @@ function fixture(){
 test('snapshot capture performs no remote acquisition and keeps original run, repeated evidence and recovery objects',async()=>{
  const f=fixture(),snapshot=captureWorkspaceExportSnapshot(f.options);assert.equal(f.reads,0);
  const byId=id=>snapshot.rows.find(row=>row.id===id),run=byId('export.record.researchRuns.0');
+ assert.equal(byId('export.selected-originals').scope,null);assert.match(byId('export.selected-originals').scopeReason,/usable genomic interval/);
  assert.equal(byId('export.vcf').enabled,false);assert.match(byId('export.vcf').reason,/verified reference window/);
  assert.deepEqual(JSON.parse((await run.prepare()).text),f.record);assert.match(run.description,/excludes newer tool drafts/);assert.match(run.description,/Scenario run/);
  const evidence=JSON.parse((await byId('export.selected-originals').prepare()).text);
@@ -47,7 +48,7 @@ test('a retired archive generation cannot continue after an external read and un
  assert.equal(snapshot.rows.some(row=>row.group==='Recovery originals'),false);assert.match(snapshot.emptyReasons['Recovery originals'],/storage unavailable/);
 });
 test('declared numeric versions remain visible metadata and explicit unknown versions do not borrow a context fallback',()=>{
- const f=fixture();f.selected.sourceVersion=17;
+ const f=fixture();Object.assign(f.selected,{genome:'custom',chrom:'ORIGINAL',start:0,end:1,sourceVersion:17});
  assert.equal(captureWorkspaceExportSnapshot(f.options).rows.find(row=>row.id==='export.selected-originals').scope.sourceVersion,17);
  f.selected.sourceVersion=null;f.selected.sourceContext={sourceVersion:'DO_NOT_BORROW'};
  assert.equal(captureWorkspaceExportSnapshot(f.options).rows.find(row=>row.id==='export.selected-originals').scope.sourceVersion,null);

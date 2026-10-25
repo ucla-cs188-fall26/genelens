@@ -710,7 +710,7 @@ export default function App() {
     try {
       if(!isCurrent())return;
       const capturedAutomatic=captureAutomaticEvidence(automaticPublisher,work.id,evidenceProjection,{wideTrackView,matchingOverview,state});
-      const bundle=await prepareWorkspaceArchiveBundle({work,viewedState:state,historyIndex,draft:localDraft,automatic:capturedAutomatic,readStructures:id=>api(`/workspaces/${id}/structure-evidence`),isCurrent});
+      const bundle=await prepareWorkspaceArchiveBundle({work,viewedState:state,historyIndex,draft:localDraft,automatic:capturedAutomatic,readStructures:(id,options)=>api(`/workspaces/${id}/structure-evidence`,undefined,options),isCurrent});
       if(!isCurrent())return;
       download("biolens-workspace.json", serializeProjectArchive(bundle));
       setNotice("Archive exported with recorded inputs/results, coverage snapshots and checksums. External files are listed, not downloaded; unsaved drafts remain unapplied.");
@@ -963,7 +963,7 @@ export default function App() {
       let recovery=[],recoveryError=null;try{recovery=recoveryJournal.list({workspaceId:capturedWork.id,userId:commandActor});}catch(error){recoveryError=error.message;}
       return captureWorkspaceExportSnapshot({work:capturedWork,viewedState:state,historyIndex,draft:localDraft,
         automatic:captureAutomaticEvidence(automaticPublisher,capturedWork.id,evidenceProjection,{wideTrackView,matchingOverview,state}),selected,originalRecordsScope,recovery,recoveryError,
-        readStructures:id=>api(`/workspaces/${id}/structure-evidence`),isCurrent:()=>exportOwnerCurrent()&&workRef.current===capturedWork});
+        readStructures:(id,options)=>api(`/workspaces/${id}/structure-evidence`,undefined,options),isCurrent:()=>exportOwnerCurrent()&&workRef.current===capturedWork});
     },captureModalSession,isCurrentModalSession,onOpen:()=>setModal('export'),onClose:()=>setModal(null),download,onUnavailable:setNotice});
   const contextMenuOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex,layout,work?.owner,work?.roles?.[surfaceActor]]);
   const contextMenuActions=useWorkspaceContextMenu({position:contextMenu,setPosition:rawSetContextMenu,owner:contextMenuOwner,rootRef:workspaceRoot,readContext:readSceneCardContext,

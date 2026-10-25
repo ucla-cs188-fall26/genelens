@@ -43,3 +43,9 @@ test('external modal intent, actor retirement and foreign rows cannot borrow the
  f.session.intent();await act(async()=>f.current.exportRow(f.row));assert.equal(f.prepares,0);
  await act(async()=>f.current.open());f.retireOwner();await act(async()=>f.current.exportRow(f.row));assert.equal(f.prepares,0);assert.deepEqual(f.downloads,[]);
 }));
+test('closing an abort-aware archive read releases generation without requesting a download',()=>fixture(async f=>{
+ let signal;f.setPrepare(context=>{signal=context.signal;return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('Closed export','AbortError')),{once:true}));});
+ await act(async()=>f.current.open());let pending;await act(async()=>{pending=f.current.exportRow(f.row);});assert.equal(signal.aborted,false);
+ await act(async()=>{f.current.close();await pending;});assert.equal(signal.aborted,true);assert.equal(f.current.busy,false);assert.deepEqual(f.downloads,[]);
+ f.setPrepare(async()=>({name:'new.json',text:'current'}));await act(async()=>f.current.open());await act(async()=>f.current.exportRow(f.row));assert.equal(f.downloads.length,1);assert.equal(f.downloads[0][0],'new.json');
+}));
