@@ -1,0 +1,33 @@
+Reference picker availability checkpoint — 2026-10-25
+Separate from FeatureList chain; no App edits or new retry implementation.
+TEST737e1df2 actual1P1F473.7845ms; additional literal disabled control29964194;
+source82c502a3. Picker gets optional unavailableReason/onRetry, sidebar forwards
+optional referenceUnavailableReason/onReferenceRetry. Exact existing custom-DNA
+context gets truthful reason; otherwise disabled uses generic unavailable reason.
+Retry button exists ONLY when disabled and an explicit existing callback supplied.
+No fetch/provider call/new retry/default or permission inferred. Root can wire
+existing retryChromosomeMetadata with its existing pending/current-owner guards.
+Without that explicit callback, current App shows no invented Retry.
+
+Captured assembly/catalog/query/category/page/disabled/callback owner retires
+old controls. Disabled literal descriptor activation is denied, current readonly
+browsing still delegates exact original descriptor to existing parent. The parent
+owns canonical metadata descriptor validation and actual READ/source/navigation.
+No duplication of that authority in this leaf; original50-row/category/search
+and Show next50 remain unchanged.
+
+Combined lightweight command Node22.23.4:
+node --test tests/reference-picker-availability-mounted.test.js
+ tests/reference-sequences.test.js tests/reference-sequence-discovery.test.js
+ tests/feature-list-explicit-frame-mounted.test.js
+ tests/feature-list-selected-source-mounted.test.js
+ tests/feature-list-page-ownership-mounted.test.js
+ tests/feature-list-loaded-status.test.js tests/evidence-record-focus-commands.test.js
+23PASS zero fail/cancel/skip/todo414.9671ms; diffcheck clean before commit.
+Log feature-picker-final.log in isolated worktree. Actual controlled leaf proof,
+not native visibility/focus/platform parity. No App/source-pin/heavy runtime edits.
+
+Integration order independent:
+Feature:73fd5b1f ->2daec426 ->21bbb556 receipt.
+Picker:737e1df2 ->29964194 ->82c502a3 ->this receipt.
+No overlapping production files between these chains; parent App wiring root-owned.
