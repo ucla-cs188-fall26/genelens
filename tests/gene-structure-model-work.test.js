@@ -12,7 +12,7 @@ function run(value,options={workQuantum:3}){const source=drain(models.collectGen
 
 test('catalogue work preserves literal original overview/track symbol/provenance collection and exact final order',()=>{
  const value=input(),gate={isCurrent:()=>true};value.data.tracks[0][AUTOMATIC_PRESENTATION_GATE]=gate;value.data.tracks.push({id:'evidence',kind:'custom',features:[gene('NOT-GENE',1,2)]});
- const actual=run(value),expected=originalGeneCatalogue(value);assert.deepEqual(actual.result.genes,expected);assert.deepEqual(actual.result.displayed,prioritizeTranscripts(expected,null,2));assert.equal(actual.result.genes.find(model=>model.id==='TX')[AUTOMATIC_PRESENTATION_GATE],gate);
+ const actual=run(value,{workQuantum:1}),expected=originalGeneCatalogue(value);assert.deepEqual(actual.result.genes,expected);assert.deepEqual(actual.result.displayed,prioritizeTranscripts(expected,null,2));assert.equal(actual.result.genes.find(model=>model.id==='TX')[AUTOMATIC_PRESENTATION_GATE],gate);
  for(const phase of ['gene-catalogue-overview','gene-catalogue-track','gene-catalogue-record','gene-catalogue-span','gene-catalogue-sort'])assert.ok(actual.receipts.some(row=>row.phase===phase),phase);
 });
 
