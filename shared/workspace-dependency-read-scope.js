@@ -1,3 +1,5 @@
+import {workspaceHasMember} from './workspace-membership.js';
+
 const workspace=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(value);
 
 // Client request context only. Every contextual endpoint still checks canonical
@@ -8,7 +10,7 @@ export function createWorkspaceDependencyReadScope({authority,workspaceId,histor
  if(!workspace(workspaceId)||typeof actorId!=='string'||!actorId||!sessionToken||typeof sessionToken!=='object'||typeof readAuthority!=='function'||historyIndex!==null||!Number.isSafeInteger(generation)||generation<0||![workRef,historyRef,generationRef,authRef,statusRef].every(plainRef))return null;
  const auth=authRef.current;
  const verified=()=>authority.actorId===actorId&&authority.sessionToken===sessionToken&&authority.isCurrent===readAuthority&&readAuthority()===true;
- const member=work=>work?.id===workspaceId&&Array.isArray(work.members)&&Array.prototype.includes.call(work.members,actorId);
+ const member=work=>work?.id===workspaceId&&workspaceHasMember(work,actorId);
  const plainCurrent=work=>workRef.current===work&&member(work)&&historyRef.current?.historyIndex===null&&generationRef.current===generation&&authRef.current===auth&&auth?.phase==='verified'&&auth.userId===actorId&&statusRef.current?.userId===actorId&&authority.actorId===actorId&&authority.sessionToken===sessionToken&&authority.isCurrent===readAuthority;
  const isCurrent=()=>{
   try{

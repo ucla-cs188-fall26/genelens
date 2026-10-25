@@ -3,6 +3,7 @@ import {api} from './api.js';
 import {workspaceJobs} from './use-workspace-jobs.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {createActivityCancellationController} from './activity-cancellation-controller.js';
+import {workspaceHasMember} from '../shared/workspace-membership.js';
 
 const empty=Object.freeze({models:[],jobs:[],similarity:[],computations:[]});
 function validConfig(value){
@@ -31,7 +32,7 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
       if(!workspaceFieldStore.actorAvailable(value.actorId)||workspaceFieldStore.actorVersion()!==value.actorEpoch)return null;
       const actual=value.readCurrent?.(),currentWork=actual?.work;
       if(actual?.authPhase!=='verified'||actual.actorId!==value.actorId||actual.sessionToken!==value.sessionToken||actual.historyIndex!==null||currentWork?.id!==value.workspaceId)return null;
-      if(!Array.isArray(currentWork.members)||!currentWork.members.includes(value.actorId)||currentWork.owner!==value.actorId&&currentWork.roles?.[value.actorId]==='viewer')return null;
+      if(!workspaceHasMember(currentWork,value.actorId)||currentWork.owner!==value.actorId&&currentWork.roles?.[value.actorId]==='viewer')return null;
       return {owner:value.owner,session:value.sessionToken,actorId:value.actorId,actorEpoch:value.actorEpoch,actorAvailable:true,
         readOnly:false,mutationsAllowed:true,workspace:currentWork,snapshot:value.snapshot,
         af3Config:config.current?.metadataOwner===value.metadataOwner?config.current.value:null};
