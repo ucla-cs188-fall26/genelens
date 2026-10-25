@@ -73,3 +73,14 @@ for(const kind of ['value','key'])test('actual original metadata '+kind+' chunks
   const second=nodes.find(node=>node.type==='pre'&&chromeText(node).endsWith('TAIL'));assert.ok(second);const b=chromeText(second);assert.equal(/^[\uDC00-\uDFFF]/.test(b),false);assert.equal(a+b,text);assert.ok(a.length<=2048&&b.length<=2048);
  },{hostFactory:taggedHost});
 });
+
+
+test('actual selected-owner retirement invalidates an earlier open observation; only current toggle opens successor',async()=>{
+ const selectionA={},selectionB={},valueA={transcriptId:'A'},valueB={transcriptId:'B'};
+ await mountedChrome('OriginalMetadataInspection',{selection:selectionA,value:valueA},async({all,render})=>{
+  await act(async()=>all.find(node=>node.type==='details').props.onToggle({currentTarget:{open:true}}));let nodes=await render({});const earlierOpen=nodes.find(node=>node.type==='details').props.open,oldToggle=nodes.find(node=>node.type==='details').props.onToggle;assert.equal(earlierOpen,true);assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Metadata root'));
+  nodes=await render({selection:selectionB,value:valueB});assert.equal(nodes.find(node=>node.type==='details').props.open,false);assert.equal(nodes.some(node=>node.type==='button'&&chromeText(node)==='Metadata root'),false,'old open observation cannot certify successor rendered body');
+  await act(async()=>oldToggle({currentTarget:{open:true}}));nodes=await render({});assert.equal(nodes.find(node=>node.type==='details').props.open,false,'retired user callback cannot open successor');
+  const current=nodes.find(node=>node.type==='details').props.onToggle;await act(async()=>current({currentTarget:{open:true}}));nodes=await render({});assert.equal(nodes.find(node=>node.type==='details').props.open,true);assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Metadata root'));assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Inspect transcriptId'));assert.ok(nodes.some(node=>node.type==='code'&&chromeText(node)==='B'));
+ },{hostFactory:taggedHost});
+});

@@ -65,8 +65,12 @@ async function readCurrent(root,depth){
 
 export async function readOriginalMetadataFieldText(inspector,name){
  const root=inspector.locator('summary').filter({hasText:/^Source feature details$/}).locator('..');await expect(root).toHaveCount(1);
- if(await root.getAttribute('open')===null)await root.locator(':scope > summary').click();
- await pageButton(root,'Metadata root').click();await expect(root.locator('nav[aria-label="Original metadata path"] > span')).toHaveText(/^0 levels;/);
+ // Resolve the CURRENT native action, rather than trust an earlier open
+ // attribute across a selected-owner reset. No forced or repeated toggle.
+ await root.locator(':scope:not([open]) > summary').or(pageButton(root,'Metadata root')).click();
+ const path=root.locator('nav[aria-label="Original metadata path"] > span');await expect(path).toHaveCount(1);
+ if(!/^0 levels;/.test(await path.textContent()))await pageButton(root,'Metadata root').click();
+ await expect(path).toHaveText(/^0 levels;/);
  const field=pageButton(root,'Inspect '+name);for(;;){if(await field.count()===1)break;await expect(pageButton(root,'Next metadata page')).toBeEnabled();await pageButton(root,'Next metadata page').click();}
  await field.click();await expect(root.locator('nav[aria-label="Original metadata path"] > span')).toHaveText(/^1 levels;/);expect(await fieldName(root)).toBe(name);
  const value=await readCurrent(root,1);return typeof value==='string'?value:value===undefined?'undefined':JSON.stringify(value,null,2);
