@@ -82,3 +82,10 @@ test('Gene-only visible exon count preserves exact original raw exon projection 
   const clock=scheduler(),models=[raw],value={...input(models),includeGeneExonCounts:true},reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const expected=geneExons(raw).filter(exon=>exon.end>value.min&&exon.start<value.max).slice(0,128).length;assert.equal(reader.read(value).sections[0].visibleExons,expected);reader.dispose();
  }
 });
+
+test('raw membership rejects retirement caused by the final current predicate without an extra predicate call',()=>{
+ const clock=scheduler(),models=[model('A')];let armed=false,calls=0,reentered=false,reader;
+ const value={...input(models),isCurrent(){if(armed&&++calls===4){armed=false;reentered=true;reader.commit({...value,sourceOwner:{}});}return true;}};
+ reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const gate=reader.read(value).membership.gateFor(models[0],{isCurrent:()=>true,subscribe:()=>()=>{}});armed=true;calls=0;
+ assert.equal(gate.isCurrent(),false);assert.equal(reentered,true);reader.dispose();
+});
