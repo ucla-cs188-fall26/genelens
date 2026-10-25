@@ -1,0 +1,37 @@
+Metadata paired-Unicode chunk correction — 2026-10-25
+Separate successor after original metadata sourcec8bdecd1/receipt0187006a.
+Actual mounted string and full-key reds22915543:0P2F301.0313ms. Supplied emoji
+at old2047/2048 boundary appeared as high-surrogate then low-surrogate chunks.
+This establishes a code-unit boundary defect; no browser glyph claim measured.
+
+Pure helper originalMetadataChunk uses nominal2047-unit stride with at most one
+backward adjustment for any edge splitting a VALID supplied surrogate pair.
+Adjacent chunks share exact same adjusted edge: concatenating every chunk equals
+the original string/code units, no normalization, omission or repeated unit.
+Maximum2048 units; constant-time random-page access without whole-string scan.
+Full names and values use same helper. Original scalar types/source graph unchanged.
+Existing representation assertions now expect2047 plain-unit first chunk plus
+remaining prefix unit on next chunk; this preserves complete values, not new cap.
+Disabled previous/next field-name handlers also explicitly avoid invalid pages.
+
+Node22.23.4 final six-file command:
+node --test tests/original-metadata-chunk.test.js
+ tests/workspace-original-metadata-mounted.test.js
+ tests/workspace-inspector-boundary.test.js
+ tests/density-summary-inspector-mounted.test.js
+ tests/transcript-part-inspection-prepared-mounted.test.js
+ tests/transcript-context-ownership-mounted.test.js
+27PASS zero fail/cancel/skip/todo770.04ms; diffcheckclean.
+Log metadata-unicode-successor.log. Pure tests include paired/multiple boundaries,
+empty/plain, random last page and original unpaired units retained exactly.
+Unpaired ORIGINAL input units are not normalized or certified as glyphs; native
+glyph/copy behavior remains separate. Paired units created no replacement by
+chunking. Actual mounted host is not native rendering/font acceptance.
+
+Authority disclosure: CURRENT WorkspaceInspector supplies NO optional isCurrent
+predicate to this leaf. Its committed selection/value/open lifetime retires local
+presentation callbacks only. This is read-only retained metadata, not scientific
+eligibility/serverREAD/actor permission, action/export/mutation or source proof.
+No App authority was invented; root can wire actual read context separately if
+needed. Existing full original export remains unchanged. Funding/Object.keys
+atomic boundary/native performance obligations remain open.
