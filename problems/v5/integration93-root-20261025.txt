@@ -1,0 +1,28 @@
+Integration93 root evidence — 2026-10-25
+
+Source6c221ca0 (includes connected History, ordinary physical union+denial,
+VCF/BED review and new Gene nested Work foundation). Original complete unit
+launcher/Node22.23.4/existing venvPython and deadlines/thresholds unchanged.
+5246PASS21FAIL, zero cancelled/skipped/todo,65955.9654ms. This run FAILED.
+D:/BioLens-Verification-Archive/audits/v5-ninetythird-integration-units-stage-20261025-a.
+
+Failure classification:
+Two module-level source checks (closed-transcript-primer-mounted and
+working-transcript-disclosure-mounted) expected previous AutomaticAnalysis
+blob6cb08810; currentd73df422 is reviewed ordinary neutral physical identity
+and denial-only callable read predicate. Only that pin updated in each test;
+all other source pins and original payload/worker/qualification assertions kept.
+Nineteen ordinary-surface-app-mounted cases could not execute because its
+extracted actual shownPanel referenced new History declarations absent from
+fixture setup. Added actual historyPresentationOwner/historyPresentation and
+historyFilterOwner/historyFilterModal/historyFilterOpening declarations using
+the existing real hook fixture. No replacement authority/state stub or assertion
+change. All original surface/draft/scroll/pin/dock/Escape cases remain intact.
+
+Exact three affected files now28PASS784.7298ms, no fail/cancel/skip/todo.
+Full TAP D:/BioLens-Verification-Archive/audits/v5-root-full93-fixture-corrections-20261025-a.log.
+This does not retroactively pass full93; new full verification/build required.
+Original startup browserH remains1PASS3FAIL and diagnostic attribution open;
+unit fixture corrections are not a claim those startup failures are resolved.
+Gene Work APIs still need actual consumer activation. Original complete V5,
+performance/science/device/AT/human/full-menu gates remain unfinished.
