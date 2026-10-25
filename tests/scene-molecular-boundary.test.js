@@ -9,6 +9,7 @@ import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 import {createReferenceSequenceStore} from '../shared/reference-sequence-store.js';
+import {sceneScheduler} from './helpers/staged-scene-fixture.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const reactURL=JSON.stringify(pathToFileURL(require.resolve('react')).href);
 async function compile(source){return 'data:text/javascript;base64,'+Buffer.from((await transform(source,{loader:'jsx',format:'esm'})).code).toString('base64');}
@@ -41,8 +42,9 @@ test('actual Molecule and BasePairs do not turn absent reference sequence into a
 });
 
 test('mounted production GeneStructure retains source-aware overflow, selection and canonical evidence budget',async()=>{
+ const scheduler=sceneScheduler();
  const f=await fixture();let tree;function Capture(props){tree=GeneStructure(props);return null;}const genes=Array.from({length:3},(_,i)=>({id:'g'+i,name:'G'+i,start:5+i*10,end:15+i*10,strand:'+'})),state={...initialState(),genome:'hg38',chrom:'chr1',annotations:[]},data={tracks:[{id:'source',kind:'genes',source:'UCSC',sourceVersion:'v1',features:genes}]},calls=[],props={state,data,view:{center:25,span:50},workspaceId:'w',onSelect:record=>calls.push(record),onHover(){},onNavigate(){}};
- try{await f.render(Capture,props,{geometrySamples:20,evidenceBins:2});const all=nodes(tree),parts=all.filter(n=>n.type==='test-transcript'),presentation=all.find(n=>n.type===Presentation);assert.equal(parts.length,2);assert.ok(presentation);assert.equal(presentation.props.models.length,3);assert.equal(presentation.props.displayed.length,2);assert.equal(presentation.props.models[0].transcriptSource.sourceVersion,'v1');assert.equal(parts[0].props.onSelect,props.onSelect);assert.equal(presentation.props.onSelect,props.onSelect);assert.equal(presentation.props.geneView,true);assert.equal(parts.every(part=>part.props.showControls===false),true);assert.equal(all.filter(n=>n.type==='test-evidence').length,1);
+ try{await f.render(Capture,{...props,projectionScheduler:scheduler},{geometrySamples:20,evidenceBins:2});await scheduler.drain();const all=nodes(tree),parts=all.filter(n=>n.type==='test-transcript'),presentation=all.find(n=>n.type===Presentation);assert.equal(parts.length,2);assert.ok(presentation);assert.equal(presentation.props.models.length,3);assert.equal(presentation.props.displayed.length,2);assert.equal(presentation.props.models[0].transcriptSource.sourceVersion,'v1');assert.equal(parts[0].props.onSelect,props.onSelect);assert.equal(presentation.props.onSelect,props.onSelect);assert.equal(presentation.props.geneView,true);assert.equal(parts.every(part=>part.props.showControls===false),true);assert.equal(all.filter(n=>n.type==='test-evidence').length,1);
  }finally{await f.close();}
 });
 

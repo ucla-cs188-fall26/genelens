@@ -31,3 +31,9 @@ test('collection span and sort retirement returns no partial ready catalogue',()
  const catalogue=drain(models.collectGeneStructureModelsWork(value)).result;
  for(const phase of ['gene-catalogue-span','gene-catalogue-sort']){let live=true;const work=models.projectGeneStructureModelsWork(catalogue,{min:0,max:100,center:50},{workQuantum:1,isCurrent:()=>live});hold(work,phase);live=false;assert.throws(()=>work.next(),{name:'AbortError'});}
 });
+
+test('sparse overview preserves original spread-of-mapped-array malformed failure instead of dropping missing models',()=>{
+ const value=input();value.chromosomeOverview.genes=new Array(2);value.chromosomeOverview.genes[1]=gene('PRESENT',1,2);
+ let original;try{originalGeneCatalogue(value);}catch(error){original=error;}
+ assert.ok(original);assert.throws(()=>run(value),error=>error.constructor===original.constructor&&error.message===original.message);
+});
