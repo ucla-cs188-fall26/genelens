@@ -75,7 +75,11 @@ export function useLayoutPreferences(user, legacyView) {
   const setPresentationForLayout=useCallback((layout,patch) => {
     if(!layoutNames.includes(layout))return;
     const current = latest.current, old = current.arrangements[layout];
-    const requestedPatch=(typeof patch==='function'?patch(old):patch)??{};
+    const functional=typeof patch==='function',result=functional?patch(old):patch;
+    // An owned local action may lose admission inside its functional updater.
+    // A nullish result explicitly aborts without rendering or storage writes.
+    if(functional&&result==null)return;
+    const requestedPatch=result??{};
     save({ ...current, arrangements: { ...current.arrangements, [layout]: mergeArrangement(old,requestedPatch) } });
   },[save]);
   const setPresentation=useCallback(patch=>setPresentationForLayout(latest.current.layout,patch),[setPresentationForLayout]);
