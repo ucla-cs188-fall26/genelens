@@ -1,0 +1,14 @@
+Tissue complete model settings root integration, 2026-10-25
+Reviewed actual Python TissueConfig20 + rootmethod10 and entire three-file
+producer/leaf delta before integrating c680399b..17497104. Default legacy four-
+field helper contract preserved, complete opt-in used by actual Tissue leaf.
+Unknown/shadowed JSON/omissions and original numeric lexemes retained; finite
+fractional positive depths, usable-read fraction>1 and conditional MILP grid
+behavior match original source. Advanced RNG seed values remain in raw JSON.
+No new solver validator, Run gate, default-materialization or scientific claim.
+
+Exact13file original author cohort root97PASS,0fail/cancel/skip/todo2698.4801ms:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-model-preparation-20261025-a.log
+Stage B tissue rows and Stage C expression remain unintegrated; full S18 not
+complete. Last actual Tissue arrival D predates these additional controls;
+native readability/arrival regression and full integration remain required.

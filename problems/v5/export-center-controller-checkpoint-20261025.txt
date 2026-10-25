@@ -1,0 +1,24 @@
+S22 export center controller/leaf preparation, 2026-10-25
+Actual App/artifact bridges are NOT connected at this checkpoint.
+
+New useWorkspaceExportCenter uses committed owner + literal captured snapshot
+and modal session; source/currentness rechecked around original artifact
+generation and browser download. Synchronous single-flight admission, retained
+selection after generation failure, explicit retry, close/reopen retirement,
+foreign rows and before-React source/actor/modal retirement tested. Old pending
+generation cannot download or publish status into a newer opening. Busy resource
+state is distinct from private old operation output. Successful anchor dispatch
+reports download requested, not OS file saved.
+
+Actual hook with real modal-session controller:5pass, zero fail/cancel/skip/todo,
+178.8175ms. audits/v5-root-export-center-controller-20261025-a.log.
+JSX syntax transform passed the new dialog. It presents original five required
+groups, exact supplied artifact metadata,25-row pagination without row loss,
+selected-scope review and generation status. Syntax is not native focus/layout
+or connected command/download proof. Original snapshot catalog3tests remains.
+
+Remaining S22: actual shared File/Menu/palette destination, producer snapshots
+for archive/FASTA/BED/VCF, selected evidence/run/recovery originals, source/actor/
+history ownership and actual browser parsed-download proofs. Original complete
+scope in export-center-api-proposal-20261024.txt is retained; this preparation
+does not substitute for those deliverables or whole V5 acceptance.
