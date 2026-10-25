@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createStagedTranscriptParts} from '../src/staged-transcript-parts.js';
-import {transcriptContextParts,currentTranscriptModel,currentTranscriptPart} from '../shared/transcript-context.js';
+import {transcriptContextModels,transcriptContextParts,currentTranscriptModel,currentTranscriptPart} from '../shared/transcript-context.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 const model=(id,count=2)=>({id,name:id,start:0,end:count*10+5,strand:'-',transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'},details:{transcriptModel:{id,status:'noncoding',strand:'-',exons:Array.from({length:count},(_,index)=>({start:index*10,end:index*10+5})),cdsSegments:[],stopCodonSegments:[]}}});
 function scheduler(){let serial=0;const tasks=new Map();return {schedule(fn){tasks.set(++serial,fn);return serial;},cancel(id){tasks.delete(id);},get size(){return tasks.size;},step(){const row=tasks.entries().next().value;if(row){tasks.delete(row[0]);row[1]();}},drain(){let steps=0;while(tasks.size){assert.ok(++steps<100000);this.step();}}};}
@@ -51,4 +51,11 @@ test('unrelated count completions do not publish per-model render churn; invalid
 test('read cannot borrow committed preparation for an uncommitted different source owner with identical models',()=>{
  const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const ready=reader.read(value),part=ready.sections[0].parts[0];
  for(const different of [{...value,sourceOwner:{}},{...value,sourceModels:[...models]}]){const uncommitted=reader.read(different);assert.equal(uncommitted.status,'pending');assert.equal(uncommitted.counts,null);assert.equal(uncommitted.currentPart(part),null);assert.equal(ready.isCurrent(),true);}reader.dispose();
+});
+
+test('actual canonical producer and separate scene display wrappers retain original presentation and canonical action outputs',()=>{
+ const clock=scheduler(),raw=model('A'),track={id:'genes',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[raw]},models=transcriptContextModels([track],{min:0,max:1000}),displayed={...raw,transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'}},value=input(models,[displayed]);
+ assert.notEqual(displayed,models[0]);const reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const prepared=reader.read(value);
+ assert.equal(prepared.status,'ready');assert.deepEqual(prepared.sections[0].parts,transcriptContextParts(displayed));assert.deepEqual(prepared.counts,{models:1,displayedModels:1,parts:2,geometryParts:2});
+ for(const part of prepared.sections[0].parts)assert.deepEqual(prepared.currentPart(part),currentTranscriptPart(models,part));reader.dispose();
 });
