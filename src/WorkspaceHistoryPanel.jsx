@@ -4,8 +4,11 @@ import {historyEventSummaries,recordedHistoryActor,recordedHistoryTime} from '..
 import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
+import {useHistoryFilters} from './use-history-filters.js';
+import {historyActionFilters} from '../shared/history-filter-presentation.js';
+import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
 
-export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange}) {
+export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange,filterOwner,filterOpening,isCurrentFilterOwner}) {
   const [inspection,setInspection]=useState(null);
   const historyOwner=useMemo(()=>({}),[historyInitial]),committed=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focused=useRef(null);
   useInsertionEffect(()=>{const value={owner:historyOwner,initial:historyInitial,open,token:inspection?.token};committed.current=value;return()=>{if(committed.current===value)committed.current=null;};});
@@ -16,6 +19,8 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
   const closeInspection=()=>{if(!current()||!inspection||committed.current.token!==inspection.token)return;setInspection(null);const target=visible(inspection.invoker)?inspection.invoker:visible(headingRef.current)?headingRef.current:null;target?.focus({preventScroll:true});};
   const comparison=useMemo(()=>open&&inspection&&inspection.owner===historyOwner&&inspection.initial===historyInitial?canonicalHistoryEdit({initial:historyInitial,events,eventId:inspection.id,strand:inspection.strand}):null,[open,inspection,historyOwner,historyInitial,events]);
   const summaries=useMemo(()=>open?historyEventSummaries({initial:historyInitial,events}):null,[open,historyInitial,events]);
+  const filters=useHistoryFilters({owner:filterOwner,opening:filterOpening,readCurrent:isCurrentFilterOwner,legacyOwner:historyOwner,open,events}),destination=useSettingsDestination('settings.history',{ready:filters.ready});
+  const selectedActor=filters.presentation.actors.find(actor=>actor.key===filters.choice.actor),missingActor=filters.choice.actor.startsWith('actor:')&&!selectedActor;
   const target=interval=>interval.start===interval.end?`Working boundary ${interval.start} (before position ${interval.start+1})`:`Working bases ${interval.start+1}–${interval.end}`;
   return (
                   <section className="history-panel" hidden={!open} ref={scrollRef} data-ordinary-surface="history">
@@ -124,11 +129,16 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                         <small>Brackets mark the exact changed bases; ∅ is empty. Surrounding context is limited to 16 bases per side. Inspection changes no DNA, selection, camera or saved history.</small>
                       </>:<p role="status">{comparison.reason}</p>}
                     </section>}
+                    {open&&<section aria-label="Recorded change filters" className="history-filter-controls" ref={destination.headingRef} tabIndex={-1}>
+                      <label>Action group <SettingsControl id="settings.history.action-filter" ready={filters.ready} unavailableReason={filters.reason||'History filters are unavailable.'}><select ref={destination.fieldRef} aria-label="Filter recorded actions" value={filters.choice.family} disabled={!!filters.reason} onChange={filters.changeFamily} style={{minWidth:0,maxWidth:'100%',minHeight:44}}>{historyActionFilters.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}</select></SettingsControl></label>
+                      <label>Recorded actor <SettingsControl id="settings.history.actor-filter" ready={filters.ready} unavailableReason={filters.reason||'History filters are unavailable.'}><select aria-label="Filter recorded actors" value={filters.choice.actor} disabled={!!filters.reason} onChange={filters.changeActor} style={{minWidth:0,maxWidth:'100%',minHeight:44}}><option value="all">All recorded actors</option><option value="unavailable">Actor identity unavailable</option>{filters.presentation.actors.map(actor=><option key={actor.key} value={actor.key}>{actor.label}</option>)}{missingActor&&<option value={filters.choice.actor}>Selected actor is not present in this recorded prefix</option>}</select></SettingsControl></label>
+                      <SettingsControl id="settings.history.clear-filters" ready={filters.ready} unavailableReason={filters.reason||'History filters are unavailable.'}><button type="button" disabled={!!filters.reason} onClick={filters.clear}>Clear recorded filters</button></SettingsControl>
+                      <p role="status" aria-label="Recorded history filter results">Showing {filters.visible.length} of {filters.presentation.rows.length} recorded events.{filters.visible.length===0?' No recorded events match these filters. Clear filters to see all recorded rows.':''}{filters.visible.some(row=>row.incomplete)?' Some action categories are unavailable; those events remain included in each action group.':''}</p>
+                      {filters.choice.actor.startsWith('actor:')&&<details><summary>Recorded actor identity</summary><p>{selectedActor?.name||'Actor name unavailable'}</p><pre tabIndex={0} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:160,overflow:'auto'}}>{filters.choice.actor.slice(6)}</pre></details>}
+                      {Number.isSafeInteger(historyIndex)&&historyIndex>0&&!filters.visible.some(row=>row.event?.revision===historyIndex)&&<p>Selected historical revision {historyIndex} is outside these filters. Selection has not changed.</p>}
+                    </section>}
                     <div className="history-events">
-                      {events
-                        .slice()
-                        .reverse()
-                        .map((e,index) => (<React.Fragment key={events.length-1-index}>
+                      {filters.visible.map(({event:e,index}) => (<React.Fragment key={index}>
                           <button
                             className={
                               historyIndex === e.revision ? "active" : ""
@@ -142,7 +152,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                             />
                             <span>
                               <strong>{recordedHistoryActor(e)}</strong>{" "}
-                              {summaries?.[events.length-1-index]?.label??'Recorded workspace change'}
+                              {summaries?.[index]?.label??'Recorded workspace change'}
                               <small>
                                 {recordedHistoryTime(e)} · revision{" "}
                                 {e.revision}
