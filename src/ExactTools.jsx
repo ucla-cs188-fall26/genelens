@@ -1,12 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo, useCallback, useInsertionEffect, useSyncExternalStore } from "react";
 import { parseIntervalSelection } from '../shared/selection-input.js';
+const emptySelections=Object.freeze([]);
 
-export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor, noteText, onNoteTextChange, onDiscardNote, draftStatus }) {
+export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor, noteText, onNoteTextChange, onDiscardNote, draftStatus,selectionIntent,selectionScope,selectionToken,onReconcileSelection }) {
   const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
   const formRef = useRef(null), boundaryInput = useRef(null), numericEditedAt = useRef(-Infinity);
   const [localText, setLocalText] = useState("");
   const text=noteText??localText, setText=onNoteTextChange??setLocalText;
   const [intervalText, setIntervalText] = useState("");
+  const scope=selectionScope??selectionIntent,subscribe=useCallback(listener=>selectionIntent?.subscribeSelections?.(scope,listener)??(()=>{}),[selectionIntent,scope]),readSnapshot=useCallback(()=>selectionIntent?.getSelectionSnapshot?.(scope)??emptySelections,[selectionIntent,scope]),outstanding=useSyncExternalStore(subscribe,readSnapshot,readSnapshot);
+  const disjoint=state.selection?.kind==='interval-set',pending=outstanding.some(record=>record.phase==='pending'),unconfirmed=outstanding.some(record=>record.phase==='unconfirmed');
+  const separate=disjoint&&Array.isArray(state.selection.intervals)?state.selection.intervals:null;
+  const knownSeparate=separate?.length>0&&separate.length<=100&&separate.every((row,index)=>Number.isSafeInteger(row.start)&&Number.isSafeInteger(row.end)&&row.start>=0&&row.end>row.start&&row.end<=state.sequence.length&&(!index||row.start>=separate[index-1].end));
+  const covered=knownSeparate?separate.reduce((sum,row)=>sum+row.end-row.start,0):null,envelope=knownSeparate?{start:separate[0].start,end:separate[separate.length-1].end}:null;
+  const localIntent=useRef({}),committed=useRef(null),lifetime=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode,disjoint]),target=useMemo(()=>({}),[start,end,boundary,text,color,intervalText]),stamp=localIntent.current;
+  useInsertionEffect(()=>{const entry={lifetime,target,stamp};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
+  const current=()=>committed.current?.lifetime===lifetime&&committed.current.target===target&&committed.current.stamp===stamp&&localIntent.current===stamp;
+  const edit=callback=>value=>{if(!current())return;localIntent.current={};callback(value);};
+  const liveOutstanding=()=>(selectionIntent?.getSelectionSnapshot?.(scope)?.length??0)>0;
+  const saveBlocked=mode!=='pin'&&(disjoint||outstanding.length>0);
+  function save(){if(!current()||saveBlocked||liveOutstanding())return;return Promise.resolve(onAnnotation({start:start-1,end,label:text||(mode==='text'?'Note':'Highlight'),kind:mode==='text'?'text':'highlight',color,strand})).catch(onError);}
+  function selectExact(value){if(!current()||pending)return;return Promise.resolve(onRange(value)).catch(onError);}
   useEffect(() => { setStart(range.start + 1); setEnd(range.end); }, [range.start, range.end]);
   // A previous pin's late acknowledgement must not overwrite the next entry.
   function changeBoundary(value) {
@@ -46,20 +60,27 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
       <output>{!validBoundary ? "Choose an exact boundary within the working sequence." : boundary === 0 ? "Before the first base" : boundary === state.sequence.length ? `After the final base ${boundary}` : `Between ${boundary} and ${boundary + 1}`}</output>
       <small>Arrow keys move one boundary; Page Up/Down move ten. Enter places the pin.</small>
     </> : <div className="coordinate-fields">
-      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={e => setStart(Number(e.target.value))}/></label>
-      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={e => setEnd(Number(e.target.value))}/></label>
-      <button disabled={!validRange} onClick={() => onRange({ start: start - 1, end })}>Select exact interval</button>
+      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={edit(e => setStart(Number(e.target.value)))}/></label>
+      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={edit(e => setEnd(Number(e.target.value)))}/></label>
+      <button disabled={!validRange||pending} onClick={() => selectExact({ start: start - 1, end })}>Select exact interval</button>
       <output>{validRange ? `${end - start + 1} bases · internal [${start - 1}, ${end})` : "Choose an interval within the working sequence."}</output>
     </div>}
     {mode !== "pin" && onSelectIntervals && <fieldset className="interval-set-fields"><legend>Disjoint interval selection</legend>
-      <label>Inclusive base ranges <input aria-label="Disjoint selection intervals" value={intervalText} placeholder="1-3, 6-8" onChange={event => setIntervalText(event.target.value)}/></label>
+      <label>Inclusive base ranges <input aria-label="Disjoint selection intervals" value={intervalText} placeholder="1-3, 6-8" onChange={edit(event => setIntervalText(event.target.value))}/></label>
       <small>Project bases, one-based and inclusive. Commas keep separate intervals; no bases between ranges are selected.</small>
       <output>{intervals ? `${intervals.length} interval(s) · ${intervals.reduce((total, interval) => total + interval.end - interval.start, 0)} bases · ${intervals.map(interval => `[${interval.start}, ${interval.end})`).join(", ")}` : intervalText ? intervalError : "Enter ranges to preview their exact coverage."}</output>
-      <button disabled={!intervals} onClick={() => Promise.resolve(onSelectIntervals(intervals)).catch(onError)}>Select disjoint intervals</button>
+      <button disabled={!intervals||pending} onClick={() => {if(current()&&!pending)return Promise.resolve(onSelectIntervals(intervals)).catch(onError);}}>Select disjoint intervals</button>
     </fieldset>}
-    <label>Note <textarea aria-label="Genomic annotation text" value={text} maxLength={200} onChange={e => setText(e.target.value)} placeholder="Optional title or note"/></label>
+    {mode!=='pin'&&<>
+      {pending&&<p role="status">Selection is awaiting confirmation. Highlight and text saving are unavailable until the target is confirmed.</p>}
+      {unconfirmed&&<p role="status">The selection outcome is unconfirmed. No annotation will be saved from the previous range. Review the original operation before continuing.</p>}
+      {disjoint&&<p>{knownSeparate?`Current selection: ${separate.length} separate intervals, ${covered} bases. Highlight and anchored text need one contiguous interval.`:'The current selection contains separate intervals with unavailable bounds. Choose one confirmed contiguous interval before saving.'}</p>}
+      {envelope&&<button disabled={pending} onClick={()=>selectExact(envelope)}>Use enclosing span ({envelope.end-envelope.start} bases, includes {envelope.end-envelope.start-covered} unselected bases)</button>}
+      {unconfirmed&&onReconcileSelection&&<button onClick={()=>{if(current())onReconcileSelection();}}>Check recorded selection</button>}
+    </>}
+    <label>Note <textarea aria-label="Genomic annotation text" value={text} maxLength={200} onChange={edit(e => setText(e.target.value))} placeholder="Optional title or note"/></label>
     {onDiscardNote&&<><small>Prepared note stays with this workspace, locus and tool after closing or placement. It is not a saved annotation until you place it. Use Discard prepared note to clear it.</small><small role="status">{draftStatus?.message}</small><button disabled={!text} onClick={onDiscardNote}>Discard prepared note</button></>}
-    <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={e => onColor?.(e.target.value)}/></label>
-    {mode === "pin" ? <button disabled={!validBoundary} onClick={place}>Place pin</button> : <button disabled={!validRange} onClick={() => Promise.resolve(onAnnotation({ start: start - 1, end, label: text || (mode === "text" ? "Note" : "Highlight"), kind: mode === "text" ? "text" : "highlight", color, strand })).catch(onError)}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
+    <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={edit(e => onColor?.(e.target.value))}/></label>
+    {mode === "pin" ? <button disabled={!validBoundary} onClick={place}>Place pin</button> : <button disabled={!validRange||saveBlocked} onClick={save}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
   </section>;
 }

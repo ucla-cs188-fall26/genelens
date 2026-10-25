@@ -3,11 +3,11 @@ import {retainExactSelectionState} from '../shared/selection-state.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {featureWorkingRange,featureInspectionContext} from '../shared/feature-working-range.js';
 import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
-import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
+import {createNeverIssuedFailure,createOperationIssueTicket,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
 import * as recoveryJournal from './recovery-journal.js';
 import {nativeSelectionSource} from './workspace-selection-focus.js';
 
-export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction=()=>true}){
+export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope=selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction=()=>true}){
   const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
   const featureGeneration=loadGeneration.current;
   const featureSource=workRef.current?.state;
@@ -81,7 +81,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     setNumericPinBoundary(null);
     setInteractionMode(mode); setContextMenu(null);
   }
-  function selectRange(r, persist = true) {
+  function selectRange(r, persist = true, options={}) {
     if (!ownsWorkingCommand(true,true)) return;
     // Read-only users may inspect a local range, never persist it or annotate.
     persist=persist&&ownsWorkingCommand();
@@ -102,6 +102,8 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
       selectionIntent.submit(r,{owner:work?.id,user:user?.id,state,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),strand:activeStrand,historyIndex},apply);
       return;
     }
+    const payload={kind:r.start===r.end?'boundary':r.end-r.start===1?'base':'interval',start:r.start,end:r.end,boundary:r.start,strand:activeStrand,name:'Sequence range'};
+    if(options.selectOnly)return submitExactSelection('contiguous',payload,apply);
     apply();
     if (shownView.span <= 180 && interactionMode !== "highlight") setLensOpen(true);
     setFocusToken(value => value + 1);
@@ -129,10 +131,40 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
       return event;
     } catch(error) {if(options.propagateError)throw error;}
   }
-  function selectIntervals(intervals){
-    if(!ownsWorkingCommand())return;
-    setLensOpen(false);
-    return action('selection',{kind:'interval-set',intervals,strand:activeStrand});
+  const exactSelections=()=>selectionIntent.getSelectionSnapshot?.(exactSelectionScope)||[];
+  async function submitExactSelection(kind,payload,apply){
+    if(!ownsWorkingCommand()||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession))return;
+    if(exactSelections().some(record=>record.phase==='pending'))throw new Error('Wait for the current exact selection to be confirmed.');
+    const operationId=crypto.randomUUID(),identity={workspaceId:work.id,userId:user.id,operationId,type:'selection'},issueTicket=createOperationIssueTicket(identity),ticket=selectionIntent.beginSelection(exactSelectionScope,kind,operationId);
+    if(!ticket)return;
+    try{
+      apply?.();
+      if(!ownsWorkingCommand()||!isCurrentModalSession(formSession)){selectionIntent.settleSelection(ticket,'never-issued');return;}
+      const event=await action('selection',payload,false,null,operationId,issueTicket);
+      if(event?.id===operationId&&event.type==='selection'&&event.userId===identity.userId)selectionIntent.settleSelection(ticket,'acknowledged');
+      else selectionIntent.settleSelection(ticket,'unconfirmed');
+      return event;
+    }catch(error){selectionIntent.settleSelection(ticket,isNeverIssuedFailure(error,identity)?'never-issued':'unconfirmed');throw error;}
   }
-  return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate};
+  function selectIntervals(intervals){
+    return submitExactSelection('interval-set',{kind:'interval-set',intervals,strand:activeStrand},()=>setLensOpen(false));
+  }
+  function prepareExactRange(r){return selectRange(r,true,{selectOnly:true});}
+  async function annotateExact(payload,options={}){
+    const token=options.selectionToken??formSelection,scope=options.scope??exactSelectionScope;
+    if(scope!==exactSelectionScope||!selectionIntent.isCurrent(token)||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession)||exactSelections().length||workRef.current?.state.selection?.kind==='interval-set'||!ownsWorkingCommand()){
+      const error=new Error('The exact selection is separate, pending, unconfirmed or changed. Choose and confirm one contiguous interval before saving.');
+      if(options.propagateError)throw error;return;
+    }
+    return annotate(payload,options);
+  }
+  function reconcileExactSelections(){
+    if(!ownsWorkingCommand()||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession))return {reconciled:0,remaining:exactSelections().length};
+    const current=workRef.current,events=current.events;
+    if(!Number.isSafeInteger(current.revision)||!Array.isArray(events)||events.length<current.revision)return {reconciled:0,remaining:exactSelections().length};
+    let reconciled=0;
+    for(const record of exactSelections())if(record.phase==='unconfirmed'&&events.slice(0,current.revision).some(event=>event?.id===record.operationId&&event.type==='selection'&&event.userId===user.id)){if(selectionIntent.settleSelection(record.ticket,'acknowledged'))reconciled++;}
+    return {reconciled,remaining:exactSelections().length};
+  }
+  return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,annotateExact,reconcileExactSelections,exactSelectionToken:formSelection};
 }

@@ -6,7 +6,19 @@ export function readSelectionIntent(token){const captured=token&&captures.get(to
  * Updaters are forwarded intact: no bookkeeping runs during React replay.
  */
 export function createSelectionIntent(){
- let last=null;const owner={},state={generation:0};
+ let last=null;const owner={},state={generation:0},scopes=new WeakMap(),tickets=new WeakMap(),empty=Object.freeze([]);
+ const entryFor=(scope,create=false)=>{if(!scope||!['object','function'].includes(typeof scope))return null;let entry=scopes.get(scope);if(!entry&&create){entry={records:new Map(),listeners:new Set(),snapshot:empty};scopes.set(scope,entry);}return entry;};
+ const publish=entry=>{entry.snapshot=Object.freeze([...entry.records.values()]);for(const listener of [...entry.listeners])try{listener();}catch{/* Observers cannot change admitted intent. */}};
+ const beginSelection=(scope,kind,operationId)=>{
+  if(!['interval-set','contiguous'].includes(kind))return null;const entry=entryFor(scope,true);if(!entry)return null;
+  state.generation++;const ticket=Object.freeze({owner});tickets.set(ticket,entry);entry.records.set(ticket,Object.freeze({ticket,kind,operationId,phase:'pending'}));publish(entry);return ticket;
+ };
+ const settleSelection=(ticket,outcome='acknowledged')=>{
+  const entry=tickets.get(ticket),record=entry?.records.get(ticket);if(!record)return false;
+  if(outcome==='acknowledged'||outcome==='never-issued'){entry.records.delete(ticket);tickets.delete(ticket);}
+  else if(outcome==='unconfirmed')entry.records.set(ticket,Object.freeze({...record,phase:'unconfirmed'}));else return false;
+  publish(entry);return true;
+ };
  const wrap=setter=>value=>{state.generation++;return setter(value);};
  const submit=(request,context,apply)=>{
   if(last&&last.generation===state.generation&&retainExactSelectionState(last.request,request)===last.request&&retainExactSelectionState(last.context,context)===last.context)return false;
@@ -14,5 +26,5 @@ export function createSelectionIntent(){
   last={request:{...request},context:{...context},generation:state.generation};
   return true;
  };
- return {wrap,submit,invalidate:()=>{state.generation++;},capture:()=>{const token=Object.freeze({owner,generation:state.generation});captures.set(token,{state,generation:state.generation});return token;},isCurrent:token=>token?.owner===owner&&token.generation===state.generation};
+ return {wrap,submit,beginSelection,settleSelection,subscribeSelections:(scope,listener)=>{const entry=entryFor(scope,true);if(!entry)return()=>{};entry.listeners.add(listener);return()=>entry.listeners.delete(listener);},getSelectionSnapshot:scope=>entryFor(scope)?.snapshot??empty,invalidate:()=>{state.generation++;},capture:()=>{const token=Object.freeze({owner,generation:state.generation});captures.set(token,{state,generation:state.generation});return token;},isCurrent:token=>token?.owner===owner&&token.generation===state.generation};
 }
