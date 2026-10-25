@@ -50,3 +50,14 @@ recorded event, later explicitly confirmed contiguous selection must safely
 retire only earlier unconfirmed fences. Current core does not yet implement this;
 reviewer actual red retained. Normal ACK native four-case run remains separate.
 No final S09/V5 completion or broad native acceptance claim.
+
+Native C terminal4PASS14238.427ms, zero unexpected/skipped/flaky:
+D:/BioLens-Verification-Archive/audits/v5-root-disjoint-native-bridge-20261025-c/report.json
+Actual production UI18d723ac, fresh build and isolated real backend. Both layouts
+and highlight/text each keep Save disabled while actual interval-set selection
+POST is held; after backend ACK canonical[[0,3],[5,8]] still disables Save. Explicit
+new contiguous [1,5) selection emits no annotation; subsequent deliberate Save
+creates exactly one annotation with correct range/kind/note. No application
+errors or bounded write-ledger overflow. Original redB retained separately.
+These four normal-ACK cases do not establish unconfirmed recovery, physical
+touch/Mac/AT/human acceptance or all inherited annotation tool workflows.
