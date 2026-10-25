@@ -164,14 +164,26 @@ export function transcriptModel(feature) {
 }
 export {transcriptContext,localConsequences} from './transcript-consequences.js';
 export function primerCandidates(sequence,target,{length=20,flank=100,cap=100}={}) {
+  return drainLocalWork(primerCandidatesWork(sequence,target,{length,flank,cap}));
+}
+export function* primerCandidatesWork(sequence,target,{length=20,flank=100,cap=100}={},options={}) {
+  const work=postprocessWorkControl(options);work.check();
   sequence=validateSequence(sequence);
   if(!Number.isInteger(flank)||flank<1||flank>1000||!Number.isInteger(cap)||cap<1||cap>1000)throw new Error('Primer preview requires flanks of at most 1,000 bases and cap at most 1,000.');
-  if(!Number.isInteger(length)||length<15||length>35||!target||!Number.isInteger(target.start)||!Number.isInteger(target.end)||target.start<0||target.end<=target.start||target.end>sequence.length)return {status:'unresolved',reason:'Choose an exact nonempty working-sequence target and primer length 15–35.',candidates:[]};
+  work.check();
+  const unresolved=!Number.isInteger(length)||length<15||length>35||!target||!Number.isInteger(target.start)||!Number.isInteger(target.end)||target.start<0||target.end<=target.start||target.end>sequence.length;
+  work.check();
+  if(unresolved)return {status:'unresolved',reason:'Choose an exact nonempty working-sequence target and primer length 15–35.',candidates:[]};
   const candidates=[];let total=0;
   for(let left=Math.max(0,target.start-flank);left+length<=target.start;left++)for(let right=target.end;right+length<=Math.min(sequence.length,target.end+flank);right++){
-    const forward=sequence.slice(left,left+length),reverse=reverseComplement(sequence.slice(right,right+length));if(/[^ACGT]/.test(forward+reverse))continue;total++;
-    if(candidates.length<cap)candidates.push({id:`primer:${left}:${right}`,start:left,end:right+length,forward:{sequence:forward,start:left,end:left+length,strand:'+'},reverse:{sequence:reverse,start:right,end:right+length,strand:'-'},amplicon:{start:left,end:right+length}});
+    const forward=sequence.slice(left,left+length),reverse=reverseComplement(sequence.slice(right,right+length));
+    if(!/[^ACGT]/.test(forward+reverse)){
+      total++;
+      if(candidates.length<cap)candidates.push({id:`primer:${left}:${right}`,start:left,end:right+length,forward:{sequence:forward,start:left,end:left+length,strand:'+'},reverse:{sequence:reverse,start:right,end:right+length,strand:'-'},amplicon:{start:left,end:right+length}});
+    }
+    const receipt=work.tick('genomic-primer-pair');if(receipt){yield receipt;work.check();}
   }
+  const receipt=work.finish();if(receipt){yield receipt;work.check();}
   return {status:total?'ready':'insufficient-flanks',candidates,total,capped:total>cap,target,template:'genomic working sequence',assumptions:'Geometry-only preview. No thermodynamic, dimer, specificity, or experimental validation.'};
 }
 export function localDependencyObject(input) {
@@ -278,7 +290,7 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
     });
   }
   if(settings.guides)result.guides=yield* reuseWork('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidatesWork(sequence,{...settings.guideConfig,target:validRange?range:null},options));
-  if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
+  if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):yield* reuseWork('primers',[range,settings.primerLength],()=>primerCandidatesWork(sequence,validRange?range:null,{length:Number(settings.primerLength)||20},options));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
   if(!settings.suppressTranscriptLayer&&(input.variants?.length||input.variantRequest?.scope.totalEnabledRecords)){
