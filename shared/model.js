@@ -87,6 +87,13 @@ export function dna(s, allowEmpty = false) {
     throw new Error("Use IUPAC DNA symbols A C G T R Y S W K M B D H V N; maximum 100,000 bases.");
   return s.toUpperCase();
 }
+/** The exact canonical splice validation shared by mutation and explicit review. */
+export function canonicalEditSplice(state,payload){
+  const start=Number(payload.start),end=Number(payload.end),sequence=dna(payload.sequence,true);
+  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start||end>state.sequence.length)throw new Error('Edit is outside the loaded sequence.');
+  if(state.sequence.length+sequence.length-(end-start)>100000)throw new Error('Sequence limit is 100,000 bases.');
+  return {start,end,sequence};
+}
 export const initialState = () => ({
   name: "Untitled genome",
   genome: "hg38",
@@ -157,19 +164,7 @@ export function applyAction(state, action) {
       return p.actions.reduce((state, child, index) => applyAction(state, { ...child, id: `${action.id}:${index}`, userId: action.userId }), s);
     }
     case "edit": {
-      const start = Number(p.start),
-        end = Number(p.end),
-        sequence = dna(p.sequence, true);
-      if (
-        !Number.isInteger(start) ||
-        !Number.isInteger(end) ||
-        start < 0 ||
-        end < start ||
-        end > s.sequence.length
-      )
-        throw new Error("Edit is outside the loaded sequence.");
-      if (s.sequence.length + sequence.length - (end - start) > 100000)
-        throw new Error("Sequence limit is 100,000 bases.");
+      const {start,end,sequence}=canonicalEditSplice(s,p);
       const revision = reviseSequence(s, { start, end, sequence, ...(p.restoreSegments ? { restoreSegments: p.restoreSegments } : {}) }, action.id || `${sequenceRevision(s).id}:edit`);
       if (s.selection) s.selection = mapSelectionAfterEdit(s.selection, s, action, revision);
       const mapped = s.annotations.map(annotation => mapAnnotation(annotation, s, { start, end, sequence }, revision));
