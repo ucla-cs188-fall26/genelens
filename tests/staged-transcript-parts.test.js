@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createStagedTranscriptParts} from '../src/staged-transcript-parts.js';
 import {transcriptContextParts,currentTranscriptModel,currentTranscriptPart} from '../shared/transcript-context.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 const model=(id,count=2)=>({id,name:id,start:0,end:count*10+5,strand:'-',transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'},details:{transcriptModel:{id,status:'noncoding',strand:'-',exons:Array.from({length:count},(_,index)=>({start:index*10,end:index*10+5})),cdsSegments:[],stopCodonSegments:[]}}});
 function scheduler(){let serial=0;const tasks=new Map();return {schedule(fn){tasks.set(++serial,fn);return serial;},cancel(id){tasks.delete(id);},get size(){return tasks.size;},step(){const row=tasks.entries().next().value;if(row){tasks.delete(row[0]);row[1]();}},drain(){let steps=0;while(tasks.size){assert.ok(++steps<100000);this.step();}}};}
 const input=(models,displayed=[models[0]])=>({owner:{},sourceOwner:{},models,sourceModels:models,displayed,min:0,max:100000,isCurrent:()=>true});
@@ -10,7 +11,7 @@ test('selected parts publish exact full records before unrelated counts; pending
  const clock=scheduler(),models=[model('selected'),model('other',129)],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);
  let snapshot=reader.read(value);assert.equal(snapshot.counts,null);assert.equal(snapshot.sections[0].status,'pending');
  let reached=false;for(let i=0;i<100000;i++){clock.step();snapshot=reader.read(value);if(snapshot.sections[0].status==='ready'&&snapshot.counts===null){reached=true;break;}}
- assert.ok(reached);assert.deepEqual(snapshot.sections[0].parts,transcriptContextParts(models[0]));assert.equal(snapshot.currentPart(snapshot.sections[0].parts[0]),currentTranscriptPart(models,snapshot.sections[0].parts[0]));
+ assert.ok(reached);assert.deepEqual(snapshot.sections[0].parts,transcriptContextParts(models[0]));assert.deepEqual(snapshot.currentPart(snapshot.sections[0].parts[0]),currentTranscriptPart(models,snapshot.sections[0].parts[0]));
  clock.drain();snapshot=reader.read(value);assert.deepEqual(snapshot.counts,{models:2,displayedModels:1,parts:131,geometryParts:2});assert.equal(clock.size,0);reader.dispose();
 });
 
@@ -30,4 +31,19 @@ test('read authority never revives across same-source view and actor/source ABA 
 test('changing selected model priority never retains every unrelated full part array and does not publish stale partial counts',()=>{
  const clock=scheduler(),models=[model('A'),model('B',129),model('C',17)],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const old=reader.read(value),next={...value,displayed:[models[1]]};
  reader.commit(next);assert.equal(old.currentPart(old.sections[0].parts[0]),null);clock.drain();const current=reader.read(next);assert.deepEqual(current.sections[0].parts,transcriptContextParts(models[1]));assert.equal(current.currentPart(transcriptContextParts(models[0])[0]),null,'unselected part array/index is not an unlimited retained cache');assert.equal(current.counts.parts,148);reader.dispose();
+});
+
+test('prepared action validation does not reconstruct exon parts and rechecks reentrant scientific retirement',()=>{
+ const clock=scheduler(),record=model('A',129),exons=record.details.transcriptModel.exons;let reads=0,live=true,armed=false;
+ Object.defineProperty(record.details.transcriptModel,'exons',{get(){reads++;return exons;}});
+ record[AUTOMATIC_PRESENTATION_GATE]={isCurrent(){if(armed)live=false;return true;}};
+ const value={...input([record]),isCurrent:()=>live},reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const snapshot=reader.read(value),part=snapshot.sections[0].parts[0],before=reads;
+ assert.ok(snapshot.currentPart(part));assert.equal(reads,before,'action membership lookup must not parse/rebuild exons');
+ armed=true;assert.equal(snapshot.currentPart(part),null);reader.dispose();
+});
+
+test('unrelated count completions do not publish per-model render churn; invalid displayed ownership fails closed',()=>{
+ const clock=scheduler(),models=[model('selected'),...Array.from({length:20},(_,index)=>model('other'+index))],value=input(models);let notifications=0;
+ const reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1,onChange(){notifications++;}});reader.commit(value);clock.drain();assert.equal(notifications,3,'view ready, selected ready, complete total only');
+ const invalid={...value,displayed:[model('foreign')]};reader.commit(invalid);clock.drain();assert.equal(reader.read(invalid).status,'unavailable');assert.equal(reader.read(invalid).counts,null);reader.dispose();
 });
