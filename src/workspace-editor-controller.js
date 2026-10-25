@@ -41,7 +41,7 @@ export function useAutomaticDraftContext({work,historyIndex,browsingOutsideProje
   },[work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft]);
 }
 
-export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditFeedbackUnavailable,onEditorDraft,readEditEvidence,selectionIntent,exactSelectionScope}){
+export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditFeedbackUnavailable,onEditNotIssued,onEditorDraft,readEditEvidence,selectionIntent,exactSelectionScope}){
   let feedbackGeneration=0;
   const scopedTarget=selectionIntent!==undefined||exactSelectionScope!==undefined;
   const targetReady=!!selectionIntent&&!!exactSelectionScope&&['object','function'].includes(typeof exactSelectionScope)&&['capture','isCurrent','getSelectionSnapshot'].every(key=>typeof selectionIntent[key]==='function');
@@ -81,14 +81,19 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
     return baseAdmissionReason();
   }
   async function issueEdit(mode,prepared=null) {
+    let descriptor=null,actionEntered=false;
     const admissionReason=()=>prepared?reviewAdmissionReason(prepared.isReviewCurrent,'confirm'):baseAdmissionReason();
-    const refuse=reason=>{prepared?.onRefuse(reason);return fail(reason);};
+    const refuse=reason=>{
+      prepared?.onRefuse(reason);
+      if(descriptor&&!actionEntered)try{onEditNotIssued?.(descriptor);}catch{/* Presentation cleanup cannot admit a refused operation. */}
+      return fail(reason);
+    };
     const initialReason=admissionReason();if(initialReason)return refuse(initialReason);
     const current=workRef.current;
     const owner=current;
     const active=()=>workRef.current?.id===owner.id&&(!readEditEvidence||!!readEditEvidence(identity));
     const operationId=crypto.randomUUID(),payload=prepared?.payload??advancedEditPayload(mode,range,editSequence);
-    let descriptor=null,refusal=null;const retiredTarget={};
+    let refusal=null;const retiredTarget={};
     const requireTarget=()=>{refusal=admissionReason();if(refusal)throw retiredTarget;};
     try{
       const draft=prepareAnalysisDraft(current.state,null,payload,`draft:${operationId}`);
@@ -99,6 +104,7 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
     }catch(error){if(error===retiredTarget)return refuse(refusal);if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
     const beforeIssue=admissionReason();if(beforeIssue)return refuse(beforeIssue);
     try {
+      actionEntered=true;
       prepared?.onIssue();
       const event=await action('edit',payload,false,null,operationId);
       if(!active())return;
