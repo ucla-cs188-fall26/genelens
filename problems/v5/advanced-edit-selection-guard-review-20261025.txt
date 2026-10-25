@@ -1,0 +1,57 @@
+Advanced edit selected-target producer correction - 2026-10-25
+
+Isolated worktree: v5-advanced-edit-staging-20261025, base 35697f80.
+No App edit, source pin, server/browser/build/full-suite run.
+Production delta: src/workspace-editor-controller.js ONLY.
+
+Ordered commits:
+a8805f62 corrected real-factory canonical-disjoint baseline
+e380104d retain exact nonzero-origin/canonical DNA effect
+f13dc423 pending/unconfirmed/preview/source-ABA/reentrant/partial controls
+0e863f28 original-token/shared-scope/canonical-source guard
+55069c06 existing evidence reentry and independent explicit task controls
+b785d53c fresh existing-evidence rechecks at preissue boundaries
+
+Initial attempted fixture: 1 pass / 2 failures, 1138.5216 ms. It supplied absolute
+interval positions to createAnchor, whose actual protocol requires local offsets.
+Both failures were setup errors before the stale-target oracle. Retained log:
+advanced-edit-selection-owner-baseline.log. Corrected ONLY fixture intervals to
+local 2..4 and 7..9, while preserving explicit origin 1000 and all target oracles.
+
+Corrected original baseline: 2 passed / 1 failed, 167.3091 ms. Current contiguous
+exact payload and fresh canonical-disjoint refusal passed. Retained old Apply
+issued {start:0,end:1,sequence:T} after the canonical disjoint selection. The
+qualified combined request/DNA oracle was 2/3, 139.8828 ms and explicitly records
+the real model DNA AACCGGTTAACC -> TACCGGTTAACC. This is not actual HTTP evidence.
+Logs: advanced-edit-selection-owner-{corrected,qualified}-baseline.log.
+
+Expanded pre-fix baseline: 2 passed / 6 failed, 230.9826 ms. Pending/unconfirmed
+old AND recreated producers, local preview retirement, original source event ABA,
+reentrant callbacks and partial metadata reached actual issue/refusal oracles.
+First source plus original feedback/recovery: 36/36, 948.1672 ms.
+
+Existing evidence reentry baseline: 9 passed / 1 failed, 173.3567 ms. Callback
+retired the actual supplied evidence reader before draft/issue; target-only checks
+missed it. Original reader is now rechecked before preissue callbacks and action,
+then the original shared target is rechecked after that external read.
+
+Final exact command (all seven paths checked before execution):
+node --test tests/advanced-edit-selection-owner.test.js tests/edit-before-anchor-producers-mounted.test.js tests/edit-feedback-producers-mounted.test.js tests/edit-preview-app-bridge-mounted.test.js tests/workspace-editor-controller.test.js tests/workspace-revision-commands.test.js tests/edit-feedback-recovery-mounted.test.js
+67 passed / 0 failed / 0 skipped, 644.6325 ms.
+Explicit runtime C:/Program Files/nodejs/node.exe v22.23.4.
+Logs in D:/BioLens-Verification-Archive/audits/; final exact file:
+advanced-edit-selection-expanded-successor.log.
+
+Required root junction (not authored here): append selectionIntent and
+exactSelectionScope:scientificTaskOwner to the current existing factory call.
+It must be the SAME original intent/scope used by selectIntervals/prepareExactRange,
+not a new helper/store/token created for editing. Existing editDNA explicit input,
+its retry behavior and issued operation ACK/recovery remain unchanged.
+
+No current-source equality can revive an original capability after source-event
+ABA; the actual complete captured prefix is checked. Cost O(events) capture/check
+is disclosed. No performance or all-workload claim is made.
+
+Remaining: actual App bridge/role/session/history/load proof, real HTTP/native
+target cases, staged pre-apply UI from original S12, exact-operation-only stale
+Saving explanation withdrawal, and all original V5 acceptance. See V5.28 proposal.

@@ -1,0 +1,96 @@
+V5.28 implementation followthrough proposal - 2026-10-25
+
+Original V5/menu-audit S01-S26 remain authoritative. This proposal distinguishes
+a reproduced advanced-edit producer defect from an existing, still-unimplemented
+staged-review requirement. Neither is a full S09/S12 or full V5 acceptance claim.
+
+A. Reproduced stale advanced target: correctness first
+
+Current source baseline 35697f80: createWorkspaceDraftCommands.applyEdit checks
+captured state.selection.kind, then builds the old local range payload. It does
+not check CURRENT canonical disjoint selection or the shared pending/unconfirmed
+selection intent. The actual App passes applyEdit directly to AdvancedRangeEditor.
+Existing EditFeedback is published after that click and the producer immediately
+calls action('edit',...). It is not a staged confirmation.
+
+Actual factory/shared-model baseline: current contiguous payload succeeds; a
+fresh producer created after a canonical disjoint selection correctly refuses.
+But the retained producer from before that selection issues start=0,end=1,T.
+The real model changes AACCGGTTAACC to TACCGGTTAACC despite the now-canonical
+disjoint target. Nonzero origin=1000 and 12-base extent are explicitly calibrated.
+This is controlled factory/model evidence, not actual App/HTTP/native proof.
+
+The isolated producer correction is separate from any preview UI. Add the actual
+shared selectionIntent and SAME exactSelectionScope:scientificTaskOwner to the
+existing App factory input. Capture the form token once when constructing the
+producer, never inside invocation. Refuse canonical current disjoint selection,
+old token, same-scope pending/unconfirmed tickets, partial metadata or an obsolete
+complete-prefix source. Recheck existing readEditEvidence before callbacks/issue
+and recheck the original target after that external reader. Generic explicit
+editDNA(payload,{expectedSequence,...}) task/retry behavior is unchanged.
+
+Pending target rejection happens before descriptor/draft publication or issue.
+An issued operation retains the original ACK/recovery path and operation ID;
+changing selection after issue must not pretend it was cancelled. No new action,
+journal, selection store, semantic-equality grant or automatic retry is introduced.
+The complete-prefix source guard has O(events) snapshot/check cost. Its current
+factory construction cost is disclosed, not called fast; any future reuse needs
+an actual committed source incarnation rather than a generic proof cache.
+
+B. Existing S12 staged-review gate: still proposed, not implemented
+
+Original menu-audit S12 requires advanced range edits to stage an exact before/
+after preview, identify Insert's boundary, and explain empty replacement deletion.
+Actual AdvancedRangeEditor buttons still immediately call onApplyEdit(mode).
+Current EditFeedback describes the most recent operation after activation; it
+cannot satisfy the before-apply requirement. This absence is source-backed. A
+new staged-UI mounted/native baseline is not yet executed; no preview fix is claimed.
+
+Proposed next UI/API after the producer correction is integrated:
+- The existing Replace/Insert/Delete controls prepare a bounded exact immutable
+  review. They do not issue an edit on the preparation click.
+- A shared pure plan derives EXACT existing payload semantics: Replace uses the
+  original local [start,end); Insert uses [start,start) regardless of selected
+  end; Delete inserts empty text; whitespace/case handling follows the original
+  producer. Do not silently invent a different edit algorithm or coordinate frame.
+- Review identifies current working construct/source/revision, local target and
+  readable absolute coordinates, exact removed/inserted lengths, bounded context
+  plus complete input access. Insertion is a boundary and an empty replacement
+  explicitly means deletion. Biological efficacy is not implied.
+- Final explicit Apply uses the captured plan with the original current actor/
+  session/work/load/history/permission and target/form-opening intent. It must not
+  call a fresh mode-only callback that adopts newer range/text/source values.
+- A change of target, typed replacement, source, owner or opening retires only an
+  unissued review and retains form text. Neutral view/scale ACKs do not reset it.
+- Cancel/Close never submits or silently discards typed input. After issue, keep
+  existing original-operation feedback, unknown outcome, conflict and recovery.
+- Root owns the App/producer junction. No App or staged-UI production is added
+  by this proposal. Standalone legacy all-omitted callers stay explicit in tests;
+  wired partial metadata cannot pretend current authority.
+
+C. Required regression/native followthrough
+
+The current isolated source cohort covers actual original payload/current
+positive, canonical disjoint and retained stale callbacks, pending/unconfirmed
+even after producer re-creation, local preview intent before React, actual source
+edit/restore ABA versus neutral view ACK, reentrant evidence/feedback retirement,
+partial metadata and independent explicit task input. Existing producer/feedback/
+recovery tests remain. Root must still prove the actual App input is the shared
+scope, session/permission/history/source callbacks, and actual HTTP/native effects.
+
+For staged review: actual Replace/Insert/Delete preparation must reach red before
+UI product; cover empty text, unequal lengths, source origin 1000, both display
+strands, captured payload identity and all three current-state outcomes. A reader
+or field change before confirm must retire the old preview before dispatch. No
+new instruction may weaken existing DNA, original operation or Undo assertions.
+
+An adversarial remaining presentation edge is explicit: if target retirement
+occurs inside final Saving publication, preissue guards stop the request but an
+old explanation may still say Saving. Do not blindly republish an old descriptor
+or modify recovery. A future exact-operation-only retraction requires review of
+the actual existing feedback slot. This is not claimed solved by the target fix.
+
+Other original scope remains: S07 geometry/device/AT/human and full control parity;
+S09 mode/precision/fresh target/uncertainty; S11 actual read-scope/Restore/native
+inspection/focus; all remaining S01-S26 and original deadlines/workloads. Passing
+one controlled producer cohort does not replace those original requirements.
