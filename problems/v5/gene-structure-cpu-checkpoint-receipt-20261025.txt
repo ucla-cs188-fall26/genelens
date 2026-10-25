@@ -80,3 +80,15 @@ unusual-comparator native fallback are atomic costs, not hidden responsiveness
 guarantees. No original records, caps, scientific gates or performance thresholds
 were reduced. Native Gene switching/picking and before/after main-thread trace
 evidence remain required, along with the original device and human gates.
+
+Root-review followthrough, same date:
+8e18fa05 adds actual standalone readyA -> viewB -> viewA before B completes.
+gene-view-aba-baseline.log: 5 PASS, 1 FAIL, 95.7887 ms. The original read(A)
+incorrectly regained isCurrent because a completed immutable result was reused.
+Outer mounted model gates already retired, but that did not excuse reader API
+authority revival. 1913a7b2 adds one private committed intent token, rotated on
+source/view intent change and captured by each read closure. Returning A reuses
+its complete immutable data through a new current read, never the old authority.
+No additional scientific gate calls or source rescans were introduced.
+gene-view-aba-successor.log: same exact 16-file command above, 119 PASS,
+0 FAIL/cancel/skip/todo, 2568.7509 ms. git diff --check PASS.
