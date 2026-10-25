@@ -1,5 +1,6 @@
 import React,{useId,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {originalMetadataChunk} from '../shared/original-metadata-chunk.js';
+import {originalMetadataPreview} from '../shared/original-metadata-preview.js';
 
 const PAGE=100;
 const typeOf=value=>value===null?'null':Array.isArray(value)?'array':typeof value;
@@ -69,8 +70,8 @@ export default function OriginalMetadataInspection({selection,value,enabled=true
    {keyChunk&&<section aria-label="Full original field name"><p>Original field name: {keyChunk.length} code units.</p><pre tabIndex={0} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:160,overflow:'auto'}}>{keyChunk.value}</pre><button disabled={keyChunk.page===0} onClick={()=>{if(keyChunk.page>0)change({keyPage:keyChunk.page-1});}}>Previous field-name chunk</button><button disabled={keyChunk.page>=keyChunk.pages-1} onClick={()=>{if(keyChunk.page<keyChunk.pages-1)change({keyPage:keyChunk.page+1});}}>Next field-name chunk</button></section>}
    <p id={descriptionId} role="status">Type: {view.type}. {scalar?`${length} code units.`:view.error?'':`${length} original ${view.type==='array'?'array occurrences':'own fields'}.`} Page {at+1} of {pages}.</p>
    {view.error?<p role="status">{view.error}</p>:scalar?<pre tabIndex={0} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:300,overflow:'auto'}}>{chunk.value}</pre>:<ol start={at*PAGE+1}>{Array.from({length:Math.min(PAGE,Math.max(0,length-at*PAGE))},(_,offset)=>{
-    const index=at*PAGE+offset,key=view.type==='array'?String(index):view.keys[index],descriptor=own(node,key),kind=!descriptor?'missing occurrence':Object.hasOwn(descriptor,'value')?typeOf(descriptor.value):'accessor unavailable';
-    return <li key={index} data-original-metadata-index={index}><button onClick={event=>descend(key,event?.currentTarget)}>Inspect {short(key)}</button><span> · {kind}</span></li>;
+    const index=at*PAGE+offset,key=view.type==='array'?String(index):view.keys[index],descriptor=own(node,key),kind=!descriptor?'missing occurrence':Object.hasOwn(descriptor,'value')?typeOf(descriptor.value):'accessor unavailable',preview=descriptor&&Object.hasOwn(descriptor,'value')?originalMetadataPreview(descriptor.value):null,rowId=`${descriptionId}-row-${index}`;
+    return <li key={index} data-original-metadata-index={index}><button aria-describedby={rowId} onClick={event=>descend(key,event?.currentTarget)}>Inspect {short(key)}</button><span id={rowId}> · {kind}{preview&&<> · <code style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{preview.text}</code>{preview.empty&&' (empty string)'}{preview.truncated&&' (truncated preview; Inspect for complete original)'}</>}</span></li>;
    })}</ol>}
    <div role="group" aria-label="Original metadata pages"><button disabled={at===0} onClick={()=>change({page:0})}>First metadata page</button><button disabled={at===0} onClick={()=>change({page:at-1})}>Previous metadata page</button><button disabled={at>=pages-1} onClick={()=>change({page:at+1})}>Next metadata page</button><button disabled={at>=pages-1} onClick={()=>change({page:pages-1})}>Last metadata page</button></div>
    {navigation.message&&<p role="status">{navigation.message}</p>}
