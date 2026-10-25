@@ -1,0 +1,25 @@
+Reference picker precommit intent successor — 2026-10-25
+Separate small correction after source82c502a3; no App/sidebar source edits.
+Actual leaf TEST0416c8f0:2PASS5FAIL380.9321ms. Meaningful query/queryABA,
+category and Show-next50 still permitted old Open before React commit; queryABA
+also permitted old Retry. Existing current/canonical50paging positives pass.
+
+New source immediately preceding this receipt rotates a private event intent
+reference BEFORE state setters and publishes matching opaque state. Event-owned
+latest query/category handles same-batch A/B/A; semantic noops skip retirement.
+Fresh controls install even when final query equals original. Open/Retry use BOTH
+original committed context and exact captured event intent. No extra request,
+callback invocation, descriptor change, permission or metadata retry policy.
+Actual current descriptors and original50-increment paging preserved. Root owns
+display-only availability/current metadata facts and real existing retry hookup.
+
+Same eight-file command from0434bb21/0fcf8046:
+node --test tests/reference-picker-availability-mounted.test.js
+ tests/reference-sequences.test.js tests/reference-sequence-discovery.test.js
+ tests/feature-list-explicit-frame-mounted.test.js
+ tests/feature-list-selected-source-mounted.test.js
+ tests/feature-list-page-ownership-mounted.test.js
+ tests/feature-list-loaded-status.test.js tests/evidence-record-focus-commands.test.js
+33PASS zero fail/cancel/skip/todo527.4508ms Node22.23.4; diffcheckclean.
+Log reference-picker-intent-successor.log. No browser/native/heavy/root edits,
+App activation or semantic/scientific/source authority expansion.
