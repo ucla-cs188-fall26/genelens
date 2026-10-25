@@ -23,3 +23,12 @@ Screenshot correction only renames alias info to testInfo in authored Rename
 case. Original screenshot policy passes1case215.0201ms; native four-case proof
 before rename remains in rename-root-integration-20261024.txt. No source policy
 relaxation or artifact path change. Remaining full integration is still needed.
+
+Separate unchanged public-marker test follow-up:1PASS15141.1792ms, explicit
+same .venv interpreter and original classifier30s deadline, diagnostic flag
+restored. audits/v5-root-ancestry-full88-failure-followup-20261025-a.log.
+This pass does NOT diagnose/erase the full88 timeout. Read-only import probe
+afterward (not cold-start/acceptance proof) measured numpy91.50ms,
+sklearn1250.88ms,libsvm113.66ms,total1456.12ms with original single-thread env.
+audits/v5-root-classifier-import-cost-20261025-a.log. No scientific artifact,
+runtime dependency, model arithmetic, deadline or resource threshold changed.
