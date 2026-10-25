@@ -9,6 +9,7 @@ import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const require=createRequire(import.meta.url);
 const actualPartInspection=await actualJsxCompiler()(new URL('../src/TranscriptPartInspection.jsx',import.meta.url));
 const actualOriginalRecords=await actualJsxCompiler()(new URL('../src/ObservedOriginalRecords.jsx',import.meta.url));
+const actualMetadata=await actualJsxCompiler()(new URL('../src/OriginalMetadataInspection.jsx',import.meta.url));
 let source=await readFile(new URL('../src/WorkspaceInspector.jsx',import.meta.url),'utf8');
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';",'const MousePointer2="i-pointer",X="i-close",ArrowUpRight="i-link",GitBranch="i-history",ChevronRight="i-right";')
@@ -16,6 +17,7 @@ source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(requir
  .replace("import AnnotationInspection from './AnnotationInspection.jsx';",'const AnnotationInspection="test-annotation-inspection";')
  .replace("from './TranscriptPartInspection.jsx'",`from ${JSON.stringify(actualPartInspection)}`)
  .replace("from './ObservedOriginalRecords.jsx'",`from ${JSON.stringify(actualOriginalRecords)}`)
+ .replace("from './OriginalMetadataInspection.jsx'",`from ${JSON.stringify(actualMetadata)}`)
  .replace("from '../shared/feature-context.js'",`from '${new URL('../shared/feature-context.js',import.meta.url).href}'`);
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),Inspector=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
@@ -26,10 +28,8 @@ test('actual inspector labels original fields by source without attributing user
  const details={transcriptId:'tx-0',phase:0,sourceSegment:{start:120,end:140}},open=()=>{};
  for(const assembly of ['custom','hg38']){
   const selected={kind:'Transcript CDS',name:'Imported transcript',start:120,end:140,strand:'-',details},tree=Inspector({...defaults(),assembly,chrom:assembly==='custom'?'transcripts':'chr11',source:assembly==='custom'?'User import':'UCSC',selected,onOpenFeature:open}),all=nodes(tree);
-  assert.ok(all.some(node=>node.type==='summary'&&text(node)==='Source feature details'));
+  const metadata=all.find(node=>node.type?.name==='OriginalMetadataInspection');assert.ok(metadata);assert.equal(metadata.props.value,details);assert.equal(metadata.props.selection,selected);
   assert.ok(!text(tree).includes('UCSC feature details'));
-  const fields=all.find(node=>node.props?.className==='feature-details');
-  assert.deepEqual(nodes(fields).filter(node=>node.type==='code').map(text),['tx-0','0',JSON.stringify(details.sourceSegment,null,2)]);
   const links=all.filter(node=>node.props?.className==='button ucsc-link');
   assert.equal(links.length,assembly==='custom'?0:1);
   if(links.length)assert.match(links[0].props.href,/db=hg38&position=chr11:121-140/);
@@ -57,7 +57,7 @@ test('saved annotation inspection delegates the already-resolved canonical ident
 
 test('ordinary feature inspector retains details, explicit/fallback URLs and inspect action delegation',()=>{
  const open=()=>{},selected={kind:'Gene',name:'Feature',description:'Source evidence',start:10,end:20,strand:'-',details:{score:5,metadata:{source:'provider'}}},tree=Inspector({...defaults(),selected,onOpenFeature:open}),all=nodes(tree);
- assert.ok(text(tree).includes('Source evidence'));const details=all.find(n=>n.props?.className==='feature-details');assert.deepEqual(details.props.children.map(n=>n.key),['score','metadata']);assert.ok(text(details).includes('provider'));
+ assert.ok(text(tree).includes('Source evidence'));const details=all.find(n=>n.type?.name==='OriginalMetadataInspection');assert.equal(details.props.value,selected.details);assert.deepEqual(Object.keys(details.props.value),['score','metadata']);assert.equal(details.props.value.metadata.source,'provider');
  const link=all.find(n=>n.type==='a');assert.equal(link.props.href,'https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=chr11:11-20');assert.equal(link.props.rel,'noreferrer');assert.equal(link.props.target,'_blank');assert.equal(all.find(n=>n.type==='button'&&text(n)==='Open feature sequence').props.onClick,open);
  const explicit=nodes(Inspector({...defaults(),selected:{...selected,url:'https://example.test/evidence'}})).find(n=>n.type==='a');assert.equal(explicit.props.href,'https://example.test/evidence');
 });
