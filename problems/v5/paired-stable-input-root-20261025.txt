@@ -95,3 +95,12 @@ malformed claimed pairing stays denied, cannot borrow original full fallback.
 Original optional predicate semantics unchanged outside claimed paired lane.
 Exact same nine-file root77PASS1057.3026ms; TAP
 v5-root-ordinary-union-claimed-scope-20261025-a.log. No assertion relaxation.
+
+Separate outstanding Immersive viewer E
+Unchanged case/original120s deadline on addc7c0b runtime:1PASS, zero unexpected/
+skip/flaky. Actual viewer ordinaryA survives selectedA->B; old selectedA retires,
+new exactB demand active; all original body/canonical/no-write assertions pass.
+Report D:/BioLens-Verification-Archive/audits/v5-root-paired-immersive-viewer-20261025-e/report.json.
+This supplies the previously missing individual case evidence, not a retroactive
+combinedD pass or startup/performance certification. Original startup4 remains
+next distinct workload. Full current-source integration/build still required.
