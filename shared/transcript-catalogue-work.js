@@ -36,6 +36,11 @@ export function* countTranscriptCatalogueWork(features,options={}){
   const feature=features[index];
   if(existing(feature).found)continue;
   if(!Object.hasOwn(feature||{},'exonStarts')&&!Object.hasOwn(feature?.details||{},'exonStarts'))continue;
+  for(const key of ['cdsStart','cdsEnd','transl_table']){
+   const value=field(feature,key);
+   if(value!==null&&!['undefined','boolean','number','string'].includes(typeof value))throw Object.assign(new Error('This numeric field coercion cannot be prepared within an owned bound.'),{name:'ResourceLimitError'});
+   if(typeof value==='string')counts.stringUnits=integer(counts.stringUnits+value.length);
+  }
   for(const object of [feature,feature?.details])if(object!=null)for(const key in Object(object))if(Object.hasOwn(Object(object),key)){
    const receipt=work.step('catalogue-property-count');if(receipt){yield receipt;work.check();}
    counts.properties=integer(counts.properties+1);
