@@ -1,0 +1,51 @@
+S09 mode/precision API — source-red before leaf changes
+
+Base6615 + actual no-op704cc605/33e7c943 + reviewed availability4b6834b2.
+Root d237 availability helper copied exactly for isolated tests only; App unchanged.
+
+Initial hierarchy:
+- Select: short drag-to-select guidance + exact current coverage; NO Note/Color/
+  Save highlight. No implicit annotation from numeric edits or tool changes.
+- Highlight/text: drag/selection guidance, plain proposed covered bases/count,
+  required Note/Color + exactly matching explicit Save highlight/Add anchored text.
+- Pin: clear click-boundary guidance, numeric boundary/before-after words,
+  Note/Color and Place pin. Existing native section/descendant keys unchanged.
+- Nonpin exact coordinates AND disjoint entry go under native details/summary
+  "Precision selection", initially closed. No ordinary internal[start,end) notation;
+  use one-based inclusive ranges and actual covered totals. Current disjoint/
+  pending/unconfirmed/recovery/enclosing-span messages stay visible and guarded.
+
+Metadata contract unchanged: optional mutationAvailability/rangeAvailability
+{enabled,reason,notice}, all omittedlegacy, partialwiredfailclosed. Preserve issuing
+button gates/describedby/currentness, readonly local contiguous inspection and
+all authoritative callback/factory guards. Prepared notes not discarded on
+placement, close or disclosure; no data/model/selection normalization.
+
+Proposed ADDITIVE optional onPreviewRange({start,end}) callback:
+- Synchronous local inspection only, called on meaningful valid numeric edits,
+  never during render/effect. No calls for invalid/staged incomplete or no-op.
+- Root owns App bridge to guarded selectRange(range,false): no action/annotation,
+  no durable selection, ACK/recovery marker or autosave. Source/READ guards remain.
+- Leaf owns typed first/last fields. Parent range is an outgoing preview echo,
+  not a second independent authority to rewrite an in-progress typed draft.
+  Capture original source-scope + private selection receipt after local preview;
+  synchronize external scene ranges only on a NEW external intent/source. Do not
+  use fixed time delays. Canonical pending/unconfirmed saves remain blocked;
+  separate sets never become enclosing spans without the explicit existing action.
+- Root bridge/source receipt must be reviewed before activation. Legacy callers
+  lacking preview retain previous callback semantics and local coverage feedback.
+
+Controls/tests:
+Actual React no-op + ABA tests retained. New mounted red proves mode select
+exposes annotation settings today; no closed native precision disclosure; internal
+notation ordinary; valid numeric edit has no actual preview callback today.
+After change use ACTUAL precision toggle before all old field workflows, including
+disjoint recovery tests. Preserve every original workflow/assertion. Native
+descendant keyboard/IME/focus/disabled reasons and pin behavior retained.
+Preview tests must prove exact payload, no writes, typed invalid staging, parent
+echo, late old ACK, disjoint/pending guards, source/actor/role/modal retirement.
+
+Parallel source ownership: this lane ExactTools/hierarchy/no-op tests; UI peer
+availability source/helper/tests (already incorporated); root App preview bridge
+and native/full/build leases; Gene peer canonical transcript consumers. No UI
+preview authority or cache may substitute for scientific or mutation authority.
