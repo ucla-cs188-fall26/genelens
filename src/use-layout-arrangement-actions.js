@@ -20,7 +20,7 @@ export function useLayoutArrangementActions({layout,owner,opening,isCurrent,onCh
   try{
    const entry=current();if(!entry)return false;
    const patch=build(entry.presentation);if(!patch||current()!==entry)return false;
-   if(scoped)entry.onChange(old=>current()===entry?build(old):null);
+   if(scoped)entry.onChange(old=>{if(current()!==entry)return null;const next=build(old);return current()===entry?next:null;});
    else entry.onChange(patch);
    if(current()===entry){const next={scope};next.ticket=next;intent.current=next;setChoice(next);}
    return true;
