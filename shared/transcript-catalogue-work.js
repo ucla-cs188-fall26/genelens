@@ -7,7 +7,7 @@ function sum(...terms){let total=0;for(const [factor,count]of terms){integer(cou
 export function estimateTranscriptCatalogue({models:M,exons:T,listEntries:L,properties:K,stringUnits:S,sources:P}){
  const retainedRows=sum([8,M],[2,T],[4,P],[1,8]),scratchRows=sum([4,M],[4,L],[2,K],[4,P],[1,16]);
  const retainedBytes=sum([1024,M],[96,T],[128,P],[2,S],[1,1024]);
- const reservation=Object.freeze({readers:0,transientBytes:sum([2048,M],[192,L],[32,K],[4,S],[256,P],[1,2048]),retainedBytes,rowSlots:sum([1,retainedRows],[1,scratchRows]),keySlots:sum([1,K],[4,M],[8,P],[1,16])});
+ const reservation=Object.freeze({readers:0,transientBytes:sum([2048,M],[192,L],[32,K],[8,S],[256,P],[1,2048]),retainedBytes,rowSlots:sum([1,retainedRows],[1,scratchRows]),keySlots:sum([1,K],[4,M],[8,P],[1,16])});
  return Object.freeze({reservation,retainedCost:Object.freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0})});
 }
 const existing=feature=>feature?.structuralAnnotation?.format==='bigGenePred'?{found:true,model:feature.structuralAnnotation.model}:feature?.details?.transcriptModel?.schema==='biolens-transcript-model/1'?{found:true,model:feature.details.transcriptModel}:feature?.schema==='biolens-transcript-model/1'?{found:true,model:feature}:{found:false};

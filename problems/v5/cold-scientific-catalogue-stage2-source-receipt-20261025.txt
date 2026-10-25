@@ -1,0 +1,76 @@
+Additive stage2 source checkpoint - NOT App/AA activation
+
+Clean worktree:
+D:/BioLens-Verification-Archive/worktrees/v5-cold-catalogue-stage2-20261025
+Base rootd2c744cb. No rejected0e generic-cache ancestry. Root runtime untouched.
+Prerequisite0761cf68 applies original411 support source and test controls to
+current root, preserving BOTH root catalogue-growth and incoming support tests
+when resolving overlap.2a650df7 adds reviewed9c late refresh+d250 state cancellation
+source;ad0517b1 corrects forwarded cold opt-in missing after fixture context merge.
+Original support positive first failed in log-a because flag was not forwarded;
+log-b1PASS646.4425ms after faithful fixture fix. This was not a product finding.
+
+b255c2e9 adds exact Work/estimator and endpoint;40dba93f requires actual native
+aborted flag for new observed lifetime;cf94b7c9 proves synthetic Event('abort')
+cannot retire current source while actual cancel DOES abort queued acquisition.
+Acquired support adds readonly native retirementSignal observation only. No source
+retirement authority, accounting release, or biological provenance granted there.
+
+Exact endpoint:
+prepareOwnedTranscriptCatalogue(originalFeatures,{scope,signal?,isCurrent,
+ schedule?,workQuantum?}) -> Promise<{models,counts,isCurrent(),release()}>
+Internal exact-array WeakMap lookup; captured ledger/actor/session primitive refs,
+no caller descriptor/JSON authority. Required captured scientific callback, source
+support/ledger qualification before AND after each slice/admission/publication.
+Inner scalar steps read private controller abort flag only; public core Work keeps
+its explicit caller currentness semantics. Native caller and captured source
+retirement cancel queued controller/derived admission, never borrow latest owner.
+Priority fixed existing'evidence', no caller priority escape or capacity change.
+
+Separately paid support acquisition -> controller envelope -> scalar cooperative
+counts -> output estimate/preflight -> exact cooperative parser -> retained paid
+output. Original paid support remains until result.release, as does derived model
+funding even after source/scientific retirement. No WeakMap parsed-model cache,
+no previous generation/output chain. Every failure/abort releases owned tickets;
+result.release idempotent. No implicit partial/empty authoritative result.
+
+Scope qualification: endpoint processes EVERY record of ONE current owned original
+feature array. It does not combine all AA sources, select overlapping models,
+deduplicate scientific identities, serialize request keys, or activate a worker.
+Those stages still require their own cost/ownership and live source proofs.
+Existing legacy reader/cache/parser exports and App/AA calls are unchanged.
+Unsupported owned exon-list object coercion refuses preparation honestly; source
+rows stay unchanged. Arbitrary/manual/Proxy arrays cannot gain owned admission.
+No generic nested graph or arbitrary-global-hook cache admission introduced.
+
+Actual source/parser constraints:
+Three existing model shortcuts preserve exact object identity. GenePred array
+starts/ends remain unchanged (including null/empty/nonfinite/sparse), string lists
+retain original nonempty-token Number semantics, invalid exon ranges not filtered.
+Raw object spread semantics including data '__proto__' preserved by defineProperty.
+New output arrays/models/exons freeze on publication; original borrowed models
+remain identical. Shared Work controller bounds across nested helpers, not merely
+outer row count. Cost constants/derivation in adjacent output-cost review file;
+final transient coefficient8S includes temporary string expansion allowance.
+
+Focused paths:
+node --test tests/transcript-catalogue-work.test.js
+ tests/automatic-evidence-catalog-handover-mounted.test.js
+Latest pre8S cohort54PASS2906.5558ms in audits/v5-stage2-initial-cohort-20261025-c.log.
+Includes original ordinary/selected scientific gates, support opt-in/refusal/
+mutation/retirement, pure16k complete legacy equivalence with shared64op receipts,
+single10000exon nested32op receipts, logical overflow/policy refusal, actual same
+ledger2model/4000model co-admission, filled-quota no-parser-before-grant, caller/
+source cancellation, sourceABA, completed-result retirement with funding retained,
+8 repeated generations, scheduler failure refund, unknown Proxy zero probes.
+
+Controlled actual4000 endpoint observed258-377ms and1030 yielded slices at quantum
+128; whole fixture includes strictwire retrieval and existing automatic pipeline.
+No <=50ms or browser frame/real-device acceptance. Earlier6P1F original candidate
+log-a retained: output was complete/equal, yield-phase assertion assumed a model
+boundary must coincide with a quantum boundary. Corrected to actual property/exon
+work receipts. Full original assertions/cohort still preserved.
+
+Next root review entire source/prerequisite/cost vectors before integration;
+final scalar8S check and frozen exact cohort appended after source finalization.
+No native/full/build/model jobs authored or launched by this lane.

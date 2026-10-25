@@ -1,0 +1,78 @@
+Stage2 output-based logical cost revision - API only, replaces provisional4D rows
+
+Root approved additive private generation endpoint decomposition, NOT old formula
+or AA/App activation. Original D-byte-derived row vector is rejected: text bytes
+are not model/exon row counts and routinely overprice sparse textual metadata.
+
+Actual parser obligation (automatic-analysis152-164):
+1 bigGenePred structural model;2 details.transcriptModel schema;3 direct schema:
+return existing model object unchanged. These need source-support aliases and
+catalogue slots, NOT copied exon objects/semantic strings.
+4 genePred: merge feature/details own properties, obtain starts/ends, check lengths
+and CDS numbers, construct ONE model plus starts.length exon objects. For ARRAY
+inputs list returns the same array UNCHANGED; string inputs split nonempty tokens
+and Number-convert without finite filtering. Gene display geneExonsWork filters
+array values/nonfinite and end<=start, so direct reuse WOULD change science. New
+transcriptModelWork must match these actual branches; reuse scheduler primitives
+only unless a shared low-level exact-list Work helper is separately reviewed.
+
+Input-only cooperative count phase while original support is paid:
+FIRST reserve a separate bounded controller/iterator envelope using existing
+estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}) on the same actual ledger;
+original source-support alias does not pay new controller allocation. Hold that
+controller grant and original support while final derived admission queues. After
+derived admission, transfer its continuing controller lifetime into the derived
+fixed retained cost before releasing the preliminary grant; cancel/error refunds
+both tickets and original support. No model/exon/output/index arrays or semantic
+strings are constructed while merely counting scalar fields.
+Use actual private support lookup internally, capture source/READ/fullscience.
+M=total candidate original rows (safe upper bound on returned models, no filtering).
+P=source headers/positional input arrays.
+T=total possible NEW genePred exon objects (starts array length, or count of
+ nonempty string comma tokens), zero for existing-model shortcut branches.
+L=total starts+ends numeric-list entries built from STRINGS only; arrays are aliases.
+K=total own-property slots of genePred feature+details merged raw objects (counting
+ duplicates is conservative); do not serialize keys or materialize key arrays.
+S=source string-unit upper bound for split text + candidate accession uppercase
+ work + at most800 string units/row from four bounded provenance slices. Fixed
+ phase policy literals/module constants are covered by per-model fixed cost.
+Unknown/manual/Proxy inputs remain original legacy path, no public registrar.
+JSON-owned unusual types retain exact original error/output semantics; if precise
+preflight for a coercion cannot be bounded, use explicit conservative byte-bound
+for that operation or honest owned preparation refusal, never a fake empty model.
+No inherited-hook or recursive shape safety memo is being introduced.
+
+Proposed virtual output vector (safe integer checked, not measured heap bytes):
+retainedBytes=1024M+96T+128P+2S+1024;
+retainedRows=8M+2T+4P+8;
+transientBytes=2048M+192L+32K+8S+256P+2048;
+scratchRows=4M+4L+2K+4P+16;
+keySlots=K+4M+8P+16;
+reservation.rowSlots=retainedRows+scratchRows, retained transfer transient/key0.
+Fixed per-row units cover model/provenance wrapper+catalogue/source aliases; T
+covers actual exon objects/slots; L covers split/filter/map scratch; K covers raw
+spread scratch, not semantic-key output.8S provides extra temporary string units
+for Unicode uppercase expansion in the unchanged verified-protein helper, rather
+than assuming one output code unit per accession input unit. This is still an
+explicit logical vector, not a measured JS heap-equivalence assertion.
+All original input aliases stay funded
+by retained source support until output owner release. No legacy WeakMap entry.
+
+Policy comparisons (original evidence limits1GiB retained/1.5GiB transient/
+4194304rows/1280Mi key units, unchanged; these are derived vector-only examples):
+M16000,T160000,L320000,K640000,S2000000,P1 => retained35,745,152;
+transient130,690,304; rowSlots3,072,032; keys704,024. Fits standalone limits.
+For numeric ARRAY starts/ends L0, same other bounds => rowSlots1,792,032.
+M20000 shortcut aliases,T/L/K/S0,P1 => retained20,481,152;
+transient40,962,304; rowSlots240,032; keys80,024. Fits standalone limits.
+M1,T1000000,L2000000,K40,S20000000,P1 => rowSlots10,000,124: REFUSED
+without model truncation or capacity increase. Source observations remain intact.
+Standalone fit is NOT proof of actual live headroom; next tests must reserve real
+vector alongside actual producer/support funding and prove queue/refusal/refund.
+
+Before implementation freeze: pure exact-count/vector/overflow tests; actual owned
+producer2model admission positive and full ordinary quota pending/refusal;16k full
+source/model equivalence with numeric arrays+string lists and single nested model
+yield controls; all three shortcut aliases unchanged; NaN/empty/sparse/manual
+legacy equivalence; no generic accessor/proxy registration; repeated lifecyclezero.
+No AA/App activation until root reads estimator/parser/endpoint and actual proofs.
