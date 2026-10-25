@@ -48,3 +48,11 @@ test('duplicate and nameless Frame accessible names identify original coordinate
  const f=fixture();f.data.tracks[0].features=[...f.data.tracks[0].features,...f.data.tracks[0].features,{id:'unnamed',start:21,end:25}];
  await mountedChrome('FeatureList',{...f,onSelect:()=>{}},async({all})=>{const labels=all.filter(node=>node.type==='button'&&node.props['aria-label']?.startsWith('Frame ')).map(node=>node.props['aria-label']);assert.equal(labels.length,3);assert.equal(new Set(labels).size,3);assert.ok(labels.every(label=>label.includes('SIMULATED source')));assert.match(labels[0],/11.*20/);assert.match(labels[2],/22.*25/);},{componentExport:'FeatureList'});
 });
+
+test('scientific gate reentry into a meaningful filter intent cannot dispatch old Frame in the same event',async()=>{
+ const f=fixture(),calls=[];let reenter=null;f.data.tracks[0][AUTOMATIC_PRESENTATION_GATE]={isCurrent(){const callback=reenter;reenter=null;callback?.();return true;},subscribe:()=>()=>{}};
+ await mountedChrome('FeatureList',{...f,onSelect:(...args)=>calls.push(args)},async({all,render})=>{
+  const frame=all.find(frameName),input=all.find(node=>node.type==='input');reenter=()=>input.props.onChange({target:{value:'Original'}});await act(async()=>frame.props.onClick({}));assert.equal(calls.length,0);
+  const current=await render({});await act(async()=>current.find(frameName).props.onClick({}));assert.equal(calls.length,1);
+ },{componentExport:'FeatureList'});
+});
