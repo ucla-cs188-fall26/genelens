@@ -9,7 +9,7 @@ import {ActionStatusText} from './ActionStatus.js';
 import {TRACK_COLORS} from './SequenceTracks.jsx';
 import {useImmersivePanelClearance} from './use-immersive-panel-clearance.js';
 
-export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,scaleSettingsCatalog,onNew,onExport}) {
+export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,referenceUnavailableReason,onReferenceRetry,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,scaleSettingsCatalog,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
   const panelRef=useImmersivePanelClearance(scrollRef,{enabled:open&&layout==='immersive'});
   const overlayRows=overlaySettingsSnapshot?.rows||readOverlaySettingsSnapshot(workspaceId,{overlays,tracks}).rows;
@@ -62,7 +62,7 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
                 "User-created sequence"}
             </small>
           </div>
-          <ReferenceSequencePicker key={assembly} assembly={assembly} sequences={referenceSequences} disabled={referenceDisabled} onOpen={onReferenceOpen}/>
+          <ReferenceSequencePicker key={assembly} assembly={assembly} sequences={referenceSequences} disabled={referenceDisabled} onOpen={onReferenceOpen} unavailableReason={referenceUnavailableReason||(assembly==='custom'?'Reference sequence browsing is unavailable for custom DNA.':undefined)} onRetry={onReferenceRetry}/>
           <div className="sidebar-section">
             <div className="sidebar-heading">
               <span className="eyebrow" ref={destination.headingRef} tabIndex={-1} data-settings-destination="settings.layers">ANNOTATION LAYERS</span>
