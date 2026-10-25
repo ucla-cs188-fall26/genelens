@@ -52,7 +52,8 @@ const flush = async () => {
 async function fixture(run, {
   actualChild = false,
   twoModels = false,
-  qualifiedReads = true
+  qualifiedReads = true,
+  claimedReadScope = null
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -432,7 +433,7 @@ async function fixture(run, {
         domain: 'project',
         referenceAccess: pair.scientific,
         referenceReadAccess: access,
-        referenceReadScope: qualifiedReads?requiredRead:null,
+        referenceReadScope: qualifiedReads?(claimedReadScope??requiredRead):null,
         referenceDependency: childDependency
       });
     current = {
@@ -504,8 +505,10 @@ async function fixture(run, {
       await render();
     }
     assert.equal(current.access?.isCurrent(), true);
-    assert.ok(requests.some(row => !row.url.searchParams.has('context')));
-    assert.ok(requests.some(row => row.url.searchParams.get('context') === 'transcript-tool'));
+    if(!claimedReadScope){
+      assert.ok(requests.some(row => !row.url.searchParams.has('context')));
+      assert.ok(requests.some(row => row.url.searchParams.get('context') === 'transcript-tool'));
+    }
     await run({
       get current() {
         return current;
@@ -699,3 +702,14 @@ test('unqualified paired input retains original ordered full-scientific physical
   assert.deepEqual(f.current.parsedModels.map(model=>model.id),['chosen-b','chosen']);
   assert.ok(ordinary.every(row=>row.signal.aborted),'unqualified path must retain its original ordered request lifetime');
 },{actualChild:true,twoModels:true,qualifiedReads:false}));
+
+for(const [name,claimedReadScope] of [
+  ['missing',{qualified:true}],
+  ['null',{qualified:true,isCurrent:null}],
+  ['boolean',{qualified:true,isCurrent:true}],
+  ['string',{qualified:true,isCurrent:'current'}]
+])test('claimed-qualified '+name+' read predicate refuses actual remote IO without full fallback',()=>fixture(async f=>{
+  assert.equal(f.current.scientificAccess.isCurrent(),true,'full scientific access remains valid, so absence of fallback is meaningful');
+  assert.equal(f.current.requiredRead.qualified,true,'actual producer scope is complete; malformed prop is isolated to the hook boundary');
+  assert.equal(f.requests.length,0,'claimed qualification without a callable read owner cannot borrow scientific acquire');
+},{actualChild:true,twoModels:true,claimedReadScope}));
