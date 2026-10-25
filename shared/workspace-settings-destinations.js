@@ -53,7 +53,10 @@ const leafRows=[
  ['layout.tools-width','Tool panel width','layout tools width pixels','layout'],
  ['layout.density','Tool shelf density','layout shelf density compact comfortable','layout'],
  ['layout.reset','Reset this layout arrangement','layout reset arrangement local','layout'],
- ...arrangementShelf.flatMap(item=>['earlier','later'].map(direction=>[`layout.shelf.${item.id}.${direction}`,`Move ${item.label} ${direction}`,`layout shelf reorder ${item.label.toLowerCase()} ${direction}`,'layout']))
+ ...arrangementShelf.flatMap(item=>[
+  ...['earlier','later'].map(direction=>[`layout.shelf.${item.id}.${direction}`,`Move ${item.label} ${direction}`,`layout shelf reorder ${item.label.toLowerCase()} ${direction}`,'layout']),
+  [`layout.shelf.${item.id}.pinned`,`Keep ${item.label} in tool shelf`,`layout shelf pin visibility ${item.label.toLowerCase()}`,'layout']
+ ])
 ];
 export const workspaceSettingsLeaves=Object.freeze(leafRows.map(([name,label,keywords,group,prerequisite=null])=>{
  const id=`settings.${name}`,panel=group==='history'?'history':group==='appearance'?'workspace-menu':group==='layout'?'layout-arrangement':group==='navigation'?'scene-controls':group==='status'?'workspace-status':'automatic';

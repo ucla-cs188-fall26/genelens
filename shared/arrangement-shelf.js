@@ -9,4 +9,4 @@ export function normalizeShelfPins(value){
  const chosen=new Set(value.slice(0,100).filter(id=>typeof id==='string'));
  return arrangementShelf.filter(row=>chosen.has(row.id)).map(row=>row.id);
 }
-export const shelfSettingId=(label,direction)=>{const item=arrangementShelf.find(row=>row.label===label);return item&&['earlier','later'].includes(direction)?`settings.layout.shelf.${item.id}.${direction}`:null;};
+export const shelfSettingId=(label,direction)=>{const item=arrangementShelf.find(row=>row.label===label);return item&&['earlier','later','pinned'].includes(direction)?`settings.layout.shelf.${item.id}.${direction}`:null;};
