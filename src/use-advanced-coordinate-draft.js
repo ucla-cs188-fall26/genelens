@@ -36,9 +36,9 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  const invalidate=()=>{intent.current={};publish(intent.current);};
  const change=(field,text)=>{
   if(!['start','end'].includes(field)||typeof text!=='string'||!live())return false;
-  const raw=store.value(entry)??initial();if(raw[field]===text)return true;
+  const raw=store.value(entry)??initial(),fieldReceipt=store.receipt(entry);if(raw[field]===text)return true;
   invalidate();const owner=committed.current;owner.onDraftIntent?.();
-  if(!live()||committed.current!==owner)return false;
+  if(!live()||committed.current!==owner||!store.receiptCurrent(fieldReceipt))return false;
   store.set(entry,{...raw,[field]:text});return true;
  };
  const commit=(mode='range')=>{
@@ -46,7 +46,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
   if(value.status!=='ready')return false;
   if(value.range.start===range.start&&value.range.end===range.end)return true;
   const accepted={owner:committed.current,entry,fieldReceipt:store.receipt(entry)};admission.current=accepted;
-  try{const receipt=writer(value.range);return pending.current?.receipt===receipt&&selectionIntent.isWriteReceiptCurrent(receipt,writer)&&currentSource();}
+  try{const receipt=writer(value.range);return pending.current?.receipt===receipt&&selectionIntent.isWriteReceiptCurrent(receipt,writer)&&currentSource()&&selectionIntent.isWriteReceiptCurrent(receipt,writer)&&store.receiptCurrent(accepted.fieldReceipt);}
   finally{if(admission.current===accepted)admission.current=null;}
  };
  const revert=field=>{
