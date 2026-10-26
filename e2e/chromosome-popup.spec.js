@@ -33,13 +33,17 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
   });
   await page.goto('/');
   const viewport=page.viewportSize(),shortAtlas=level==='genome'&&viewport.width<=760&&viewport.height<=650;
-  if(shortAtlas){
+  if(shortAtlas&&layout!=='immersive'){
     // Short-screen atlas meaning lives in the deliberate Scene controls dialog,
     // checked below after the unchanged native chromosome inspection. Readiness
     // must observe the actual renderer/targets, not a deliberately retracted HUD.
     await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
     await expect(page.locator('button.atlas-chromosome-label')).toHaveCount(24);
     await expect(page.locator('.short-scene-hud').getByRole('button',{name:'Scene controls',exact:true})).toBeVisible();
+  }else if(shortAtlas){
+    await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+    await expect(page.locator('button.atlas-chromosome-label')).toHaveCount(24);
+    await expect(page.getByRole('button',{name:'Workspace menu',exact:true})).toBeVisible();
   }else await expect(page.getByText(level==='genome'?/Reference chromosome atlas ·/:/Ctrl-click chromosome to explore/)).toBeVisible();
   return {work,errors};
 }
@@ -123,27 +127,34 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
  await page.setViewportSize({width,height});
  const {work,errors}=await fixture(page,'genome',{hints:true,layout}),span=work.state.view.span;
  await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
- const help=page.locator('.first-use-hints');await expect(help).toBeVisible();
- const scene=await page.locator('.scene').boundingBox(),helpBox=await help.boundingBox();expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(scene.y+1);expect(helpBox.x).toBeGreaterThanOrEqual(0);expect(helpBox.x+helpBox.width).toBeLessThanOrEqual(width);expect(scene.height).toBeGreaterThan(0);
+ const help=page.locator('.first-use-hints'),chrome=layout==='studio'?help:page.locator('.immersive-topbar'),helpEntry=layout==='studio'?help.getByRole('button',{name:'Workspace hints',exact:true}):page.getByRole('button',{name:'Workspace menu',exact:true});
+ if(layout==='studio')await expect(help).toBeVisible();else await expect(help).toHaveCount(0);
+ const scene=await page.locator('.scene').boundingBox(),helpBox=await chrome.boundingBox();expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(scene.y+1);expect(helpBox.x).toBeGreaterThanOrEqual(0);expect(helpBox.x+helpBox.width).toBeLessThanOrEqual(width);expect(scene.height).toBeGreaterThan(0);
  const labels=page.locator('button.atlas-chromosome-label');await expect(labels).toHaveCount(24);await expect.poll(()=>labels.evaluateAll(elements=>elements.every(element=>{const r=element.getBoundingClientRect();return r.width>0&&r.height>0&&element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}))).toBe(true);
  await expect(page.getByRole('dialog',{name:'Navigation and editing hints',exact:true})).toHaveCount(0);
+ // A keyboard-focused viewer keeps its reset cue, including focus moving into
+ // the cue. A physical atlas click must not reveal that cue over its target.
+ await page.keyboard.press('Tab');await page.locator('.scene').focus();const keyboardHint=page.locator('#viewer-keyboard-hint');await expect(keyboardHint).toBeVisible();const keyboardReset=keyboardHint.getByRole('button',{name:'Reset navigation view',exact:true});await keyboardReset.focus();await expect(keyboardHint).toBeVisible();await keyboardReset.press('Enter');
  await page.getByRole('button',{name:'Select chr17',exact:true}).click();
  const card=page.getByRole('article',{name:'Anchored feature details',exact:true});
  await expect(card.locator('header strong')).toHaveText('chr17');
- await expect.poll(async()=>{const a=await card.boundingBox(),b=await help.boundingBox();return !!a&&!!b&&(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y);}).toBe(true);
- for(const button of [card.getByRole('button',{name:'Close feature card',exact:true}),help.getByRole('button',{name:'Workspace hints',exact:true})])expect(await button.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
- await help.getByRole('button',{name:'Workspace hints',exact:true}).click();const hints=page.getByRole('dialog',{name:'Navigation and editing hints',exact:true}),guidance=hints.locator('.first-use-hints-text');await expect(hints).toBeVisible();await expect(guidance).toContainText('With a mouse, drag empty space to rotate; hold the right or middle button to pan.');await expect(guidance).toContainText('After closing this dialog, with workspace focus: F frames the selection and Home frames opened DNA.');await expect(guidance).toHaveAttribute('tabindex','0');if(height===520){await page.setViewportSize({width,height:360});await expect.poll(()=>guidance.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);await guidance.focus();await guidance.press('End');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1)).toBe(true);await guidance.press('Home');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop)).toBe(0);}const gotIt=hints.getByRole('button',{name:'Got it',exact:true});await gotIt.scrollIntoViewIfNeeded();expect(await gotIt.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);await gotIt.click();await expect(hints).toHaveCount(0);await expect(help).toHaveCount(0);if(height===520)await page.setViewportSize({width,height});
+ await expect(keyboardHint).toBeHidden();
+ await expect.poll(async()=>{const a=await card.boundingBox(),b=await chrome.boundingBox();return !!a&&!!b&&(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y);}).toBe(true);
+ for(const button of [card.getByRole('button',{name:'Close feature card',exact:true}),helpEntry])expect(await button.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+ if(layout==='immersive'){await helpEntry.click();const menu=page.getByRole('dialog',{name:'Workspace menu',exact:true});await menu.locator('summary').filter({hasText:/^Help$/}).click();await menu.getByRole('button',{name:'Navigation and editing hints',exact:true}).click();}
+ if(layout==='studio')await helpEntry.click();const hints=page.getByRole('dialog',{name:'Navigation and editing hints',exact:true}),guidance=hints.locator('.first-use-hints-text');await expect(hints).toBeVisible();await expect(guidance).toContainText('With a mouse, drag empty space to rotate; hold the right or middle button to pan.');await expect(guidance).toContainText('After closing this dialog, with workspace focus: F frames the selection and Home frames opened DNA.');await expect(guidance).toHaveAttribute('tabindex','0');if(height===520){await page.setViewportSize({width,height:360});await expect.poll(()=>guidance.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);await guidance.focus();await guidance.press('End');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1)).toBe(true);await guidance.press('Home');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop)).toBe(0);}const gotIt=hints.getByRole('button',{name:'Got it',exact:true});await gotIt.scrollIntoViewIfNeeded();expect(await gotIt.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);await gotIt.click();await expect(hints).toHaveCount(0);await expect(help).toHaveCount(0);if(height===520)await page.setViewportSize({width,height});
  await expect(card.locator('header strong')).toHaveText('chr17');await card.getByRole('button',{name:'Close feature card',exact:true}).click();
  expect(work.state.view.span).toBe(span);expect(work.state.chrom).toBe('chr1');expect(errors).toEqual([]);
  if(height===520){
   const canvas=await page.locator('.scene canvas').elementHandle(),sceneHandle=await page.locator('.scene').elementHandle(),hud=page.locator('.short-scene-hud');
-  await expect(hud).toBeVisible();
-  const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox(),hudBounds=await hud.boundingBox();
-  expect(hudBounds.height).toBe(44);
-  expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);
+  if(layout==='studio')await expect(hud).toBeVisible();else await expect(hud).toHaveCount(0);
+  const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox();
+  if(layout==='studio'){const hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);}
+  else{const header=await page.locator('.immersive-topbar').boundingBox(),entry=await page.getByRole('button',{name:'Workspace menu',exact:true}).boundingBox();expect(entry.height).toBeGreaterThanOrEqual(44);expect(sceneBounds.y).toBeGreaterThanOrEqual(header.y+header.height);}
   expect(Math.abs(canvasBounds.y-sceneBounds.y)).toBeLessThan(1);
   expect(Math.abs(canvasBounds.height-sceneBounds.height)).toBeLessThan(1);
-  await hud.getByRole('button',{name:'Scene controls',exact:true}).click();
+  if(layout==='studio')await hud.getByRole('button',{name:'Scene controls',exact:true}).click();
+  else{await page.getByRole('button',{name:'Workspace menu',exact:true}).click();await page.getByRole('dialog',{name:'Workspace menu',exact:true}).getByRole('button',{name:'Scene controls',exact:true}).click();}
   const controls=page.getByRole('dialog',{name:'Scene controls',exact:true});
   await expect(controls.getByRole('button',{name:'Genome',exact:true})).toBeVisible();
   await expect(controls).toContainText('Reference chromosome atlas · lengths scaled to bp · not physical folding');
@@ -158,7 +169,7 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   await expect(label).toBeVisible();await label.fill('Resize-retained preparation');
   const labelHandle=await label.elementHandle();
   await page.setViewportSize({width,height:844});await expect(hud).toBeHidden();await expect(label).toHaveValue('Resize-retained preparation');
-  await page.setViewportSize({width,height});await expect(hud).toBeVisible();await expect(label).toHaveValue('Resize-retained preparation');
+  await page.setViewportSize({width,height});if(layout==='studio')await expect(hud).toBeVisible();else await expect(page.getByRole('button',{name:'Workspace menu',exact:true})).toBeVisible();await expect(label).toHaveValue('Resize-retained preparation');
   expect(await labelHandle.evaluate(node=>node.isConnected&&node===document.querySelector('input[aria-label="Name highlighted DNA annotation"]'))).toBe(true);
   expect(await canvas.evaluate(node=>node.isConnected&&node===document.querySelector('.scene canvas'))).toBe(true);
   expect(await sceneHandle.evaluate(node=>node.isConnected&&node===document.querySelector('.scene'))).toBe(true);
@@ -175,4 +186,5 @@ for(const layout of ['studio','immersive'])for(const width of [1440,760,390])tes
  for(let i=0;i<boxes.length;i++)for(let k=i+1;k<boxes.length;k++){const a=boxes[i],b=boxes[k];expect(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,`${a.name} intersects ${b.name}`).toBeTruthy();}
  const label=page.getByRole('button',{name:'Select chr18',exact:true});await expect(label).toBeVisible();expect(await label.evaluate(element=>{const b=element.getBoundingClientRect();return element.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})).toBe(true);const description=await label.getAttribute('aria-description');await label.click();const card=page.getByRole('article',{name:'Anchored feature details'});await expect(card.locator('header strong')).toHaveText('chr18');await expect(card).toContainText(description);expect(work.state.chrom).toBe(before.chrom);expect(work.state.view.span).toBe(before.span);if(width<=600){await expect(label.locator('.atlas-chromosome-size')).toBeHidden();await expect(label.locator('.atlas-chromosome-status')).toBeHidden();}else{await expect(label.locator('.atlas-chromosome-size')).toBeVisible();await expect(label.locator('.atlas-chromosome-status')).toBeVisible();}expect(errors).toEqual([]);await page.screenshot({path:testInfo.outputPath(`atlas-labels-${layout}-${width}.png`)});
 });
+
 
