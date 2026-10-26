@@ -165,7 +165,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                           </button>
                         </div>
                         {review.unavailable&&<p>{mutationUnavailableReason||review.unavailable}</p>}
-                        {coordinateNotice?.owner===reviewScope?.owner&&<p role="status">{coordinateNotice.text}</p>}
+                        {coordinateNotice&&coordinateNotice.owner===reviewScope?.owner&&<p role="status">{coordinateNotice.text}</p>}
                         {review.review?<AdvancedEditComparison comparisonRef={review.comparisonRef} headingRef={review.headingRef} review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}
                         <small>
                           Edits apply to the open sequence and are saved with
