@@ -4,7 +4,7 @@ import {RecoveryInventory} from './ActionStatus.js';
 import OriginalOperationRecovery from './OriginalOperationRecovery.jsx';
 import PreservedConflictApplication from './PreservedConflictApplication.jsx';
 
-export default function RecoveryConflictDialog({store,identity,readLocalEntries,conflicts,range,readOnly,events=[],syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportAll,onExportEntry,onArchive,onResolve,onPrepareConflict,onConfirmConflict,reviewScope,onClose}) {
+export default function RecoveryConflictDialog({store,identity,readLocalEntries,conflicts,range,readOnly,events=[],syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportAll,onExportEntry,onArchive,onResolve,onPrepareConflict,onConfirmConflict,reviewScope,readConflictAttempt,subscribeConflictAttempts,conflictAttemptsSnapshot,onReadConflictStatus,onClose}) {
   return <Modal title="Recovery & conflicts" onClose={onClose}>
     <RecoveryInventory store={store} identity={identity}>{recoveryCount=>{
       let entries=[],inventoryError='';
@@ -22,6 +22,6 @@ export default function RecoveryConflictDialog({store,identity,readLocalEntries,
       </article>)}
     </>;}}</RecoveryInventory>
     {conflicts.filter(conflict=>conflict.status==='open').length===0&&<p>No unresolved server conflicts. Local original requests and uncertain outcomes are listed above.</p>}
-    {conflicts.filter(conflict=>conflict.status==='open').map(conflict=><PreservedConflictApplication key={conflict.id} conflict={conflict} range={range} readOnly={readOnly} onResolve={onResolve} onPrepareConflict={onPrepareConflict} onConfirmConflict={onConfirmConflict} reviewScope={reviewScope}/>)}
+    {conflicts.filter(conflict=>conflict.status==='open').map(conflict=><PreservedConflictApplication key={conflict.id} conflict={conflict} range={range} readOnly={readOnly} onResolve={onResolve} onPrepareConflict={onPrepareConflict} onConfirmConflict={onConfirmConflict} reviewScope={reviewScope} readConflictAttempt={readConflictAttempt} subscribeConflictAttempts={subscribeConflictAttempts} conflictAttemptsSnapshot={conflictAttemptsSnapshot} onReadConflictStatus={onReadConflictStatus}/>)}
   </Modal>;
 }
