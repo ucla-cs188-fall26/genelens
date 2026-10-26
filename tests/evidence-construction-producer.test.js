@@ -124,12 +124,13 @@ test('reentrant grant release refuses a metadata transfer after the ownership ca
  assert.deepEqual(ledger.diagnostics().used,zero);
 });
 
-test('reentrant second ownership callback cannot create two metadata holders',async()=>{
+test('unconditional reentrant ownership callback terminates without creating two metadata holders',async()=>{
  let predicate=()=>true;const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>predicate(),capacity,foregroundReserve:zero});
  const scope={ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence'},context=await acquireEvidenceConstructionSupport(scope);let payload,nested,held,calls=0;
  await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){payload=value;}});
- predicate=()=>{if(++calls===2)nested=retainEvidenceConstructionBounds(payload,scope);return true;};
+ predicate=()=>{calls++;nested=retainEvidenceConstructionBounds(payload,scope);return true;};
  held=retainEvidenceConstructionBounds(payload,scope);assert.ok(held);assert.equal(nested,null);
+ assert.equal(calls,1,'claimed lookup refuses before a recursive ownership predicate');
  predicate=()=>{held.release();return true;};assert.equal(held.isCurrent(),false);
  predicate=()=>true;context.release();assert.deepEqual(ledger.diagnostics().used,zero);
 });

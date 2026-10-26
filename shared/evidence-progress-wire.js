@@ -26,7 +26,7 @@ const constructionCost=Object.freeze({readers:0,transientBytes:21504,retainedByt
 const constructionRetained=Object.freeze({readers:0,transientBytes:0,retainedBytes:11264,rowSlots:176,keySlots:0});
 const finishConstructionTicket=ticket=>{if(!ticket)return;const state=ticket.snapshot().status;ticket.release();if(state==='admitted'||state==='retiring')ticket.finish();};
 export async function acquireEvidenceConstructionSupport({ledger,actorId,sessionToken,isCurrent,priority,signal}={}){
- const scope=Object.freeze({ledger,actorId,sessionToken});
+ const scope=constructionFreeze({ledger,actorId,sessionToken});
  const current=()=>{try{return !signal?.aborted&&ledger.owns(scope)===true&&isCurrent()===true;}catch{return false;}};
  if(!current()||!['foreground','structure','evidence'].includes(priority))return null;
  let ticket,pin;
@@ -36,27 +36,27 @@ export async function acquireEvidenceConstructionSupport({ledger,actorId,session
   const snapshot=ticket.snapshot();
   if(snapshot.status!=='admitted'&&snapshot.waitingFor!=='confirmation'){Promise.resolve(ticket.ready).catch(()=>{});return null;}
   await awaitEvidenceOwnership(ticket.ready,signal);if(!current())return null;
-  pin=ticket.retain({token:Object.freeze({}),cost:constructionRetained});
+  pin=ticket.retain({token:constructionFreeze({}),cost:constructionRetained});
   constructionContexts??=new ConstructionWeakMap();constructionPayloads??=new ConstructionWeakMap();
   let references=1,closed=false;const payloads=[],heldPin=pin;
   const state={scope,payloads,live(){try{return !closed&&ledger.owns(scope)===true&&!closed;}catch{return false;}},retain(){if(!state.live())return null;references++;return release;}};
   function release(){if(--references!==0||closed)return;closed=true;for(let index=0;index<payloads.length;index++){const payload=constructionApply(constructionDeref,payloads[index],[]);if(payload)deleteConstruction(constructionPayloads,payload);}payloads.length=0;heldPin.release();}
-  const cap=Object.freeze({release(){if(getConstruction(constructionContexts,cap)!==state)return;deleteConstruction(constructionContexts,cap);release();}});
+  const cap=constructionFreeze({release(){if(getConstruction(constructionContexts,cap)!==state)return;deleteConstruction(constructionContexts,cap);release();}});
   setConstruction(constructionContexts,cap,state);pin=null;
   return cap;
  }catch{return null;}finally{pin?.release();finishConstructionTicket(ticket);}
 }
 function bindConstructionPayload(context,payload,bounds){
  const state=getConstruction(constructionContexts,context);if(!state?.live()||!bounds||!constructionEnvironmentCurrent()||state.payloads.length>=8)return;
- const value=Object.freeze({maxOwnStringKeys:bounds.maxOwnStringKeys,maxOwnKeyUnits:bounds.maxOwnKeyUnits,maxOwnSymbols:0});
+ const value=constructionFreeze({maxOwnStringKeys:bounds.maxOwnStringKeys,maxOwnKeyUnits:bounds.maxOwnKeyUnits,maxOwnSymbols:0});
  setConstruction(constructionPayloads,payload,{state,bounds:value,claimed:false});state.payloads.push(new ConstructionWeakRef(payload));
 }
 function constructionScopeKeyMatches(scope,state,key){const expected=scope&&constructionDescriptor(scope,key);return !!expected&&constructionHasOwn(expected,'value')&&expected.value===state.scope[key];}
 export function retainEvidenceConstructionBounds(payload,scope){
  const entry=getConstruction(constructionPayloads,payload);if(!entry)return null;
  if(!constructionScopeKeyMatches(scope,entry.state,'ledger')||!constructionScopeKeyMatches(scope,entry.state,'actorId')||!constructionScopeKeyMatches(scope,entry.state,'sessionToken'))return null;
- if(!entry.state.live()||entry.claimed)return null;
- // Reserve the one holder BEFORE a potentially reentrant ownership predicate.
+ if(entry.claimed)return null;
+ // Reserve the one holder BEFORE ANY potentially reentrant ownership predicate.
  entry.claimed=true;const release=entry.state.retain();if(!release){entry.claimed=false;return null;}let released=false;
  return constructionFreeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live()&&!released,release(){if(released)return;released=true;entry.claimed=false;release();}});
 }
