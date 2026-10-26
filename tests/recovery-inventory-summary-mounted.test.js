@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import {act} from 'react';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
-import {workspaceFieldStore as store} from '../src/workspace-field-owner.js';
+import {workspaceFieldStore as store,activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {makeSketchPreparation,makeSketchSubmission,sketchPayloadDigest} from '../shared/sketch-preparation-draft.js';
 const payload={start:1,end:3,label:'Retained',strand:'+',color:'#123456'};
-async function fixture(run,{active=true,unknown=true,dialog=false}={}){
+async function fixture(run,{active=true,unknown=true,dialog=false,retireAt=null}={}){
  const previous=globalThis.localStorage,storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key),key:index=>[...storage.keys()][index]??null,get length(){return storage.size;}};
  const identity={workspaceId:'summary-'+crypto.randomUUID(),userId:'actor-'+crypto.randomUUID()},actor=createVerifiedToolActor(active?identity.userId:'other-actor'),owner=JSON.stringify([identity.userId,identity.workspaceId]),f={identity,reads:0,entries:[],journalError:null,entry:null,storage,storageApi:globalThis.localStorage,beforeEntries:store.diagnostics().entries};
  if(active){f.entry=store.acquire(owner,'sketch-preparation:inline-highlight','input',null);if(unknown)store.set(f.entry,makeSketchPreparation(identity,'inline-highlight',null,[makeSketchSubmission(identity,'inline-highlight',{operationId:'unknown-original',draftId:'original-draft',generation:0,payloadDigest:sketchPayloadDigest(payload)})]));}
- try{return await mountedChrome(dialog?'RecoveryConflictDialog':'OriginalOperationRecovery',{identity,events:[],serverConflicts:[],...(dialog?{conflicts:[],store:createActionStatus(()=>identity),range:{start:0,end:1},readOnly:true,onClose(){}}:{}),readLocalEntries:()=>{f.reads++;if(f.journalError)throw Error(f.journalError);return f.entries;}},context=>run({...context,f,actor}));}finally{actor.retire();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+ if(retireAt==='storage'){const get=f.storageApi.getItem;let once=true;f.storageApi.getItem=key=>{if(once){once=false;activateWorkspaceFieldActor('retired-during-storage');}return get(key);};}
+ try{return await mountedChrome(dialog?'RecoveryConflictDialog':'OriginalOperationRecovery',{identity,events:[],serverConflicts:[],...(dialog?{conflicts:[],store:createActionStatus(()=>identity),range:{start:0,end:1},readOnly:true,onClose(){}}:{}),readLocalEntries:()=>{f.reads++;if(retireAt==='journal')activateWorkspaceFieldActor('retired-during-journal');if(f.journalError)throw Error(f.journalError);return f.entries;}},context=>run({...context,f,actor}));}finally{actor.retire();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 }
 const summary=env=>env.nativeNodes().find(node=>node.props['aria-label']==='Recovery summary');
 
@@ -34,3 +35,6 @@ test('storage read failure stays partial and does not remove any original privat
 test('actual Recovery dialog forwards the same existing server inventory to its one subscribed original reader',()=>fixture(async({env,f,render})=>{
  assert.equal(f.reads,1);assert.match(chromeText(summary(env)),/Open server conflicts: 0/);const prior=f.reads;await render({conflicts:[{id:'retained-server',status:'open',payload:{sequence:'TT'},parentRevision:0,actor:f.identity.userId}]});assert.equal(f.reads,prior+1);assert.match(chromeText(summary(env)),/Open server conflicts: 1/);assert.match(chromeText(summary(env)),/Outcome-unknown references: 1/);
 },{dialog:true}));
+
+test('actor retirement during private storage acquisition prevents any journal read',()=>fixture(async({env,f})=>{assert.equal(f.reads,0);assert.match(chromeText(summary(env)),/Inventory: unavailable/);assert.doesNotMatch(chromeText(summary(env)),/Outcome-unknown references: 0/);},{retireAt:'storage'}));
+test('actor retirement inside journal reader discards its inventory rather than publishing ready empty',()=>fixture(async({env})=>{assert.match(chromeText(summary(env)),/Inventory: unavailable/);assert.equal(env.nativeNodes().some(node=>chromeText(node).includes('No queued original requests')),false);},{retireAt:'journal',unknown:false}));
