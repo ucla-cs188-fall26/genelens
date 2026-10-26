@@ -1,9 +1,16 @@
 import React from 'react';
 import Modal from './WorkspaceModal.jsx';
+import {navigationHints} from '../shared/navigation-hints.js';
 
-export default function NavigationHintsDialog({onClose,onDismiss}){
+export default function NavigationHintsDialog({onClose,onDismiss,mode,readOnly,replaying,level,scope,readCommand,onCommand}){
+ const hints=navigationHints({mode,readOnly,replaying,level});
+ const links=['view.tool.orbit','annotate.select','view.head-on','view.dock'].map(id=>readCommand?.(id)).filter(Boolean);
  return <Modal title="Navigation and editing hints" onClose={onClose}>
-  <div className="first-use-hints-text" tabIndex={0} aria-label="Schematic genome workspace guidance"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p></div>
+  <div className="first-use-hints-text" tabIndex={0} aria-label="Schematic genome workspace guidance"><strong>{hints.modeLabel}</strong><p>{hints.interaction}</p><p>{hints.precision}</p><p>{hints.keyboard}</p><p>{hints.input}</p></div>
+  <div aria-label="Related workspace commands">{links.map(command=><div key={command.id}>
+   <button type="button" disabled={!command.enabled} onClick={()=>{if(scope?.isCurrent()!==true)return;const current=readCommand?.(command.id);if(current?.enabled&&scope.isCurrent()===true)onCommand?.(command.id);}}>{command.label}</button>
+   {!command.enabled&&<small>{command.disabledReason}</small>}
+  </div>)}</div>
   <button type="button" onClick={onDismiss}>Got it</button>
  </Modal>;
 }

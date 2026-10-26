@@ -1078,6 +1078,23 @@ export default function App() {
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
+  const hintsOpening=modal==='workspace-hints'?captureModalSession():null;
+  const hintsOwner=useMemo(()=>({}),[commandSession,commandActor,commandWorkspace,commandGeneration,historyIndex,hintsOpening]);
+  const committedHintsOwner=useRef(null);
+  useInsertionEffect(()=>{committedHintsOwner.current=hintsOwner;return()=>{if(committedHintsOwner.current===hintsOwner)committedHintsOwner.current=null;};},[hintsOwner]);
+  const hintsScope={isCurrent:()=>!!hintsOpening&&committedHintsOwner.current===hintsOwner&&authIdentity.current===commandSession&&isCommandOwnerCurrent()&&workspaceHasMember(workRef.current,commandActor)&&settingsSourceGuard(workRef.current)&&isCurrentModalSession(hintsOpening)&&committedHintsOwner.current===hintsOwner};
+  function closeNavigationHints(){if(hintsScope.isCurrent())setModal(null);}
+  function dismissNavigationHints(){
+    if(!hintsScope.isCurrent())return;
+    try{localStorage.setItem('biolens:hints-dismissed','1');}catch{if(hintsScope.isCurrent())setNotice('The hint preference could not be saved on this device.');}
+    if(!hintsScope.isCurrent())return;setHintOpen(false);setModal(null);
+  }
+  function invokeHintCommand(id){
+    if(!['view.tool.orbit','annotate.select','view.head-on','view.dock'].includes(id)||!hintsScope.isCurrent())return;
+    const command=workspaceCommands.readCommand(id);
+    if(!command?.enabled||!hintsScope.isCurrent())return;
+    setModal(null);return workspaceCommands.invoke(id);
+  }
   useEffect(()=>{if(modal!=='commands')setShellMenuQuery('');},[modal]);
   const renameSession=authIdentity.current,renameActor=user?.id,renameWorkspace=work?.id,renameRole=work?.roles?.[user?.id],renameOwnerId=work?.owner;
   const renameOwner=useMemo(()=>({}),[renameSession,renameActor,renameWorkspace,historyIndex,renameRole,renameOwnerId]);
@@ -1619,7 +1636,7 @@ export default function App() {
         location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>workspaceCommands.invoke('workspace.rename')} renameCommand={workspaceCommands.resolve('workspace.rename')} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
       {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog statusProps={workspaceStatusProps} timing={navigationTiming} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === 'activity' && <WorkspaceActivityDialog workspaceId={work.id} actorId={user.id} scopeOwner={settingsSourceOwner} sessionToken={commandSession} readOnly={viewerProject||historyIndex!==null} historical={historyIndex!==null} isCurrent={isActivityOwnerCurrent} cancellation={activityCancellation} onClose={()=>setModal(null)}/>}
-      {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}
+      {modal === 'workspace-hints' && <NavigationHintsDialog mode={interactionMode} readOnly={readOnlyProject} replaying={historyIndex!==null} level={sceneLevel} scope={hintsScope} readCommand={workspaceCommands.readCommand} onCommand={invokeHintCommand} onClose={closeNavigationHints} onDismiss={dismissNavigationHints}/>}
       {modal === 'chromosome-metadata' && <ChromosomeMetadataDialog message={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} pending={currentChromosomeMetadataStatus.status==='pending'} onRetry={retryChromosomeMetadata} onClose={()=>setModal(null)}/>}
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}

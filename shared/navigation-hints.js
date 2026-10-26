@@ -1,0 +1,13 @@
+// Descriptions of existing controls, never eligibility or gesture dispatch.
+export function navigationHints({mode,readOnly=false,replaying=false,level}={}){
+ const editingUnavailable=readOnly||replaying;
+ const modes={orbit:['Orbit molecule','With a mouse, drag empty space to rotate; hold the right or middle button to pan.'],inspect:['Inspect','With a mouse, drag empty space to rotate; click a feature to inspect its recorded details.'],select:['Select DNA in 3D','Drag readable working DNA to select a range. Drag empty space to rotate.'],highlight:['Highlight interval','Drag across mapped bases to preview a snapped interval. While holding the left button, hold the right button to pan; use the wheel to zoom. Release to submit the exact mapped highlight; unavailable endpoints are not saved.'],pin:['Pin between bases','Choose a mapped boundary to preview a note between bases.'],text:['Anchored text','Choose mapped working DNA to preview an anchored note.'],draw:['Locus sketch','Drag to sketch in the locus plane. The sketch keeps its captured locus anchor.'],'view-sketch':['View sketch','Draw on the captured view; its orientation belongs to that view.']};
+ const known=modes[mode],modeLabel=known?.[0]||'Current interaction tool';
+ const mutationMode=['highlight','pin','text','draw','view-sketch'].includes(mode);
+ const interaction=mode==='select'&&editingUnavailable?'The 3D selection tool is unavailable in read-only or historical context. Use Base-snapped range for local inspection when available.':mutationMode&&editingUnavailable?'Annotation creation is unavailable in read-only or historical context. You can inspect retained data and use available navigation commands.':known?.[1]||'Choose an interaction tool using the commands below. Available controls depend on the current mapped source.';
+ return {modeLabel,interaction,
+  precision:level==='sequence'?'On mapped sequence, Ctrl+click requests exact navigation. An ordinary click does not automatically zoom.':'Ctrl+click a mapped chromosome or feature for deliberate navigation. Available exact targets depend on the displayed level.',
+  keyboard:replaying?'Historical replay: the F and Home workspace shortcuts are unavailable. Use available explicit navigation commands below.':'After closing this dialog, with workspace focus: F frames the selection and Home frames opened DNA. Text fields, controls and composition keep their own keys.',
+  input:'Mouse instructions describe mouse buttons. For touch or pen, use the explicit commands below; keyboard Ctrl navigation is distinct from the Command palette shortcut.'};
+}
+
