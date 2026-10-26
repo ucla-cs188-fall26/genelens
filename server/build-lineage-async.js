@@ -5,9 +5,10 @@ import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {LINEAGE_INPUTS} from './build-lineage.js';
 import {markStartupStage} from './startup-diagnostic.js';
+import {orderedLineageReads} from './ordered-lineage-reads.js';
 
-// Startup still waits for the complete identity. At most four source buffers are
-// read concurrently; hash order and scope match the synchronous archive API.
+// Startup still waits for the complete identity. Four active reads and eight
+// pending/ready results; the hashed manifest is retained separately for version.
 export async function buildLineageAsync(root=fileURLToPath(new URL('../',import.meta.url))){
  const entries=[];
  async function visit(relative){
@@ -19,10 +20,7 @@ export async function buildLineageAsync(root=fileURLToPath(new URL('../',import.
  markStartupStage('walk-end');
  const hash=createHash('sha256');let packageBytes;
  entries.sort();
- for(let offset=0;offset<entries.length;offset+=4){
-  const names=entries.slice(offset,offset+4),buffers=await Promise.all(names.map(name=>readFile(path.join(root,name))));
-  for(let index=0;index<names.length;index++){const name=names[index],bytes=buffers[index];hash.update(name+'\0'+bytes.length+'\0');hash.update(bytes);if(name==='package.json')packageBytes=bytes;}
- }
+ await orderedLineageReads(entries,name=>readFile(path.join(root,name)),(name,bytes)=>{hash.update(name+'\0'+bytes.length+'\0');hash.update(bytes);if(name==='package.json')packageBytes=bytes;});
  markStartupStage('hash-end');
  const git=(...args)=>new Promise((resolve,reject)=>execFile('git',args,{cwd:root,encoding:'utf8',windowsHide:true},(error,stdout)=>error?reject(error):resolve(stdout.trim())));
  let revision=null,sourceDirty=null;

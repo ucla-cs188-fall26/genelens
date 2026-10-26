@@ -1,0 +1,41 @@
+Root startup read pipeline and S03 assembly label, 2026-10-25
+
+Startup buildLineageAsync now consumes the SAME sorted full source names/bytes
+through orderedLineageReads. Four active read calls, maximum8unconsumed pending/
+ready results; hashed packagebuffer retained separately forversion. A held early
+file no longer leaves remaining readers idle at each four-file batch boundary.
+Scope/exclusions/name+NUL+byte-length+fullbytes hash, manifestversion, git commands,
+schema, mandatory init/recovery-before-listen and original deadlines unchanged.
+No cache/prewarm/skippedfiles/crossprocess source assumption or environmentchange.
+
+Meaningful deterministic controls: hold first file, allow next7reads to finish,
+prove stops at8 without consuming outoforder; release then consumeall20exactorder.
+Actualmaximum4active exercised. Readerfailure preserves originalError, stops
+newdispatch and waits outstanding readers; consumerfailure samecleanup; empty0reads.
+Initial20PASS1FAIL715.531ms was fixture: nonheld fakeasync reads completed without
+yield, so observedmax2 rather than expected4. Fake now actually overlaps via
+microtaskyield, same4bound assertion, final6files21PASS668.8182ms.
+Logs D:/BioLens-Verification-Archive/audits/v5-root-lineage-read-pipeline-20261025-a.log
+and -b.log. Existing fullfilesystem sync/async identity/change/error controls kept.
+
+Original actual runtime4files5PASS19153.488ms: startup-persistence,
+evidence-routes,import-source-routes,ancestry-full-vcf-pipeline (tests/*.test.js).
+Explicit same .venv Python, original30second classifier and originalserver-start
+limits/polls/caps/workers/science intact. Stage1 diagnostics, preload0; flags and
+Python environment restored. Entire original23770-marker pipeline passed, not
+smallerdata or a neworacle. No otherroot heavy/server/build/native/Python during
+this job. Log audits/v5-root-lineage-pipeline-runtime-20261025-a.log under D.
+Standalone successes do NOT prove full113 timing failures resolved or claim a
+measured native startup speedup. Current source full stress remains required.
+
+S03 source chain751638ce→2c6e3f5b integratedd9c4065c→3ef3f07f: Referenceassembly /
+Selectreferenceassembly label, linked actualbrowse scope. Same exact same-species
+hg19/hg38 ids/values/callbacks and original organismChange→navigate→browse action;
+workingDNA kept. No loadRegion/editable-copy inference. Fivefiles33PASS441.271ms,
+log audits/v5-root-reference-assembly-label-20261025-a.log under D archive.
+Two legacy native selector literals migrated only; their oracles/config remain,
+not executed here. V5.35 original26 source-backed map integrated without waiver.
+
+Latest complete full1135830PASS4FAIL71654ms remains historical. Restart-safe
+uncertainty, actual workspace publication receipts, App/AA/canonical/Inspector
+activation, timing and all26acceptance requirements still open. V5 active.
