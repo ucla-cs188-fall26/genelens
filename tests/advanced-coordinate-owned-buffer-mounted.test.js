@@ -44,6 +44,10 @@ test('absent actor props never use actorAvailable undefined wildcard to seed a v
  await act(async()=>{f.setActorProp(undefined);f.actor.activate('numeric-no-prop');});
  const sentinel={unseeded:true},entry=workspaceFieldStore.acquire('raw-coordinate-buffer','advanced-coordinate-ui:source-A','input',sentinel);assert.deepEqual(workspaceFieldStore.value(entry),sentinel);assert.equal(f.value.change('start','9'),false);
 }));
+test('actual raw field store ABA retires old review even when final raw text is exactly restored before React',()=>fixture(async f=>{
+ await act(async()=>{f.value.change('start','1');f.value.change('end','5');});const old=f.value.reviewScope;
+ await act(async()=>{f.writeRaw({start:'3',end:'8'});f.writeRaw({start:'1',end:'5'});assert.equal(old.isCurrent(old.owner),false);});assert.notEqual(f.value.reviewScope.owner,old.owner);assert.equal(f.value.start,'1');assert.deepEqual(f.writes,[]);
+}));
 test('one explicit review waits for exact own range echo and invokes current preparation once without a second gesture',()=>fixture(async f=>{
  await act(async()=>{f.value.change('start','2');f.value.change('end','8');});f.hold();let ticket;await act(async()=>{ticket=f.value.requestReview('replace');});assert.ok(ticket);const prepared=[];
  assert.equal(f.value.consumeReview(ticket,mode=>prepared.push(mode)),false,'setter entry alone is not committed echo');assert.deepEqual(prepared,[]);
