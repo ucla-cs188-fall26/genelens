@@ -120,7 +120,7 @@ function incompleteSnapshot(root){return frozen({features:root.features,status:'
 
 // Same finite/duplicate-key/depth64 core; callers MUST bound UTF8 bytes before
 // invoking it. Evidence call sites and their original semantics are unchanged.
-export {strictJSON as parseBoundedFiniteJSON};
+export {legacyStrictJSON as parseBoundedFiniteJSON};
 export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides,constructionSupport}={}){
  const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
  const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();
