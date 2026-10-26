@@ -1,0 +1,96 @@
+﻿BioLens V5.34 source-backed UX followthrough proposal - 2026-10-25
+
+Authority and scope
+Original specs/v5/biolens-menu-audit-v5.txt S01-S26 and release matrices remain
+unchanged. This is a prioritized acceptance delta, not a replacement specification
+or all-surface pass. Source reviewed at root d0678be0, including integrated Stage B.
+No product, test, server, browser, build, Python or heavy work was run for this audit.
+
+Current evidence qualification
+Full113 at5166e32f TERMINAL: 5830PASS4FAIL71654ms. Root reports one stale bookmark
+extract corrected with11PASS1004ms; two HTTP startup timeouts and one classifier
+30s timeout remain unresolved (SciPy/special/__init__.py817 observed path, not a
+proved cause). Do not label that full cohort green from focused corrections.
+Root uncertainty native4PASS25s and production build14.82s PRECEDE Stage B.
+Stage B integrated d0678be0, six files45PASS982.3336ms including uncertainty controls.
+That is source/mounted evidence, not a new Stage B native acceptance claim.
+History replay entry, S24 comparison totals and S25 staged modal application are
+implemented; old claims that they are absent are obsolete. Stage A canonical
+Recovery & conflicts aliases/server-only count and Stage B subscribed dialog
+summary are implemented. S15 bounded snapshot records/Frame, S21 explicit import
+destination/count, S20 name/count and AC24 feedback are likewise credited.
+
+Priority 1 - S05 exact selected-feature action intent and nearby refusal reason
+Current source:
+ src/WorkspaceInspector.jsx blob bf8c5891f767d3857f8383f293d47d188f5b6a0e
+ src/App.jsx blob 4f2c18a5543d8da2570629a9f61382ff152d2429
+Inspector70 says Open feature sequence for BOTH operations. App716-732 resolves the
+current context: local working feature frames existing working DNA and opens the
+dock; an external reference feature calls loadRegion. Neither branch here promises
+creation of a separate editable construct. Original G4/S05 already require these
+verbs to distinguish scope. Do not implement a new create/open behavior to match
+the old ambiguous label.
+Inspector disabled expression checks replay, context availability and local
+assembly/chrom compatibility; context.reason only appears when context status is
+not available. A replay or local incompatible-source disabled button can therefore
+lack its own nearby explanation even though the producer correctly refuses.
+
+Minimal API/test-first proposal (no product authorization inferred)
+- Derive a presentation-only descriptor from the SAME resolved featureContext and
+  actual live/context inputs; avoid a second source resolver or permission store.
+- Local label Frame working feature; external label Browse reference feature.
+  Context text states existing working sequence versus reference browsing, without
+  implying replacement of working DNA or a new editable construct.
+- Associate one visible reason by aria-describedby when disabled. Replay explains
+  Return to live; unresolved mapping retains original reason; local source mismatch
+  explains no matching working sequence. Do not invent availability for missing
+  metadata or obscure independent UCSC link availability.
+- Actual mounted local/external/context-unavailable/replay/mismatched assembly
+  controls must assert exact button text, linked reason, SAME original callback
+  once on explicit activation and zero activation from presentation/arrival.
+- Preserve exact producer currentness/draft/navigation/100000-base guards. Parent
+  narrower prerequisites may be additional presentation inputs only after root
+  source review; descriptor is not a new scientific capability.
+- Actual App branch controls should retain existing frameWorkingDNA/loadRegion
+  argument and no working-DNA mutation assertions. Native two-layout followthrough
+  only after source review; no evidence yet that this copy is human-validated.
+
+Priority 2 - S13 global versus per-layer pause explanation
+Source AnalysisLayerControls.jsx blob157254daa9b87028df5c031e0dfab5435653599c;
+AutomaticAnalysis.jsx blob4a286bf1e65e9bb1481f7a835831d49199992e64.
+Parent371 explicitly requires resuming global local refresh before Run now and
+passes disabled={!enabled||settings.paused} at374. Child24 says Run now requests one
+local computation, while individual disabled reasons only say unavailable. This
+is not evidence that computation bypasses pause. It is a discoverability/copy gap:
+which pause must be resumed is not conveyed beside the exact individual action.
+Propose tiny actual mounted matrix: global paused, own-layer paused, layer disabled,
+replay and current enabled; propagate truthful parent reason without changing
+scientific refresh/run semantics, nonce, callbacks or settings. Own-layer pause
+must not be conflated with global pause or external-job consent. No product yet.
+
+Recovery summary category precision
+Root observed the S25 conflict-resolution unconfirmed phase is NOT counted by the
+preparation inventory's unknown references. Visible category must say Outcome-
+unknown preparation references (root owns that narrow wording correction). A zero
+there does not establish zero unknown outcomes everywhere. Preserve separate
+queued originals/server-conflicts counts and no summed total. Future phase counts
+must use the SAME current subscribed conflict application records, with explicit
+unknown/partial state; do not add global scanners/caches or infer never-issued.
+Persistent page-restart uncertainty is actively assigned elsewhere: do not duplicate
+or mark it solved here. Persistent attention/badge remains separate from dialog
+summary and original S25 grouping acceptance.
+
+Remaining original scope retained
+S01 compact Menu all-category/device/AT; S02 search intent/IME; S03 independent source
+retrieval; S04 category/large-source states; S05 hierarchy/source actions; S06 levels
+and explicit Frame; S07 all11 pins/migration/locality; S08 subsystem-specific recovery
+and honest missing diagnostics; S09 all modes/pending/disjoint/permissions; S10 remote
+annotation conflicts; S11 saved anchors and nonstored camera limits; S12 numerical
+raw buffers/staged confirmation/issued recovery; S13 all local-layer states; S14 all
+18 optimizers; S15 full original snapshots/exports; S16 Models source/dataset states;
+S17 Protein providers/consent/source; S18 all3 research forms; S19 Activity/policies;
+S20 creation/rename; S21 import partial outcomes; S22 full export/preflight scope;
+S23 account/sharing; S24 replay/compare/restore; S25 private originals/uncertainty;
+S26 invitation/resume/hints all keep original release gates. A focused case or this
+inventory is not proof of each matrix. Loading funding, native timing/paint, device,
+AT and human discoverability remain distinct evidence requirements.
