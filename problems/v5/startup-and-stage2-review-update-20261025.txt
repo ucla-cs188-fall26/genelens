@@ -1,0 +1,43 @@
+Parallel review update — stage-only startup observation and owned preparation
+
+Startup observation
+The startup observer implementation is diagnostic only. Its pure source contracts
+do not establish observer-neutral timing or explain the original full-load 5 s
+server-start timeout. Root's observed run retained two original-threshold failures:
+one emitted preload only, another reached lineage-begin at about 3723 ms without
+lineage-end before timeout. That evidence remains authoritative and unmodified.
+
+f652de90 separates the optional preload from stage observation. The fixture keeps
+the original server/index.js argv with BIOLENS_SERVER_STARTUP_DIAGNOSTIC=1 alone.
+Only that flag together with BIOLENS_SERVER_STARTUP_PRELOAD=1 adds --import.
+Actual fixture argv extraction plus marker/privacy/original recovery-order tests:
+13 PASS, 191.8645 ms; audits/v5-startup-stage-only-contract-20261025-a.log.
+No actual server, model, browser, full suite, or build was launched for this change.
+Root owns the stage-only original-argv comparison and the next full integration.
+
+Owned scientific preparation remains unactivated
+57bfc063 preserves fitting original numeric-array coercions under separately
+prepaid controller and derived grants. It is not a cold-latency acceptance proof.
+The earlier 74-case cohort overlapped full107; neither timing result establishes
+causation. No heavy repetition was authorized or performed in this follow-up.
+
+d946da8b records actual owned verified-accession regex mutation failures. da098b04
+adds RegExp and prototype test/exec descriptor guards. Both tiny cases now pass
+(464.868 ms), returning distinct UnpreparableInputError before callback probes.
+This is a scoped intrinsic correction, not a new whole-chain verification claim.
+The independent source reviewer is checking paid coercion bounds and retirement.
+
+Remaining concrete parallel work
+1. Root: startup stage-only observation with original argv and original threshold;
+   preserve prior failures and classifier-import diagnostics independently.
+2. Loading/source review: finish stage2 cost/intrinsic/lifetime review before any
+   activation; original E support alone does not fund derived scientific models.
+3. Subsequent scientific preparation: separately budget complete ordered multi-
+   source catalogue, selection/read-scope JSON, request/execution keys and worker
+   layer keys. Preserve all records, exact parser semantics, captured scientific
+   authority and physical READ lifetimes; no generic frozen-object semantic memo.
+4. Canonical display preparation has distinct parts/index/mapped-fragment costs;
+   its grants cannot be inferred from scientific catalogue or original E support.
+
+No capacity, deadline, worker count, startup persistence, authorization, original
+scientific input, App bridge or default source policy was changed by this update.
