@@ -1,0 +1,24 @@
+Root VCF destination/native check, 2026-10-25
+
+Production runtime source c05028be, dist built24.19s recorded in the integrated
+snapshot/import/feedback receipt; no product changes since that build.
+Original e2e/v4-vcf-reference-review.spec.js final2PASS7.8s, Studio+Immersive,
+real server and actual worker/parser/import route, original test deadlines,
+one worker, no retries. Evidence D:/BioLens-Verification-Archive/audits/
+v5-root-vcf-destination-browser-20261025-b and companion .log.
+
+Updates use exact Attach2evidence records and assert captured workspaceID in
+the destination. Existing REF match/mismatch, original baseline vs editedDNA,
+zero requests before explicit action, exact baseline hash, imported checks and
+unchanged savedDNA/reference/error assertions remain unchanged. Both layouts
+open import via actual visible Ctrl+K command palette.
+
+First run-a1PASS1FAIL29.9s retained. Immersive had switched successfully, but
+fixture expected aria-pressed on Studio-only layout controls after they unmount.
+Reviewed actual App root data-layout: changed assertion to exact committed root
+data-layout in both cases, preserving intended layout verification. No timeout,
+retry, forced click, hidden control or product behavior change.
+
+This covers two synthetic VCF records, not scientific validity of public
+reference providers, full23770 classifier stress, every import family, or whole
+V5 acceptance. Full110 remains5677PASS2FAIL as separately recorded.
