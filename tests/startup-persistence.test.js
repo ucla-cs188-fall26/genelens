@@ -7,13 +7,14 @@ import path from 'node:path';
 import os from 'node:os';
 import { initialState } from '../shared/model.js';
 import { createWorkspacePersistence } from '../server/workspace-persistence.js';
+import {startupDiagnosticArgs} from './helpers/startup-diagnostic-args.js';
 async function startFixture(t,status) {
   const directory=await mkdtemp(path.join(os.tmpdir(),'biolens-startup-')),file=path.join(directory,'workspaces.json');
   await writeFile(file,JSON.stringify({users:{},sessions:{},workspaces:{fixture:{id:'fixture',revision:0,events:[],state:initialState(),alphafoldJobs:[{id:'job',status}],proteinSearchJobs:[{id:'search',status}]}}}));
   const before=await stat(file);
   // Let the server atomically obtain a free port. A guessed port can belong to
   // another local service, whose health response may never arrive.
-  const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:'0',BIOLENS_DATA:directory},stdio:'pipe'});
+  const child=spawn(process.execPath,startupDiagnosticArgs(['server/index.js'],process.env),{env:{...process.env,PORT:'0',BIOLENS_DATA:directory},stdio:'pipe'});
   let errors='';child.stderr.on('data',chunk=>errors+=chunk);
   t.after(async()=>{if(child.pid&&child.exitCode===null&&child.signalCode===null){const done=once(child,'exit');child.kill();await done;}});
   const port=await new Promise((resolve,reject)=>{

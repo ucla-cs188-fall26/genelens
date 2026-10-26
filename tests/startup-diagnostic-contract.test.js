@@ -27,3 +27,7 @@ test('diagnostic clock and output errors cannot alter startup failure or control
  const clock=createStartupStageDiagnostic({enabled:true,readUptimeMs(){throw Error('SIMULATED clock');},write(){throw Error('must not write');}}),writer=createStartupStageDiagnostic({enabled:true,readUptimeMs:()=>0,write(){throw Error('SIMULATED pipe');}});
  assert.doesNotThrow(()=>clock.mark('init-begin'));assert.doesNotThrow(()=>writer.mark('init-begin'));
 });
+test('invalid diagnostic setup cannot escape into server initialization',()=>{
+ assert.equal(createStartupStageDiagnostic(null).mark('init-begin'),false);
+ assert.equal(createStartupStageDiagnostic({get enabled(){throw Error('SIMULATED setup');}}).mark('init-begin'),false);
+});
