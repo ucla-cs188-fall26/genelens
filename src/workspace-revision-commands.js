@@ -138,7 +138,7 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
       entered=true;if(prepared)prepared.phase='issued';
       const result=await api(`/workspaces/${workspaceId}/conflicts/${canonical.id}/resolve`,{revision:current.revision,resolution,payload});
       if(owns()&&result.workspace?.id===workspaceId)accept(result.workspace);
-      return {issued:true,outcome:'acknowledged'};
+      return {issued:true,outcome:'response'};
     }catch(error){
       if(prepared&&!entered)prepared.phase='retired';
       if(!owns())return {issued:entered,reason:error.message};
