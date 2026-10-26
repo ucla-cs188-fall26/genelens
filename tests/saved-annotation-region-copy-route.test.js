@@ -24,3 +24,5 @@ test('ambiguous receipt metadata never chooses an arbitrary destination',async()
 test('malformed canonical retained annotation data is rejected before creating a destination',async()=>{const f=fixture();f.region.annotations[0].anchor.assembly='foreign-assembly';const h=f.request(f.body);await assert.rejects(h.run());assert.deepEqual(f.calls,[]);});
 
 test('partial saved copy metadata cannot fall through to a full-workspace copy',async()=>{const f=fixture(),h=f.request({operationId:'partial-original'});await assert.rejects(h.run());assert.deepEqual(f.calls,[]);});
+
+test('negative retained anchor offsets are refused without editing shared legacy schema or dropping originals',async()=>{const f=fixture();f.region.annotations[0].anchor.segments[0].offset=-1;const before=structuredClone(f.source),h=f.request(f.body);await assert.rejects(h.run(),/malformed stable source identities/);assert.deepEqual(f.source,before);assert.deepEqual(f.calls,[]);});
