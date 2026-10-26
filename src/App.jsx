@@ -313,7 +313,7 @@ export default function App() {
   const changeBookmarkName=event=>{bookmarkNameIntent.current++;setBookmarkName(event.target.value);};
   const [selectionIntent]=useState(()=>{
     const intent=createSelectionIntent();
-    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrap(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
+    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrapForm(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
   });
   const {setRange,setSelected,setEditSequence,setInteractionMode,setNumericPinBoundary}=selectionIntent;
   const statusIdentity=useRef(null);
