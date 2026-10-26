@@ -31,7 +31,7 @@ export function createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken,
   }else if(!Array.isArray(payload.features)||!Object.isFrozen(payload.features)||Array.isArray(payload.sourceVersions)&&!Object.isFrozen(payload.sourceVersions)||allocation.rows!==payload.features.length||allocation.rows>(allocation.role==='page'?EVIDENCE_PROGRESS_LIMITS.maxRowsPerPage:EVIDENCE_PROGRESS_LIMITS.maxFinalRows))throw TypeError('Exact validated scientific row allocation required.');
   // Public metadata is a lookup hint only; exact private decoder registration
   // still decides. Default-off payloads keep the original metadata shape.
-  const construction=allocation.constructionLookup===true&&allocation.role!=='incomplete'?retainEvidenceConstructionBounds(payload):null;
+  const construction=allocation.constructionLookup===true&&allocation.role!=='incomplete'?retainEvidenceConstructionBounds(payload,scope):null;
   wire=Object.freeze(construction?{payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows,construction}:{payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows});
  }
  try{return createFamily(pin,scope,wire);}catch(error){wire?.construction?.release();throw error;}

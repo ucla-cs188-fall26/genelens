@@ -11,6 +11,7 @@ const same=sameEvidenceJSON;
 // Optional accounting/provenance only. No caller can register an arbitrary graph.
 let constructionContexts,constructionPayloads;
 const constructionDescriptor=Object.getOwnPropertyDescriptor,constructionHasOwn=Object.hasOwn;
+const constructionFreeze=Object.freeze;
 const ConstructionWeakMap=WeakMap,ConstructionWeakRef=WeakRef,constructionApply=Reflect.apply;
 const constructionGet=WeakMap.prototype.get,constructionSet=WeakMap.prototype.set,constructionDelete=WeakMap.prototype.delete,constructionDeref=WeakRef.prototype.deref;
 const getConstruction=(map,key)=>map?constructionApply(constructionGet,map,[key]):undefined;
@@ -38,7 +39,7 @@ export async function acquireEvidenceConstructionSupport({ledger,actorId,session
   pin=ticket.retain({token:Object.freeze({}),cost:constructionRetained});
   constructionContexts??=new ConstructionWeakMap();constructionPayloads??=new ConstructionWeakMap();
   let references=1,closed=false;const payloads=[],heldPin=pin;
-  const state={scope,payloads,live(){try{return !closed&&ledger.owns(scope)===true;}catch{return false;}},retain(){if(!state.live())return null;references++;return release;}};
+  const state={scope,payloads,live(){try{return !closed&&ledger.owns(scope)===true&&!closed;}catch{return false;}},retain(){if(!state.live())return null;references++;return release;}};
   function release(){if(--references!==0||closed)return;closed=true;for(let index=0;index<payloads.length;index++){const payload=constructionApply(constructionDeref,payloads[index],[]);if(payload)deleteConstruction(constructionPayloads,payload);}payloads.length=0;heldPin.release();}
   const cap=Object.freeze({release(){if(getConstruction(constructionContexts,cap)!==state)return;deleteConstruction(constructionContexts,cap);release();}});
   setConstruction(constructionContexts,cap,state);pin=null;
@@ -50,11 +51,14 @@ function bindConstructionPayload(context,payload,bounds){
  const value=Object.freeze({maxOwnStringKeys:bounds.maxOwnStringKeys,maxOwnKeyUnits:bounds.maxOwnKeyUnits,maxOwnSymbols:0});
  setConstruction(constructionPayloads,payload,{state,bounds:value,claimed:false});state.payloads.push(new ConstructionWeakRef(payload));
 }
-export function retainEvidenceConstructionBounds(payload){
- const entry=getConstruction(constructionPayloads,payload);if(!entry?.state.live()||entry.claimed)return null;
- const release=entry.state.retain();if(!release)return null;let released=false;
- entry.claimed=true;
- return Object.freeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live(),release(){if(released)return;released=true;entry.claimed=false;release();}});
+function constructionScopeKeyMatches(scope,state,key){const expected=scope&&constructionDescriptor(scope,key);return !!expected&&constructionHasOwn(expected,'value')&&expected.value===state.scope[key];}
+export function retainEvidenceConstructionBounds(payload,scope){
+ const entry=getConstruction(constructionPayloads,payload);if(!entry)return null;
+ if(!constructionScopeKeyMatches(scope,entry.state,'ledger')||!constructionScopeKeyMatches(scope,entry.state,'actorId')||!constructionScopeKeyMatches(scope,entry.state,'sessionToken'))return null;
+ if(!entry.state.live()||entry.claimed)return null;
+ // Reserve the one holder BEFORE a potentially reentrant ownership predicate.
+ entry.claimed=true;const release=entry.state.retain();if(!release){entry.claimed=false;return null;}let released=false;
+ return constructionFreeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live()&&!released,release(){if(released)return;released=true;entry.claimed=false;release();}});
 }
 
 // Linear structural scan with per-object key sets, followed by one native parse.

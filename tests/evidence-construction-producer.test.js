@@ -21,20 +21,21 @@ test('paid decoder certifies exact original JSON arrays and releases after last 
  const scope=resource(),context=await acquireEvidenceConstructionSupport(scope);assert.ok(context);
  assert.deepEqual(scope.ledger.diagnostics().used,{...zero,retainedBytes:11264,rowSlots:176});
  let page,held;
- const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){page=value;held=retainEvidenceConstructionBounds(value);}});
+ const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){page=value;held=retainEvidenceConstructionBounds(value,scope);}});
  assert.equal(result.status,'complete');assert.ok(held);
  assert.ok(held.bounds.maxOwnStringKeys>=129);assert.ok(held.bounds.maxOwnKeyUnits>=280,'all 128 numeric index names plus length are covered');
  assert.equal(held.bounds.maxOwnSymbols,0);
- for(let index=0;index<100;index++)assert.equal(retainEvidenceConstructionBounds(page),null,'one metadata transfer per exact payload; family aliases reuse its owner');
- assert.equal(retainEvidenceConstructionBounds(Object.freeze({...page})),null);
+ for(let index=0;index<100;index++)assert.equal(retainEvidenceConstructionBounds(page,scope),null,'one metadata transfer per exact payload; family aliases reuse its owner');
+ assert.equal(retainEvidenceConstructionBounds(Object.freeze({...page}),scope),null);
  context.release();assert.equal(held.isCurrent(),true);
- held.release();assert.equal(held.isCurrent(),false);assert.equal(retainEvidenceConstructionBounds(page),null);
+ held.release();assert.equal(held.isCurrent(),false);assert.equal(retainEvidenceConstructionBounds(page,scope),null);
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
 });
 
 test('decoder default and forged contexts leave science unchanged without metadata ownership',async()=>{
+ const scope=resource();
  for(const context of [undefined,Object.freeze({})]){
-  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value,allocation){assert.equal(retainEvidenceConstructionBounds(value),null);assert.deepEqual(Object.keys(allocation),['frameBytes','rows']);}});
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value,allocation){assert.equal(retainEvidenceConstructionBounds(value,scope),null);assert.deepEqual(Object.keys(allocation),['frameBytes','rows']);}});
   assert.equal(result.status,'complete');assert.equal(result.snapshot.features.length,1);
  }
 });
@@ -51,7 +52,7 @@ test('changed JSON parser receives no construction certificate while legacy deco
  const scope=resource(),context=await acquireEvidenceConstructionSupport(scope),original=JSON.parse;let calls=0;
  try{
   JSON.parse=function(...args){calls++;return Reflect.apply(original,this,args);};
-  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value),null);}});
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value,scope),null);}});
   assert.equal(result.status,'complete');assert.ok(calls>0);
  }finally{JSON.parse=original;context.release();}
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
@@ -70,7 +71,7 @@ test('changed Math bound operation is not probed and cannot mint understated cer
  const scope=resource(),context=await acquireEvidenceConstructionSupport(scope),original=Math.max;let probes=0;
  try{
   Math.max=()=>{probes++;return 0;};
-  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value),null);}});
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value,scope),null);}});
   assert.equal(result.status,'complete');assert.equal(probes,0);
  }finally{Math.max=original;context.release();}
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
@@ -81,7 +82,7 @@ test('constructor qualification adds no JSON accessor probes to unchanged legacy
  Object.defineProperty(JSON,'parse',{configurable:descriptor.configurable,enumerable:descriptor.enumerable,get(){probes++;return descriptor.value;}});
  try{
   await readEvidenceProgress(response(),{expected});const legacyProbes=probes;probes=0;
-  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value),null);}});
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value,scope),null);}});
   assert.equal(result.status,'complete');assert.ok(legacyProbes>0);assert.equal(probes,legacyProbes);
  }finally{Object.defineProperty(JSON,'parse',descriptor);context.release();}
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
@@ -99,4 +100,36 @@ test('actual owned reader preserves complete scientific result when optional met
   ownership=lease.takeResultOwnership();assert.ok(ownership);assert.equal(readEvidenceOwnershipConstructionBounds(ownership,scope),null);
  }finally{ownership?.release();lease?.release();factory.dispose();globalThis.fetch=originalFetch;}
  assert.deepEqual(ledger.diagnostics().used,zero);assert.equal(ledger.diagnostics().waiting,0);
+});
+
+test('private construction transfer refuses another real ledger actor and session before claiming',async()=>{
+ const scope=resource(),other=resource(),context=await acquireEvidenceConstructionSupport(scope);let held;
+ try{
+  await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){
+   assert.equal(retainEvidenceConstructionBounds(value,other),null);
+   assert.equal(retainEvidenceConstructionBounds(value,{...scope,actorId:'other'}),null);
+   assert.equal(retainEvidenceConstructionBounds(value,{...scope,sessionToken:{}}),null);
+   held=retainEvidenceConstructionBounds(value,scope);assert.ok(held);
+  }});
+ }finally{held?.release();context.release();}
+ assert.deepEqual(scope.ledger.diagnostics().used,zero);assert.deepEqual(other.ledger.diagnostics().used,zero);
+});
+
+test('reentrant grant release refuses a metadata transfer after the ownership callback',async()=>{
+ let predicate=()=>true;const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>predicate(),capacity,foregroundReserve:zero});
+ const scope={ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence'},context=await acquireEvidenceConstructionSupport(scope);let payload;
+ await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){payload=value;}});
+ predicate=()=>{context.release();return true;};
+ assert.equal(retainEvidenceConstructionBounds(payload,scope),null);
+ assert.deepEqual(ledger.diagnostics().used,zero);
+});
+
+test('reentrant second ownership callback cannot create two metadata holders',async()=>{
+ let predicate=()=>true;const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>predicate(),capacity,foregroundReserve:zero});
+ const scope={ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence'},context=await acquireEvidenceConstructionSupport(scope);let payload,nested,held,calls=0;
+ await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){payload=value;}});
+ predicate=()=>{if(++calls===2)nested=retainEvidenceConstructionBounds(payload,scope);return true;};
+ held=retainEvidenceConstructionBounds(payload,scope);assert.ok(held);assert.equal(nested,null);
+ predicate=()=>{held.release();return true;};assert.equal(held.isCurrent(),false);
+ predicate=()=>true;context.release();assert.deepEqual(ledger.diagnostics().used,zero);
 });
