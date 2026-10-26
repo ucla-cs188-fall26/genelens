@@ -78,8 +78,9 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  };
  const retireReview=()=>{
   const owner=committed.current;
-  if(owner?.entry!==entry||owner.sourceOwner!==sourceScope?.owner||!currentSource()||committed.current!==owner||store.actorVersion()!==epoch)return false;
+  const targetCurrent=()=>selectionIntent.isCurrent(target)||(request.current?.entry===entry&&request.current.target===target&&request.current.writeReceipt&&selectionIntent.isWriteReceiptCurrent(request.current.writeReceipt,writer));
+  if(owner?.entry!==entry||owner.sourceOwner!==sourceScope?.owner||!targetCurrent()||!currentSource()||committed.current!==owner||store.actorVersion()!==epoch||!targetCurrent())return false;
   invalidate();return true;
  };
- return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope,requestReview,consumeReview,retireReview,reviewRequest:request.current?.ticket??null};
+ return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope,requestReview,consumeReview,retireReview,reviewRequest:request.current?.ticket??null,targetOwner:scope?.owner,sourceOwner:sourceScope?.owner};
 }

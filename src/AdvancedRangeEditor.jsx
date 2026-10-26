@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useLayoutEffect,useRef,useState} from 'react';
 import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import {BASE_COLORS} from '../shared/model.js';
@@ -6,8 +6,39 @@ import EditFeedback from './EditFeedback.js';
 import {useAdvancedEditReview} from './use-advanced-edit-review.js';
 import AdvancedEditComparison from './AdvancedEditComparison.jsx';
 
-export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
+export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
+  const composing=useRef(new Set()),pendingCoordinates=useRef(null),[coordinateNotice,setCoordinateNotice]=useState(null);
+  const disposePending=()=>{const pending=pendingCoordinates.current;pending?.dispose?.();pendingCoordinates.current=null;};
+  useLayoutEffect(()=>()=>disposePending(),[]);
+  useLayoutEffect(()=>{composing.current.clear();},[coordinateDraft?.targetOwner,coordinateDraft?.sourceOwner]);
+  const consume=()=>{
+    const pending=pendingCoordinates.current;if(!pending||!coordinateDraft)return;
+    if(pending.interrupted||coordinateDraft.reviewRequest!==pending.ticket){disposePending();return;}
+    if(coordinateDraft.consumeReview(pending.ticket,mode=>review.request(mode,pending.invoker)))disposePending();
+  };
+  useLayoutEffect(()=>{consume();});
+  const request=(mode,invoker)=>{
+    if(!coordinateDraft)return review.request(mode,invoker);
+    if(composing.current.size||!review.ready)return;
+    disposePending();
+    const pending={ticket:null,invoker,interrupted:false,dispose:null},doc=invoker?.ownerDocument;
+    const interrupt=event=>{if(event.target===invoker)return;pending.interrupted=true;coordinateDraft.retireReview();};
+    if(doc?.addEventListener){doc.addEventListener('focusin',interrupt,true);pending.dispose=()=>doc.removeEventListener('focusin',interrupt,true);}
+    pendingCoordinates.current=pending;
+    pending.ticket=coordinateDraft.requestReview(mode);
+    if(!pending.ticket){disposePending();setCoordinateNotice({owner:reviewScope?.owner,text:'Enter complete coordinates for this action. Insert uses Start only.'});return;}
+    // The parent publishes the ticket with its committed target scope. The
+    // current event still holds the preceding render's props, even for no-op ranges.
+  };
+  const coordinateProps=field=>coordinateDraft?{
+    type:'text',inputMode:'numeric',value:coordinateDraft[field],
+    onChange:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady)coordinateDraft.change(field,event.target.value);},
+    onCompositionStart:()=>{if(review.fieldsReady&&coordinateDraft.retireReview()){composing.current.add(field);disposePending();}},
+    onCompositionEnd:()=>{if(review.fieldsReady&&coordinateDraft.retireReview())composing.current.delete(field);},
+    onBlur:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady&&!composing.current.size&&!event.nativeEvent?.isComposing)coordinateDraft.commit();},
+    onKeyDown:event=>{if(!review.fieldsReady||event.target!==event.currentTarget||event.nativeEvent?.isComposing||event.isComposing||composing.current.size||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='Enter'){event.preventDefault();coordinateDraft.commit();}else if(event.key==='Escape'){event.preventDefault();coordinateDraft.revert(field);}},
+  }:{};
   return (
                   <section ref={review.editorRootRef} className="editor-panel">
                     <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
@@ -81,6 +112,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                               readOnly={!review.fieldsReady}
                               value={range.start}
                               onChange={event=>review.change('start',event,onStartChange)}
+                              {...coordinateProps('start')}
                             />
                           </label>
                           <label>
@@ -93,6 +125,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                               readOnly={!review.fieldsReady}
                               value={range.end}
                               onChange={event=>review.change('end',event,onEndChange)}
+                              {...coordinateProps('end')}
                             />
                           </label>
                         </div>
@@ -110,21 +143,21 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                         <div className="inline-actions">
                           <button
                             className="primary"
-                            onClick={event=>review.request("replace",event?.currentTarget)}
+                            onClick={event=>request("replace",event?.currentTarget)}
                             disabled={mutationDisabled||!review.ready}
                           >
                             <Save size={14} />
                             Replace
                           </button>
                           <button
-                            onClick={event=>review.request("insert",event?.currentTarget)}
+                            onClick={event=>request("insert",event?.currentTarget)}
                             disabled={mutationDisabled||!review.ready}
                           >
                             <Plus size={14} />
                             Insert
                           </button>
                           <button
-                            onClick={event=>review.request("delete",event?.currentTarget)}
+                            onClick={event=>request("delete",event?.currentTarget)}
                             disabled={mutationDisabled||!review.ready}
                           >
                             <Scissors size={14} />
@@ -132,6 +165,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                           </button>
                         </div>
                         {review.unavailable&&<p>{mutationUnavailableReason||review.unavailable}</p>}
+                        {coordinateNotice?.owner===reviewScope?.owner&&<p role="status">{coordinateNotice.text}</p>}
                         {review.review?<AdvancedEditComparison comparisonRef={review.comparisonRef} headingRef={review.headingRef} review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}
                         <small>
                           Edits apply to the open sequence and are saved with
