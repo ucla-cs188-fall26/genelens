@@ -1,5 +1,6 @@
 import React,{lazy,Suspense,useLayoutEffect,useRef,useState} from 'react';
 import SequenceTracks from './SequenceTracks.jsx';
+import SnapshotRecordList from './SnapshotRecordList.jsx';
 const GenomeScene=lazy(()=>import('./GenomeScene.jsx'));
 const noop=()=>{};
 
@@ -42,7 +43,7 @@ export default function RunSnapshotInspection({inspection,onClose}){
     <SnapshotSceneBoundary><Suspense fallback={<p>Loading original snapshot 3D…</p>}><GenomeScene workspaceId={`snapshot:${inspection.identity.workspaceId}:${inspection.identity.runId}`} state={inspection.state} data={inspection.data} view={view} chromosomes={[]} sceneLevel="sequence" interactionMode="inspect" strand={strand} readOnly selectedFeature={selected} selectedRange={range} peers={[]} onSelect={select} onRequestExact={exact} onInspect={select} onHover={noop} onRange={setRange} onFocusRecord={frame} onNavigate={(center,span)=>setView(previous=>({...previous,center,span,camera:null}))} onCameraChange={camera=>setView(previous=>({...previous,camera}))} onGenomicPan={(delta,camera)=>setView(previous=>({...previous,center:Math.max(inspection.state.start,Math.min(inspection.state.start+inspection.state.sequence.length,previous.center+delta)),camera}))} onKeepConventional={()=>setTracksOpen(true)}/></Suspense></SnapshotSceneBoundary>
    </div>
    {tracksOpen&&<SequenceTracks workspaceId={`snapshot:${inspection.identity.workspaceId}:${inspection.identity.runId}`} historyIndex={inspection.identity.revision??null} readOnly strand={strand} sequenceLabel="Original run DNA" state={inspection.state} data={inspection.data} view={view} onSelect={select} onHover={noop} onRange={setRange} selectedRange={range} peers={[]} onZoom={zoom}/>}
-   <details><summary>Original result records ({inspection.data.tracks.reduce((count,track)=>count+track.features.length,0)})</summary>{inspection.data.tracks.flatMap(track=>track.features.map(feature=><button key={feature.id} title="Inspect original record; Ctrl-click to frame" onClick={event=>select(feature,{zoom:event?.ctrlKey===true})}>{feature.name} · {feature.start}–{feature.end} · {feature.strand}</button>))}</details>
+   <SnapshotRecordList inspection={inspection} onSelect={select}/>
    {!inspection.data.tracks.length&&<p>No validated spatial result records are available for this output. The declared original source interval is highlighted; it is not a reconstructed result geometry.</p>}
   </section>
  </div>;
