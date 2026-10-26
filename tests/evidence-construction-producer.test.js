@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {acquireEvidenceConstructionSupport,retainEvidenceConstructionBounds,readEvidenceProgress} from '../shared/evidence-progress-wire.js';
+import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
+import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+const capacity={readers:1,transientBytes:50000,retainedBytes:50000,rowSlots:1000,keySlots:1000};
+const expected={source:{assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'a',sourceTrack:'a',sample:null,snapshotId:null},chrom:'chr1',start:0,end:16,requestedSourceVersion:null};
+const url='http://fixture/evidence?id=a&genome=hg38&chrom=chr1&start=0&end=16';
+const response=()=>evidenceWireResponse(url,{features:[{id:'a',start:1,end:10,details:{exonStarts:'1',exonEnds:'10',array:[0,1,2,3,4,5,6,7,8,9,10,11]}}],sourceVersion:'v1'});
+function resource(extra={}){const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity,foregroundReserve:zero});return {ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence',...extra};}
+
+test('paid decoder certifies exact original JSON arrays and releases after last retained metadata owner',async()=>{
+ const scope=resource(),context=await acquireEvidenceConstructionSupport(scope);assert.ok(context);
+ assert.deepEqual(scope.ledger.diagnostics().used,{...zero,retainedBytes:11264,rowSlots:176});
+ let page,held;
+ const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){page=value;held=retainEvidenceConstructionBounds(value);}});
+ assert.equal(result.status,'complete');assert.ok(held);
+ assert.ok(held.bounds.maxOwnStringKeys>=13);assert.ok(held.bounds.maxOwnKeyUnits>=20);
+ assert.equal(held.bounds.maxOwnSymbols,0);
+ assert.equal(retainEvidenceConstructionBounds(Object.freeze({...page})),null);
+ context.release();assert.equal(held.isCurrent(),true);
+ held.release();assert.equal(held.isCurrent(),false);assert.equal(retainEvidenceConstructionBounds(page),null);
+ assert.deepEqual(scope.ledger.diagnostics().used,zero);
+});
+
+test('decoder default and forged contexts leave science unchanged without metadata ownership',async()=>{
+ for(const context of [undefined,Object.freeze({})]){
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value),null);}});
+  assert.equal(result.status,'complete');assert.equal(result.snapshot.features.length,1);
+ }
+});
+
+test('capacity-queued optional metadata releases immediately while original wire science succeeds',async()=>{
+ const scope=resource(),block=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:capacity});await block.ready;
+ const before=scope.ledger.diagnostics().used;assert.equal(await acquireEvidenceConstructionSupport(scope),null);
+ assert.deepEqual(scope.ledger.diagnostics().used,before);assert.equal(scope.ledger.diagnostics().waiting,0);
+ const result=await readEvidenceProgress(response(),{expected});assert.equal(result.status,'complete');
+ block.release();block.finish();assert.deepEqual(scope.ledger.diagnostics().used,zero);
+});
+
+test('changed JSON parser receives no construction certificate while legacy decoding remains intact',async()=>{
+ const scope=resource(),context=await acquireEvidenceConstructionSupport(scope),original=JSON.parse;let calls=0;
+ try{
+  JSON.parse=function(...args){calls++;return Reflect.apply(original,this,args);};
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value),null);}});
+  assert.equal(result.status,'complete');assert.ok(calls>0);
+ }finally{JSON.parse=original;context.release();}
+ assert.deepEqual(scope.ledger.diagnostics().used,zero);
+});

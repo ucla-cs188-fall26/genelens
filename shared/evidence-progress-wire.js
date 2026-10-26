@@ -8,13 +8,65 @@ const integer=value=>Number.isSafeInteger(value)&&value>=0;
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 function frozen(value){if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value);}return value;}
 const same=sameEvidenceJSON;
+// Optional accounting/provenance only. No caller can register an arbitrary graph.
+let constructionContexts,constructionPayloads;
+const constructionGroups=[[globalThis,['JSON','Object','Array','String','Number','Set']],[JSON,['parse','stringify']],[Object,['values','freeze','hasOwn','getOwnPropertyDescriptor']],[Array,['isArray']],[Array.prototype,['forEach','includes',Symbol.iterator]],[String.prototype,['charCodeAt','slice','startsWith','includes']],[Number,['isFinite','isSafeInteger']],[Set.prototype,['add','has']]];
+const constructionEnvironment=constructionGroups.flatMap(([object,keys])=>keys.map(key=>({object,key,descriptor:Object.getOwnPropertyDescriptor(object,key)})));
+function constructionEnvironmentCurrent(){
+ try{for(const entry of constructionEnvironment){const actual=Object.getOwnPropertyDescriptor(entry.object,entry.key),original=entry.descriptor;if(!actual||!original||!Object.hasOwn(actual,'value')||actual.value!==original.value||actual.get!==original.get||actual.set!==original.set)return false;}return true;}catch{return false;}
+}
+const constructionCost=Object.freeze({readers:0,transientBytes:21504,retainedBytes:11264,rowSlots:352,keySlots:352});
+const constructionRetained=Object.freeze({readers:0,transientBytes:0,retainedBytes:11264,rowSlots:176,keySlots:0});
+const finishConstructionTicket=ticket=>{const state=ticket.snapshot().status;ticket.release();if(state==='admitted'||state==='retiring')ticket.finish();};
+export async function acquireEvidenceConstructionSupport({ledger,actorId,sessionToken,isCurrent,priority,signal}={}){
+ const scope=Object.freeze({ledger,actorId,sessionToken});
+ const current=()=>{try{return !signal?.aborted&&ledger.owns(scope)===true&&isCurrent()===true;}catch{return false;}};
+ if(!current()||!['foreground','structure','evidence'].includes(priority))return null;
+ const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:constructionCost});
+ let pin;
+ try{
+  // Optional metadata must never wait behind its own stream's funded bytes.
+  const snapshot=ticket.snapshot();
+  if(snapshot.status!=='admitted'&&snapshot.waitingFor!=='confirmation'){Promise.resolve(ticket.ready).catch(()=>{});return null;}
+  await ticket.ready;if(!current())return null;
+  pin=ticket.retain({token:Object.freeze({}),cost:constructionRetained});
+  constructionContexts??=new WeakMap();constructionPayloads??=new WeakMap();
+  let references=1,closed=false;const payloads=[],heldPin=pin;
+  const state={scope,payloads,live:()=>!closed&&ledger.owns(scope)===true,retain(){if(!state.live())return null;references++;return release;}};
+  function release(){if(--references!==0||closed)return;closed=true;for(const key of payloads){const payload=key.deref();if(payload)constructionPayloads.delete(payload);}payloads.length=0;heldPin.release();}
+  const cap=Object.freeze({release(){if(constructionContexts.get(cap)!==state)return;constructionContexts.delete(cap);release();}});
+  constructionContexts.set(cap,state);pin=null;
+  return cap;
+ }finally{pin?.release();finishConstructionTicket(ticket);}
+}
+function bindConstructionPayload(context,payload,bounds){
+ const state=constructionContexts?.get(context);if(!state?.live()||!bounds||!constructionEnvironmentCurrent()||state.payloads.length>=8)return;
+ const value=Object.freeze({maxOwnStringKeys:bounds.maxOwnStringKeys,maxOwnKeyUnits:bounds.maxOwnKeyUnits,maxOwnSymbols:0});
+ constructionPayloads.set(payload,{state,bounds:value});state.payloads.push(new WeakRef(payload));
+}
+export function retainEvidenceConstructionBounds(payload){
+ const entry=constructionPayloads?.get(payload);if(!entry?.state.live())return null;
+ const release=entry.state.retain();if(!release)return null;let released=false;
+ return Object.freeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live(),release(){if(released)return;released=true;release();}});
+}
 
 // Linear structural scan with per-object key sets, followed by one native parse.
 // No whole-document regexp/backtracking or repeated substring parsing of values.
-function strictJSON(text){
+function legacyStrictJSON(text){
  let offset=0;const white=()=>{while(offset<text.length&&[' ','\r','\n','\t'].includes(text[offset]))offset++;};
  function string(key=false){const start=offset++;while(offset<text.length){const code=text.charCodeAt(offset++);if(code===34)return key?JSON.parse(text.slice(start,offset)):undefined;if(code===92){if(offset>=text.length)fail('Invalid JSON escape.');offset++;}else if(code<32)fail('Invalid JSON string.');}fail('Unterminated JSON string.');}
  function value(depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');white();const char=text[offset];if(char==='"'){string();return;}if(char==='{'||char==='['){offset++;const close=char==='{'?'}':']',keys=char==='{'?new Set():null;white();if(text[offset]===close){offset++;return;}for(;;){white();if(keys){if(text[offset]!=='"')fail('Invalid JSON key.');const key=string(true);if(keys.has(key))fail('Duplicate JSON key.');keys.add(key);white();if(text[offset++]!==':')fail('Invalid JSON object.');}value(depth+1);white();const token=text[offset++];if(token===close)return;if(token!==',')fail('Invalid JSON separator.');}}
+  for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
+  const start=offset;while(offset<text.length&&'-+0123456789.eE'.includes(text[offset]))offset++;if(start===offset)fail('Invalid JSON value.');
+ }
+ value(0);white();if(offset!==text.length)fail('Trailing JSON data.');return JSON.parse(text,(_key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))fail('Nonfinite JSON numeric value.');return value;});
+}
+
+function strictJSON(text,bounds){
+ if(!bounds)return legacyStrictJSON(text);
+ let offset=0;const white=()=>{while(offset<text.length&&[' ','\r','\n','\t'].includes(text[offset]))offset++;};
+ function string(key=false){const start=offset++;while(offset<text.length){const code=text.charCodeAt(offset++);if(code===34)return key?JSON.parse(text.slice(start,offset)):undefined;if(code===92){if(offset>=text.length)fail('Invalid JSON escape.');offset++;}else if(code<32)fail('Invalid JSON string.');}fail('Unterminated JSON string.');}
+ function value(depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');white();const char=text[offset];if(char==='"'){string();return;}if(char==='{'||char==='['){offset++;const close=char==='{'?'}':']',keys=char==='{'?new Set():null;let count=0,units=keys?0:6;const complete=()=>{if(bounds){bounds.maxOwnStringKeys=Math.max(bounds.maxOwnStringKeys,count+(keys?0:1));bounds.maxOwnKeyUnits=Math.max(bounds.maxOwnKeyUnits,units);}};white();if(text[offset]===close){offset++;complete();return;}for(;;){white();if(keys){if(text[offset]!=='"')fail('Invalid JSON key.');const key=string(true);if(keys.has(key))fail('Duplicate JSON key.');keys.add(key);if(bounds)units+=key.length;white();if(text[offset++]!==':')fail('Invalid JSON object.');}else if(bounds){let number=count,digits=1;while(number>=10){number=Math.floor(number/10);digits++;}units+=digits;}count++;value(depth+1);white();const token=text[offset++];if(token===close){complete();return;}if(token!==',')fail('Invalid JSON separator.');}}
   for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
   const start=offset;while(offset<text.length&&'-+0123456789.eE'.includes(text[offset]))offset++;if(start===offset)fail('Invalid JSON value.');
  }
@@ -62,7 +114,7 @@ function incompleteSnapshot(root){return frozen({features:root.features,status:'
 // Same finite/duplicate-key/depth64 core; callers MUST bound UTF8 bytes before
 // invoking it. Evidence call sites and their original semantics are unchanged.
 export {strictJSON as parseBoundedFiniteJSON};
-export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides}={}){
+export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides,constructionSupport}={}){
  const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
  const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();
  if(!object(expected)||!object(expected.source)||typeof expected.chrom!=='string'||!expected.chrom||expected.chrom.length>256||!integer(expected.start)||!integer(expected.end)||expected.end<=expected.start||!Object.hasOwn(expected,'requestedSourceVersion'))fail('Invalid expected evidence authority.');
@@ -70,13 +122,13 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
  if(!response?.ok||!/^application\/x-ndjson(?:\s*;.*)?$/i.test(response.headers?.get('content-type')||''))fail('Evidence content type/header unavailable.');
  const streamId=response.headers.get('x-biolens-evidence-stream');if(!streamId||streamId.length>128||!response.body)fail('Evidence stream header unavailable.');
  const reader=response.body.getReader(),buffer=new Uint8Array(limits.maxFrameBytes),pages=[],versions=new Set();let used=0,total=0,rows=0,seq=0,terminal=null,root=null,cleanEOF=false;
- async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw));baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
+ async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const bounds=constructionContexts?.get(constructionSupport)?.live()&&constructionEnvironmentCurrent()?{maxOwnStringKeys:0,maxOwnKeyUnits:0}:undefined;const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw),bounds);baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
   if(value.type==='page'){
    if(pages.length>=limits.maxPageFrames)fail('Evidence page limit exceeded.');validatePage(value.page,expected,limits);const page=value.page;
    if(!pages.length&&(page.start!==expected.start||page.end!==expected.end||page.depth!==0))fail('Initial page does not cover requested source bounds.');if(pages.some(prior=>prior.start===page.start&&prior.end===page.end&&prior.depth===page.depth))fail('Duplicate evidence page bounds.');
    if(pages.length&&!pages.some(parent=>{const mid=Math.floor((parent.start+parent.end)/2);return parent.truncated&&page.depth===parent.depth+1&&((page.start===parent.start&&page.end===mid)||(page.start===mid&&page.end===parent.end));}))fail('Page is not an observed capped parent child.');
    if(page.sourceVersion!==null)versions.add(page.sourceVersion);if(versions.size>1)fail('Conflicting provider versions.');rows+=page.returnedRows;if(rows>limits.maxObservedRows)fail('Evidence observed row bound exceeded.');
-   const immutable=frozen(page);pages.push(immutable);root??=immutable;await owned(onPage(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();return;
+   const immutable=frozen(page);if(bounds)bindConstructionPayload(constructionSupport,immutable,bounds);pages.push(immutable);root??=immutable;await owned(onPage(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();return;
   }
   if(!root)fail('Terminal without original partial page.');
   if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');if(onValidatedIncomplete){await owned(onValidatedIncomplete(frozen(value.error),Object.freeze({frameBytes:raw.byteLength+1,rows:0})),signal);current();}terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
@@ -85,7 +137,7 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
   const features=completeRows(pages,expected.start,expected.end);if(!same(features,snapshot.features))fail('Terminal features/provenance do not match observed compatible pages.');
   const unknown=pages.some(page=>page.sourceVersion===null),version=unknown?null:[...versions][0]??null;if(snapshot.sourceVersion!==version||!same(snapshot.sourceVersions||[],[...versions])||snapshot.versionStatus!==(unknown?'unverified':'consistent')||snapshot.completeness.returned!==features.length)fail('Terminal source version/count differs from observations.');
   const retrievals=pages.map(page=>({start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt}));if(!same(snapshot.retrievals,retrievals))fail('Terminal retrieval ledger differs from observed pages.');
-  const immutable=frozen(snapshot);
+  const immutable=frozen(snapshot);if(bounds)bindConstructionPayload(constructionSupport,immutable,bounds);
   if(onValidatedTerminal){await owned(onValidatedTerminal(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();}
   terminal={status:'complete',snapshot:immutable};
  }
