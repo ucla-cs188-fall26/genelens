@@ -1,0 +1,131 @@
+﻿BioLens V5.33 recovery discovery acceptance delta — 2026-10-25
+Original26 families retained; staged source/API proposal, not new product scope
+
+Current review basis: rootb64c3754 S24 receipt, then actual root0f859c06 includes
+S24 and S25 atomic App integration. Root full112 LIVE46538 at0f859c06 while this
+review ran; no terminal result inferred. No root runtime edit/server/native/build/
+Python/heavy job. One isolated pure registry test file only, described below.
+
+Current evidence credit, replacing obsolete V5.32 current-state language
+S01 visible Close tool panel and Models/Protein tools loading names are corrected;
+root existing4file48PASS602.9537ms is focused proof, not human/native acceptance.
+S24 general comparison totals and explicit equal/empty no-change summary are root
+integrated,17PASS679.069ms, original diff output/callbacks preserved. Do not report
+that source gap still missing. S15paging/explicitFrame,S21prepared import intent/
+full counts and AC24linked invalid numeric feedback remain root integrated.
+S25 complete pair/UI/private receipt and actual inline App owner/target/modal/
+strict-HEAD bridge now integrated through095f265f, not merely an isolated proposal.
+Root receipt:8files80PASS1036.5526ms plus adjacent App40PASS2050.825ms. Actual root
+source497577416636ef698c1d5864989607c59530f068 was reviewed/pinned there. Native
+S25 and current-root production build were still open in that receipt; do not
+promote focused zeroPOST/canonical payload into actual browser/server proof.
+Canonical/full-parts/preparedInspector/funding activation remains root/peer work;
+ready-unmatched prepared leaf correction45729599 is isolated, not global readiness.
+
+Full-suite/async status must remain exact
+Full111 at717ff540:5684PASS1FAIL74056.6236ms, original recovery startup failed
+at its5s readiness gate. Original classifier and corrected FASTA fixtures passed.
+Async lineage successor dbbe253e preserves same source set/full-byte hashes and
+persistence-before-listen ordering; five focused files18PASS661.7082ms plus startup
+2PASS1285ms are separate. They DO NOT establish full-load resolution. Full112 was
+live when this document froze. Original deadlines/limits/p95/LOAD and26 unchanged.
+
+Concrete next user flow: find ORIGINAL recovery after leaving the originating tool
+Source fingerprints at current review:
+shared/workspace-command-registry.js5ebd03a8155af7d806298d96d68a64d58455105e
+src/WorkspaceMenubar.jsx225be19ccbee20ec82338cf8bcd921d14b14148d
+src/WorkspaceQuietStatus.jsxa3482a8d221b5fb18f1503f61f2fb43162305fc7
+src/OriginalOperationRecovery.jsx33584a0da646062daac2deb08e3e67e74aa44cea
+shared/action-status.jsc4ef60a3e8c3438b729b98af8792d4a22d261fc6
+
+Actual existing routes are credited
+NumericSketchTools46,AnnotationOverlay126,InlineSequenceEditor633 and
+MotifAnnotationBatch33 provide explicit Review original ... operation/requests
+buttons when their own submitted/unconfirmed preparation is visible. App's
+openSketchRecovery routes them to the SAME conflicts modal, with existing actor/
+workspace guard. OriginalOperationRecovery reads actor-private preparations even
+when journal recoveryCount0. Unknown references are displayed honestly; no request
+body exists to retry, and the current UI does not fabricate one. This is NOT a
+claim recovery is wholly unreachable or private storage is unscoped.
+
+Cross-surface mismatch remains
+Registry recovery.open visible name is Review edit conflicts, keywords are only
+recovery/pending/originals/failed/saves. Menubar same route counts only OPEN SERVER
+conflicts (AppworkspaceMenubar conflictCount), although destination includes
+queued non-edit writes, unknown references, malformed retained preparations,
+rejected proposals and server conflicts. Dialog title Preserved edit proposals is
+another noun. Users instructed to Review original requests or shown Outcome unknown
+cannot find that route by those same phrases after closing the source tool.
+The shared search requires EVERY query word in label/path/keywords; requests,
+outcome,unknown andsketch are not present for recovery.open.
+
+Actual minimal baseline, isolated root0f859c06
+f9ee607a tests/recovery-discovery-vocabulary.test.js:
+1PASS4FAIL409.6475ms, installed Nodev22.23.4.
+D:/BioLens-Verification-Archive/audits/recovery-discovery-vocabulary-baseline.log.
+The four failing actual queries are outcome unknown,original requests,original
+sketch requests,preserved edit proposals. Expected destination is SAMErecovery.open,
+not a new route or mutating retry. Pure actual registry/control: original recovery
+query resolves enabled with connected readonly/replay inspection handler, lookup
+never invokes it, explicit current-owner dispatch opens once, retired owner denies,
+unconnected handler unavailable. No React/native/storage/process/server/model test.
+This establishes vocabulary parity, not actual unknown-inventory publication.
+Intentionally RED candidate must NOT enter default root tests alone; pair a future
+approved metadata fix or retain baseline only as evidence until ready to integrate.
+
+Proposed smallest implementation contract — root review before source
+A Shared route language/aliases first, independent of any new inventory reader:
+  Keep IDrecovery.open, original callbacks/modal, scope and permission semantics.
+  Canonical visible noun Recovery & conflicts (or root-reviewed equivalent) across
+  Menu/search/dialog; retain old Review edit conflicts/Preserved edit proposals as
+  search aliases, plus exact source copy original requests/outcome unknown/sketch/
+  highlight/motif operation. No fuzzy provider identity, duplicate route or retry.
+  Update hardcoded inline breadcrumb consistently. Preserve all original option/
+  callback/body assertions and exact native title migration; coordinate AFTER
+  root current S25 native proof/source window, never quietly break its selectors.
+  If initial badge remains only server count, label it explicitly Server conflicts,
+  not an apparent total recovery count. Zero server conflicts must not imply no
+  local/unknown recovery. No new summed number is claimed by this phase.
+B Separate reviewed attention summary only from EXISTING canonical journals and
+  private original-reference evidence, under verified actual actor/session/work.
+  reuse originalOperationInventory semantics, not a second classifier/validator;
+  do not enumerate/reparse localStorage or full history on every camera render.
+  Event/field receipt-owned subscription and bounded producer-known indexing need
+  exact source/API review before App adoption. No root-to-science second store.
+  Queued/inflight,permanent rejection,server conflicts,unknown reference and
+  unrecognized/storage-error must remain distinct. Deduplicate actual original
+  request/operation identities before any aggregate; unavailable count is null,
+  not0. Missing journal plus a private reference remains UNKNOWN, not never issued.
+  Existing actionStatus recovery is journal-only; do not simply add it to source
+  conflict counts or call it a verified total. Old actors cannot publish into B.
+  Attention can say Original outcomes need review with existing safe route; no
+  operation IDs/payloads/private preparation text in persistent header chips.
+C Grouped existing destination follows later, preserving original metadata/export/
+  archive identity and saved-state/retry guards. Unknown/ambiguous item offers its
+  actual safe original reference/copy/export/reconciliation path, never blind
+  resubmit. Archive remains local and is not cancellation. No new automatic GET,
+  operation creation, mutation, callback authority or protocol change implied.
+
+Acceptance focus before implementation claims
+-1 unknown non-edit reference,0server conflicts,0journal entries: SAMEroute found by
+ self-described terms; opening shows original identity and sends0POST, no false0.
+-Exactly matching canonical ACK/current journal resolves only its actual original
+ reference, duplicates/wrong actor do not; current error/unqueried inventory stays
+ honest. Root existing originalOperationInventory tests are credits, not replaced.
+-Per-tool button,Menu,search,status route share the same current callback/return
+ focus policy. Closing a tool never deletes preparation to clear attention.
+-Replay/viewer may inspect/copy originals while mutation/retry remains actualguarded.
+-Old workspace/sessionA→B→A callback/summary does not borrow current owner; latest
+ harmless view/scaleACK does not repeatedly rebuild or erase current recovery data.
+-Native both-layout discoverability,keyboard/focus/source privacy and literal
+ scientific ledger remain open; no count/helper pass supplies human success.
+
+Original26 carry-forward scope
+S01/S07shell/layout,S02search,S03sources,S04picker,S05Inspector,S06scales/list,
+S08status,S09exacttools,S10annotationmanager,S11ink,S12editor,S13automatic,
+S14all18optimizers,S15proposal/snapshot,S16Models,S17Protein,S18all3Research,
+S19Activity/policies,S20create/rename,S21import,S22exports,S23account/sharing,
+S24History,S25recovery,S26tutorial ALL remain in the original release matrix.
+This update prioritizes originalM02/S25 and G2/G7 discoverability, not narrower
+completion. Funding/LOAD/scientific/provider rights,source/device/AT/Mac input/
+reduced-motion/zoom and≥90%unassisted human requirements remain unchanged.
