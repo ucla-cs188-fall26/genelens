@@ -1,0 +1,71 @@
+Saved annotation region copy - coherent source checkpoint 2026-10-25
+
+Isolated tree v5-saved-annotation-region-copy-20261025, base0666caf4.
+Server chain: d96fd1eb f2dd02a6 b7d7e464 227a6006 1b5c08d0.
+UI/original chain: c65c98ec 8261872c 76cae94b 8b764633 c83572d4
+58f8cbb5 d8fa2625. Doc97cb0f8c is separate/already integrated by root.
+All source parts must be reviewed together; intermediate commits are not the
+final UI state. No root source-pin change is authored here.
+
+Actual original createWorkspaceCreation path owns capture, submission, actor,
+finish/focus and release. Private field input holds original tuple before API.
+Exact response receipt precedes clearing. Unknown originals survive process
+store reconstruction and cannot mint new IDs. Original malformed raw JSON,
+unsupported wrappers and incompatible values remain byte-identical/unavailable.
+External persistence callbacks cannot replace head/state/occurrence before POST.
+
+Same Inspector disclosure now stages inspection with retained locus, DNA length,
+annotation count and explicitly unknown original provenance. Frame requires exact
+compatible current working DNA; editable copy opens a separate workspace. Viewer
+may make an owned copy using the existing server copy permission rules. Replay
+keeps inspection while framing/copying remain unavailable.
+
+Dedicated original request card shows original source revision, occurrence and
+sequence revision independently of current rows. Removed/replaced/reordered
+library entries cannot disguise recovery as the selected new region or strand
+the retained original. Explicit recovery uses the stored original tuple/ID.
+Actual App useSyncExternalStore subscription updates this presentation without
+depending on changed notice text.
+
+Important presentation/admission distinction
+An actual mounted subscription test initially failed: during a parent rerender,
+the new scope's insertion effect has not committed when the leaf renders. Using
+its strict committed callback guard for display left the recovery card missing.
+Final source reads current captured display facts separately; actual Frame/Copy/
+Recover callbacks still require the insertion-committed scope before and after
+their availability reader. Source/actor/session/member/modal/generation callbacks
+captured from an older parent are refused. Display facts grant no mutation.
+
+Focused current checkpoint: six files, 65 PASS, 0FAIL/skip/cancel/todo,
+634.8919ms. Command:
+node --test tests/document-creation-owner-handlers.test.js
+ tests/saved-region-copy-original.test.js
+ tests/saved-annotation-region-controls-mounted.test.js
+ tests/saved-region-app-scope-mounted.test.js
+ tests/inspector-feature-action-intent-mounted.test.js
+ tests/saved-annotation-region-copy-route.test.js
+Initial same sixfiles64P1F771.9156ms and diagnostic App8P1F505.7158ms retained
+as the subscription display failure described above, not retroactively green.
+Native host/component compilation, real field store and actual AST App junction
+are used. API/mock persistence fixtures remain controlled boundaries; no real
+server/browser geometry/performance/accessibility acceptance is claimed.
+
+Required root integration/native plan
+1 Review additive App imports/adapter/subscription/scope/frame/creation props and
+  inspector props against current root including durable-conflict READ/WRITE
+  changes. Update existing App source pin only after exact combined diff review.
+2 Run build then fresh real-server browser config; existing server starts from a
+  fresh isolated data directory. No parallel heavy job or old dist reuse.
+3 Use explicitly SIMULATED custom DNA with real canonical load/edit/annotation
+  events to retain a library occurrence. Both layouts: inspect snapshot, verify
+  unknown-source copy wording, explicit create, destination ID/name/source exact
+  retained sequence/reference/sequenceRevision/annotations and original unchanged.
+4 Lose actual copy reply only after real server commit (route.fetch then abort);
+  prevent an unrelated ACK from pretending recovery. Reopen/reload; original
+  request card remains. Change/remove saved region rows before explicit recovery;
+  require exact same request body and original destination, not a second copy.
+5 Viewer copy/live-versus-replay, compatible Frame, invalid anchor refusal,
+  source/account switch before completion and actual original/destination backend
+  identity require their own observations. Full integration still required.
+
+All original26, scientific/performance/device/AT/human gates remain in force.
