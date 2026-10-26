@@ -66,12 +66,12 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                     </a>}
                     <button
                       disabled={!featureAction.available}
-                      aria-describedby={featureAction.reason?featureActionId:undefined}
+                      aria-describedby={featureActionId}
                       onClick={onOpenFeature}
                     >
                       {featureAction.label}
                     </button>
-                    {featureAction.reason&&<p role="status" id={featureActionId}>{featureAction.reason}</p>}
+                    <p id={featureActionId} {...(featureAction.reason?{role:"status"}:{})}>{featureAction.reason||featureAction.description}</p>
                   </div>
                 ) : (
                   <div className="inspector-empty">
@@ -165,7 +165,8 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
 }
 
 export function inspectorFeatureAction(context,{isLive,assembly,chrom}){
- const label=context.status==='available'?(context.external?'Browse reference feature':'Frame working feature'):'Inspect feature sequence availability';
- const reason=!isLive?'Return to live before framing or browsing a feature sequence.':context.status!=='available'?context.reason:!context.external&&(context.genome!==assembly||context.chrom!==chrom)?'This feature has no matching working sequence in the displayed assembly and chromosome.':'';
- return {label,available:!reason,reason};
+ const label=context.status==='available'?(context.external?'Open editable reference sequence':'Frame working feature'):'Inspect feature sequence availability';
+ const reason=!isLive?'Return to live before framing a working feature or opening editable reference DNA.':context.status!=='available'?context.reason:!context.external&&(context.genome!==assembly||context.chrom!==chrom)?'This feature has no matching working sequence in the displayed assembly and chromosome.':'';
+ const description=context.external?'Opens reference DNA for editing. Existing working DNA stays in its current workspace.':'Frames the existing working sequence and shows its sequence panel.';
+ return {label,available:!reason,reason,description};
 }
