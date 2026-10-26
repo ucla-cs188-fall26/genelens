@@ -71,6 +71,7 @@ import {useEditFeedback} from './use-edit-feedback.js';
 import {useAdvancedEditScope} from './use-advanced-edit-scope.js';
 import {useAdvancedCoordinateDraft} from './use-advanced-coordinate-draft.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
+import {createConflictResolutionAttempts} from './conflict-resolution-attempts.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -305,6 +306,7 @@ export default function App() {
   const contextMenuController=useRef(null);
   const advancedScopeControls=useRef(null);
   const conflictHistoryIntent=useRef({});
+  const [conflictAttempts]=useState(createConflictResolutionAttempts);
   const [setPanel]=useState(()=>value=>{if(value!=='edit')advancedScopeControls.current?.retire();rawSetPanel(value);});
   const [setHistoryIndex]=useState(()=>value=>{conflictHistoryIntent.current={};advancedScopeControls.current?.retire();rawSetHistoryIndex(value);});
   const [setContextMenu]=useState(()=>value=>{contextMenuController.current?.retire();rawSetContextMenu(value);});
@@ -783,7 +785,8 @@ export default function App() {
     setLensOpen(true); setFocusToken(value => value + 1);
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
-  const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,preparePreservedConflict,applyPreparedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope:scientificTaskOwner,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
+  const {readConflictAttempt,reconcileConflictAttempts,subscribeConflictAttempts,conflictAttemptsSnapshot,undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,preparePreservedConflict,applyPreparedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope:scientificTaskOwner,conflictAttempts,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
+  useLayoutEffect(()=>{if(conflictReviewScope.isCurrent(conflictReviewScope.owner))reconcileConflictAttempts();},[work,conflictReviewScope]);
   const {editDNA,applyEdit,prepareAdvancedEdit,applyPreparedEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,onEditNotIssued:editFeedback.markNotIssued,readEditEvidence:editFeedback.readEvidence,selectionIntent,exactSelectionScope:scientificTaskOwner,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
@@ -1622,7 +1625,8 @@ export default function App() {
         onExportAll={()=>download("biolens-pending-operations.json",JSON.stringify(recoveryJournal.list({workspaceId:work.id,userId:user.id}),null,2))}
         onExportEntry={entry=>download("biolens-unapplied-proposal.json",JSON.stringify(entry,null,2))}
         onArchive={entry=>{try{recoveryJournal.archive(entry.request);setRecoveryCount(recoveryJournal.list({workspaceId:work.id,userId:user.id}).length,{workspaceId:work.id,userId:user.id});window.dispatchEvent(new Event("online"));}catch(error){fail(error.message);}}}
-        onResolve={resolvePreservedConflict} onPrepareConflict={preparePreservedConflict} onConfirmConflict={applyPreparedConflict} reviewScope={conflictReviewScope}/>}
+        onResolve={resolvePreservedConflict} onPrepareConflict={preparePreservedConflict} onConfirmConflict={applyPreparedConflict} reviewScope={conflictReviewScope} readConflictAttempt={readConflictAttempt} subscribeConflictAttempts={subscribeConflictAttempts} conflictAttemptsSnapshot={conflictAttemptsSnapshot}
+        onReadConflictStatus={()=>{if(!conflictReviewScope.isCurrent(conflictReviewScope.owner))return Promise.reject(Error("This recovery opening is no longer current."));return readSavedWorkspace({workspaceId:work.id,userId:user.id,generation:surfaceGeneration,reason:"conflict-reconciliation",isCurrent:()=>conflictReviewScope.isCurrent(conflictReviewScope.owner)}).then(result=>{if(result.status!=="available")throw Error("Saved conflict status could not be read.");});}}/>}
     </div></WindowArrangementContext.Provider>
   ));
 }
