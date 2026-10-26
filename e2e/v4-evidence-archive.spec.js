@@ -82,7 +82,7 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: UI archive keeps stored 
  });
  try{
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await controls(page);
-  await page.getByRole('combobox',{name:'Select organism',exact:true}).selectOption('mm39');await expect.poll(()=>work.state.browseLocation?.genome).toBe('mm39');
+  await page.getByRole('combobox',{name:'Select reference assembly',exact:true}).selectOption('mm39');await expect.poll(()=>work.state.browseLocation?.genome).toBe('mm39');
   const evidence=page.locator('summary').filter({hasText:/^Evidence sources and coverage/});if(!await evidence.evaluate(node=>node.parentElement.open))await evidence.click();await expect(page.locator('summary').filter({hasText:/^Displayed assay/})).toContainText('complete');
   const pending=page.waitForEvent('download');await page.locator('.sidebar-bottom').getByRole('button',{name:'Export workspace',exact:true}).click();const bundle=JSON.parse(await fs.readFile(await(await pending).path(),'utf8'));expect(await verifyProjectArchive(bundle)).toBe(true);
   summary=bundle.archive.sections.sources;const snapshot=bundle.archive.sections.evidence.displayedSnapshot;
