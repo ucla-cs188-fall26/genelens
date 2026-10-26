@@ -146,3 +146,8 @@ Rootnewnative8801terminal4FAILfixture assumptions retained; successor13629termin
 one-lineHistoryopeningfixusingexistinglocalreveal,53adjacentPASS11233ms; build79906
 was live at this update. No new nativeHistory or changedStageA acceptance inferred.
 Rootruntimeuntouchedbythisisolatedauthor; no authornative/server/build/heavyjobs.
+
+Latest root qualification: bc90acc6 S25 both-layout native PASS(runb), History
+both-layout native PASS9.5s(runc) after the single local replay-reveal correction.
+These are current root pre-StageA labels, not new canonical-name native acceptance.
+StageA remains isolated/source/focused-tested; StageB remains a separate proposal.

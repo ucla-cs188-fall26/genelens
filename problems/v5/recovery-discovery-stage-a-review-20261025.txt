@@ -66,3 +66,9 @@ No StageA native result or generalized full acceptance inferred. Stage B actual
 currentprivateinventory summary/grouping/unknown status is UNIMPLEMENTED and must
 not block this narrow shared route/vocabulary parity. All26original surfaces,
 scientific/LOAD/AT/device/human gates stay authoritative.
+
+Latest root status before Stage A handoff: rootbc90acc6 reports S25 both layouts
+PASS in native run b and History both layouts PASS9.5s in run c after original
+replay-opening fix. These executions PRECEDE Stage A label integration and do not
+certify its new labels/geometry. Earlier failures and historical pending build
+observations above remain retained; current root History result is no longer pending.
