@@ -24,7 +24,7 @@ export function readLosslessJSONObject(text){
       index++;
     }
     let end=index;while(end>start&&space(text[end-1]))end--;
-    entries.push({key,start,end});
+    entries.push({key,keyStart,start,end});
     if(text[index]==='}')return {model,entries,close:index};
     index++;
   }

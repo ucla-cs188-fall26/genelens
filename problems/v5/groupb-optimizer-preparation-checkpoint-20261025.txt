@@ -1,0 +1,79 @@
+﻿S14 groupB actual preparation implementation, 2026-10-25
+
+Original requirement specs/v5/biolens-menu-audit-v5.txt S14 retains every mode,
+meaningful required-data guidance, common structured inputs, arbitrary Advanced
+JSON, original input/source ownership, explicit Run, complete exports and all
+scientific/device/AT/human acceptance. Source audit actual six modes had only
+Advanced JSON. This checkpoint wires OptimizerPreparationFields into the actual
+OptimizationPanel with the same original private-field receipt admission used
+by guide controls, generalized to the actual18-entry registry. Guide compatibility
+hook retains its original four-mode limitation. No science-send authority added.
+
+Actual structured controls now implemented:
+- codon: explicit Standard-code protein and GC bounds. Frequencies/forbidden motifs
+  and explicit CDS/source interpretation remain Advanced JSON/annotated binding.
+- assembly: minimum overlap, required-overlap switch, each original oriented read.
+  No read orientation/error correction or working-DNA read evidence is inferred.
+- haplotype: loci/ploidy, each observed0/1/- read; exact declared locus count.
+  Missing alleles stay missing; weights remain Advanced JSON.
+- breeding: target, horizon/cross cap/beam/draws/seed/objective weights, original
+  two phased parent haplotypes and adjacent-locus recombination. No new parent,
+  relationship, target genotype or recombination observation is inferred.
+- knockout: original gene knockout costs, pathway AND/OR and required active state.
+  String gene becomes explicit{id,cost} only on deliberate cost update.
+- metabolic: actual product reaction ID, original reaction lower/upper/objective.
+  Product objective control disabled because original solver fixes coefficient1.
+  Stoichiometry/metabolites/general constraints remain Advanced JSON.
+
+Source defaults audited against original server/optimization.js: codon GC0/1;
+assembly overlap1/requireOverlap omittedfalse; haplotype ploidy2/loci required;
+breeding generations3/beam12/draws128/seed42/maxCrossesMAX_SAFE_INTEGER, weights
+1/1/0.01/1; gene cost1; reaction lower0/upper1000/objective0 except product1.
+No default inserted by opening. Existing original numeric/scientific solver
+semantics stay unchanged; form count fields use safe integers, full Advanced
+JSON remains available with original validation. Standard-code incompatibility
+admission was separately corrected48c89d20->25de6a00 (root already integrated).
+
+Exact original nested JSON path spans retain all unrelated original bytes and
+metadata, including large integer spellings and duplicate unrelated keys. Selected
+duplicate key/identity/peer bounds refuse. Full row arrays remain present;20-row
+presentation pages do not cap data or exports. Each explicit Update changes only
+its original field and never Run or DNA. Original actor/source/committedowner/
+field receipt and sync/async notification checks remain before binding.edit.
+
+Additional actual defect found and closed: codon linked refresh reserialized all
+JSON after a manual protein edit cleared inherited sequence. Original hook repro
+e58e9749 0PASS1FAIL189.7404ms. New narrow preserveCodonRaw opt-in patches only
+existing derivedsequence/protein/geneticCode/codonSourceContext (including exact
+retired-field removal), keeping same parsed scientific semantics. Duplicate
+selected derived fields fail with truthful unavailable status, preserving input.
+Default merge callers and original primer opt-in remain unchanged.
+
+Evidence (all isolated source/light; no browser/server/build/Python/Highs run):
+- Initial fixture typo /}$/u produced23PASS1FAIL732.7146ms; escaped literal brace
+  corrected, same fourfiles32PASS633.0001ms.
+- Six-mode helper/leaf/parent + existingguide/codon sixfiles46PASS631.4379ms.
+- Actual codon lossless + groupB/primer/binding eightfiles52PASS688.8686ms.
+- Final10adjacentfiles64PASS2070.8485ms: guide parent/dataset/leaf, originalall18
+  handoff/example, source/lifecycle/permissions and codon admission/eligibility.
+- Earlier17adjacent102PASS1FAIL2093.9099ms was original extracted-run fixture
+  missing codonEligibility; actual helper wired in4ce55c0b,17PASS459.3512ms.
+  Root already has equivalent545da165 and should not duplicate4ce55c0b.
+Logs D:/BioLens-Verification-Archive/audits/v5-groupb-preparation-agent-*.log,
+v5-codon-binding-lossless-agent-red-20261025-a.log.
+
+Exact remaining per-mode work/acceptance:
+All six: native layout/focus/IME/touch/AT/human discovery and full supported
+source/role/history/async matrices unrun here; original solver/scientific/result/
+model/export verification still required. No all18 completion claim.
+Codon: frequency and forbidden-motif structured editing remain; standardcode
+scope does not provide alternate-code optimization.
+Assembly/haplotype: adding/removing reads and weighting still via AdvancedJSON;
+full actual solve/result/sequence proposal/export paths unchanged, not rerun.
+Breeding: parent add/remove, collection length repair and scientific calibration
+remain explicit AdvancedJSON/data tasks, not guessed by editing target.
+Knockout: gene/pathway add/remove and memberships remain AdvancedJSON.
+Metabolic: stoichiometry/metabolite/general-constraint structured editing remains
+AdvancedJSON; no flux measurement or phenotype validation claim.
+All original18 modes and full exports remain intact. Root owns integration,
+serialized build/native/full verification and original26 acceptance review.

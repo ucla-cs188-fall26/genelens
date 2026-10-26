@@ -1,0 +1,38 @@
+import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {readOptimizerInputFields,patchOptimizerInputField} from '../shared/optimizer-input-fields.js';import {workspaceFieldStore} from './workspace-field-owner.js';
+const pageSize=20;
+export default function OptimizerPreparationFields({input,kind,userId,sourceContext,inputScope,readOnly=false,onChange}){
+ const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion),{workingSequence,...source}=sourceContext??{},sourceKey=JSON.stringify(source);
+ const lifetime=useMemo(()=>({}),[epoch,input,kind,userId,sourceKey,workingSequence,inputScope?.owner,readOnly]),committed=useRef(null),delegate=useRef(null);
+ useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
+ useInsertionEffect(()=>{const value={owner:lifetime,onChange};delegate.current=value;return()=>{if(delegate.current===value)delegate.current=null;};},[lifetime,onChange]);
+ const model=useMemo(()=>readOptimizerInputFields(input,kind),[input,kind]),[stored,setStored]=useState(null),local=stored?.owner===lifetime?stored:{owner:lifetime,drafts:{},indices:{},error:null};
+ const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
+ function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&committed.current===lifetime;}
+ function change(token,value){if(current())setStored({...local,drafts:{...local.drafts,[token]:value},error:null});}
+ function update(key,field,index=null){
+  if(!current())return;const token=JSON.stringify([key,index,field.key]);if(!Object.hasOwn(local.drafts,token))return;const raw=local.drafts[token],value=field.type==='boolean'?(raw==='true'?true:raw==='false'?false:raw):raw;
+  const result=patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current);
+ }
+ function control(key,field,value,index=null,unavailable=false){
+  const token=JSON.stringify([key,index,field.key]),raw=local.drafts[token]??(['string','number','boolean'].includes(typeof value)?String(value):'');
+  return <label key={field.key}>{field.label}
+   {['boolean','choice'].includes(field.type)?<select aria-label={field.label} data-optimizer-field={key+':'+field.key} value={raw} disabled={unavailable} onChange={event=>change(token,event.target.value)}><option value="" disabled>Omitted or supplied in Advanced JSON</option>{(field.type==='boolean'?['true','false']:field.options).map(option=><option key={option} value={option}>{option==='true'?'Required / active':option==='false'?'Not required / inactive':option}</option>)}</select>:<input type="text" inputMode={field.type==='number'?'decimal':'text'} aria-label={field.label} data-optimizer-field={key+':'+field.key} value={raw} disabled={unavailable} onChange={event=>change(token,event.target.value)}/>}
+   <small>{field.hint} Omitted values stay omitted until an explicit update.</small>
+   <button type="button" disabled={unavailable||!Object.hasOwn(local.drafts,token)} onClick={()=>update(key,field,index)}>Update {field.label.toLowerCase()}</button>
+  </label>;
+ }
+ function section(group){const index=local.indices[group.key]??0,rows=group.rows,start=Math.floor(index/pageSize)*pageSize,stop=rows?Math.min(rows.length,start+pageSize):0,row=rows?.[index];
+  function select(next){if(current()&&rows&&Number.isSafeInteger(next)&&next>=0&&next<rows.length)setStored({...local,indices:{...local.indices,[group.key]:next},error:null});}
+  return <fieldset key={group.key}><legend>{group.label}</legend>{!rows?<p>Supply the original {group.key} array in Advanced JSON; no data is inferred.</p>:!rows.length?<p>No {group.key} rows supplied.</p>:<>
+   <p>{rows.length} original rows; rows {start+1}–{stop} shown. All rows remain available.</p><label>{group.label} row<select data-optimizer-collection={group.key} value={String(index)} onChange={event=>select(Number(event.target.value))}>{rows.slice(start,stop).map((value,offset)=><option key={start+offset} value={String(start+offset)}>Row {start+offset+1}{typeof value?.id==='string'?': '+value.id:''}</option>)}</select></label>
+   <div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>select(Math.max(0,start-pageSize))}>Previous {group.label.toLowerCase()} page</button><button type="button" disabled={stop>=rows.length} onClick={()=>select(stop)}>Next {group.label.toLowerCase()} page</button></div>
+   {group.fields.map(field=>control(group.key,field,field.key==='$value'?row:field.key==='firstHaplotype'?row?.haplotypes?.[0]:field.key==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field.key],index,kind==='metabolic'&&field.key==='objective'&&row?.id===model.fields.find(value=>value.key==='product')?.value))}
+  </>}</fieldset>;
+ }
+ return <fieldset className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
+  <p>Update an explicit field or original row, then run separately. No update submits a solver job or changes DNA. Unknown input fields, original metadata and complete Advanced JSON exports are retained.</p>
+  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}</>}
+  {local.error&&<p role="alert">{local.error} No input was changed.</p>}
+ </fieldset>;
+}

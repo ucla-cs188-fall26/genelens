@@ -2301,3 +2301,11 @@ body { overflow: hidden; }
 .guide-preparation-fields small,
 .guide-dataset-fields p,
 .guide-dataset-fields small { margin: 0; overflow-wrap: anywhere; }
+
+.optimizer-preparation-fields,
+.optimizer-preparation-fields fieldset { display: grid; gap: 10px; min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid var(--border, #36515d); }
+.optimizer-preparation-fields label { display: grid; gap: 4px; min-width: 0; }
+.optimizer-preparation-fields input,
+.optimizer-preparation-fields select { min-width: 0; width: 100%; box-sizing: border-box; }
+.optimizer-preparation-fields p,
+.optimizer-preparation-fields small { margin: 0; overflow-wrap: anywhere; }
