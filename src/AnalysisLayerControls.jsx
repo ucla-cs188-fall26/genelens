@@ -19,17 +19,18 @@ function LayerWhy({id,description,state,ready}){
 
 export default function AnalysisLayerControls({settings,states={},onChange,onRun,disabled=false}) {
   const detail=useAutomaticDetail('layer-controls');
+  const globalPauseReason='Local refresh is paused globally. Resume local refresh before using individual refresh controls.';
   useSettingsDisclosure({ids:Object.keys(descriptions).flatMap(id=>['pause','run','why'].map(action=>'settings.automatic.'+id+'.'+action)),open:detail.open,onOpen:()=>detail.setOpen(true)});
   return <details {...detail}><summary>Individual analysis refresh controls</summary>
-    <p>Pausing a layer stops its automatic refresh. Run now requests one local computation; it never submits an external job. Results from changed inputs must be refreshed before they apply.</p>
+    <p>Pausing a layer stops its automatic refresh. While global local refresh is active, Run now requests one local computation even if this individual layer is paused; it never submits an external job. Results from changed inputs must be refreshed before they apply.</p>
     {Object.entries(descriptions).map(([id,description])=>{
       const control=settings.layers?.[id]||{},state=states[id];
       const enabled=id==='transcripts'||settings[id];
       const update=patch=>onChange({layers:{...settings.layers,[id]:{...control,...patch}}});
       return <fieldset key={id}><legend>{id}</legend>
         <span role="status">{!enabled?'disabled':state?.status||(control.paused?'paused':'waiting')}</span>
-        <SettingsControl id={'settings.automatic.'+id+'.pause'} ready={detail.open} unavailableReason={disabled?'Local analysis controls are unavailable.':'Enable this layer to change its refresh policy.'}><button disabled={disabled||!enabled} onClick={()=>update({paused:!control.paused})}>{control.paused?'Resume':'Pause'} {id}</button></SettingsControl>
-        <SettingsControl id={'settings.automatic.'+id+'.run'} ready={detail.open} unavailableReason={disabled?'Local analysis execution is unavailable.':'Enable this layer before requesting a computation.'}><button disabled={disabled||!enabled} onClick={()=>onRun(id)}>Run {id} now</button></SettingsControl>
+        <SettingsControl id={'settings.automatic.'+id+'.pause'} ready={detail.open} unavailableReason={disabled?(settings.paused?globalPauseReason:'Local analysis controls are unavailable.'):'Enable this layer to change its refresh policy.'}><button disabled={disabled||!enabled} onClick={()=>update({paused:!control.paused})}>{control.paused?'Resume':'Pause'} {id}</button></SettingsControl>
+        <SettingsControl id={'settings.automatic.'+id+'.run'} ready={detail.open} unavailableReason={disabled?(settings.paused?globalPauseReason:'Local analysis execution is unavailable.'):'Enable this layer before requesting a computation.'}><button disabled={disabled||!enabled} onClick={()=>onRun(id)}>Run {id} now</button></SettingsControl>
         <LayerWhy id={id} description={description} state={state} ready={detail.open}/>
       </fieldset>;
     })}
