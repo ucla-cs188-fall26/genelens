@@ -3,6 +3,8 @@ import {sameEvidenceJSON} from '../shared/evidence-wire-equality.js';
 const retired=()=>new DOMException('Evidence payload owner retired.','AbortError');
 const owners=new WeakMap();
 const views=new WeakMap();
+const ownDescriptor=Object.getOwnPropertyDescriptor;
+const wireConstruction=wire=>wire?ownDescriptor(wire,'construction')?.value:undefined;
 const scopeCurrent=scope=>{try{return scope.ledger.owns(scope)===true;}catch{return false;}};
 export function isEvidencePayloadOwnership(handle,scope={}){
  try{const {family,live}=owners.get(handle)||{};return !!family&&family.scope.ledger===scope.ledger&&family.scope.actorId===scope.actorId&&family.scope.sessionToken===scope.sessionToken&&live()&&scopeCurrent(family.scope);}catch{return false;}
@@ -15,7 +17,7 @@ function createFamily(pin,scope,wire=null,leaves=null){
  if(wire)views.set(wire.payload,{leaves:new Set([family]),root:wire.role==='incomplete'?null:family,metadata:wire.role==='incomplete'?family:null});
  function fork(){
   if(closed||!scopeCurrent(scope))throw retired();references++;let released=false;
-  const handle=Object.freeze({retain(){if(released)throw retired();return fork();},release(){if(released)return;released=true;if(--references===0){closed=true;wire?.construction?.release();pin.release();}}});
+  const handle=Object.freeze({retain(){if(released)throw retired();return fork();},release(){if(released)return;released=true;if(--references===0){closed=true;wireConstruction(wire)?.release();pin.release();}}});
   owners.set(handle,{family,live:()=>!released});return handle;
  }
  return fork();
@@ -34,13 +36,13 @@ export function createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken,
   const construction=allocation.constructionLookup===true&&allocation.role!=='incomplete'?retainEvidenceConstructionBounds(payload,scope):null;
   wire=Object.freeze(construction?{payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows,construction}:{payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows});
  }
- try{return createFamily(pin,scope,wire);}catch(error){wire?.construction?.release();throw error;}
+ try{return createFamily(pin,scope,wire);}catch(error){wireConstruction(wire)?.release();throw error;}
 }
 export function readEvidenceOwnershipConstructionBounds(handle,scope){
  const family=familyFor(handle,scope);let maxOwnStringKeys=0,maxOwnKeyUnits=0,observed=false;
  for(const leaf of family.leaves){
   if(!leaf.wire||leaf.wire.role==='incomplete')continue;
-  const construction=leaf.wire.construction;if(!construction?.isCurrent())return null;
+  const construction=wireConstruction(leaf.wire);if(!construction?.isCurrent())return null;
   const bounds=construction.bounds;maxOwnStringKeys=Math.max(maxOwnStringKeys,bounds.maxOwnStringKeys);maxOwnKeyUnits=Math.max(maxOwnKeyUnits,bounds.maxOwnKeyUnits);observed=true;
  }
  return observed?Object.freeze({maxOwnStringKeys,maxOwnKeyUnits,maxOwnSymbols:0}):null;

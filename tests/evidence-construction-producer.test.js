@@ -93,12 +93,15 @@ test('actual owned reader preserves complete scientific result when optional met
  const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:actualCapacity,foregroundReserve:zero});
  const scope={ledger,actorId:'actor',sessionToken},factory=createEvidenceBudgetedReader({...scope,resourceLedger:ledger,isCurrent:()=>true,request:fetchEvidenceProgress,resourcePolicy:{priority:'evidence',reservation:actualCapacity,preparationSupport:true}});
  const originalFetch=globalThis.fetch;globalThis.fetch=async input=>evidenceWireResponse(input,{features:[{id:'a',start:1,end:10,details:{exonStarts:'1',exonEnds:'10'}}],sourceVersion:'v1'});
- let lease,ownership;
+ let lease,ownership,probes=0;
  try{
   lease=factory.acquire({intent:{id:'a',source:'UCSC',sourceTrack:'a',assembly:'hg38',type:'genePred'},assembly:'hg38',chrom:'chr1',tile:{start:0,end:16}});
   const result=await lease.ready;assert.equal(result.status,'ready');assert.equal(result.features.length,1);
-  ownership=lease.takeResultOwnership();assert.ok(ownership);assert.equal(readEvidenceOwnershipConstructionBounds(ownership,scope),null);
- }finally{ownership?.release();lease?.release();factory.dispose();globalThis.fetch=originalFetch;}
+  ownership=lease.takeResultOwnership();assert.ok(ownership);
+  Object.defineProperty(Object.prototype,'construction',{configurable:true,get(){probes++;throw Error('inherited private metadata probe');}});
+  assert.equal(readEvidenceOwnershipConstructionBounds(ownership,scope),null);
+  ownership.release();ownership=null;assert.equal(probes,0);
+ }finally{delete Object.prototype.construction;ownership?.release();lease?.release();factory.dispose();globalThis.fetch=originalFetch;}
  assert.deepEqual(ledger.diagnostics().used,zero);assert.equal(ledger.diagnostics().waiting,0);
 });
 
