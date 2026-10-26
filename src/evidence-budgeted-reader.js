@@ -1,5 +1,5 @@
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
-import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
+import {EVIDENCE_PROGRESS_LIMITS,acquireEvidenceConstructionSupport} from '../shared/evidence-progress-wire.js';
 import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,registerEvidencePayloadView} from './evidence-payload-ownership.js';
 const abort=()=>new DOMException('Evidence subscriber retired.','AbortError');
 const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
@@ -47,10 +47,12 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
   const pin=task.ticket.retain({token:value,cost:{readers:0,transientBytes:0,retainedBytes:2*allocation.frameBytes,rowSlots:allocation.rows,keySlots:0}});
   try{return createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken,payload:value,allocation:{...allocation,kind:'wire',role}});}catch(error){pin.release();throw error;}
  }
- function start(task,input,source){
+ async function start(task,input,source){
   if(!live(task)){task.ticket.release();task.ticket.finish();return;}
-  task.started=true;let pending;
-  try{pending=request({...input,intent:{...input.intent,id:source.catalogId},tile:{...input.tile},signal:task.controller.signal,isCurrent:()=>live(task),
+  task.started=true;let pending,constructionSupport;
+  if(policy.preparationSupport===true)constructionSupport=await acquireEvidenceConstructionSupport({...scope,isCurrent:()=>live(task),priority,signal:task.controller.signal});
+  if(!live(task)){constructionSupport?.release();task.ticket.release();task.ticket.finish();return;}
+  try{pending=request({...input,intent:{...input.intent,id:source.catalogId},tile:{...input.tile},signal:task.controller.signal,isCurrent:()=>live(task),...(constructionSupport?{constructionSupport}:{}),
    onPage:async(page,allocation)=>{if(!live(task))throw abort();const owner=retain(task,immutable(page),allocation,'page');if(!task.rootOwner)task.rootOwner=owner;else owner.release();},
    onRoot:async page=>{if(!live(task))throw abort();task.root=immutable(page);registerEvidencePayloadView(task.rootOwner,task.root,{kind:'root',id:source.catalogId},scope);await Promise.all([...task.subscribers].map(sub=>deliver(sub,task)));if(!live(task))throw abort();},
    onValidatedTerminal:async(value,allocation)=>{if(!live(task))throw abort();task.terminalOwner?.release();task.terminalOwner=retain(task,immutable(value),allocation,'terminal');if(input.onValidatedObservation){const observation=task.terminalOwner.retain();try{await input.onValidatedObservation(value,observation);}finally{observation.release();}}},
@@ -70,7 +72,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
    const owner=task.qualifiedValue===value?task.qualifiedOwner:null;
    const error=owner?null:Object.assign(Error('Evidence stream has no exact validated result; loaded observations remain partial.'),{name:'EvidenceResultQualificationError'});
    for(const sub of [...task.subscribers])settle(sub,error,value,owner);
-  },error=>{for(const sub of [...task.subscribers])settle(sub,error);}).finally(()=>{removeTask(task);dropBases(task);task.ticket.release();}).catch(()=>{});
+  },error=>{for(const sub of [...task.subscribers])settle(sub,error);}).finally(()=>{constructionSupport?.release();removeTask(task);dropBases(task);task.ticket.release();}).catch(()=>{});
  }
  function acquire(input={}){
   if(Object.hasOwn(input,'dependencyContext'))throw TypeError('Transport dependency context is factory-owned.');

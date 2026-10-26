@@ -4,7 +4,7 @@ import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
 
 // Only the remote viewport acquisition path opts in. JSON/document APIs retain
 // their existing contract. Caller owns retry, cancellation and dormant caching.
-export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure,dependencyContext}){
+export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure,dependencyContext,constructionSupport}){
  const current=()=>!signal?.aborted&&(!isCurrent||isCurrent());
  const assertCurrent=()=>{if(!current())throw new DOMException('Evidence owner retired.','AbortError');};
  let cleanupReported=false,readerAcquired=false;
@@ -50,7 +50,7 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  let pinFailure=null,rootPublished=false,rootProjection=null,validatedIncompleteError=null;
  const validatePin=value=>{if(requestedSourceVersion&&(value.sourceVersion!==requestedSourceVersion||value.versionStatus==='conflicting'||value.sourceVersions?.some(version=>version!==requestedSourceVersion))){pinFailure=Error('Evidence source version differs from the requested source.');throw pinFailure;}};
  let result;
- try{result=await readEvidenceProgress(wrapped,{expected,signal,isCurrent:current,onReaderCleanup:cleanup,onCleanupObserverFailure,
+ try{result=await readEvidenceProgress(wrapped,{expected,signal,isCurrent:current,onReaderCleanup:cleanup,onCleanupObserverFailure,...(constructionSupport?{constructionSupport}:{}),
  onValidatedTerminal:async(value,allocation)=>{assertCurrent();validatePin(value);await onValidatedTerminal?.(value,allocation);assertCurrent();},
  onValidatedIncomplete:onValidatedIncomplete||onQualifiedResult?async(error,allocation)=>{assertCurrent();validatedIncompleteError=error;await onValidatedIncomplete?.(error,allocation);assertCurrent();}:undefined,
  onPage:async(page,allocation)=>{

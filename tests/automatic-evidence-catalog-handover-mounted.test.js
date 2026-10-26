@@ -14,7 +14,7 @@ import { activateWorkspaceFieldActor } from '../src/workspace-field-owner.js';
 import { createSelectionIntent } from '../shared/selection-intent.js';
 import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
 import * as ownedEvidence from '../src/use-owned-evidence-tracks.js';
-import {prepareOwnedTranscriptCatalogue} from '../src/owned-transcript-catalogue-preparation.js';
+import {prepareOwnedTranscriptCatalogue,estimateTranscriptEnumeration} from '../src/owned-transcript-catalogue-preparation.js';
 import { createTranscriptCatalogReader, selectTranscriptCatalog, selectTranscriptPrioritySource } from '../shared/transcript-catalog.js';
 import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
 import { evidenceWireResponse } from './helpers/evidence-wire-response.js';
@@ -553,6 +553,13 @@ async function fixture(run, {
       fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
       fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
       preparationObservations,
+      queueEvidenceTransientAfterRelease: releasedUnits => {
+        const remaining=Math.min(
+          policy.evidence.capacity.transientBytes-policy.evidence.foregroundReserve.transientBytes-policy.evidence.structureReserve.transientBytes-evidenceLedger.diagnostics().used.transientBytes,
+          policy.aggregate.capacity.transientBytes-policy.aggregate.foregroundReserve.transientBytes-policy.aggregate.structureReserve.transientBytes-governor.diagnostics().used.transientBytes
+        )+releasedUnits;
+        return evidenceLedger.request({key:evidenceLedger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,transientBytes:remaining}});
+      },
       blockEvidenceRetained: async () => {
         const remaining=Math.min(
           policy.evidence.capacity.retainedBytes-policy.evidence.foregroundReserve.retainedBytes-policy.evidence.structureReserve.retainedBytes-evidenceLedger.diagnostics().used.retainedBytes,
@@ -841,6 +848,39 @@ test('stage2 actual owned output co-admits separately and releases its exact der
  assert.deepEqual(result.models,createTranscriptCatalogReader(transcriptModel)([track]));assert.equal(result.models.length,2);assert.equal(result.isCurrent(),true);
  assert.ok(f.usage().retainedBytes>before.retainedBytes);assert.ok(Object.isFrozen(result.models));
  result.release();result.release();assert.equal(result.isCurrent(),false);assert.deepEqual(f.usage(),before);
+},{twoModels:true,coldSupport:true}));
+
+test('stage2 separately prepays own enumeration and ignores unrelated inherited enumerable fields',()=>fixture(async f=>{
+ const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:['0'],cdsEnd:['65']};
+ f.setWireFeatures([{id:'SIMULATED-enumeration',name:'SIMULATED-enumeration',start:0,end:65,strand:'+',details}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage(),expected=createTranscriptCatalogReader(transcriptModel)([track]);
+ const support=await ownedEvidence.readOwnedEvidencePreparationInput(track.features,f.fundingScope).acquire({});
+ const scratch=estimateTranscriptEnumeration(support.enumerationBounds);support.release();
+ const inherited='__SIMULATED_unrelated_enumeration__';let probes=0,sawCounter=false,result;
+ Object.defineProperty(Object.prototype,inherited,{configurable:true,enumerable:true,get(){probes++;return 1;}});
+ try{
+  result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:receipt=>{
+   if(receipt.phase==='catalogue-property-count'){sawCounter=true;assert.ok(f.usage().transientBytes>=before.transientBytes+scratch.transientBytes);}
+   return Promise.resolve();
+  }});
+  assert.deepEqual(result.models,expected);assert.equal(sawCounter,true);assert.equal(probes,0);
+ }finally{delete Object.prototype[inherited];result?.release();assert.deepEqual(f.usage(),before);}
+},{coldSupport:true}));
+
+test('stage2 queued own enumeration performs no count and cancels its real scratch grant',()=>fixture(async f=>{
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage(),ledger=f.fundingScope.ledger,caller=new AbortController();
+ let blocker;const phases=[],controllerTransient=136192;
+ const current=()=>{
+  if(!blocker&&f.usage().transientBytes>=before.transientBytes+controllerTransient)blocker=f.queueEvidenceTransientAfterRelease(controllerTransient);
+  return f.current.scientificAccess.isCurrent();
+ };
+ const pending=prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,signal:caller.signal,isCurrent:current,workQuantum:1,schedule:receipt=>{phases.push(receipt.phase);return Promise.resolve();}});
+ try{
+  await flush();assert.ok(blocker);assert.ok(ledger.diagnostics().waiting>0);assert.deepEqual(phases,[]);
+  caller.abort();await assert.rejects(pending,{name:'AbortError'});
+ }finally{blocker?.release();blocker?.finish();}
+ assert.deepEqual(f.usage(),before);
 },{twoModels:true,coldSupport:true}));
 
 for(const retirement of ['caller','source'])test('stage2 queued derived admission cancels on '+retirement+' without parsing or leaking',()=>fixture(async f=>{

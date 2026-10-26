@@ -1,4 +1,4 @@
-import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
+import {EVIDENCE_PROGRESS_LIMITS,retainEvidenceConstructionBounds} from '../shared/evidence-progress-wire.js';
 import {sameEvidenceJSON} from '../shared/evidence-wire-equality.js';
 const retired=()=>new DOMException('Evidence payload owner retired.','AbortError');
 const owners=new WeakMap();
@@ -15,7 +15,7 @@ function createFamily(pin,scope,wire=null,leaves=null){
  if(wire)views.set(wire.payload,{leaves:new Set([family]),root:wire.role==='incomplete'?null:family,metadata:wire.role==='incomplete'?family:null});
  function fork(){
   if(closed||!scopeCurrent(scope))throw retired();references++;let released=false;
-  const handle=Object.freeze({retain(){if(released)throw retired();return fork();},release(){if(released)return;released=true;if(--references===0){closed=true;pin.release();}}});
+  const handle=Object.freeze({retain(){if(released)throw retired();return fork();},release(){if(released)return;released=true;if(--references===0){closed=true;wire?.construction?.release();pin.release();}}});
   owners.set(handle,{family,live:()=>!released});return handle;
  }
  return fork();
@@ -29,9 +29,18 @@ export function createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken,
   if(allocation.role==='incomplete'){
    if(allocation.rows!==0||typeof payload.message!=='string')throw TypeError('Validated incomplete metadata has zero scientific rows.');
   }else if(!Array.isArray(payload.features)||!Object.isFrozen(payload.features)||Array.isArray(payload.sourceVersions)&&!Object.isFrozen(payload.sourceVersions)||allocation.rows!==payload.features.length||allocation.rows>(allocation.role==='page'?EVIDENCE_PROGRESS_LIMITS.maxRowsPerPage:EVIDENCE_PROGRESS_LIMITS.maxFinalRows))throw TypeError('Exact validated scientific row allocation required.');
-  wire=Object.freeze({payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows});
+  wire=Object.freeze({payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows,construction:allocation.role==='incomplete'?null:retainEvidenceConstructionBounds(payload)});
  }
- return createFamily(pin,scope,wire);
+ try{return createFamily(pin,scope,wire);}catch(error){wire?.construction?.release();throw error;}
+}
+export function readEvidenceOwnershipConstructionBounds(handle,scope){
+ const family=familyFor(handle,scope);let maxOwnStringKeys=0,maxOwnKeyUnits=0,observed=false;
+ for(const leaf of family.leaves){
+  if(!leaf.wire||leaf.wire.role==='incomplete')continue;
+  const construction=leaf.wire.construction;if(!construction?.isCurrent())return null;
+  const bounds=construction.bounds;maxOwnStringKeys=Math.max(maxOwnStringKeys,bounds.maxOwnStringKeys);maxOwnKeyUnits=Math.max(maxOwnKeyUnits,bounds.maxOwnKeyUnits);observed=true;
+ }
+ return observed?Object.freeze({maxOwnStringKeys,maxOwnKeyUnits,maxOwnSymbols:0}):null;
 }
 export function createEvidenceCompositeOwnership(handles,scope){
  if(!Array.isArray(handles)||!handles.length)throw TypeError('Nonempty same-scope ownership list required.');

@@ -117,9 +117,17 @@ export function* countTranscriptCatalogueWork(features,options={}){
    const coercion=yield* numericCoercionWork(value,work),calls=key==='transl_table'?1:2;
    counts.coercionUnits=sum([1,counts.coercionUnits],[calls,coercion.units]);counts.coercionSlots=sum([1,counts.coercionSlots],[calls,coercion.slots]);
   }
-  for(const object of [feature,feature?.details])if(object!=null)for(const key in Object(object))if(Object.hasOwn(Object(object),key)){
-   const receipt=work.step('catalogue-property-count');if(receipt){yield receipt;work.check();}
-   counts.properties=integer(counts.properties+1);
+  for(const object of [feature,feature?.details])if(object!=null){
+   if(options.ownEnumeration===true){
+    // Only the owned endpoint sets this after a separate certified scratch grant.
+    for(const key of Reflect.ownKeys(Object(object))){
+     const receipt=work.step('catalogue-property-count');if(receipt){yield receipt;work.check();}
+     if(typeof key==='string'&&descriptor(Object(object),key)?.enumerable)counts.properties=integer(counts.properties+1);
+    }
+   }else for(const key in Object(object))if(Object.hasOwn(Object(object),key)){
+    const receipt=work.step('catalogue-property-count');if(receipt){yield receipt;work.check();}
+    counts.properties=integer(counts.properties+1);
+   }
   }
   const starts=yield* countList(field(feature,'exonStarts'),work),ends=yield* countList(field(feature,'exonEnds'),work);
   counts.exons=integer(counts.exons+starts.length);

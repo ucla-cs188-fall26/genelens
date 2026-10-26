@@ -3,7 +3,7 @@ import {createEvidenceSharedReader} from './evidence-shared-reader.js';
 import {createOwnedEvidenceCache} from './evidence-owned-cache.js';
 import {createEvidencePublicationStore} from './evidence-publication-store.js';
 import {useEvidencePublicationSnapshot} from './use-evidence-publication-snapshot.js';
-import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
+import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,isEvidencePayloadOwnership,readEvidenceOwnershipConstructionBounds} from './evidence-payload-ownership.js';
 import {estimateEvidenceProjection,estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {mergeEvidenceTiles} from '../shared/evidence-viewport.js';
 import {sameEvidenceJSON} from '../shared/evidence-wire-equality.js';
@@ -55,13 +55,13 @@ function preparationDescriptor(reference,publishedCounts,intentUnits,priority){
    wrapper=createEvidencePayloadOwnership({...capturedScope,pin:wrapperPin});wrapperPin=null;
    if(signal?.aborted||!preparationCurrent(captured))throw abort();
    let released=false;const retainedSupport=support,retainedWrapper=wrapper;
-   const result=Object.freeze({features:captured.features,counts:publishedCounts,retirementSignal:retirement,isCurrent:()=>!released&&preparationCurrent(reference.deref()),release(){if(released)return;released=true;retainedSupport.release();retainedWrapper.release();}});
+   const result=Object.freeze({features:captured.features,counts:publishedCounts,enumerationBounds:captured.enumerationBounds,preparationKind:captured.enumerationBounds?'certified':'unavailable',preparationReason:captured.enumerationBounds?null:'Native construction metadata was not admitted or could not be certified.',retirementSignal:retirement,isCurrent:()=>!released&&preparationCurrent(reference.deref()),release(){if(released)return;released=true;retainedSupport.release();retainedWrapper.release();}});
    support=null;wrapper=null;return result;
   }finally{support?.release();wrapper?.release();wrapperPin?.release();finishPreparationTicket(ticket);}
  }});
 }
 function createPreparation({features,ownership,scope,current,counts,intentUnits,priority}){
- const state={features,ownership,scope,current,counts,live:true,committed:false,retirement:new AbortController()};
+ const state={features,ownership,scope,current,counts,enumerationBounds:readEvidenceOwnershipConstructionBounds(ownership,scope),live:true,committed:false,retirement:new AbortController()};
  state.descriptor=preparationDescriptor(new WeakRef(state),Object.freeze({...counts}),intentUnits,priority);return state;
 }
 // Support/construction only: consumers still require independent source/science guards.
@@ -154,7 +154,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   const current=id=>!dead&&viewCurrent()&&session.live&&(!id||byId.has(id)&&!stopped.current.has(sourceKey(byId.get(id))))&&!controllers.get(id)?.signal.aborted;
   let capturedDependencyScope;
   try{if(dependencyScopeValid&&dependencyScope.isCurrent()===true)capturedDependencyScope=dependencyScope;}catch{}
-  const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:capturedDependencyScope?{...resources.readerPolicy,dependencyPriority:'structure'}:resources.readerPolicy,...(capturedDependencyScope?{dependencyScope:capturedDependencyScope}:{})});
+  const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:capturedDependencyScope||resources.preparationSupport===true?{...resources.readerPolicy,...(capturedDependencyScope?{dependencyPriority:'structure'}:{}),...(resources.preparationSupport===true?{preparationSupport:true}:{})}:resources.readerPolicy,...(capturedDependencyScope?{dependencyScope:capturedDependencyScope}:{})});
   // A selected subscriber is additional demand for the SAME canonical task.
   // The surviving ordinary subscriber owns publication and all derived costs.
   const pending=new Set(),dependencyStateOwners=new Map(remote.map(intent=>[intent.id,createSelectedEvidenceDependencyStateOwner()]));let selectedDemand=null;
