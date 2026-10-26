@@ -911,6 +911,24 @@ test('owned reference/import constructor refuses changed Set before importing id
  assert.equal(changed,true);assert.equal(probes,0);assert.deepEqual(f.usage(),before);
 },{coldSupport:true}));
 
+test('owned reference/import constructor hides published result when final canonical read retires source',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage();let armed=false,reads=0;
+ const readState=()=>{if(armed&&++reads===2)f.append('overlay',{key:'a',enabled:false});return f.current.canonicalState;};
+ const result=await prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,readState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
+ assert.equal(result.isCurrent(),true);armed=true;assert.equal(result.isCurrent(),false);assert.equal(reads,2);
+ result.release();assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
+test('owned reference/import constructor refuses changed Math.min after census before construction',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage(),original=Math.min;let changed=false,probes=0;
+ try{
+  await assert.rejects(prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:receipt=>{
+   if(receipt.phase==='import-constructor-admitted'){changed=true;Math.min=()=>{probes++;return 0;};}return Promise.resolve();
+  }}),{name:'UnpreparableInputError'});
+ }finally{Math.min=original;}
+ assert.equal(changed,true);assert.equal(probes,0);assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
 test('stage2 separately prepays own enumeration and ignores unrelated inherited enumerable fields',()=>fixture(async f=>{
  const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:['0'],cdsEnd:['65']};
  f.setWireFeatures([{id:'SIMULATED-enumeration',name:'SIMULATED-enumeration',start:0,end:65,strand:'+',details}]);
