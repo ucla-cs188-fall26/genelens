@@ -1,0 +1,42 @@
+Root S25 uncertainty integration, 2026-10-25
+
+Complete13-chain69498d63→ffcadcf4 integrated throughd93268fa; actual committed
+read proof f079ab2f/f694c075 integrated asf91e9ef8/44abf10d. RecoveryConflictDialog
+single merge conflict resolved ADDITIVELY: retained StageA Recovery&conflicts
+title with all new exact attempt/read props. Existing replayHistoryfix preserved.
+Root App reviewedec0b1fb2→4f2c18a5: private controller import/useState, producer
+bindings, current-scope reconciliation effect and actual readSavedWorkspace
+callback only; numeric/historysource/othercallbacks unchanged. Original canvas
+fixture pin now4f2c18a5543d8da2570629a9f61382ff152d2429.
+
+Both Apply and Keep original attempts retained outside modal; pending/unknown
+blocks new choices after modalremount, no automatic POST. Metadata-only status
+subscription; original request fields/payload private. Exact canonical receipt
+and event actor/revision/position/payload proof required before confirmation.
+Explicit Readsavedconflictstatus uses existing owned saved-reader/readOnlyRefresh
+GET. Missing/open/freshobject/changedowner/genericHTTP400 cannot prove notissued.
+
+Durability concern checked AGAINST ACTUAL SOURCE: server GET detail delegates
+workspace-durable-reads; committed descriptor/readCommittedWorkspace +final
+session/membership/descriptor checks govern response, not live mutable work.
+Actual persistence/handler/durable-reader test injects failedrename: memory shows
+resolved receipt while committedGET is oldopen or503; attempt stays unknown.
+After exact original retry saves unchanged eventIDs, committedGET can confirm.
+This isolated durability control does not add an automatic retry UI or POST.
+
+Independent root cohorts, installed Nodev22.23.4, original assertions:
+11files83PASS1452.4421ms conflict/attempts/actualApp/ownedreader/revision controls;
+5adjacentfiles49PASS2354.252ms App/canvas/ordinary/scientific/history/command;
+3durabilityfiles9PASS280.227ms actual committed-read, conflict-resolution-
+durability,workspace-durable-reads (tests/*.test.js).
+Logs D:/BioLens-Verification-Archive/audits:
+v5-root-conflict-uncertainty-integration-20261025-a.log
+v5-root-conflict-uncertainty-adjacent-20261025-a.log
+v5-root-conflict-committed-read-20261025-a.log
+
+IMPORTANT OPEN: controller remains memory-only App lifetime. Full page/process
+restart uncertainty references are NOT yet persisted; no reload completion
+claim. Confirmed small tombstones remain; full payloads cleared after proof.
+Issued errors with no exact canonical proof stay blocked. Native held/lostresponse
+and currentproduction build/fullsuite still required. Full1125736PASS predates
+this and loadingfoundation/Historyfix. Original26scope and wholeV5 remain open.
