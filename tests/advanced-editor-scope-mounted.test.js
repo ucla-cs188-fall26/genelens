@@ -22,6 +22,9 @@ async function fixture(run){
 test('actual parent opening/source scope preserves original current review through neutral view ACK',()=>fixture(async f=>{
  const old=f.value.scope,sourceIdentity=f.value.sourceIdentity;assert.ok(sourceIdentity);assert.equal(old.isCurrent(old.owner),true);f.canonical({id:'view',type:'view',payload:{center:1004,span:72}});await f.render();assert.equal(f.value.scope.owner,old.owner);assert.equal(f.value.sourceIdentity,sourceIdentity);assert.equal(old.isCurrent(old.owner),true);
 }));
+test('presentation owner replacement retires READ callbacks without changing raw physical source identity',()=>fixture(async f=>{
+ const physical=f.value.sourceIdentity,read=f.value.sourceScope,review=f.value.scope;await f.render({owner:{}});assert.equal(f.value.sourceIdentity,physical);assert.equal(read.isCurrent(read.owner),false);assert.equal(review.isCurrent(review.owner),false);assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);
+}));
 test('actual parent setOpen invalidates close/open and functional toggle ABA before React even with final same boolean',()=>fixture(async f=>{
  let old=f.value.scope;await act(async()=>{f.value.setOpen(false);f.value.setOpen(true);assert.equal(old.isCurrent(old.owner),false);});assert.equal(f.value.scope.isCurrent(f.value.scope.owner),true);assert.notEqual(f.value.scope.owner,old.owner);
  old=f.value.scope;await act(async()=>{f.value.setOpen(value=>!value);f.value.setOpen(value=>!value);assert.equal(old.isCurrent(old.owner),false);});assert.equal(f.value.scope.isCurrent(f.value.scope.owner),true);assert.equal(f.writes.length,4);assert.equal(typeof f.writes[2],'function');
