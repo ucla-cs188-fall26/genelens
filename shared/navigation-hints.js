@@ -5,7 +5,7 @@ export function navigationHints({mode,readOnly=false,replaying=false,level}={}){
  const known=modes[mode],modeLabel=known?.[0]||'Current interaction tool';
  const mutationMode=['highlight','pin','text','draw','view-sketch'].includes(mode);
  const interaction=mode==='select'&&editingUnavailable?'The 3D selection tool is unavailable in read-only or historical context. Use Base-snapped range for local inspection when available.':mutationMode&&editingUnavailable?'Annotation creation is unavailable in read-only or historical context. You can inspect retained data and use available navigation commands.':known?.[1]||'Choose an interaction tool using the commands below. Available controls depend on the current mapped source.';
- return {modeLabel,interaction,
+ return {modeLabel,interaction,scopeLabel:replaying?'Historical replay':readOnly?'Editing unavailable in this context':'Live workspace',
   precision:level==='sequence'?'On mapped sequence, Ctrl+click requests exact navigation. An ordinary click does not automatically zoom.':'Ctrl+click a mapped chromosome or feature for deliberate navigation. Available exact targets depend on the displayed level.',
   keyboard:replaying?'Historical replay: the F and Home workspace shortcuts are unavailable. Use available explicit navigation commands below.':'After closing this dialog, with workspace focus: F frames the selection and Home frames opened DNA. Text fields, controls and composition keep their own keys.',
   input:'Mouse instructions describe mouse buttons. For touch or pen, use the explicit commands below; keyboard Ctrl navigation is distinct from the Command palette shortcut.'};
