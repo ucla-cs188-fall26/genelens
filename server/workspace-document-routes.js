@@ -102,11 +102,11 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   await save({ workspaceIds: [w.id] }); res.status(201).json(ack);
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
-  const source = workspace(req);
-  if(Object.hasOwn(req.body,'operationId')&&!Object.hasOwn(req.body,'savedAnnotationRegion'))throw Object.assign(new Error('The original saved-region copy is incomplete. Review its retained occurrence.'),{status:409});
-  if(Object.hasOwn(req.body,'savedAnnotationRegion')){
+  const source = workspace(req),body=req.body??{};
+  if(Object.hasOwn(body,'operationId')&&!Object.hasOwn(body,'savedAnnotationRegion'))throw Object.assign(new Error('The original saved-region copy is incomplete. Review its retained occurrence.'),{status:409});
+  if(Object.hasOwn(body,'savedAnnotationRegion')){
     if(!getDatabase||!durableReads?.capture||!durableReads?.authority)throw Object.assign(new Error('Saved annotation region copying is unavailable.'),{status:503});
-    const owner=durableReads.capture(req,source.id),request=savedAnnotationRegionCopyRequest(req.body,source.id,req.auth.userId);
+    const owner=durableReads.capture(req,source.id),request=savedAnnotationRegionCopyRequest(body,source.id,req.auth.userId);
     const current=()=>durableReads.authority(req,owner)===200;
     if(!current())throw Object.assign(new Error('The account or source workspace changed.'),{status:401});
     const candidates=Object.values(getDatabase().workspaces).filter(value=>value.savedAnnotationRegionCopy?.operationId===request.operationId&&value.savedAnnotationRegionCopy?.actor===request.actor&&value.savedAnnotationRegionCopy?.sourceWorkspaceId===request.sourceWorkspaceId);

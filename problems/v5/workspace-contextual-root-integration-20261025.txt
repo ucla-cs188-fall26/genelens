@@ -1,0 +1,51 @@
+V5 workspace source publication and contextual hints root integration
+
+Workspace chain aafef3eb/23d55d85/0fb77dce/a91d21ed/db3abfbb/e9981291/
+8e05d8c1 integrated throughaea3f632. Actual initial-auth and saved GET producer
+now uses same shared aggregate governor, actual committed auth/session refs,
+original20s read deadline including admission, native reader cancellation lifetime,
+exact serialized server shape and owned source acceptance. JSON bytes/status/error
+semantics preserved. No arbitrary object registrar or workspace depth64/body cap.
+Canonical transcript construction and other ACK/socket/import/history origins
+remain separate unfinished work. Logical reservations are not browser heap or
+cold/interaction latency evidence. No claim switching lag is resolved.
+
+S26 source99be8b2d/91f6c328/63dc85a6 plus24a96373/bb269d14 integrated.
+Current-mode/read-only/replay descriptions replace universal rotation/typing/F
+claims; exact current-owner command handoff closes hints before original shared
+resolver. CSS c9715caf preserves44px action target after command group insertion.
+Actual App combined blob2566141873a4fed4f0e095d191fbb031e49bc867 reviewed,
+only App pin changed; History tip, durable conflict READ/WRITE, saved-region
+scope/subscription/copy bridge preserved.
+
+Root focused first15files111P1F2326.5764ms: generation-private copy regression
+revealed Object.hasOwn(req.body) on absent JSON body in new saved-region route.
+Production now treats missing body as original whole-workspace request; partial
+saved-region metadata still fails closed. Original quarantine privacy assertions
+and new no-body legacy-copy control retained. Final16files130P1981.9368ms,
+v5-root-workspace-hints-integration-20261025-b.log. Hints/CSS15P553.8384ms.
+Earlier S26 before loading35P2445.3023ms (not latest full-tree acceptance).
+
+Build v5-root-workspace-hints-build-20261025-a exit0 /15.46s. Native matching
+runtime v5-root-workspace-contextual-browser-20261025-a:12PASS50.9s:
+4 actual owner/viewer/replay hints +4 real conflict reload +4 real retained-region
+copy/recovery. Same actual APIs, canonical receipt proofs, source bytes and
+no-duplicate request assertions. Fresh isolated data,1worker,0retry, unchanged
+deadlines. This predates final CSS-only hit target correction.
+
+Final CSS build v5-root-contextual-hints-final-build-20261025-a exit0 /13.54s;
+existing >1200kB warning retained. Final selected10 native cases in
+v5-root-contextual-hints-final-browser-20261025-a:6PASS4FAIL (1.9minutes).
+All4 NEW S26 cases passed incl44x44px/unobscured related command target checks,
+viewer0writes and actual historical/owner handoffs. Two desktop Studio legacy
+atlas/help cases passed. Three Immersive legacy cases expect Modebar first-use
+help/HUD that current V5 compact presentation does not render; source-backed
+migration remains pending, with equivalent guidance/geometry coverage required.
+Studio390x520 legacy case loses expected chr17 card before opening hints; actual
+behavior remains under review, not dismissed as fixture-only or retroactively green.
+All failure artifacts retained. Exact serialized shape header for mocked workspace
+GET uses real server helper over same literal JSON response bytes, no bypass.
+
+Evidence under D:/BioLens-Verification-Archive/audits/. V5.38 preserves full
+original26 scope and missing evidence. Full116 classifier timeout remains open;
+no full V5/device/AT/human/scientific acceptance declared.
