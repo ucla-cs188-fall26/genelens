@@ -34,7 +34,8 @@ export function useAdvancedEditScope({owner,work,documentState=work?.state,actor
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const opening=useRef({}),[openingState,publishOpening]=useState(opening.current),committed=useRef(null);
  const head=fields(work?.state),shown=fields(documentState),event=sourceEvent(work,historyIndex);
- const sourceOwner=useMemo(()=>({}),[owner,actorId,authSession,epoch,generation,historyIndex,work?.id,event,head?.[0],head?.[1],head?.[2],historyIndex===null?head?.[3]:null,historyIndex===null?head?.[4]:null,historyIndex===null?head?.[5]:null,historyIndex===null?head?.[6]:null,shown?.[0],shown?.[1],shown?.[2],shown?.[3],shown?.[4],shown?.[5],shown?.[6],shown?.[7]]);
+ const physicalIdentity=useMemo(()=>({}),[actorId,authSession,epoch,generation,historyIndex,work?.id,event,head?.[0],head?.[1],head?.[2],historyIndex===null?head?.[3]:null,historyIndex===null?head?.[4]:null,historyIndex===null?head?.[5]:null,historyIndex===null?head?.[6]:null,shown?.[0],shown?.[1],shown?.[2],shown?.[3],shown?.[4],shown?.[5],shown?.[6],shown?.[7]]);
+ const sourceOwner=useMemo(()=>({}),[owner,physicalIdentity]);
  const guard=useMemo(()=>sourceGuard(work,documentState,historyIndex),[sourceOwner]);
  let captured=null;try{captured=selectionIntent?.capture();}catch{}
  const selection=useMemo(()=>captured,[sourceOwner,selectionIntent,captured?.generation]);
@@ -61,5 +62,5 @@ export function useAdvancedEditScope({owner,work,documentState=work?.state,actor
  },[]);
  // Opaque reset identity only: unlike sourceScope.owner it excludes opening.
  // It is not a persisted key or an authority/currentness predicate.
- return {...controls,scope,sourceScope,sourceIdentity:sourceOwner};
+ return {...controls,scope,sourceScope,sourceIdentity:physicalIdentity};
 }

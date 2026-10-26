@@ -22,7 +22,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  const writer=useMemo(()=>selectionIntent.wrapWithReceipt((next,receipt)=>{
   const owner=committed.current,accepted=admission.current;
   if(!owner||accepted?.owner!==owner||accepted.entry!==entry||!store.receiptCurrent(accepted.fieldReceipt)||!selectionIntent.isWriteReceiptCurrent(receipt,writer)||!owner.currentSource()||committed.current!==owner||!selectionIntent.isWriteReceiptCurrent(receipt,writer)||!store.receiptCurrent(accepted.fieldReceipt))return;
-  pending.current={entry,receipt,writer,next,fieldReceipt:accepted.fieldReceipt,sourceOwner:owner.sourceOwner};
+  pending.current={entry,receipt,writer,next,fieldReceipt:accepted.fieldReceipt,sourceIdentity:owner.sourceIdentity};
   if(accepted.review&&request.current===accepted.review)accepted.review.writeReceipt=receipt;
   // Receipt is already registered before this external setter can reenter.
   owner.onCommitRange(next,receipt);
@@ -30,10 +30,10 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  const prior=previous.current;
  const changed=!!prior&&(prior.entry!==entry||prior.sourceIdentity!==sourceIdentity||!selectionIntent.isCurrent(prior.target));
  const own=pending.current;
- const ownPending=own?.entry===entry&&own.sourceOwner===sourceScope?.owner&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
+ const ownPending=own?.entry===entry&&own.sourceIdentity===sourceIdentity&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
  const echoed=ownPending&&range.start===own.next.start&&range.end===own.next.end;
  const displayed=changed&&!ownPending?initial():record??initial();
- useInsertionEffect(()=>{const owner={entry,scopeOwner:scope?.owner,sourceOwner:sourceScope?.owner,live,currentSource,onCommitRange,onDraftIntent};committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};});
+ useInsertionEffect(()=>{const owner={entry,scopeOwner:scope?.owner,sourceOwner:sourceScope?.owner,sourceIdentity,live,currentSource,onCommitRange,onDraftIntent};committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};});
  useLayoutEffect(()=>{
   if(changed&&!ownPending&&currentSource())store.set(entry,initial());
   previous.current={entry,target,sourceIdentity};if(!ownPending||echoed)pending.current=null;
