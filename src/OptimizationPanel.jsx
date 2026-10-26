@@ -207,8 +207,11 @@ export default function OptimizationPanel({
     if(kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'){onError(classifierReadiness?.reason||classifierError||'Wait for the declared classifier and prepare compatible genotypes.');return;}
     const canSubmit=capturePermission();
     if(!canSubmit())return;
+    let data;
+    try{data=JSON.parse(input);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Input root is not an object.');}
+    catch{onError('Finish a complete JSON input object before running optimization. The current draft and previous result are retained.');return;}
     let manifest=null,completed=null,dispatched=false;
-    try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
+    if(unresolvedRunBlocksSubmission(runManifest,data))return;
     const presentation=onInputIntent?.();
     const presentationCurrent=historyIntent.capture();
     const ownsPresentation=()=>ownsDispatch()&&presentationCurrent();
@@ -218,7 +221,7 @@ export default function OptimizationPanel({
     setResult(null);
     setRunManifest(null);
     try {
-      const data = JSON.parse(input),synthetic=kind==='population-crispr'&&isSyntheticPopulation(data),sourceLinked=verifiedOptimizationSource(kind,data,state),
+      const synthetic=kind==='population-crispr'&&isSyntheticPopulation(data),sourceLinked=verifiedOptimizationSource(kind,data,state),
         source = !sourceLinked?null:{ genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
       const capturedState=sourceLinked&&!synthetic?structuredClone(state):null;
       const invocation=workspaceId?captureOptimizationInvocation({workspaceId,workspaceRevision,state:capturedState,historyToken,sourceLinked:sourceLinked&&!synthetic}):null;

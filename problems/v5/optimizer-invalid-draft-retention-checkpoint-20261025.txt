@@ -1,0 +1,52 @@
+﻿Invalid optimizer draft retains original completed artifacts, 2026-10-25
+
+Original actual OptimizationPanel run() parsed new input only after consuming
+input intent, setting busy and clearing stored result/runManifest. Therefore a
+new malformed draft could remove the current completed result/export without a
+new valid computation; saved historical records were separate and not erased.
+Null/array JSON roots also proceeded toward unusable new computation input.
+
+Genuine actual-parent regression c592c680:0PASS3FAIL414.8109ms. For '{','null','[]'
+the original private result became null, while the fixture began with a completed
+original result and actual private run manifest/input. Fixture output is explicitly
+SIMULATED recorded state; this source regression does not claim numerical proof.
+
+Correction: after unchanged actor/tool/busy/mutation and mode-specific scientific
+guards plus actual capturePermission admission, parse ONCE and require the root
+JSON object. Invalid roots report a local current-owner error and return BEFORE
+any new input intent, busy/result/manifest clear, hash, lookup, submission or
+record. Exact draft and previous completed artifacts/export remain available.
+Unresolved-original guard uses the same admitted parsed object. All valid object
+input processing, manifest/ownership/science checks, endpoint and records unchanged.
+No mode-specific values are assumed valid; existing server scientific validators
+still own that gate. No new source cap, fallback, provider retry or queue added.
+
+Initial fivefiles37PASS1FAIL1076.6209ms after source correction: old Function-
+extracted optimization-source fixture omitted runManifest. Its old broad trycatch
+had silently swallowed that ReferenceError. Explicit actual initialrunManifest:null
+added to that fixture; original source/scope/record/output assertions unchanged.
+No new helper closure dependency, no other root545da165 fixture imports needed.
+
+Final eightfiles51PASS1193.706ms,0fail/cancel/skip/todo:
+optimizer-invalid-draft-preserves-result-mounted.test.js,
+optimization-action-lifecycle-mounted.test.js,live-tool-permissions.test.js,
+optimization-source.test.js,optimizer-example-review-mounted.test.js,
+optimizer-open-sequence-mounted.test.js,codon-optimizer-code-admission.test.js,
+codon-optimizer-eligibility-mounted.test.js.
+New actual-parent assertions cover all3 invalid roots: same result+manifest object,
+exact raw draft,0newintent/GET/POST/record, and export of exact original completed
+input/output/run identity. Existing all18 handoff/example and valid Run lifetime/
+permission/source/codon science tests pass. Logs D:/BioLens-Verification-Archive/
+audits/v5-invalid-optimizer-draft-agent-{red,green}-20261025-*.log.
+
+Additive e2e/v5-optimizer-invalid-draft.spec.js authored two realserver layout
+cases: real IUPAC computation+record/export, then each3 invalid roots via real
+visible Run; local error and old result/export retained, exactly1total scientific
+submission/ledger/event, unchanged DNA/annotations. No API/result mock, forceclick,
+prewarm or timeout/retry change. node --check PASS; native execution NOT RUN.
+Root owns fresh current build/server and serialized native lease.
+
+This closes the invalid-root current-artifact loss. It does not claim general
+mode-specific readiness, valid-object-but-invalid-data scientific rejection,
+all18 actual solver journeys, unknown-outcome/restart/replay/role/source/device/
+AT/human acceptance or other original26 requirements are complete.
