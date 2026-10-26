@@ -12,3 +12,13 @@ test('actual held Apply blocks reopened Keep while preserving original issued re
  const conflictAttempts=createConflictResolutionAttempts();let release;f.wait=new Promise(resolve=>release=resolve);const first=issue(f,f.commands({conflictAttempts}),'apply-reviewed');await Promise.resolve();await Promise.resolve();
  try{assert.equal(f.calls.length,1);f.modal.intent();const reopened=f.commands({conflictAttempts});const second=reopened.resolvePreservedConflict(f.conflict,'keep-current');assert.equal(f.calls.length,1,'remount must not issue a conflicting second choice');release();await second;}finally{release();await first;}
 }));
+
+test('actual canonical receipt adoption confirms the exact original attempt without resubmission',()=>preservedConflictCommands(async f=>{
+ const conflictAttempts=createConflictResolutionAttempts();f.error=Error('response lost');await issue(f,f.commands({conflictAttempts}),'apply-reviewed');f.error=null;
+ const edit=f.canonical({id:'original-resolution-edit',type:'edit',payload:{start:2,end:5,sequence:'TT',conflictId:f.conflict.id}}),resolution=f.canonical({id:'original-resolution',type:'conflictResolution',payload:{id:f.conflict.id,resolution:'apply-reviewed',parentRevision:0}});
+ f.workRef.current={...f.workRef.current,conflicts:[{...f.conflict,status:'resolved',resolution:'apply-reviewed',resolvedBy:'actor',resolutionReceipt:{schema:1,actor:'actor',requestRevision:1,resolution:'apply-reviewed',editEventId:edit.id,resolutionEventId:resolution.id}}]};
+ const current=f.commands({conflictAttempts});assert.equal(current.reconcileConflictAttempts(),true);assert.equal(current.readConflictAttempt(f.conflict).phase,'confirmed');assert.equal(f.calls.length,1);
+}));
+test('late original completion cannot adopt into a retired owner or release the uncertainty barrier',()=>preservedConflictCommands(async f=>{
+ const conflictAttempts=createConflictResolutionAttempts();let release;f.wait=new Promise(resolve=>release=resolve);const original=issue(f,f.commands({conflictAttempts}),'keep-current');await Promise.resolve();f.interaction=false;release();await original;assert.equal(f.accepted.length,0);assert.equal(conflictAttempts.read({workspaceId:'A',actor:'actor',conflict:f.conflict}).phase,'unconfirmed');assert.equal(f.calls.length,1);
+}));
