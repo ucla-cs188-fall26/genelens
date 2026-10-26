@@ -41,3 +41,10 @@ test('source reset remains pending while READ is unavailable and never re-adopts
  await act(async()=>field(env,'Edit start').props.onChange({target:{value:'-'}}));const owner=f.uiCurrent;f.uiCurrent={};f.canonical({id:'source-during-read-loss',userId:'actor',type:'edit',payload:{start:0,end:1,sequence:'T'}});await render({});assert.equal(field(env,'Edit start').props.value,'2');
  f.uiCurrent=owner;await render({});assert.equal(field(env,'Edit start').props.value,'2','unavailable reset must not adopt old source raw on a later neutral render');assert.deepEqual(f.issued,[]);
 }));
+test('exact native exponent event sequence preserves original raw text under its own committed echo',()=>fixture(async({env,f})=>{
+ const event=(node,key)=>({key,target:node,currentTarget:node,preventDefault(){}});
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'2'}}));await act(async()=>field(env,'Edit end').props.onChange({target:{value:'4'}}));let end=field(env,'Edit end');await act(async()=>end.props.onKeyDown(event(end,'Enter')));
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'-'}}));await act(async()=>field(env,'Edit end').props.onChange({target:{value:'2e'}}));let start=field(env,'Edit start');await act(async()=>start.props.onKeyDown(event(start,'Escape')));
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'3e0'}}));start=field(env,'Edit start');await act(async()=>start.props.onBlur({target:start,currentTarget:start}));await act(async()=>field(env,'Edit end').props.onChange({target:{value:'6'}}));end=field(env,'Edit end');await act(async()=>end.props.onKeyDown(event(end,'Enter')));
+ assert.deepEqual(f.fields.range,{start:3,end:6});assert.equal(field(env,'Edit start').props.value,'3e0');assert.equal(field(env,'Edit end').props.value,'6');assert.deepEqual(f.issued,[]);
+}));
