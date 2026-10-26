@@ -1,0 +1,60 @@
+BioLens V5.37 - contextual navigation hints source delta, 2026-10-25
+
+Original26 and every original scientific/provider/ownership/LOAD/device/AT/human
+criterion remain unchanged. This source review addresses existing S26 acceptance:
+Hints accurately describe current platform/input and active tool; link to precise
+command. It does not add a new release criterion or change scene gestures.
+
+Source inspected at saved-region candidate4d47076a (base0666caf4), with relevant
+NavigationHintsDialog, GenomeScene, SceneInteraction, useWorkspaceKeyboard,
+keyboard-ownership and original S26 unchanged from that base.
+
+Observed source mismatch
+NavigationHintsDialog accepts only onClose/onDismiss and globally says drag empty
+space rotates, click a base/boundary to type, F frames selection. Actual:
+- GenomeScene OrbitControls enabled only orbit/inspect/select/undefined; left
+  rotates, middle/right pan. Its enableZoom=false; the separate wheel owner
+  handles zoom. These are not draw/pin/text/highlight mode instructions.
+- SceneInteraction beginHighlight owns left drag in highlight mode, refuses
+  readOnly, and permits right-button pan while left remains held. Other modes
+  have separate selection/handle/draw/pin paths. Readable mapping/LOD matters.
+- SceneInteraction exact navigation tests event.ctrlKey, not metaKey. Do not
+  replace Ctrl with Command merely because a platform is Apple.
+- useWorkspaceKeyboard ignores ordinary shortcut keys in fields/controls,
+  composition and open modals. F and Home require historyIndex===null. The hints
+  dialog itself is modal, so keys described here apply after it closes with
+  workspace focus, not while reading its text.
+- Actual Ctrl/Meta+K opens command palette, with normal auth/modal eligibility;
+  it is distinct from the Ctrl-only canvas navigation gesture.
+
+Implementation proposal, source-backed and pending
+1 Pass actual committed interactionMode, replay/read-only status, scene level,
+  working/reference context and current input/platform metadata from owning App.
+  Do not infer editable sequence from selected chromosome, visible base geometry,
+  or a remembered tool preference. Retain inspection in viewer/replay.
+2 A small pure description model maps actual modes to concise applicable hints:
+  orbit/inspect/select camera/selection descriptions; highlight original drag,
+  snap and combined-button/wheel behavior; draw and pin/text their own semantics.
+  Unknown mode/source/input receives explicit command guidance instead of a
+  fabricated universal gesture. Map actual target/readonly reasons unchanged.
+3 Say F frames selection only in live mode and after closing guidance with focus
+  in the workspace. In replay offer the actual allowed explicit navigation
+  commands, without suggesting a shortcut that the handler refuses.
+4 Link precise existing commands through the same current command resolver and
+  modal dismissal policy. Review callback ownership before adding buttons; a
+  stale hint cannot close a newer modal or invoke a new workspace's target.
+5 Keep actual Ctrl canvas navigation spelling on all platforms until actual
+  implementation supports alternatives. Format only truly Ctrl/Meta commands
+  from the existing platform source. Do not guess unverified touch/pen gestures.
+
+Verification needed
+Mounted real descriptions+App prop junction against actual mode and shortcut
+guards; both layouts with keyboard/control/IME/replay/viewer/source changes;
+native command link focus and modal ownership, plus device/AT/human gates from
+original S26. No new implementation or acceptance is claimed by this document.
+
+Separate ongoing S05 status
+Coherent saved-region server/private original/App/Inspector candidate through
+63fb34eb is frozen and root reviewed/integrated separately. Native author4d47076a
+adds four real-server journeys, UNRUN here. Do not infer real source retention or
+browser performance from its authored assertions or earlier65 focused passes.
