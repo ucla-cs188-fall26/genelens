@@ -16,3 +16,7 @@ test('actual hint CSS withholds camera-key cue while native scene text editing o
 test('default hint remains nonpersistent and the original reset action and description remain unchanged',async()=>{
  assert.equal(display(rules.find(rule=>rule.selector==='.viewer-keyboard-hint')),'none');const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.ok(app.includes('aria-describedby="viewer-keyboard-hint"'));assert.match(app,/id="viewer-keyboard-hint"[\s\S]*?onClick=\{viewerNavigation\.reset\}>Reset navigation view<\/button>/);
 });
+test('noninteractive hint text lets a first chromosome pointer activation through while Reset remains interactive',()=>{
+ const property=(rule,name)=>rule?.nodes.find(item=>item.type==='decl'&&item.prop===name)?.value;
+ assert.equal(property(rules.find(rule=>rule.selector==='.viewer-keyboard-hint'),'pointer-events'),'none');assert.equal(property(rules.find(rule=>rule.selector==='.viewer-keyboard-hint button'),'pointer-events'),'auto');
+});
