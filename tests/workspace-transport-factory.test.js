@@ -9,6 +9,11 @@ import * as actualRecoveryJournal from '../src/recovery-journal.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {createRetainedUndoController} from '../src/retained-undo-controller.js';
 import {inverseAction} from '../shared/model.js';
+import {api as actualApi} from '../src/api.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication} from '../src/owned-workspace-publication.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import * as recoveryJournal from './recovery-journal.js';",'').replace("import {isSyncPaused} from './sync-pause.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function accept(w) {','  const {api,recoveryJournal,isSyncPaused}=environment;\n  function accept(w) {');
 const {createWorkspaceTransport,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
@@ -24,6 +29,20 @@ function fixture({gate=Promise.resolve(),api:customApi}={}){
  setup(environment);const input={user:{id:'u'},historyIndex:null,browsingReference:false,...refs,setPendingActions:status.setPending,setRecoveryCount:status.setRecovery,fail:message=>events.push(['error',message])};for(const name of ['invalidateModalOwner','setLensOpen','setSelected','setNavigationPreview','setLocalBrowse','setFollowing','setStream','setPanel','setHover','setPropertiesOpen','setAdvancedEditing','setContextMenu','setInteractionMode','setView','setPresentation','setModal'])input[name]=(...args)=>events.push([name,...args]);input.setRange=value=>{range=typeof value==='function'?value(range):value;events.push(['setRange',range]);};input.setLocalDraft=value=>{draft=typeof value==='function'?value(draft):value;events.push(['setLocalDraft',draft]);};input.setWork=value=>{assert.equal(refs.workRef.current,value,'canonical workRef publishes before React workspace');events.push(['setWork',value]);};
  return {input,refs,status,events,requests,retained,removed,environment,get range(){return range;},get draft(){return draft;},set draft(value){draft=value;},create:patch=>createWorkspaceTransport({...input,...patch})};
 }
+
+test('actual saved read and transport commit the funded destination once after exact work/load publication',async()=>{
+ const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),original=globalThis.fetch,authRef={current:{phase:'verified',userId:'u'}},statuses=[];
+ f.refs.workRef.current.members=[{id:'u'}];
+ const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef:f.refs.statusIdentity,workRef:f.refs.workRef,loadRef:f.refs.loadGeneration,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),transport=f.create({publicationOwner:owner});
+ try{
+  const raw={...f.refs.workRef.current,id:'B'},text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});
+  const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:f.refs.workRef,statusIdentity:f.refs.statusIdentity,authIdentity:authRef,loadGeneration:f.refs.loadGeneration,readAccept:()=>transport.accept,setStatus:value=>statuses.push(value),publicationOwner:owner,request:(path,cap)=>actualApi(path,undefined,{workspacePublication:cap})});
+  const result=await reader.readSavedWorkspace({workspaceId:'B',ownerWorkspaceId:'A',userId:'u',generation:0,reason:'workspace-choice',apply:transport.accept});
+  assert.equal(result.status,'available');assert.equal(f.refs.workRef.current,result.workspace);assert.equal(f.refs.loadGeneration.current,1);assert.deepEqual(result.workspace,JSON.parse(text));assert.ok(readOwnedWorkspacePublication(result.workspace,scope));assert.equal(f.events.filter(([name])=>name==='setWork').length,1);assert.equal(statuses.at(-1),null);
+  transport.accept(result.workspace,{readOnlyRefresh:true});assert.ok(readOwnedWorkspacePublication(result.workspace,scope),'same literal committed source remains owned');
+  transport.accept({...result.workspace},{readOnlyRefresh:true});assert.equal(readOwnedWorkspacePublication(result.workspace,scope),null,'uncertified replacement cannot borrow original source certificate');assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+ }finally{owner.retire();governor.dispose();globalThis.fetch=original;}
+});
 
 test('actual transport and journal retain later input behind undo without sending it; original target still issues',async()=>{
  const previous=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};

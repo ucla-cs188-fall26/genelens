@@ -13,7 +13,7 @@ import {createNeverIssuedFailure,markOperationJournalAttempt,markOperationDispat
 import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
-export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
+export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner}){
   function accept(w) {
     const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
     const sameWorkspace = workRef.current?.id === w.id;
@@ -23,6 +23,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
+      const publication=publicationOwner?.prepareAccept(w);
       const cachedTarget=workingTargets.current.get(w.id);
       if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
       if (livePresentation && sameWorkspace && user && w.revision > workRef.current.revision) {
@@ -68,6 +69,8 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         setInteractionMode("orbit");
       }
       workRef.current = w;
+      if(publication){if(!publication.commit())publicationOwner.forgetCurrent(w);}
+      else publicationOwner?.forgetCurrent(w);
       setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));
       setWork(w);
       if (livePresentation && viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;

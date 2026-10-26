@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {api} from '../src/api.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,workspaceSourceReservation} from '../src/owned-workspace-publication.js';
+import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
+
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+const tick=async()=>{for(let n=0;n<40;n++)await Promise.resolve();};
+const deferred=()=>{let resolve;const promise=new Promise(yes=>resolve=yes);return {promise,resolve};};
+const makeWorkspace=(id='A',revision=2)=>({id,revision,members:[{id:'u'}],state:{sequence:'ACGT',tracks:[{id:'genes',features:[{id:'one',start:2,end:3,metadata:{retained:['all','values']}}]}]},events:[]});
+function response(value,options={}){const text=JSON.stringify(value),shape=workspaceJSONShape(text);return new Response(options.body??text,{status:options.status??200,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(options.shape??shape)}});}
+function fixture(options={}){
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:makeWorkspace('A',1)},loadRef={current:1},authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},sessionToken={};
+ const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken,authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:options.schedule??(()=>Promise.resolve()),workQuantum:options.workQuantum??2048}),scope=workspacePublicationScope(owner);
+ const begin=(workspaceId='A',isCurrent=()=>true)=>owner.beginRead({workspaceId,isCurrent});
+ const accept=value=>{const token=owner.prepareAccept(value);if(workRef.current.id!==value.id)loadRef.current++;workRef.current=value;assert.ok(token);assert.equal(token.commit(),true);};
+ return {owner,scope,governor,workRef,loadRef,authRef,statusRef,begin,accept,cleanup(){owner.retire();governor.dispose();}};
+}
+
+test('native API workspace response is funded before fetch, retained only after exact accept, and fully preserved',async()=>{
+ const f=fixture(),original=globalThis.fetch,raw=makeWorkspace();let cap,lease;
+ try{
+  cap=await f.begin();assert.equal(f.governor.diagnostics().used.readers,1);
+  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/workspaces/A');assert.ok(options.signal instanceof AbortSignal);assert.equal(f.governor.diagnostics().used.readers,1);return response(raw);};
+  const value=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.deepEqual(value,raw);assert.equal(Object.isFrozen(value.state.tracks[0].features[0].metadata.retained),true);
+  assert.equal(f.governor.diagnostics().used.readers,0);assert.equal(readOwnedWorkspacePublication(value,f.scope),null);
+  f.accept(value);const descriptor=readOwnedWorkspacePublication(value,f.scope);assert.ok(descriptor);lease=await descriptor.acquire();assert.equal(lease.workspace,value);assert.equal(lease.isCurrent(),true);
+  f.owner.finishRead(cap);cap=null;assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+  f.owner.forgetCurrent();assert.equal(lease.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0,'captured lease retains original physical source');
+  lease.release();lease=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);lease?.release();f.cleanup();globalThis.fetch=original;}
+});
+
+test('clones, arbitrary objects, another scope and uncommitted responses cannot mint source support',async()=>{
+ const f=fixture(),other=fixture(),original=globalThis.fetch;let cap;
+ try{
+  cap=await f.begin();globalThis.fetch=async()=>response(makeWorkspace());const value=await api('/workspaces/A',undefined,{workspacePublication:cap});
+  assert.equal(f.owner.prepareAccept(structuredClone(value)),null);assert.equal(f.owner.prepareAccept(makeWorkspace()),null);assert.equal(readOwnedWorkspacePublication(value,f.scope),null);
+  f.accept(value);assert.equal(readOwnedWorkspacePublication(value,other.scope),null);assert.equal(readOwnedWorkspacePublication(value,{...f.scope,sessionToken:{}}),null);
+  f.owner.finishRead(cap);cap=null;f.authRef.current={phase:'verified',userId:'u'};assert.equal(readOwnedWorkspacePublication(value,f.scope),null);
+ }finally{if(cap)f.owner.finishRead(cap);f.cleanup();other.cleanup();globalThis.fetch=original;}
+});
+
+test('reader grant is captured before headers and stays debited until aborted native fetch settles',async()=>{
+ const f=fixture(),original=globalThis.fetch,gate=deferred();let cap,pending,signal;
+ try{
+  cap=await f.begin();globalThis.fetch=async(_url,options)=>{signal=options.signal;return gate.promise;};pending=api('/workspaces/A',undefined,{workspacePublication:cap});await tick();
+  f.owner.finishRead(cap);cap=null;assert.equal(signal.aborted,true);assert.equal(f.governor.diagnostics().used.readers,1);
+  gate.resolve(response(makeWorkspace()));await assert.rejects(pending,{name:'AbortError'});assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);gate.resolve(response(makeWorkspace()));await pending?.catch(()=>{});f.cleanup();globalThis.fetch=original;}
+});
+
+test('bad metadata, truncated bodies and wrong identity refuse publication and settle native cleanup',async()=>{
+ const f=fixture(),original=globalThis.fetch;
+ try{
+  for(const result of [new Response('{}'),response(makeWorkspace(),{body:'{}'}),response(makeWorkspace('other')),response({...makeWorkspace(),members:[{id:'another'}]})]){
+   const cap=await f.begin();globalThis.fetch=async()=>result;
+   try{await assert.rejects(api('/workspaces/A',undefined,{workspacePublication:cap}));}finally{f.owner.finishRead(cap);}
+   assert.deepEqual(f.governor.diagnostics().used,zero);assert.equal(f.owner.prepareAccept(makeWorkspace()),null);
+  }
+ }finally{f.cleanup();globalThis.fetch=original;}
+});
+
+test('source enumeration yields within its original grant and source retirement during a slice publishes nothing',async()=>{
+ const gate=deferred();let scheduled=0;const f=fixture({workQuantum:2,schedule:()=>{scheduled++;return gate.promise;}}),original=globalThis.fetch;let cap,pending;
+ try{
+  cap=await f.begin();globalThis.fetch=async()=>response(makeWorkspace());pending=api('/workspaces/A',undefined,{workspacePublication:cap});await tick();assert.equal(scheduled,1);assert.ok(f.governor.diagnostics().used.transientBytes>0);
+  f.authRef.current={phase:'pending',userId:null};gate.resolve();await assert.rejects(pending,{name:'AbortError'});f.owner.finishRead(cap);cap=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{gate.resolve();if(cap)f.owner.finishRead(cap);await pending?.catch(()=>{});f.cleanup();globalThis.fetch=original;}
+});
+
+test('ordinary workspace metadata preserves depth beyond evidence wire64 and prices all keys',async()=>{
+ const f=fixture(),original=globalThis.fetch,value=makeWorkspace();let nested={tail:'original'};for(let n=0;n<100;n++)nested={next:nested};value.state.tracks[0].features[0].metadata.deep=nested;let cap;
+ try{cap=await f.begin();globalThis.fetch=async()=>response(value);const actual=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.deepEqual(actual,value);f.accept(actual);const info=readOwnedWorkspacePublication(actual,f.scope);assert.ok(info.counts.maxDepth>64);const cost=workspaceSourceReservation(info.counts);assert.ok(cost.reservation.keySlots>=info.counts.totalOwnKeys);assert.ok(info.counts.totalOwnKeyUnits>info.counts.maxOwnKeyUnits);}
+ finally{if(cap)f.owner.finishRead(cap);f.cleanup();globalThis.fetch=original;}
+});
+
+test('actual saved-reader optional producer accepts native response and retires obsolete original requests',async()=>{
+ const f=fixture(),original=globalThis.fetch,statuses=[],owner={current:{alive:true}},readAccept=()=>f.accept;let responses=0;
+ try{
+  globalThis.fetch=async()=>{responses++;return response(makeWorkspace('B'));};
+  const reader=createSavedWorkspaceReader({owner,workRef:f.workRef,statusIdentity:f.statusRef,authIdentity:f.authRef,loadGeneration:f.loadRef,readAccept,setStatus:value=>statuses.push(value),publicationOwner:f.owner});
+  const result=await reader.readSavedWorkspace({workspaceId:'B',ownerWorkspaceId:'A',userId:'u',generation:1,reason:'workspace-choice',apply:f.accept});
+  assert.equal(result.status,'available');assert.equal(responses,1);assert.equal(f.workRef.current.id,'B');assert.equal(f.loadRef.current,2);assert.ok(readOwnedWorkspacePublication(result.workspace,f.scope));assert.equal(f.governor.diagnostics().used.readers,0);assert.equal(statuses.at(-1),null);
+ }finally{f.cleanup();globalThis.fetch=original;}
+});
+
+test('a reviewed acceptance token cannot resurrect an unaccepted closed native response',async()=>{
+ const f=fixture(),original=globalThis.fetch;let cap;
+ try{
+  cap=await f.begin();globalThis.fetch=async()=>response(makeWorkspace());const value=await api('/workspaces/A',undefined,{workspacePublication:cap}),token=f.owner.prepareAccept(value);assert.ok(token);
+  f.owner.finishRead(cap);cap=null;f.workRef.current=value;assert.equal(token.commit(),false);assert.equal(token.commit(),false);assert.equal(readOwnedWorkspacePublication(value,f.scope),null);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);f.cleanup();globalThis.fetch=original;}
+});
+
+test('canceled body read retains native and source debits until captured stream cancellation confirms',async()=>{
+ const gate=deferred(),f=fixture(),original=globalThis.fetch,raw=makeWorkspace(),shape=workspaceJSONShape(JSON.stringify(raw));let cap,pending,canceled=0;
+ try{
+  cap=await f.begin();const stream=new ReadableStream({cancel(){canceled++;return gate.promise;}});globalThis.fetch=async()=>new Response(stream,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(shape)}});
+  pending=api('/workspaces/A',undefined,{workspacePublication:cap});const rejected=assert.rejects(pending,{name:'AbortError'});await tick();assert.equal(f.governor.diagnostics().used.readers,1);
+  f.owner.finishRead(cap);cap=null;await tick();assert.equal(canceled,1);assert.equal(f.governor.diagnostics().used.readers,1);assert.ok(f.governor.diagnostics().used.transientBytes>0);
+  gate.resolve();await rejected;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{gate.resolve();if(cap)f.owner.finishRead(cap);await pending?.catch(()=>{});f.cleanup();globalThis.fetch=original;}
+});

@@ -1,0 +1,109 @@
+import {createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
+import {workspaceHasMember} from '../shared/workspace-membership.js';
+const header='x-biolens-workspace-shape',parse=JSON.parse,freeze=Object.freeze,own=Object.getOwnPropertyDescriptor;
+const apply=Reflect.apply,bodyOf=own(Response.prototype,'body').get,getReader=ReadableStream.prototype.getReader,read=ReadableStreamDefaultReader.prototype.read,cancel=ReadableStreamDefaultReader.prototype.cancel,cancelStream=ReadableStream.prototype.cancel,unlock=ReadableStreamDefaultReader.prototype.releaseLock;
+const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap();
+const abort=()=>new DOMException('Workspace source publication retired.','AbortError');
+const unavailable=()=>Object.assign(Error('Owned workspace publication is unavailable.'),{name:'UnpreparableInputError'});
+const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Workspace source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
+const sum=(...terms)=>integer(terms.reduce((total,value)=>total+integer(value),0));
+const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(status==='admitted'||status==='retiring')ticket.finish();};
+function finishTransport(context){if(context.transportFinished)return;context.transportFinished=true;context.nativeTicket.release();context.nativeTicket.finish();if(context.closed)contexts.delete(context.cap);}
+function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
+function shapeOf(response){
+ const text=response.headers.get(header);if(typeof text!=='string'||text.length>1024)throw unavailable();
+ const value=parse(text),keys=['bytes','objects','arrays','scalars','stringUnits','totalOwnKeys','totalOwnKeyUnits','maxOwnStringKeys','maxOwnKeyUnits','maxDepth'];
+ if(!value||Reflect.ownKeys(value).length!==keys.length)throw unavailable();
+ for(const key of keys)integer(value[key]);if(value.bytes<1||value.maxDepth<1)throw unavailable();return freeze(value);
+}
+export function workspaceSourceReservation(shape){
+ const C=sum(shape.objects,shape.arrays),K=integer(shape.totalOwnKeys),V=integer(shape.scalars),S=integer(shape.stringUnits),D=integer(shape.bytes),U=integer(shape.totalOwnKeyUnits);
+ const retainedBytes=sum(2*D,2*S,64*K,128*C,32*V,2048),retainedRows=sum(8*C,2*K,V,32);
+ return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes),retainedBytes,rowSlots:sum(retainedRows,2*K,4*C,32),keySlots:sum(K,64)}),retained:freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0})});
+}
+function recordCurrent(record){
+ const owner=record.owner;
+ try{return !!record.live&&!!record.committed&&owner.current===record&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&workspaceHasMember(record.workspace,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&record.live&&record.committed;}catch{return false;}
+}
+/** Actor/session physical source ledger. Workspace/load/READ are independently
+ * captured at actual accept; work-bound R/A ledgers are never weakened/reused. */
+export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,statusRef,workRef,loadRef,governor,policy,priority,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+ if(!['foreground','evidence'].includes(priority)||!policy||!governor||typeof actorId!=='string'||!actorId||!sessionToken)throw TypeError('Explicit actor publication governor/policy required.');
+ if(typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Bounded workspace publication scheduler required.');
+ for(const ref of [authRef,statusRef,workRef,loadRef])if(!ref||!own(ref,'current')||!Object.hasOwn(own(ref,'current'),'value'))throw TypeError('Actual publication refs required.');
+ const auth=authRef.current;let alive=true;
+ const authCurrent=()=>alive&&authRef.current===auth&&auth?.phase==='verified'&&auth.userId===actorId&&statusRef.current?.userId===actorId;
+ if(!authCurrent())throw unavailable();
+ const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
+ const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
+ const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,schedule,workQuantum,current:null};
+ function drop(record){if(--record.references)return;record.live=false;sources.delete(record.workspace);records.delete(record);record.pin.release();record.metadata.release();record.workspace=null;record.data=null;}
+ async function beginRead({workspaceId,isCurrent,signal}={}){
+  if(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
+  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace read signal required.');
+  const controller=new AbortController(),stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
+  const current=()=>!controller.signal.aborted&&authCurrent()&&isCurrent()===true&&authCurrent()&&!controller.signal.aborted;
+  const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:{...estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).reservation,readers:1}});let metadata,handedOut=false;
+  try{
+   await wait(ticket.ready,controller.signal);if(!current())throw abort();metadata=ticket.retain({token:freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost});
+   const context={owner:state,workspaceId,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,closed:false,signal,stop};
+   const cap=freeze({});context.cap=cap;contexts.set(cap,context);pending.add(context);
+   handedOut=true;return cap;
+  }catch(error){metadata?.release();signal?.removeEventListener('abort',stop);throw error;}finally{if(!handedOut)finish(ticket);}
+ }
+ const api=freeze({beginRead,finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
+  const record=sources.get(workspace);if(!record||record.owner!==state||record.committed||!record.context.current()||!workspaceHasMember(workspace,actorId))return null;
+  const previous=workRef.current,generation=loadRef.current+(previous?.id===workspace.id?0:1),context=record.context;let used=false;
+  return freeze({commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
+   const old=state.current;record.generation=generation;record.committed=true;record.context=null;state.current=record;if(old&&old!==record)drop(old);return recordCurrent(record);
+  }});
+ },forgetCurrent(workspace){const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;if(old)drop(old);},retire(){if(!alive)return;alive=false;for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
+ owners.set(api,state);state.drop=drop;state.records=records;return api;
+}
+export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
+export function beginWorkspacePublicationTransport(cap){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();context.transportStarted=true;}
+export function finishWorkspacePublicationFetchFailure(cap){const context=contexts.get(cap);if(context?.transportStarted)finishTransport(context);}
+
+export async function readWorkspacePublicationResponse(response,cap,{signal,onCancelledCleanup}={}){
+ const context=contexts.get(cap);if(!context||!context.transportStarted)throw unavailable();
+ const owner=context.owner,scope=owner.scope,controller=new AbortController();
+ const stop=()=>controller.abort();context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
+ const current=()=>!controller.signal.aborted&&context.current();
+ let ticket,reader,stream,buffer,body,used=0,confirmed=false,pin;
+ try{
+  stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response),cost=workspaceSourceReservation(shape);
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
+  await wait(ticket.ready,controller.signal);if(!current())throw abort();buffer=new Uint8Array(shape.bytes);
+  reader=apply(getReader,stream,[]);
+  for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
+  if(used!==shape.bytes)throw unavailable();body=new TextDecoder('utf-8').decode(buffer);buffer=null;
+  if(!current())throw abort();const data=parse(body);body=null;if(!current())throw abort();
+  // Native JSON only: no arbitrary caller object can enter this source map.
+  const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(workspace?.id!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
+  const frames=[{value:data,keys:Reflect.ownKeys(data),index:0}];let steps=0;
+  while(frames.length){
+   if(!current())throw abort();
+   if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
+   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object')frames.push({value,keys:Reflect.ownKeys(value),index:0});
+  }
+  if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
+  const record={owner,context,data,workspace,shape,pin,metadata:context.metadata,references:1,live:true,committed:false};pin=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
+ }finally{
+  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;body=null;pin?.release();ticket?.release();
+  if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
+  if(reader)try{apply(unlock,reader,[]);}catch{confirmed=false;}
+  if(confirmed||!stream){ticket?.finish();finishTransport(context);}
+ }
+}
+export function readOwnedWorkspacePublication(workspace,scope){
+ const record=sources.get(workspace);if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!recordCurrent(record))return null;
+ return freeze({counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),async acquire({signal}={}){
+  if(!recordCurrent(record))throw abort();const owner=record.owner,estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});let wrapper;
+  try{await wait(ticket.ready,signal??new AbortController().signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retain({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
+   return freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),isCurrent:()=>!released&&recordCurrent(record)&&!released,release(){if(released)return;released=true;wrapper.release();owner.drop(record);}});
+  }finally{finish(ticket);}
+ }});
+}
+export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
+export function isWorkspacePublicationCandidate(workspace,cap){const context=contexts.get(cap),record=sources.get(workspace);return !!context&&!context.closed&&record?.context===context&&context.current();}

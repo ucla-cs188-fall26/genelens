@@ -1,15 +1,21 @@
 import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
+import {workspacePublicationSignal,beginWorkspacePublicationTransport,finishWorkspacePublicationFetchFailure,readWorkspacePublicationResponse} from './owned-workspace-publication.js';
 
 export async function api(url, body, options = {}) {
+  const publication=Object.getOwnPropertyDescriptor(options,'workspacePublication')?.value;
+  const sourceSignal=publication===undefined?null:workspacePublicationSignal(publication),transport=sourceSignal?new AbortController():null;
+  const abortHeaders=()=>transport.abort();
+  if(transport){sourceSignal.addEventListener('abort',abortHeaders);options.signal?.addEventListener('abort',abortHeaders);if(sourceSignal.aborted||options.signal?.aborted)abortHeaders();}
   let r;
-  try{r = await fetch("/api" + url, {
+  try{if(publication!==undefined)beginWorkspacePublicationTransport(publication);r = await fetch("/api" + url, {
     method: body === undefined ? "GET" : "POST",
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
-    ...(options.signal ? {signal:options.signal} : {}),
-  });}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
+    ...(transport?{signal:transport.signal}:options.signal ? {signal:options.signal} : {}),
+  });}catch(error){if(publication!==undefined)finishWorkspacePublicationFetchFailure(publication);if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
+  finally{if(transport){sourceSignal.removeEventListener('abort',abortHeaders);options.signal?.removeEventListener('abort',abortHeaders);}}
   let j;
-  try{j=await r.json();}catch(error){
+  try{j=publication===undefined?await r.json():await readWorkspacePublicationResponse(r,publication,{signal:options.signal,onCancelledCleanup:()=>transport.abort()});}catch(error){
     if(error?.name==='AbortError')throw error;
     if(r.ok){if(error?.name==='TypeError')error.transportFailure=true;throw error;}
     j={};
