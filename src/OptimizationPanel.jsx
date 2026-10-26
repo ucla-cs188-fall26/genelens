@@ -8,6 +8,7 @@ import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import GuidePreparationFields from './GuidePreparationFields.jsx';
 import GuideDatasetFields from './GuideDatasetFields.jsx';
 import OptimizerPreparationFields from './OptimizerPreparationFields.jsx';
+import AncestryInputReview from './AncestryInputReview.jsx';
 import {useOptimizerInputScope} from './use-optimizer-input-scope.js';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
@@ -331,6 +332,7 @@ export default function OptimizationPanel({
             <ul>{preparationPresentation.rows.map(row=><li key={row.key}>{row.key}: {row.status}</li>)}</ul>
             <p>{preparationPresentation.guidance}</p><small>{preparationPresentation.scope}</small>
           </section>
+          {['ancestry-classifier','ancestry'].includes(kind)&&<AncestryInputReview kind={kind} input={currentInput}/>}
           {exampleFailure?.owner===exampleOwner&&<p role="status">{exampleFailure.message}</p>}
           {exampleReview?.owner===exampleOwner&&exampleReview.current()&&workspaceFieldStore.receiptCurrent(exampleReview.receipt)&&<section aria-label="Example replacement review"><h4>Replace current input?</h4>
             <p>{kind==='ancestry-classifier'?'This is an empty declared-model preparation configuration, not a synthetic person.':'This is a synthetic/demo example, not measured biological data.'} Confirmation replaces the entire current input, including manual/imported fields and unknown JSON. No solver runs.</p>
@@ -390,7 +392,7 @@ export default function OptimizationPanel({
           {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
             sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
             onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
-          {['codon','assembly','haplotype','breeding','knockout','metabolic'].includes(kind)&&<OptimizerPreparationFields kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
+          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>

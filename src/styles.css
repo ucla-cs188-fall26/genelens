@@ -2309,3 +2309,8 @@ body { overflow: hidden; }
 .optimizer-preparation-fields select { min-width: 0; width: 100%; box-sizing: border-box; }
 .optimizer-preparation-fields p,
 .optimizer-preparation-fields small { margin: 0; overflow-wrap: anywhere; }
+
+.ancestry-input-review { margin: 12px 0; }
+.ancestry-input-review dl { display: grid; gap: 8px; }
+.ancestry-input-review dt { font-weight: 600; }
+.ancestry-input-review dd { margin: 2px 0 0; overflow-wrap: anywhere; }

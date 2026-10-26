@@ -4,33 +4,33 @@ const definitions={
  primer:['targets','candidates'], 'multiplex-pcr':['targets','candidates'],codon:['protein','sequence'],assembly:['reads'],haplotype:['reads'],breeding:['parents','target'],knockout:['genes','pathways'],metabolic:['metabolites','reactions','product'],sequencing:['individuals','depths'],'variant-panel':['samples','snps'],regulatory:['nodes','edges','target'],motif:['sequence','pattern'],'ancestry-classifier':['sample','genotypes','assembly'],ancestry:['variants','populations'],
 };
 const guidance={
- 'population-crispr':'Supply the actual cohort compatibility dataset and explicitly review it for these exact guides. Coverage and efficiency objectives remain in Advanced JSON.',
- crispr:'Review guide coverage, budget, spacing and efficiency/off-target penalties in Advanced JSON.',
- 'minimal-guides':'Review required target coverage, maximum guide count and spacing in Advanced JSON.',
- 'multiplex-crispr':'Review guide conflicts, coverage and interaction penalties in Advanced JSON.',
+ 'population-crispr':'Supply the actual cohort compatibility dataset and explicitly review it for these exact guides. Use structured coverage and guide controls; cohort assertions remain in Advanced JSON.',
+ crispr:'Use structured guide constraints, target coverage and supplied candidate scores. Review conflicts and candidate memberships in Advanced JSON.',
+ 'minimal-guides':'Use structured target coverage, maximum guide count and spacing. Review candidate memberships and conflicts in Advanced JSON.',
+ 'multiplex-crispr':'Use structured guide constraints, coverage and supplied scores. Review conflicts and shared off-target identities in Advanced JSON.',
  primer:'Use the selected-target primer search form or supply candidates. Search parameters and candidate costs/coverage are separate.',
  'multiplex-pcr':'Use the selected-target primer search form or supply candidates. Review pools, tmTolerance and requireAll as pool constraints in Advanced JSON.',
- codon:'Supply a standard protein or an explicit coding DNA interpretation. Review frequencies, GC bounds and avoided motifs in Advanced JSON.',
- assembly:'Import or enter experimental reads; review minimum overlap and required-overlap constraints in Advanced JSON. Open DNA does not supply read evidence.',
- haplotype:'Import or enter partial observed reads; review loci and ploidy in Advanced JSON.',
- breeding:'Supply parental haplotypes and target; review recombination, horizon, seed and objective weights in Advanced JSON.',
- knockout:'Supply genes and pathways; review pathway logic and desired active states in Advanced JSON.',
- metabolic:'Supply metabolites, reactions and product; review stoichiometry and reaction bounds in Advanced JSON.',
- sequencing:'Supply individuals and depth choices; review budget, coverage weights, relatedness and quality assumptions in Advanced JSON.',
- 'variant-panel':'Supply samples and SNP genotypes; review costs and linkage conflicts in Advanced JSON.',
- regulatory:'Supply the regulatory network and target; review time steps, transitions and intervention costs in Advanced JSON.',
- motif:'Supply the sequence and pattern. Pattern matching does not establish biological activity or statistical significance.',
+ codon:'Supply a standard protein or an explicit coding DNA interpretation. Use protein and GC fields; review frequencies and avoided motifs in Advanced JSON.',
+ assembly:'Import or enter experimental reads, then use oriented-read and overlap controls. Open DNA does not supply read evidence.',
+ haplotype:'Use observed-read, locus-count and ploidy controls. Add observations or weights in Advanced JSON; missing alleles are not inferred.',
+ breeding:'Use explicit parental haplotypes, target, recombination and search controls. Add parents or repair collection lengths in Advanced JSON.',
+ knockout:'Use gene-cost and pathway-logic/activity controls. Define gene/pathway memberships in Advanced JSON.',
+ metabolic:'Use product, reaction-bound and objective controls. Define metabolites, stoichiometry and additional constraints in Advanced JSON.',
+ sequencing:'Use sample-cost, depth, budget and quality controls. Coverage constraints, weights and relatedness remain supplied Advanced JSON data.',
+ 'variant-panel':'Use marker-cost controls. Supply actual sample genotypes and linkage conflicts in Advanced JSON; working DNA does not establish sample genotypes.',
+ regulatory:'Use node, edge-weight, time-step and final-target controls. Define network membership and new target nodes in Advanced JSON.',
+ motif:'Use explicit sequence and IUPAC-pattern fields. Pattern matching does not establish biological activity or statistical significance.',
  'ancestry-classifier':'Choose an imported sample and prepare the exact declared model. Use the existing marker/QC readiness; categorical confidence is not an ancestry percentage.',
  ancestry:'Supply genotype observations and an explicit reference frequency panel. Use the existing sample/panel QC; biological calibration is a separate requirement.',
 };
 
 // Bounded advisory metadata only. It does not validate values or authorize Run.
 export function optimizerPreparationPresentation(kind,input){
- const fields=definitions[kind];
+ const fields=kind==='ancestry-classifier'&&input?.encoding==='ordered-dosages'?['sample','dosages','assembly']:definitions[kind];
  if(!fields)return {status:'unavailable',rows:[],guidance:'Choose a registered optimizer mode.'};
  const object=input!==null&&typeof input==='object'&&!Array.isArray(input);
  return {status:object?'review':'incomplete',rows:fields.map(key=>{
    const value=object?input[key]:undefined;
    return {key,status:!object||!Object.hasOwn(input,key)?'omitted':Array.isArray(value)?value.length?'present array':'empty array':value===null?'null':typeof value==='string'&&!value.length?'empty string':'present'};
- }),guidance:guidance[kind],scope:'Presence is not validation. Omitted values may use existing solver defaults or alternate inputs; review the actual input and server feedback. No data or defaults are added by this checklist.'};
+ }),guidance:kind==='ancestry-classifier'&&input?.encoding==='ordered-dosages'?'Review the prepared ordered dosages. Exact declared model, marker order, source provenance and existing call-rate QC remain required; categorical confidence is not an ancestry percentage.':guidance[kind],scope:'Presence is not validation. Omitted values may use existing solver defaults or alternate inputs; review the actual input and server feedback. No data or defaults are added by this checklist.'};
 }

@@ -2,6 +2,7 @@ import { canonicalInput,sourceReleaseMatches } from './analysis-run.js';
 import {declaredCodonSourceContext} from './optimization-source.js';
 import {patchPrimerDerivedContext} from './primer-input-fields.js';
 import {patchCodonDerivedContext} from './codon-input-context.js';
+import {patchMotifDerivedContext} from './motif-input-context.js';
 
 export function changedInputFields(previous, next) {
   if (!previous || !next || Array.isArray(next) || typeof next !== 'object') return [];
@@ -31,14 +32,14 @@ export function mergeLinkedFields(input, derived, ownership = {}) {
   return { values, ownership: states };
 }
 /** Reopening a tool must not rewrite a draft when no linked value changed. */
-export function mergeLinkedDraft(text,derived,ownership={}, {preservePrimerRaw=false,preserveCodonRaw=false}={}) {
+export function mergeLinkedDraft(text,derived,ownership={}, {preservePrimerRaw=false,preserveCodonRaw=false,preserveMotifRaw=false}={}) {
   const input=JSON.parse(text);
   if(!input||typeof input!=='object'||Array.isArray(input))return {values:input,ownership,text};
   const merged=mergeLinkedFields(input,derived,ownership);
   const changed=changedInputFields(input,merged.values);
   if(!changed.length)return {...merged,text};
   const changes=Object.fromEntries(changed.map(key=>[key,merged.values[key]]));
-  return {...merged,text:preservePrimerRaw?patchPrimerDerivedContext(text,changes):preserveCodonRaw?patchCodonDerivedContext(text,changes):JSON.stringify(merged.values,null,2)};
+  return {...merged,text:preservePrimerRaw?patchPrimerDerivedContext(text,changes):preserveCodonRaw?patchCodonDerivedContext(text,changes):preserveMotifRaw?patchMotifDerivedContext(text,changes):JSON.stringify(merged.values,null,2)};
 }
 /** A context command releases only its declared derived fields. Imported
  * datasets own omitted fields too and require their separate deliberate relink. */

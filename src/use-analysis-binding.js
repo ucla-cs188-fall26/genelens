@@ -91,7 +91,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       publish(setInput,presentationEntries?.input,current => {
         if(!owns())return current;
         if(ownerRef.current.$dataset==='user-supplied')return current;
-        let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current,{preservePrimerRaw:primer,preserveCodonRaw:kind==='codon'}); } catch(error) { if(kind==='codon')queueMicrotask(()=>{if(owns())setStatus('Codon preparation unavailable: '+error.message+' Original input retained.');});return current; }
+        let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current,{preservePrimerRaw:primer,preserveCodonRaw:kind==='codon',preserveMotifRaw:kind==='motif'}); } catch(error) { if(kind==='codon'||kind==='motif')queueMicrotask(()=>{if(owns())setStatus((kind==='codon'?'Codon':'Motif')+' preparation unavailable: '+error.message+' Original input retained.');});return current; }
         if(presentationEnabled){
           const value=presentationLineage.current,rows=value?.rows.filter(row=>row.text===current)||[];
           if(presentationCurrent()&&value?.context===presentationContext&&rows.some(row=>row.ownership===ownershipKey(ownerRef.current))){

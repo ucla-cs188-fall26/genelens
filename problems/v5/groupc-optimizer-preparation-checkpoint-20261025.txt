@@ -1,0 +1,88 @@
+﻿S14 groupC actual preparation and provenance followthrough, 2026-10-25
+
+Prerequisite groupB e58e9749->5bd3f88c. Original18 optimizer registry, scientific
+validation/source calibration, exact input ownership, advanced JSON and complete
+input/result/model exports remain required. This checkpoint does not weaken the
+original26 acceptance scope or claim full18/device/human/scientific completion.
+
+Actual source audit and changes:
+Sequencing now has explicit budget/sample-count/quality/relatedness-threshold
+controls plus original sample cost/known-quality and depth/multiplier rows.
+Actual server defaults10000/min0/maxsuppliedindividualcount/scale10/threshold0.9;
+missing multiplier uses supplied depth; existing quality0. Input retains actual
+variant probabilities, coverage requirements, weights and relatedness assertions.
+Variant-panel now has original SNP selection-cost controls (default1). Sample
+identities, genotypes and linkage constraints are not relabeled or invented.
+Regulatory now has steps(default3,1–20), original initial states(default0), required
+integer thresholds, costs(default1), intervention permission, edge integer weights
+and original final-target dictionary states. Target changes preserve exact node
+identity and graph membership; unknown/ambiguous IDs refuse. Intervention option
+labels Permitted/Forbidden and pathway Active required/Inactive required describe
+actual semantics, rather than incorrectly suggesting that false is optional.
+Motif now has explicit DNA and1–50 IUPAC pattern controls. Field changes never
+write workspace DNA, annotate automatically, imply biological activity or submit.
+
+Ancestry/classifier already have actual sample/panel/model-QC preparation. Added
+read-only CURRENT input review with declared sample/assembly/model/panel/source
+identity, counts and digests where supplied. This distinguishes original current
+Run input from imported data not yet explicitly prepared into it. Missing arrays
+are unavailable, not invented zero; explicit empty arrays show0. Long declaration
+text has a labeled160-character preview; complete original JSON/export retained.
+No genotype/frequency/model edit controls or QC/calibration bypass were added.
+Relative population likelihood and categorical confidence are explicitly distinct
+from admixture or ancestry percentages. Actual genotype/model/preparation and
+call-rate gates are unchanged. Existing bounded3-row checklist now correctly uses
+dosages for ordered encoding instead of falsely reporting genotypes omitted.
+All applicable checklist guidance now points to actual implemented controls and
+names datasets still requiring Advanced JSON; no data/defaults are inserted.
+
+Original receipt/source/actor/committed-owner guards remain shared with groupB.
+Structured source edits replace only exact original spans; duplicate edited
+keys/row identity/edge endpoints/peer sample bounds refuse without replacement.
+Original full arrays and target dictionaries remain intact with20-row display
+pages. New ancestry review has no input, submit, run, retry or export authority.
+
+Additional real defect: linked motif source refresh reserialized unrelated JSON,
+rounding large integers and removing duplicate unknown keys. Genuine actual-hook
+repro b0229521 0PASS1FAIL177.8619ms. Narrow preserveMotifRaw opt-in updates only
+sequence through original source binding; same parsed values and ownership,
+unknown original bytes retained. Ambiguous derived key refuses with truthful
+preparation-unavailable status. Default merge and original primer/codon opt-ins
+retain their behavior; no source cap or scientific inference added.
+
+Verification, all source/light, no browser/server/build/Python/Highs execution:
+Initialsixfiles32PASS431.4588ms. Fivefiles25PASS569.3332ms. Motiflosslessfix plus
+actualparent/forms28PASS618.5172ms. Sevenfiles42PASS613.0146ms including target
+state controls and original groupB helpers/forms. Finalfocused8files31PASS
+656.2525ms,0fail/cancel/skip/todo:
+ancestry-input.test.js,ancestry-input-presentation.test.js,
+ancestry-input-review-mounted.test.js,groupc-optimizer-input-fields.test.js,
+groupc-optimizer-preparation-mounted.test.js,optimizer-preparation-presentation.test.js,
+motif-binding-lossless-mounted.test.js,codon-binding-lossless-mounted.test.js.
+Final10adjacent83PASS1224.5538ms,0fail/cancel/skip/todo:
+optimizer-example-review-mounted.test.js,optimizer-open-sequence-mounted.test.js,
+optimization-action-lifecycle-mounted.test.js,live-tool-permissions.test.js,
+optimizer-preparation-parent-mounted.test.js,optimizer-input-fields.test.js,
+guide-input-parent-mounted.test.js,primer-form-binding-mounted.test.js,
+optimization-source.test.js,analysis-binding.test.js.
+Logs D:/BioLens-Verification-Archive/audits/v5-groupc-preparation-agent-*.log,
+v5-motif-binding-lossless-agent-red-20261025-a.log.
+
+Exact remaining per-mode and evidence limits:
+Sequencing: new individual/depth collection membership, variant probability and
+coverage/relatedness dictionaries remain Advanced JSON; expected quality/coverage
+are model assumptions, not measured performance or guaranteed coverage.
+Variant-panel: source genotypes/sample/SNP membership/linkage assertions remain
+Advanced JSON; cost editing does not validate genotype data or biological panel.
+Regulatory: adding/removing nodes/edges/target nodes remains Advanced JSON; this
+integer-threshold model is not expression inference or measured intervention.
+Motif: full native source/navigation/focus/IME/annotation/unknown recovery and
+actual scan/export acceptance remains. No profile p-value or activity inference.
+Classifier: fixed23770 marker identity/order/digests/90% QC and real declared model
+remain untouched; this does not add or validate admixture inference. Full current
+scientific/native/performance/device/AT/human acceptance still applies.
+Ancestry: declared pruned representative panel and allele-aware preparation remain
+required scientific assumptions; no validated mixture dataset or percentages are
+created by read-only review. Original actual pipeline verification remains.
+All18: individual solver/result/full-model/actual export and full role/history/
+source/device matrices not established by narrow source and mounted checks.
