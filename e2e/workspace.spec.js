@@ -65,12 +65,11 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page.getByRole("button", { name: "Create DNA from scratch" }).click();
   await page
     .getByRole("dialog")
-    .locator("input")
-    .first()
+    .getByRole("textbox", { name: "Workspace name", exact: true })
     .fill("Browser collaboration test");
   await page.getByLabel("New DNA sequence").fill("ACGT".repeat(30));
   await page
-    .getByRole("button", { name: "Create workspace", exact: true })
+    .getByRole("button", { name: "Create 1 workspace", exact: true })
     .click();
   await expect(
     page.getByRole("heading", {

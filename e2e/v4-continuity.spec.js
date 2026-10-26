@@ -135,7 +135,7 @@ test('multi-record FASTA staging preserves ambiguity and creates separate constr
   await expect(page.getByRole('textbox', { name: 'New DNA sequence', exact: true })).toHaveValue(fasta);
   await expect(page.getByRole('status').filter({ hasText: '2 separate record(s)' })).toBeVisible();
   expect(works).toHaveLength(2);
-  await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Create 2 workspaces', exact: true }).click();
   await expect.poll(() => works.length).toBe(4);
   await expect.poll(() => works[3].state.sequence).toBe('TTNRA');
   expect(works[2].state.sequence).toBe('ACGNR');

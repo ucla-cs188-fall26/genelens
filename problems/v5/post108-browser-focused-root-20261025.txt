@@ -1,0 +1,51 @@
+Root post108 native/focused followthrough,2026-10-25
+
+Original transcript/exon native C, fresh buildbf0e310f12.85s (original chunk
+warning):6PASS1.4min, Studio/Immersive complete129-array/source/camera/geometry
+cases28.6s/25.5s and four Gene/Helix exactpicking cases5.9/6.8/7.8/8.8s.
+Same original deadlines/one worker/no retries. Readiness reorder uses ORIGINAL
+canonical selection count+1 and ORIGINAL visible613/614/+ before metadata
+interaction; all114 original exon assertions preserved. No arbitrary settled
+duration, repeated toggle, hidden-state reads or weaker data oracle.
+D:/BioLens-Verification-Archive/audits/v5-root-original-transcript-metadata-browser-20261025-c
+Original A/B failures retained; source timing cause is not proved by this pass.
+
+Focused ORIGINAL public23770-marker VCF classifier and startup persistence:
+3PASS10556.2325ms, exact explicitvenvPython/diagnostic flag/Dtemp with all prior
+environment restored. Classifier pipeline10397.587ms, clean startup670.1186ms,
+interrupted-submission startup633.4626ms. Original30s inference and5000ms startup
+thresholds/data/math/cleanup/assertions unchanged. No prewarm/cache/retry.
+D:/BioLens-Verification-Archive/audits/v5-root-classifier-startup-focused-20261025-a.log
+This establishes successful focused execution, not a full-load timeout cause or
+full-suite acceptance. Both full108 timed failures remain unresolved.
+
+Delivery-only classifier attribution source0f3dd700 now preserves allowlisted
+relative numpy/scipy/sklearn/pandas module paths and finite reported-path origin,
+without user/install prefix. Existing8frame/13stage/30s limits and default path
+unchanged. Syntax-only attribution does not establish actual package version or
+trusted graph provenance. Root4file diagnostic/CRLF/ownedcleanup20PASS324.3267ms,
+v5-root-classifier-attribution-integration-20261025-a.log under same audits root.
+Discarded full108 paths cannot be reconstructed. Next governed run needed.
+
+S20 exact create-count changes required old native selectors to expect1or2
+workspaces. Original workspace smoke now uses accessible Workspace name rather
+than first input; its full case and mock continuity case are NOT rerun here.
+Original document ownership/submission browser A2PASS2FAIL4.2min: Immersive cases
+attempted absent legacy File menu before creation. B3PASS1FAIL49.1s after shared
+command palette route: final current-name assertion targeted Studio-only modebar.
+Current selected workspace name is now checked through actual visible collection
+picker, preserving original expected deliberate-later identity in both layouts.
+Shared helper only trusted keyboard+exact visible commands, not direct dispatch,
+forced clicks or DOM/style alteration. Old File/Annotate actions map exact same
+registered New/Open/Manage commands. Mandatory all sequence/record-count/source/
+held-request/no-steal/newer-input assertions and original timeouts retained.
+Native C4PASS37.4s (7.4/9.7/8.6/9.2s), both layouts x bulk completion/duplicate
+submission/newer draft/reopened independent creation.
+D:/BioLens-Verification-Archive/audits/v5-root-creation-count-browser-20261025-{a,b,c}
+Original artifacts retained, currentdist builtbf0e310f includes actualS20source.
+
+Advanced original4PASS27.8s retained at source8ac81c90; later changes do not alter
+that App/advanced production source. NewWorkspace source2lines, diagnostic server
+delivery and test/docs changes do not prove other untouched acceptance families.
+No full109 result yet. Numeric own-echo activation, S25 comparison, funded loading/
+prepared Inspector and originalall26/scientific/device/AT/human gates remain open.
