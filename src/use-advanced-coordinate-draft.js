@@ -19,7 +19,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  const currentSource=()=>expectedActor&&!!sourceIdentity&&typeof sourceIdentity==='object'&&store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
  const live=()=>{
   const owner=committed.current;
-  return !!entry&&owner?.entry===entry&&owner.scopeOwner===scope?.owner&&owner.sourceOwner===sourceScope?.owner&&selectionIntent.isCurrent(target)&&currentSource()&&scope?.isCurrent(scope.owner)===true&&committed.current===owner&&selectionIntent.isCurrent(target)&&store.actorVersion()===epoch;
+  return !!entry&&!needsReset&&owner?.entry===entry&&owner.scopeOwner===scope?.owner&&owner.sourceOwner===sourceScope?.owner&&selectionIntent.isCurrent(target)&&currentSource()&&scope?.isCurrent(scope.owner)===true&&committed.current===owner&&selectionIntent.isCurrent(target)&&store.actorVersion()===epoch;
  };
  const writer=useMemo(()=>selectionIntent.wrapWithReceipt((next,receipt)=>{
   const owner=committed.current,accepted=admission.current;
@@ -34,10 +34,16 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  const own=pending.current;
  const ownPending=own?.entry===entry&&own.sourceIdentity===sourceIdentity&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
  const echoed=ownPending&&range.start===own.next.start&&range.end===own.next.end;
- const displayed=changed&&!ownPending?initial():record??initial();
+ const needsReset=changed&&!ownPending;
+ const displayed=needsReset?initial():record??initial();
  useInsertionEffect(()=>{const owner={entry,scopeOwner:scope?.owner,sourceOwner:sourceScope?.owner,sourceIdentity,live,currentSource,onCommitRange,onDraftIntent};committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};});
  useLayoutEffect(()=>{
-  if(changed&&!ownPending&&currentSource())store.set(entry,initial());
+  if(needsReset){
+   const owner=committed.current;
+   if(!currentSource()||committed.current!==owner||!store.receiptCurrent(fieldReceipt))return;
+   const reset=store.setWithReceipt(entry,initial());
+   if(!store.receiptCurrent(reset)||!currentSource()||committed.current!==owner||!store.receiptCurrent(reset))return;
+  }
   previous.current={entry,target,sourceIdentity};if(!ownPending||echoed)pending.current=null;
  });
  const invalidate=()=>{request.current=null;intent.current={};publish(intent.current);};
