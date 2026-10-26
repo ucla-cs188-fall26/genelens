@@ -31,3 +31,6 @@ test('actual semantic no-op raw value preserves a staged comparison and original
 test('retained action callback cannot change coordinates after committed mutation permission replacement',()=>fixture(async({env,render,f})=>{
  await act(async()=>{field(env,'Edit start').props.onChange({target:{value:'4'}});field(env,'Edit end').props.onChange({target:{value:'8'}});});const old=button(env,'Replace').props.onClick;await render({mutationDisabled:true});await act(async()=>old());assert.deepEqual(f.fields.range,{start:2,end:5});assert.equal(button(env,'Confirm replacement'),undefined);assert.deepEqual(f.issued,[]);
 }));
+test('actual canonical DNA source replacement retires partial raw coordinates even with the same physical UI field key',()=>fixture(async({env,render,f})=>{
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'-'}}));assert.equal(field(env,'Edit start').props.value,'-');f.canonical({id:'source-replaced',userId:'actor',type:'edit',payload:{start:0,end:1,sequence:'T'}});await render({});assert.equal(field(env,'Edit start').props.value,'2');assert.deepEqual(f.issued,[]);
+}));
