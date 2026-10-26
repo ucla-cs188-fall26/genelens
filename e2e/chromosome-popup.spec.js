@@ -123,7 +123,7 @@ test('chromosome rod cards stay by the picked locus and above the open sequence 
   expect(errors).toEqual([]);
 });
 
-for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1440,height:1000},{width:760,height:900},{width:390,height:520}])test(`${layout}: ${width}x${height} automatic atlas card placement avoids visible first-use help`,async({page})=>{
+for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1440,height:1000},{width:760,height:900},{width:390,height:520}])test(`${layout}: ${width}x${height} automatic atlas card placement avoids visible first-use help`,async({page},testInfo)=>{
  await page.setViewportSize({width,height});
  const {work,errors}=await fixture(page,'genome',{hints:true,layout}),span=work.state.view.span;
  await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
@@ -134,7 +134,14 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
  await expect(page.getByRole('dialog',{name:'Navigation and editing hints',exact:true})).toHaveCount(0);
  // A keyboard-focused viewer keeps its reset cue, including focus moving into
  // the cue. A physical atlas click must not reveal that cue over its target.
- await page.keyboard.press('Tab');await page.locator('.scene').focus();const keyboardHint=page.locator('#viewer-keyboard-hint');await expect(keyboardHint).toBeVisible();const keyboardReset=keyboardHint.getByRole('button',{name:'Reset navigation view',exact:true});await keyboardReset.focus();await expect(keyboardHint).toBeVisible();await keyboardReset.press('Enter');
+ const focusObservation=()=>page.locator('.scene').evaluate(node=>{const active=document.activeElement,hint=node.querySelector('#viewer-keyboard-hint');return {sceneFocused:active===node,sceneFocusVisible:node.matches(':focus-visible'),activeTag:active?.tagName,activeClass:typeof active?.className==='string'?active.className:null,focusedDescendant:!!active&&active!==node&&node.contains(active),hintDisplay:hint?getComputedStyle(hint).display:null,hintDirectChild:hint?.parentElement===node};});
+ await page.keyboard.press('Tab');await page.locator('.scene').focus();const programmatic=await focusObservation();
+ // Use an actual keyboard route for keyboard-only CSS, not Playwright's
+ // programmatic focus heuristic. Keep its preceding observation as evidence.
+ await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();let tabSteps=0;
+ while(tabSteps<80&&!await page.locator('.scene').evaluate(node=>document.activeElement===node)){await page.keyboard.press('Tab');tabSteps++;}
+ const keyboard=await focusObservation();await testInfo.attach('bounded-viewer-focus-observation',{body:JSON.stringify({layout,width,height,programmatic,keyboard,tabSteps}),contentType:'application/json'});
+ await expect(page.locator('.scene')).toBeFocused();expect(keyboard.sceneFocusVisible).toBe(true);const keyboardHint=page.locator('#viewer-keyboard-hint');await expect(keyboardHint).toBeVisible();const keyboardReset=keyboardHint.getByRole('button',{name:'Reset navigation view',exact:true});await page.keyboard.press('Tab');await expect(keyboardReset).toBeFocused();await expect(keyboardHint).toBeVisible();await keyboardReset.press('Enter');
  await page.getByRole('button',{name:'Select chr17',exact:true}).click();
  const card=page.getByRole('article',{name:'Anchored feature details',exact:true});
  await expect(card.locator('header strong')).toHaveText('chr17');
