@@ -71,6 +71,6 @@ test('App retains canonical resolver/frame/browse controllers and original ordin
  assert.match(app,/onOpenFeature=\{openInspectedFeature\}/);
  const start=app.indexOf('  async function openInspectedFeature(){'),end=app.indexOf('  async function frameGene()',start),body=app.slice(start,end);assert.ok(start>=0&&end>start);
  for(const length of [100,100001]){const calls=[],env={selected:{start:100,end:100+length},state:{genome:'hg19',chrom:'chr3'},annotationInspection:null,historyIndex:null,draftPending:false,navigationPreviewRef:{current:null},resolveFeatureContext,setNotice:()=>{},loadRegion:(...args)=>calls.push(args)};await Function('env',`with(env){${body};return openInspectedFeature();}`)(env);assert.equal(calls.length,length<=100000?1:0);if(calls.length)assert.deepEqual(calls[0],['hg19','chr3',100,100+length,Math.max(12,length)]);}
- assert.match(app,/onHistory=\{\(\) => setPanel\("history"\)\}/);
+ assert.match(app,/onHistory=\{\(\) => activatePanel\("history"\)\}/);
  assert.doesNotMatch(source,/useState|resolveAnnotationInspection\(|loadRegion\(/);
 });
