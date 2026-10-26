@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test,{beforeEach,afterEach} from 'node:test';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -13,9 +13,16 @@ import {MOTIF_BATCH_PANEL,motifBatchPlan,motifPreparation} from '../shared/motif
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/OriginalOperationRecovery.jsx',import.meta.url),'utf8');
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
-for(const relative of ['./use-workspace-field.js','../shared/sketch-preparation-draft.js','../shared/motif-annotation-preparation.js'])source=source.replace(`from '${relative}'`,`from ${JSON.stringify(new URL(relative,new URL('../src/OriginalOperationRecovery.jsx',import.meta.url)).href)}`);
+for(const relative of ['./use-workspace-field.js','./workspace-field-owner.js','./recovery-inventory-summary.js','../shared/sketch-preparation-draft.js','../shared/motif-annotation-preparation.js'])source=source.replace(`from '${relative}'`,`from ${JSON.stringify(new URL(relative,new URL('../src/OriginalOperationRecovery.jsx',import.meta.url)).href)}`);
+// Execute the actual new actor gate AND owned child; observe only their real
+// View props, preserving these original inventory/action assertions.
+source=source.replaceAll('<OriginalOperationRecoveryView','<ObservedRecoveryView');
+source+='\nlet recoveryCapture=()=>{};export function setRecoveryCapture(fn){recoveryCapture=fn;}function ObservedRecoveryView(props){recoveryCapture(props);return null;}';
 const {code}=await transform(source,{loader:'jsx',format:'esm'});
-const {default:Recovery,originalOperationInventory:inventory,OriginalOperationRecoveryView:View}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+const {default:Recovery,originalOperationInventory:inventory,OriginalOperationRecoveryView:View,setRecoveryCapture}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+let previousStorage;
+beforeEach(()=>{previousStorage=globalThis.localStorage;if(previousStorage===undefined){const values=new Map();globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key),key:index=>[...values.keys()][index]??null,get length(){return values.size;}};}});
+afterEach(()=>{setRecoveryCapture(()=>{});if(previousStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=previousStorage;});
 const identity={workspaceId:'original-recovery-w',userId:'original-recovery-u'},kind='inline-highlight',payload={start:1,end:3,label:'Retained',strand:'+',color:'#123456'};
 function record(count=1){return [[kind,makeSketchPreparation(identity,kind,null,Array.from({length:count},(_,i)=>makeSketchSubmission(identity,kind,{operationId:'op'+i,draftId:'draft'+i,generation:0,payloadDigest:sketchPayloadDigest(payload)})))]];}
 const event=()=>({id:'op0',type:'annotation',userId:identity.userId,payload});
@@ -62,7 +69,8 @@ test('actual canonical field subscription reveals missing original even with no 
  const actorScope=createVerifiedToolActor(identity.userId);
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let set,rendered,reads=0,sends=0,entries=[];
- function Harness(){[,set]=useWorkspaceField(JSON.stringify([identity.userId,identity.workspaceId]),'sketch-preparation:inline-highlight','input',null);rendered=Recovery({identity,readLocalEntries:()=>{reads++;return entries;},onRetryExisting:()=>sends++});return null;}
+ setRecoveryCapture(props=>{rendered={props};});
+ function Harness(){[,set]=useWorkspaceField(JSON.stringify([identity.userId,identity.workspaceId]),'sketch-preparation:inline-highlight','input',null);return React.createElement(Recovery,{identity,readLocalEntries:()=>{reads++;return entries;},onRetryExisting:()=>sends++});return null;}
  const canvas={width:20,height:20},root=createRoot(canvas);
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
@@ -78,7 +86,8 @@ test('motif original inventory excludes prepared IDs and preserves exact batch r
 
 test('mounted zero-journal unknown motif field is copyable and never claims an empty original inventory',async()=>{
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const owner=JSON.stringify(['motif-unknown-user',crypto.randomUUID()]),[userId,workspaceId]=JSON.parse(owner);const actorScope=createVerifiedToolActor(userId);let set,rendered,sends=0;const canvas={width:20,height:20},root=createRoot(canvas);
- function Harness(){[,set]=useWorkspaceField(owner,MOTIF_BATCH_PANEL,'input',null);rendered=Recovery({identity:{workspaceId,userId},readLocalEntries:()=>[],events:[],onRetryExisting:()=>sends++});return null;}
+ setRecoveryCapture(props=>{rendered={props};});
+ function Harness(){[,set]=useWorkspaceField(owner,MOTIF_BATCH_PANEL,'input',null);return React.createElement(Recovery,{identity:{workspaceId,userId},readLocalEntries:()=>[],events:[],onRetryExisting:()=>sends++});return null;}
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));await act(async()=>set({schema:'future',keep:'exact'}));const tree=View(rendered.props);assert.match(text(tree),/cannot be fully inventoried/);assert.doesNotMatch(text(tree),/No queued original requests/);const copy=nodes(tree).find(node=>node.type==='textarea'&&node.props['aria-label']==='Unrecognized motif annotation preparation');assert.equal(copy.props.readOnly,true);assert.deepEqual(JSON.parse(copy.props.value),{schema:'future',keep:'exact'});assert.equal(copy.props.autoFocus,undefined);assert.equal(sends,0);
  }finally{try{await act(async()=>{set?.(null);root.unmount();});}finally{actorScope.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
 });
@@ -87,7 +96,8 @@ async function unknownFixture(callback){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let currentIdentity={workspaceId:crypto.randomUUID(),userId:crypto.randomUUID()},rendered,setters,entries=[],sends=0,readOnly=false;const canvas={width:20,height:20},root=createRoot(canvas);
  const actorScope=createVerifiedToolActor(currentIdentity.userId);
  const panels=[['numeric-points','sketch-preparation:numeric-points'],['viewport-note','sketch-preparation:viewport-note'],['inline-highlight','sketch-preparation:inline-highlight'],['motif-match-batch',MOTIF_BATCH_PANEL]];
- function Harness(){const owner=JSON.stringify([currentIdentity.userId,currentIdentity.workspaceId]);setters=new Map();for(const [kind,panel] of panels){const [,set]=useWorkspaceField(owner,panel,'input',null);setters.set(kind,set);}rendered=Recovery({identity:currentIdentity,readLocalEntries:()=>entries,events:[],readOnly,syncPaused:true,onResumeExisting:()=>sends++,onRetryExisting:()=>sends++,onExportEntry:()=>sends++});return null;}
+ setRecoveryCapture(props=>{rendered={props};});
+ function Harness(){const owner=JSON.stringify([currentIdentity.userId,currentIdentity.workspaceId]);setters=new Map();for(const [kind,panel] of panels){const [,set]=useWorkspaceField(owner,panel,'input',null);setters.set(kind,set);}return React.createElement(Recovery,{identity:currentIdentity,readLocalEntries:()=>entries,events:[],readOnly,syncPaused:true,onResumeExisting:()=>sends++,onRetryExisting:()=>sends++,onExportEntry:()=>sends++});return null;}
  const render=()=>{actorScope.activate(currentIdentity.userId);return act(async()=>root.render(React.createElement(Harness)));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await callback({render,get identity(){return currentIdentity;},set identity(value){currentIdentity=value;},get setters(){return setters;},set entries(value){entries=value;},set readOnly(value){readOnly=value;},get sends(){return sends;},get props(){return rendered.props;},view:()=>View(rendered.props)});}
  finally{try{await act(async()=>root.unmount());}finally{actorScope.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
