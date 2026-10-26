@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useId} from 'react';
 import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
 import {overlaySettingsSnapshot as readOverlaySettingsSnapshot} from '../shared/overlay-settings.js';
 import {Layers,X,Plus,FilePlus,Download,ArrowUpRight} from 'lucide-react';
@@ -11,6 +11,7 @@ import {useImmersivePanelClearance} from './use-immersive-panel-clearance.js';
 
 export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,referenceUnavailableReason,onReferenceRetry,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,scaleSettingsCatalog,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
+  const assemblyDescriptionId=useId();
   const panelRef=useImmersivePanelClearance(scrollRef,{enabled:open&&layout==='immersive'});
   const overlayRows=overlaySettingsSnapshot?.rows||readOverlaySettingsSnapshot(workspaceId,{overlays,tracks}).rows;
   return (
@@ -41,10 +42,11 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
           <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={onClose}><X size={14} /></button></div>
           <div className="sidebar-section">
             <div className="sidebar-heading">
-              <span className="eyebrow">ORGANISM</span>
+              <span className="eyebrow">Reference assembly</span>
             </div>
             <select
-              aria-label="Select organism"
+              aria-label="Select reference assembly"
+              aria-describedby={assemblyDescriptionId}
               value={assembly}
               onChange={(e) => onOrganismChange(e.target.value)}
             >
@@ -57,6 +59,7 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
                 </option>
               ))}
             </select>
+            <small id={assemblyDescriptionId}>{assembly==='custom'?'Choose a reference assembly to browse; working DNA stays in its workspace.':'Changes the browsed reference assembly; working DNA stays in its workspace.'}</small>
             <small>
               {organisms.find((o) => o.id === assembly)?.scientific ||
                 "User-created sequence"}

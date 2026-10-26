@@ -50,7 +50,7 @@ test('production sidebar passes scope/refetch/evidence callbacks and overlay int
  Object.assign(props,{onWorkspaceChange:change,onRefreshList:refresh,onReferenceOpen:open,onEvidenceRetry:retry,onEvidenceCancel:cancel,onScale:scale,onSharedScale:shared,onClose:close,onNew:create,onExport:exportWork,onOrganismChange:value=>calls.push(['assembly',value]),onToggleOverlay:(key,enabled)=>calls.push(['overlay',key,enabled])});
  const nodes=all(await sidebarTree(props)),workspace=nodes.find(n=>n.props?.['aria-label']==='Select workspace');
  assert.equal(workspace.props.onFocus,refresh);assert.equal(workspace.props.onChange,change);workspace.props.onChange({target:{value:'other'}});
- nodes.find(n=>n.props?.['aria-label']==='Select organism').props.onChange({target:{value:'hg19'}});
+ nodes.find(n=>n.props?.['aria-label']==='Select reference assembly').props.onChange({target:{value:'hg19'}});
  const toggles=nodes.filter(n=>n.props?.className==='layer-toggle');assert.deepEqual(toggles.map(n=>n.key),['genes','unknown']);toggles[0].props.onClick();
  assert.deepEqual(calls,[['workspace','other'],['assembly','hg19'],['overlay','genes',true]]);
  assert.equal(nodes.find(n=>n.type==='test-reference').props.onOpen,open);
