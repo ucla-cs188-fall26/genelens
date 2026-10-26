@@ -15,6 +15,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  const record=entry?store.value(entry):null;
  const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),request=useRef(null),[,publish]=useState(null);
  const target=selectionIntent.capture();
+ const numericTarget=selectionIntent.captureTarget();
  const initial=()=>({start:String(range.start),end:String(range.end)});
  const currentSource=()=>expectedActor&&!!sourceIdentity&&typeof sourceIdentity==='object'&&store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
  const live=()=>{
@@ -30,9 +31,9 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
   owner.onCommitRange(next,receipt);
  }),[selectionIntent,entry]);
  const prior=previous.current;
- const changed=!!prior&&(prior.entry!==entry||prior.sourceIdentity!==sourceIdentity||!selectionIntent.isCurrent(prior.target));
+ const changed=!!prior&&(prior.entry!==entry||prior.sourceIdentity!==sourceIdentity||!selectionIntent.isTargetCurrent(prior.numericTarget));
  const own=pending.current;
- const ownPending=own?.entry===entry&&own.sourceIdentity===sourceIdentity&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
+ const ownPending=own?.entry===entry&&own.sourceIdentity===sourceIdentity&&selectionIntent.isTargetWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
  const echoed=ownPending&&range.start===own.next.start&&range.end===own.next.end;
  const needsReset=changed&&!ownPending;
  const displayed=needsReset?initial():record??initial();
@@ -44,7 +45,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
    const reset=store.setWithReceipt(entry,initial());
    if(!store.receiptCurrent(reset)||!currentSource()||committed.current!==owner||!store.receiptCurrent(reset))return;
   }
-  previous.current={entry,target,sourceIdentity};if(!ownPending||echoed)pending.current=null;
+  previous.current={entry,numericTarget,sourceIdentity};if(!ownPending||echoed)pending.current=null;
  });
  const invalidate=()=>{request.current=null;intent.current={};publish(intent.current);};
  const change=(field,text)=>{
