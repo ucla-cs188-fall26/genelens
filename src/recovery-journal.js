@@ -44,7 +44,7 @@ export function archive(identity) {
   if (!['conflict','rejected'].includes(entry.status)) throw new Error('Only a reviewed conflict or rejected operation can be archived.');
   // Write first: a quota failure must leave the blocking proposal intact.
   storage().setItem('biolens.recovery-archive.v1:' + key, JSON.stringify({ ...entry, archivedAt: Date.now() }));
-  publishRecoveryJournalChange(entry.request);
+  publishRecoveryJournalChange(entry.request,{archive:true});
   remove(identity);
 }
 export function acknowledgeResolutions(workspace, userId) {

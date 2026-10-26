@@ -1,7 +1,7 @@
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 import * as journal from './recovery-journal.js';
-import {subscribeRecoveryJournal,recoveryJournalSnapshot} from './recovery-journal-observation.js';
+import {subscribeRecoveryJournal,recoveryJournalSnapshot,recoveryArchiveSnapshot} from './recovery-journal-observation.js';
 import {createOwnedConflictReferences} from './owned-conflict-references.js';
 import {createOwnedRecoveryArchives} from './owned-recovery-archives.js';
 import {readSketchPreparation} from '../shared/sketch-preparation-draft.js';
@@ -46,6 +46,7 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
  const records=useMemo(()=>[numeric,viewport,inline,motif],[numeric,viewport,inline,motif]);
  const subscribe=useMemo(()=>listener=>subscribeRecoveryJournal({userId:actor,workspaceId:workspace},listener),[actor,workspace]);
  const journalVersion=useSyncExternalStore(subscribe,recoveryJournalSnapshot,recoveryJournalSnapshot);
+ const archiveVersion=useSyncExternalStore(subscribe,recoveryArchiveSnapshot,recoveryArchiveSnapshot);
  const local=useMemo(()=>{if(!current())return {status:'unavailable',entries:[]};try{const entries=journal.list({userId:actor,workspaceId:workspace});return current()?{status:'known',entries}:{status:'unavailable',entries:[]};}catch(error){return {status:'unavailable',entries:[],reason:error.message};}},[context,ready,journalVersion]);
  // Same original private entry, an independent READ facade; WRITE methods never
  // leave this hook and no modal opening is borrowed by the minimized badge.
@@ -56,7 +57,7 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
  const copy=useMemo(()=>{if(!current()||!savedCopy)return {status:'unavailable'};const result=savedCopy.inspect();if(!current())return {status:'unavailable'};if(result.status==='empty')return {status:'absent'};return result.status==='retained'?{status:'known',original:result}:{status:'unavailable',reason:result.reason};},[context,ready,savedCopy,copyVersion]);
  const archiveReader=useMemo(()=>current()?createOwnedRecoveryArchives({identity:{userId:actor,workspaceId:workspace},isCurrent:current}):null,[context,ready]);
  const pageIndex=page?.owner===context?page.index:0;
- const archives=useMemo(()=>archiveReader?.readPage(pageIndex)??{status:'unavailable',records:[]},[context,ready,archiveReader,pageIndex,journalVersion]);
+ const archives=useMemo(()=>archiveReader?.readPage(pageIndex)??{status:'unavailable',records:[]},[context,ready,archiveReader,pageIndex,archiveVersion]);
  const inventory=useMemo(()=>{
   if(!current()||local.status!=='known')return {queued:[],unknown:[],status:'unavailable'};
   const result=originalOperationInventory({userId:actor,workspaceId:workspace},records.map(record=>[record.kind,record.raw]),local.entries,events);

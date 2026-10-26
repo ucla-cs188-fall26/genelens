@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {subscribeRecoveryJournal,recoveryJournalSnapshot} from '../src/recovery-journal-observation.js';
+import {subscribeRecoveryJournal,recoveryJournalSnapshot,recoveryArchiveSnapshot} from '../src/recovery-journal-observation.js';
 import * as journal from '../src/recovery-journal.js';
 import {journalKey} from '../shared/recovery-journal.js';
 const identity={userId:'observation-actor',workspaceId:'observation-workspace'},request={...identity,id:'original',revision:0,type:'annotation',payload:{start:1,end:3,label:'Original'}};
@@ -20,4 +20,7 @@ test('retired subscriber cannot receive a queued original notification',()=>fixt
 }));
 test('scoped original journal read excludes another actor bytes before parsing them',()=>fixture(async({values,reads})=>{
  const foreign='biolens.recovery.v1:'+journalKey({...request,userId:'another-actor'});values.set(foreign,'{unreadable foreign original');assert.deepEqual(journal.list(identity),[]);assert.equal(reads.includes(foreign),false);assert.equal(values.get(foreign),'{unreadable foreign original');
+}));
+test('ordinary journal updates do not invalidate archived payload inspection',()=>fixture(async()=>{
+ const before=recoveryArchiveSnapshot();journal.enqueue(request);journal.update(request,{status:'rejected',error:'Original rejection'});assert.equal(recoveryArchiveSnapshot(),before);journal.archive(request);assert.notEqual(recoveryArchiveSnapshot(),before);
 }));
