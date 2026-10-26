@@ -11,7 +11,8 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  // props are awaiting replacement by B. Source scope itself commits later;
  // this initial seed is actor-local UI data, never an eligibility grant.
  const entry=expectedActor&&store.actorAvailable(actorId)?store.acquire(workspaceId,'advanced-coordinate-ui:'+sourceKey,'input',()=>({start:String(range.start),end:String(range.end)})):null;
- const record=useSyncExternalStore(listener=>entry?store.subscribe(entry,listener):()=>{},()=>entry?store.value(entry):null);
+ const fieldReceipt=useSyncExternalStore(listener=>entry?store.subscribe(entry,listener):()=>{},()=>entry?store.receipt(entry):null);
+ const record=entry?store.value(entry):null;
  const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),request=useRef(null),[,publish]=useState(null);
  const target=selectionIntent.capture();
  const initial=()=>({start:String(range.start),end:String(range.end)});
@@ -60,8 +61,8 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
   return change(field,String(range[field]));
  };
  const reviewIntent=intent.current;
- const reviewOwner=useMemo(()=>({}),[reviewIntent,scope?.owner,sourceScope?.owner]);
- const reviewScope={owner:reviewOwner,isCurrent:owner=>owner===reviewOwner&&intent.current===reviewIntent&&live()};
+ const reviewOwner=useMemo(()=>({}),[reviewIntent,scope?.owner,sourceScope?.owner,fieldReceipt]);
+ const reviewScope={owner:reviewOwner,isCurrent:owner=>owner===reviewOwner&&intent.current===reviewIntent&&store.receiptCurrent(fieldReceipt)&&live()&&store.receiptCurrent(fieldReceipt)};
  const requestReview=mode=>{
   if(!['replace','insert','delete'].includes(mode)||!live())return null;
   const raw=store.value(entry),value=coordinateDraftRange({...raw,length,mode});if(value.status!=='ready')return null;
