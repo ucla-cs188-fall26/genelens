@@ -34,3 +34,20 @@ Source guard remains authoritative; this display slice does NOT add every parent
 pending/draft prerequisite to the Inspector. Those narrower reasons need actual
 parent inputs before further presentation claims. Native branch/keyboard/AT/human
 clarity are unproved by controlled hosts. Original full26 gates unchanged.
+
+CORRECTION after root producer review - 2026-10-25
+The earlier statement that the external branch merely browses was incorrect: this
+review initially stopped at App's loadRegion call. Actual workspace-navigation.js
+54-99 explicitly opens editable UCSC DNA, creates a separate workspace if existing
+DNA is nonempty or current role is viewer, then dispatches the original load action.
+The old 'Browse reference feature' candidate copy is superseded by source5c31fb93:
+Open editable reference sequence, with linked scope text that existing working DNA
+stays in its current workspace. It does NOT promise a separate new workspace for
+an empty owned workspace; that original branch can load the current empty workspace.
+Local Frame working feature stays correct. Existing same callback/producer guards
+unchanged. Actual external linked-description assertions now verify editable intent
+and original workspace preservation copy. Same five-file cohort35PASS756.3914ms,
+log inspector-action-intent-editable-correction.log. This is a meaningful author
+source-review error corrected, not a claim that previous focused tests proved the
+whole transport branch. Root original v4-transition-intents native API/copy oracle
+must retain its real /workspaces and original DNA preservation assertions.
