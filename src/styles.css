@@ -2282,7 +2282,8 @@ body { overflow: hidden; }
   }
 }
 
-.guide-preparation-fields {
+.guide-preparation-fields,
+.guide-dataset-fields fieldset {
   display: grid;
   gap: 10px;
   min-width: 0;
@@ -2290,8 +2291,13 @@ body { overflow: hidden; }
   padding: 12px;
   border: 1px solid var(--border, #36515d);
 }
-.guide-preparation-fields label { display: grid; gap: 4px; min-width: 0; }
+.guide-preparation-fields label,
+.guide-dataset-fields label { display: grid; gap: 4px; min-width: 0; }
 .guide-preparation-fields input,
-.guide-preparation-fields select { min-width: 0; width: 100%; box-sizing: border-box; }
+.guide-preparation-fields select,
+.guide-dataset-fields input,
+.guide-dataset-fields select { min-width: 0; width: 100%; box-sizing: border-box; }
 .guide-preparation-fields p,
-.guide-preparation-fields small { margin: 0; overflow-wrap: anywhere; }
+.guide-preparation-fields small,
+.guide-dataset-fields p,
+.guide-dataset-fields small { margin: 0; overflow-wrap: anywhere; }

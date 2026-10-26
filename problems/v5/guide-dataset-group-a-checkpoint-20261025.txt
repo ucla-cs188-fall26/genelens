@@ -1,0 +1,51 @@
+﻿Guide targets and candidate scores S14 followthrough, 2026-10-25
+
+Prerequisite d6f6b7d9. Actual scalar defaults reviewed against shared/guide-
+eligibility.js and server/optimization.js cover(): all4 modes maxGuides96,
+spacing100, gcMin0.4/gcMax0.6/maxOffTarget0.3; literal true uniqueness requirement;
+scoring lambda1/gamma0.1 onlycrispr/multiplex; cohort populationCoverage0.99 and
+minEfficiency0.5 onlypopulation. No hint mismatch found. Candidate efficiency is
+omitted in minimal-guides structured editor because it is not used in that mode.
+Cohort compatibility requires explicit finite efficiency, rather than inferring
+compatibility from missing scores (server/population.js).
+
+Actual new GuideDatasetFields is wired into OptimizationPanel beside existing
+scalar constraints using the SAME private original input scope and notification
+admission. Shared callback extracted without changing original scope fences.
+Targets: edit exact original occurrence coverage; string shorthand becomes an
+explicit {id,coverage} only on deliberate Update. Candidate rows: edit supplied
+offTarget score; efficiency onlyscoring/cohort. No identity rename, target link,
+coordinate/sequence/PAM/uniqueness or cohort assertion changes are made here.
+Original binding.edit still owns field pinning and population readiness.
+
+Rows are presented in pages of20 with explicit total and previous/next controls;
+no dataset rows are dropped or capped, and raw/full exports are unchanged. The
+actual mounted tail51 control reaches original candidate50 and changes only its
+score while keeping complete51 records, original unknown numeric bytes and all
+neighbor values. Dataset parsing is memoized per input/mode; no reparse on local
+text draft changes. Scalar parse is likewise memoized. Existing private input
+storage limits are unchanged; no new body/row/source size limit introduced.
+
+Lossless array span scanner added beside existing unchanged object scanner.
+Original Advanced JSON byte spans retained outside deliberate edited scalar or
+string-target row. Duplicate outer dataset keys, selected row identity or edited
+row scalar refuse; duplicate IDs cannot infer a selected association. Atomic
+failures preserve complete original text. Source/actor/mode/owner/readonly and
+exact original input receipt remain admission requirements; no Run/DNA action.
+
+Tests: initial sevenfiles35PASS614.6954ms; final elevenfiles70PASS1230.3716ms,
+0fail/cancel/skip/todo. Final files:
+guide-dataset-fields.test.js, guide-dataset-fields-mounted.test.js,
+guide-input-fields.test.js, guide-preparation-fields-mounted.test.js,
+guide-input-parent-mounted.test.js, primer-input-fields.test.js,
+primer-preparation-fields-mounted.test.js, optimizer-example-review-mounted.test.js,
+optimizer-open-sequence-mounted.test.js, optimization-action-lifecycle-mounted.test.js,
+live-tool-permissions.test.js. Logs D:/BioLens-Verification-Archive/audits/
+v5-guide-dataset-agent-light-20261025-{a,b}.log. No build/browser/server/Python.
+
+Remaining: original all18 per-mode scientific/result/export/source/device/AT/human
+acceptance still applies. Candidate membership/conflicts and cohort dataset use
+original Advanced JSON, not guessed associations. This adds common target/score
+structured edits but does not claim every optimizer now has a complete schema
+form. New dataset native layout/interaction is unrun. Result table/coverage/full
+model and output exports unchanged by source diff; no fresh solver proof claimed.

@@ -30,3 +30,16 @@ export function readLosslessJSONObject(text){
   }
   throw Error('Input object is incomplete.');
 }
+
+/** Original array element spans; parsing never reserializes unedited values. */
+export function readLosslessJSONArray(text){
+ const model=JSON.parse(text);if(!Array.isArray(model))throw Error('The original field must be a JSON array.');
+ const entries=[];let index=text.indexOf('[')+1;
+ while(index<text.length){
+  while(space(text[index]))index++;if(text[index]===']')return {model,entries};
+  const start=index;let depth=0;
+  while(index<text.length){const char=text[index];if(char==='"'){index=stringEnd(text,index);continue;}if(char==='['||char==='{')depth++;else if(char===']'||char==='}'){if(depth===0)break;depth--;}else if(char===','&&depth===0)break;index++;}
+  let end=index;while(end>start&&space(text[end-1]))end--;entries.push({start,end});if(text[index]===']')return {model,entries};index++;
+ }
+ throw Error('The original array is incomplete.');
+}

@@ -10,7 +10,7 @@ export default function GuidePreparationFields({input,kind,owner,userId,sourceCo
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  useInsertionEffect(()=>{const record={owner:lifetime,onChange};delegate.current=record;return()=>{if(delegate.current===record)delegate.current=null;};},[lifetime,onChange]);
  function current(){const {workingSequence:nowSequence,...nowSource}=sourceContext??{};return committed.current===lifetime&&!readOnly&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&nowSequence===workingSequence&&JSON.stringify(nowSource)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&committed.current===lifetime;}
- const model=readGuideInputFields(input,kind),local=draft?.owner===lifetime?draft:null,available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
+ const model=useMemo(()=>readGuideInputFields(input,kind),[input,kind]),local=draft?.owner===lifetime?draft:null,available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function change(key,raw){if(!current())return;setDraft({owner:lifetime,values:{...local?.values,[key]:raw},error:null});}
  function update(){
   if(!current()||!local||!Object.keys(local.values).length)return;

@@ -5,6 +5,7 @@ import {optimizerPreparationPresentation} from '../shared/optimizer-preparation-
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import GuidePreparationFields from './GuidePreparationFields.jsx';
+import GuideDatasetFields from './GuideDatasetFields.jsx';
 import {useGuideInputScope} from './use-guide-input-scope.js';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
@@ -151,6 +152,13 @@ export default function OptimizationPanel({
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext}});
   const guideInputOwner=useMemo(()=>({}),[primerFieldOwner,state.sequence,state.genome,state.chrom,state.start,state.source,state.sequenceRevision,selection?.start,selection?.end]);
   const guideInputScope=useGuideInputScope({workspaceId,panelScope,kind,input,userId:annotationUserId,enabled:!mutationBlocked&&!busy&&!binding.preparing&&!inspecting,owner:guideInputOwner,epoch:actorEpoch});
+  async function updateGuideInputs(text,isCurrent){
+    if(!guideInputScope.isCurrent()||isCurrent()!==true)return;
+    try{const notified=onInputIntent?.();if(notified&&typeof notified.then==='function')await notified;}
+    catch{if(guideInputScope.isCurrent()&&isCurrent()===true)onError?.('Guide input update was not confirmed. Original input was retained.');return;}
+    if(!guideInputScope.isCurrent()||isCurrent()!==true)return;
+    classifierChoice.current++;importJson.invalidate();binding.edit(text);
+  }
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
   const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
@@ -371,8 +379,10 @@ export default function OptimizationPanel({
               />
             </label>
           </div>
-          {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)&&<GuidePreparationFields kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={guideInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting}
-            onChange={async(text,isCurrent)=>{if(!guideInputScope.isCurrent()||isCurrent()!==true)return;try{const notified=onInputIntent?.();if(notified&&typeof notified.then==='function')await notified;}catch{if(guideInputScope.isCurrent()&&isCurrent()===true)onError?.('Guide input update was not confirmed. Original input was retained.');return;}if(!guideInputScope.isCurrent()||isCurrent()!==true)return;classifierChoice.current++;importJson.invalidate();binding.edit(text);}}/>}
+          {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)&&<>
+            <GuidePreparationFields kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={guideInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updateGuideInputs}/>
+            <GuideDatasetFields kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={guideInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updateGuideInputs}/>
+          </>}
           {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
             sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
             onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
