@@ -11,7 +11,7 @@ export function savedAnnotationRegionCopyState(source,request){
  if(source.revision!==request.sourceRevision)fail('Workspace changed. Inspect the saved annotation region again.');
  const region=source.state.annotationLibrary?.[request.index];
  if(!region||region.sequenceRevision?.id!==request.sequenceRevisionId)fail('The saved annotation region is unavailable or changed. Inspect it again.');
- if(typeof region.reference!=='string'||!Array.isArray(region.annotations))fail('This saved annotation region has incomplete retained data.');
+ if(typeof region.sequence!=='string'||typeof region.reference!=='string'||!Array.isArray(region.annotations))fail('This saved annotation region has incomplete retained data.');
  const state={...initialState(),name:(source.state.name+' - retained annotation region').slice(0,120),genome:region.genome,chrom:region.chrom,start:region.start,end:region.start+region.sequence.length,sequence:region.sequence,reference:region.reference,sequenceRevision:structuredClone(region.sequenceRevision),annotations:structuredClone(region.annotations),source:'Retained annotation region; original source not recorded'};
  state.view={...state.view,center:region.start+region.sequence.length/2,span:Math.max(12,region.sequence.length)};
  validateProjectBundle({state});

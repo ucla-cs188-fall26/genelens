@@ -103,6 +103,7 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
   const source = workspace(req);
+  if(Object.hasOwn(req.body,'operationId')&&!Object.hasOwn(req.body,'savedAnnotationRegion'))throw Object.assign(new Error('The original saved-region copy is incomplete. Review its retained occurrence.'),{status:409});
   if(Object.hasOwn(req.body,'savedAnnotationRegion')){
     if(!getDatabase||!durableReads?.capture||!durableReads?.authority)throw Object.assign(new Error('Saved annotation region copying is unavailable.'),{status:503});
     const owner=durableReads.capture(req,source.id),request=savedAnnotationRegionCopyRequest(req.body,source.id,req.auth.userId);
