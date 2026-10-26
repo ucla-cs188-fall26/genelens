@@ -94,3 +94,16 @@ S23 account/sharing; S24 replay/compare/restore; S25 private originals/uncertain
 S26 invitation/resume/hints all keep original release gates. A focused case or this
 inventory is not proof of each matrix. Loading funding, native timing/paint, device,
 AT and human discoverability remain distinct evidence requirements.
+
+V5.34 CORRECTION - actual external feature producer, 2026-10-25
+Priority1's earlier description of loadRegion as reference browsing was inaccurate.
+App calls workspace-navigation.js54-99: it explicitly opens editable reference DNA,
+creates a separate workspace for existing nonempty DNA or viewer role, and dispatches
+load. Empty owned workspaces may be loaded directly. Therefore the proposed label
+Browse reference feature is superseded by Open editable reference sequence, with
+linked text stating existing working DNA stays in its current workspace. Local
+Frame working feature is unchanged. Source successor5c31fb93 retains same callbacks
+and all original producer guards. Five actual/static source-control files35PASS
+756.3914ms; original native /workspaces/copy assertions must not be weakened. This
+corrects the reviewer stopping one call layer too early; leaf tests alone did not
+prove browse semantics. See inspector-feature-action-intent-review-20261025.txt.
