@@ -1,0 +1,36 @@
+﻿Inspector feature action intent - 2026-10-25
+Base root d0678be0. ONE production file WorkspaceInspector.jsx; no App changes.
+The SAME resolveFeatureContext result now provides presentation-only branch names:
+Frame working feature (existing local framing+dock) / Browse reference feature
+(existing external loadRegion). Original onOpenFeature callback, source resolution,
+producer currentness/draft/navigation/length guards and UCSC link stay unchanged.
+Existing disabled conditions are equivalent; exact mapping/replay/local mismatch
+reason is visible once and aria-describedby-linked via actual React useId.
+Unavailable source is not assigned an invented local/external branch.
+
+First attempt had required-user fixture omission and then mistaken native host
+.type locator. Those were setup failures, not product evidence. Corrected actual
+mounted baseline01785dd2:0PASS5FAIL679.7807ms (actual old name/missing links).
+First source4PASS1FAIL586.1012ms: unavailable button had deliberately new truthful
+name absent from test locator; corrected locator includes that name, original
+reason/disabled assertion retained. Actual five controls5PASS1043.6826ms.
+
+Inspected five-file lightweight cohort initially31PASS4FAIL990.1099ms: original
+static Inspector boundary directly invokes component and cannot call new useId;
+old exact names were stale. Static compiler explicitly supplies only a fixed local
+useId for its static tree assertions; actual hook/unique linked IDREF behavior
+remains exercised by the new real mounted controls. All old metadata/source/link/
+resize/stats/library/collaborator/annotation/App branch assertions retained.
+Final same cohort35PASS0FAIL751.8397ms:
+ tests/inspector-feature-action-intent-mounted.test.js
+ tests/density-summary-inspector-mounted.test.js
+ tests/workspace-original-metadata-mounted.test.js
+ tests/feature-working-range.test.js
+ tests/workspace-inspector-boundary.test.js
+Logs inspector-action-intent-{red,baseline,corrected-baseline,first,fixed,legacy,expanded}.log
+under D:/BioLens-Verification-Archive/audits. No server/browser/build/Python/heavy job.
+
+Source guard remains authoritative; this display slice does NOT add every parent
+pending/draft prerequisite to the Inspector. Those narrower reasons need actual
+parent inputs before further presentation claims. Native branch/keyboard/AT/human
+clarity are unproved by controlled hosts. Original full26 gates unchanged.
