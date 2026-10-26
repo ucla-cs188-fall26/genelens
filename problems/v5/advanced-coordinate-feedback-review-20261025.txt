@@ -1,0 +1,72 @@
+﻿AC24 numeric commit feedback — isolated checkpoint, 2026-10-25
+
+Original AC24/MENU10/S12 scope; no new acceptance thresholds or scientific rules.
+Isolated base root85b8fffa. Only product file src/AdvancedRangeEditor.jsx changes;
+App, numeric/review hooks, parser, original producer, schemas and stores untouched.
+
+Ordered chain:
+5564ff1d actual invalid Enter/blur baseline;
+9c318e80 explicit fixture raw-buffer isolation and bounded diagnostic;
+88cf1577 leaf feedback;
+8976cb6c expanded guards and unrelated replacement continuity red;
+8caadca7 separate local coordinate-feedback presentation lifetime.
+
+Baseline: advanced-coordinate-feedback-baseline.log0 PASS2 FAIL2740.2313ms.
+Corrected fixture baseline advanced-coordinate-feedback-qualified-baseline.log:
+0 PASS2 FAIL354.069ms, rerun against exact ORIGINAL leaf using a saved/restored
+source file, with fixture corrections only. Private actor buffers deliberately
+persist, so each test now explicitly enters baseline2/5 via original UI callbacks;
+it must not inherit '-' from prior same-actor test and call that Insert failure.
+Original hook/store behavior is preserved. This is not production reset logic.
+
+Current final exact command, five inspected nonserver files:
+node --test tests/advanced-coordinate-feedback-mounted.test.js tests/advanced-coordinate-leaf-handoff-mounted.test.js tests/advanced-coordinate-owned-buffer-mounted.test.js tests/advanced-coordinate-draft-value.test.js tests/advanced-edit-review-focus-mounted.test.js
+54 PASS0 FAIL/cancel/skip/todo1229.3386ms.
+Log D:/BioLens-Verification-Archive/audits/advanced-coordinate-feedback-final-b.log.
+Installed Nodev22.23.4; no server/native/build/Python/heavy job. These files/helper
+were inspected for spawn/listen/external-server/model characteristics before run.
+Actual parent coordinate/review hooks, original producer/model and React leaf run;
+DOM/focus and permission/transport are controlled, not App/native/AT proof.
+
+Behavior:
+- Original coordinateDraft.commit/requestReview runs FIRST, unchanged. Only after
+  refusal does this leaf use shared coordinateDraftValue/coordinateDraftRange to
+  describe incomplete, invalid bounds or reversed endpoints. No duplicate parser,
+  preparation, target, selection authority or scientific state is introduced.
+- Explicit invalid Enter/blur/action links precise field reason and aria-invalid;
+  untouched/typing/IME/modifier events do not prematurely label text invalid.
+- A valid numeric value denied by actual target/source scope is NOT parse-invalid.
+  A still-current refused commit may show a generic uncommitted-target message;
+  retired callbacks cannot publish stale feedback into replacement owner.
+- Successful raw intent/valid retry/Escape clears obsolete feedback; raw strings
+  remain exact. Insert reads only Start and clears obsolete End error while keeping
+  invalid End raw visible; separate confirmed Insert still uses original payload.
+- Feedback lifetime excludes unrelated replacement-DNA form edits. Those edits
+  retain an applicable coordinate explanation, while original full capture still
+  retires scientific review/Confirm. New feedback is only UI presentation state.
+- Existing root mutationUnavailableReason renders unchanged. Original permission,
+  scope, IME, modifier, pending admission/listener/focus and issued ACK gates remain.
+- Fixed2.8em error slot reserves geometry BEFORE blur so a newly visible reason
+  cannot push a pointerdown target away before pointerup. Overflow is scrollable
+  and keyboard reachable when populated; per-field descriptions resolve uniquely.
+  Actual both-layout/narrow/zoom geometry/readability remains native root gate.
+
+Retained development outcomes:
+An initial edit script failed its CRLF-sensitive marker before writing product;
+its subsequent old-source test remains11 PASS2 FAIL, not a product receipt.
+An initial extra pre-admission full review-scope check rejected legitimate paired
+raw changes in one React batch:9 PASS4 FAIL806.2914ms. It was removed, not waived;
+original hook guards run exactly as before and only failed commits receive feedback.
+Next12 PASS1 FAIL818.587ms isolated test inheritance from the earlier retained raw
+buffer; corrected fixture proves13 PASS817.8012ms and the qualified original red.
+An expanded old-owner test initially looked up node.props after render (latest
+callback); it now retains the literal old function before replacement. No product
+change was made to satisfy that fixture correction.
+Unrelated replacement erased an applicable coordinate reason: actual7 PASS1 FAIL
+641.663ms advanced-coordinate-feedback-form-red.log. Separate source/raw/range
+presentation identity fixes this without relaxing original review-scope authority.
+
+Remaining: root full source review/integration; actual native explicit invalid
+Enter/blur/action, correction/Insert and linked reason reading/focus/short viewport;
+no claim VoiceOver/device or full original26/LOAD acceptance. Existing S25/S15/S21
+frozen trees remain untouched by this successor.
