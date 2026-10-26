@@ -1,10 +1,13 @@
 import {readEvidenceProgress,awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
 import {evidenceProviderId,evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
+const ownDescriptor=Object.getOwnPropertyDescriptor;
 
 // Only the remote viewport acquisition path opts in. JSON/document APIs retain
 // their existing contract. Caller owns retry, cancellation and dormant caching.
-export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure,dependencyContext,constructionSupport}){
+export async function fetchEvidenceProgress(options){
+ const {intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure,dependencyContext}=options;
+ const constructionSupport=ownDescriptor(options,'constructionSupport')?.value;
  const current=()=>!signal?.aborted&&(!isCurrent||isCurrent());
  const assertCurrent=()=>{if(!current())throw new DOMException('Evidence owner retired.','AbortError');};
  let cleanupReported=false,readerAcquired=false;

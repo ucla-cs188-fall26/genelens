@@ -3,6 +3,7 @@ import {EVIDENCE_PROGRESS_LIMITS,acquireEvidenceConstructionSupport} from '../sh
 import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,registerEvidencePayloadView} from './evidence-payload-ownership.js';
 const abort=()=>new DOMException('Evidence subscriber retired.','AbortError');
 const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
+const ownDescriptor=Object.getOwnPropertyDescriptor;
 const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
 
 // Explicit opt-in only. No runtime capacity defaults, hook/cache activation or
@@ -50,7 +51,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
  async function start(task,input,source){
   if(!live(task)){task.ticket.release();task.ticket.finish();return;}
   task.started=true;let pending,constructionSupport;
-  if(policy.preparationSupport===true)constructionSupport=await acquireEvidenceConstructionSupport({...scope,isCurrent:()=>live(task),priority,signal:task.controller.signal});
+  if(ownDescriptor(policy,'preparationSupport')?.value===true)constructionSupport=await acquireEvidenceConstructionSupport({...scope,isCurrent:()=>live(task),priority,signal:task.controller.signal});
   if(!live(task)){constructionSupport?.release();task.ticket.release();task.ticket.finish();return;}
   try{pending=request({...input,intent:{...input.intent,id:source.catalogId},tile:{...input.tile},signal:task.controller.signal,isCurrent:()=>live(task),...(constructionSupport?{constructionSupport}:{}),
    onPage:async(page,allocation)=>{if(!live(task))throw abort();const owner=retain(task,immutable(page),allocation,'page');if(!task.rootOwner)task.rootOwner=owner;else owner.release();},
