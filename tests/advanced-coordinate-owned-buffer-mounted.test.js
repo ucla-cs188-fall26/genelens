@@ -50,3 +50,7 @@ test('explicit Insert carries unused invalid End; external target ABA and IME in
  await act(async()=>f.value.change('start','6'));f.hold();await act(async()=>{ticket=f.value.requestReview('insert');});await act(async()=>{f.external({start:1,end:2});f.external({start:6,end:6});f.release();});assert.equal(f.value.consumeReview(ticket,()=>assert.fail('external ABA borrowed own echo')),false);
  await act(async()=>f.value.change('start','4'));await act(async()=>{ticket=f.value.requestReview('insert');f.value.retireReview();});await act(async()=>f.release());assert.equal(f.value.consumeReview(ticket,()=>assert.fail('IME retired request resumed')),false);
 }));
+test('consumed preparation cannot report an owned continuation after reentrant external target change',()=>fixture(async f=>{
+ await act(async()=>{f.value.change('start','1');f.value.change('end','5');});let ticket;await act(async()=>{ticket=f.value.requestReview('replace');});let prepares=0;
+ await act(async()=>assert.equal(f.value.consumeReview(ticket,()=>{prepares++;f.external({start:2,end:6});}),false));assert.equal(prepares,1);assert.equal(f.value.consumeReview(ticket,()=>assert.fail('consumed request repeated')),false);assert.deepEqual(f.writes,[],'preparation itself never queues a mutation');
+}));
