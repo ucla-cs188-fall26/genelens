@@ -96,7 +96,7 @@ test('App scientific callbacks retain live workspace guard, original sequencing 
 });
 
 test('App playback/bookmark callbacks retain write order and original head/history ownership',async()=>{
- const revision=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8'),start=revision.indexOf('  async function saveNamedVersion()'),end=revision.indexOf('  return {undo,',start),body=revision.slice(start,end),calls=[];
+ const revision=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8'),start=revision.indexOf('  async function saveNamedVersion()'),end=revision.lastIndexOf('\n  return {'),body=revision.slice(start,end),calls=[];
  const environment={bookmarkName:'  Named  ',historyIndex:3,work:{revision:9},action:async(...args)=>calls.push(['action',...args]),setBookmarkName:name=>calls.push(['name',name]),setNotice:notice=>calls.push(['notice',notice]),setPlaying:value=>calls.push(['playing',value]),setHistoryIndex:value=>calls.push(['history',value])};
  environment.work.id='A';Object.assign(environment,{isCurrentInteraction:()=>true,bookmarkNameIntent:{current:0},bookmarkRenderIntent:0,user:{id:'u'},workRef:{current:environment.work},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:1},committedDraftAcceptance:{current:{historyIndex:3}}});
  const handlers=Function(...Object.keys(environment),`${body};return {saveNamedVersion,selectNamedVersion};`)(...Object.values(environment));await handlers.saveNamedVersion();handlers.selectNamedVersion(7);

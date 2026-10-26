@@ -37,7 +37,7 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
   <section aria-label="Recovery summary"><h4>Recovery summary</h4>
    <p>Inventory: {summary.state}.{summary.state!=='ready'?' Existing originals remain retained; absence has not been established.':''}</p>
    <p>Queued originals: {summary.queuedCount??'unavailable'}.</p>
-   <p>Outcome-unknown references: {summary.unknownCount??(privateReady?'not fully inventoried':'unavailable')}.</p>
+   <p>Outcome-unknown preparation references: {summary.unknownCount??(privateReady?'not fully inventoried':'unavailable')}.</p>
    <p>Open server conflicts: {summary.serverCount??'unavailable'}.</p>
    <small>Counts describe separate categories. A retained original request may also have a server conflict.</small>
   </section>

@@ -1,0 +1,59 @@
+Root full113 and current recovery summary/native checkpoint, 2026-10-25
+
+Full113 at5166e32f:5834tests,5830PASS4FAIL71654.9281ms; zero cancel/skip/todo,
+exit1/environmentRestoredtrue. Original suite/explicitPython/worker/retry/
+deadlines/capacities/scientific inputs unchanged; classifierstage1,startupstage1,
+preload0 preserves original childargv. No root runtime edits/heavy agent/server/
+build/native/Python workloads during source window. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-hundred-thirteenth-integration-units-20261025-a
+
+Failure1 public23770-marker classifier30second limit. Last array-load-begin
++1097.9203ms; sampled firstframes get_data/get_code/exec_module/frozenloader,
+later allowed context scipy/special/__init__.py817(site-packages), with explicitly
+1observedframe omitted. This is observed import/read context, not proof of a
+particular dependency defect, mathematical failure or environment mismatch.
+Failure2 evidence-routes server-start bound expired6387.8407ms; bare serverstarts
+assertion retained; no diagnostic causal claim from missing log contents.
+Failure3 import-source-routes server-start bound expired6449.7985ms; diagnostic
+lineage-begin1140.6114ms/walk-end1291.0427ms, no capturedhashend. Original retry/
+poll counts/timeouts unchanged. Focused prior startup successes do not fix these.
+Failure4 legacy bookmark fixture searched factory return{undo first; new source
+adds readonly attemptcapabilities ahead ofundo, so missing substring produced
+invalid Function source. Fixture now takes actual final factoryreturn boundary,
+SAME originalsaveNamedVersion/selectNamedVersion bodies and ALL write-order/
+ownership/label/revision assertions. Originalplayback+actualuncertaintyApp+
+actualconflictApp11PASS1004.7007ms. No productchange for fixture repair.
+Log audits/v5-root-bookmark-factory-fixture-20261025-a.log under D archive.
+
+Uncertainty productionbuild14.82s, originalchunkwarning. Actual real-server
+lost-response cases Apply/Keep×Studio/Immersive4PASS25.0s, originalPOST committed
+then browserresponse aborted, independentWS blocked. Modalremount retained
+unconfirmed disabled choices; explicit actual committedGET reconciled; exactly1
+resolutionPOST and no automatic mutation. Native-a evidence:
+audits/v5-root-conflict-uncertainty-browser-20261025-a and companion.log.
+
+StageB summary chain75d7b548→eb489071 integrated throughd0678be0. Same subscribed
+OriginalOperationRecovery inventory/onejournalread/fourprivatefieldsubscriptions;
+no cache/scanner/storeAPI/request/authority additions. Recovery passes actual
+serverconflicts. Strict expectedactor+captured epoch gates before and after
+storage/journal/classification; retiredactors cannot read private/journal rows or
+claimempty. Unknown schema/journal/storagefailures showpartial/unavailable, not0.
+Separate categories, no aggregate/doublecount inference. Root label narrowed to
+Outcome-unknown PREPARATION references: it does not count S25 resolutionattempts.
+Existing mounted expectedliterals updated only; sixfiles45PASS1085.9032ms.
+Earlier integration45PASS982.3336ms predates this label clarification.
+Logs audits/v5-root-recovery-summary-integration-20261025-a.log/-b.log.
+
+Fresh StageBproductionbuild15.12s, originalchunkwarning retained. Native-b same
+four original uncertaintycases4PASS23.7s, additionally asserting actual summary
+queued0/preparationunknown0/serveropen1 BEFORE fault injection. Original exact
+POST/DNA/receipt/event/noautomaticmutation/focus/currenttarget oracles unchanged.
+Evidence audits/v5-root-recovery-summary-browser-20261025-b and companion.log;
+build audits/v5-root-recovery-summary-build-20261025-a.log under D archive.
+One worker, original deadlines, zero retries throughout.
+
+Source-backed V5.34 proposal integrated c0791db9. Durable page/process-restart
+attempt references remain under implementation; current controller only App
+lifetime. Canonical workspace/import/history/overview producer receipts, funded
+App/AA/Inspector activation, intermittent timing and all26original V5 acceptance
+remain open. No current-source fullgreen or whole-goal completion inferred.
