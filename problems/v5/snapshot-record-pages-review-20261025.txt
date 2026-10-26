@@ -1,0 +1,80 @@
+﻿S15 original-run snapshot records — isolated checkpoint, 2026-10-25
+
+Original V5 S15/LOAD/MENU requirements unchanged; this is not full S15 completion.
+Root read-only baseline c3daf654 RunSnapshotInspection blob
+c0172b24beaa2a5d7cfd97917afbeffaf209fbbf, also unchanged at isolated basef3413541.
+No App, S12, scientific executor, source store, export, provider, or schema edits.
+Root owns current browser/build/full suite; no author native run.
+
+Ordered independent successor chain afterf3413541:
+dac964ae actual parent baseline +optional test source-transform boundary;
+e4f6b34b bounded actual child/index +one parent list replacement;
+b37aa0f6 original navigation fixture now mounts real child;
+1292a095 expanded occurrence/lifetime/source-read controls.
+Final source successor adds a defensive nonnegative page and disabled navigation
+callback check; no original scientific callback/coordinate behavior changes.
+
+Baseline snapshot-record-pages-baseline.log:0 PASS2 FAIL410.0471ms.
+Actual closed details rendered1001 record buttons and emitted duplicate-key
+warnings (all repeated IDs intentionally retained). No disclosure-owned onToggle
+or explicit per-record Frame existed. This is controlled React/source proof,
+not a measured browser latency or accessibility finding.
+First product actual2 PASS324.2198ms snapshot-record-pages-first.log.
+Expanded19 PASS696.7136ms snapshot-pages-final.log, before final defensive page guard.
+The earlier expanded18 PASS6899.4391ms unnecessarily dispatched1001 React selections;
+final test examines all rendered occurrences/page order without repeating1001
+identical selection updates, preserving exact count/order/tail assertions and
+separate Inspect/Frame positive. No application workload/default/limit changed.
+Logs retained under D:/BioLens-Verification-Archive/audits/.
+
+Exact command:
+node --test tests/run-snapshot-record-pages-mounted.test.js tests/snapshot-record-pages.test.js tests/run-snapshot-click-navigation-mounted.test.js tests/run-snapshot-inspection.test.js
+Installed Node v22.23.4. Native DOM/GPU geometry is not provided by these tests.
+The actual parent, actual list and all hooks execute under React; only GPU/2D
+rendering boundary is replaced. Parent original scene props remain observable,
+so Frame/Inspect call the real original select/frame setState closures. Shared
+mountedChrome helper's sourceTransform defaults identity; no other test changes
+its source. Existing four navigation cases retain all original scientific values,
+Ctrl behavior, exact-source checks and unchanged live document oracle, after
+explicitly opening the new real disclosure. Pure original snapshot validation
+suite unchanged. No test replaces the list with fake handlers.
+
+Implementation properties:
+- Count/index reads track lengths once per literal inspection/tracks identity;
+  it aliases original track/features arrays and retains no full feature copy.
+- Per-page binary seek visits source boundaries and reads at most100 occurrences.
+  Empty tracks are handled; duplicate IDs and literal repeated object references
+  remain distinct positions. No deduplication, sort, clamp or biological filtering.
+- Closed list builds no row elements. First/Previous/Next/Last keep exact total
+  and source order. Last1001 is the original second-track occurrence499.
+- Explicit Frame calls original snapshot select(feature,{zoom:true}); ordinary
+  Inspect still preserves camera and Ctrl retains its original optional behavior.
+  Snapshot source, full recorded DNA and live workspace remain unchanged.
+- Occurrence positions provide unique React keys, not repeated source IDs. Each
+  Inspect/Frame links source-track/occurrence context by unique description IDs.
+- Current insertion-committed literal inspection/index/local list-intent checks
+  deny retained page/row handlers after page change, close/reopen, source replace/
+  ABA through actual commit and unmount. Neutral snapshot-camera renders preserve
+  current handlers. Current membership checked against original array/occurrence.
+- No initial or neutral autofocus. Native disclosure/paging keyboard focus/readability
+  and child clipping still need actual both-layout browser validation.
+
+Scope boundary requiring root awareness:
+Current root source has NO currentSnapshotScope prop/helper/symbol; App1586 passes
+inspection/onClose only. New local list scope is presentation ownership, NOT READ
+or scientific authority and not a substitute for a future verified parent owner.
+It cannot observe a parent actor/source/selection intent ABA before any committed
+prop or synchronous owner reader changes. Existing outer snapshot admission and
+App key/close behavior are unchanged. Do not claim this proves uncommitted parent
+lifetime retirement; root may later supply its actual narrow currentSnapshotScope
+reader if that stronger requirement is intended. No App edit/guessed authority here.
+Parent's existing whole-snapshot focus trap/cleanup and replacement state are
+unchanged; this chain does not claim general modal-focus acceptance or source bug.
+
+Prospective root native after source review: both layouts, original recorded run
+and1001 records/repeated IDs; closed→open100→Last1; ordinary Inspect no camera,
+explicit Frame tail exact center/source; Ctrl compatibility; original snapshot
+export bytes unchanged; close returns original working camera/draft/selection;
+zero scientific requests/writes; keyboard page controls and short viewport. Native
+must retain original record count/tail/source, not a reduced generated fixture.
+All original26 surfaces, human/device/AT and performance gates remain open.
