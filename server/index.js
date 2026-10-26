@@ -155,7 +155,7 @@ function presence(id) {
     }));
 }
 installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads});
-installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads});
+installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads,getDatabase:()=>db});
 installWorkspaceResearchRoutes(app,{authorize,limited,workspace,cancelResearch,dispatchComputation,save,runResearch});
 installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast,durableReads});
 app.get("/api/organisms", (req, res) => res.json(organisms));

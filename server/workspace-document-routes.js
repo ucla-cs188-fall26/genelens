@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import {savedAnnotationRegionCopyRequest,savedAnnotationRegionCopyState} from './saved-annotation-region-copy.js';
 import {isDeepStrictEqual} from 'node:util';
 import {initialState,applyAction,inverseAction} from '../shared/model.js';
 import {validateProjectBundle} from '../shared/import-format.js';
@@ -59,7 +60,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
 });
 }
 
-export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads}){
+export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads,getDatabase}){
 app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   const w = workspace(req);
   if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed. Preview this import again."):res.status(409).json({ error: "Workspace changed. Preview this import again." });
@@ -101,7 +102,31 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   await save({ workspaceIds: [w.id] }); res.status(201).json(ack);
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
-  const source = workspace(req), w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
+  const source = workspace(req);
+  if(Object.hasOwn(req.body,'savedAnnotationRegion')){
+    if(!getDatabase||!durableReads?.capture||!durableReads?.authority)throw Object.assign(new Error('Saved annotation region copying is unavailable.'),{status:503});
+    const owner=durableReads.capture(req,source.id),request=savedAnnotationRegionCopyRequest(req.body,source.id,req.auth.userId);
+    const current=()=>durableReads.authority(req,owner)===200;
+    if(!current())throw Object.assign(new Error('The account or source workspace changed.'),{status:401});
+    const candidates=Object.values(getDatabase().workspaces).filter(value=>value.savedAnnotationRegionCopy?.operationId===request.operationId&&value.savedAnnotationRegionCopy?.actor===request.actor&&value.savedAnnotationRegionCopy?.sourceWorkspaceId===request.sourceWorkspaceId);
+    if(candidates.length>1)throw Object.assign(new Error('This original saved-region copy has ambiguous recovery records.'),{status:409});
+    let w=candidates[0];
+    if(w&&!isDeepStrictEqual(w.savedAnnotationRegionCopy,request))throw Object.assign(new Error('This original copy request refers to a different saved annotation region.'),{status:409});
+    if(!w){
+      const state=savedAnnotationRegionCopyState(source,request);
+      if(!current()||workspace(req)!==source||source.revision!==request.sourceRevision)throw Object.assign(new Error('Workspace changed. Inspect the saved annotation region again.'),{status:409});
+      w=newWorkspace(req.auth.user,state.name);w.initial=state;w.state=structuredClone(state);w.parentProject={id:source.id,revision:request.sourceRevision};w.savedAnnotationRegionCopy=request;
+    }
+    const destinationOwner={...owner,id:w.id};
+    if(!current()||durableReads.authority(req,destinationOwner)!==200)throw Object.assign(new Error('The original copy is not available to this account.'),{status:404});
+    const ack=captureWorkspaceAck(w,data);
+    // Repeated originals also wait for a save barrier. An in-memory receipt
+    // after a failed/held first save cannot establish successful persistence.
+    await save({workspaceIds:[w.id]});
+    if(!current()||durableReads.authority(req,destinationOwner)!==200)throw Object.assign(new Error('The account or workspace changed while saving the copy.'),{status:401});
+    return res.status(201).json(ack);
+  }
+  const w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
   w.initial = { ...structuredClone(source.state), name: w.state.name, versionBookmarks: [] }; w.state = structuredClone(w.initial);
   w.parentProject = { id: source.id, revision: source.revision };const ack=captureWorkspaceAck(w,data);await save({ workspaceIds: [w.id] });res.status(201).json(ack);
 });
