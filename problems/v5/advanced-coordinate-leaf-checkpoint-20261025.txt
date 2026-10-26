@@ -73,3 +73,11 @@ review continuation remains captured strict sourceScope/opening, never crosses a
 modal owner change. The physical raw key remains metadata-only, not authority.
 Exact App/native source plan9dfb0a78 with correction8678a638; interpret its earlier
 sourceOwner wording using the physicalIdentity distinction above.
+
+Pending focus read-reentry: c75f5043 actual owned leaf/source hook control reaches
+READ callback, changes focus under bounded depth4 diagnostic guard, and fails the
+maxDepth<=2 oracle0P1F324.3039ms. ae8b7a55 adds ONE sticky-interrupted check before
+first repeated observer retirement; flag remains set BEFORE external READ. No
+science grant or new scope adoption. Original listener cleanup unchanged.
+Same eleven-file cohort92PASS1339.9032ms,0fail/cancel/skip/todo,cohort-f log.
+This is controlled native-ref/event delivery, not browser/OS focus acceptance.
