@@ -11,7 +11,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  // this initial seed is actor-local UI data, never an eligibility grant.
  const entry=store.actorAvailable(actorId)?store.acquire(workspaceId,'advanced-coordinate-ui:'+sourceKey,'input',()=>({start:String(range.start),end:String(range.end)})):null;
  const record=useSyncExternalStore(listener=>entry?store.subscribe(entry,listener):()=>{},()=>entry?store.value(entry):null);
- const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),[,publish]=useState(null);
+ const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),request=useRef(null),[,publish]=useState(null);
  const target=selectionIntent.capture();
  const initial=()=>({start:String(range.start),end:String(range.end)});
  const currentSource=()=>store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
@@ -22,21 +22,23 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  const writer=useMemo(()=>selectionIntent.wrapWithReceipt((next,receipt)=>{
   const owner=committed.current,accepted=admission.current;
   if(!owner||accepted?.owner!==owner||accepted.entry!==entry||!store.receiptCurrent(accepted.fieldReceipt)||!selectionIntent.isWriteReceiptCurrent(receipt,writer)||!owner.currentSource()||committed.current!==owner||!selectionIntent.isWriteReceiptCurrent(receipt,writer)||!store.receiptCurrent(accepted.fieldReceipt))return;
-  pending.current={entry,receipt,writer,next,fieldReceipt:accepted.fieldReceipt};
+  pending.current={entry,receipt,writer,next,fieldReceipt:accepted.fieldReceipt,sourceOwner:owner.sourceOwner};
+  if(accepted.review&&request.current===accepted.review)accepted.review.writeReceipt=receipt;
   // Receipt is already registered before this external setter can reenter.
   owner.onCommitRange(next,receipt);
  }),[selectionIntent,entry]);
  const prior=previous.current;
  const changed=!!prior&&(prior.entry!==entry||!selectionIntent.isCurrent(prior.target));
  const own=pending.current;
- const carry=changed&&own?.entry===entry&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt)&&range.start===own.next.start&&range.end===own.next.end;
- const displayed=changed&&!carry?initial():record??initial();
+ const ownPending=own?.entry===entry&&own.sourceOwner===sourceScope?.owner&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
+ const echoed=ownPending&&range.start===own.next.start&&range.end===own.next.end;
+ const displayed=changed&&!ownPending?initial():record??initial();
  useInsertionEffect(()=>{const owner={entry,scopeOwner:scope?.owner,sourceOwner:sourceScope?.owner,live,currentSource,onCommitRange,onDraftIntent};committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};});
  useLayoutEffect(()=>{
-  if(changed&&!carry&&currentSource())store.set(entry,initial());
-  previous.current={entry,target};pending.current=null;
+  if(changed&&!ownPending&&currentSource())store.set(entry,initial());
+  previous.current={entry,target};if(!ownPending||echoed)pending.current=null;
  });
- const invalidate=()=>{intent.current={};publish(intent.current);};
+ const invalidate=()=>{request.current=null;intent.current={};publish(intent.current);};
  const change=(field,text)=>{
   if(!['start','end'].includes(field)||typeof text!=='string'||!live())return false;
   const raw=store.value(entry)??initial(),fieldReceipt=store.receipt(entry);if(raw[field]===text)return true;
@@ -44,11 +46,11 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
   if(!live()||committed.current!==owner||!store.receiptCurrent(fieldReceipt))return false;
   store.set(entry,{...raw,[field]:text});return true;
  };
- const commit=(mode='range')=>{
+ const commit=(mode='range',review=null)=>{
   if(!live())return false;const raw=store.value(entry)??initial(),value=coordinateDraftRange({...raw,length,mode});
   if(value.status!=='ready')return false;
   if(value.range.start===range.start&&value.range.end===range.end)return true;
-  const accepted={owner:committed.current,entry,fieldReceipt:store.receipt(entry)};admission.current=accepted;
+  const accepted={owner:committed.current,entry,fieldReceipt:store.receipt(entry),review:review===request.current?review:null};admission.current=accepted;
   try{const receipt=writer(value.range);return pending.current?.receipt===receipt&&selectionIntent.isWriteReceiptCurrent(receipt,writer)&&currentSource()&&selectionIntent.isWriteReceiptCurrent(receipt,writer)&&store.receiptCurrent(accepted.fieldReceipt);}
   finally{if(admission.current===accepted)admission.current=null;}
  };
@@ -59,5 +61,24 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  const reviewIntent=intent.current;
  const reviewOwner=useMemo(()=>({}),[reviewIntent,scope?.owner,sourceScope?.owner]);
  const reviewScope={owner:reviewOwner,isCurrent:owner=>owner===reviewOwner&&intent.current===reviewIntent&&live()};
- return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope};
+ const requestReview=mode=>{
+  if(!['replace','insert','delete'].includes(mode)||!live())return null;
+  const raw=store.value(entry),value=coordinateDraftRange({...raw,length,mode});if(value.status!=='ready')return null;
+  const ticket=Object.freeze({}),captured={ticket,mode,entry,fieldReceipt:store.receipt(entry),intent:intent.current,sourceOwner:sourceScope.owner,target,range:value.range,writeReceipt:null};request.current=captured;
+  if(!commit(mode,captured)){if(request.current===captured)request.current=null;return null;}
+  publish(ticket);return ticket;
+ };
+ const consumeReview=(ticket,invoke)=>{
+  const captured=request.current;
+  if(!captured||captured.ticket!==ticket||typeof invoke!=='function')return false;
+  const passive=()=>request.current===captured&&captured.entry===entry&&captured.intent===intent.current&&captured.sourceOwner===sourceScope?.owner&&store.receiptCurrent(captured.fieldReceipt)&&(captured.writeReceipt?selectionIntent.isWriteReceiptCurrent(captured.writeReceipt,writer):selectionIntent.isCurrent(captured.target))&&range.start===captured.range.start&&range.end===captured.range.end;
+  if(!passive()||!live()||!passive())return false;
+  request.current=null; // Consume before external preparation; never issue DNA.
+  invoke(captured.mode);return true;
+ };
+ const retireReview=()=>{
+  if(committed.current?.entry!==entry||committed.current.sourceOwner!==sourceScope?.owner||!currentSource())return false;
+  invalidate();return true;
+ };
+ return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope,requestReview,consumeReview,retireReview,reviewRequest:request.current?.ticket??null};
 }
