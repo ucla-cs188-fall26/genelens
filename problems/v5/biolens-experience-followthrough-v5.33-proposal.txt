@@ -2,8 +2,9 @@
 Original26 families retained; staged source/API proposal, not new product scope
 
 Current review basis: rootb64c3754 S24 receipt, then actual root0f859c06 includes
-S24 and S25 atomic App integration. Root full112 LIVE46538 at0f859c06 while this
-review ran; no terminal result inferred. No root runtime edit/server/native/build/
+S24 and S25 atomic App integration. Original review ran while rootfull112 was live at0f859c06. STATUS UPDATE:
+rootfull112 TERMINAL5736 PASS0 FAIL66644.339ms. This predates later root History
+replay-opening change and does not certify subsequent source automatically. No root runtime edit/server/native/build/
 Python/heavy job. One isolated pure registry test file only, described below.
 
 Current evidence credit, replacing obsolete V5.32 current-state language
@@ -28,7 +29,7 @@ at its5s readiness gate. Original classifier and corrected FASTA fixtures passed
 Async lineage successor dbbe253e preserves same source set/full-byte hashes and
 persistence-before-listen ordering; five focused files18PASS661.7082ms plus startup
 2PASS1285ms are separate. They DO NOT establish full-load resolution. Full112 was
-live when this document froze. Original deadlines/limits/p95/LOAD and26 unchanged.
+running at original review. It subsequently passed as reported above. Original deadlines/limits/p95/LOAD and26 unchanged.
 
 Concrete next user flow: find ORIGINAL recovery after leaving the originating tool
 Source fingerprints at current review:
@@ -129,3 +130,19 @@ S24History,S25recovery,S26tutorial ALL remain in the original release matrix.
 This update prioritizes originalM02/S25 and G2/G7 discoverability, not narrower
 completion. Funding/LOAD/scientific/provider rights,source/device/AT/Mac input/
 reduced-motion/zoom and≥90%unassisted human requirements remain unchanged.
+
+
+Stage A implementation status ? isolated successor, 2026-10-25
+Metadata/sourcea0d9a2b9 implements canonical Recovery & conflicts across existing
+registry/Menu/dialog and existing inline/tutorial breadcrumbs. Existingoldlabels
+remain searchable aliases; exact original-userguidance queries nowfindsameID.
+Menu count explicitlylabels0/1/3 server conflicts; missing/invalidcountisunknown,
+not0. Actor/authority/callback/source/storage/operationprotocol unchanged. Stage B
+privateinventory attention remains proposal only. Actual9file69PASS1293.604ms,
+not native/human completion. Existing browser label migration is TESTONLY/unrun.
+The original1P4F baseline remains retained; do not cherry-pick its red test alone.
+Rootnewnative8801terminal4FAILfixture assumptions retained; successor13629terminal
+2PASS(S25bothlayouts)2FAIL(actualHistorycommanddidnotopeninreplay). Rootreports
+one-lineHistoryopeningfixusingexistinglocalreveal,53adjacentPASS11233ms; build79906
+was live at this update. No new nativeHistory or changedStageA acceptance inferred.
+Rootruntimeuntouchedbythisisolatedauthor; no authornative/server/build/heavyjobs.

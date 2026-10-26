@@ -1,0 +1,68 @@
+﻿Recovery discovery Stage A checkpoint — 2026-10-25
+
+Original M02/S25/G2/G7 scope; no new inventory/authority/operation mechanism.
+Base0f859c06. Ordered chain:
+f9ee607a pure aliases baseline;31fbefeb V5.33 source/API proposal;
+59e9b391 mounted canonical noun/servercount baseline;
+a0d9a2b9 product metadata/copy;cb2379f8 faithful legacy unit/control corrections;
+2d2cee8d TESTONLY native label migration; final receipt/spec-status successor.
+
+Five production files only:
+shared/workspace-command-registry.js exact same recovery.open ID/category/callback,
+canonical Recovery & conflicts +existing/legacy guidance aliases;
+src/WorkspaceMenubar.jsx canonical noun +explicit0/1/3 SERVER conflicts; invalid/
+missing actual count reports unavailable, never0 or an aggregate local total;
+src/RecoveryConflictDialog.jsx actual title ONLY;
+src/InlineSequenceEditor.jsx three existing breadcrumb/status strings ONLY;
+shared/adaptive-tutorial.js one existing step body labels ONLY, IDs/order unchanged.
+No App, actual callback/reader/scope, original operation/inventory/classifier,
+server/protocol/schema/storage/selection/source permission or journal changes.
+No source pins refreshed. Root must review any source pins impacted by copy changes.
+
+Evidence retained under D:/BioLens-Verification-Archive/audits/:
+recovery-discovery-vocabulary-baseline.log1PASS4FAIL409.6475ms: real registry misses
+outcome unknown/original requests/original sketch requests/preserved edit proposals.
+Existing recovery query/currentreadonly dispatch/retiredowner/unconnected controls
+PASS. Discovery itself sends nothing. Baseline does not claim private unknown
+inventory attention or actor lifecycle proof; it is exact terminology/route parity.
+recovery-discovery-stage-a-baseline.log17PASS6FAIL3370.2172ms, adds actual mounted
+Menu0/1/3/missingcount and real paired Recovery dialog title. No new fake child.
+One source script wrote registry aliases then failed its actual Menu root marker;
+that intermediate21PASS2FAIL2093.7272ms is not the complete product checkpoint.
+First complete source22PASS1FAIL991.649ms retained. The new Menu test incorrectly
+expected empty args, while ORIGINAL literal onConflicts receives click event.
+It now captures/preserves that exact event; no production callback was altered.
+
+Final exact inspected nine-file command:
+node --test tests/recovery-discovery-vocabulary.test.js tests/workspace-menubar-availability-mounted.test.js tests/conflict-review-first-apply-mounted.test.js tests/workspace-menu-commands.test.js tests/workspace-command-registry.test.js tests/recovery-conflict-dialog-boundary.test.js tests/workspace-topbar-boundaries.test.js tests/adaptive-tutorial.test.js tests/original-operation-recovery.test.js
+69PASS0FAIL/cancel/skip/todo1293.604ms, installed Nodev22.23.4;
+recovery-discovery-stage-a-final.log. Files/helpers inspected for actualserver/
+spawn/listen/Python/model workloads before run. Actual hooks/menu resolver/paired
+conflict producer and original private inventory modules execute, with controlled
+DOM/HTTP/read-only persistence. No new App/browser/provider/performance proof.
+
+Original assertions retained with current exact visible names: dialogtitle,
+Menu3serverconflicts, tutorial append-only IDs/steps/safe unknown-outcome original
+operation instructions. Original readonly permissions, callback arguments,
+preissue/currentness, real canonical conflict payload/Keepcurrent/retry/archive and
+original unknown evidence cases pass. No assertion waived or scientific count/body
+changed to accommodate labels. Legacy registry search aliases remain available.
+
+Native migration2d2cee8d is nine files11literal line substitutions ONLY. It updates
+old visible Menu/dialog selectors/breadcrumb expectation and exact0SERVER count;
+all workflow/scientific/body/record/retry/timeout/config assertions preserved.
+Actual AST all1815 CallExpression callee+argument-count sequences unchanged.
+No browser was run by author. These old files can still have separate legacy
+navigation/API issues; this does not claim their current runtime acceptance.
+RootcurrentnewS25native file(s) created AFTERbase0f859 are not in this tree; root
+must migrate their exact dialog names too after source review, without weakening
+original canonical/noPOST/focus/unknown assertions. Never change live root selectors
+or runtime during its runner. RootuserdirtyV4files remain untouched on root.
+
+Spec evidence correction: full1125736PASS66644.339ms (sourcebefore laterHistory
+fix);8801four fixture failures retained;13629twoS25PASS/twoactualHistoryreplayFAIL;
+root localHistoryrevealfix53adjacentPASS11233ms/build79906pending at update.
+No StageA native result or generalized full acceptance inferred. Stage B actual
+currentprivateinventory summary/grouping/unknown status is UNIMPLEMENTED and must
+not block this narrow shared route/vocabulary parity. All26original surfaces,
+scientific/LOAD/AT/device/human gates stay authoritative.
