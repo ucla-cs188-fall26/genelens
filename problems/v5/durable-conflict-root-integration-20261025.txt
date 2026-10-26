@@ -1,0 +1,29 @@
+V5 restart-durable conflict references: root integration
+
+Reviewed isolated candidate c0791db9..2cb54ef0, integrated through 0ea0d452.
+Actual App now owns the strict actor/workspace field adapter. Original request
+metadata is durably retained before issue; final admission rechecks the existing
+target and passive original field receipt. Unknown originals survive store
+recreation without granting permission to issue another resolution.
+Read-only inventory/export and saved-status reads have separate current READ
+scope; original live/edit mutation requirements remain intact.
+Confirmed removal requires exact canonical receipt/event/proposal evidence.
+
+Merge retained root Recovery & conflicts title, Outcome-unknown preparation
+references noun, and Inspector History activatePanel callback. Separate retained
+conflict-resolution count prevents an empty preparation count hiding originals.
+Reviewed App blob: 7caa64d36c5730a7761c2993a11541814bb41ebf; only App canvas
+source pin updated. Scene/layout pins unchanged.
+
+Root evidence under D:/BioLens-Verification-Archive/audits/:
+v5-root-durable-conflict-integration-20261025-a.log:
+10 files, 39 passed, zero failed/skipped/cancelled, 14484.6818 ms.
+v5-root-durable-conflict-adjacent-20261025-a.log:
+9 files, 69 passed, zero failed/skipped/cancelled, 2360.0972 ms.
+v5-root-durable-conflict-build-20261025-a.log:
+production build exit 0, 29.09 seconds; existing >1200 kB chunk warning retained.
+
+These checks do not establish full browser-reload acceptance, the complete V5
+recovery grouping/attention requirement, or a passing full integration suite.
+Genuine browser reload/lost-response verification is being authored separately.
+Full115 remains 5851 passed /5 failed; startup latency remains unresolved.
