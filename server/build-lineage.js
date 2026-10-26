@@ -1,4 +1,4 @@
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -16,10 +16,10 @@ export function buildLineage(root=defaultRoot) {
     for(const child of children){if(child.isSymbolicLink()||child.name==='__pycache__'||child.name==='node_modules')continue;const name=relative+'/'+child.name;if(child.isDirectory())visit(name);else if(/\.(?:js|jsx|mjs|py|css|json)$/.test(name))entries.push(name);}
   }
   roots.forEach(visit);
-  for(const file of files){try{readFileSync(path.join(root,file));entries.push(file);}catch(error){if(error.code!=='ENOENT')throw error;}}
+  for(const file of files){try{statSync(path.join(root,file));entries.push(file);}catch(error){if(error.code!=='ENOENT')throw error;}}
   markStartupStage('walk-end');
-  const hash=createHash('sha256');
-  for(const name of entries.sort()){const bytes=readFileSync(path.join(root,name));hash.update(name+'\0'+bytes.length+'\0');hash.update(bytes);}
+  const hash=createHash('sha256');let packageBytes;
+  for(const name of entries.sort()){const bytes=readFileSync(path.join(root,name));hash.update(name+'\0'+bytes.length+'\0');hash.update(bytes);if(name==='package.json')packageBytes=bytes;}
   markStartupStage('hash-end');
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore'],windowsHide:true}).trim();
   let revision=null,sourceDirty=null;
@@ -33,6 +33,8 @@ export function buildLineage(root=defaultRoot) {
       markStartupStage('git-status-end');
     }
   }catch{}
-  const version=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8')).version;
+  // Version and manifest identity describe the SAME bytes from this invocation.
+  // The fallback preserves the required-manifest error when discovery missed it.
+  const version=JSON.parse((packageBytes??readFileSync(path.join(root,'package.json'))).toString('utf8')).version;
   return Object.freeze({name:'BioLens',version,revision,sourceDirty,sourceTreeSha256:hash.digest('hex'),sourceFiles:entries.length,identityScope:'application source and dependency lock; excludes datasets, weights, environment and external providers'});
 }
