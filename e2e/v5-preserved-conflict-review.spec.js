@@ -23,8 +23,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: original durable sta
   await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   // Trusted field input commits the actual current forward-working target.
   await invokeWorkspaceCommand(page,'Advanced range editor');const editor=page.locator('.editor-panel');await editor.getByLabel('Edit start',{exact:true}).fill('2');await editor.getByLabel('Edit end',{exact:true}).fill('5');await editor.getByLabel('Edit end',{exact:true}).press('Enter');await editor.getByRole('button',{name:'Close advanced editor',exact:true}).click();
-  await invokeWorkspaceCommand(page,'Review edit conflicts');
-  const dialog=page.getByRole('dialog',{name:'Preserved edit proposals',exact:true});await expect(dialog).toBeVisible();
+  await invokeWorkspaceCommand(page,'Recovery & conflicts','outcome unknown');
+  const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true});await expect(dialog).toBeVisible();
   const first=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"TT"'})}),apply=first.getByRole('button',{name:'Apply proposal to selected interval',exact:true});await expect(first).toHaveCount(1);
   await expect(first).toContainText('Current selected project interval: [2, 5).');const reviewed=await read(),baselineWrites=writes.length;
   await apply.click();const comparison=first.getByRole('region',{name:'Review preserved conflict application',exact:true});await expect(comparison).toBeVisible();await expect(comparison.getByRole('heading',{name:'Review conflict application',exact:true})).toBeFocused();
