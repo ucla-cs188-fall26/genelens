@@ -1,0 +1,81 @@
+﻿# Preserved conflict review implementation checkpoint — 2026-10-25
+
+Original V5 S25 remains authoritative. This implements the approved first-Apply
+comparison contract, not all recovery, accessibility, device, or human acceptance.
+No App, source pins, shared S12 runtime, server routes, schemas, or journals changed.
+
+Isolated base: 34c87ddc. Ordered chain:
+b2a1a623 baseline; b6adad43 API; 4b6a3758 target-admission red;
+c2d5ef74 private producer; e45ea176 receipt controls; b3b5d986 preissue qualification;
+567869d5 real dialog/hook; b26841b0 original fixture composition;
+1ca7cc82 actual native-ref focus controls; de879edf pending-Cancel red;
+6e533cb2 same-scope held-flight correction.
+
+Evidence retained under D:/BioLens-Verification-Archive/audits/:
+- Original actual first-Apply cohort: 23 PASS / 1 FAIL, 976.1424 ms.
+- preserved-conflict-target-admission-baseline.log: 1 PASS / 4 FAIL, 120.0252 ms.
+- preserved-conflict-producer-checkpoint-qualified.log: 27 PASS, 530.762 ms.
+  This was producer proof only: direct unprepared Apply refused; UI was not ready.
+- preserved-conflict-ui-checkpoint.log: 32 PASS, 920.1416 ms.
+- conflict-review-held-cancel-red.log: 8 PASS / 1 FAIL, 779.3008 ms.
+- conflict-review-held-cancel-fix.log: 15 PASS, 796.1801 ms.
+- preserved-conflict-final-focused.log: 71 PASS, 900.2253 ms before pending-Cancel successor.
+- preserved-conflict-final-focused-b.log: final same eight-file command below;
+  retain the actual TAP duration rather than inferring it from previous runs.
+
+Exact focused command (Node v22.23.4, installed executable, no browser):
+node --test tests/conflict-review-first-apply-mounted.test.js tests/preserved-conflict-prepared-receipts.test.js tests/preserved-conflict-target-admission.test.js tests/preserved-conflict-review-focus-mounted.test.js tests/conflict-resolution-owner-handlers.test.js tests/conflict-resolution-durability.test.js tests/recovery-conflict-dialog-boundary.test.js tests/viewport-ink-focus-mounted.test.js
+
+Actual components and hooks execute under React. Native refs/focus, read-only
+journal inventory, and HTTP boundaries are controlled. First Apply performs no
+transport; Confirm uses the original canonical conflict and raw payload bytes.
+The canonical shared preview validates and computes working DNA, with no separate
+validator, UUID, edit publication, or prepared scientific state. Receipts live in a
+private WeakMap and original issued ACK/rejection reconciliation remains guarded.
+Keep current retains its original endpoint/body; it does not need a target review.
+Unknown transport is described as unconfirmed, never Saved or definitely not sent.
+Cancel does not cancel a delivered operation; same-scope flight remains withheld.
+
+Original fixtures: owner-handler tests now load the COMPLETE actual factory with
+only its api boundary controlled, rather than copy an inner function missing its
+private receipt closure. All original payload/actor/replay/viewer/head/error/ACK
+assertions remain; Apply explicitly prepares a real receipt first. Journal boundary
+retains its subscribed render/filter/actions tests, asserts exact delegation into
+the new row, and mounts the real readonly child; real Apply/Confirm payload is
+covered by the composed dialog test. Server durability suite remains unchanged.
+
+Qualified fixture corrections: initial UI test omitted env, then expected unmarked
+DNA although comparison deliberately brackets the replaced span. Focus fixture
+initially omitted the actual captured modal predicate and mistook the intended
+current return-focus listener for a leak. It now captures the real modal token;
+current return controller has one listener and Cancel removes it. These were test
+composition corrections, not product regressions or native evidence.
+
+Root-owned atomic junction proposal (no App edit in this branch):
+1. Pass SAME selectionIntent and exactSelectionScope:scientificTaskOwner to
+   createWorkspaceRevisionCommands, alongside its existing actual modal functions.
+   Never create a second selection-pending scope for recovery.
+2. Destructure preparePreservedConflict and applyPreparedConflict. Add ONLY the
+   latter to localCommands mutation/follow-taking-control names (resolve already
+   wrapped); readonly prepare must not imply an issued operation.
+3. Pass onPrepareConflict={preparePreservedConflict},
+   onConfirmConflict={applyPreparedConflict}, reviewScope={actualConflictScope}
+   to the existing actual RecoveryConflictDialog, together with original onResolve.
+4. actualConflictScope carries opaque owner and a synchronous isCurrent(owner)
+   predicate capturing verified authIdentity session/actor, workspace, load, replay,
+   actual modal opening, original selectionIntent token and strict reviewed HEAD.
+   Compare actual refs before/after any external reader. Capture once; never adopt
+   a later modal/target receipt. Keep its owner stable through neutral render clones
+   within that SAME meaningful scope. Partial wiring fails closed visibly.
+5. Preserve root later Account/Export/numeric/paired READ changes and source pins.
+   Review the full merged App delta and its actual AST/React tests before pinning.
+
+Remaining: actual App junction/current auth+modal+selection composition; native
+first Review/no POST, exact Confirm once, real modal focus return and clipping,
+readonly/history, source/target ABA, unknown/retry/reload original-operation paths.
+Existing durability tests cover server protocol, not new UI browser behavior.
+Current raw conflict payload remains an eager original JSON block; bounded original
+proposal inspection/grouping and human-readable complete recovery inventory remain
+separate S25 followthrough. Prefix source guard copies O(events) IDs per captured
+factory, matching existing S12 practice; no speed/heap claim is made.
+All original 26 surfaces and unmet small-screen/AT/device/human gates remain open.
