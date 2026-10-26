@@ -4,6 +4,9 @@ import {act} from 'react';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 import {navigationHints} from '../shared/navigation-hints.js';
 const readCommand=id=>({id,label:id==='view.head-on'?'Reset to head-on view':id,enabled:id!=='annotate.select',disabledReason:'Wait for the current operation.'});
+test('scope remains explicit when the active orbit tool supports read-only navigation',()=>{
+ assert.equal(navigationHints({mode:'orbit',readOnly:true}).scopeLabel,'Editing unavailable in this context');assert.equal(navigationHints({mode:'orbit',replaying:true}).scopeLabel,'Historical replay');assert.equal(navigationHints({mode:'orbit'}).scopeLabel,'Live workspace');
+});
 for(const mode of ['highlight','pin','text','draw','view-sketch'])test(mode+' guidance never promises camera drag in an authoring mode',()=>{
  const live=navigationHints({mode,level:'sequence'}),readonly=navigationHints({mode,readOnly:true}),replay=navigationHints({mode,replaying:true});
  assert.doesNotMatch(live.interaction,/empty space to rotate/);assert.match(readonly.interaction,/unavailable/);assert.match(replay.keyboard,/F and Home.*unavailable/);assert.match(live.precision,/Ctrl\+click/);assert.doesNotMatch(live.precision,/Command\+click/);
