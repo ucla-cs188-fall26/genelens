@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,createContext,useContext,useInsertionEffect,useLayoutEffect,useRef} from 'react';
 import {mountedAdvancedEditReview} from './helpers/mounted-advanced-edit-review.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 const text=value=>Array.isArray(value)?value.map(text).join(''):value&&typeof value==='object'?text(value.props?.children):value==null?'':String(value);
 
 // Actual component/producer/model, controlled native refs/focus. Not native CSS,
 // clipping, trusted input, browser event order or actual App/surface proof.
-async function focusFixture(run,{strict=false}={}){
+async function focusFixture(run,{strict=false,ownedCoordinates=false}={}){
  const priorWindow=globalThis.window;globalThis.window={addEventListener(){},removeEventListener(){}};
  const Parent=createContext(null),nodes=new Set(),focuses=[],reveals=[],listeners=new Map();let onReveal=null,onRef=null;
  const doc={body:{},activeElement:null,defaultView:{getComputedStyle:()=>({visibility:'visible'})},addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},removeEventListener(type,fn){listeners.get(type)?.delete(fn);},querySelectorAll(){throw Error('No global focus query');}};doc.activeElement=doc.body;
@@ -20,8 +21,17 @@ async function focusFixture(run,{strict=false}={}){
   return React.createElement(Parent.Provider,{value:node},...React.Children.toArray(props.children).filter(React.isValidElement));
  }
  const host={create:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children),snapshot:()=>({children:[]}),get nodes(){return [...nodes];}};
- try{return await mountedAdvancedEditReview(context=>run({...context,doc,focuses,reveals,focus,listeners,setRevealObserver:callback=>{onReveal=callback;},setRefObserver:callback=>{onRef=callback;}}),{hostFactory:()=>host,strict});}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;}
+ try{return await mountedAdvancedEditReview(context=>run({...context,doc,focuses,reveals,focus,listeners,setRevealObserver:callback=>{onReveal=callback;},setRefObserver:callback=>{onRef=callback;}}),{hostFactory:()=>host,strict,ownedCoordinates});}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;}
 }
+
+test('owned pending coordinate focus interruption is sticky before reentrant source reads and never recursively retires again',async()=>{
+ const actor=createVerifiedToolActor('actor');try{await focusFixture(async({env,f,doc,focus})=>{
+  const invoker=env.nativeNodes().find(node=>node.tag==='button'&&text(node).trim()==='Replace');focus(invoker);let depth=0,maxDepth=0,reads=0;
+  f.onCoordinateRead=()=>{depth++;reads++;maxDepth=Math.max(maxDepth,depth);try{if(depth<4){focus({outside:true});focus(doc.body);}}finally{depth--;}};
+  await act(async()=>invoker.props.onClick({currentTarget:invoker}));f.onCoordinateRead=null;
+  assert.ok(reads>0,'actual source reader was reached');assert.ok(maxDepth<=2,'first interruption may retire, repeated focus delivery must not recursively retire');assert.equal(env.nativeNodes().some(node=>node.props['aria-label']==='Review advanced DNA edit'),false);assert.deepEqual(f.issued,[]);assert.deepEqual(f.drafts,[]);
+ },{ownedCoordinates:true});}finally{actor.retire();}
+});
 
 test('explicit current Replace reveals and focuses its actual comparison heading once without issuing',()=>focusFixture(async({env,f,doc,focuses,reveals,focus,render})=>{
  assert.deepEqual(focuses,[]);assert.deepEqual(reveals,[]);const invoker=env.nativeNodes().find(node=>node.tag==='button'&&text(node).trim()==='Replace');assert.ok(invoker);focus(invoker);

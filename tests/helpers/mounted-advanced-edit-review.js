@@ -21,7 +21,7 @@ export async function mountedAdvancedEditReview(run,{pair='both',strand='+',repl
   // Opt-in new cohort only. Existing controls preserve their original adapter.
   let coordinateDraft;
   if(ownedCoordinates){
-   const opening=useAdvancedEditScope({owner:value.uiOwner,work:f.workRef.current,actorId:'actor',authSession:session,generation:1,historyIndex:null,selectionIntent:f.intent,open,writeOpen,readCurrent:()=>({work:f.workRef.current,actorId:'actor',authSession:session,generation:1,historyIndex:null,verified:true,canRead:f.uiCurrent===value.uiOwner})});
+   const opening=useAdvancedEditScope({owner:value.uiOwner,work:f.workRef.current,actorId:'actor',authSession:session,generation:1,historyIndex:null,selectionIntent:f.intent,open,writeOpen,readCurrent:()=>{f.onCoordinateRead?.();return {work:f.workRef.current,actorId:'actor',authSession:session,generation:1,historyIndex:null,verified:true,canRead:f.uiCurrent===value.uiOwner};}});
    coordinateDraft=useAdvancedCoordinateDraft({workspaceId:'coordinate-leaf',sourceKey:'load',sourceIdentity:opening.sourceIdentity,actorId:'actor',range:fields.range,length:f.workRef.current.state.sequence.length,selectionIntent:f.intent,scope:opening.scope,sourceScope:opening.sourceScope,onCommitRange:next=>setFields(previous=>({...previous,range:next}))});
   }
   useLayoutEffect(()=>{f.fields=fields;f.commands=commands;f.setRange=setRange;f.setReplacement=setReplacement;});
