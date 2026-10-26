@@ -1,22 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-
-const source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8');
-const start=source.indexOf('  async function resolvePreservedConflict('),end=source.indexOf('  async function saveNamedVersion(',start);
-assert.ok(start>=0&&end>start);
+import {createSelectionIntent} from '../shared/selection-intent.js';
+import {createModalSession} from '../shared/modal-session.js';
+import {initialState} from '../shared/model.js';
+// Actual complete factory; only its HTTP boundary is controlled. Imports resolve
+// to the real canonical preview/source modules, never a copied inner handler.
+let source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8');
+source=source.replace("import {api} from './api.js';",'let transport;export function setTransport(value){transport=value;}const api=(...args)=>transport(...args);');
+source=source.replace(/from '(\.\.[^']+)'/g,(_,path)=>'from '+JSON.stringify(new URL('../src/'+path,import.meta.url).href));
+const {createWorkspaceRevisionCommands,setTransport}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 function fixture(){
-  const conflict={id:'shared-conflict-id',status:'open',payload:{start:1,end:3,sequence:'TT'}};
-  const work={id:'A',owner:'u',revision:7,conflicts:[conflict],state:{sequence:'ACGT'}};
-  const calls=[],pending=[],env={work,user:{id:'u'},workRef:{current:work},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},isCurrentInteraction:()=>true,range:{start:2,end:4}};
-  env.api=(...args)=>{calls.push(['api',...args]);return new Promise((resolve,reject)=>pending.push({resolve,reject}));};
-  env.accept=workspace=>calls.push(['accept',workspace]);env.fail=message=>calls.push(['fail',message]);
-  const resolve=new Function('env',`with(env){${source.slice(start,end)};return resolvePreservedConflict;}`)(env);
-  return {env,calls,pending,conflict,resolve};
+ const conflict={id:'shared-conflict-id',status:'open',parentRevision:0,payload:{start:1,end:3,sequence:'TT'}},state={...initialState(),sequence:'ACGT'},work={id:'A',owner:'u',revision:7,events:Array.from({length:7},(_,i)=>({id:'event-'+i,type:'view'})),conflicts:[conflict],state};
+ const calls=[],pending=[],env={work,user:{id:'u'},state,workRef:{current:work},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},isCurrentInteraction:()=>true,range:{start:2,end:4},loadGeneration:{current:1},bookmarkNameIntent:{current:0}},modal=createModalSession('u:A');
+ env.api=(...args)=>{calls.push(['api',...args]);return new Promise((resolve,reject)=>pending.push({resolve,reject}));};setTransport((...args)=>env.api(...args));
+ env.accept=workspace=>calls.push(['accept',workspace]);env.fail=message=>calls.push(['fail',message]);
+ // Fresh construction reads the actual declared rendered history/permission;
+ // pending operations retain that original factory and captured target.
+ const make=()=>createWorkspaceRevisionCommands({...env,isCurrentInteraction:()=>env.isCurrentInteraction(),selectionIntent:createSelectionIntent(),exactSelectionScope:{},captureModalSession:modal.capture,isCurrentModalSession:modal.isCurrent});
+ const resolve=(record,resolution)=>{const commands=make();if(resolution!=='apply-reviewed')return commands.resolvePreservedConflict(record,resolution);const prepared=commands.preparePreservedConflict(record,{isReviewCurrent:()=>true});return prepared.prepared?commands.applyPreparedConflict(prepared.receipt):Promise.resolve(prepared);};
+ return {env,calls,pending,conflict,resolve};
 }
+const issued=async()=>{await Promise.resolve();await Promise.resolve();};
 
 test('actual proposal resolution uses captured workspace, reviewed revision/interval and canonical conflict',async()=>{
-  const f=fixture(),promise=f.resolve({...f.conflict,payload:{sequence:'forged stale value'}},'apply-reviewed');
+  const f=fixture(),promise=f.resolve({...f.conflict,payload:{sequence:'forged stale value'}},'apply-reviewed');await issued();
   assert.deepEqual(f.calls,[['api','/workspaces/A/conflicts/shared-conflict-id/resolve',{revision:7,resolution:'apply-reviewed',payload:{start:2,end:4,sequence:'TT'}}]]);
   const result={...f.env.work,revision:8};f.pending[0].resolve({workspace:result});await promise;
   assert.deepEqual(f.calls.at(-1),['accept',result]);
@@ -46,7 +54,7 @@ test('old successful conflict response cannot take over a new workspace or accou
 });
 
 test('old conflict error cannot accept its workspace or announce an error on the new owner',async()=>{
-  const f=fixture(),promise=f.resolve(f.conflict,'apply-reviewed');f.env.workRef.current={...f.env.work,id:'B'};
+  const f=fixture(),promise=f.resolve(f.conflict,'apply-reviewed');await issued();f.env.workRef.current={...f.env.work,id:'B'};
   const before=f.calls.length;f.pending[0].reject(Object.assign(Error('old conflict'),{workspace:{...f.env.work,revision:8}}));await promise;
   assert.equal(f.calls.length,before);
 });

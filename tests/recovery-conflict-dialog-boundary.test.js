@@ -8,12 +8,14 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {RecoveryInventory as ActualInventory} from '../src/ActionStatus.js';
 import {createActionStatus} from '../shared/action-status.js';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/RecoveryConflictDialog.jsx',import.meta.url),'utf8');
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import Modal from './WorkspaceModal.jsx';",'const Modal="test-modal";')
  .replace("import {RecoveryInventory} from './ActionStatus.js';",'const RecoveryInventory="test-inventory";');
 source=source.replace("import OriginalOperationRecovery from './OriginalOperationRecovery.jsx';",'const OriginalOperationRecovery="test-original-operations";');
+source=source.replace("import PreservedConflictApplication from './PreservedConflictApplication.jsx';",'const PreservedConflictApplication="test-conflict-application";');
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),Dialog=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
@@ -27,7 +29,10 @@ test('production recovery dialog reads fresh journal entries inside subscribed r
  const first=inventory.props.children(3),firstNodes=nodes(first),rows=firstNodes.filter(n=>n.type==='article');assert.deepEqual(rows.map(n=>n.key),['rejected','unlinked']);assert.equal(reads,1);assert.equal(firstNodes.find(n=>n.type==='button'&&text(n)==='Export local pending operations').props.onClick,exportAll);
  const rowButtons=nodes(rows[0]).filter(n=>n.type==='button');rowButtons.forEach(n=>n.props.onClick());assert.deepEqual(calls,[['export',rejected],['archive',rejected]]);assert.ok(text(rows[0]).includes('Automatic retries are stopped'));
  entries=[entry('new-entry')];const next=inventory.props.children(1);assert.deepEqual(nodes(next).filter(n=>n.type==='article').map(n=>n.key),['new-entry']);assert.equal(reads,2);inventory.props.children(0);assert.equal(reads,2,'Zero inventory should not read journal');
- const server=nodes(dialog).find(n=>n.key==='server');assert.ok(text(server).includes('Current selected project interval: [2, 5)'));const choices=nodes(server).filter(n=>n.type==='button');assert.deepEqual(choices.map(n=>n.key),['keep-current','apply-reviewed']);choices.forEach(n=>n.props.onClick());assert.deepEqual(calls.slice(2),[['resolve',conflicts[0],'keep-current'],['resolve',conflicts[0],'apply-reviewed']]);
+ const server=nodes(dialog).find(n=>n.key==='server');assert.equal(server.type,'test-conflict-application');assert.ok(server.props.conflict===conflicts[0]);assert.deepEqual(server.props.range,{start:2,end:5});assert.equal(server.props.readOnly,false);server.props.onResolve(conflicts[0],'keep-current');assert.deepEqual(calls.slice(2),[['resolve',conflicts[0],'keep-current']]);
+ // Apply is now delegated to the real staged child; actual first-review/Confirm
+ // canonical payload coverage lives in conflict-review-first-apply-mounted.
+
 });
 
 test('actual canonical RecoveryInventory subscription refreshes journal without recomputing outer dialog',async()=>{
@@ -45,7 +50,8 @@ test('actual canonical RecoveryInventory subscription refreshes journal without 
 });
 
 test('production server-conflict controls retain readonly gate and App canonical guard delegation',async()=>{
- const conflicts=[{id:'open',status:'open',actorName:'Peer',parentRevision:3,payload:{}},{id:'closed',status:'resolved',payload:{}}],tree=Dialog({conflicts,range:{start:1,end:1},readOnly:true,readLocalEntries:()=>[]});assert.deepEqual(nodes(tree).filter(n=>n.type==='article').map(n=>n.key),['open']);for(const button of nodes(tree).filter(n=>n.type==='button'))assert.equal(button.props.disabled,true);
+ const conflicts=[{id:'open',status:'open',actorName:'Peer',parentRevision:3,payload:{}},{id:'closed',status:'resolved',payload:{}}],tree=Dialog({conflicts,range:{start:1,end:1},readOnly:true,readLocalEntries:()=>[]});assert.deepEqual(nodes(tree).filter(n=>n.type==='test-conflict-application').map(n=>n.key),['open']);
+ await mountedChrome('RecoveryConflictDialog',{conflicts,range:{start:1,end:1},readOnly:true,readLocalEntries:()=>[],store:createActionStatus(()=>({workspaceId:'w',userId:'u'})),identity:{workspaceId:'w',userId:'u'}},async({all})=>{const choices=all.filter(n=>n.type==='button'&&['Keep current DNA','Apply proposal to selected interval'].includes(chromeText(n)));assert.equal(choices.length,2);for(const button of choices)assert.equal(button.props.disabled,true);assert.ok(all.some(n=>n.type==='p'&&chromeText(n).includes('Current selected project interval: [1, 1)')));});
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.match(app,/modal === "conflicts" && <RecoveryConflictDialog store=\{actionStatus\} identity=\{statusIdentity\.current\} readLocalEntries=\{\(\)=>recoveryJournal\.list\(\{workspaceId:work\.id,userId:user\.id\}\)\}/);assert.match(app,/readOnly=\{readOnlyProject\|\|historyIndex!==null\}/);assert.match(app,/onResolve=\{resolvePreservedConflict\}/);assert.ok((await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8')).includes('  async function resolvePreservedConflict('));
  assert.match(app,/onExportAll=\{\(\)=>download\("biolens-pending-operations\.json",JSON\.stringify\(recoveryJournal\.list\(/);assert.match(app,/recoveryJournal\.archive\(entry\.request\);setRecoveryCount\(recoveryJournal\.list\(/);
 });
