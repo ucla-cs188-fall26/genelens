@@ -3,9 +3,11 @@ Current rootd3200a99, original26 families remain the goal
 
 Additive source-backed followthrough under ORIGINAL V5/menu-audit. This does not
 replace original requirements, introduce new thresholds, or turn missing evidence
-into a product defect. Review-only while root full110 LIVE62726; no tests, server,
-build, Python, native, scientific execution or runtime edits. No terminal result
-is inferred for that live suite.
+into a product defect. Original audit was read-only while full110 was running.
+STATUS UPDATE: root reports full110 TERMINAL5677 PASS2 FAIL63447ms; fixture
+follow-up11 PASS, startup readiness still open, classifier passed. This is not a
+green full suite. The original review ran no tests/server/build/Python/native or
+runtime edits. Separate isolated S24 implementation is based on root20bc4ef5.
 
 Current integrated credit — remove obsolete absent-feature claims
 Rootd320 receipt records snapshot paging/explicit per-record Frame, exact prepared
@@ -86,8 +88,9 @@ explicitly calls out this misleading wording. Neutral Models chooser is implemen
 but its Suspense fallback28 still says Loading inverse design lab, concealing the
 no-training pretrained task. Protein chooser fallback says Loading AlphaFold even
 for Existing structure. These are actual stale task labels, not speculative styling.
-Root now owns the tiny source alignment (Close tool panel; Loading Models /
-Protein tools); do not duplicate that lane or claim acceptance before its receipt.
+Root reports the tiny source alignment implemented (Close tool panel; Loading
+Models / Protein tools), existing4file48 PASS602.9537ms after two expected fallback
+strings updated. No native/human acceptance is inferred; do not duplicate this lane.
 Small actual mounted baseline before copy-only correction: literal original onClose
 once, no panel/selection/scientific resets; loading labels reflect the family and do
 not imply running or predicting. Keep lazy controllers/current destination focus,
@@ -165,8 +168,8 @@ S25: comparison queued, discovery/grouping source gap above; immutable originals
 S26: invitation/resume/owned guide focus implemented; real barrier/input/platform/
      task handoffs and unassisted human success remain separate acceptance.
 
-No tests or source changes follow from this document alone. Root full110 result
-must be read at terminal. Original p95 input50ms,warm bases150ms,bytes-to-usable100ms,
+No tests or source changes follow from this document alone. Full110 failures and
+focused follow-ups above remain separate; do not retroactively report a full pass. Original p95 input50ms,warm bases150ms,bytes-to-usable100ms,
 no core app task>50ms,zero obsolete takeover, full scientific/provider/rights gates,
 Mac input/VoiceOver/reduced-motion/zoom and≥90% unassisted human goals unchanged.
 Evidence-only gaps are not automatically product defects. Concrete source fixes
