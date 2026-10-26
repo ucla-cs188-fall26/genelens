@@ -796,7 +796,7 @@ export default function App() {
   const savedRegionOriginal=useMemo(()=>createSavedRegionCopyOriginal({store:workspaceFieldStore,actor:surfaceActor,workspaceId:surfaceWorkspace}),[surfaceActor,surfaceWorkspace,conflictActorEpoch]);
   const savedRegionSourceGuard=useMemo(()=>createSettingsSourceGuard(work),[work]);
   const savedRegionScope=useSavedRegionScope({work,documentState:inspectionDocument,historyIndex,original:savedRegionOriginal,
-    isCurrent:()=>!!surfaceActor&&authIdentity.current===surfaceSession&&surfaceSession.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current===work&&(work?.owner===surfaceActor||['editor','viewer'].includes(work?.roles?.[surfaceActor]))&&savedRegionSourceGuard(workRef.current)&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
+    isCurrent:()=>!!surfaceActor&&!modal&&!tutorialOpen&&!noteEditor&&authIdentity.current===surfaceSession&&surfaceSession.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current===work&&(work?.owner===surfaceActor||['editor','viewer'].includes(work?.roles?.[surfaceActor]))&&savedRegionSourceGuard(workRef.current)&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
   function frameSavedAnnotationRegion(index,region){
     if(!savedRegionScope.isCurrent(index,region)||!savedRegionScope.readAvailability(index,region).canFrame||!savedRegionScope.isCurrent(index,region))return;
     frameWorkingDNA({center:region.start+region.sequence.length/2,span:Math.max(36,region.sequence.length*1.3),sceneLevel:'sequence',geneView:false,camera:null});
