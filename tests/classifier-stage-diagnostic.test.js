@@ -74,3 +74,10 @@ test('diagnostic timeout includes only sanitized observed Python frames after or
  f.child.stderr.emit('data','  File "C:\\PRIVATE-SAMPLE\\site-packages\\pandas\\io\\api.py", line 31 in <module>\n');
  const inference=[...f.timers.values()].find(timer=>timer.ms===30000);assert.ok(inference);inference.fn();await tick();assert.deepEqual(f.stops,[f.child]);f.exit();await rejected;assert.equal(f.timers.size,0);
 });
+test('all-frozen timeout head delivers one later script context with explicit observed gap after owned cleanup',async()=>{
+ const f=fixture(),task=run(f,{enabled:true,createCapture:await parser()}),rejected=assert.rejects(task,error=>{
+  assert.match(error.message,/get_code \(<frozen importlib\._bootstrap_external>:7\) \.\.\. \[3 observed frame records omitted\] \.\.\. load_numeric_model \(numeric-predictor.py:28\)/);assert.equal(error.message.includes('PRIVATE-SAMPLE'),false);return true;
+ });
+ f.child.stderr.emit('data',line('startup',0)+'Timeout (0:00:25)!\nThread 0x123 (most recent call first):\n'+Array.from({length:10},(_,index)=>`  File "<frozen importlib._bootstrap_external>", line ${index+1} in get_code\n`).join('')+'  File "C:\\PRIVATE-SAMPLE\\numeric-predictor.py", line 28 in load_numeric_model\n');
+ const inference=[...f.timers.values()].find(timer=>timer.ms===30000);assert.ok(inference);inference.fn();await tick();assert.deepEqual(f.stops,[f.child]);assert.ok([...f.timers.values()].some(timer=>timer.ms===5000));f.exit();await rejected;assert.equal(f.timers.size,0);
+});
