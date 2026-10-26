@@ -1,4 +1,6 @@
-import React from 'react';
+import React,{useSyncExternalStore} from 'react';
+import {workspaceFieldStore} from './workspace-field-owner.js';
+import {recoveryInventorySummary} from './recovery-inventory-summary.js';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import {readSketchPreparation,sketchAcknowledgementMatches,sketchJournalMatches} from '../shared/sketch-preparation-draft.js';
 import {MOTIF_BATCH_PANEL,readMotifPreparation,motifBatchReferences,motifBatchAcknowledged,motifBatchJournalMatches} from '../shared/motif-annotation-preparation.js';
@@ -26,11 +28,19 @@ export function originalOperationInventory(identity,records,entries,events){
  return {queued,unknown};
 }
 
-export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,unrecognizedPreparations=[],readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
+export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,unrecognizedPreparations=[],serverConflicts,privateReady=true,readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
  const active=['waiting','retrying'].includes(recoveryRetryStatus?.status);
  const hasUnrecognized=unrecognizedPreparation||unrecognizedPreparations.length>0;
+ const summary=recoveryInventorySummary({queued,unknown,serverConflicts,privateReady,hasUnrecognized,journalError,storageStatus});
  return <section aria-label="Original save operations">
   <h3>Original save operations</h3>
+  <section aria-label="Recovery summary"><h4>Recovery summary</h4>
+   <p>Inventory: {summary.state}.{summary.state!=='ready'?' Existing originals remain retained; absence has not been established.':''}</p>
+   <p>Queued originals: {summary.queuedCount??'unavailable'}.</p>
+   <p>Outcome-unknown references: {summary.unknownCount??(privateReady?'not fully inventoried':'unavailable')}.</p>
+   <p>Open server conflicts: {summary.serverCount??'unavailable'}.</p>
+   <small>Counts describe separate categories. A retained original request may also have a server conflict.</small>
+  </section>
   {queued.length>0&&<><p>These original requests are retained locally. Delivery or acknowledgment is pending; they may already have reached the server. Recovery keeps their exact IDs rather than creating replacements.</p>
    <button disabled={readOnly||!syncPaused||active||!onResumeExisting} onClick={onResumeExisting}>Resume syncing original operations</button>
    <button disabled={readOnly||syncPaused||active||!onRetryExisting} onClick={onRetryExisting}>Retry original operations</button>
@@ -42,12 +52,19 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
   {hasUnrecognized&&<p role="status">Original requests cannot be fully inventoried because unrecognized local preparation is retained. Its contents are not evidence of an empty inventory.</p>}
   {unrecognizedPreparation&&<section aria-label="Unrecognized motif preparation recovery"><p>Unrecognized local motif preparation retained. Its contents do not establish which requests were issued. Copy for review in Optimization studio; existing journal operations were not removed.</p><textarea aria-label="Unrecognized motif annotation preparation" readOnly value={JSON.stringify(unrecognizedRaw)}/></section>}
   {unrecognizedPreparations.map(item=><section key={item.kind} aria-label={`Unrecognized ${item.label} preparation recovery`}><p>Unrecognized local {item.label} preparation retained. Its contents do not establish which requests were issued. Copy for review; existing journal operations were not removed. Issued requests may still complete.</p><textarea aria-label={`Unrecognized ${item.label} preparation`} readOnly value={JSON.stringify(item.raw)}/></section>)}
-  {!journalError&&!hasUnrecognized&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
+  {summary.originalsComplete&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
   <small role="status">{storageStatus.message}</small>
  </section>;
 }
 
-export default function OriginalOperationRecovery({identity={},readLocalEntries=()=>[],events=[],...props}){
+export default function OriginalOperationRecovery(props){
+ const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion),{workspaceId,userId}=props.identity||{};
+ const ready=typeof workspaceId==='string'&&!!workspaceId&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
+ if(!ready)return <OriginalOperationRecoveryView {...props} queued={[]} unknown={[]} privateReady={false} storageStatus={{state:'unavailable',message:'Verify the current account before reading its retained original requests.'}}/>;
+ return <OwnedOriginalOperationRecovery key={JSON.stringify([userId,workspaceId,epoch])} {...props}/>;
+}
+
+function OwnedOriginalOperationRecovery({identity={},readLocalEntries=()=>[],events=[],...props}){
  const {workspaceId,userId}=identity,owner=JSON.stringify([userId,workspaceId]);
  const [numeric]=useWorkspaceField(owner,'sketch-preparation:numeric-points','input',null);
  const [viewport]=useWorkspaceField(owner,'sketch-preparation:viewport-note','input',null);

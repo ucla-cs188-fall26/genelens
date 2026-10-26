@@ -10,7 +10,7 @@ export default function RecoveryConflictDialog({store,identity,readLocalEntries,
       let entries=[],inventoryError='';
       if(recoveryCount>0)try{entries=readLocalEntries();if(!Array.isArray(entries))throw Error('Invalid local journal inventory');}catch(error){entries=[];inventoryError=error.message;}
       return <>
-      <OriginalOperationRecovery identity={identity} readLocalEntries={readLocalEntries} events={events} readOnly={readOnly} syncPaused={syncPaused} recoveryRetryStatus={recoveryRetryStatus} onResumeExisting={onResumeExisting} onRetryExisting={onRetryExisting} onExportEntry={onExportEntry}/>
+      <OriginalOperationRecovery serverConflicts={conflicts} identity={identity} readLocalEntries={readLocalEntries} events={events} readOnly={readOnly} syncPaused={syncPaused} recoveryRetryStatus={recoveryRetryStatus} onResumeExisting={onResumeExisting} onRetryExisting={onRetryExisting} onExportEntry={onExportEntry}/>
       {inventoryError&&<p role="status">Local proposal inventory is unavailable: {inventoryError}. Existing originals were not removed; their absence has not been established.</p>}
       {recoveryCount>0&&!inventoryError&&<button onClick={onExportAll}>Export local pending operations</button>}
       {entries.filter(entry=>entry.status==='rejected'||entry.status==='conflict'&&!conflicts.some(conflict=>conflict.operationId===entry.request.id)).map(entry=><article key={entry.key}>
