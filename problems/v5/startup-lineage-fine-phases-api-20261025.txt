@@ -1,0 +1,20 @@
+Lineage-only diagnostic refinement proposal
+
+Root's stage-only original-argv run retained one clean-start 5 s failure with
+lineage-begin at262.55 ms and no end; recovery case passed1444 ms. The observed
+boundary is buildLineage, not yet directory reads, hashing or a particular git
+command. No optimization or original-threshold assertion change is proposed.
+
+Keep fourteen finite records by replacing index-body/routes/dist milestones with
+walk-end, hash-end, git-root-end, git-head-end and git-status-end. Walk-end follows
+the existing source traversal AND explicit file-presence reads. Hash-end follows
+the original sorted source byte hashing loop. Git milestones occur immediately
+after successful original commands; git HEAD/status remain conditional on the
+same root match and existing catch remains unchanged. A throwing command has no
+completed milestone. Lineage-end still means original complete return, including
+package version read and hash digest. No path/content/hash/revision is emitted.
+
+Default observer remains shared noop: no clock or writes. No additional FS/git
+operation, cache, prewarm, policy, timeout or process change. Preload remains a
+separate optional flag; stage-only retains original child argv. Pure source
+boundary tests precede implementation; actual server runs remain root-owned.
