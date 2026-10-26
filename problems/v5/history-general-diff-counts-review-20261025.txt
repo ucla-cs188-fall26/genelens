@@ -49,3 +49,13 @@ root/native acceptance until full source review/junction/pin scope if applicable
 No new spec thresholds; all26 original surfaces/scientific/LOAD/AT/device/human gates
 remain authoritative. Both-layout native readability/source/draft/replay/no-write
 proof is still open; counts from React tests are not native geometry or AT results.
+
+Separator correction after root source review:
+Root found the actual literal '?' between added/removed totals, introduced by the
+source-writing encoding boundary. It is now plain ASCII '; ' with exact full-text
+positive controls for '3 bases added; 2 bases removed.' and the complete0/0 No
+sequence changes summary. No numeric, diff, source, callback or test-oracle value
+changed. Same five-file cohort17 PASS0 FAIL/cancel/skip/todo13937.2949ms, retained
+history-general-diff-counts-separator.log. This run overlapped root full111 LIVE;
+elapsed is not a performance claim and is not substituted for earlier receipts.
+No timeout, workload, configuration or original scientific assertion was relaxed.
