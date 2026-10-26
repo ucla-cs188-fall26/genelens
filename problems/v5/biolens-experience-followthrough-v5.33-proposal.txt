@@ -151,3 +151,14 @@ Latest root qualification: bc90acc6 S25 both-layout native PASS(runb), History
 both-layout native PASS9.5s(runc) after the single local replay-reveal correction.
 These are current root pre-StageA labels, not new canonical-name native acceptance.
 StageA remains isolated/source/focused-tested; StageB remains a separate proposal.
+
+Stage B source followthrough (2026-10-25; isolated, not root completion)
+Stage A is now root-integrated 1ddd952c (69 focused PASS1170ms), superseding the
+prior isolated-status sentence above. Stage B now summarizes the same subscribed
+inventory inside Recovery & conflicts: separate queued/unknown/server categories,
+explicit partial/unavailable state, no misleading aggregate or unknown-as-zero.
+Actual storage-retirement red9P1F corrected by captured actor epoch boundary checks;
+final four-file pure/mounted cohort30PASS558.3287ms. Full113 at5166e32f remains LIVE.
+See recovery-inventory-summary-review-20261025.txt for exact chain/qualifications.
+No persistent header attention/badge or full S25/all26 acceptance is implemented
+by this slice. Native/AT/human and original scientific/LOAD gates remain unchanged.

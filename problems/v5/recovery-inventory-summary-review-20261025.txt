@@ -1,0 +1,41 @@
+﻿Stage B isolated implementation checkpoint - 2026-10-25
+
+Base 1ddd952c (root-integrated Stage A). Stage B adds a summary INSIDE the existing
+Recovery & conflicts dialog, using the SAME subscribed OriginalOperationRecovery
+inventory. It does not add a header badge, persistent discovery entry, scanner,
+cache, requests, journal mutations, retry authority or scientific state.
+
+Queued originals, outcome-unknown references and open server conflicts are
+separate categories, never a summed total: one original may also have a conflict.
+Private actor unavailable => unavailable, not zero. Unrecognized preparation,
+storage failure or journal errors => partial/unavailable unknown count. Missing or
+malformed server inventory does not mean zero. Existing private bytes and original
+request IDs/bodies/callbacks remain unchanged.
+
+Actual mounted baseline 75d7b548: 0PASS3FAIL649.4774ms.
+Initial source 049acac5: 3PASS332.2799ms.
+Expanded original/summary controls: 28PASS607.8907ms.
+Reentrant retirement baseline df9b6f9a: 9PASS1FAIL802.9976ms. Storage acquisition
+could retire actor after parent admission and still call the journal reader.
+Journal-reader retirement control already passed via actual subscribed rerender;
+that is not evidence the missing pre-read fence was safe.
+Correction e36f8f0a carries the captured actor epoch into the subscribed child and
+checks exact epoch/current actor before journal read, after journal read and after
+classification. Retired inventory publishes unavailable, never ready-empty.
+Final FOUR inspected non-server files: 30PASS0FAIL558.3287ms:
+ tests/recovery-inventory-summary-mounted.test.js
+ tests/recovery-inventory-summary.test.js
+ tests/original-operation-recovery.test.js
+ tests/recovery-conflict-dialog-boundary.test.js
+Logs: recovery-inventory-summary-baseline.log, recovery-inventory-summary-expanded.log,
+recovery-summary-reentrant-red.log, recovery-summary-reentrant-fixed.log under
+D:/BioLens-Verification-Archive/audits.
+
+Legacy tests now mount the actual parent/owned child and observe the real View
+boundary; actual store/helper imports and controlled available localStorage replace
+an accidental direct-call fixture. Original scientific/retry/ABA assertions stay.
+
+Root full113 is LIVE at 5166e32f at this checkpoint; no terminal outcome inferred.
+No author browser/server/build/Python/heavy jobs. This is source/mounted evidence,
+not native clipping/AT/human acceptance. Persistent recovery attention and complete
+original S01-S26/LOAD/provider/device gates remain open; Stage B is not full S25.
