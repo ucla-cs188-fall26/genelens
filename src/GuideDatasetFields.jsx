@@ -1,8 +1,9 @@
-import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import React,{useId,useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {readGuideDatasetFields,patchGuideDatasetField} from '../shared/guide-dataset-fields.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 const pageSize=20;
 export default function GuideDatasetFields({input,kind,userId,sourceContext,inputScope,readOnly=false,onChange}){
+ const descriptionId=useId();
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const {workingSequence,...source}=sourceContext??{},sourceKey=JSON.stringify(source);
  const lifetime=useMemo(()=>({}),[epoch,input,kind,userId,sourceKey,workingSequence,inputScope?.owner,readOnly]),committed=useRef(null),delegate=useRef(null);
@@ -29,8 +30,8 @@ export default function GuideDatasetFields({input,kind,userId,sourceContext,inpu
     <div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>select(key,Math.max(0,start-pageSize),data.rows.length)}>Previous {key} page</button><button type="button" disabled={stop>=data.rows.length} onClick={()=>select(key,stop,data.rows.length)}>Next {key} page</button></div>
     <p>Selected original row {index+1}: {typeof id==='string'?id:'unrecognized identity'}. Identity and target links are unchanged by these controls.</p>
     {fields.map(field=>{const token=JSON.stringify([key,index,field]),value=local.drafts[token]??(row&&typeof row==='object'&&typeof row[field]==='number'?String(row[field]):'');return <label key={field}>{field==='coverage'?'Required guides for this target':field==='efficiency'?'Supplied efficiency score':'Supplied off-target score'}
-     <input type="text" inputMode="decimal" data-guide-row-field={key+':'+field} value={value} onChange={event=>change(key,index,field,event.target.value)}/>
-     <small>{field==='coverage'?`Omitted object coverage uses 1; string targets use top-level coverage (${data.coverage==null?'omitted or null: 1':typeof data.coverage==='number'?data.coverage:'not numeric; review Advanced JSON'}). Updating a string target makes its own coverage explicit.`:field==='efficiency'?kind==='population-crispr'?'Cohort compatibility requires explicit finite efficiency. These are supplied or local heuristic scores, not validated measurements.':'Omitted scoring efficiency uses 1. These are supplied or local heuristic scores, not validated measurements.':'Omitted off-target score uses 0. Local scores do not establish genome-wide specificity.'}</small>
+     <input type="text" inputMode="decimal" aria-label={field==='coverage'?'Required guides for this target':field==='efficiency'?'Supplied efficiency score':'Supplied off-target score'} aria-describedby={descriptionId+'-'+key+'-'+field} data-guide-row-field={key+':'+field} value={value} onChange={event=>change(key,index,field,event.target.value)}/>
+     <small id={descriptionId+'-'+key+'-'+field}>{field==='coverage'?`Omitted object coverage uses 1; string targets use top-level coverage (${data.coverage==null?'omitted or null: 1':typeof data.coverage==='number'?data.coverage:'not numeric; review Advanced JSON'}). Updating a string target makes its own coverage explicit.`:field==='efficiency'?kind==='population-crispr'?'Cohort compatibility requires explicit finite efficiency. These are supplied or local heuristic scores, not validated measurements.':'Omitted scoring efficiency uses 1. These are supplied or local heuristic scores, not validated measurements.':'Omitted off-target score uses 0. Local scores do not establish genome-wide specificity.'}</small>
      <button type="button" disabled={!Object.hasOwn(local.drafts,token)} onClick={()=>update(key,index,field)}>Update {key==='targets'?'target coverage':field==='efficiency'?'candidate efficiency':'candidate off-target score'}</button>
     </label>;})}
    </>}

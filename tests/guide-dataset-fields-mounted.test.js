@@ -13,3 +13,9 @@ test('target coverage stays a local draft until explicit update and original sco
  await f.change('targets:coverage','3');await f.click('Update target coverage');assert.equal(JSON.parse(f.changes[0]).targets[0].coverage,3);assert.equal(JSON.parse(f.changes[0]).candidates.length,51);
  await f.render({readOnly:true});assert.ok(f.nodes().filter(node=>node.tag==='fieldset').every(node=>node.props.disabled));
 }));
+test('original row inputs have concise exact names and linked scientific descriptions',()=>fixture(async f=>{
+ for(const [key,label,description]of [['targets:coverage','Required guides for this target',/Omitted object coverage uses 1/],['candidates:efficiency','Supplied efficiency score',/not validated measurements/],['candidates:offTarget','Supplied off-target score',/do not establish genome-wide specificity/]]){
+  const input=f.field(key);assert.equal(input.props['aria-label'],label);const linked=f.nodes().filter(node=>node.props.id===input.props['aria-describedby']);assert.equal(linked.length,1);assert.match(chromeText(linked[0]),description);
+ }
+ assert.equal(f.changes.length,0);
+}));
