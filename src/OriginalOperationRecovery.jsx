@@ -61,20 +61,25 @@ export default function OriginalOperationRecovery(props){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion),{workspaceId,userId}=props.identity||{};
  const ready=typeof workspaceId==='string'&&!!workspaceId&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  if(!ready)return <OriginalOperationRecoveryView {...props} queued={[]} unknown={[]} privateReady={false} storageStatus={{state:'unavailable',message:'Verify the current account before reading its retained original requests.'}}/>;
- return <OwnedOriginalOperationRecovery key={JSON.stringify([userId,workspaceId,epoch])} {...props}/>;
+ return <OwnedOriginalOperationRecovery key={JSON.stringify([userId,workspaceId,epoch])} {...props} actorEpoch={epoch}/>;
 }
 
-function OwnedOriginalOperationRecovery({identity={},readLocalEntries=()=>[],events=[],...props}){
+function OwnedOriginalOperationRecovery({identity={},actorEpoch,readLocalEntries=()=>[],events=[],...props}){
  const {workspaceId,userId}=identity,owner=JSON.stringify([userId,workspaceId]);
  const [numeric]=useWorkspaceField(owner,'sketch-preparation:numeric-points','input',null);
  const [viewport]=useWorkspaceField(owner,'sketch-preparation:viewport-note','input',null);
  const [inline]=useWorkspaceField(owner,'sketch-preparation:inline-highlight','input',null);
  const [motif]=useWorkspaceField(owner,MOTIF_BATCH_PANEL,'input',null);
  const storageStatus=useToolDraftStatus(owner);
+ const current=()=>workspaceFieldStore.actorVersion()===actorEpoch&&workspaceFieldStore.actorAvailable(userId);
+ const unavailable=()=> <OriginalOperationRecoveryView {...props} queued={[]} unknown={[]} privateReady={false} storageStatus={{state:'unavailable',message:'Verify the current account before reading its retained original requests.'}}/>;
+ if(!current())return unavailable();
  // Read inside this subscribed child, including when recoveryCount is zero.
  // Field metadata is only a reference; neither it nor this view sends requests.
  let entries=[],journalError='';try{entries=readLocalEntries();if(!Array.isArray(entries))throw Error('Invalid local journal inventory');}catch(error){entries=[];journalError=error.message;}
+ if(!current())return unavailable();
  const inventory=originalOperationInventory({workspaceId,userId},[['numeric-points',numeric],['viewport-note',viewport],['inline-highlight',inline],['motif-match-batch',motif]],entries,events),motifParsed=readMotifPreparation(motif,{workspaceId,userId});
  const unrecognizedPreparations=[['numeric-points','numeric sketch',numeric],['viewport-note','viewport',viewport],['inline-highlight','highlight',inline]].flatMap(([kind,label,value])=>readSketchPreparation(value,{workspaceId,userId},kind).status==='unknown'?[{kind,label,raw:value}]:[]);
+ if(!current())return unavailable();
  return <OriginalOperationRecoveryView {...props} {...inventory} storageStatus={storageStatus} journalError={journalError} unrecognizedPreparation={motifParsed.status==='unknown'} unrecognizedRaw={motifParsed.raw} unrecognizedPreparations={unrecognizedPreparations}/>;
 }
