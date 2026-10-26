@@ -1,0 +1,51 @@
+﻿S24 general comparison count checkpoint — 2026-10-25
+
+Original V5 S24 and textual-not-color-only acceptance; isolated base20bc4ef5.
+Production file ONLY src/WorkspaceHistoryPanel.jsx. No App, diff producer, stored
+history, source/permission/restore guard, schemas, callback or scientific mutation
+changes. Root snapshot native queue is independent; no author heavy/server/native/
+build/Python jobs. Inspected focused files and helper use controlled React/model
+boundaries, no spawn/listen/provider/model-run process.
+
+Ordered source/test chain:
+1d6280de actual leaf baseline0 PASS2 FAIL1311.6198ms;
+cf6afe22 original diff totals/no-change presentation;
+2e6e1476 acknowledged/draft/replay/empty/unavailable/closed controls.
+Original V5.32 doc57e729c9 copied identically as3b22601e only because this clean
+root20bc tree lacked it. Root may use original57 OR identical3b226, not both; the
+following status-correction patch applies on either identical document blob.
+
+Actual tests obtain diff via visibleHistoryDiff with actual model replay/diffChars,
+not fake comparison results for positive cases. Nonempty equal diff has one unchanged
+part; prior UI never supplied No sequence changes text there. First source+original
+boundary7 PASS833.4158ms. Final exact inspected five-file command:
+node --test tests/history-general-diff-counts-mounted.test.js tests/workspace-history-editor-boundaries.test.js tests/history-hidden-comparison-mounted.test.js tests/history-exact-edit-mounted.test.js tests/visible-history-diff.test.js
+17 PASS0 FAIL/cancel/skip/todo1060.9719ms, installed Nodev22.23.4.
+Logs D:/BioLens-Verification-Archive/audits/history-general-diff-counts-baseline.log,
+history-general-diff-counts-first.log and history-general-diff-counts-final.log.
+
+Implementation describes exactly the already-produced diff. One metadata fold
+reads diff part flags/string lengths, no DNA copy/parse/replay/characters scan or
+new diff. O(number of diff parts), memoized per supplied diff while panel open;
+no counts work when hidden. Unavailable/nonarray returns no totals, preserves the
+existing explicit comparison-unavailable reason and never fabricates0/no-change.
+Computed empty/equal is0 added0 removed with explicit No sequence changes summary;
+singular units correct. Existing diff parts/class/order/value rendering preserved.
+The old empty-only body text moves into the single summary, avoiding two identical
+No changes sentences. Exact recorded-event comparison remains separate/unchanged.
+
+Actual checks preserve original diff deepEqual and canonical work deepEqual,
+acknowledged target3 added2 removed; reverse historical comparison2 added3 removed;
+intended local draft scope and equal baseline0/0; actual empty diff;1-base insertion;
+unknown comparison not0; hidden totals withheld; original Restore callback and
+revision disabled/current metadata unchanged. Original history/editor boundary,
+exact edit/closed comparison and draft producer cohorts pass unchanged.
+
+V5.32 status correction in this chain: full110 is TERMINAL5677 PASS2 FAIL63447ms,
+fixture focused follow-up11 PASS, startup remains open, classifier passed (root
+reported). No retroactive full pass. Root owns S01 close/loading copy separately;
+S15/S21/AC24 remain credited as integrated, not missing. Isolated S24 is not current
+root/native acceptance until full source review/junction/pin scope if applicable.
+No new spec thresholds; all26 original surfaces/scientific/LOAD/AT/device/human gates
+remain authoritative. Both-layout native readability/source/draft/replay/no-write
+proof is still open; counts from React tests are not native geometry or AT results.

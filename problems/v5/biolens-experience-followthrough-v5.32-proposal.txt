@@ -67,7 +67,10 @@ Original S24 requires explicit counts/not color alone for comparison, already in
 scope. Equal nonempty comparison ordinarily produces one unmarked diff part, so the
 fallback No sequence changes branch (diff.length0) does not supply a textual zero
 summary for that normal equal-DNA case.
-Proposed meaningful actual leaf baseline/API (no implementation here): real current
+Historical source finding above now has isolated reviewed-scope implementation:
+actual leaf red0 PASS2 FAIL1311.6198ms; sourcecf6afe22+expanded2e6e1476 yields
+17 focused PASS1060.9719ms. Root runtime integration/native still pending.
+The original proposed acceptance remains: real current
 visibleHistoryDiff/diffChars output for insert/delete/equal/replay/local-draft; concise
 inserted/removed base totals for exactly the existing comparison; unknown/nonarray
 remains unavailable, never0. Derive only current diff parts/string lengths, no replay
@@ -83,6 +86,8 @@ explicitly calls out this misleading wording. Neutral Models chooser is implemen
 but its Suspense fallback28 still says Loading inverse design lab, concealing the
 no-training pretrained task. Protein chooser fallback says Loading AlphaFold even
 for Existing structure. These are actual stale task labels, not speculative styling.
+Root now owns the tiny source alignment (Close tool panel; Loading Models /
+Protein tools); do not duplicate that lane or claim acceptance before its receipt.
 Small actual mounted baseline before copy-only correction: literal original onClose
 once, no panel/selection/scientific resets; loading labels reflect the family and do
 not imply running or predicting. Keep lazy controllers/current destination focus,
