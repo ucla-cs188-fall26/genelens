@@ -1,0 +1,35 @@
+V5 full integration 116
+
+Source 4bbf0de3; original node --test tests/*.test.js, explicit .venv Python.
+Diagnostic flags: classifier stage 1, server startup stage 1, startup preload 0;
+caller flags restored in finally. Launcher result confirms environmentRestored.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixteenth-integration-units-20261025-a/
+test.log: 5887 tests, 5885 pass, 2 fail, zero skipped/cancelled/todo,
+59214.7977 ms. result.json: exitCode 1, passed false. Not full-suite acceptance.
+
+Failure 1: original 23770-marker VCF/classifier case timed out. Last verified
+stage array-load-begin +178.971ms, observed load stack includes native module
+creation through scipy/optimize/_highspy/_highs_wrapper.py:4. Case duration
+40134.2967ms; original classifier timeout unchanged. Observation does not prove
+the dependency is defective or establish the cause of intermittent contention.
+
+Failure 2: recovery-conflict-dialog-boundary.test.js fixture evaluated its
+transformed dialog as a data URL but left the new ConflictResolutionReferences
+relative import unresolved (ERR_UNSUPPORTED_RESOLVE_REQUEST/ERR_INVALID_URL).
+Added the same explicit child boundary stub used for other original children;
+all original inventory/filter/actions/read-only assertions retained.
+Root boundary + real reference inventory + actual App durable tests:
+8 pass, 0 fail, 451.6028ms, v5-root-recovery-boundary-import-20261025-a.log.
+This correction does not retroactively make full116 green.
+
+Startup isolation before full116: v5-root-startup-failure-isolation-20261025-a.log
+executed only four cases: a mistakenly named spec2-api.test.js did not exist.
+Corrected explicit selection in -b.log uses tests/spec2-server.test.js plus
+demo/evidence/startup-persistence: 13 assertions passed, 1680.5919ms. Preserve
+both logs; do not claim the first covered spec2. All five full115 startup
+failures passed full116; intermittent startup-latency cause remains unproved.
+
+Uncontrolled isolated source identity measurements: async195.3465ms and
+sync242.6899ms, 688 files, same full-byte digest. These sequential local readings
+are not a cold benchmark or evidence resolving full-workload timing failures.
+No timeout, concurrency, source scope, hashing bytes, or scientific limits changed.

@@ -16,6 +16,7 @@ source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(requir
  .replace("import {RecoveryInventory} from './ActionStatus.js';",'const RecoveryInventory="test-inventory";');
 source=source.replace("import OriginalOperationRecovery from './OriginalOperationRecovery.jsx';",'const OriginalOperationRecovery="test-original-operations";');
 source=source.replace("import PreservedConflictApplication from './PreservedConflictApplication.jsx';",'const PreservedConflictApplication="test-conflict-application";');
+source=source.replace("import ConflictResolutionReferences from './ConflictResolutionReferences.jsx';",'const ConflictResolutionReferences="test-resolution-references";');
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),Dialog=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
