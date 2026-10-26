@@ -22,7 +22,7 @@ export default function AnalysisLayerControls({settings,states={},onChange,onRun
   const globalPauseReason='Local refresh is paused globally. Resume local refresh before using individual refresh controls.';
   useSettingsDisclosure({ids:Object.keys(descriptions).flatMap(id=>['pause','run','why'].map(action=>'settings.automatic.'+id+'.'+action)),open:detail.open,onOpen:()=>detail.setOpen(true)});
   return <details {...detail}><summary>Individual analysis refresh controls</summary>
-    <p>Pausing a layer stops its automatic refresh. While global local refresh is active, Run now requests one local computation even if this individual layer is paused; it never submits an external job. Results from changed inputs must be refreshed before they apply.</p>
+    <p>Pausing a layer stops its automatic refresh. When local refresh is not globally paused, Run now requests one local computation even if this individual layer is paused; it never submits an external job. Results from changed inputs must be refreshed before they apply.</p>
     {Object.entries(descriptions).map(([id,description])=>{
       const control=settings.layers?.[id]||{},state=states[id];
       const enabled=id==='transcripts'||settings[id];
