@@ -25,7 +25,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
     if(committedEvent.current!==eventOwner||mutationDisabled||composing.current.size||!review.ready)return;
     disposePending();
     const pending={ticket:null,invoker,interrupted:false,dispose:null},doc=invoker?.ownerDocument;
-    const interrupt=event=>{if(event.target===invoker)return;pending.interrupted=true;coordinateDraft.retireReview();};
+    const interrupt=event=>{if(pending.interrupted||event.target===invoker)return;pending.interrupted=true;coordinateDraft.retireReview();};
     if(doc?.addEventListener){doc.addEventListener('focusin',interrupt,true);pending.dispose=()=>doc.removeEventListener('focusin',interrupt,true);}
     pendingCoordinates.current=pending;
     pending.ticket=coordinateDraft.requestReview(mode);
