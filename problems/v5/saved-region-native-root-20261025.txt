@@ -1,0 +1,31 @@
+V5 saved-region browser evidence
+
+Production build runtime source7a1b8244, exit0 /15.30s; subsequent c0cd0490
+changes tests/receipt only. Native author4d47076a integrated631f856c. No runtime
+source changes between build and runs. Original real-server browser configuration,
+fresh isolated server data/evidence, one worker, zero retries, unchanged deadlines.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-root-saved-region-coexistence-browser-20261025-a/report.json and log:
+6PASS27.1s. Original exact tools/Inspector coexistence at1440/760/390 widths
+in Studio/Immersive; prepared note, original DNA, geometry/focus checks retained.
+
+v5-root-saved-region-copy-browser-20261025-a/report.json and log:
+4PASS13.3s. Both layouts normal explicit-copy and lost-reply/reload recovery.
+Real SIMULATED canonical load/edit/annotation/load events retain edited DNA.
+Destination exact genome/chrom/start/sequence/reference/sequenceRevision and
+annotations match retained occurrence; source workspace fields remain unchanged.
+Destination source explicitly states original provenance was not recorded.
+No new history events manufacture the retained DNA.
+
+Lost reply uses route.fetch to actually commit then aborts browser response;
+independent socket is blocked. Real canonical restore removes library row.
+After actual reload, dedicated original card remains with zero saved rows.
+Explicit recovery sends exactly the SAME request body/operation ID and returns
+the SAME original destination. No second destination or changed original DNA.
+Page-error and bounded-observation checks passed. No workspace GET mock,
+hidden/forced click, fabricated provider source or timeout extension.
+
+These cases do not establish viewer-copy/replay/native device/AT/human/fullV5
+acceptance or resolve the full116 classifier timeout. Guide scalar controls
+remain verified by mounted tests/build, not these saved-region browser cases.
