@@ -93,11 +93,16 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
       if(!recover&&retained.status!=='empty')throw new Error('An original copy request is retained. Recover that original before creating another copy.');
       if(recover&&retained.index!==index)throw new Error('Recover the saved region belonging to the original request.');
       const occurrence={revision:current.revision,index,sequenceRevisionId:region.sequenceRevision?.id};
+      const sourceState=current.state,sourceOwner=current.owner,sourceRole=current.roles?.[user?.id];
       if(scope.isCurrent(index,region)!==true||workRef.current!==current)throw new Error('The workspace changed. Inspect this saved annotation region again.');
       intent=beginDocumentSubmission('Copying saved annotation region');if(!intent)return;
       const token=recover?retained.token:savedRegionOriginal.prepare(occurrence,crypto.randomUUID());
       const payload=token&&savedRegionOriginal.request(token);
-      if(!payload||!documentIntentCurrent(intent)||!savedRegionOriginal.request(token))throw new Error('The original copy request could not be saved safely. No new copy was submitted.');
+      const sameSource=()=>workRef.current===current&&current.state===sourceState&&current.revision===occurrence.revision&&current.state.annotationLibrary?.[index]===region&&region.sequenceRevision?.id===occurrence.sequenceRevisionId&&current.owner===sourceOwner&&current.roles?.[intent.actor]===sourceRole;
+      // beginDocumentSubmission deliberately advances the old scope generation.
+      // Its captured document intent owns that advance; source and occurrence
+      // must still match after every external persistence subscriber callback.
+      if(!payload||!documentIntentCurrent(intent)||!sameSource()||!savedRegionOriginal.request(token))throw new Error('The original copy request could not be saved safely. No new copy was submitted.');
       const prepared=await documentRequest(intent,`/workspaces/${intent.workspaceId}/copy`,payload);
       if(!prepared)return;
       const receipt=prepared.savedAnnotationRegionCopy,original=payload.savedAnnotationRegion;

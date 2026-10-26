@@ -6,7 +6,7 @@ const occurrence={revision:4,index:2,sequenceRevisionId:'retained-revision'};
 function fixture(storage){
  const values=new Map(),backend=storage||{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
  const store=createWorkspaceFieldStore({storage:()=>backend,requireActor:true});store.activateActor('actor');
- return {store,backend,values,original:createSavedRegionCopyOriginal({store,actor:'actor',workspaceId:'source'})};
+ return {store,backend,values,original:createSavedRegionCopyOriginal({store,actor:'actor',workspaceId:'source',storage:()=>backend})};
 }
 test('unknown outcome survives a new adapter and process store with the identical original request',()=>{
  const f=fixture(),token=f.original.prepare(occurrence,'original-operation'),body=f.original.request(token);
@@ -24,7 +24,7 @@ test('storage failure refuses dispatch and retains the unknown original instead 
 test('actor retirement and ABA cannot use an old original receipt',()=>{
  const f=fixture(),token=f.original.prepare(occurrence,'original');f.store.activateActor('other');f.store.activateActor('actor');
  assert.equal(f.original.request(token),null);assert.equal(f.original.confirmed(token),false);
- const reopened=createSavedRegionCopyOriginal({store:f.store,actor:'actor',workspaceId:'source'}),retained=reopened.inspect();
+ const reopened=createSavedRegionCopyOriginal({store:f.store,actor:'actor',workspaceId:'source',storage:()=>f.backend}),retained=reopened.inspect();
  assert.equal(retained.status,'retained');assert.equal(reopened.request(retained.token).operationId,'original');
 });
 test('synchronous persistence subscriber replacement cannot mint an admission for a newer field',()=>{
@@ -38,3 +38,9 @@ test('unknown schema and another actor remain unchanged and cannot become empty 
  f.store.set(entry,unknown);assert.equal(f.original.inspect().status,'unavailable');assert.equal(f.original.prepare(occurrence,'new'),null);assert.equal(f.store.value(entry),unknown);
  const other=createSavedRegionCopyOriginal({store:f.store,actor:'other',workspaceId:'source'});assert.equal(other.inspect().status,'unavailable');
 });
+for(const [name,raw] of [['malformed JSON','{broken'],['unsupported wrapper',JSON.stringify({version:99,value:null})],['wrong value type',JSON.stringify({version:2,value:'unrecognized'})],['missing value',JSON.stringify({version:2})]])test(name+' original bytes cannot be reset to empty eligibility',()=>{
+ const values=new Map(),key='biolens:tool-draft:v2:'+JSON.stringify(['actor','source','saved-annotation-region-copy','input']);values.set(key,raw);
+ const backend={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)},f=fixture(backend);
+ assert.equal(f.original.inspect().status,'unavailable');assert.equal(f.original.prepare(occurrence,'fresh'),null);assert.equal(values.get(key),raw);
+});
+

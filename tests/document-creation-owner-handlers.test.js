@@ -47,7 +47,7 @@ function fixture(){
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function retainedCopyFixture(){
  const f=fixture(),values=new Map(),store=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)})});store.activateActor('u');
- f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A'});
+ f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A',storage:()=>({getItem:key=>values.get(key)??null})});
  const region={genome:'custom',chrom:'retained',start:20,sequence:'TTAA',sequenceRevision:{id:'saved-revision'},annotations:[]};f.env.workRef.current.state.annotationLibrary=[region];
  const args={index:0,region,scope:{isCurrent:(index,value)=>index===0&&value===region}},api=f.env.api;let lose=true,prepared;
  f.env.api=async(url,payload)=>{
@@ -67,8 +67,14 @@ test('actual saved-region creation retains lost reply original and explicit reco
 });
 test('actual saved-region original storage refusal prevents API dispatch',async()=>{
  const f=retainedCopyFixture(),store=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:()=>null,setItem(){throw Error('storage denied');}})});store.activateActor('u');
- f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A'});await f.handlers.copySavedAnnotationRegion(f.args);
+ f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A',storage:()=>({getItem:()=>null})});await f.handlers.copySavedAnnotationRegion(f.args);
  assert.equal(f.requests.filter(row=>row.url.endsWith('/copy')).length,0);assert.equal(f.calls.some(row=>row[0]==='accept'),false);
+});
+for(const kind of ['head','occurrence','state'])test('actual saved-region '+kind+' replacement during persistence refuses dispatch',async()=>{
+ const f=retainedCopyFixture(),entry=f.store.acquire('A','saved-annotation-region-copy','input',null);
+ f.store.subscribe(entry,()=>{const work=f.env.workRef.current;if(kind==='head')work.revision++;if(kind==='occurrence')work.state.annotationLibrary=[structuredClone(f.args.region)];if(kind==='state')work.state=structuredClone(work.state);});
+ await f.handlers.copySavedAnnotationRegion(f.args);assert.equal(f.requests.filter(row=>row.url.endsWith('/copy')).length,0);assert.equal(f.calls.some(row=>row[0]==='accept'),false);
+ assert.equal(f.env.savedRegionOriginal.inspect().status,'retained');
 });
 test('actual bulk New document retains captured inputs and all completed records without replacing newer B',async()=>{
  const f=fixture(),gate=f.hold(url=>url==='/workspaces');const p=f.handlers.newDocument();await tick();assert.equal(gate.ready(),true);f.env.newSequencePreview.records[0].sequence='CCCC';f.chooseB();f.env.setModal('annotations');gate.release();await p;
@@ -135,3 +141,4 @@ test('explicit panel intent invalidates pending creation presentation before inv
  f.env.ordinarySurfaces=await mountOrdinarySurfaceFixture(t);f.env.workspacePanelSurface=workspacePanelSurface;
  const activate=Function('env',`with(env){${source.slice(start,end)};return activatePanel;}`)(f.env);activate('edit');await tick();assert.equal(f.env.isCurrentModalSession(f.env.documentSubmissionRef.current.session),false);assert.deepEqual(effects,[['retire-focus'],['panel','edit'],['menu',false],['context',null],['dock',true],['action','view',{panel:'edit'},true]]);gate.release();await pending;assert.equal(f.env.workRef.current.id,'A');assert.equal(f.env.modal,'new');
 });
+

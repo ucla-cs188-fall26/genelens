@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act} from 'react';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+import {useSavedRegionScope} from '../src/use-saved-region-scope.js';
 const region={genome:'hg38',chrom:'chr11',start:20,sequence:'ACGT',annotations:[{label:'Original annotation'}]};
 const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)===label);
 test('saved region inspection stages exact retained copy and framing as distinct explicit actions',()=>{
@@ -25,4 +26,10 @@ test('retained unknown request offers recovery explicitly and cannot create a fr
   await act(async()=>button(env,'Inspect retained region').props.onClick());assert.equal(button(env,'Create editable copy').props.disabled,true);
   await act(async()=>button(env,'Recover original copy request').props.onClick());assert.equal(recovered.recover,true);assert.equal(recovered.region,region);
  });
+});
+test('unavailable original adapter before verified actor remains inspectable with disabled copy controls',()=>{
+ const work={state:{genome:'custom',annotationLibrary:[region]}};
+ return mountedChrome('SavedAnnotationRegions',{regions:[region]},async({env})=>{
+  await act(async()=>button(env,'Inspect retained region').props.onClick());assert.equal(button(env,'Create editable copy').props.disabled,true);
+ },{useProps:props=>({...props,scope:useSavedRegionScope({work,documentState:work.state,historyIndex:null,isCurrent:()=>true,original:null})})});
 });

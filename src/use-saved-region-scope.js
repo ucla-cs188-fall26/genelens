@@ -9,7 +9,7 @@ export function useSavedRegionScope({work,documentState,historyIndex,isCurrent,o
  useInsertionEffect(()=>{const entry={owner};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
  return {owner,isCurrent:own,readAvailability(index,region){
   if(!own(index,region))return {canFrame:false,canCopy:false,canRecover:false,reason:'The saved region changed. Inspect it again.'};
-  const retained=original.inspect(),live=historyIndex===null,canonical=work.state.annotationLibrary?.[index]===region;
+  const retained=original?.inspect?.()??{status:'unavailable',reason:'A verified account is required to create a copy.'},live=historyIndex===null,canonical=work.state.annotationLibrary?.[index]===region;
   const canFrame=live&&region.genome===work.state.genome&&region.chrom===work.state.chrom&&region.start===work.state.start&&region.sequence===work.state.sequence;
   if(!own(index,region))return {canFrame:false,canCopy:false,canRecover:false,reason:'The saved region changed. Inspect it again.'};
   return {canFrame,canCopy:live&&canonical&&retained.status==='empty',canRecover:live&&canonical&&retained.status==='retained'&&retained.index===index,
