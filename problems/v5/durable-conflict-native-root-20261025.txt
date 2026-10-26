@@ -1,0 +1,32 @@
+V5 durable conflict recovery — root browser evidence
+
+Product source ac35cf13, production build exit 0 /29.09s from the preceding
+integration receipt. Additive reload test integrated as 4ea3be3f; no runtime
+source changed between build and these browser runs. Original real production
+server config, isolated fresh server-data directories, one worker, zero retries,
+original deadlines. No network workspace document mock or forced/hidden click.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-root-durable-conflict-browser-20261025-a/report.json and corresponding log:
+4 passed, 35.8 seconds. Existing Apply/Keep x Studio/Immersive lost-response
+cases retain disabled uncertainty through dialog reopen, then explicitly read
+real committed saved status, one original POST and exact final DNA/event counts.
+
+v5-root-durable-conflict-reload-browser-20261025-a/report.json and log:
+4 passed, 25.3 seconds. New Apply/Keep x Studio/Immersive cases verify exact
+actor/workspace private field key, metadata schema and independent payload hash;
+literal persisted bytes remain unchanged across actual page.reload. No second
+resolution or automatic edit POST occurs. The genuine committed document has
+the exact actor/request revision/resolution and uniquely indexed event proof.
+Opening Recovery then removes the proved reference from durable storage.
+
+This tests an actual server commit followed by a lost browser response, not a
+fabricated stale document after reload. When committed GET already provides the
+exact receipt, reconciliation is legitimate; the test does not demand an unknown
+open conflict after that proof. All page-error and bounded-observation assertions
+passed. Independent socket channel alone was blocked to control acknowledgment.
+
+These eight cases do not prove every restart failure, browser storage policy,
+native device/accessibility outcome, recovery grouping/badge, or full V5 scope.
+Full115's five startup failures remain unresolved. V5.36 is a source-backed
+saved-region delta, not a completion declaration.
