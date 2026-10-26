@@ -12,8 +12,8 @@ export default function RecoveryGroupNavigation({overview,onAction,readAction}){
   {!group.complete&&<p role="status">This group is not fully inventoried. Existing originals remain retained; absence has not been established.</p>}
   {group.complete&&group.items.length===0&&<p>No recorded items in this category for this account and workspace.</p>}
   {group.items.map((item,index)=>{const availability=readAction?.(item)??{enabled:!!onAction};return <article key={item.key}>
-   <h4>{item.originalAction}</h4><p>Actor: {item.actorId??'not recorded'} · workspace: {item.workspaceId}.</p>
-   <p>{item.target.recorded?`Recorded working offsets [${item.target.start}, ${item.target.end}).`:'Target not recorded in this reference.'}</p>
+   <h4>{item.originalAction}</h4><p>Original identity: {item.originalId??'not recorded in this reference'}.</p><p>Actor: {item.actorId??'not recorded'} · workspace: {item.workspaceId}.</p>
+   <p>{item.target.recorded?`Recorded requested offsets [${item.target.start}, ${item.target.end}).${item.target.valid===false?' This recorded interval is invalid.':''}`:'No genomic interval recorded; the original workspace scope is retained.'}</p>
    <p>Status: {item.status}. Last attempt: {item.lastAttempt===null?'not recorded':String(item.lastAttempt)}.</p>
    {item.kind==='saved-region-copy'&&<p>Original saved occurrence {item.occurrenceIndex+1}, source revision {item.sourceRevision}, sequence revision {item.sequenceRevisionId}.</p>}
    {item.status==='archived-locally'&&<p>Archived only on this device. This is not server cancellation.</p>}

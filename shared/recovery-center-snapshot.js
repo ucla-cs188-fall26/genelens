@@ -7,7 +7,7 @@ const rows=(value,key)=>['known','partial'].includes(value?.status)&&Array.isArr
 const text=value=>typeof value==='string'&&value.length>0?value:null;
 function target(value){
  const start=value?.start,end=value?.end;
- return Number.isSafeInteger(start)&&start>=0&&Number.isSafeInteger(end)&&end>=start?{recorded:true,start,end,genome:text(value.genome),chrom:text(value.chrom)}:{recorded:false};
+ return Number.isSafeInteger(start)&&Number.isSafeInteger(end)?{recorded:true,start,end,valid:start>=0&&end>=start,genome:text(value.genome),chrom:text(value.chrom)}:{recorded:false};
 }
 export function recoveryCenterSnapshot({identity,journal,preparations,unknownPreparations,resolutionReferences,savedCopy,serverConflicts,archives,syncPaused=false}={}){
  const groups=Object.fromEntries(groupNames.map(name=>[name,{items:[],complete:false,count:null}])),issues=[];
@@ -16,10 +16,10 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
  if(!validIdentity)return {status:'unavailable',identity:null,groups,issues:['Verify the current account and workspace before reading recovery.'],attention:true};
  const belongs=request=>request?.userId===identity.userId&&request?.workspaceId===identity.workspaceId;
  const add=(item,names)=>{for(const name of names)groups[name].items.push(item);};
- const item=(key,kind,original,extra={})=>({key,kind,original,actorId:null,workspaceId:identity.workspaceId,originalAction:kind,target:{recorded:false},status:'unconfirmed',lastAttempt:null,recommendedAction:'inspect-original',...extra});
+ const item=(key,kind,original,extra={})=>({key,kind,original,actorId:null,workspaceId:identity.workspaceId,originalAction:kind,originalId:null,target:{recorded:false},status:'unconfirmed',lastAttempt:null,recommendedAction:'inspect-original',...extra});
  for(const entry of rows(journal,'entries')){
   if(!belongs(entry?.request))continue;
-  const request=entry.request,record=item('journal:'+entry.key,'journal',entry,{actorId:request.userId,originalAction:request.type,target:target(request.payload),status:entry.status,lastUpdate:Number.isFinite(entry.updatedAt)?entry.updatedAt:null,recommendedAction:entry.status==='queued'?(syncPaused?'resume-originals':'review-delivery'):entry.status==='conflict'?'review-conflict':'export-original'});
+  const request=entry.request,record=item('journal:'+entry.key,'journal',entry,{actorId:request.userId,originalAction:request.type,originalId:request.id,target:target(request.payload),status:entry.status,lastUpdate:Number.isFinite(entry.updatedAt)?entry.updatedAt:null,recommendedAction:entry.status==='queued'?(syncPaused?'resume-originals':'review-delivery'):entry.status==='conflict'?'review-conflict':'export-original'});
   if(entry.status==='queued')add(record,entry.error||syncPaused?['saving','needsAttention']:['saving']);
   else if(entry.status==='conflict')add(record,['needsAttention','conflicts']);
   else if(entry.status==='rejected')add(record,['needsAttention']);
@@ -34,19 +34,19 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
   const record=parsed.record;
   const owner=preparation.kind==='motif-match-batch'?record:record?.identity;
   if(owner?.workspaceId!==identity.workspaceId||owner?.userId!==identity.userId)continue;
-  if(record.draft||Array.isArray(record.batches)&&record.batches.length)add(item('preparation:'+preparation.kind,'preparation',preparation,{actorId:identity.userId,originalAction:preparation.kind,target:target(record.draft?.baseline?.range),status:'retained-draft',recommendedAction:preparation.kind==='motif-match-batch'?'export-original':'open-preparation'}),['retainedDrafts']);
+  if(record.draft||Array.isArray(record.batches)&&record.batches.length)add(item('preparation:'+preparation.kind,'preparation',preparation,{actorId:identity.userId,originalAction:preparation.kind,originalId:record.draft?.draftId??null,target:target(record.draft?.baseline?.range),status:'retained-draft',recommendedAction:preparation.kind==='motif-match-batch'?'export-original':'open-preparation'}),['retainedDrafts']);
  }
  for(const reference of rows(unknownPreparations,'references')){
   if(!belongs(reference))continue;
-  add(item('unknown:'+reference.kind+':'+reference.operationId,'unknown-preparation',reference,{actorId:reference.userId,originalAction:reference.type,status:'outcome-unknown',recommendedAction:'inspect-original'}),['needsAttention']);
+  add(item('unknown:'+reference.kind+':'+reference.operationId,'unknown-preparation',reference,{actorId:reference.userId,originalAction:reference.type,originalId:reference.operationId,status:'outcome-unknown',recommendedAction:'inspect-original'}),['needsAttention']);
  }
  for(const reference of rows(resolutionReferences,'originals')){
-  add(item('resolution:'+reference.conflictId,'conflict-resolution',reference,{actorId:identity.userId,originalAction:reference.resolution,target:target(reference),status:'outcome-unknown',recommendedAction:'read-saved-status'}),['needsAttention']);
+  add(item('resolution:'+reference.conflictId,'conflict-resolution',reference,{actorId:identity.userId,originalAction:reference.resolution,originalId:reference.conflictId,target:target(reference),status:'outcome-unknown',recommendedAction:'read-saved-status'}),['needsAttention']);
  }
- if(sourceStates.savedCopy&&savedCopy.original){const original=savedCopy.original;add(item('saved-copy','saved-region-copy',original,{actorId:identity.userId,originalAction:'copy-retained-region',status:'outcome-unknown',sourceRevision:original.revision,occurrenceIndex:original.index,sequenceRevisionId:original.sequenceRevisionId,recommendedAction:'inspect-original-copy'}),['needsAttention']);}
+ if(sourceStates.savedCopy&&savedCopy.original){const original=savedCopy.original;add(item('saved-copy','saved-region-copy',original,{actorId:identity.userId,originalAction:'copy-retained-region',originalId:text(original.operationId),status:'outcome-unknown',sourceRevision:original.revision,occurrenceIndex:original.index,sequenceRevisionId:original.sequenceRevisionId,recommendedAction:'inspect-original-copy'}),['needsAttention']);}
  for(const conflict of rows(serverConflicts,'records')){
   if(conflict.status==='resolved')continue;
-  const record=item('server-conflict:'+conflict.id,'server-conflict',conflict,{actorId:text(conflict.actor),originalAction:text(conflict.type)||'preserved-operation',target:target(conflict.payload),status:conflict.status,recommendedAction:'review-conflict'});add(record,['needsAttention','conflicts']);
+  const record=item('server-conflict:'+conflict.id,'server-conflict',conflict,{actorId:text(conflict.actor),originalAction:text(conflict.type)||'preserved-operation',originalId:text(conflict.id),target:target(conflict.payload),status:conflict.status,recommendedAction:'review-conflict'});add(record,['needsAttention','conflicts']);
   if(conflict.status!=='open'){sourceStates.serverConflicts=false;issues.push('A server conflict status is unsupported.');}
  }
  for(const archive of rows(archives,'records')){
@@ -54,7 +54,7 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
    const original=item('archive-unknown:'+archive.key,'unrecognized-archive',archive,{status:'unrecognized-archived-original',recommendedAction:archive.token?'export-archive':'inspect-storage-limit'});add(original,['archived','needsAttention']);sourceStates.archives=false;continue;
   }
   if(!belongs(archive?.entry?.request))continue;
-  const entry=archive.entry,request=entry.request;add(item('archive:'+entry.key,'archived-original',archive,{actorId:request.userId,originalAction:request.type,target:target(request.payload),status:'archived-locally',archivedAt:archive.archivedAt,recommendedAction:'export-archive'}),['archived']);
+  const entry=archive.entry,request=entry.request;add(item('archive:'+entry.key,'archived-original',archive,{actorId:request.userId,originalAction:request.type,originalId:request.id,target:target(request.payload),status:'archived-locally',archivedAt:archive.archivedAt,recommendedAction:'export-archive'}),['archived']);
  }
  groups.saving.complete=sourceStates.journal;
  groups.retainedDrafts.complete=sourceStates.preparations;
@@ -65,3 +65,4 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
  for(const [name,complete]of Object.entries(sourceStates))if(!complete)issues.push(name+' inventory is unavailable or partial; original absence is not established.');
  return {status:groups.needsAttention.complete?'ready':'partial',identity:{userId:identity.userId,workspaceId:identity.workspaceId},groups,issues,attention:groups.needsAttention.items.length>0||!groups.needsAttention.complete};
 }
+
