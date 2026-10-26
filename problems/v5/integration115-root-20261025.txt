@@ -1,0 +1,18 @@
+V5 integration 115 — terminal evidence
+
+Source commit: 1ed193d6. Original node --test tests/*.test.js invocation,
+explicit .venv Python selected by the existing verification launcher.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-fifteenth-integration-units-20261025-a/
+result.json reports exitCode 1, passed false, environmentRestored true.
+test.log reports 5856 tests, 5851 passed, 5 failed, zero cancelled/skipped/todo,
+duration 91531.9769 ms. This is not a passing full-suite receipt.
+
+Failures: demonstration-routes, evidence-routes, spec2-api, and both
+startup-persistence cases. Startup failures remain unresolved. Demo diagnostics
+show walk-end at 1470.9483 ms and hash-end at 6094.4147 ms, with lineage-end
+at 7124.1449 ms. Both persistence cases timed out after walk-end without a
+hash-end diagnostic. These observations do not establish a single root cause.
+The prior OS-assigned demo port change does not resolve startup latency.
+
+No assertions, deadlines, retries or verification concurrency were changed.
+All original V5 requirements and acceptance gates remain open where unproved.
