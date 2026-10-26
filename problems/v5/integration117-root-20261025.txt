@@ -1,0 +1,43 @@
+V5 full integration117
+
+Source9e08ed04. Original node --test tests/*.test.js; explicit .venv Python,
+classifier/startup diagnostic1, startuppreload0. Caller flags restored.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-seventeenth-integration-units-20261025-a/
+result.json exit1/passedfalse/environmentRestoredtrue. Log6018tests,
+6000PASS18FAIL,0cancel/skip/todo,52759.1694ms. This full run is NOT green.
+Original classifier23770-marker and startup cases passed this time; intermittent
+prior timeout causes are not established or declared resolved.
+
+Failures and corrections after full117:
+- Auth/working-target Function-extracted old App factories omitted optional
+  publicationOwner lexical binding. Their original semantic-reader/ACK fixtures
+  now explicitly omit optional native producer (undefined). Actual producer/auth/
+  transport composition remains separately tested, including real browser proof.
+- Batching fixture assumed old three contiguous transport lines. It now executes
+  ACTUAL workRef→setWork source slice including optional source seam, preserving
+  cleanup adjacency and all original React batching/lineage/order assertions.
+  Auth first assertion cascaded from missing same lexical dependency.
+- First-use fixture left new relative import unresolved and directly invoked a
+  component now using useId. It now mounts actual component/hooks, verifies
+  current truthful descriptions, existing keyboard/scroll CSS and Got it, and
+  extracts actual owned App Close/Dismiss/Help callbacks. Old modal callbacks
+  cannot close a successor; device preference and deliberate reopening retained.
+- Five OptimizationPanel disclosure tests hit old b0296c0e source pin. Reviewed
+  exact diff: guide forms and initial codon eligibility only, original disclosure
+  builders/fluxes/export handlers unchanged. Pin updated ONLY this panel to
+  a3e2fc3d272a1c0ab5749193e6b45f38a8ac3979, Research pin unchanged.
+- Synthetic annotated codon fixture lacked declared genetic interpretation.
+  Supported-case fixture now explicitly declares code1; original inherited-example
+  replacement/CDS/protein/output assertions retained. Added separate unresolved
+  interpretation control requiring refusal, no invented biological provenance.
+
+Root direct codon/disclosure4files28PASS449.9553ms,
+v5-root-integration117-codon-disclosure-20261025-a.log.
+All affected original/new composition cohorts10files69PASS522.7207ms,
+v5-root-integration117-regressions-20261025-a.log.
+Exact source/test corrections do not retroactively change full117 result.
+
+Separate final contextual/legacy browser gate remains6PASS4FAIL1.9min. All4new
+S26 contextual/hit-target cases pass. Legacy narrow atlas card and Immersive
+entrypoint expectations remain under actual source/UI review; no assertion was
+dropped to call these passing. Original full26/device/AT/human/science gates stay.

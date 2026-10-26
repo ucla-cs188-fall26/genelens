@@ -16,10 +16,16 @@ test('internal stops, ambiguous products and incomplete CDS are not prepared as 
   assert.equal(prepareAnnotatedProtein({status:'ready',protein:'MK'}).sequence,'MK');
 });
 test('annotated codon binding replaces inherited example protein so optimizer uses the actual CDS',async()=>{
-  const transcript={status:'ready',cds:'ATGAAATAA',protein:'MK*',incompleteCodon:0};
+  const transcript={status:'ready',cds:'ATGAAATAA',protein:'MK*',incompleteCodon:0,geneticCode:1};
   const prepared=codonContextBinding(transcript,{}),bound=mergeLinkedFields({protein:'MALWMRLLPLL',frequencies:{}},prepared.derived,{});
   assert.equal(bound.values.protein,'MK*');assert.equal(bound.values.sequence,'ATGAAATAA');
   const result=await optimize('codon',bound.values);assert.equal(translate(result.sequence),'MK*');assert.equal(result.protein,'MK*');
+});
+
+test('annotated codon binding without a declared interpretation remains unresolved before optimization',async()=>{
+ const prepared=codonContextBinding({status:'ready',cds:'ATGAAATAA',protein:'MK*'},{});
+ assert.equal(prepared.derived.geneticCode,null);
+ await assert.rejects(optimize('codon',prepared.derived),/Standard genetic code.*nonstandard or unresolved/);
 });
 test('manual protein/CDS overrides stay pinned without an inherited conflicting example',()=>{
   const transcript={status:'ready',cds:'ATGAAATAA',protein:'MK*'};
