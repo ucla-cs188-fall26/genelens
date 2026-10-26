@@ -55,3 +55,10 @@ test('actual App scope survives same-HEAD clone but strict head and preReact his
  await act(async()=>{f.historySetter(1);f.historySetter(null);old();});assert.equal(f.calls.length,0);assert.notEqual(f.scope.owner,owner);
  await act(async()=>button('Apply proposal to selected interval').props.onClick());const head=button('Confirm reviewed application').props.onClick;f.workRef.current={...f.work,revision:2};await act(async()=>head());assert.equal(f.calls.length,0);
 }));
+
+test('actual App captured confirmation refuses strict actor retirement, modal ABA, selection intent and member revocation',async()=>{
+ for(const change of [f=>{f.verified.retire();},f=>{f.modalOwner.intent();f.modalOwner.intent();},f=>{f.selectionIntent.invalidate();},f=>{f.workRef.current={...f.work,members:[]};},f=>{f.authIdentity.current={phase:'verified',userId:'actor'};},f=>{f.loadGeneration.current++;}])await fixture(async({f,button})=>{
+  await act(async()=>button('Apply proposal to selected interval').props.onClick());const confirm=button('Confirm reviewed application').props.onClick;
+  change(f);await act(async()=>confirm());assert.equal(f.calls.length,0);assert.equal(f.follow,0);
+ });
+});
