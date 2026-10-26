@@ -26,13 +26,13 @@ test('stage-only diagnostics preserve original child argv and preload requires b
 async function lineageBody(){const {source,ast}=await read('../server/runtime-lineage.js');return ast.program.body.filter(node=>node.type!=='ImportDeclaration').map(node=>source.slice(node.start,node.end)).join('\n');}
 test('actual lineage body brackets the original identity computation without changing its value',async()=>{
  const events=[],global={},value=Object.freeze({marker:'SIMULATED unchanged identity'});let calls=0;
- Function('buildLineage','markStartupStage','globalThis',await lineageBody())(()=>{calls++;return value;},(...args)=>events.push(args),global);
+ await Object.getPrototypeOf(async function(){}).constructor('buildLineageAsync','markStartupStage','globalThis',await lineageBody())(async()=>{calls++;return value;},(...args)=>events.push(args),global);
  assert.equal(calls,1);assert.equal(global[Symbol.for('biolens.application-lineage')],value);
  assert.deepEqual(events,[['lineage-begin'],['lineage-end']]);
 });
 test('actual lineage failure remains original failure and cannot emit a completed stage',async()=>{
  const events=[],error=Error('SIMULATED identity failure'),thisBody=await lineageBody();
- assert.throws(()=>Function('buildLineage','markStartupStage','globalThis',thisBody)(()=>{throw error;},stage=>events.push(stage),{}),failure=>failure===error);
+ await assert.rejects(Object.getPrototypeOf(async function(){}).constructor('buildLineageAsync','markStartupStage','globalThis',thisBody)(async()=>{throw error;},stage=>events.push(stage),{}),failure=>failure===error);
  assert.deepEqual(events,['lineage-begin']);
 });
 test('actual server still awaits load and interrupted-submission persistence before listening',async()=>{

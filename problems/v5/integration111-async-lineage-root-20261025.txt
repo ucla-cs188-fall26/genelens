@@ -1,0 +1,39 @@
+Root full111 and asynchronous startup lineage checkpoint, 2026-10-25
+
+Full111 at717ff540:5685tests,5684PASS1FAIL74056.6236ms, zero cancel/skip/todo,
+exit1. Original suite/explicitPython/worker/retry/deadline/resource/science limits
+unchanged; classifierstage1/startupstage1/preload0. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-hundred-eleventh-integration-units-20261025-a
+Original classifier and corrected FASTA fixtures passed. Startup recovery case
+failed5175.1049ms at original5second limit: lineage-begin2049.2916ms,
+walk-end2055.9354ms, hash-end4600.1203ms; no retained git-root-end. Clean startup
+passed. Earlier single-read optimization therefore did NOT resolve full-load
+startup. UI agent light17case tests overlapped and took13.9s; no causal or
+performance attribution is made. No root runtime edits during full111.
+
+Subsequent root implementation: startup awaits buildLineageAsync. Same finite
+source scope exposed from existing sync API as frozen inputs; same directory
+exclusions, explicit optional files, sorted hash name/NUL/byte-length/fullbytes,
+manifestversion from hashed bytes, conditional original git commands/schema.
+Reads use batches of at most4 buffers; git child calls asynchronous/sequential
+and windowsHide true. No cross-call identity cache, source exclusion, extra
+startup timeout, or changed persistence-before-listen ordering. Synchronous
+archive/build API remains. Concurrent source edits are not an atomic filesystem
+snapshot in either API; errors propagate before runtime identity/listen.
+
+Actual temporary filesystem comparison covers full sync/async output, nested
+Unicode sources, all source roots, excluded dataset/node_modules, changed source,
+manifest version, missing optional dependency, malformed/missing required manifest.
+Actual async function with controlled I/O additionally proves max4 concurrent
+reads,10unique complete files, sorted read ordering and conditional gitroot call.
+Bounded fixture initially accidentally supplied9files to BOTH src/research/src;
+actual19files correctly appeared, fixed fake directory discrimination (not product).
+Failure log-b retained; final five-file18PASS661.7082ms log-c:
+D:/BioLens-Verification-Archive/audits/v5-root-async-lineage-20261025-c.log
+Earlier17PASS674.999ms log-a predates concurrency control; not whole final suite.
+
+Original startup-persistence2PASS1285.4181ms, original5second limit and argv,
+stage1/preload0. Mandatory interrupted submission persistence precedes listen.
+Log D:/BioLens-Verification-Archive/audits/v5-root-async-lineage-startup-20261025-a.log
+No full-load success or native latency claim from focused runs. Full112/current
+source stress, source review and whole V5 acceptance remain required.

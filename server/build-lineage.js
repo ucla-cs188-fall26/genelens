@@ -9,6 +9,7 @@ const defaultRoot=fileURLToPath(new URL('../',import.meta.url));
 // Deliberately excludes data, credentials, generated artifacts and user files.
 const roots=['src','shared','server','ml','research/src'];
 const files=['package.json','package-lock.json','vite.config.js','ml/requirements.txt','research/pyproject.toml'];
+export const LINEAGE_INPUTS=Object.freeze({roots:Object.freeze([...roots]),files:Object.freeze([...files])});
 export function buildLineage(root=defaultRoot) {
   const entries=[];
   function visit(relative){
