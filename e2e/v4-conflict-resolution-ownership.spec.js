@@ -23,8 +23,8 @@ for(const layout of ['studio','immersive']){
   await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
   await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();
-  await page.getByRole('button',{name:/Review edit conflicts/}).click();
-  const dialog=page.getByRole('dialog',{name:'Preserved edit proposals',exact:true});await expect(dialog).toBeVisible();
+  await page.getByRole('button',{name:/Recovery & conflicts/}).click();
+  const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true});await expect(dialog).toBeVisible();
   let release;const gate=new Promise(resolve=>{release=resolve;});let durable=false;
   const path=`**/api/workspaces/${a.id}/conflicts/${conflict.id}/resolve`;
   await page.route(path,async route=>{const response=await route.fetch();expect(response.ok(),await response.text()).toBeTruthy();durable=true;await gate;await route.fulfill({response});});

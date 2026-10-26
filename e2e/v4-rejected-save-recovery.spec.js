@@ -32,7 +32,7 @@ for(const layout of ['studio','immersive'])for(const kind of ['highlight','freeh
  expect(retained.request).toEqual({workspaceId:work.id,userId:user.id,id:original.id,revision:original.revision,type:original.type,payload:original.payload});
  expect(original.payload.kind).toBe(kind==='highlight'?'highlight':'locus-sketch');if(kind==='freehand')expect(original.payload.points.length).toBeGreaterThan(1);
  await footer.getByRole('button',{name:'Review rejected saves',exact:true}).click();
- const modal=page.getByRole('dialog',{name:'Preserved edit proposals',exact:true}),article=modal.locator('article').filter({hasText:`Fixture permanent annotation rejection ${status}`});
+ const modal=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true}),article=modal.locator('article').filter({hasText:`Fixture permanent annotation rejection ${status}`});
  await expect(article.locator('pre')).toHaveText(JSON.stringify(original.payload,null,2));
  const downloadPromise=page.waitForEvent('download');await article.getByRole('button',{name:'Export proposal',exact:true}).click();
  const download=await downloadPromise,stream=await download.createReadStream(),chunks=[];expect(stream).toBeTruthy();for await(const chunk of stream)chunks.push(chunk);

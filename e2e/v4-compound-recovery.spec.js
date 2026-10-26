@@ -73,7 +73,7 @@ test('offline overlapping edit stays an explicit conflict after reload with both
     await expect.poll(async()=> (await work.read()).conflicts?.filter(conflict=>conflict.status==='open').length||0).toBe(1);
     expect((await work.read()).state.sequence).toBe(authoritative);
     await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();
-    await page.getByRole('button',{name:/Review edit conflicts/}).click();
+    await page.getByRole('button',{name:/Recovery & conflicts/}).click();
     await expect(page.getByRole('button',{name:'Keep current DNA',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Keep current DNA',exact:true}).click();
     await expect.poll(async()=> (await work.read()).conflicts.filter(conflict=>conflict.status==='open').length).toBe(0);
