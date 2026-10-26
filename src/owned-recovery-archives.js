@@ -22,13 +22,13 @@ export function createOwnedRecoveryArchives({identity,isCurrent,store=workspaceF
     const raw=backend.getItem(key);if(!current())return unavailable();
     if(typeof raw!=='string'){partial=true;continue;}
     const bytes=raw.length>pageBytes?null:new TextEncoder().encode(raw).length;
-    if(bytes===null||bytes>pageBytes){partial=true;records.push({entry:null,archivedAt:null,token:null,reason:'This original exceeds the existing bounded archive inspection size. Its stored bytes remain unchanged.'});continue;}
+    if(bytes===null||bytes>pageBytes){partial=true;records.push({key,owner:{userId:actor,workspaceId:workspace},entry:null,archivedAt:null,token:null,reason:'This original exceeds the existing bounded archive inspection size. Its stored bytes remain unchanged.'});continue;}
     if(used+bytes>pageBytes){partial=true;nextIndex=index;break;}used+=bytes;
     const token=Object.freeze({});captures.set(token,{key,raw});
     let entry=null,archivedAt=null,reason=null;
     try{const value=JSON.parse(raw);archivedAt=value.archivedAt;if(!Number.isFinite(archivedAt)||!['conflict','rejected'].includes(value.status))throw Error('Unsupported archive metadata');entry=readRecoveryEntry(value);if(prefix+entry.key!==key||entry.request.userId!==actor||entry.request.workspaceId!==workspace)throw Error('Archive identity mismatch');}
     catch{entry=null;archivedAt=null;reason='Unrecognized archived original retained unchanged. Export its original bytes for review.';partial=true;}
-    records.push({entry,archivedAt,token,reason});
+    records.push({key,owner:{userId:actor,workspaceId:workspace},entry,archivedAt,token,reason});
    }
    if(!current())return unavailable();
    if(backend.length!==length)partial=true;

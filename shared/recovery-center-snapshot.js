@@ -50,6 +50,9 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
   if(conflict.status!=='open'){sourceStates.serverConflicts=false;issues.push('A server conflict status is unsupported.');}
  }
  for(const archive of rows(archives,'records')){
+  if(archive?.entry===null&&belongs(archive.owner)){
+   const original=item('archive-unknown:'+archive.key,'unrecognized-archive',archive,{status:'unrecognized-archived-original',recommendedAction:archive.token?'export-archive':'inspect-storage-limit'});add(original,['archived','needsAttention']);sourceStates.archives=false;continue;
+  }
   if(!belongs(archive?.entry?.request))continue;
   const entry=archive.entry,request=entry.request;add(item('archive:'+entry.key,'archived-original',archive,{actorId:request.userId,originalAction:request.type,target:target(request.payload),status:'archived-locally',archivedAt:archive.archivedAt,recommendedAction:'export-archive'}),['archived']);
  }
