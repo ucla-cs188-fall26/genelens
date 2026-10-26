@@ -5,7 +5,7 @@ import OriginalOperationRecovery from './OriginalOperationRecovery.jsx';
 import PreservedConflictApplication from './PreservedConflictApplication.jsx';
 
 export default function RecoveryConflictDialog({store,identity,readLocalEntries,conflicts,range,readOnly,events=[],syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportAll,onExportEntry,onArchive,onResolve,onPrepareConflict,onConfirmConflict,reviewScope,onClose}) {
-  return <Modal title="Preserved edit proposals" onClose={onClose}>
+  return <Modal title="Recovery & conflicts" onClose={onClose}>
     <RecoveryInventory store={store} identity={identity}>{recoveryCount=>{
       let entries=[],inventoryError='';
       if(recoveryCount>0)try{entries=readLocalEntries();if(!Array.isArray(entries))throw Error('Invalid local journal inventory');}catch(error){entries=[];inventoryError=error.message;}

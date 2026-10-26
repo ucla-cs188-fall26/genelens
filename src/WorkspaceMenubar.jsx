@@ -38,6 +38,7 @@ function resolveTree(node,resolveCommand,readCommand){
 }
 
 export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onRenameWorkspace,onOpenControls,onImport,onCopy,onExportCenter,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onActivity,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
+  const serverConflicts=Number.isSafeInteger(conflictCount)&&conflictCount>=0?`${conflictCount} server conflict${conflictCount===1?'':'s'}`:'server conflict count unavailable';
   const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
@@ -56,7 +57,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button {...menuRoute('onEditDNA')} onClick={onEditDNA}><Scissors size={14} />Edit DNA directly</button>
             <button {...menuRoute('onUndo',false)} onClick={()=>onUndo(false)}>Undo my last change <kbd>Ctrl Z</kbd></button>
             <button {...menuRoute('onUndo',true)} onClick={()=>onUndo(true)}>Redo my change <kbd>Ctrl Shift Z</kbd></button>
-            <button {...menuRoute('onConflicts')} onClick={onConflicts}>Review edit conflicts ({conflictCount})</button>
+            <button {...menuRoute('onConflicts')} onClick={onConflicts}>Recovery & conflicts ({serverConflicts})</button>
             <button {...menuRoute('onAdvancedEditor')} onClick={onAdvancedEditor}><Settings2 size={14} />Advanced range editor</button>
             <button {...menuRoute('onActivatePanel','history')} onClick={()=>onActivatePanel("history")}><History size={14} />History & replay</button>
           </StudioMenu>

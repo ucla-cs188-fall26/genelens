@@ -22,7 +22,7 @@ const rows=[
  ['edit.dna','Edit DNA directly','Edit','sequence bases replace insert delete','edit'],
  ['edit.undo','Undo my last change','Edit','undo transaction','edit'],
  ['edit.redo','Redo my change','Edit','redo transaction','edit'],
- ['recovery.open','Review edit conflicts','Edit','recovery pending originals failed saves'],
+ ['recovery.open','Recovery & conflicts','Edit','recovery pending originals failed saves review edit conflicts preserved proposals original requests outcome unknown sketch highlight motif operation operations'],
  ['edit.advanced','Advanced range editor','Edit','bulk exact sequence range'],
  ['history.open','History & replay','Edit','versions compare restore open history timeline'],
  ['layout.studio','Switch to Studio','View','layout workbench'],
