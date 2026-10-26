@@ -40,7 +40,7 @@ test('production menubar retains every menu/action, tool/peer identity and busy 
  for(const label of ['Pin between bases','Highlight interval','Anchored text','Locus sketch','View sketch'])byText(label).props.onClick();
  assert.deepEqual(calls,[['onUndo',false],['onUndo',true],['onActivatePanel','history'],['onFollow','peer'],['onRequestLayout','studio'],['onRequestLayout','immersive'],['onActivatePanel','analysis'],...['pin','highlight','text','draw','view-sketch'].map(mode=>['onChooseTool',mode])]);
  assert.equal(all.filter(n=>n.type==='button'&&n.props['data-workspace-command']?.startsWith('annotate.')&&n.props.disabled).length,6);
- assert.ok(text(tree).includes('Dark theme'));assert.ok(text(tree).includes('Allow motion'));assert.ok(text(tree).includes('Review edit conflicts (3)'));
+ assert.ok(text(tree).includes('Dark theme'));assert.ok(text(tree).includes('Allow motion'));assert.ok(text(tree).includes('Recovery & conflicts (3 server conflicts)'));
  assert.match(byText('Export DNA FASTA').props.title,/saved working construct/);
  const replay=await render({replaying:true,busy:''});assert.match(replay.find(n=>n.type==='button'&&text(n).startsWith('Export DNA FASTA')).props.title,/historical snapshot/);
  const actualSource=await readFile(new URL('../src/WorkspaceMenubar.jsx',import.meta.url),'utf8');assert.match(actualSource,/key=\{peer\.connectionId\|\|peer\.user\.id\}/);assert.match(actualSource,/<button key=\{id\}.*menuRoute\('onActivatePanel',id\)/);

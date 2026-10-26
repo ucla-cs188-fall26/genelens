@@ -73,13 +73,13 @@ test('annotation guide distinguishes unsaved cancellation, pending Save and unco
 
 test('annotation recovery guidance is append-only and names the actual original-operation destination',async()=>{
  const menu=await readFile(new URL('../src/WorkspaceMenubar.jsx',import.meta.url),'utf8'),dialog=await readFile(new URL('../src/RecoveryConflictDialog.jsx',import.meta.url),'utf8'),original=await readFile(new URL('../src/OriginalOperationRecovery.jsx',import.meta.url),'utf8');
- assert.match(menu,/Review edit conflicts/);assert.match(dialog,/title="Preserved edit proposals"/);assert.match(original,/Original save operations/);assert.match(original,/Resume syncing original operations/);assert.match(original,/Retry original operations/);
+ assert.match(menu,/Recovery & conflicts/);assert.match(dialog,/title="Recovery & conflicts"/);assert.match(original,/Original save operations/);assert.match(original,/Resume syncing original operations/);assert.match(original,/Retry original operations/);
  for(const level of ['beginner','intermediate','advanced']){
   const steps=tutorialSteps({level,goals:['annotate']}).filter(step=>step.goal==='annotate');
   assert.deepEqual(steps.slice(0,4).map(step=>[step.id,step.title]),[['annotate-0','Choose a target'],['annotate-1','Place a note'],['annotate-2','Finish or recover a highlight'],['annotate-3','Manage saved notes']]);
   assert.deepEqual(steps.slice(4).map(step=>step.id),['annotate-4','annotate-5','annotate-6']);
   const body=steps.slice(4).map(step=>step.body).join(' ');
-  for(const label of ['Edit > Review edit conflicts','Preserved edit proposals','Original save operations','Resume syncing original operations','Retry original operations'])assert.ok(body.includes(label));
+  for(const label of ['Edit > Recovery & conflicts','Recovery & conflicts','Original save operations','Resume syncing original operations','Retry original operations'])assert.ok(body.includes(label));
   assert.match(body,/Outcome unknown.*not proof that nothing was saved/);assert.match(body,/Copy the original reference/);assert.match(body,/do not recreate the same annotation/);assert.match(body,/issued requests are not cancelled and may still complete/);assert.match(body,/genuinely new target or recipe is a new intent/);assert.match(body,/session-only preparation may not survive reload/);
  }
  assert.ok(!tutorialSteps({level:'advanced',goals:['explore']}).some(step=>step.goal==='annotate'));
