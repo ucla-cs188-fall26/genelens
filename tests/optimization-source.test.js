@@ -6,6 +6,7 @@ import * as runs from '../shared/analysis-run.js';
 import {verifiedOptimizationSource,declaredCodonSourceContext,optimizationExecutionContext} from '../shared/optimization-source.js';
 import {transcriptContext} from '../shared/transcript-consequences.js';
 import {codonContextBinding} from '../shared/analysis-binding.js';
+import {codonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';
 import {motifMatchesWorkspace} from '../src/annotation-provenance.js';
 import {resultLayers} from '../shared/result-layers.js';
 import {motifNavigationTargets} from '../shared/result-navigation.js';
@@ -26,7 +27,7 @@ test('production optimization callback detaches foreign templates and standalone
  const source=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8'),body=source.slice(source.indexOf('  async function run()'),source.indexOf('  async function useRegion()')),state=loaded('ATGGCT',0);
  for(const [kind,input,output,linked] of [['motif',{sequence:'CCCCCC',pattern:'CC'},null,false],['motif',{sequence:state.sequence,pattern:'ATG'},null,true],['primer',{sequence:'CCCCCC',candidates:[]},{status:'completed',selected:[]},false],['primer',{sequence:state.sequence,candidates:[{id:'foreign',start:0,end:6,forward:'CC',reverse:'CC'}]},{status:'completed',selected:[]},false],['primer',{sequence:state.sequence},{status:'completed',selected:[]},true],['codon',{protein:'MA'},{status:'completed',sequence:'ATGGCT'},false],['codon',{sequence:state.sequence,protein:'FF'},{status:'completed',sequence:'TTTTTT'},false],['codon',{sequence:state.sequence,protein:'MA'},{status:'completed',sequence:'ATGGCC'},true]]){
   let manifest,resultSource,result,record,inputIntents=0;const env={...runs,verifiedOptimizationSource,onInputIntent:()=>{inputIntents++;return 'captured-presentation';},kind,input:JSON.stringify(input),state,workspaceId:'source-workspace',mutationBlocked:false,busy:false,binding:{preparing:false,ownership:{$dataset:'user-supplied'}},capturePermission:()=>()=>true,setBusy(){},setResult:value=>{result=value;},setRunManifest:value=>{manifest=value;},setResultInput(){},setResultSource:value=>{resultSource=value;},authorization:{trigger:'user'},activeTool:{current:{matches:()=>false}},workspaceJobs:{refresh(){}},findOutstandingAnalysis:async()=>null,isSyntheticPopulation:()=>false,api:async()=>output||motifs(input),onRecord:async(_type,value)=>{record=value;},onError:message=>{throw Error(message);}};
-  Object.assign(env,{captureOptimizationInvocation,workspaceRevision:1,historyToken:{eventCount:1,headEventId:'source-load'}});
+  Object.assign(env,{codonEligibility:codonOptimizerEligibility(input),captureOptimizationInvocation,workspaceRevision:1,historyToken:{eventCount:1,headEventId:'source-load'}});
   // Source-placement unit explicitly owns its current extracted callback.
   Object.assign(env,{ownsDispatch:()=>true,historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}});
   await Function(...Object.keys(env),body+';return run;')(...Object.values(env))();assert.equal(manifest.scope,linked?'sequence':'scenario',kind);assert.equal(Boolean(manifest.source),linked);assert.equal(Boolean(resultSource),linked);assert.deepEqual(record.input,input);assert.deepEqual(manifest.inputs,input);assert.equal(inputIntents,1);

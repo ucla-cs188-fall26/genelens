@@ -27,7 +27,9 @@ test('actual permitted human Run consumes newer producer intent before asynchron
   // This extracted producer-intent unit starts with a current permitted owner;
   // actual strict actor retirement is exercised by mounted panel cohorts.
   const calls=[],env={preparationReady:()=>true,ownsDispatch:()=>true,mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent'),historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}};
+  env.codonEligibility=codonOptimizerEligibility(JSON.parse(env.input));
   const run=Function('env',`with(env){${prefix};return run;}`)(env);await run();assert.deepEqual(calls,['intent']);
   env.mutationBlocked=true;await run();assert.deepEqual(calls,['intent']);env.mutationBlocked=false;env.unresolvedRunBlocksSubmission=()=>true;await run();assert.deepEqual(calls,['intent']);
  }
 });
+import {codonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';

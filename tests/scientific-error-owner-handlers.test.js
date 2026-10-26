@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {settleOriginalTerminalStatus} from '../src/use-history-inspection-intent.js';
+import {codonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';
 const app=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8'),research=await readFile(new URL('../src/ResearchPanel.jsx',import.meta.url),'utf8'),optimization=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8');
 function body(source,start,end){const first=source.indexOf(start),last=source.indexOf(end,first);assert.ok(first>=0&&last>first);return source.slice(first,last);}
 function boundary(){const session=createModalSession(modalOwnerKey('u','A')),errors=[],env={user:{id:'u'},work:{id:'A'},statusIdentity:{current:{userId:'u'}},workRef:{current:{id:'A'}},isCurrentModalSession:token=>session.isCurrent(token),fail:message=>errors.push(message)};
@@ -24,6 +25,7 @@ test('actual deferred research/optimization run catches preserve current failure
   // Mirror current action-owner retirement; do not grant another actor/workspace
   // a generic compatibility predicate. Input-only changes retain original owner.
   env.ownsDispatch=()=>f.env.workRef.current.id==='A'&&f.env.statusIdentity.current.userId==='u'&&toolCurrent;
+  env.codonEligibility=codonOptimizerEligibility(JSON.parse(env.input));
   const run=Function('env',`with(env){${body(source,'  async function run()',end)};return run;}`)(env),pending=run();
   for(let i=0;i<5&&!requests.length;i++)await Promise.resolve();assert.equal(requests.length,1);
   if(change==='workspace')f.env.workRef.current={id:'B'};if(change==='actor')f.env.statusIdentity.current={userId:'v'};if(change==='input')f.session.intent();if(change==='tool')toolCurrent=false;

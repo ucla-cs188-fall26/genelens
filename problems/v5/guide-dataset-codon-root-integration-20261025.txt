@@ -1,0 +1,46 @@
+V5 guide datasets and codon scientific eligibility — root evidence
+
+Guide dataset candidate2c990056 integrateda2fbec86. Actual target coverage and
+supplied candidate off-target/efficiency scores use explicit row updates under
+the original private input receipt/actor/source guard. Full dataset retained;
+20-row presentation paging exposes all rows. Unrelated JSON bytes unchanged.
+Root11files66PASS1285.7282ms, v5-root-guide-dataset-integration-20261025-a.log.
+
+Real browser first run v5-root-guide-dataset-browser-20261025-a was STOPPED,
+not completed/passed. First case reached original120s timeout waiting for exact
+target field name. Actual snapshot showed wrapping label included explanatory
+text/Update button. After that proved shared failure, stopped only verified CLI
+33424 and its captured descendant processes; session50381 terminalexit-1.
+Artifacts retained. Second case reports interrupted0ms, not another full timeout.
+No pass-count/full-run claim from this incomplete run.
+Candidatecc0009fe integrated3f49047e fixes product accessible names and links
+unchanged scientific help via unique aria-describedby. Tests remain exact names;
+no hidden locator/forced click/deadline increase. Root3files21PASS601.8507ms,
+v5-root-guide-dataset-labels-20261025-a.log.
+
+Production build exit0 /14.89s, existing >1200kB warning retained,
+v5-root-guide-codon-build-20261025-a.log. Same8 browser cases rerun after source
+fix in fresh v5-root-guide-dataset-browser-20261025-b:8PASS20.6s. Four modes x
+Studio/Immersive exercise scalar drafts, explicit target coverage, next page to
+candidate21 and explicit tail score update. Exact complete expected JSON preserves
+unknown large integer/duplicate bytes, memberships and all unedited rows. No
+optimizer POST/edit/analysis event or working DNA/reference/annotation changes.
+Original real production server, fresh isolated data,1worker,0retry, deadlines.
+
+Scientific bug: alternate/unresolved codon interpretation silently reached fixed
+Standard-code solver. Genuine red48c89d20 and source25de6a00 integrated51722d40/
+53fb68bd. Shared eligibility now rejects incompatible geneticCode/translationTable
+and retained transcript code at direct solver and actual route BEFORE scientific
+dispatch. Actual UI Run/policy controls show reason and refuse. Supported implicit/
+explicit code1 outputs preserved. No alternate-code conversion claimed.
+Initial root5files66P1F1325.7938ms: extracted legacy callback fixture omitted new
+codonEligibility binding. Fixture now supplies ACTUAL eligibility of its original
+input; no unconditional true stub or original assertion removal.
+Final5files67PASS1160.5382ms, v5-root-codon-code-eligibility-20261025-b.log.
+Two adjacent extracted producer fixtures likewise supplied actual eligibility;
+3files7PASS258.8068ms, v5-root-codon-source-fixtures-20261025-a.log.
+
+All evidence under D:/BioLens-Verification-Archive/audits/. No native codon
+workflow, all18 optimizer/fullV5/device/AT/human or classifier timeout closure
+is established by these scoped checks. App loading/canonical activation remains
+separate work. Original full requirements and thresholds remain intact.
