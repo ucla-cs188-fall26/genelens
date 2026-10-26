@@ -71,13 +71,14 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  const consumeReview=(ticket,invoke)=>{
   const captured=request.current;
   if(!captured||captured.ticket!==ticket||typeof invoke!=='function')return false;
-  const passive=()=>request.current===captured&&captured.entry===entry&&captured.intent===intent.current&&captured.sourceOwner===sourceScope?.owner&&store.receiptCurrent(captured.fieldReceipt)&&(captured.writeReceipt?selectionIntent.isWriteReceiptCurrent(captured.writeReceipt,writer):selectionIntent.isCurrent(captured.target))&&range.start===captured.range.start&&range.end===captured.range.end;
+  const passive=(consumed=false)=>(consumed?request.current===null:request.current===captured)&&captured.entry===entry&&captured.intent===intent.current&&captured.sourceOwner===sourceScope?.owner&&store.receiptCurrent(captured.fieldReceipt)&&(captured.writeReceipt?selectionIntent.isWriteReceiptCurrent(captured.writeReceipt,writer):selectionIntent.isCurrent(captured.target))&&range.start===captured.range.start&&range.end===captured.range.end;
   if(!passive()||!live()||!passive())return false;
   request.current=null; // Consume before external preparation; never issue DNA.
-  invoke(captured.mode);return true;
+  invoke(captured.mode);return passive(true)&&live()&&passive(true);
  };
  const retireReview=()=>{
-  if(committed.current?.entry!==entry||committed.current.sourceOwner!==sourceScope?.owner||!currentSource())return false;
+  const owner=committed.current;
+  if(owner?.entry!==entry||owner.sourceOwner!==sourceScope?.owner||!currentSource()||committed.current!==owner||store.actorVersion()!==epoch)return false;
   invalidate();return true;
  };
  return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope,requestReview,consumeReview,retireReview,reviewRequest:request.current?.ticket??null};
