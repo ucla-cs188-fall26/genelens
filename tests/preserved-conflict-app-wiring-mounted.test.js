@@ -13,6 +13,8 @@ import {workspaceHasMember} from '../shared/workspace-membership.js';
 import {bindFollowLocalCommands} from '../shared/follow-input-intent.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
+import {createOwnedConflictReferences} from '../src/owned-conflict-references.js';
 import {createConflictResolutionAttempts} from '../src/conflict-resolution-attempts.js';
 import {useAdvancedEditScope} from '../src/use-advanced-edit-scope.js';
 import {initialState,applyAction} from '../shared/model.js';
@@ -31,7 +33,8 @@ const historyHook=Function('React','e','const{useState}=React;with(e){return ('+
 const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText({props:node.props}).trim()===label);
 async function fixture(run){
  const verified=createVerifiedToolActor('actor'),initial=initialState(),load={id:'load',type:'load',revision:1,userId:'actor',payload:{genome:'custom',chrom:'SIMULATED',start:1000,sequence:'AACCGGTTAACC',source:'SIMULATED'}},conflict={id:'canonical-conflict',status:'open',actor:'actor',parentRevision:0,operationId:'original',payload:{start:0,end:1,sequence:'TT'}},work={id:'work-A',owner:'actor',members:[{id:'actor'}],roles:{actor:'owner'},initial,state:applyAction(initial,load),events:[load],revision:1,conflicts:[conflict]},modalOwner=createModalSession('actor:work-A'),auth={phase:'verified',userId:'actor'};
- const f={conflictAttempts:createConflictResolutionAttempts(),work,workRef:{current:work},statusIdentity:{current:{workspaceId:work.id,userId:'actor'}},authIdentity:{current:auth},loadGeneration:{current:1},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},selectionIntent:createSelectionIntent(),scientificTaskOwner:{},modal:'conflicts',modalOwner,verified,calls:[],accepted:[],failures:[],follow:0,commands:null,scope:null,historySetter:null};
+ const referenceData=new Map(),referenceStorage={getItem:key=>referenceData.get(key)??null,setItem:(key,value)=>referenceData.set(key,value)},referenceStore=createWorkspaceFieldStore({requireActor:true,storage:()=>referenceStorage});referenceStore.activateActor('actor');
+ const f={referenceStore,referenceStorage,conflictAttempts:createConflictResolutionAttempts(),work,workRef:{current:work},statusIdentity:{current:{workspaceId:work.id,userId:'actor'}},authIdentity:{current:auth},loadGeneration:{current:1},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},selectionIntent:createSelectionIntent(),scientificTaskOwner:{},modal:'conflicts',modalOwner,verified,calls:[],accepted:[],failures:[],follow:0,commands:null,scope:null,historySetter:null};
  const scene={},sceneRef={current:scene},previous=globalThis.fetch;globalThis.fetch=async(url,options)=>{f.calls.push({url,body:JSON.parse(options.body)});return new Response(JSON.stringify({workspace:f.workRef.current}),{status:200});};
  try{await mountedChrome('RecoveryConflictDialog',{},context=>run({...context,f,button:label=>button(context.env,label)}),{useProps:()=>{
   const [historyIndex,rawSetHistoryIndex]=useState(null),conflictHistoryIntent=useRef({}),advancedScopeControls=useRef(null),user={id:'actor'},state=f.work.state,readOnlyProject=false;
@@ -40,9 +43,9 @@ async function fixture(run){
   advancedScopeControls.current=useAdvancedEditScope({owner:scene,work:f.work,actorId:user.id,authSession:f.authIdentity.current,generation:f.loadGeneration.current,historyIndex,selectionIntent:f.selectionIntent,open:false,writeOpen:()=>{},readCurrent:()=>null});
   const setHistoryIndex=historyHook(React,base);f.historySetter=setHistoryIndex;base.setHistoryIndex=setHistoryIndex;
   base.canDispatchWorkspaceRecovery=()=>{const current=f.workRef.current,actor=f.statusIdentity.current?.userId;return !!current&&!!actor&&f.committedDraftAcceptance.current?.historyIndex===null&&f.navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');};
-  f.scope=scopeHook(React,base);base.conflictReviewScope=f.scope;
+  f.scope=scopeHook(React,base);base.conflictReviewScope=f.scope;const capturedScope=f.scope;base.conflictReferences=React.useMemo(()=>createOwnedConflictReferences({store:f.referenceStore,workspaceId:f.work.id,userId:'actor',isCurrent:()=>capturedScope.isCurrent(capturedScope.owner),storage:()=>f.referenceStorage}),[capturedScope.owner]);
   const make=wrapper(buildWorkspaceRevisionCommands,(commands,names)=>bindFollowLocalCommands(commands,names,()=>{f.follow++;}));base.createWorkspaceRevisionCommands=make;f.commands=factoryCall(base);for(const name of boundNames)base[name]=f.commands[name];
-  const actual={};for(const name of ['onResolve','onPrepareConflict','onConfirmConflict','reviewScope','readConflictAttempt','subscribeConflictAttempts','conflictAttemptsSnapshot','onReadConflictStatus','readOnly','onClose'])if(attributes.has(name))actual[name]=attributes.get(name)(base);
+  const actual={};for(const name of ['onResolve','onPrepareConflict','onConfirmConflict','reviewScope','readConflictAttempt','subscribeConflictAttempts','conflictAttemptsSnapshot','onReadConflictStatus','conflictReferences','readOnly','onClose'])if(attributes.has(name))actual[name]=attributes.get(name)(base);
   return {store:createActionStatus(()=>({workspaceId:work.id,userId:'actor'})),identity:{workspaceId:work.id,userId:'actor'},readLocalEntries:()=>[],conflicts:f.work.conflicts,range:base.range,events:f.work.events,...actual};
  }});}finally{globalThis.fetch=previous;verified.retire();}
 }
@@ -63,3 +66,5 @@ test('actual App captured confirmation refuses strict actor retirement, modal AB
   change(f);await act(async()=>confirm());assert.equal(f.calls.length,0);assert.equal(f.follow,0);
  });
 });
+
+test('actual App READ scope retains member inspection while viewer/history cannot issue',()=>fixture(async({f,render})=>{f.work.owner='other';f.work.roles.actor='viewer';assert.equal(f.scope.isCurrent(f.scope.owner),false);assert.equal(f.scope.isReadCurrent(f.scope.owner),true);assert.equal(f.commands.preparePreservedConflict(f.work.conflicts[0],{isReviewCurrent:()=>true}).prepared,false);await act(async()=>f.historySetter(1));assert.equal(f.scope.isCurrent(f.scope.owner),false);assert.equal(f.scope.isReadCurrent(f.scope.owner),true);assert.equal(f.calls.length,0);f.authIdentity.current={phase:'verified',userId:'actor'};assert.equal(f.scope.isReadCurrent(f.scope.owner),false);}));
