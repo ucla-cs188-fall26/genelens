@@ -59,3 +59,17 @@ committed leaf event owner (raw owner/target/permission/strand/replacement) befo
 starting any request; permission-disabled pending preparation is not consumed.
 No use-advanced-edit-review source changes. Include BOTH successor commits.
 Exact same eleven-file cohort now88PASS (see cohort-c log for exact duration).
+
+Source-reset additions:5a8a1ae5 actual canonical source change with same physical
+field key0P1F2124.7615ms;330c4582 tests/0c236a1b source introduces required
+sourceIdentity prop. Then Root found presentation owner included in that identity:
+66588a05 actual hook+leaf0P2F320.209ms;2fea5153 separates physicalIdentity from
+presentation READ owner. Include all five commits before App activation.
+Final same eleven-file cohort91PASS1329.9351ms, diffcheck pass, cohort-e log.
+Physical identity includes actual actor/authSession/epoch/work/load/source/history,
+EXCLUDES modal/presentation owner and opening. READ/review source owner still
+captures modal/presentation owner. UI own-write raw carry matches physical identity;
+review continuation remains captured strict sourceScope/opening, never crosses a
+modal owner change. The physical raw key remains metadata-only, not authority.
+Exact App/native source plan9dfb0a78 with correction8678a638; interpret its earlier
+sourceOwner wording using the physicalIdentity distinction above.
