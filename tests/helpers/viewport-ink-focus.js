@@ -3,7 +3,7 @@ import {mountedChrome} from './mounted-workspace-chrome.js';
 import {createModalFocusOwner} from '../../src/modal-focus-owner.js';
 
 /** Real ink component/hooks; controlled native refs/focus/RAF, not browser proof. */
-export async function viewportInkFocus(props,run,{strict=false}={}){
+export async function viewportInkFocus(props,run,{strict=false,component='ViewportInkList'}={}){
  const previous={document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame},nodes=new Set(),focuses=[],reveals=[],listeners=new Map(),frames=new Map(),Parent=createContext(null);let sequence=0,onReveal=null,parentLayer=null,modalRoot=null,modalClose=null;
  const doc={body:{isConnected:true},activeElement:null,defaultView:{getComputedStyle:node=>({visibility:node.visibility||'visible'})},querySelectorAll(selector){if(modalRoot&&selector==='[role="dialog"][aria-modal="true"]')return modalRoot.isConnected?[modalRoot]:[];if(modalRoot&&selector==='[aria-label="Search genome"],.scene canvas,[data-modal-focus-fallback]')return [];throw Error('No global focus query is allowed');},addEventListener(type,callback){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(callback);},removeEventListener(type,callback){listeners.get(type)?.delete(callback);if(!listeners.get(type)?.size)listeners.delete(type);}};doc.activeElement=doc.body;
  const notify=node=>{doc.activeElement=node;for(const listener of [...listeners.get('focusin')||[]])listener({target:node});};
@@ -34,6 +34,6 @@ export async function viewportInkFocus(props,run,{strict=false}={}){
   return {handoff:()=>parentLayer.handoff(),close:modalClose};
  }
  const external=()=>({isConnected:true,focus(){notify(this);}});
- try{return await mountedChrome('ViewportInkList',props,({env,render})=>run({env,render,doc,focuses,reveals,setRevealObserver:callback=>{onReveal=callback;},listeners,frames,external,attachParentModal,flush}),{hostFactory:()=>host,wrap:(Component,value)=>strict?React.createElement(React.StrictMode,null,React.createElement(Component,value)):React.createElement(Component,value)});}
+ try{return await mountedChrome(component,props,({env,render})=>run({env,render,doc,focuses,reveals,setRevealObserver:callback=>{onReveal=callback;},listeners,frames,external,attachParentModal,flush}),{hostFactory:()=>host,wrap:(Component,value)=>strict?React.createElement(React.StrictMode,null,React.createElement(Component,value)):React.createElement(Component,value)});}
  finally{if(parentLayer){parentLayer.release();modalRoot.isConnected=false;modalClose.isConnected=false;flush();}for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 }
