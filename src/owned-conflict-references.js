@@ -6,11 +6,11 @@ export function createOwnedConflictReferences({store,workspaceId,userId,isCurren
  const epoch=store.actorVersion(),owner=JSON.stringify([userId,workspaceId]),identity=Object.freeze({workspaceId,userId}),entry=store.acquire(owner,CONFLICT_REFERENCE_PANEL,'input',null);
  const owned=()=>store.actorAvailable(userId)&&store.actorVersion()===epoch&&entry.actor===userId&&entry.epoch===epoch;
  if(!owned())return null;
- const claims=new WeakMap();let initialFault=null,initialRaw=null,lastReceipt=store.receipt(entry),version=0;
+ const claims=new WeakMap();let parsedCache=null,initialFault=null,initialRaw=null,lastReceipt=store.receipt(entry),version=0;
  try{const text=storage().getItem(entry.storageKey);if(text!==null){if(typeof text!=='string'||text.length>262144)initialFault='Original reference storage exceeds the existing field limit.';else{const wrapper=JSON.parse(text);if(wrapper?.version!==2||!Object.hasOwn(wrapper,'value')||JSON.stringify(wrapper.value)!==JSON.stringify(store.value(entry))){initialFault='Original reference storage is unrecognized and was not replaced.';initialRaw=text;}}}}catch{initialFault='Original reference storage cannot be read; no new resolution can be issued.';}
  if(!owned())return null;
  const current=()=>{try{return owned()&&isCurrent()===true&&owned();}catch{return false;}};
- function readAll(){if(!owned())return {status:'unavailable',reason:'This original-reference owner is no longer current.'};if(initialFault||entry.storageError)return {status:'unknown',reason:initialFault||'Original reference storage is unavailable.',raw:initialRaw};return readConflictResolutionReferences(store.value(entry),identity);}
+ function readAll(){if(!owned())return {status:'unavailable',reason:'This original-reference owner is no longer current.'};if(initialFault||entry.storageError)return {status:'unknown',reason:initialFault||'Original reference storage is unavailable.',raw:initialRaw};const receipt=store.receipt(entry),value=store.value(entry);if(parsedCache?.receipt===receipt&&parsedCache.value===value)return parsedCache.parsed;const parsed=readConflictResolutionReferences(value,identity);if(owned()&&store.receiptCurrent(receipt))parsedCache={receipt,value,parsed};return parsed;}
  function read(conflict){const parsed=readAll();if(parsed.status==='absent')return null;if(parsed.status!=='known')return unavailable(parsed.reason||'Original references are unrecognized; inspect or export them before another choice.');return parsed.record.originals.some(value=>value.conflictId===conflict?.id)?unavailable('The original resolution is retained with an unconfirmed outcome. Read saved status before another choice.'):null;}
  function storedExactly(record,receipt){
   if(!owned()||!store.receiptCurrent(receipt)||store.value(entry)!==record||!entry.saved||entry.storageError)return false;
@@ -21,8 +21,8 @@ export function createOwnedConflictReferences({store,workspaceId,userId,isCurren
   let reference,record;try{reference=makeConflictResolutionReference(input);if(input.workspaceId!==workspaceId||input.actor!==userId)return null;const originals=parsed.record?.originals||[];if(originals.some(value=>value.conflictId===reference.conflictId))return null;record=makeConflictResolutionReferences(identity,[...originals,reference]);}catch{return null;}
   const before=store.value(entry),beforeReceipt=store.receipt(entry);if(!current()||!store.receiptCurrent(beforeReceipt)||store.value(entry)!==before)return null;
   let wrote=false,receipt;try{receipt=store.setWithReceipt(entry,value=>{if(!owned()||value!==before)return value;wrote=true;return record;});}catch{return null;}
-  if(!wrote||!storedExactly(record,receipt)||!current()||!storedExactly(record,receipt))return null;
-  const token=Object.freeze({});claims.set(token,{record,receipt,reference});return token;
+  if(!wrote||!receipt)return null;const token=Object.freeze({});claims.set(token,{record,receipt,reference});
+  if(!storedExactly(record,receipt)||!current()||!storedExactly(record,receipt)){abandon(token);return null;}return token;
  }
  function claimCurrent(token){const claim=claims.get(token);return !!claim&&storedExactly(claim.record,claim.receipt)&&current()&&storedExactly(claim.record,claim.receipt);}
  function abandon(token){
@@ -39,5 +39,5 @@ export function createOwnedConflictReferences({store,workspaceId,userId,isCurren
   if(!current())return {status:'unavailable'};const receipt=store.receipt(entry);
   try{const text=storage().getItem(entry.storageKey);if(typeof text!=='string'||text.length>262144)return {status:'unavailable'};if(initialRaw!==null?text!==initialRaw:JSON.stringify(JSON.parse(text).value)!==JSON.stringify(store.value(entry)))return {status:'stale'};if(!current()||!store.receiptCurrent(receipt))return {status:'stale'};return {status:'ready',text};}catch{return {status:'unavailable'};}
  }
- return Object.freeze({read,readAll,retain,claimCurrent,abandon,reconcile,exportOriginal,isCurrent:current,subscribe(listener){if(!owned())return()=>{};const stop=store.subscribe(entry,listener),actorStop=store.subscribeActor(listener);return()=>{stop();actorStop();};},getSnapshot(){const next=owned()?store.receipt(entry):null;if(next!==lastReceipt){lastReceipt=next;version++;}return version;}});
+ return Object.freeze({read,readAll,retain,claimCurrent,claimOwned(token){const claim=claims.get(token);return !!claim&&owned()&&store.receiptCurrent(claim.receipt)&&store.value(entry)===claim.record&&entry.saved&&!entry.storageError;},abandon,reconcile,exportOriginal,isCurrent:current,subscribe(listener){if(!owned())return()=>{};const stop=store.subscribe(entry,listener),actorStop=store.subscribeActor(listener);return()=>{stop();actorStop();};},getSnapshot(){const next=owned()?store.receipt(entry):null;if(next!==lastReceipt){lastReceipt=next;version++;}return version;}});
 }

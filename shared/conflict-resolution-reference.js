@@ -18,7 +18,7 @@ export function makeConflictResolutionReference(input){
 }
 export function makeConflictResolutionReferences(identity,originals=[]){
  if(!keys(identity,['workspaceId','userId'])||!id(identity.workspaceId)||!id(identity.userId)||!Array.isArray(originals)||originals.length>JOURNAL_LIMITS.entries||originals.some(value=>!valid(value))||new Set(originals.map(value=>value.conflictId)).size!==originals.length)throw Error('Original conflict references are invalid or full.');
- const record={schema:CONFLICT_REFERENCE_SCHEMA,identity:{...identity},originals:originals.map(value=>({...value}))};if(new TextEncoder().encode(JSON.stringify(record)).length>limit)throw Error('Original conflict references exceed existing local field capacity.');return record;
+ const record=Object.freeze({schema:CONFLICT_REFERENCE_SCHEMA,identity:Object.freeze({...identity}),originals:Object.freeze(originals.map(value=>Object.freeze({...value})))});if(new TextEncoder().encode(JSON.stringify(record)).length>limit)throw Error('Original conflict references exceed existing local field capacity.');return record;
 }
 export function readConflictResolutionReferences(value,identity){
  if(value===null)return {status:'absent'};
