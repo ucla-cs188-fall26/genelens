@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createWorkspaceRevisionCommands} from '../src/workspace-revision-commands.js';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
+import {initialState,applyAction} from '../shared/model.js';
 
 function fixture(){
  const calls=[],session=createModalSession(modalOwnerKey('u','A')),conflict={id:'c',status:'open',payload:{sequence:'TT'}},work={id:'A',owner:'u',roles:{},revision:5,conflicts:[conflict],state:{name:'A',genome:'custom',chrom:'x',sequence:'ACGT',annotations:[]}};
@@ -12,6 +14,16 @@ function fixture(){
  return {input,calls,session,conflict,create:()=>createWorkspaceRevisionCommands(input)};
 }
 
+// Only the two issued-Apply fixtures enter the real prepare/receipt path. Other
+// original revision tests keep their original inputs and refusal controls.
+function prepareOriginalConflict(f,conflict=f.conflict){
+ const initial=initialState(),load={id:'original-load',type:'load',revision:1,userId:'u',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT',source:'SIMULATED'}};
+ Object.assign(f.input.work,{initial,events:[load,...Array.from({length:4},(_,index)=>({id:'original-view-'+index,type:'view',revision:index+2,payload:{}}))],state:applyAction(initial,load)});
+ f.input.state=f.input.work.state;f.conflict.parentRevision=0;
+ f.input.selectionIntent=createSelectionIntent();f.input.exactSelectionScope={};
+ const commands=f.create(),prepared=commands.preparePreservedConflict(conflict,{isReviewCurrent:()=>true});
+ assert.equal(prepared.prepared,true,prepared.reason);return {commands,receipt:prepared.receipt};
+}
 test('actual revision factory is inert and bookmarks retain render-captured values and callback order',async()=>{
  const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;const commands=f.create();assert.equal(f.calls.length,0);f.input.bookmarkName='new render';f.input.historyIndex=null;await commands.saveNamedVersion();commands.selectNamedVersion(7);assert.deepEqual(f.calls,[['action','bookmark',{label:'Captured',revision:2},true],['setBookmarkName',''],['setNotice','Named version saved.'],['setPlaying',false],['setHistoryIndex',7]]);
 });
@@ -29,7 +41,7 @@ test('actual restore completion cannot close a newer modal or clear its replacem
 });
 
 test('actual conflict factory dispatches canonical payload and ignores late response after actor transition',async()=>{
- const prior=globalThis.fetch,f=fixture();f.input.historyIndex=null;let release,request;globalThis.fetch=(url,options)=>{request={url,body:JSON.parse(options.body)};return new Promise(resolve=>release=resolve);};try{const pending=f.create().resolvePreservedConflict({...f.conflict,payload:{sequence:'forged'}},'apply-reviewed');assert.deepEqual(request,{url:'/api/workspaces/A/conflicts/c/resolve',body:{revision:5,resolution:'apply-reviewed',payload:{start:1,end:3,sequence:'TT'}}});f.input.statusIdentity.current.userId='other';release({ok:true,json:async()=>({workspace:{id:'A',revision:6}})});await pending;assert.deepEqual(f.calls,[]);}finally{globalThis.fetch=prior;}
+ const prior=globalThis.fetch,f=fixture();f.input.historyIndex=null;let release,request;globalThis.fetch=(url,options)=>{request={url,body:JSON.parse(options.body)};return new Promise(resolve=>release=resolve);};try{const prepared=prepareOriginalConflict(f,{...f.conflict,payload:{sequence:'forged'}}),pending=prepared.commands.applyPreparedConflict(prepared.receipt);await Promise.resolve();assert.deepEqual(request,{url:'/api/workspaces/A/conflicts/c/resolve',body:{revision:5,resolution:'apply-reviewed',payload:{start:1,end:3,sequence:'TT'}}});f.input.statusIdentity.current.userId='other';release({ok:true,json:async()=>({workspace:{id:'A',revision:6}})});await pending;assert.deepEqual(f.calls,[]);}finally{globalThis.fetch=prior;}
 });
 
 test('both bookmark inputs use actual synchronous shared field-intent handler including same-value ABA',async()=>{
@@ -97,7 +109,7 @@ test('issued conflict history ABA suppresses late error and accepts current owne
    const f=fixture();f.input.historyIndex=null;let current=true,reject,resolve,request;
    f.input.isCurrentInteraction=()=>current;
    globalThis.fetch=(url,options)=>{request={url,body:JSON.parse(options.body)};return new Promise((yes,no)=>{resolve=yes;reject=no;});};
-   const pending=f.create().resolvePreservedConflict(f.conflict,'apply-reviewed');
+   const prepared=prepareOriginalConflict(f),pending=prepared.commands.applyPreparedConflict(prepared.receipt);await Promise.resolve();
    assert.equal(request.url,'/api/workspaces/A/conflicts/c/resolve');assert.equal(request.body.payload.sequence,'TT');
    if(outcome==='retired-error'){current=false;reject(Error('retired conflict failure'));}
    else resolve({ok:true,json:async()=>({workspace:{...f.input.work,revision:6}})});
