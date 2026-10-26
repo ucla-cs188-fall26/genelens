@@ -13,7 +13,7 @@ import {MOTIF_BATCH_PANEL,motifBatchPlan,motifPreparation} from '../shared/motif
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/OriginalOperationRecovery.jsx',import.meta.url),'utf8');
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
-for(const relative of ['./use-workspace-field.js','./workspace-field-owner.js','./recovery-inventory-summary.js','../shared/sketch-preparation-draft.js','../shared/motif-annotation-preparation.js','../shared/original-operation-inventory.js'])source=source.replace(`from '${relative}'`,`from ${JSON.stringify(new URL(relative,new URL('../src/OriginalOperationRecovery.jsx',import.meta.url)).href)}`);
+for(const relative of ['./use-workspace-field.js','./workspace-field-owner.js','./recovery-inventory-summary.js','./recovery-overview-context.js','../shared/sketch-preparation-draft.js','../shared/motif-annotation-preparation.js','../shared/original-operation-inventory.js'])source=source.replace(`from '${relative}'`,`from ${JSON.stringify(new URL(relative,new URL('../src/OriginalOperationRecovery.jsx',import.meta.url)).href)}`);
 // Execute the actual new actor gate AND owned child; observe only their real
 // View props, preserving these original inventory/action assertions.
 source=source.replaceAll('<OriginalOperationRecoveryView','<ObservedRecoveryView');

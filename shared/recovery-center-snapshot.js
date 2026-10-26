@@ -34,7 +34,7 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
   const record=parsed.record;
   const owner=preparation.kind==='motif-match-batch'?record:record?.identity;
   if(owner?.workspaceId!==identity.workspaceId||owner?.userId!==identity.userId)continue;
-  if(record.draft||Array.isArray(record.batches)&&record.batches.length)add(item('preparation:'+preparation.kind,'preparation',preparation,{actorId:identity.userId,originalAction:preparation.kind,target:target(record.draft?.baseline?.range),status:'retained-draft',recommendedAction:'open-preparation'}),['retainedDrafts']);
+  if(record.draft||Array.isArray(record.batches)&&record.batches.length)add(item('preparation:'+preparation.kind,'preparation',preparation,{actorId:identity.userId,originalAction:preparation.kind,target:target(record.draft?.baseline?.range),status:'retained-draft',recommendedAction:preparation.kind==='motif-match-batch'?'export-original':'open-preparation'}),['retainedDrafts']);
  }
  for(const reference of rows(unknownPreparations,'references')){
   if(!belongs(reference))continue;

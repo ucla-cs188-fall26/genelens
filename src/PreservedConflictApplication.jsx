@@ -7,7 +7,7 @@ const known=value=>typeof value==='string'||typeof value==='number'?String(value
 export default function PreservedConflictApplication(props){
  const {conflict,range,readOnly}=props,review=usePreservedConflictReview(props),reasonId=useId(),p=review.review?.preview,at=p?.target;
  const target=p?(at.boundary?p.beforeLength===0?'Empty working sequence; insertion boundary 0':at.start===0?'Before working base 1':at.start===p.beforeLength?`After working base ${p.beforeLength}`:`Between working bases ${at.start} and ${at.start+1}`:`Working bases ${at.start+1}–${at.end}`):null;
- return <article ref={review.rootRef}>
+ return <article ref={review.rootRef} data-recovery-operation-id={conflict.id} tabIndex={-1}>
   <h3>{conflict.actorName||'Original actor unavailable'} · revision {known(conflict.parentRevision)}</h3><p>{conflict.reason}</p><pre>{JSON.stringify(conflict.payload,null,2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
   <button disabled={readOnly||!review.keepReady} onClick={review.keep}>Keep current DNA</button>
   <button aria-describedby={review.unavailable?reasonId:undefined} disabled={!!review.unavailable||review.review?.phase==='confirming'} onClick={event=>review.request(event?.currentTarget)}>Apply proposal to selected interval</button>

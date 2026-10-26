@@ -1,8 +1,9 @@
 import React from "react";
 import { ActionStatusText } from './ActionStatus.js';
+import RecoveryAttentionBadge from './RecoveryAttentionBadge.jsx';
 import {SettingsControl,SettingsUnavailableTargets,useSettingsDestination} from './settings-destination-context.js';
 
-export default function WorkspaceStatusbar({ actionStatus, statusIdentity, draftPending, busy, viewDirty, online, syncPaused, syncError, canToggleSync, onToggleSync, retryState, retryAttempt, retryNextDelay, onRetry, onReviewRejected, source, unknownSequence, genome, chrom, sequenceLength }) {
+export default function WorkspaceStatusbar({ actionStatus, statusIdentity, draftPending, busy, viewDirty, online, syncPaused, syncError, canToggleSync, onToggleSync, retryState, retryAttempt, retryNextDelay, onRetry, onReviewRejected, source, unknownSequence, genome, chrom, sequenceLength,commands }) {
   const destination=useSettingsDestination('settings.status');
   return (
           <footer className="app-footer studio-statusbar">
@@ -11,6 +12,7 @@ export default function WorkspaceStatusbar({ actionStatus, statusIdentity, draft
             <span className="save-state" ref={destination.fieldRef} tabIndex={-1} data-settings-destination="settings.status" aria-label="Workspace save status">
               <span className={"status-dot " + (!online ? "offline" : "")} />
               <ActionStatusText store={actionStatus} identity={statusIdentity} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} footer syncPaused={syncPaused}/>
+              <RecoveryAttentionBadge commands={commands}/>
               <SettingsControl id="settings.status.sync" unavailableReason="Sync controls are unavailable for the current account/workspace."><button onClick={onToggleSync} disabled={!canToggleSync} title="Pause queued document writes and draft retries; navigation remains available. Already sent requests may finish.">{syncPaused?'Resume syncing':'Pause syncing'}</button></SettingsControl>
               {syncError&&<span role="alert">{syncError}</span>}
               {retryState==='exhausted'&&<SettingsControl id="settings.status.retry"><button onClick={onRetry}>Retry pending saves</button></SettingsControl>}

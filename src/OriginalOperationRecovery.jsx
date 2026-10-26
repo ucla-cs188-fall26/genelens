@@ -5,6 +5,7 @@ import {recoveryInventorySummary} from './recovery-inventory-summary.js';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import {readSketchPreparation} from '../shared/sketch-preparation-draft.js';
 import {MOTIF_BATCH_PANEL,readMotifPreparation} from '../shared/motif-annotation-preparation.js';
+import {useRecoveryOverview} from './recovery-overview-context.js';
 
 import {originalOperationInventory} from '../shared/original-operation-inventory.js';
 export {originalOperationInventory};
@@ -27,7 +28,7 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
    <button disabled={readOnly||!syncPaused||active||!onResumeExisting} onClick={onResumeExisting}>Resume syncing original operations</button>
    <button disabled={readOnly||syncPaused||active||!onRetryExisting} onClick={onRetryExisting}>Retry original operations</button>
    {active&&<small role="status">Original recovery is already {recoveryRetryStatus.status}; no additional retry was started.</small>}
-   {queued.map(entry=><article key={entry.key}><h4>Original {entry.request.type} · {entry.request.id}</h4><p>Status: {entry.status}{entry.error?' · '+entry.error:''}</p><p>Do not recreate this preparation while its original request is unresolved. Earlier rejected or conflicting operations may need review before delivery can continue.</p><button disabled={!onExportEntry} onClick={()=>onExportEntry(entry)}>Export original operation</button></article>)}
+   {queued.map(entry=><article key={entry.key} data-recovery-operation-id={entry.request.id} tabIndex={-1}><h4>Original {entry.request.type} · {entry.request.id}</h4><p>Status: {entry.status}{entry.error?' · '+entry.error:''}</p><p>Do not recreate this preparation while its original request is unresolved. Earlier rejected or conflicting operations may need review before delivery can continue.</p><button disabled={!onExportEntry} onClick={()=>onExportEntry(entry)}>Export original operation</button></article>)}
   </>}
   {unknown.map(item=><article key={item.kind+':'+item.operationId}><h4>Outcome unknown · {item.operationId}</h4><p>Original type: {item.type} · preparation: {item.kind}.</p><p>No unique matching canonical acknowledgment or recoverable journal request is currently available. Missing or ambiguous evidence is not proof that this request was never issued. It may still complete; do not create a replacement or discard its original reference to bypass this uncertainty.</p><textarea aria-label={'Original operation reference '+item.operationId} readOnly rows={8} value={JSON.stringify({workspaceId:item.workspaceId,userId:item.userId,operationId:item.operationId,type:item.type,payloadDigest:item.payloadDigest,...(item.kind==='motif-match-batch'?{batchId:item.batchId,runId:item.runId,itemKey:item.key}:{})},null,2)}/><p>Retain this reference for reconciliation with the saved workspace or server. There is no request body here to retry, and viewing this record sends nothing.</p></article>)}
   {journalError&&<p role="status">Local original request inventory is unavailable: {journalError}. Existing references were not removed and absence has not been established.</p>}
@@ -40,11 +41,16 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
 }
 
 export default function OriginalOperationRecovery(props){
+ const overview=useRecoveryOverview();
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion),{workspaceId,userId}=props.identity||{};
  const ready=typeof workspaceId==='string'&&!!workspaceId&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  const references=props.resolutionReferences;useSyncExternalStore(references?.subscribe??noResolutionSubscription,references?.getSnapshot??zeroResolutionSnapshot,references?.getSnapshot??zeroResolutionSnapshot);
  let resolutionSummary;if(references){resolutionSummary={known:false,count:null};if(ready)try{const parsed=references.readAll();if(parsed.status==='absent')resolutionSummary={known:true,count:0};else if(parsed.status==='known'&&Array.isArray(parsed.record?.originals))resolutionSummary={known:true,count:parsed.record.originals.length};}catch{}}
  props={...props,resolutionSummary};
+ if(overview){
+  const current=overview.isCurrent()===true,records=overview.preparations,unknown=records.filter(record=>record.parsed.status==='unknown'),labels={'numeric-points':'numeric sketch','viewport-note':'viewport','inline-highlight':'highlight','motif-match-batch':'motif'};
+  return <OriginalOperationRecoveryView {...props} queued={current?overview.inventory.queued:[]} unknown={current?overview.inventory.unknown:[]} privateReady={current} journalError={overview.journal.status==='known'?'':overview.journal.reason||'Current original journal inventory is unavailable.'} unrecognizedPreparations={current?unknown.map(record=>({kind:record.kind,label:labels[record.kind]||record.kind,raw:record.originalText??record.raw})):[]} storageStatus={{state:current?(overview.snapshot.status==='ready'?'ready':'partial'):'unavailable',message:current?'Original recovery sources are shared with the current recovery center.':'Verify the current account before reading its retained original requests.'}}/>;
+ }
  if(!ready||workspaceFieldStore.actorVersion()!==epoch||!workspaceFieldStore.actorAvailable(userId))return <OriginalOperationRecoveryView {...props} queued={[]} unknown={[]} privateReady={false} storageStatus={{state:'unavailable',message:'Verify the current account before reading its retained original requests.'}}/>;
  return <OwnedOriginalOperationRecovery key={JSON.stringify([userId,workspaceId,epoch])} {...props} actorEpoch={epoch}/>;
 }
@@ -68,4 +74,5 @@ function OwnedOriginalOperationRecovery({identity={},actorEpoch,readLocalEntries
  if(!current())return unavailable();
  return <OriginalOperationRecoveryView {...props} {...inventory} storageStatus={storageStatus} journalError={journalError} unrecognizedPreparation={motifParsed.status==='unknown'} unrecognizedRaw={motifParsed.raw} unrecognizedPreparations={unrecognizedPreparations}/>;
 }
+
 

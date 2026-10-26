@@ -88,6 +88,7 @@ import {createPendingActionIdentities} from '../shared/pending-action-identities
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import SceneBoundary from './SceneBoundary.jsx';
 import WorkspaceStatusbar from './WorkspaceStatusbar.jsx';
+import RecoveryOverviewProvider from './RecoveryOverviewProvider.jsx';
 import WorkspaceStatusDialog from './WorkspaceStatusDialog.jsx';
 import WorkspaceActivityDialog from './WorkspaceActivityDialog.jsx';
 import {useWorkspaceActivityCancellation} from './use-workspace-activity-cancellation.js';
@@ -1079,6 +1080,31 @@ export default function App() {
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
+  const recoveryReadSession=authIdentity.current,recoveryReadActor=user?.id,recoveryReadWorkspace=work?.id,recoveryReadGeneration=loadGeneration.current;
+  const recoveryReadOwner=useMemo(()=>({}),[recoveryReadSession,recoveryReadActor,recoveryReadWorkspace,recoveryReadGeneration,historyIndex,work?.owner,work?.roles?.[recoveryReadActor],work?.state?.genome,work?.state?.chrom,work?.state?.start,work?.state?.sequence,work?.state?.reference,work?.state?.sequenceRevision?.id,work?declaredSourceVersion(work.state):null]);
+  const recoveryReadSourceGuard=useMemo(()=>createSettingsSourceGuard(work),[recoveryReadOwner]),committedRecoveryReadOwner=useRef(null);
+  useInsertionEffect(()=>{committedRecoveryReadOwner.current=recoveryReadOwner;return()=>{if(committedRecoveryReadOwner.current===recoveryReadOwner)committedRecoveryReadOwner.current=null;};},[recoveryReadOwner]);
+  const recoveryReadScope={owner:recoveryReadOwner,isCurrent:expected=>expected===recoveryReadOwner&&committedRecoveryReadOwner.current===recoveryReadOwner&&!!recoveryReadActor&&!!recoveryReadWorkspace&&authPhase==='verified'&&authIdentity.current===recoveryReadSession&&recoveryReadSession.phase==='verified'&&recoveryReadSession.userId===recoveryReadActor&&statusIdentity.current?.userId===recoveryReadActor&&workRef.current?.id===recoveryReadWorkspace&&workspaceHasMember(workRef.current,recoveryReadActor)&&loadGeneration.current===recoveryReadGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&recoveryReadSourceGuard(workRef.current)&&committedRecoveryReadOwner.current===recoveryReadOwner};
+  const recoveryDialogOpening=modal==='conflicts'?captureModalSession():null;
+  function recoveryItemHandoffCurrent(item,overview){return !!recoveryDialogOpening&&isCurrentModalSession(recoveryDialogOpening)&&recoveryReadScope.isCurrent(recoveryReadOwner)&&overview?.snapshot.identity?.userId===recoveryReadActor&&overview?.snapshot.identity?.workspaceId===recoveryReadWorkspace&&overview.isItemCurrent(item)===true&&isCurrentModalSession(recoveryDialogOpening);}
+  function recoveryPreparationCommand(item){return {'numeric-points':'annotate.draw','viewport-note':'annotate.view-sketch','inline-highlight':'annotate.highlight'}[item?.original?.kind]||null;}
+  function readRecoveryItemAction(item){
+    if(item.recommendedAction!=='open-preparation')return {enabled:true};
+    const id=recoveryPreparationCommand(item),command=id?workspaceCommands.readCommand(id):null;
+    return command?{enabled:command.enabled,reason:command.disabledReason}:{enabled:false,reason:'Inspect or export the retained original; no matching preparation command is available.'};
+  }
+  function openRecoveryPreparation(item,overview){
+    if(!recoveryItemHandoffCurrent(item,overview))return;
+    const id=recoveryPreparationCommand(item),command=id?workspaceCommands.readCommand(id):null;
+    if(!command?.enabled||!recoveryItemHandoffCurrent(item,overview))return;
+    setModal(null);return workspaceCommands.invoke(id);
+  }
+  function inspectRecoveryCopy(item,overview){
+    if(item.kind!=='saved-region-copy'||!recoveryItemHandoffCurrent(item,overview))return;
+    if(!ordinarySurfaces.activate('inspector')||!recoveryItemHandoffCurrent(item,overview))return;
+    setModal(null);setPropertiesOpen(true);
+  }
+  function closeRecoveryDialog(){if(recoveryDialogOpening&&isCurrentModalSession(recoveryDialogOpening)&&recoveryReadScope.isCurrent(recoveryReadOwner))setModal(null);}
   const hintsOpening=modal==='workspace-hints'?captureModalSession():null;
   const hintsOwner=useMemo(()=>({}),[commandSession,commandActor,commandWorkspace,commandGeneration,historyIndex,hintsOpening]);
   const committedHintsOwner=useRef(null);
@@ -1208,7 +1234,7 @@ export default function App() {
     activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
     {...boundMenuCommands}/>;
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={windowArrangement}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={windowArrangement}><RecoveryOverviewProvider identity={{userId:recoveryReadActor,workspaceId:recoveryReadWorkspace}} scope={recoveryReadScope} events={work.events} conflicts={work.conflicts} savedCopy={savedRegionOriginal} syncPaused={syncPause.paused} readCurrentWork={()=>workRef.current}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className={layout==='immersive'?'topbar immersive-topbar':'topbar'}>
         {layout==='immersive'&&<WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/>}
         {layout==='studio'&&<>
@@ -1601,7 +1627,7 @@ export default function App() {
             </div>
         </main>
       </div>
-          {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
+          {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps} commands={workspaceCommands}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
       <StudioContextMenu position={contextMenu} rootRef={workspaceRoot} scope={contextMenuActions.scope} readAction={contextMenuActions.readAction} onClose={contextMenuActions.close} onTab={contextMenuActions.prepareTab}
         onFrame={contextMenuActions.frame} onSelect={contextMenuActions.select} onEdit={contextMenuActions.edit}
         onAnnotate={contextMenuActions.annotate} onProperties={contextMenuActions.properties} onSearch={contextMenuActions.search}/>
@@ -1653,12 +1679,12 @@ export default function App() {
         events={work.events} syncPaused={syncPause.paused} recoveryRetryStatus={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus:null}
         onResumeExisting={()=>{if(authIdentity.current.phase!=='verified'||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||!canDispatchWorkspaceRecovery())return;setSyncPaused({workspaceId:work.id,userId:user.id},false);}}
         onRetryExisting={()=>{if(authIdentity.current.phase!=='verified'||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||!canDispatchWorkspaceRecovery())return;const retry=recoveryRetry.current;if(retry?.workspaceId===work.id&&retry.userId===user.id&&!['waiting','retrying'].includes(retry.controller.state().status))retry.controller.start();}}
-        conflicts={work.conflicts||[]} range={range} readOnly={readOnlyProject||historyIndex!==null} onClose={()=>setModal(null)}
+        conflicts={work.conflicts||[]} range={range} readOnly={readOnlyProject||historyIndex!==null} onClose={closeRecoveryDialog} onInspectCopy={inspectRecoveryCopy} onOpenPreparation={openRecoveryPreparation} readItemAction={readRecoveryItemAction}
         onExportAll={()=>download("biolens-pending-operations.json",JSON.stringify(recoveryJournal.list({workspaceId:work.id,userId:user.id}),null,2))}
         onExportEntry={entry=>download("biolens-unapplied-proposal.json",JSON.stringify(entry,null,2))}
         onArchive={entry=>{try{recoveryJournal.archive(entry.request);setRecoveryCount(recoveryJournal.list({workspaceId:work.id,userId:user.id}).length,{workspaceId:work.id,userId:user.id});window.dispatchEvent(new Event("online"));}catch(error){fail(error.message);}}}
         onResolve={resolvePreservedConflict} onPrepareConflict={preparePreservedConflict} onConfirmConflict={applyPreparedConflict} reviewScope={conflictReviewScope} readConflictAttempt={readConflictAttempt} subscribeConflictAttempts={subscribeConflictAttempts} conflictAttemptsSnapshot={conflictAttemptsSnapshot} conflictReferences={conflictReferences}
         onReadConflictStatus={()=>{if(!conflictReviewScope.isReadCurrent(conflictReviewScope.owner))return Promise.reject(Error("This recovery opening is no longer current."));return readSavedWorkspace({workspaceId:work.id,userId:user.id,generation:surfaceGeneration,reason:"conflict-reconciliation",isCurrent:()=>conflictReviewScope.isReadCurrent(conflictReviewScope.owner)}).then(result=>{if(result.status!=="available")throw Error("Saved conflict status could not be read.");});}}/>}
-    </div></WindowArrangementContext.Provider>
+    </div></RecoveryOverviewProvider></WindowArrangementContext.Provider>
   ));
 }
