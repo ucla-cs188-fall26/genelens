@@ -47,6 +47,11 @@ export function readEvidenceOwnershipConstructionBounds(handle,scope){
  }
  return observed?Object.freeze({maxOwnStringKeys,maxOwnKeyUnits,maxOwnSymbols:0}):null;
 }
+export function evidenceOwnedConstructionField(handle,scope,key,value){
+ const family=familyFor(handle,scope);
+ for(const leaf of family.leaves){const construction=wireConstruction(leaf.wire);if(construction?.isCurrent()&&ownDescriptor(leaf.wire.payload,key)?.value===value)return true;}
+ return false;
+}
 export function createEvidenceCompositeOwnership(handles,scope){
  if(!Array.isArray(handles)||!handles.length)throw TypeError('Nonempty same-scope ownership list required.');
  const leaves=new Set();for(const handle of handles)for(const leaf of familyFor(handle,scope).leaves)leaves.add(leaf);

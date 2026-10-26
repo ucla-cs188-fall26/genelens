@@ -15,6 +15,8 @@ import { createSelectionIntent } from '../shared/selection-intent.js';
 import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
 import * as ownedEvidence from '../src/use-owned-evidence-tracks.js';
 import {prepareOwnedTranscriptCatalogue,estimateTranscriptEnumeration} from '../src/owned-transcript-catalogue-preparation.js';
+import {prepareOwnedReferenceImportProjection} from '../src/owned-reference-import-projection.js';
+import {projectImportedTracks} from '../shared/import-source-context.js';
 import { createTranscriptCatalogReader, selectTranscriptCatalog, selectTranscriptPrioritySource } from '../shared/transcript-catalog.js';
 import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
 import { evidenceWireResponse } from './helpers/evidence-wire-response.js';
@@ -212,7 +214,7 @@ async function fixture(run, {
     ...a.features[0],id:'chosen-b',end:100,
     details:{transcriptModel:{...models[0],id:'chosen-b',exons:[{start:0,end:30},{start:80,end:100}],cdsEnd:100}}
   });
-  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z';
+  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z',wireMetadata=null;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   globalThis.setTimeout = (callback, delay, ...args) => {
     if (delay !== 100) return previous.setTimeout(callback, delay, ...args);
@@ -238,11 +240,12 @@ async function fixture(run, {
     if (url.pathname === '/api/track') {
       const intent = url.searchParams.get('id') === 'a' ? a : b;
       const wire = evidenceWireResponse(url.href, {
+        ...wireMetadata,
         sourceVersion: 'v1',
         fetchedAt: wireFetchedAt,
         features: intent === a ? wireFeatures : wireFeaturesB
       }, {
-        sourceTrack: intent.sourceTrack
+        sourceTrack: intent.sourceTrack,pageMetadata:wireMetadata
       });
       wire.text().then(text => {
         const row = {
@@ -443,6 +446,7 @@ async function fixture(run, {
         referenceDependency: childDependency
       });
     current = {
+      canonicalState:local.state,
       scientific,
       scientificAccess: pair.scientific,
       sourceOwner,
@@ -549,6 +553,7 @@ async function fixture(run, {
       setWireFeatures: (features, signedZero=false) => { wireFeatures = features; wireSignedZero=signedZero; },
       setSecondSourceFeatures:features=>{wireFeaturesB=features;},
       setWireFetchedAt: value => { wireFetchedAt=value; },
+      setWireMetadata: value => {wireMetadata=value;},
       usage: () => ({...governor.diagnostics().used}),
       fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
       fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
@@ -849,6 +854,45 @@ test('stage2 actual owned output co-admits separately and releases its exact der
  assert.ok(f.usage().retainedBytes>before.retainedBytes);assert.ok(Object.isFrozen(result.models));
  result.release();result.release();assert.equal(result.isCurrent(),false);assert.deepEqual(f.usage(),before);
 },{twoModels:true,coldSupport:true}));
+
+test('owned reference/import constructor preserves actual source track overflow and complete reference output',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage(),state=f.current.canonicalState;
+ const source=await ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope).acquire({});
+ const expected=projectImportedTracks([source.track],state);source.release();
+ const result=await prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
+ assert.deepEqual(result.tracks,expected);assert.equal(result.isCurrent(),true);
+ result.release();result.release();assert.equal(result.isCurrent(),false);assert.deepEqual(f.usage(),before);
+},{twoModels:true,coldSupport:true}));
+
+test('owned reference/import constructor preserves exact mapped fragments from actual canonical edit',()=>fixture(async f=>{
+ f.setWireMetadata({importDataset:{id:'SIMULATED-owned-import',context:{assembly:'hg38',coordinatePolicy:'declared-assembly'}},overflow:[{id:'SIMULATED-overflow',start:20,end:40}]});
+ f.setWireFeatures([{id:'SIMULATED-import-record',name:'SIMULATED-import-record',start:20,end:40,strand:'+',details:{genome:'hg38',chrom:'chr1',exonStarts:[20],exonEnds:[40],cdsStart:20,cdsEnd:40}}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ f.append('edit',{start:10,end:10,sequence:'AAAAA'});await f.render();await f.settleEvidence();
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage();
+ const source=await ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope).acquire({});
+ const expected=projectImportedTracks([source.track],f.current.canonicalState);source.release();
+ assert.equal(expected[0].features.length,2,'actual inserted canonical sequence splits retained source mapping');
+ const result=await prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
+ assert.deepEqual(result.tracks,expected);assert.equal(result.counts.outputRows,2);assert.deepEqual(result.tracks[0].overflow,[{id:'SIMULATED-overflow',start:20,end:40}]);
+ result.release();assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
+test('owned reference/import constructor waits for real quota without constructor work and refunds cancellation',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage(),caller=new AbortController(),phases=[];let unblock;
+ const pending=prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,signal:caller.signal,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:async receipt=>{phases.push(receipt.phase);if(!unblock)unblock=await f.blockEvidenceRetained();}});
+ try{await flush();assert.ok(unblock);assert.ok(f.fundingScope.ledger.diagnostics().waiting>0);assert.ok(phases.includes('import-source-count'));assert.equal(phases.includes('import-constructor-admitted'),false);caller.abort();await assert.rejects(pending,{name:'AbortError'});}
+ finally{unblock?.();}
+ assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
+test('owned reference/import constructor denies source ABA during cooperative census',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage();let changed=false;
+ await assert.rejects(prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>{
+  if(!changed){changed=true;f.append('overlay',{key:'a',enabled:false});f.append('overlay',{key:'a',enabled:true});}return Promise.resolve();
+ }}),{name:'AbortError'});
+ assert.equal(changed,true);assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
 
 test('stage2 separately prepays own enumeration and ignores unrelated inherited enumerable fields',()=>fixture(async f=>{
  const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:['0'],cdsEnd:['65']};
