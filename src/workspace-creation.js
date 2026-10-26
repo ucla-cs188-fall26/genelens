@@ -2,7 +2,7 @@ import {api} from './api.js';
 import {applyAction,initialState} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 
-export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail}){
+export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal}){
   function beginDocumentSubmission(label){
     const previous=documentSubmissionRef.current;
     if(previous&&previous.actor===statusIdentity.current?.userId&&previous.workspaceId===workRef.current?.id&&previous.generation===loadGeneration.current&&isCurrentModalSession(previous.session)){
@@ -82,6 +82,31 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     catch(error){if(intent)await refreshDocumentList(intent).catch(()=>{});if(!intent||documentIntentCurrent(intent))fail(error.message);}
     finally{releaseDocumentSubmission(intent);}
   }
+  async function copySavedAnnotationRegion({index,region,scope,recover=false}){
+    let intent;
+    try{
+      if(!savedRegionOriginal||historyIndex!==null||scope?.isCurrent(index,region)!==true)throw new Error('Inspect this saved annotation region in the live workspace again.');
+      const current=workRef.current;
+      if(current?.state?.annotationLibrary?.[index]!==region)throw new Error('This saved annotation region changed. Inspect it again.');
+      const retained=savedRegionOriginal.inspect();
+      if(recover&&retained.status!=='retained')throw new Error('The original copy request is unavailable.');
+      if(!recover&&retained.status!=='empty')throw new Error('An original copy request is retained. Recover that original before creating another copy.');
+      if(recover&&retained.index!==index)throw new Error('Recover the saved region belonging to the original request.');
+      const occurrence={revision:current.revision,index,sequenceRevisionId:region.sequenceRevision?.id};
+      if(scope.isCurrent(index,region)!==true||workRef.current!==current)throw new Error('The workspace changed. Inspect this saved annotation region again.');
+      intent=beginDocumentSubmission('Copying saved annotation region');if(!intent)return;
+      const token=recover?retained.token:savedRegionOriginal.prepare(occurrence,crypto.randomUUID());
+      const payload=token&&savedRegionOriginal.request(token);
+      if(!payload||!documentIntentCurrent(intent)||!savedRegionOriginal.request(token))throw new Error('The original copy request could not be saved safely. No new copy was submitted.');
+      const prepared=await documentRequest(intent,`/workspaces/${intent.workspaceId}/copy`,payload);
+      if(!prepared)return;
+      const receipt=prepared.savedAnnotationRegionCopy,original=payload.savedAnnotationRegion;
+      if(!receipt||receipt.schema!=='biolens-saved-annotation-region-copy/1'||receipt.actor!==intent.actor||receipt.sourceWorkspaceId!==intent.workspaceId||receipt.operationId!==payload.operationId||receipt.sourceRevision!==original.revision||receipt.index!==original.index||receipt.sequenceRevisionId!==original.sequenceRevisionId||prepared.id===intent.workspaceId)throw new Error('The copy response did not confirm the original saved-region request. The original request remains retained.');
+      if(!savedRegionOriginal.confirmed(token))throw new Error('The copy was saved, but its local original request could not be cleared. Recover the same original request.');
+      await finishDocumentCreation(intent,prepared,'Retained DNA and annotations copied to a separate workspace. Original source provenance was not recorded.',{closeModal:false});
+    }catch(error){if(intent)await refreshDocumentList(intent).catch(()=>{});if(!intent||documentIntentCurrent(intent))fail(error.message);}
+    finally{releaseDocumentSubmission(intent);}
+  }
   async function publishSimulation(payload){
     let intent;
     try{
@@ -142,5 +167,5 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     }
     finally{releaseDocumentSubmission(intent);}
   }
-  return {beginDocumentSubmission,releaseDocumentSubmission,documentInputIntent,captureDocumentIntent,documentActorCurrent,documentIntentCurrent,documentRequest,refreshDocumentList,prepareCreatedDocument,finishDocumentCreation,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument};
+  return {beginDocumentSubmission,releaseDocumentSubmission,documentInputIntent,captureDocumentIntent,documentActorCurrent,documentIntentCurrent,documentRequest,refreshDocumentList,prepareCreatedDocument,finishDocumentCreation,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument};
 }

@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
+import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
+import {createSavedRegionCopyOriginal} from '../src/saved-region-copy-original.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 function extract(start,end){const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);}
 const creationSource=await readFile(new URL('../src/workspace-creation.js',import.meta.url),'utf8');
@@ -37,12 +39,37 @@ function fixture(){
  env.accept=w=>{calls.push(['accept',w.id]);if(env.workRef.current.id!==w.id){env.loadGeneration.current++;session.observeOwner(modalOwnerKey(env.user.id,w.id));}env.work=env.workRef.current=w;};
  for(const name of ['setHistoryIndex','setPlaying','setActiveAnalysis','setNotice','setWorkspaces','activatePanel','finishNavigation','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.verifyProjectArchive=async archive=>{calls.push(['verify',clone(archive)]);await env.verifyGate?.();};env.editDNA=async()=>{};
- env.readNewSequencePreview=()=>env.newSequencePreview;const handlers=Function('env',`with(env){${bodies};return {newDocument,importData,copyDocument,publishSimulation,openSequenceProposal,applySequenceProposal,captureDocumentIntent,documentInputIntent};}`)(env);
+ env.readNewSequencePreview=()=>env.newSequencePreview;const handlers=Function('env',`with(env){${bodies};return {newDocument,importData,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,applySequenceProposal,captureDocumentIntent,documentInputIntent};}`)(env);
  function hold(predicate){let release,held=false;const gate=new Promise(resolve=>{release=resolve;});env.gate=(...args)=>{if(!held&&predicate(...args)){held=true;return gate;}};return {release,ready:()=>held};}
  function chooseB(){env.loadGeneration.current++;env.work=env.workRef.current=db.get('B');session.observeOwner(modalOwnerKey('u','B'));}
  return {env,calls,requests,db,handlers,hold,chooseB};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+function retainedCopyFixture(){
+ const f=fixture(),values=new Map(),store=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)})});store.activateActor('u');
+ f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A'});
+ const region={genome:'custom',chrom:'retained',start:20,sequence:'TTAA',sequenceRevision:{id:'saved-revision'},annotations:[]};f.env.workRef.current.state.annotationLibrary=[region];
+ const args={index:0,region,scope:{isCurrent:(index,value)=>index===0&&value===region}},api=f.env.api;let lose=true,prepared;
+ f.env.api=async(url,payload)=>{
+  if(!url.endsWith('/copy'))return api(url,payload);
+  f.requests.push({url,payload:structuredClone(payload)});
+  if(!prepared){prepared=structuredClone(f.db.get('A'));prepared.id='retained-copy';prepared.state.sequence=region.sequence;prepared.savedAnnotationRegionCopy={schema:'biolens-saved-annotation-region-copy/1',actor:'u',sourceWorkspaceId:'A',operationId:payload.operationId,sourceRevision:payload.savedAnnotationRegion.revision,index:0,sequenceRevisionId:'saved-revision'};f.db.set(prepared.id,prepared);}
+  if(lose){lose=false;throw Error('reply lost');}return structuredClone(prepared);
+ };
+ return {...f,args,store};
+}
+test('actual saved-region creation retains lost reply original and explicit recovery repeats its exact body',async()=>{
+ const f=retainedCopyFixture();await f.handlers.copySavedAnnotationRegion(f.args);
+ assert.equal(f.env.savedRegionOriginal.inspect().status,'retained');assert.equal(f.calls.some(row=>row[0]==='accept'),false);
+ await f.handlers.copySavedAnnotationRegion(f.args);assert.equal(f.requests.filter(row=>row.url.endsWith('/copy')).length,1,'fresh duplicate refused');
+ await f.handlers.copySavedAnnotationRegion({...f.args,recover:true});const copies=f.requests.filter(row=>row.url.endsWith('/copy'));
+ assert.equal(copies.length,2);assert.deepEqual(copies[1].payload,copies[0].payload);assert.equal(f.env.savedRegionOriginal.inspect().status,'empty');assert.equal(f.env.workRef.current.id,'retained-copy');assert.equal(f.db.get('A').state.sequence,'ACGT');
+});
+test('actual saved-region original storage refusal prevents API dispatch',async()=>{
+ const f=retainedCopyFixture(),store=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:()=>null,setItem(){throw Error('storage denied');}})});store.activateActor('u');
+ f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A'});await f.handlers.copySavedAnnotationRegion(f.args);
+ assert.equal(f.requests.filter(row=>row.url.endsWith('/copy')).length,0);assert.equal(f.calls.some(row=>row[0]==='accept'),false);
+});
 test('actual bulk New document retains captured inputs and all completed records without replacing newer B',async()=>{
  const f=fixture(),gate=f.hold(url=>url==='/workspaces');const p=f.handlers.newDocument();await tick();assert.equal(gate.ready(),true);f.env.newSequencePreview.records[0].sequence='CCCC';f.chooseB();f.env.setModal('annotations');gate.release();await p;
  const created=[...f.db.values()].filter(w=>w.id.startsWith('created-'));assert.deepEqual(created.map(w=>[w.state.name,w.state.sequence]),[['one','ACGT'],['two','TTAA']]);assert.equal(f.calls.some(x=>x[0]==='accept'),false);assert.equal(f.env.modal,'annotations');assert.equal(f.env.workRef.current.id,'B');assert.deepEqual(f.calls.find(x=>x[0]==='setWorkspaces')[1].filter(w=>w.id.startsWith('created-')).map(w=>w.id),created.map(w=>w.id));
