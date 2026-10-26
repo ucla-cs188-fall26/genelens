@@ -1,0 +1,53 @@
+BioLens V5.36 - source-backed saved-region handoff delta, 2026-10-25
+
+Original specs/v5/biolens-menu-audit-v5.txt S01-S26 and all global,
+scientific, ownership, performance, device, AT and human gates remain in force.
+This supplements V5.35; it does not substitute a new acceptance definition.
+
+Current inspected source
+Root source basis 1ed193d6. Isolated saved-region branch bases on 0666caf4;
+server candidate d96fd1eb -> f2dd02a6 -> b7d7e464 -> 227a6006 -> 1b5c08d0
+is not root activation. WorkspaceInspector still maps saved annotation regions
+to descriptive locus/annotation labels. No actionable retained-DNA flow exists
+in root or the inspected isolated tree at that checkpoint.
+
+S05 deliberate saved-region reopening
+The server candidate accepts only canonical saved occurrence identity, source
+revision and original operation ID at the existing copy endpoint. It retains
+edited DNA, reference, stable sequence revision and annotations. It does not
+fetch fresh UCSC DNA or claim the original source provenance was recorded.
+Exact repeats identify their original destination and wait for a save barrier;
+incomplete original metadata cannot fall back to a whole-workspace copy.
+Malformed active annotation anchors refuse copying instead of dropping metadata.
+These are reviewed implementation candidates, not integrated browser acceptance.
+
+The private request-field adapter at c65c98ec retains a single original tuple
+per source workspace through close/reopen and process-store reconstruction.
+Actual-store tests cover identical ID recovery, storage failure, unknown schema,
+actor ABA and synchronous subscriber replacement: 5 PASS, 91.8699 ms.
+This adapter is not a transport or an App callback. It does not establish that
+the user can yet create or recover a copy from the Inspector.
+
+Required next implementation (unchanged original scope)
+1 Keep inspection read-only and explicit about retained locus, length, annotation
+  count and unknown original source. Separate framing compatible current DNA
+  from creating a separate editable copy of exact retained DNA.
+2 Use createWorkspaceCreation's existing beginDocumentSubmission and
+  finishDocumentCreation authority. Persist the tuple before API dispatch;
+  recheck the literal field receipt and captured document owner at admission.
+3 An unknown original must offer explicit recovery using the same operation ID
+  and source occurrence. Closing/reopening must not mint a replacement ID.
+  A successful server response must match its exact original receipt before
+  clearing the retained request. Changed actor/source/focus cannot adopt a late
+  destination into a newer workspace, though saved records remain discoverable.
+4 Validate the actual returned Inspector controls and actual App callbacks for
+  viewer/live/replay, changed source, failed storage and lost reply. Then verify
+  original and destination DNA/annotation identity in a real browser/server
+  journey. Adapter tests alone cannot prove this feature.
+
+S25 and LOAD remain independent
+Saved-region copy metadata is not conflict-resolution uncertainty and must not
+be counted as queued scientific edits. Restart-durable conflict work, recovery
+grouping/attention, funded canonical transcript construction, all-source dataset
+handoffs and native performance retain V5.35's explicit outstanding scope.
+No completion percentage or all26 completion follows from this update.
