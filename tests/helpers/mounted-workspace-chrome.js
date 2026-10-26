@@ -9,12 +9,12 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');le
 
 // Real components, hooks and settings context; only DOM output, shelf and icons
 // are controlled boundaries. This is not CSS, focus or browser geometry proof.
-export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(Component,value)=>React.createElement(Component,value),components=[],hostFactory=createMountedNativeHost,settingsProviderProps,componentExport='default'}={}){
+export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(Component,value)=>React.createElement(Component,value),components=[],hostFactory=createMountedNativeHost,settingsProviderProps,componentExport='default',sourceTransform=source=>source}={}){
  const key='__mountedChrome'+(++sequence),host=hostFactory(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT,env={create:host.create},cache=new Map();let root;
  globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  async function compile(url){
   if(cache.has(url.href))return cache.get(url.href);
-  const task=(async()=>{let source=await readFile(url,'utf8'),changes=[],body=parse(source,{sourceType:'module',plugins:['jsx']}).program.body;
+  const task=(async()=>{let source=sourceTransform(await readFile(url,'utf8'),url),changes=[],body=parse(source,{sourceType:'module',plugins:['jsx']}).program.body;
    if(url.pathname.endsWith('/'+name+'.jsx')){
     const exported=componentExport==='default'?body.find(node=>node.type==='ExportDefaultDeclaration')?.declaration:body.find(node=>node.type==='ExportNamedDeclaration'&&node.declaration?.id?.name===componentExport)?.declaration,component=exported?.type==='FunctionDeclaration'?exported:body.find(node=>node.type==='FunctionDeclaration'&&node.id?.name===name),returned=component?.body?.body.find(node=>node.type==='ReturnStatement');
     if(!returned?.argument)throw new Error('Expected actual component root return expression');
