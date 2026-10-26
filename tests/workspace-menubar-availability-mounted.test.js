@@ -67,3 +67,8 @@ test('render metadata and committed click admission remain separate at the actua
  const frame=f.button('view.frame');assert.equal(frame.props['aria-disabled'],false,'render uses current presentation metadata');
  await f.click(frame);assert.deepEqual(f.calls,[],'committed admission can reject a retained rendered item');
 }));
+
+test('same current recovery route names all recovery and labels only the actual server-conflict count',()=>fixture(async f=>{
+ for(const [count,label]of [[0,'Recovery & conflicts (0 server conflicts)'],[1,'Recovery & conflicts (1 server conflict)'],[3,'Recovery & conflicts (3 server conflicts)'],[undefined,'Recovery & conflicts (server conflict count unavailable)']]){await f.render({conflictCount:count});assert.equal(f.button('recovery.open').children[0],label);}
+ f.setContext({canEdit:false,readOnly:true,replaying:true});await f.render({conflictCount:0});const recovery=f.button('recovery.open');assert.equal(recovery.props['aria-disabled'],false);assert.deepEqual(f.calls,[]);await f.click(recovery);assert.deepEqual(f.calls,[{prop:'onConflicts',args:[]}]);f.setContext({commandState:{'recovery.open':{enabled:false,reason:'This workspace interaction retired.'}}});await f.click(recovery);assert.equal(f.calls.length,1);
+}));

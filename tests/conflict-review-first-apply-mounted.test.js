@@ -59,3 +59,5 @@ test('double Confirm shares one held request; closing the local review does not 
 test('uncertain transport presents safe outcome text without claiming Saved',()=>fixture(async({env,transport})=>{
  transport.error=Error('Connection lost');const confirm=await reviewNow(env);await act(async()=>confirm.props.onClick());const text=env.nativeNodes().filter(node=>node.tag==='p').map(chromeText).join(' ');assert.match(text,/unconfirmed|unavailable/);assert.doesNotMatch(text,/Saved|successfully applied/);
 }));
+
+test('actual recovery dialog uses shared broad destination name without issuing any original operation',()=>fixture(async({all,calls})=>{assert.ok(all.some(node=>node.type==='h2'&&chromeText(node)==='Recovery & conflicts'));assert.deepEqual(calls,[]);}));
