@@ -1,0 +1,31 @@
+Bounded classifier context delivery — 2026-10-25
+
+Pending ordered chain e0cc3a15(API/red),81939345(expanded fake-child/privacy red),
+d32c8228(long-function privacy count),c7b006b9(product),this receipt.
+Prerequisite already integrated Root package attribution parser/formatter.
+Source only server/classifier-stage-diagnostic.js and server/ancestry-classifier.js.
+
+Initial actual parser2P2F94.0137ms. Expanded parser+actual fake-child adapter8P4F
+105.6463ms: later context missing and no observed-gap delivery, not a science bug.
+Final command: & 'C:/Program Files/nodejs/node.exe' --test
+tests/classifier-context-frame.test.js tests/classifier-stage-diagnostic.test.js
+tests/classifier-package-attribution.test.js
+14PASS98.398ms,0fail/cancel/skip/todo, diffcheck pass, Node22.23.4.
+Logs classifier-context-frame-red.log/classifier-context-expanded-red.log and
+classifier-context-final.log retained in isolated attribution worktree.
+
+Output remains at most8. Informative original head unchanged. If accepted first8
+all frozen, only first traceback section may replace eighth with first later
+allowlisted package or fixed script frame. First7 kept; omittedBefore counts
+observed syntactic records, including privacy-discarded rows. Max64 such records;
+original256-character line processing bound still applies, so this does not count
+unobserved overlong lines or claim full traceback completeness. Second Thread or
+second Timeout cannot supply context. Explicit observed-gap text replaces direct
+arrow across skipped records. No raw filename prefix/locals/data retained.
+Original13 stages,2000 ordinary stderr tail,8192 feed chunks, original30s inference
+and5s owned cleanup untouched; actual adapter timer/cleanup assertions preserved.
+
+Root full109 remains retained failed run5626P2F; later package identity cannot be
+recovered from discarded current report. Next governed run only can add observed
+context. No real Python process/import/inference/prewarm/retry/env/default change.
+This is attribution delivery, not an underlying timeout or performance fix.
