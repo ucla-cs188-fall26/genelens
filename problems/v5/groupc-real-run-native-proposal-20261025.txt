@@ -1,0 +1,58 @@
+﻿S14 groupC genuine native run journey proposal, 2026-10-25
+
+Prerequisite groupC b0229521->5aafe392. Existing e2e/v4-tool-parity.spec.js source
+explicitly mocks scientific execution. It remains valid UI/ownership/export
+fixture evidence but cannot establish real provider/solver/ledger execution.
+Original18 each need actual supported-mode journeys and full science/source/
+privacy/device/AT/human acceptance; native control edits alone are not Run proof.
+
+Added e2e/v5-optimizer-groupc-real-run.spec.js:4 actual modes x2 layouts (8 cases).
+Real guest/auth/workspace/load, visible command surface, explicit Replace with
+example review/confirmation (0POST), structured local field update (0POST), raw
+input download exact, keyboard explicit Run, actual local HiGHS/IUPAC response,
+exact body/request identity, actual saved analysis and committed computation
+ledger, full result/model disclosure, then a new unsubmitted draft while original
+result download remains bound to original input/output/hash/runtime identity.
+Original DNA/reference/sequenceRevision/annotations unchanged; exactly1scientific
+POST and1savedanalysis; no edit/annotation event. Bounded metadata diagnostics.
+No page.route, solver/result mocks, public outcome grants, silent input inference,
+prewarm, forced clicks, timeout/retry/worker change or cap on product source data.
+
+Independent checks against actual returned output:
+Sequencing: selected unique actual individuals/depths, source cost multipliers,
+quality/information arithmetic, budget and relatedness exclusions, output totals.
+Variant-panel: every original sample pair distinguished, cost objective4 for
+original3-marker fixture after explicit first-marker cost3, selected rows exact.
+Regulatory: original initial/final states, every threshold/control transition,
+no forbidden-node intervention, exact intervention objective1 for 4-step fixture.
+Motif: explicitACGT palindrome permits direct both-strand interval oracle, no
+production scan or precomputed solver output. All result artifacts match actual
+server response/ledger. Original examples are declared SIMULATED biological data;
+real numerical execution is not experimental or clinical validation.
+
+node --check PASS; native execution NOT RUN. Root owns serialized current build,
+realserver config and native lease. No source/runtime changes in this checkpoint.
+This does not claim all18 actual Run acceptance, alternate inputs, infeasible/
+failed/unknown/outcome-lost/retry/owner/history/source matrices, provider device,
+IME/touch/screenreader or human-intuition acceptance.
+
+Concrete remaining common-workflow audit:
+All18 remain in actual registry with mode-specific structured preparation or
+ancestry sample/panel/QC workflow. However structured controls are partial schema
+editors; add/remove/membership dictionaries and unsupported source assumptions
+remain explicit AdvancedJSON. Checklists are presence-only, not readiness grants.
+Four guide modes need actual selected-source/coverage/conflict/population Run
+scientific workflows beyond local field-control proofs. Primer modes retain
+source/target/candidate/pool validation and full actual exports, native matrices.
+Six groupB modes need real numerical run/export/source validation beyond root's
+current local structured-control cases. GroupC new8 native cases remain unrun.
+Classifier/ancestry scientific pipelines and exact QC/calibration are unchanged;
+read-only provenance review proves declarations only, not ancestry percentages.
+
+Potential next concrete source defect for review: generic Run currently clears
+stored completed result/manifest before JSON.parse(input). A malformed new draft
+can discard the displayed previous result before any new job is created. Server
+saved history remains, but the current export disappears until explicit restore.
+A narrow complete-object grammar admission before clear/notify/send would retain
+original completed artifacts; it must not pretend to validate mode-specific data
+or relax original scientific/server/owner gates. Not changed in this checkpoint.
