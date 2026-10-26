@@ -1,0 +1,72 @@
+BioLens experience followthrough V5.39 proposal — 2026-10-26
+
+Original scope and acceptance are unchanged. This is a source/evidence update to
+V5.38, not a new feature list and not a completion declaration. The complete
+original S01-S26 map and remaining gates in V5.38 remain in force. This addendum
+updates S25/S26 and records actual UI defects found by the original native cases.
+
+S26 source and interaction evidence
+Root reported all four new contextual-hints native cases passing, including
+actual related-command 44px targets, current mode/replay/viewer context, and
+guarded existing-command handoff. This is stronger than the pending native state
+in V5.38. It does not establish all device/platform/AT/human guidance acceptance.
+
+Original atlas tests also found actual narrow-layout guidance defects:
+1. Pointer focus on a chromosome initially revealed a viewport hint over the hit
+   target. Initial focus-visible gating corrected pointer focus but introduced a
+   genuine focus-transfer failure when keyboard users moved to Reset.
+2. An isolated real-DOM probe established the ancestor blur/display:none gap.
+   The common-ancestor selector retains the cue while Reset owns focus, excludes
+   unrelated native controls, and retains the native editable-input exclusion.
+3. Native six-case rerun then proved all three Immersive cases and Studio1440
+   passing, but Studio760 exposed a fixture help entry scrolled offscreen after
+   genuine Tab navigation. Its existing visible entry is now naturally scrolled
+   into view before full viewport bounds and physical hit assertions.
+4. Studio390 exposed a real pointer obstruction from the cue paragraph after
+   Reset. d3f7d330 makes noninteractive cue text pointer-transparent and its actual
+   Reset button pointer-active. This preserves the control's legitimate priority;
+   it does not promise that an interactive Reset can never overlap every locus.
+
+The final physical chr17 click / original atlas six-case rerun remains pending
+at this child snapshot. Prior failed runs remain failed records. All original
+24 hit-area, card, scroll, resize, source and draft assertions remain required.
+V5 Immersive overlays its header on the viewport, so migrated geometry tests
+assert actual viewport containment and card/control nonoverlap rather than an
+obsolete premise that the header must lie above the canvas.
+
+S25 implementation state
+Held source chain through 4ad985f4 now composes Needs attention, Saving, Retained
+drafts, Conflicts and Archived under one current actor/workspace/source read
+scope. A persistent existing-command badge and save wording share that snapshot.
+Categories may overlap; there is no combined total and no conversion of global
+pending network activity into local Saving. Unknown sources cannot imply all
+changes saved. Original operation IDs, invalid requested intervals and archived
+bytes are retained literally. Existing original controls remain explicitly
+reachable, including comparison/confirmation and original status reads.
+
+This candidate is not active on root and is not S25 acceptance. Exact integration
+chain, source evidence, current limitations and authored browser plan are in
+recovery-owned-snapshot-source-checkpoint-20261026.txt. The final five focused
+source/mounted files passed32 in591.8141ms; four actual-server browser cases are
+authored and syntax checked only. The six preserved-conflict browser cases retain
+their original assertions and add a deliberate visible original-controls entry;
+successful row absence is checked again after remount to exclude false passes.
+
+Original S25 retained draft completeness is still open. Current groups honestly
+cover known original-preparation drafts. Optimization/Research/AlphaFold and
+other persisted tool inputs require producer-owned classification before being
+counted as unsaved drafts. Source use-workspace-field.js deliberately persists
+initial tool defaults/migrations; therefore the presence of a storage key or a
+saved entry does not prove a user draft. No second input store or duplicate
+scientific payload should become authority merely to populate this category.
+Future producer metadata must preserve current original field formats, actor/
+epoch/source receipts, exact exports, callback retirement and current tool entry.
+
+Remaining original priority
+LOAD all-source/canonical transcript construction and actual cold/dense-source
+responsiveness remain substantial integration and measured-evidence work.
+S25 needs root source review/integration, build, actual browser/storage and
+retirement evidence, full honest tool-draft coverage and original compatibility.
+S26 needs the final atlas physical-input regressions plus the original complete
+platform/device/AT/human matrix. All other original S01-S26 gates remain exactly
+as recorded in V5.38; none are closed by these scoped source/native improvements.
