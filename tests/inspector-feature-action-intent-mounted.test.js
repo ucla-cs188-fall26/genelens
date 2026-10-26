@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 const base={open:true,width:300,isLive:true,assembly:'custom',chrom:'working',tracks:[],annotationLibrary:[],peers:[],user:{id:'actor',name:'Researcher',color:'#123456'},sequenceLength:100,gcContent:0,annotationCount:0,decode:value=>value||'',onClose(){}};
 const feature={name:'Original feature',kind:'feature',genome:'custom',chrom:'working',start:2,end:8};
-const action=env=>env.nativeNodes().find(node=>node.tag==='button'&&/Frame working feature|Browse reference feature|Open feature sequence/.test(chromeText(node)));
+const action=env=>env.nativeNodes().find(node=>node.tag==='button'&&/Frame working feature|Browse reference feature|Inspect feature sequence availability|Open feature sequence/.test(chromeText(node)));
 async function inspect(changes,run){let calls=0;return mountedChrome('WorkspaceInspector',{...base,selected:feature,onOpenFeature:()=>calls++,...changes},context=>run({...context,calls:()=>calls}));}
 test('local working feature action describes framing and keeps original explicit callback',()=>inspect({},async({env,calls})=>{const button=action(env);assert.equal(chromeText(button).trim(),'Frame working feature');assert.equal(button.props.disabled,false);assert.equal(calls(),0);button.props.onClick();assert.equal(calls(),1);}));
 test('external reference feature action describes browsing without changing callback authority',()=>inspect({selected:{...feature,genome:'hg38',chrom:'chr1',domain:'reference'}},async({env,calls})=>{const button=action(env);assert.equal(chromeText(button).trim(),'Browse reference feature');assert.equal(button.props.disabled,false);button.props.onClick();assert.equal(calls(),1);}));

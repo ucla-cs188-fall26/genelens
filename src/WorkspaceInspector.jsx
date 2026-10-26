@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useId} from 'react';
 import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import AnnotationInspection from './AnnotationInspection.jsx';
@@ -9,6 +9,8 @@ import OriginalMetadataInspection from './OriginalMetadataInspection.jsx';
 
 export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
+  const featureActionId=useId();
+  const featureAction=inspectorFeatureAction(featureContext,{isLive,assembly,chrom});
   const originals=selected?.details?.aggregation?.originalFeatures,hasOriginals=Array.isArray(originals);
   const metadata=selected?.details;
   return (
@@ -64,11 +66,13 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                     </a>}
                     {featureContext.status!=='available'&&<p role="status">{featureContext.reason}</p>}
                     <button
-                      disabled={!isLive||featureContext.status!=='available'||!featureContext.external&&(featureContext.genome!==assembly||featureContext.chrom!==chrom)}
+                      disabled={!featureAction.available}
+                      aria-describedby={featureAction.reason?featureActionId:undefined}
                       onClick={onOpenFeature}
                     >
-                      Open feature sequence
+                      {featureAction.label}
                     </button>
+                    {featureAction.reason&&<p id={featureActionId}>{featureAction.reason}</p>}
                   </div>
                 ) : (
                   <div className="inspector-empty">
@@ -159,4 +163,10 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                 </div>
               </aside>
   );
+}
+
+export function inspectorFeatureAction(context,{isLive,assembly,chrom}){
+ const label=context.status==='available'?(context.external?'Browse reference feature':'Frame working feature'):'Inspect feature sequence availability';
+ const reason=!isLive?'Return to live before framing or browsing a feature sequence.':context.status!=='available'?context.reason:!context.external&&(context.genome!==assembly||context.chrom!==chrom)?'This feature has no matching working sequence in the displayed assembly and chromosome.':'';
+ return {label,available:!reason,reason};
 }
