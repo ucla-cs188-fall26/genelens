@@ -6,6 +6,7 @@ const own=(object,key)=>{const descriptor=object&&typeof object==='object'?Objec
 export function usePreservedConflictReview({conflict,range,readOnly,onResolve,onPrepareConflict,onConfirmConflict,reviewScope}){
  const owner=own(reviewScope,'owner'),reader=own(reviewScope,'isCurrent'),scopeReady=owner!==null&&['object','function'].includes(typeof owner)&&typeof reader==='function',legacy=onPrepareConflict===undefined&&onConfirmConflict===undefined&&reviewScope===undefined,ready=scopeReady&&typeof onPrepareConflict==='function'&&typeof onConfirmConflict==='function';
  const scope=useMemo(()=>({}),[owner,ready,legacy,readOnly,conflict.id,conflict.status,conflict.operationId,conflict.parentRevision,conflict.actor,conflict.payload?.start,conflict.payload?.end,conflict.payload?.sequence,range.start,range.end]);
+ const [,publishFlight]=useState(0);
  const initial=useMemo(()=>({scope,ticket:{},phase:'idle'}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false),flight=useRef(null),rootRef=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focus=useRef(null),observation=useRef(null);
  useInsertionEffect(()=>{const captured={scope,choice,owner,reader,readOnly};committed.current=captured;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===captured)committed.current=null;};});
  useLayoutEffect(()=>{setStored(previous=>previous&&previous.scope!==scope?null:previous);},[scope]);
@@ -24,7 +25,7 @@ export function usePreservedConflictReview({conflict,range,readOnly,onResolve,on
  function disposeFocus(){stopObservation(focus.current?.opening.observation);focus.current?.controller?.dispose();focus.current=null;}
  useLayoutEffect(()=>()=>{stopObservation(observation.current);disposeFocus();},[scope]);
  function request(invoker){
-  if(admitting.current||choice.phase==='confirming'||flight.current?.ticket===choice.ticket&&!flight.current.settled)return;admitting.current=true;
+  if(admitting.current||choice.phase==='confirming'||flight.current?.scope===scope&&!flight.current.settled)return;admitting.current=true;
   let retained=false,watched=null;
   try{
    stopObservation(observation.current);const root=rootRef.current,document=root?.ownerDocument;
@@ -57,14 +58,15 @@ export function usePreservedConflictReview({conflict,range,readOnly,onResolve,on
  }
  function confirm(){
   if(choice.phase!=='review'||!current(choice,'confirm'))return;if(flight.current?.ticket===choice.ticket)return flight.current.promise;
-  const attempt={ticket:choice.ticket,promise:null,settled:false};flight.current=attempt;setStored({...choice,phase:'confirming'});
+  const attempt={scope,ticket:choice.ticket,promise:null,settled:false};flight.current=attempt;setStored({...choice,phase:'confirming'});
   let result;try{result=choice.confirm();}catch(error){result=Promise.reject(error);}
-  attempt.promise=Promise.resolve(result).then(value=>{attempt.settled=true;if(current(choice,'confirm')){
+  attempt.promise=Promise.resolve(result).then(value=>{attempt.settled=true;if(committed.current?.scope===scope)publishFlight(value=>value+1);if(current(choice,'confirm')){
    const message=value?.issued===false?'This reviewed application was not sent. '+(value.reason||'Review the current conflict again.'):value?.outcome==='unconfirmed'?'The original resolution outcome is unconfirmed. It may have reached the server. Review the current saved conflict before another choice. '+(value.reason||''):value?.outcome==='rejected'?'The server rejected this attempt. Review the current saved conflict. '+(value.reason||''):'Resolution response received. Review the current saved conflict status.';
    setStored({...choice,phase:'handled',message});}return value;
-  },error=>{attempt.settled=true;if(current(choice,'confirm'))setStored({...choice,phase:'handled',message:'The resolution response is unavailable. Review the current saved conflict before another choice. '+(error?.message||String(error))});});return attempt.promise;
+  },error=>{attempt.settled=true;if(committed.current?.scope===scope)publishFlight(value=>value+1);if(current(choice,'confirm'))setStored({...choice,phase:'handled',message:'The resolution response is unavailable. Review the current saved conflict before another choice. '+(error?.message||String(error))});});return attempt.promise;
  }
- function keep(){if(typeof onResolve==='function'&&current(choice,'keep'))return onResolve(conflict,'keep-current');}
- const unavailable=readOnly?'Return to an editable live project to apply a conflict proposal.':!ready?'A current conflict comparison is unavailable. Reopen recovery before applying the proposal.':null;
- return {rootRef,comparisonRef,headingRef,request,cancel,confirm,keep,ready,keepReady:typeof onResolve==='function'&&(legacy||scopeReady),unavailable,review:choice.preview?choice:null,message:choice.message||'',readPreview:()=>current(choice,'confirm')?choice.preview:null};
+ function keep(){if(flight.current?.scope===scope&&!flight.current.settled)return;if(typeof onResolve==='function'&&current(choice,'keep'))return onResolve(conflict,'keep-current');}
+ const pending=flight.current?.scope===scope&&!flight.current.settled;
+ const unavailable=pending?'The original resolution request is still pending. Closing the comparison does not cancel it.':readOnly?'Return to an editable live project to apply a conflict proposal.':!ready?'A current conflict comparison is unavailable. Reopen recovery before applying the proposal.':null;
+ return {rootRef,comparisonRef,headingRef,request,cancel,confirm,keep,ready,keepReady:!pending&&typeof onResolve==='function'&&(legacy||scopeReady),unavailable,review:choice.preview?choice:null,message:choice.message||'',readPreview:()=>current(choice,'confirm')?choice.preview:null};
 }
