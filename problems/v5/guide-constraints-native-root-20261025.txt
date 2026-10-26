@@ -1,0 +1,22 @@
+V5 structured guide scalar constraints — real browser verification
+
+Product runtime unchanged from7a1b8244/c0cd0490 build15.30s exit0.
+New e2e/v5-guide-constraints.spec.js uses the real production server, original
+integrated-server config, isolated fresh server data/evidence, one worker,
+zero retries and original deadlines. No API mock/hidden click/provider inference.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-root-guide-constraints-browser-20261025-a/report.json and corresponding log:
+8PASS19.2s. All four guide modes x Studio/Immersive.
+Actual SIMULATED workspace/load, visible command palette and actual form.
+Invalid partial numeric draft plus explicit Update keeps original full raw JSON;
+valid numeric draft changes input only after explicit Update. Unrelated raw
+large integer spelling and duplicate unknown fields remain byte-for-byte exact.
+Mode-specific cohort and scoring fields have correct presence/absence.
+Zero optimizer POSTs, zero edit/analysis events; original DNA/reference/revision/
+annotations unchanged. All bounded error/observation assertions passed.
+
+This proves local scalar preparation interactions, not guide solver efficacy,
+genome-wide specificity, population compatibility, all18 optimizer acceptance,
+structured candidate/target editing, every device/AT/human or full V5 acceptance.
+Classifier timeout from full116 remains unresolved.

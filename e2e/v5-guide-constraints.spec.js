@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+const modes=['CRISPR guide selection','Minimal guide set','Multiplex CRISPR','Population-aware CRISPR'];
+for(const layout of ['studio','immersive'])for(const mode of modes)test(`${layout}: ${mode} updates explicit constraints without running`,async({page},testInfo)=>{
+ const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED guide constraint controls'}}));
+ work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:'custom',chrom:'SIMULATED-guide-fields',start:100,sequence:'AACCGGTTAACC',source:'SIMULATED',tracks:[]}}}))).workspace;
+ await page.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));},{actor:user.id,id:work.id,layout});
+ const runs=[],errors=[];let overflow=false;
+ page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/')){if(runs.length>=8)overflow=true;else runs.push(new URL(request.url()).pathname);}});
+ page.on('pageerror',error=>{if(errors.length>=16)overflow=true;else errors.push(error.message);});
+ await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await invokeWorkspaceCommand(page,mode);
+ const fields=page.getByRole('group',{name:'Structured guide constraints',exact:true}),editor=page.locator('#solver-input');await expect(fields).toBeVisible();
+ const raw='{ "maxGuides":96, "targets":["SIMULATED-target"], "candidates":[], "unknown":{"large":900719925474099312345,"same":1,"same":2} }';
+ await editor.fill(raw);await expect(editor).toHaveValue(raw);
+ const count=fields.getByRole('textbox',{name:'Maximum guide count',exact:true}),update=fields.getByRole('button',{name:'Update guide inputs',exact:true});
+ await count.fill('-');await update.click();await expect(fields.getByRole('alert')).toContainText('Finish a valid numeric draft');await expect(editor).toHaveValue(raw);
+ await count.fill('7');await expect(editor).toHaveValue(raw);await update.click();await expect(editor).toHaveValue(raw.replace('"maxGuides":96','"maxGuides":7'));
+ await expect(fields.getByRole('textbox',{name:'Required weighted cohort coverage',exact:true})).toHaveCount(mode==='Population-aware CRISPR'?1:0);
+ await expect(fields.getByRole('textbox',{name:'Off-target penalty weight',exact:true})).toHaveCount(['CRISPR guide selection','Multiplex CRISPR'].includes(mode)?1:0);
+ expect(runs).toEqual([]);const final=await json(await page.request.get(`/api/workspaces/${work.id}`));
+ for(const key of ['sequence','reference','sequenceRevision','annotations'])expect(final.state[key]).toEqual(work.state[key]);
+ expect(final.events.filter(event=>event.type==='analysis'||event.type==='edit')).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);
+ await testInfo.attach('bounded-guide-local-input-observations',{body:JSON.stringify({layout,mode,workspaceId:work.id,runs,errors,overflow}),contentType:'application/json'});
+});
