@@ -1,0 +1,104 @@
+Unactivated cold preparation — consolidated source review packet
+
+Author tree D:/BioLens-Verification-Archive/worktrees/v5-cold-catalogue-stage2-20261025
+Base d2c744cb, candidate source/test HEAD a50acfd6. No rejected generic-cache0e
+ancestry. No App/pins edits, activation, capacity/deadline increase or heavy run.
+
+Exact source/test cherry order (apply whole chain before executing; historical
+red tests and categorical numeric refusal are deliberately corrected later):
+0761cf68
+2a650df7
+ad0517b1
+b255c2e9
+40dba93f
+cf94b7c9
+3c387de5
+2c7fc47d
+b7b856da
+ac920b58
+5913f13a
+6245e4c8
+57bfc063
+d946da8b
+da098b04
+9ed546af
+874ff08e
+096bc186
+0c81272f
+43ec3436
+1fc4d8c2
+9473a12d
+1faec9da
+1c046838
+f116bda8
+5854a22d
+0f4edf05
+5478fc97
+035a4f53
+1954c558
+ec5f76d3
+238cda40
+1721337b
+b2e48d4e
+a50acfd6
+
+Independent primitive execution-key and startup diagnostics already integrated
+by root are EXCLUDED. This is not permission to merge author branch ancestry.
+Root must review root-current conflicts/imports/source fixture pins independently.
+
+Core design/source boundaries
+Stage1 support holds exact original E ownership; no scientific/derived grant.
+Optional actual-native decoder metadata is independently prepaid before delivery;
+queued/refused optional grant returns unavailable while original science proceeds.
+Private exact payload construction cannot be registered by caller/public flags.
+One transfer per payload, exact ledger/actor/session, callback-final retirement
+and claimed-before-predicate rules bound metadata and prevent reentrant borrowing.
+Actual wire-family aliases reuse this holder; last close deletes weak keys/refunds.
+
+Separate bounded traversal controller, separately admitted native enumeration
+scratch BEFORE scalar count (held through parser materialization), then separately
+admitted complete models. Exact original JSON coercions/native TypeError retained.
+No partial catalogue/empty-ready fallback. All full scientific/source/actor guards
+remain mandatory; completion retains physical funding until explicit release.
+Default legacy parser/public helper/body and optional-off behavior stay unchanged.
+
+Focused actual evidence (no sum presented as a single whole-source test run)
+tests/evidence-construction-producer.test.js
+tests/evidence-construction-fixed-shape.test.js
+13 PASS162.0843ms at1721337b, log v5-construction-producer-tiny-20261025-n.log.
+Additional descriptor-attribute filtered case at currenta50:1 PASS99.4111ms,
+log v5-construction-descriptor-attributes-20261025-a.log.
+
+tests/automatic-evidence-catalog-handover-mounted.test.js FILTER ONLY:
+separately prepays own enumeration|queued own enumeration|actual strict wire owned support exposes
+3 PASS512.4259ms at035a4f53, log v5-owned-enumeration-grants-20261025-d.log.
+Latest scope/flag source actual support-only1 PASS419.022ms at1721337b,
+log v5-owned-enumeration-support-20261025-d.log.
+
+Prior full two-file74PASS42508.4539ms PREDATES constructor prerequisite changes
+and overlapped full107; no timing/cause/integration-green claim. No4k/16k/10k-array
+rerun was performed. Saved red/fixture/source intermediate failures remain git/log
+history (readonly-ledger test setup, public helper extra args, mutable expected).
+
+Suggested next root lightweight controls after FULL source review:
+the two tiny construction files above; mounted file filtered to the three actual
+census controls plus small valid numeric array, source ABA, completed retirement
+and queued derived cancellation. This is NOT replacement for original full scope.
+Large cohort/build/native/classifier/server remain root serialized queue only.
+
+Actual App activation blockers
+1. Entire producer/controller/census/model cost/lifetime chain still needs root
+   review + independent audit + original fitting/refusal/retirement/fidelity proof.
+2. No App/AA preparationSupport or endpoint activation exists. AA294 catalogue
+   collection remains legacy sync; paid ONE-source endpoint is not multi-source.
+3. Exact ordered complete multi-source catalogue +dedup/overlap +source aliases,
+   AA89 selection/model/read-scope JSON, ordinary request identity/execution double
+   encoding and worker layer keys/clones require their own decomposition/funding.
+4. Canonical display merged parts/mapped fragments/index outputs have DISTINCT
+   grants. Shared construction bounds cannot pay or authorize those outputs.
+5. Native parse/freeze/Reflect.ownKeys are atomic; none of this proves cold-frame
+   latency. Original failure evidence/capacities/scientific completeness remain.
+
+Versioned active review V5.27 plus5d29753c records authoritative full1095626P2F,
+startupP/classifier original30s loader frames/no package cause, unrelated old
+listen marker fixture26focusedP. No full-green or goal-completion declaration.
