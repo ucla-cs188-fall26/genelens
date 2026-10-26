@@ -50,7 +50,7 @@ test('same-head immutable workspace clone preserves exact original proposal comp
 test('reentry at each observed interaction-reader boundary cannot issue after a new pending target',async()=>{
  let reachedUnusedBoundary=false;
  for(let boundary=1;boundary<=12;boundary++){
-  await preservedConflictCommands(async f=>{let confirming=false,reads=0,changed=false;const commands=f.commands({isCurrentInteraction:()=>{if(confirming&&++reads===boundary){changed=true;f.selectionIntent.beginSelection(f.exactSelectionScope,'contiguous','new-pending');}return true;}}),review=prepare(commands,f);assert.equal(review.prepared,true);confirming=true;await commands.applyPreparedConflict(review.receipt);if(changed)assert.equal(f.calls.length,0,'new pending target introduced by an actual reader must deny issue');else{assert.equal(f.calls.length,1,'unmodified current positive stays usable');reachedUnusedBoundary=true;}});
+  await preservedConflictCommands(async f=>{let confirming=false,reads=0,changed=false,beforeIssue=false;const commands=f.commands({isCurrentInteraction:()=>{if(confirming&&++reads===boundary){changed=true;beforeIssue=f.calls.length===0;f.selectionIntent.beginSelection(f.exactSelectionScope,'contiguous','new-pending');}return true;}}),review=prepare(commands,f);assert.equal(review.prepared,true);confirming=true;await commands.applyPreparedConflict(review.receipt);if(changed&&beforeIssue)assert.equal(f.calls.length,0,'new pending target introduced before transport must deny issue');else{assert.equal(f.calls.length,1,'current positive or already issued operation keeps original delivery');if(!changed)reachedUnusedBoundary=true;}});
   if(reachedUnusedBoundary)break;
  }
  assert.equal(reachedUnusedBoundary,true);
