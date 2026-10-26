@@ -62,3 +62,8 @@ test('consumed preparation cannot report an owned continuation after reentrant e
  await act(async()=>{f.value.change('start','1');f.value.change('end','5');});let ticket;await act(async()=>{ticket=f.value.requestReview('replace');});let prepares=0;
  await act(async()=>assert.equal(f.value.consumeReview(ticket,()=>{prepares++;f.external({start:2,end:6});}),false));assert.equal(prepares,1);assert.equal(f.value.consumeReview(ticket,()=>assert.fail('consumed request repeated')),false);assert.deepEqual(f.writes,[],'preparation itself never queues a mutation');
 }));
+test('form input during held own numeric echo preserves raw text but never resumes the old preparation request',()=>fixture(async f=>{
+ await act(async()=>{f.value.change('start','7');f.value.change('end','-');});f.hold();let ticket;await act(async()=>{ticket=f.value.requestReview('insert');});assert.ok(ticket);
+ f.selectionIntent.wrapForm(()=>{})('GG');await f.render();assert.equal(f.value.start,'7');assert.equal(f.value.end,'-');await act(async()=>f.release());assert.equal(f.value.consumeReview(ticket,()=>assert.fail('changed replacement resumed old request')),false);assert.deepEqual(f.writes,[{start:7,end:7}]);
+ let fresh;await act(async()=>{fresh=f.value.requestReview('insert');});const prepared=[];assert.equal(f.value.consumeReview(fresh,mode=>prepared.push(mode)),true);assert.deepEqual(prepared,['insert']);assert.deepEqual(f.writes,[{start:7,end:7}]);
+}));
