@@ -2,6 +2,7 @@ import loadHighs from "highs";
 import { dna, reverseComplement } from "../shared/model.js";
 import { compatibility } from "./population.js";
 import {eligibleCoverGuide} from '../shared/guide-eligibility.js';
+import {assertCodonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';
 let highs;
 const number = (x, fallback = 0) => {
   const n = x ?? fallback;
@@ -843,6 +844,7 @@ export function translate(sequence) {
     .join("");
 }
 function codon(input) {
+  assertCodonOptimizerEligibility(input);
   const protein = input.protein || translate(input.sequence);
   if (
     typeof protein !== "string" ||

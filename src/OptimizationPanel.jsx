@@ -2,6 +2,7 @@ import React, { useState,useRef,useEffect,useMemo,useLayoutEffect,useInsertionEf
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {optimizerOpenSequenceCapability} from '../shared/optimizer-open-sequence.js';
 import {optimizerPreparationPresentation} from '../shared/optimizer-preparation-presentation.js';
+import {codonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import GuidePreparationFields from './GuidePreparationFields.jsx';
@@ -199,6 +200,7 @@ export default function OptimizationPanel({
   const openSequenceCapability=optimizerOpenSequenceCapability({kind,readOnly,selection,sequenceLength:state.sequence.length,transcript});
   async function run() {
     if (!ownsDispatch() || mutationBlocked || busy || binding.preparing) return;
+    if(kind==='codon'&&!codonEligibility.available){onError(codonEligibility.reason);return;}
     if(kind==='population-crispr'&&!binding.populationReadiness?.ready){onError(binding.populationReadiness?.reason||'Review cohort compatibility before running population CRISPR.');return;}
     if(kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'){onError(classifierReadiness?.reason||classifierError||'Wait for the declared classifier and prepare compatible genotypes.');return;}
     const canSubmit=capturePermission();
@@ -280,6 +282,7 @@ export default function OptimizationPanel({
     }
   }
   const currentInput=useMemo(()=>{try{return JSON.parse(input);}catch{return null;}},[input]);
+  const codonEligibility=useMemo(()=>codonOptimizerEligibility(currentInput),[currentInput]);
   const preparationPresentation=useMemo(()=>optimizerPreparationPresentation(kind,currentInput),[kind,currentInput]);
   const currency=analysisCurrency(runManifest,state,currentInput);
   return (
@@ -398,9 +401,10 @@ export default function OptimizationPanel({
             onChange={(e) => {onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(e.target.value);}}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
-          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'} onAuthorization={setAuthorization} onError={onError}
+          {kind==='codon'&&<p role="status" aria-label="Codon optimizer eligibility">{codonEligibility.reason}</p>}
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
-          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='population-crispr'&&!binding.populationReadiness?.ready || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared' || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
+          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='population-crispr'&&!binding.populationReadiness?.ready || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared' || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>

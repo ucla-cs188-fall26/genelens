@@ -1,0 +1,42 @@
+﻿Codon interpretation admission scientific bug, 2026-10-25
+
+Source path: actual codonContextBinding emits geneticCode2/null for annotated
+alternate/unresolved transcript. OptimizationPanel run() created manifest then
+POSTed /optimize/codon; installed design-tool-routes immediately called solver
+or dispatched computation without code eligibility. Worker optimize->codon used
+fixed Standard table regardless of geneticCode/translationTable metadata. Older
+proposal validation correctly refused later application, but did not prevent
+incompatible execution/result generation. A label alone did not close this.
+
+Genuine original negative proof tests/codon-optimizer-code-admission.test.js at
+48c89d20:1PASS8FAIL98.8459ms. Direct pureDP and actual installed route accepted
+linked2/null and explicit alias2/contradictoryaliases. Implicit/explicit standard
+code parity passed. No HTTPserver, Highs solve, Python or browser.
+
+Correction: shared codonOptimizerEligibility refuses any explicitly supplied
+nonstandard/unresolved geneticCode or translationTable, including conflicting
+aliases and retained transcript code. Missing code on legacy standalone protein
+input retains original implicit Standard behavior. Route refuses with400 BEFORE
+workspace acquisition/authorization dispatch/solver; direct worker optimize
+entry checks same rule. Actual UI disables Run and policy authoring with visible
+reason; literal stale/disabled Run callback guards BEFORE input intent, manifest
+or any request. Exact original input remains inspectable/exportable.
+
+No alternate-code selector, unsupported scientific conversion, new source cap,
+source substitution or genetic metadata rewrite. Existing fixedstandard solver
+and supported outputs unchanged; same explicit/implicit1 parity control.
+
+Verification after correction: threefiles19PASS142.0273ms; finalsevenfiles
+48PASS1510.3094ms0fail/cancel/skip/todo. Includes actual mounted linked2/null Run
+0requests/0intent/inputunchanged/policydisabled, source/proposal invariants,
+originalall18example and optimizerlifecycle tests. Finalfiles codon-optimizer-
+code-admission.test.js,codon-optimizer-eligibility-mounted.test.js,
+design-tool-routes.test.js,v4-proposal-dependency-safety.test.js,
+optimization-source-review.test.js,optimizer-example-review-mounted.test.js,
+optimization-action-lifecycle-mounted.test.js.
+Logs D:/BioLens-Verification-Archive/audits/v5-codon-code-admission-agent-
+{red,green}-20261025-*.log. Browser/native route HTTP acceptance not run.
+
+This closes incompatible execution admission, not all groupB structured forms or
+all18 optimizer/scientific/device/human acceptance. Six groupB forms still need
+mode-specific followthrough; original source metadata remains authoritative.

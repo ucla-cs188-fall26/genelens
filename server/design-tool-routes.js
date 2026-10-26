@@ -1,3 +1,4 @@
+import {assertCodonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';
 // Bootstrap retains middleware/route ordering; importing does not register routes.
 export function installDesignToolRoutes(app,{authorize,limited,discoverGuides,primerCandidates,executeSolver,workspace,optimizationExecutionContext,dispatchComputation,save}){
   app.post("/api/guides", authorize, (req, res) =>
@@ -8,6 +9,7 @@ export function installDesignToolRoutes(app,{authorize,limited,discoverGuides,pr
   );
   app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
     const {computation,...input}=req.body;
+    if(req.params.kind==='codon')assertCodonOptimizerEligibility(input);
     if(!computation?.workspaceId){
       if(computation?.trigger && computation.trigger!=='user') throw Object.assign(new Error('Policy computation requires an owning workspace.'),{status:400});
       return res.json(await executeSolver(req.params.kind,input));
