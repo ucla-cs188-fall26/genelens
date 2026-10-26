@@ -965,6 +965,24 @@ test('preparation acquired support retires on actual unmount and releases all ph
   assert.deepEqual(f.usage(),zero);
 },{coldSupport:true}));
 
+test('actual strict wire owned support exposes source-bound primitive enumeration bounds',()=>fixture(async f=>{
+  const features=f.current.evidence.tracks.find(track=>track.id==='a').features;
+  const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope),support=await descriptor.acquire({});
+  try{
+    const bounds=support.enumerationBounds;
+    assert.ok(bounds,'exact decoder construction certificate required');
+    assert.ok(Object.isFrozen(bounds));
+    assert.deepEqual(Object.keys(bounds),['maxOwnStringKeys','maxOwnKeyUnits','maxOwnSymbols']);
+    assert.equal(bounds.maxOwnSymbols,0);
+    for(const feature of features)for(const object of [feature,feature.details]){
+      const keys=Object.keys(object);
+      assert.ok(Number.isSafeInteger(bounds.maxOwnStringKeys)&&bounds.maxOwnStringKeys>=keys.length);
+      assert.ok(Number.isSafeInteger(bounds.maxOwnKeyUnits)&&bounds.maxOwnKeyUnits>=keys.reduce((sum,key)=>sum+key.length,0));
+    }
+    assert.equal(ownedEvidence.readOwnedEvidencePreparationInput(Object.freeze([...features]),f.fundingScope),null);
+  }finally{support.release();}
+},{coldSupport:true}));
+
 test('preparation actor retirement while admission waits refuses captured support',()=>fixture(async f=>{
   const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope),unblock=await f.blockEvidenceRetained();
   let settled=false;const pending=descriptor.acquire({}).finally(()=>{settled=true;});

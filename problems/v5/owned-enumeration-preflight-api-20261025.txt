@@ -1,0 +1,67 @@
+Owned enumeration preflight prerequisite — proposal only
+
+Actual constructors and transformations
+shared/evidence-progress-wire.js strictJSON performs duplicate-key/depth checking
+then native JSON.parse. This closed decoder, not Object.freeze, is the construction
+boundary. Its existing per-object key Set can also accumulate max own string-key
+count and max decoded key units while scanning; no new graph enumeration is needed.
+Only validated original onPage/onValidatedTerminal may associate a private scalar
+certificate with their exact original payload. No caller-supplied allocation or
+exported generic ownership factory can mint this certificate.
+
+Wire mergeChildren may construct {...feature,provenance:{...}}; validated features
+already own provenance, so this changes its value, not its property-name bound.
+details remains original. Terminal snapshot is independently strict-decoded and
+validated. Root/terminal/incomplete alias projections alter outer metadata only.
+mergeEvidenceTiles Map/dedup/filter/sort selects exact feature objects, unchanged
+details. Thus support may carry max certified bound across actual retained input
+leaves; same-feature reuse must retain the original feature owner's certificate.
+Do not infer construction from matching IDs/JSON, shared features, frozen graphs,
+the exported ownership allocation.role, or public lookalike metadata.
+
+Original feature/details are JSON objects: zero own Symbols. Current selected
+EVIDENCE_DEPENDENCY_SOURCE Symbol is added to published track/selected wrappers,
+not support's original feature/details. Any future normalization adding Symbols
+or string properties must explicitly extend its own certificate and pay metadata
+before use, otherwise refuse preparation distinctly. JSON numeric-looking keys
+can require generated enumeration strings; decoded key units bound their lengths.
+
+Proposed private support metadata
+acquiredSupport.enumerationBounds = frozen primitive record
+{maxOwnStringKeys,maxOwnKeyUnits,maxOwnSymbols:0}.
+It derives only from exact private validated construction and retained ownership;
+arbitrary/manual/Proxy payloads have no certificate, with no object probing.
+Descriptor generation and source retirement semantics remain unchanged. Publishing
+these three scalar fields requires separately declared fixed certificate metadata
+funding at actual producer publication, not implicit WeakMap/free E ownership.
+No per-object registry, all-generations map, public registrar or whole key cache.
+
+Counter grant BEFORE count
+After acquiring support and existing bounded traversal controller, separately
+admit a scratch-only ticket before invoking countTranscriptCatalogueWork. Candidate
+logical vector for ONE reusable enumeration buffer: transientBytes=256+64N+2U,
+rowSlots=4+2N, keySlots=4+N, retainedBytes=0, readers=0, where N=maxOwnStringKeys
+and U=maxOwnKeyUnits. Fixed256 includes buffer/control descriptors; per-key64
+declares string reference/index/descriptor bookkeeping and 2U covers potentially
+generated UTF16 key strings. Formula remains subject to root review, not policy.
+Safe integer overflow refuses; existing capacity admission can wait/refuse; source
+or caller retirement cancels and refunds. This ticket grants scratch, no science.
+
+Use Reflect.ownKeys only AFTER that grant and iterate own enumerable string keys
+with original descriptors, yielding on every inspected key. This preserves original
+for...in + hasOwn output on controlled JSON objects while avoiding inherited keys.
+Current for...in sees arbitrary unrelated Object.prototype enumerable additions
+even when parserFields guards pass; those iterations presently are outside work
+steps and K accounting. Do NOT claim current intrinsic guards cover this cost.
+No prototype key enumeration/probing is needed when own enumeration avoids it.
+Changed semantic parser fields/hooks still trigger existing Unpreparable checks.
+
+Lifetime and tests before activation
+Actual strict-wire support positive must expose certified finite primitive bounds;
+fake frozen ownership/public clone cannot. Original source hide/remove/version,
+actor/load/locus/ABA and unmount invalidate, pending scratch never parses; refunds
+zero. Tiny inherited unrelated enumerable addition must not inflate processed own
+counts, invoke getter, or add unyielded inherited enumeration. Preserve original
+scientific parser oracle including valid numeric arrays/native TypeError outcomes.
+New grant is distinct from derived model grant and canonical display funding.
+No App/AA activation, capacity/deadline change, generic semantic cache or large run.
