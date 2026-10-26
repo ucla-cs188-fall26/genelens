@@ -1,0 +1,75 @@
+V5 workspace JSON source publication checkpoint, 2026-10-25
+
+Isolated tree: v5-workspace-source-publication-20261025, base f085b3c2.
+Server prerequisites: aafef3eb, then 23d55d85 (capture Express escape/replacer/
+spaces before serializer callbacks; price totalOwnKeyUnits, not max-only keys).
+Client checkpoint is additive and OFF in App. This is not a completed LOAD family.
+
+Actual producer path exercised
+The existing saved-workspace request optionally carries a private publication cap.
+Its owner captures the actual verified actor/session refs and shares the existing
+aggregate governor with an independently owned auth-session child ledger. It does
+not weaken or reuse the workspace-bound reference/evidence ledger's READ fence.
+Before fetch, beginRead admits one native reader plus fixed request metadata.
+The real api uses the original GET and original deadline. The exact serialized
+server shape funds body storage, native JSON parsing, full property enumeration,
+immutable source retention, and all accumulated parent key arrays before those
+operations. No evidence-wire depth64, guessed 12MB workspace cap, per-feature
+drop, truncation, generic object registrar, or provider source substitution.
+
+Native reader finish is explicit. Closing/retiring an original request releases
+authority immediately, but a captured native debit remains until its original
+fetch or body cancellation confirms. A body cancellation that has not confirmed
+does not become a new free reader. Owner disposal does not fabricate completion.
+Source byte/row/key logical accounting is not a browser heap/RSS or latency proof.
+The native contiguous parse and native ownKeys operations remain native phases;
+the complete freezing walk yields at at most 2048 descriptor/frame operations.
+
+The actual createSavedWorkspaceReader invokes the producer and verifies the exact
+native candidate. The actual createWorkspaceTransport optionally prepares source
+acceptance before existing work/load publication, then commits the exact source.
+Only a committed literal object with current actor/session, membership, workspace,
+and load generation can expose support. A clone or an ordinary uncertified socket/
+ACK replacement cannot borrow its certificate. A same-literal committed source
+is retained. Source leases retain their original physical pin after presentation
+retirement and release it only when their captured consumer releases it.
+
+Verification
+Original/new tests: owned-workspace-publication, workspace-json-publication,
+saved-workspace-request, workspace-transport-factory.
+34 PASS, 0 FAIL/cancel/skip/todo, 742.6547 ms.
+Log: D:/BioLens-Verification-Archive/audits/
+v5-workspace-publication-focused-20261025-e.log.
+Includes actual native Response/API/saved-reader/transport composition, all JSON
+values, exact workRef-before-React adoption, same-source vs cloned replacement,
+cross-owner/session/actor refusal, close-before-commit refusal, held native header
+and body cancellation, source retirement at a yielded slice, and depth above64.
+No server, Python, build, browser, or large 4k/16k job was run in this checkpoint.
+
+Retained failed evidence and corrections
+a: 15P2F259.758ms. Native cleanup reused a snapshot helper that omitted already
+released captured tickets. Corrected finishTransport to finish its known-admitted
+original native ticket even after its public subscription is released. Assertions
+unchanged. b:17P0F132.9651ms. c:33P0F832.6161ms with adjacent transport suite.
+d:33P1F260.9783ms. New composition fixture compared a native JSON result to a JS
+object containing undefined properties, which the unchanged JSON transport omits.
+Its oracle now compares the actual original serialized JSON bytes' parsed value;
+no production serialization or original test assertion changed. Final e above.
+An inherited all-zero uncommitted workspace-transport.js file was restored from
+this worktree's HEAD before applying the small reviewed optional transport diff.
+Root worktree was never modified by this agent.
+
+Remaining real activation prerequisites
+App currently passes neither publicationOwner argument. Its actual shared parent
+governor is created below saved-read hooks and its child authority is work-bound;
+the auth-session publication owner must be mounted/committed without granting a
+pending or unverified actor access, or retiring on every workspace destination.
+Initial verified-auth document GETs need the same producer path. Successful join,
+create/load event ACKs, live socket replacements, local/custom/history/import/
+overview original tracks are separate origins; none is silently certified here.
+Actual private canonical projection must consume captured full source support and
+fund derived metadata before calling original constructors, then retain ownership
+through final App/AA/canonical/full-parts/Inspector handoffs. No current App
+transcriptContextModels synchronous useMemo has been replaced by this checkpoint.
+Original full cold/native/input/AT/device/science/source/currentness acceptance
+remains required; these focused tests do not close it.
