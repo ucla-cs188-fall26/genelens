@@ -821,6 +821,20 @@ test('stage2 valid numeric coercion waits for real derived quota before model co
  assert.deepEqual(f.usage(),before);
 },{coldSupport:true}));
 
+for(const method of ['test','exec'])test('stage2 verified accession refuses changed regex '+method+' before callback probe',()=>fixture(async f=>{
+ const accession='P12345',details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:0,cdsEnd:65,verifiedAccession:true,accession};
+ f.setWireFeatures([{id:'SIMULATED-regex',name:'SIMULATED-regex',start:0,end:65,strand:'+',details}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage(),descriptor=Object.getOwnPropertyDescriptor(RegExp.prototype,method);let changed=false,probes=0,result,error;
+ try{
+  await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>{
+   if(!changed){changed=true;Object.defineProperty(RegExp.prototype,method,{...descriptor,value(...args){if(args[0]===accession)probes++;return Reflect.apply(descriptor.value,this,args);}});}
+   return Promise.resolve();
+  }}).then(value=>{result=value;},failure=>{error=failure;});
+ }finally{Object.defineProperty(RegExp.prototype,method,descriptor);result?.release();assert.deepEqual(f.usage(),before);}
+ assert.equal(changed,true);assert.equal(error?.name,'UnpreparableInputError');assert.equal(probes,0,'no verified-accession callback may run under changed regex semantics');
+},{coldSupport:true}));
+
 test('stage2 actual owned output co-admits separately and releases its exact derived funding',()=>fixture(async f=>{
  const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
  const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
