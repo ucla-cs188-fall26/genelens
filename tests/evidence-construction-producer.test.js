@@ -7,7 +7,7 @@ const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const capacity={readers:1,transientBytes:50000,retainedBytes:50000,rowSlots:1000,keySlots:1000};
 const expected={source:{assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'a',sourceTrack:'a',sample:null,snapshotId:null},chrom:'chr1',start:0,end:16,requestedSourceVersion:null};
 const url='http://fixture/evidence?id=a&genome=hg38&chrom=chr1&start=0&end=16';
-const response=()=>evidenceWireResponse(url,{features:[{id:'a',start:1,end:10,details:{exonStarts:'1',exonEnds:'10',array:[0,1,2,3,4,5,6,7,8,9,10,11]}}],sourceVersion:'v1'});
+const response=()=>evidenceWireResponse(url,{features:[{id:'a',start:1,end:10,details:{exonStarts:'1',exonEnds:'10',array:Array.from({length:128},(_,index)=>index)}}],sourceVersion:'v1'});
 function resource(extra={}){const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity,foregroundReserve:zero});return {ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence',...extra};}
 
 test('paid decoder certifies exact original JSON arrays and releases after last retained metadata owner',async()=>{
@@ -16,7 +16,7 @@ test('paid decoder certifies exact original JSON arrays and releases after last 
  let page,held;
  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){page=value;held=retainEvidenceConstructionBounds(value);}});
  assert.equal(result.status,'complete');assert.ok(held);
- assert.ok(held.bounds.maxOwnStringKeys>=13);assert.ok(held.bounds.maxOwnKeyUnits>=20);
+ assert.ok(held.bounds.maxOwnStringKeys>=129);assert.ok(held.bounds.maxOwnKeyUnits>=280,'all 128 numeric index names plus length are covered');
  assert.equal(held.bounds.maxOwnSymbols,0);
  for(let index=0;index<100;index++)assert.equal(retainEvidenceConstructionBounds(page),null,'one metadata transfer per exact payload; family aliases reuse its owner');
  assert.equal(retainEvidenceConstructionBounds(Object.freeze({...page})),null);
@@ -27,7 +27,7 @@ test('paid decoder certifies exact original JSON arrays and releases after last 
 
 test('decoder default and forged contexts leave science unchanged without metadata ownership',async()=>{
  for(const context of [undefined,Object.freeze({})]){
-  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value),null);}});
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value,allocation){assert.equal(retainEvidenceConstructionBounds(value),null);assert.deepEqual(Object.keys(allocation),['frameBytes','rows']);}});
   assert.equal(result.status,'complete');assert.equal(result.snapshot.features.length,1);
  }
 });
