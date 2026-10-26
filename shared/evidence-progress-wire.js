@@ -10,10 +10,16 @@ function frozen(value){if(value&&typeof value==='object'){Object.values(value).f
 const same=sameEvidenceJSON;
 // Optional accounting/provenance only. No caller can register an arbitrary graph.
 let constructionContexts,constructionPayloads;
-const constructionGroups=[[globalThis,['JSON','Object','Array','String','Number','Set']],[JSON,['parse','stringify']],[Object,['values','freeze','hasOwn','getOwnPropertyDescriptor']],[Array,['isArray']],[Array.prototype,['forEach','includes',Symbol.iterator]],[String.prototype,['charCodeAt','slice','startsWith','includes']],[Number,['isFinite','isSafeInteger']],[Set.prototype,['add','has']]];
-const constructionEnvironment=constructionGroups.flatMap(([object,keys])=>keys.map(key=>({object,key,descriptor:Object.getOwnPropertyDescriptor(object,key)})));
+const constructionDescriptor=Object.getOwnPropertyDescriptor,constructionHasOwn=Object.hasOwn;
+const ConstructionWeakMap=WeakMap,ConstructionWeakRef=WeakRef,constructionApply=Reflect.apply;
+const constructionGet=WeakMap.prototype.get,constructionSet=WeakMap.prototype.set,constructionDelete=WeakMap.prototype.delete,constructionDeref=WeakRef.prototype.deref;
+const getConstruction=(map,key)=>map?constructionApply(constructionGet,map,[key]):undefined;
+const setConstruction=(map,key,value)=>constructionApply(constructionSet,map,[key,value]);
+const deleteConstruction=(map,key)=>constructionApply(constructionDelete,map,[key]);
+const constructionGroups=[[globalThis,['JSON','Object','Array','String','Number','Set','Math','RegExp','TextDecoder']],[JSON,['parse','stringify']],[Object,['values','freeze','hasOwn','getOwnPropertyDescriptor']],[Array,['isArray']],[Array.prototype,['forEach','includes','push',Symbol.iterator]],[String.prototype,['charCodeAt','slice','startsWith','includes']],[Number,['isFinite','isSafeInteger']],[Set.prototype,['add','has']],[Math,['max','floor']],[RegExp.prototype,['test','exec']],[TextDecoder.prototype,['decode']]];
+const constructionEnvironment=constructionGroups.flatMap(([object,keys])=>keys.map(key=>({object,key,descriptor:constructionDescriptor(object,key)})));
 function constructionEnvironmentCurrent(){
- try{for(const entry of constructionEnvironment){const actual=Object.getOwnPropertyDescriptor(entry.object,entry.key),original=entry.descriptor;if(!actual||!original||!Object.hasOwn(actual,'value')||actual.value!==original.value||actual.get!==original.get||actual.set!==original.set)return false;}return true;}catch{return false;}
+ try{for(let index=0;index<constructionEnvironment.length;index++){const entry=constructionEnvironment[index],actual=constructionDescriptor(entry.object,entry.key),original=entry.descriptor;if(!actual||!original||!constructionHasOwn(actual,'value')||actual.value!==original.value||actual.get!==original.get||actual.set!==original.set)return false;}return true;}catch{return false;}
 }
 const constructionCost=Object.freeze({readers:0,transientBytes:21504,retainedBytes:11264,rowSlots:352,keySlots:352});
 const constructionRetained=Object.freeze({readers:0,transientBytes:0,retainedBytes:11264,rowSlots:176,keySlots:0});
@@ -30,22 +36,22 @@ export async function acquireEvidenceConstructionSupport({ledger,actorId,session
   if(snapshot.status!=='admitted'&&snapshot.waitingFor!=='confirmation'){Promise.resolve(ticket.ready).catch(()=>{});return null;}
   await ticket.ready;if(!current())return null;
   pin=ticket.retain({token:Object.freeze({}),cost:constructionRetained});
-  constructionContexts??=new WeakMap();constructionPayloads??=new WeakMap();
+  constructionContexts??=new ConstructionWeakMap();constructionPayloads??=new ConstructionWeakMap();
   let references=1,closed=false;const payloads=[],heldPin=pin;
   const state={scope,payloads,live:()=>!closed&&ledger.owns(scope)===true,retain(){if(!state.live())return null;references++;return release;}};
-  function release(){if(--references!==0||closed)return;closed=true;for(const key of payloads){const payload=key.deref();if(payload)constructionPayloads.delete(payload);}payloads.length=0;heldPin.release();}
-  const cap=Object.freeze({release(){if(constructionContexts.get(cap)!==state)return;constructionContexts.delete(cap);release();}});
-  constructionContexts.set(cap,state);pin=null;
+  function release(){if(--references!==0||closed)return;closed=true;for(let index=0;index<payloads.length;index++){const payload=constructionApply(constructionDeref,payloads[index],[]);if(payload)deleteConstruction(constructionPayloads,payload);}payloads.length=0;heldPin.release();}
+  const cap=Object.freeze({release(){if(getConstruction(constructionContexts,cap)!==state)return;deleteConstruction(constructionContexts,cap);release();}});
+  setConstruction(constructionContexts,cap,state);pin=null;
   return cap;
  }finally{pin?.release();finishConstructionTicket(ticket);}
 }
 function bindConstructionPayload(context,payload,bounds){
- const state=constructionContexts?.get(context);if(!state?.live()||!bounds||!constructionEnvironmentCurrent()||state.payloads.length>=8)return;
+ const state=getConstruction(constructionContexts,context);if(!state?.live()||!bounds||!constructionEnvironmentCurrent()||state.payloads.length>=8)return;
  const value=Object.freeze({maxOwnStringKeys:bounds.maxOwnStringKeys,maxOwnKeyUnits:bounds.maxOwnKeyUnits,maxOwnSymbols:0});
- constructionPayloads.set(payload,{state,bounds:value});state.payloads.push(new WeakRef(payload));
+ setConstruction(constructionPayloads,payload,{state,bounds:value});state.payloads.push(new ConstructionWeakRef(payload));
 }
 export function retainEvidenceConstructionBounds(payload){
- const entry=constructionPayloads?.get(payload);if(!entry?.state.live())return null;
+ const entry=getConstruction(constructionPayloads,payload);if(!entry?.state.live())return null;
  const release=entry.state.retain();if(!release)return null;let released=false;
  return Object.freeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live(),release(){if(released)return;released=true;release();}});
 }
@@ -122,7 +128,7 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
  if(!response?.ok||!/^application\/x-ndjson(?:\s*;.*)?$/i.test(response.headers?.get('content-type')||''))fail('Evidence content type/header unavailable.');
  const streamId=response.headers.get('x-biolens-evidence-stream');if(!streamId||streamId.length>128||!response.body)fail('Evidence stream header unavailable.');
  const reader=response.body.getReader(),buffer=new Uint8Array(limits.maxFrameBytes),pages=[],versions=new Set();let used=0,total=0,rows=0,seq=0,terminal=null,root=null,cleanEOF=false;
- async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const bounds=constructionContexts?.get(constructionSupport)?.live()&&constructionEnvironmentCurrent()?{maxOwnStringKeys:0,maxOwnKeyUnits:0}:undefined;const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw),bounds);baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
+ async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const bounds=getConstruction(constructionContexts,constructionSupport)?.live()&&constructionEnvironmentCurrent()?{maxOwnStringKeys:0,maxOwnKeyUnits:0}:undefined;const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw),bounds);baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
   if(value.type==='page'){
    if(pages.length>=limits.maxPageFrames)fail('Evidence page limit exceeded.');validatePage(value.page,expected,limits);const page=value.page;
    if(!pages.length&&(page.start!==expected.start||page.end!==expected.end||page.depth!==0))fail('Initial page does not cover requested source bounds.');if(pages.some(prior=>prior.start===page.start&&prior.end===page.end&&prior.depth===page.depth))fail('Duplicate evidence page bounds.');
