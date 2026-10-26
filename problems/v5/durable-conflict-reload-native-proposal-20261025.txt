@@ -1,0 +1,42 @@
+﻿Durable conflict real-page-reload native proof proposal, 2026-10-25
+
+Base 0ea0d452. New e2e/v5-preserved-conflict-reload.spec.js keeps original
+real-server Apply/Keep x studio/immersive setup, original exact request body,
+endpoint counts, no spontaneous edit, original selected interval and full DNA
+outcomes. Browser resolution response is aborted only AFTER real server commit;
+independent browser sockets remain blocked. No API document mocking.
+
+Added proof: exact known actor/workspace field key, bounded retained metadata,
+no request-body storage fields, independent SHA256 of original payload tuple,
+literal wrapper bytes unchanged through real page.reload(), and no fresh POST.
+Reload reads genuine committed workspace, so Recovery may immediately reconcile
+its exact canonical proof. Test requires exact actor/request revision/resolution,
+unique resolution/edit event IDs and indexed revision/payload evidence BEFORE
+observing persisted originals [] and disappeared metadata section. It does not
+manufacture stale open server state to claim unknown remains after proof exists.
+
+Syntax check PASS. Native run NOT EXECUTED; root owns serialized build/server/
+browser lease. Root must use current built source and original integrated-server
+config. This test is additive; original reopen/explicit-read test remains intact.
+
+Concrete parallel review opportunities (preserving all original26 families)
+1 Source-only S26 NavigationHintsDialog mode/platform audit can run independently
+  of S25 runtime and saved-region API. Trace actual handlers and readonly/history
+  gates; then propose source-backed exact hint corrections, not broad rewrite.
+2 S14 optimizer acceptance can be split by actual registry entries: enumerate
+  all18 forms and each original assumptions/input/result/export authority; source
+  and pure mounted fixture audits do not require server/Python or App mutation.
+3 S18 three Research modes can receive separate source/form/result/export audits
+  with explicit mode ownership and actual provider policies. Preserve scientific
+  criteria; do not infer three-mode acceptance from a single project test.
+4 S22 export format artifact checks may run against isolated pure serializers;
+  retain source/provenance/BED omission/VCF preflight distinctions. Device/browser
+  download acceptance remains separately leased native work.
+5 Root alone coordinates App merges, source pin review, builds, server startup,
+  classifier/Python and native tests. Splitting heavy tests without isolated data
+  and resource evidence would contaminate current startup/performance failures.
+6 Current implementation owners remain disjoint: restart recovery, saved-region
+  copy plus persistent original tuple, and workspace source publication/funded
+  canonical construction. Do not assign a second agent to edit the same App seam.
+
+No all26 completion, performance, device, AT or human usability claim follows.
