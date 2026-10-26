@@ -35,3 +35,8 @@ test('reentrant raw notification cannot overwrite a newer field write or borrow 
  f.notify(()=>f.writeRaw({start:'4',end:'8'}));await act(async()=>assert.equal(f.value.change('start','-'),false));assert.equal(f.value.start,'4');assert.equal(f.value.end,'8');assert.deepEqual(f.writes,[]);
  f.notify(()=>{f.actor.activate(null);f.actor.activate('numeric-owner');});await act(async()=>assert.equal(f.value.change('end','2'),false));assert.deepEqual(f.writes,[]);
 }));
+test('retired actor props cannot seed raw coordinates into the newly verified actor namespace before parent replacement',()=>fixture(async f=>{
+ await act(async()=>f.actor.activate('numeric-replacement'));
+ const sentinel={unseeded:true},entry=workspaceFieldStore.acquire('raw-coordinate-buffer','advanced-coordinate-ui:source-A','input',sentinel);
+ assert.deepEqual(workspaceFieldStore.value(entry),sentinel,'A props must never acquire/write B draft entry');assert.equal(f.value.change('start','9'),false);assert.deepEqual(f.writes,[]);
+}));
