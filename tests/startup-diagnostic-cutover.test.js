@@ -14,7 +14,14 @@ test('actual startup fixture keeps original argv for every nonenabled flag',asyn
  for(const flag of [undefined,'0','true',true])assert.deepEqual(await actualArgs({BIOLENS_SERVER_STARTUP_DIAGNOSTIC:flag}),['server/index.js']);
 });
 test('actual startup fixture opt-in prepends only the tiny early-import observer',async()=>{
- assert.deepEqual(await actualArgs({BIOLENS_SERVER_STARTUP_DIAGNOSTIC:'1'}),startupDiagnosticArgs(['server/index.js'],{BIOLENS_SERVER_STARTUP_DIAGNOSTIC:'1'}));
+ const environment={BIOLENS_SERVER_STARTUP_DIAGNOSTIC:'1',BIOLENS_SERVER_STARTUP_PRELOAD:'1'};
+ const actual=await actualArgs(environment);
+ assert.deepEqual(actual,['--import',new URL('../server/startup-diagnostic-preload.js',import.meta.url).href,'server/index.js']);
+});
+
+test('stage-only diagnostics preserve original child argv and preload requires both exact flags',async()=>{
+ for(const preload of [undefined,'0','true',true])assert.deepEqual(await actualArgs({BIOLENS_SERVER_STARTUP_DIAGNOSTIC:'1',BIOLENS_SERVER_STARTUP_PRELOAD:preload}),['server/index.js']);
+ for(const stage of [undefined,'0','true',true])assert.deepEqual(await actualArgs({BIOLENS_SERVER_STARTUP_DIAGNOSTIC:stage,BIOLENS_SERVER_STARTUP_PRELOAD:'1'}),['server/index.js']);
 });
 async function lineageBody(){const {source,ast}=await read('../server/runtime-lineage.js');return ast.program.body.filter(node=>node.type!=='ImportDeclaration').map(node=>source.slice(node.start,node.end)).join('\n');}
 test('actual lineage body brackets the original identity computation without changing its value',async()=>{
