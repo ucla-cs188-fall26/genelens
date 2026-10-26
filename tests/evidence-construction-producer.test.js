@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {acquireEvidenceConstructionSupport,retainEvidenceConstructionBounds,readEvidenceProgress} from '../shared/evidence-progress-wire.js';
+import {acquireEvidenceConstructionSupport,retainEvidenceConstructionBounds,readEvidenceProgress,parseBoundedFiniteJSON} from '../shared/evidence-progress-wire.js';
 import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
 import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
@@ -8,6 +8,10 @@ const capacity={readers:1,transientBytes:50000,retainedBytes:50000,rowSlots:1000
 const expected={source:{assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'a',sourceTrack:'a',sample:null,snapshotId:null},chrom:'chr1',start:0,end:16,requestedSourceVersion:null};
 const url='http://fixture/evidence?id=a&genome=hg38&chrom=chr1&start=0&end=16';
 const response=()=>evidenceWireResponse(url,{features:[{id:'a',start:1,end:10,details:{exonStarts:'1',exonEnds:'10',array:Array.from({length:128},(_,index)=>index)}}],sourceVersion:'v1'});
+test('legacy finite JSON helper ignores extra arguments and cannot expose private counter collection',()=>{
+ let probes=0;const extra=new Proxy({},{get(){probes++;throw Error('unexpected extra argument inspection');}});
+ assert.deepEqual(parseBoundedFiniteJSON('{"a":1}',extra),{a:1});assert.equal(probes,0);
+});
 function resource(extra={}){const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity,foregroundReserve:zero});return {ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence',...extra};}
 
 test('paid decoder certifies exact original JSON arrays and releases after last retained metadata owner',async()=>{
