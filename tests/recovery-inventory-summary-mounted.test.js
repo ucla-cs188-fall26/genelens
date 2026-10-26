@@ -1,0 +1,19 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import {act} from 'react';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {workspaceFieldStore as store} from '../src/workspace-field-owner.js';
+import {makeSketchPreparation,makeSketchSubmission,sketchPayloadDigest} from '../shared/sketch-preparation-draft.js';
+const payload={start:1,end:3,label:'Retained',strand:'+',color:'#123456'};
+async function fixture(run,{active=true,unknown=true}={}){
+ const previous=globalThis.localStorage,storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key),key:index=>[...storage.keys()][index]??null,get length(){return storage.size;}};
+ const identity={workspaceId:'summary-'+crypto.randomUUID(),userId:'actor-'+crypto.randomUUID()},actor=createVerifiedToolActor(active?identity.userId:'other-actor'),owner=JSON.stringify([identity.userId,identity.workspaceId]),f={identity,reads:0,entries:[],journalError:null,entry:null,storage};
+ if(active){f.entry=store.acquire(owner,'sketch-preparation:inline-highlight','input',null);if(unknown)store.set(f.entry,makeSketchPreparation(identity,'inline-highlight',null,[makeSketchSubmission(identity,'inline-highlight',{operationId:'unknown-original',draftId:'original-draft',generation:0,payloadDigest:sketchPayloadDigest(payload)})]));}
+ try{return await mountedChrome('OriginalOperationRecovery',{identity,events:[],serverConflicts:[],readLocalEntries:()=>{f.reads++;if(f.journalError)throw Error(f.journalError);return f.entries;}},context=>run({...context,f,actor}));}finally{actor.retire();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+}
+const summary=env=>env.nativeNodes().find(node=>node.props['aria-label']==='Recovery summary');
+
+test('actual subscribed inventory summarizes unknown reference even with no journal entries or server conflicts',()=>fixture(async({env,f})=>{assert.equal(f.reads,1,'one actual inventory read, no second summary scanner');const view=summary(env);assert.ok(view,'actual recovery inventory needs a summary');assert.match(chromeText(view),/Queued originals: 0/);assert.match(chromeText(view),/Outcome-unknown references: 1/);assert.match(chromeText(view),/Open server conflicts: 0/);assert.doesNotMatch(chromeText(view),/all saved|all clear|total recover/i);}));
+test('unrecognized private preparation and journal failure cannot be summarized as zero unknown originals',()=>fixture(async({env,f,render})=>{await act(async()=>store.set(f.entry,{schema:'future-preparation',original:'retained'}));let view=summary(env);assert.ok(view);assert.match(chromeText(view),/partial/i);assert.match(chromeText(view),/Outcome-unknown references:.*not fully inventoried/i);f.journalError='Journal unavailable';await render({});view=summary(env);assert.match(chromeText(view),/Queued originals: unavailable/i);assert.match(chromeText(view),/Outcome-unknown references:.*not fully inventoried/i);assert.ok(env.nativeNodes().some(node=>chromeText(node).includes('Journal unavailable')));}));
+test('actual unavailable actor with stale identity does not read private or journal inventory or claim empty',()=>fixture(async({env,f})=>{assert.equal(f.reads,0,'wrong actor must not acquire/read current private inventory');const view=summary(env);assert.ok(view);assert.match(chromeText(view),/unavailable/i);assert.doesNotMatch(chromeText(view),/Queued originals: 0|Outcome-unknown references: 0|Open server conflicts: 0/);assert.equal(env.nativeNodes().some(node=>chromeText(node).includes('No queued original requests')),false);},{active:false,unknown:false}));
