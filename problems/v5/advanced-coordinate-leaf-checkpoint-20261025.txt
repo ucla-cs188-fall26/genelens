@@ -51,3 +51,11 @@ focusin listener; cleanup on disposal/unmount. Native focus/listener behavior,
 actual App strict source integration, cross-close UI restoration and browser wheel
 validation remain Root-native followthrough; mounted controls are not device proof.
 Original AC24/MENU10 and full V5 acceptance remain qualified/open.
+
+Post-freeze admission correction: actual retained Replace callback after committed
+mutationDisabled=true still changed numeric range under f361 source. Controlled
+original source replay with added test97939be8:0P1F380.4317ms. Fix99ab9f44 adds
+committed leaf event owner (raw owner/target/permission/strand/replacement) before
+starting any request; permission-disabled pending preparation is not consumed.
+No use-advanced-edit-review source changes. Include BOTH successor commits.
+Exact same eleven-file cohort now88PASS (see cohort-c log for exact duration).
