@@ -1,0 +1,69 @@
+Advanced coordinate App bridge/native plan — 2026-10-25
+
+Source only; Root owns App/pins/browser lease. Pending numeric chain through
+99ab9f44 additionally requires source-reset tests5a8a1ae5/330c4582 and0c236a1b.
+The eleven-file original/new cohort now89PASS1403.8183ms (cohort-d), not App proof.
+
+Always-mounted bridge immediately AFTER existing advancedScope (~App443):
+const advancedCoordinates=useAdvancedCoordinateDraft({
+ workspaceId:work?.id, actorId:user?.id,
+ sourceKey:advancedCoordinateSourceKey,
+ sourceIdentity:advancedScope.sourceIdentity,
+ range,length:state.sequence.length,selectionIntent,
+ scope:advancedScope.scope,sourceScope:advancedScope.sourceScope,
+ onCommitRange:next=>rawSetRange(next)
+});
+Use no onDraftIntent unless an existing purely local presentation notification
+is required. Hook raw intent invalidates old confirmation BEFORE React; do not
+selectionIntent.invalidate on partial text, which would retire its numeric target.
+Leaf receives coordinateDraft={advancedCoordinates} AND
+reviewScope={advancedCoordinates.reviewScope}. Keep original paired prepare,
+confirm, markNotIssued, replacement/strand, source/session/permission callbacks.
+Do NOT pass wrapped setRange to onCommitRange (would double-advance intent).
+
+Physical raw UI key: scalar metadata tuple of actor/work/history/loadGeneration,
+display genome/chrom/start/sequenceRevision.id/declaredSourceVersion/browsing flag,
+latest captured edit/batch/load/restore event id. Exclude sequence/reference DNA,
+camera/viewport, selected range, opening epoch, neutral ACK revision and callbacks.
+sourceIdentity is the private reset discriminator even for equal physical keys.
+sourceScope.owner separately includes opening and retires literal callbacks on
+close/reopen; it MUST NOT be the physical raw-buffer key. This key is not science
+authority and grants no producer eligibility. Existing raw store already owns
+strict actor namespaces; expected-actor check happens BEFORE acquire.
+
+Native case cohort proposal: studio/immersive x forward/reverse, four cases,
+using actual real-backend v5-advanced-edit-selection-owner setup/guest APIs and
+real command palette. Seed SIMULATED originalAACCGGTTAACC at origin1000 with
+selection0..1, view strand as declared. No hooks/fiber/state injection.
+Bounded64-entry event POST ledger with phase/type/original payload + pageerrors;
+no deadline increase, force click, retry, model/provider work or assertion filtering.
+
+1 Open actual Advanced range editor. Assert text input semantics. Enter Start'-'
+and End'2e'. Blur/keyboardTab: raw remains exact; no DNA event/canonical change.
+Close via actual close button, reopen via actual palette: exact both raw strings
+retained. Verify no automatic DNA submission and original replacement retained.
+2 Escape on Start restores committed numeric boundary, leaving End'2e' untouched.
+Enter valid exponent'3e0' with End'5'; Ctrl+Enter leaves original numeric target
+unchanged, ordinary Enter commits local range only, no DNA mutation. Native wheel
+over focused text field changes neither raw value nor canonical DNA (record scroll
+separately; do not assert page cannot scroll). This is Chromium device scope only.
+3 Set Start'7', End'-', replacement'TT'. Activate actual Insert once (pointer in
+one layout, focused button+Enter in other; source tests detail0 are not native).
+Require comparison visible and heading focused/in viewport after one gesture.
+End'-' remains retained and numeric canonical source unchanged before Confirm.
+Cancel once: no edit; activate Insert again and Confirm once: exact one edit.
+Forward payload{start:7,end:7,sequence:'TT'}; reverse payload
+{start:5,end:5,sequence:'AA'}. Verify actual comparison display strand, original
+sequence result, unchanged origin1000, finalSaved actual revision, no extra edit.
+4 Close/reopen retains unused partial End while live scope still matches; actual
+new source/history/workspace transitions must retire it (separate existing scoped
+owner suite + future native transition cohort; do not fabricate an account switch).
+
+IME acceptance: mounted nativeEvent/isComposing controls establish algorithm only.
+Playwright insertText/dispatchEvent do NOT prove OS IME. Separate opt-in Chromium
+CDP Input.imeSetComposition diagnostic may observe actual trusted compositionstart,
+input, compositionend order and raw retention, bounded8 records. Do not assert a
+button click remains composing: browser may legitimately end composition before
+click. A genuine OS/platform IME session remains external/device evidence unless
+Root explicitly approves and validates a concrete reachable protocol oracle.
+No blanket Mac/Windows/Linux/wheel/IME performance acceptance from four cases.
