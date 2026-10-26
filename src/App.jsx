@@ -1563,7 +1563,7 @@ export default function App() {
               <WorkspaceInspector open={inspectorVisible} scrollRef={ordinarySurfaces.refs.inspector} width={presentation.panelWidths?.inspector} selected={selected} originalRecordsScope={originalRecordsScope} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
                 transcriptModels={transcriptModels} transcriptScope={transcriptScope} canInspectTranscript={canInspectTranscript} onInspectTranscript={inspectTranscript}
                 onClose={() => {if(ordinarySurfaces.dismiss('inspector'))setPropertiesOpen(false);}} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
-                onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}
+                onOpenFeature={openInspectedFeature} onHistory={() => activatePanel("history")} decode={decode}
                 assembly={state.genome} chrom={state.chrom} annotationLibrary={state.annotationLibrary} sequenceLength={state.sequence.length} gcContent={sequenceGCContent}
                 annotationCount={state.annotations.length} source={state.source} user={user} peers={peers}/>
             </div>
