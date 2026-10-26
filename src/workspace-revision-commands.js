@@ -149,7 +149,7 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
       if(error.workspace?.id===workspaceId)accept(error.workspace);
       fail(error.message);
       return {issued:entered,outcome:entered?(error.status>=400&&!error.transportFailure?'rejected':'unconfirmed'):'not-issued',reason:error.message};
-    }
+    }finally{if(attemptToken)conflictAttempts.settle(attemptToken);}
   }
   function readConflictAttempt(conflict){return conflictAttempts?.read({workspaceId:work?.id,actor:user?.id,conflict})??null;}
   function reconcileConflictAttempts(){

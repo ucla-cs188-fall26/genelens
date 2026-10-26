@@ -12,7 +12,7 @@ export default function PreservedConflictApplication(props){
   <button disabled={readOnly||!review.keepReady} onClick={review.keep}>Keep current DNA</button>
   <button aria-describedby={review.unavailable?reasonId:undefined} disabled={!!review.unavailable||review.review?.phase==='confirming'} onClick={event=>review.request(event?.currentTarget)}>Apply proposal to selected interval</button>
   {review.unavailable&&<p id={reasonId} role="status">{review.unavailable}</p>}
-  {review.canReadStatus&&<button disabled={review.reading} onClick={review.readStatus}>{review.reading?'Reading saved conflict status?':'Read saved conflict status'}</button>}
+  {review.canReadStatus&&<button disabled={review.reading} onClick={review.readStatus}>{review.reading?'Reading saved conflict status':'Read saved conflict status'}</button>}
   {review.readMessage&&<p role="status">{review.readMessage}</p>}
   {p&&<section ref={review.comparisonRef} aria-label="Review preserved conflict application">
    <h4 ref={review.headingRef} tabIndex={-1}>Review conflict application</h4>

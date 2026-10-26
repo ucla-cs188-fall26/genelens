@@ -8,8 +8,9 @@ export function usePreservedConflictReview({conflict,range,readOnly,onResolve,on
  const owner=own(reviewScope,'owner'),reader=own(reviewScope,'isCurrent'),scopeReady=owner!==null&&['object','function'].includes(typeof owner)&&typeof reader==='function',legacy=onPrepareConflict===undefined&&onConfirmConflict===undefined&&reviewScope===undefined,ready=scopeReady&&typeof onPrepareConflict==='function'&&typeof onConfirmConflict==='function';
  useSyncExternalStore(subscribeConflictAttempts??noSubscribe,conflictAttemptsSnapshot??zeroSnapshot,conflictAttemptsSnapshot??zeroSnapshot);
  let attempt=null;try{attempt=readConflictAttempt?.(conflict)??null;}catch{attempt={phase:'unconfirmed'};}
- const [reading,setReading]=useState(false),[readMessage,setReadMessage]=useState('');
+ const [readFlight,setReadFlight]=useState(null),[readNotice,setReadNotice]=useState(null),readFlightRef=useRef(null);
  const scope=useMemo(()=>({}),[owner,ready,legacy,readOnly,conflict.id,conflict.status,conflict.operationId,conflict.parentRevision,conflict.actor,conflict.payload?.start,conflict.payload?.end,conflict.payload?.sequence,range.start,range.end,attempt?.phase]);
+ const reading=readFlight?.scope===scope,readMessage=readNotice?.scope===scope?readNotice.message:'';
  const [,publishFlight]=useState(0);
  const initial=useMemo(()=>({scope,ticket:{},phase:'idle'}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false),flight=useRef(null),rootRef=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focus=useRef(null),observation=useRef(null);
  useInsertionEffect(()=>{const captured={scope,choice,owner,reader,readOnly};committed.current=captured;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===captured)committed.current=null;};});
@@ -72,8 +73,13 @@ export function usePreservedConflictReview({conflict,range,readOnly,onResolve,on
  function keep(){if(attempt)return;if(flight.current?.scope===scope&&!flight.current.settled)return;if(typeof onResolve==='function'&&current(choice,'keep'))return onResolve(conflict,'keep-current');}
  const pending=flight.current?.scope===scope&&!flight.current.settled;
  async function readStatus(){
-  if(reading||typeof onReadConflictStatus!=='function'||!current(choice,'refresh'))return;
-  setReading(true);setReadMessage('');try{await onReadConflictStatus();if(current(choice,'refresh'))setReadMessage('Saved conflict status was read. An unresolved original remains blocked.');}catch{if(current(choice,'refresh'))setReadMessage('Saved conflict status could not be read. The original outcome remains unconfirmed.');}finally{if(committed.current?.scope===scope)setReading(false);}
+  if(readFlightRef.current?.scope===scope||typeof onReadConflictStatus!=='function')return;
+  const request={scope};readFlightRef.current=request;let entered=false;
+  try{
+   if(!current(choice,'refresh'))return;entered=true;setReadFlight(request);setReadNotice(null);
+   await onReadConflictStatus();if(current(choice,'refresh'))setReadNotice({scope,message:'Saved conflict status was read. An unresolved original remains blocked.'});
+  }catch{if(current(choice,'refresh'))setReadNotice({scope,message:'Saved conflict status could not be read. The original outcome remains unconfirmed.'});}
+  finally{if(readFlightRef.current===request){readFlightRef.current=null;if(entered&&committed.current?.scope===scope)setReadFlight(previous=>previous===request?null:previous);}}
  }
  const unavailable=attempt?(attempt.phase==='confirmed'?'The original resolution is confirmed in saved history. Read the current saved conflict status.':attempt.phase==='pending'?'The original resolution request is pending. Read saved status before another choice.':'The original resolution outcome is unconfirmed. Read saved status before another choice.'):pending?'The original resolution request is still pending. Closing the comparison does not cancel it.':readOnly?'Return to an editable live project to apply a conflict proposal.':!ready?'A current conflict comparison is unavailable. Reopen recovery before applying the proposal.':null;
  return {rootRef,comparisonRef,headingRef,request,cancel,confirm,keep,ready,keepReady:!attempt&&!pending&&typeof onResolve==='function'&&(legacy||scopeReady),unavailable,review:choice.preview?choice:null,message:choice.message||'',attempt,reading,readMessage,readStatus,canReadStatus:!!attempt&&typeof onReadConflictStatus==='function',readPreview:()=>current(choice,'confirm')?choice.preview:null};
