@@ -1,0 +1,183 @@
+﻿BioLens V5.31 state-of-goal followthrough — 2026-10-25
+Original 26 surfaces, current source priorities, no replacement gates
+
+This is an additive implementation/review sequence under ORIGINAL V5 and its
+menu-audit S01–S26, not a new feature scope or assertion of completion. Source-only
+review: root HEAD c3daf654 observed during root-owned numeric native pipeline.
+Root App actual file blob observed c6958f1d04d47f18943b7dc0d4848cb0e50b69ec;
+this identifies the file read, not a claim every root working file equals HEAD.
+No product/App/pin edits, browser, build, heavy test, or performance run here.
+
+Evidence boundaries
+Root reports staged advanced native4 PASS at8ac81c90, followed by full108
+5582 PASS /15 FAIL:13 source-fixture failures corrected36 PASS; classifier/startup
+timing findings remain unresolved in that report. New numeric native8 was LIVE
+when requested; first new case reported expected3e0 versus actual3 after Enter.
+Do not classify that as product defect/allowed normalization without causal input
+and receipt review; no final result is inferred. Earlier successful numeric or
+advanced cases do not certify the current whole application.
+
+S20 name association/count is implemented and focused-tested separately; do not
+repeat the original V5.30 finding as still absent. S25 new comparison/private pair
+is FROZEN ISOLATED through48eac4f8,71 focused PASS892.1854ms, not root/App/native
+integrated. Original first-Apply immediate-request red and pending/disjoint/local
+ABA reds remain retained. Atomic App pair/current modal/target bridge is required.
+Current root old dialog still delegates Apply immediately; it must not receive
+only the producer refusal half without complete UI and owned scope wiring.
+
+Highest-priority original LOAD followthrough: canonical constructor funding
+Read canonical-constructor-funding API273028b5 directly from its immutable commit
+(the file is absent in the root working checkout reviewed). It is a source/API
+proposal, NOT integrated product. Original sourceData→projectEvidenceData /
+projectImportedTracks→projectOverviewTracks→transcriptContextModels chain has
+construction before renderer scheduling. App.jsx685 currently calls full canonical
+transcriptContextModels inside viewport-dependent useMemo; model and part wrappers,
+keys/maps and imported coordinate fragments are not paid merely by staging Scene.
+This affects ordinary interactive loading, not just optional settings polish.
+
+Next source checkpoint should follow273028 exactly: real reference/import/overview
+producer receipts and prepaid scratch BEFORE census/keys/construction; exact legacy
+complete output with overflow, repeated occurrences and mapped amplification;
+separate canonical collection/view projection/explicit full-parts grants; current
+actor/session/work/source cancellation and old-known+new-pending accounting.
+No E-source alias or allocation-only receipt may mint READ/scientific authority.
+A camera change must not rebuild/re-admit the full canonical source catalogue.
+First meaningful controls: held grant performs no constructor work; pre/post-yield
+source ABA cannot publish; viewport-only reuse; original >1000-part tail/order;
+actual App consumer bridge. Native trace and unchanged full workload follow root
+source review. Logical allocation accounting is not a measured JS heap guarantee.
+
+Next independent user-flow proposal: S21 destination and explicit final intent
+Actual source blobs:
+ImportPreview.jsx4760dee6b34736df3c2c486fc331cf1bb1d29c61
+WorkspaceImportDialog.jsxe5560c9558a4c5c759b8dcc8f835ba572b125361
+ImportPreview8 already receives workspaceId/revision; inputKey22 invalidates on
+context; first status44 says only Import previewed data creates records; final58
+always says Import previewed data. Interval54 gives count/assembly but not destination.
+workspace-creation.js109 imports project as a separate document;110–115 loops FASTA
+into separate workspaces;117–120 attaches interval evidence to captured current
+workspace/revision. Existing context validation is credited, not replaced.
+Original S21 requires this distinction BEFORE action, not merely in server guards.
+
+Minimal API/test proposal, no product authorization inferred here:
+- Add readonly presentation of current admitted destination name/id/revision to the
+  existing staging component; use exact existing prepared.context for final copy.
+- FASTA: create N separate workspaces; project: restore/import separate workspace;
+  BED/GFF/GTF/VCF: attach N records as evidence to named current workspace/revision.
+  VCF retains existing explicit does-not-change-DNA wording and full original.
+- Exact final button count/verb and associated scope text derive existing parse
+  output, never reparse, truncate accepted records, select a new target or mutate.
+- Actual mounted original parser/context test: zero onImport before explicit action,
+  exact original callback payload/context once, workspace/revision change invalidates,
+  unknown/unresolved assembly honest; original full file download unchanged.
+- No claim that retained state survives close unless actual parent lifetime proves
+  it. Preserve existing actor/submit/large-file/source and partial-create recovery.
+
+Next bounded interaction proposal: S15 original-run result records
+Actual RunSnapshotInspection.jsx blobc0172b24beaa2a5d7cfd97917afbeffaf209fbbf.
+Line45 uses tracks.flatMap(...features.map(...button)) inside native details, so
+all row elements are constructed even while disclosure is closed. Each row has
+only one Inspect button with Ctrl-click framing in title; Frame original result40
+resets the original result as a whole, not a selected record's explicit Frame.
+Original S15 and global discoverability already require explicit per-result Frame
+without modifier-only access. This is source evidence, not a measured long task.
+
+Proposed actual-leaf red/API before product: 1001 records, repeated IDs/across tracks,
+closed disclosure produces no record rows; explicit bounded100-position pages plus
+Last preserve original occurrences/order and tail. Each occurrence has separate
+Inspect/Frame with exact source/visibility metadata and original snapshot-only
+callbacks; no live scene/range/camera/DNA/action/network effects. Unknown provenance
+remains inspectable honestly, not promoted into eligibility. Preserve original full
+run export elsewhere; do not invent data by serializing preview instead. Prove
+explicit Frame targets only that record and native keyboard access after source
+review. Snapshot's separate focus trap/cleanup must be audited against actual modal
+ownership before any shared-focus refactor; source alone does not prove a leak.
+
+Whole original surface map — scoped credit and remaining acceptance
+S01 Shared compact Menu/context menu implemented with owned focus and measured
+    small viewport fixes. All category routes at compact Studio, human discoverability,
+    platform modifiers/AT remain actual gates; four context native cases are scoped.
+S02 Same search/IME state and combined location exist. Two-stage valid-coordinate
+    Enter→preview→choose navigation needs explicit-intent clarity review, not a
+    blind behavior change that breaks original no-navigation preview tests.
+S03 Workspace/sources exact overlay and scale routes exist. Full source-retrieval,
+    independent partial readiness and all dynamic controls remain parity/LOAD gates.
+S04 Picker metadata/context and keyboard focus improved; all category/large catalogue/
+    missing-source/readOnly cases are not established by two native cases alone.
+S05 Bounded original records/metadata/full Unicode scalar inspection are present.
+    Open feature sequence still labels local working framing and external browsing
+    with one generic name (Inspector70; App689–705), a future scope-copy proposal;
+    no new mutation or source-safety defect is inferred.
+S06 Feature descriptions/Frame/Rotation native corrections exist. Source coverage,
+    layout/device/AT and all level transitions retain original gates.
+S07 Pin/visibility/default migration/staged widths integrated with focused/native
+    cases. All11 control routes in both layouts/actor persistence/44px geometry and
+    human preference usability remain scoped verification, not all26 completion.
+S08 Truthful compact status/loading diagnostics/recovery have substantial source
+    work. Missing renderer/picking/layer samples must stay missing, not ready or
+    performance passed; diagnostics refresh/export cannot add source authority.
+S09 Disjoint pending/unconfirmed recovery, permissions, Select-only preview and
+    optional precision are implemented/scoped native. All drag/text/pin/sketch,
+    touch/trackpad/IME/source matrices remain, no all-mode acceptance from eight.
+S10 Annotation51 roster/tail/dirty retention/literal caret/readOnly copy have actual
+    controlled proof. Collaboration conflict/remote reanchor/device matrices remain.
+S11 Saved viewport ink preview/1024-point/original anchor restore and modal Close
+    focus corrected. Camera orientation was not stored; do not call restore complete
+    camera reconstruction. Numeric/locus/freeform full workflows remain distinct.
+S12 Staged comparison/private producer and numerical drafts are current active lane;
+    latest numeric outcome pending. Coordinate raw-text normalization, owner/echo
+    receipts, close retention and native focused carets must remain exact.
+S13 Automatic layer controls already define per-layer one-time runs. Global paused
+    Run now is explicitly disabled at AutomaticAnalysis371; per-layer controls374
+    also disabled globally, while own-layer paused Run remains possible. Source
+    copy in AnalysisLayerControls24 does not explicitly distinguish global versus
+    layer pause. Consider a tiny real mounted state-matrix/copy baseline, not change
+    computation/pause semantics or claim proven scientific error.
+S14 Structured optimizer/research/primer assumptions expanded, examples use reviewed
+    replacement. Complete18-mode required-data/help/per-control registry/exports
+    remains an actual matrix; do not repeat obsolete JSON-only blanket finding.
+S15 Readonly snapshot source and local camera exist; bounded records/explicit Frame
+    proposal above remains unimplemented; do not confuse whole-result framing.
+S16 Three Models tasks, exact model eligibility and recorded-generation recovery
+    improved. Native labels/preview1003/draft/journal are scoped; full model/source/
+    dataset/failed/cancel/replay matrix and human option readability remain.
+S17 Three Protein tasks, structured lossless AF3 partners and compact monitoring
+    exist; consent/providers/F13 and exact source remain authoritative. Scientific
+    actual provider/chain validation and general AT/device proof still required.
+S18 All3 research project forms/provenance/policies are retained. Every config,
+    hypothesis/scenario/artifact/time-aware dataset and result handoff is separate
+    scientific and UX evidence, not closed by field counts.
+S19 Activity original-record inspection/Stop/cancel metadata and policies improved.
+    Empty/unknown/historical/pending and provider-supported cancellation remain
+    truthful; cancellation, revocation and stopping local monitoring are distinct.
+S20 Creation count/name fix and owned Rename implemented. Durable server/storage,
+    multi-record partial creation and full input/IME/device matrices remain.
+S21 Destination/final verb/count proposal above is a concrete current presentation
+    gap; existing source context and full import retention must remain unchanged.
+S22 Root owns Export center/current BED omission+VCF preflight. Do not duplicate it
+    or repeat old absent-center gap. Complete exact artifact/source/original-result/
+    omission/download-feedback matrix remains to qualify across tools.
+S23 Account summary/Switch/Signout/pending readonly and original invitation effective
+    role behavior exist. Do not repeat old invitation-on-open or actor-storage
+    findings as current; strict owner/ABA and real collaboration/AT gates remain.
+S24 Canonical event labels/filter persistence/replay local arrival implemented.
+    Full-history compare/restore/bookmark/revision/source and remote races remain;
+    filters must not truncate summary folding or change event/revision identity.
+S25 Staged conflict pair frozen isolated, integration/native not done. Grouped
+    Needs attention/Saving/Retained/Conflicts/Archived and lazy originals still open;
+    raw JSON/IDs and OriginalOperationRecovery38/40 remain prominent. Unknown outcome
+    never becomes blind resubmit; local archive is not cancellation.
+S26 First-visit optional invitation/resume and owned guide focus integrated. Verified
+    new-session invitation barriers/physical gesture/typing and actual tutorial
+    handoffs remain distinct; no auto scientific setup/run or platform claims.
+
+Prioritization and unchanged release gates
+Finish active S12 and S25 integration/native first, then original canonical funding
+273028 chain; S21 copy/intent and S15 bounded explicit record actions are disjoint
+candidate reviews, not competing scientific rewrites. New versions must follow
+actual findings, not turn this matrix into a substitute for implementation.
+Keep original p95 input≤50ms,warm bases≤150ms,bytes→usable≤100ms,no core application
+task>50ms and original supported-device/scientific/provider/rights requirements.
+No browser performance/VoiceOver/physical touch/Mac trackpad/natural scroll/200%
+whole-interface or≥90% unassisted human-task pass is supplied by this source review.
+All26 original families remain the goal; this document lowers no gate.
