@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 
 // Real saved run and event navigation. The output is an explicitly stored
 // synthetic motif fixture; inspection must never execute another computation.
@@ -33,7 +34,10 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
   // A panel acknowledgment does not drain the independent automatic-save timer.
   // Keep the failed draft, but establish exhausted recovery before asserting
   // that snapshot-only interactions produce absolutely no document requests.
-  await expect(page.locator('footer.studio-statusbar').getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry pending saves to try again.',{timeout:15000});
+  await invokeWorkspaceCommand(page,'Workspace save and synchronization status');
+  const status=page.getByRole('dialog',{name:'Workspace save and synchronization status',exact:true});
+  await expect(status.getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry pending saves to try again.',{timeout:15000});
+  await status.getByRole('button',{name:'Close dialog',exact:true}).click();
   expect(failedAttempts).toHaveLength(4);
   const identity=({id,revision,type,payload})=>({id,revision,type,payload});
   for(const attempt of failedAttempts)expect(identity(attempt)).toEqual(identity(failedAttempts[0]));
@@ -42,7 +46,7 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
  // This action is serialized behind earlier document actions. Its acknowledged
  // response and saved panel value establish a barrier, not a timing sleep.
  const panelSaved=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname===`/api/workspaces/${work.id}/events`&&response.request().postDataJSON()?.type==='view'&&response.request().postDataJSON()?.payload?.panel==='analysis');
- await page.getByRole('button',{name:'Optimization studio',exact:true}).click();const panelResponse=await panelSaved;expect(panelResponse.ok()).toBe(true);await panelResponse.finished();
+ await invokeWorkspaceCommand(page,'Design / analysis');const panelResponse=await panelSaved;expect(panelResponse.ok()).toBe(true);await panelResponse.finished();
  await expect.poll(async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json()).state.view.panel).toBe('analysis');
  await page.locator('.saved-analyses > button').filter({hasText:/motif/i}).click();
  inspecting=true;await page.getByRole('button',{name:'Focus match 1',exact:true}).click();
@@ -54,7 +58,7 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
  expect(ray.geometry.truncated).toBe(false);expect(ray.geometry.hits.some(hit=>hit.genomicTarget==='evidence'&&hit.trackId===`result:${manifest.id}`&&hit.recordId===`${manifest.id}:0`)).toBe(true);
  await dialog.getByRole('button',{name:'Snapshot 2D tracks',exact:true}).click();await expect(dialog.getByRole('group',{name:/motif/})).toBeVisible();
  await dialog.getByText('Original result records (1)',{exact:true}).click();await expect(dialog.getByRole('button',{name:'CC · 2–4 · +',exact:true})).toBeVisible();
- await dialog.getByRole('button',{name:'CC · 2–4 · +',exact:true}).click();await dialog.getByRole('button',{name:'Zoom in snapshot',exact:true}).click();await dialog.getByRole('button',{name:'Reset snapshot view',exact:true}).click();
+ await dialog.getByRole('button',{name:'CC · 2–4 · +',exact:true}).click();await dialog.getByRole('button',{name:'Frame original record 1',exact:true}).click();await dialog.getByRole('button',{name:'Zoom in snapshot',exact:true}).click();await dialog.getByRole('button',{name:'Reset snapshot view',exact:true}).click();
  await dialog.getByRole('button',{name:'Close original run snapshot',exact:true}).focus();await page.keyboard.press('Shift+Tab');expect(await dialog.evaluate(node=>node.contains(document.activeElement))).toBe(true);
  await page.keyboard.press('Control+z');await page.keyboard.press('Home');await page.keyboard.press('f');await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
  const after=await(await page.request.get(`/api/workspaces/${work.id}`)).json();expect(after.state.sequence).toBe(before.state.sequence);expect(after.state.sequenceRevision).toEqual(before.state.sequenceRevision);expect(after.state.annotations).toEqual(before.state.annotations);expect(after.events).toEqual(before.events);expect(snapshotWrites).toEqual([]);expect(scientific).toEqual([]);expect(snapshotRequests).toEqual([]);expect(errors).toEqual([]);

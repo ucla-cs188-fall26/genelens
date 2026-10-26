@@ -1,0 +1,42 @@
+Root snapshot/native and startup integration, 2026-10-25
+
+Original e2e/v4-run-snapshot-inspection.spec.js final4PASS1.1min, both layouts
+with/without retained failed-save draft. Production runtime c05028be, build
+24.19s from snapshot/import/feedback receipt. Real saved run/event routes and
+stored synthetic motif. Original exact4 failed save attempts, IDs/payloads,
+saved sequence/revision/annotations/events, native draft/text/selection/storage,
+geometry ray target and no snapshot writes/scientific requests/reference fetches
+assertions retained. Added literal Frame original record1 activation; this proves
+action delivery without working-document mutation, not full camera geometry or
+1001-record native tail acceptance. Mounted paging proof remains separate.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-snapshot-pages-browser-20261025-b
+and companion .log. Original deadlines/workers/retries unchanged.
+
+Native-a3PASS1FAIL59.2s retained: failed Immersive+draft fixture searched hidden
+Studio footer for original exhausted-save status. Actual status is in shared
+Workspace save and synchronization status dialog. Both layouts now open that
+visible exact command, verify SAME original message with SAME15000ms limit, close
+dialog, and preserve all4 original exact automatic retry assertions. Design
+panel is opened through real Design / analysis command in both layouts, not
+Studio-only modebar. No forced/hidden clicks or product changes for this fixture.
+
+After terminal native job, startup source chain f5047a05/b1f3c27f/c257b8e6 integrated
+as c91c6b91/9d3c86f6/d82829c4. Reviewed full source diff: explicit existence stat,
+unchanged sorted hash names/NUL/length/fullbytes, each file readonce, same hashed
+manifest bytes for version. Six redundant reads removed; no crossrun cache,
+file exclusion, git scope change, timeout relaxation or persistence reordering.
+Stable-tree equivalence is scoped as documented; concurrent manifest changes
+now yield version consistent with the actual hashed manifest.
+
+Root lineage5file cohort17PASS558.644ms:
+tests/build-lineage-single-read.test.js, build-lineage-dependencies.test.js,
+application-lineage.test.js, startup-lineage-phases.test.js,
+startup-diagnostic-cutover.test.js.
+Log audits/v5-root-lineage-single-read-integration-20261025-a.log under D archive.
+Actual original startup-persistence2PASS1704.2855ms, stage1/preload0/originalargv.
+Interrupted submissions still persisted before listen. Original5second limits.
+Log audits/v5-root-lineage-single-read-startup-20261025-a.log under D archive.
+
+Focused startup success is not resolution of intermittent full-load timeout.
+Full1105677PASS2FAIL remains historical result. Latest integrated runtime has
+not yet had a full-suite stress run. Whole V5 remains active/incomplete.
