@@ -29,7 +29,10 @@ export function createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken,
   if(allocation.role==='incomplete'){
    if(allocation.rows!==0||typeof payload.message!=='string')throw TypeError('Validated incomplete metadata has zero scientific rows.');
   }else if(!Array.isArray(payload.features)||!Object.isFrozen(payload.features)||Array.isArray(payload.sourceVersions)&&!Object.isFrozen(payload.sourceVersions)||allocation.rows!==payload.features.length||allocation.rows>(allocation.role==='page'?EVIDENCE_PROGRESS_LIMITS.maxRowsPerPage:EVIDENCE_PROGRESS_LIMITS.maxFinalRows))throw TypeError('Exact validated scientific row allocation required.');
-  wire=Object.freeze({payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows,construction:allocation.role==='incomplete'?null:retainEvidenceConstructionBounds(payload)});
+  // Public metadata is a lookup hint only; exact private decoder registration
+  // still decides. Default-off payloads keep the original metadata shape.
+  const construction=allocation.constructionLookup===true&&allocation.role!=='incomplete'?retainEvidenceConstructionBounds(payload):null;
+  wire=Object.freeze(construction?{payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows,construction}:{payload,role:allocation.role,frameBytes:allocation.frameBytes,rows:allocation.rows});
  }
  try{return createFamily(pin,scope,wire);}catch(error){wire?.construction?.release();throw error;}
 }

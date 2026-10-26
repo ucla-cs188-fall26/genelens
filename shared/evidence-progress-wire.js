@@ -129,13 +129,13 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
  if(!response?.ok||!/^application\/x-ndjson(?:\s*;.*)?$/i.test(response.headers?.get('content-type')||''))fail('Evidence content type/header unavailable.');
  const streamId=response.headers.get('x-biolens-evidence-stream');if(!streamId||streamId.length>128||!response.body)fail('Evidence stream header unavailable.');
  const reader=response.body.getReader(),buffer=new Uint8Array(limits.maxFrameBytes),pages=[],versions=new Set();let used=0,total=0,rows=0,seq=0,terminal=null,root=null,cleanEOF=false;
- async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const bounds=getConstruction(constructionContexts,constructionSupport)?.live()&&constructionEnvironmentCurrent()?{maxOwnStringKeys:0,maxOwnKeyUnits:0}:undefined;const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw),bounds);baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
+ async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const bounds=constructionSupport!==undefined&&getConstruction(constructionContexts,constructionSupport)?.live()&&constructionEnvironmentCurrent()?{maxOwnStringKeys:0,maxOwnKeyUnits:0}:undefined;const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw),bounds);baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
   if(value.type==='page'){
    if(pages.length>=limits.maxPageFrames)fail('Evidence page limit exceeded.');validatePage(value.page,expected,limits);const page=value.page;
    if(!pages.length&&(page.start!==expected.start||page.end!==expected.end||page.depth!==0))fail('Initial page does not cover requested source bounds.');if(pages.some(prior=>prior.start===page.start&&prior.end===page.end&&prior.depth===page.depth))fail('Duplicate evidence page bounds.');
    if(pages.length&&!pages.some(parent=>{const mid=Math.floor((parent.start+parent.end)/2);return parent.truncated&&page.depth===parent.depth+1&&((page.start===parent.start&&page.end===mid)||(page.start===mid&&page.end===parent.end));}))fail('Page is not an observed capped parent child.');
    if(page.sourceVersion!==null)versions.add(page.sourceVersion);if(versions.size>1)fail('Conflicting provider versions.');rows+=page.returnedRows;if(rows>limits.maxObservedRows)fail('Evidence observed row bound exceeded.');
-   const immutable=frozen(page);if(bounds)bindConstructionPayload(constructionSupport,immutable,bounds);pages.push(immutable);root??=immutable;await owned(onPage(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();return;
+   const immutable=frozen(page);if(bounds)bindConstructionPayload(constructionSupport,immutable,bounds);pages.push(immutable);root??=immutable;await owned(onPage(immutable,Object.freeze(bounds?{frameBytes:raw.byteLength+1,rows:immutable.features.length,constructionLookup:true}:{frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();return;
   }
   if(!root)fail('Terminal without original partial page.');
   if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');if(onValidatedIncomplete){await owned(onValidatedIncomplete(frozen(value.error),Object.freeze({frameBytes:raw.byteLength+1,rows:0})),signal);current();}terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
@@ -145,7 +145,7 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
   const unknown=pages.some(page=>page.sourceVersion===null),version=unknown?null:[...versions][0]??null;if(snapshot.sourceVersion!==version||!same(snapshot.sourceVersions||[],[...versions])||snapshot.versionStatus!==(unknown?'unverified':'consistent')||snapshot.completeness.returned!==features.length)fail('Terminal source version/count differs from observations.');
   const retrievals=pages.map(page=>({start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt}));if(!same(snapshot.retrievals,retrievals))fail('Terminal retrieval ledger differs from observed pages.');
   const immutable=frozen(snapshot);if(bounds)bindConstructionPayload(constructionSupport,immutable,bounds);
-  if(onValidatedTerminal){await owned(onValidatedTerminal(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();}
+  if(onValidatedTerminal){await owned(onValidatedTerminal(immutable,Object.freeze(bounds?{frameBytes:raw.byteLength+1,rows:immutable.features.length,constructionLookup:true}:{frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();}
   terminal={status:'complete',snapshot:immutable};
  }
  try{
