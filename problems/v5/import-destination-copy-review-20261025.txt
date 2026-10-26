@@ -1,0 +1,71 @@
+﻿S21 prepared import destination/action checkpoint — 2026-10-25
+
+Original V5 S21 and V5.31 scope retained. Isolated leaf copy/formatter only; no App,
+producer, schema, scientific authority, parser, data limits or network changes.
+Independent chain after S15 checkpoint4fee96af:
+e261f4f5 actual baseline;1304351d minimal leaf/helper;
+cc450553 full-count/prepared-context controls;a0e3a01d original staging adapter.
+The new mounted tests use optional sourceTransform from S15 test helperdac964ae;
+that is a test infrastructure prerequisite, not a S15 production dependency.
+
+Source facts preserved
+createImportContext exports workspaceId/revision/assembly/format/name/text/hash
+metadata. name is the IMPORT LABEL, not workspace name. No display name exists
+in the actual context or ImportPreview props. Product now labels exact Working
+workspace ID and reviewed revision, with workspace name unavailable. It never
+substitutes Imported data or a fresh current workspace for prepared.context.
+FASTA action creates N workspaces, one per actual preview.sequences record;
+project action imports one separate project workspace. Intervals/VCF attach exact
+full evidence count to the captured current-working destination. Existing VCF
+copy still states it does not change working DNA. Unknown/malformed/inconsistent
+metadata says count unavailable, never guesses preview100, zero or provenance.
+No context field is added, and original onImport object/branch remains unchanged.
+
+Actual controlled React baseline import-destination-copy-baseline.log:
+0 PASS3 FAIL490.9135ms; missing destination and generic action failed for BED,
+three FASTA records and project. Actual parser/model/context modules run; only
+worker dispatch is replaced by synchronous actual parseImport for the fixture.
+First product3 PASS355.9591ms import-destination-copy-first.log.
+Expanded9 PASS1281.3774ms import-destination-expanded.log.
+Final six nonserver files29 PASS1320.8022ms:
+D:/BioLens-Verification-Archive/audits/import-destination-nonserver-final.log
+
+Exact final command, installed Nodev22.23.4:
+node --test tests/import-destination-copy-mounted.test.js tests/import-destination-presentation.test.js tests/import-preview-baseline-mounted.test.js tests/import-source-context.test.js tests/workspace-creation-factory.test.js tests/workspace-creation-account-boundaries.test.js
+
+Preserved original assertions include immutable original working VCF reference,
+source hash/context changes, full72000-base worker/import/download bytes, bounded
+DOM prefix not editable replacement, clear/file-read races, original onImport
+payload/name, synchronous pending latch and account/source submission guards.
+Original staging dataURL compiler adds the REAL formatter import; its obsolete
+literal submit-name selectors now target unique data-import-confirm marker on
+that SAME final button. New exact visible labels are separately asserted by
+actual mounted component tests. No scientific assertion/payload was removed.
+
+23770 test qualification: data-only full preview metadata with records.length100,
+recordCount23770 and declared compact dataset23770 verifies the formatter uses
+full totals and ORIGINAL prepared destination instead of fresh latest props.
+This is not an actual23770-row parser/provider/browser performance run. Actual
+small BED/FASTA/project parsing is composed separately. Existing canonical VCF
+parser fields and full original source remain authoritative.
+
+Retained additional run import-destination-final.log:
+29 PASS1 FAIL5133.2217ms when six files plus import-source-routes were requested.
+The latter unexpectedly spawns an ephemeral real server; existing startup gate
+line24 failed readiness with empty logs/stdout before any import assertion. Its
+finally kills and awaits the child. No timeout/server/product change or automatic
+repeat was made; root notified and final cohort explicitly excludes server.
+This source copy has not been shown to cause or resolve that startup failure.
+
+Remaining integration/native work
+Root source review then existing old native import-name callers need explicit
+branch-specific visible-label migration: spec2-recovery-import, v4 ancestry,
+import-source/staging, evidence/structure archive, transcript-scale and variant
+cases still ask for Import previewed data. Do not leave them broken or replace
+all assertions with a loose any-button lookup. Derive exact action from reviewed
+formatter +fixture ORIGINAL full count/branch; preserve exact source/body/record/
+context/revision/unknown-assembly/undo/archive assertions and deadlines. No native
+edits/run authored in this chain. Native actual button focus/copy/short viewport,
+readOnly/admitted target and real asynchronous parser/source replacement remain
+root-owned acceptance. General stage persistence/closing promises are unchanged.
+All26 original surfaces and provider/AT/device/human/LOAD gates remain open.
