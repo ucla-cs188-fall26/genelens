@@ -21,8 +21,8 @@ test('bounded scan and separate thread leave frozen head unchanged when no eligi
  const other=capture('Thread 0x456 (most recent call first):\n'+frame('/PRIVATE/numeric-predictor.py',28));assert.equal(other[7].line,8);assert.ok(other.every(value=>value.omittedBefore===undefined));
 });
 test('privacy-discarded syntactic frames count toward the explicit gap and fixed scan bound',()=>{
- const privateRows=frame('/PRIVATE/customer🧬.py')+`  File "/PRIVATE/customer.py", line 40 in private function name\n`;
- const stack=capture(privateRows+frame('/PRIVATE/predict-classifier.py',31));assert.equal(stack[7].file,'predict-classifier.py');assert.equal(stack[7].omittedBefore,3);assert.equal(JSON.stringify(stack).includes('customer'),false);
+ const privateRows=frame('/PRIVATE/customer🧬.py')+`  File "/PRIVATE/customer.py", line 40 in private function name\n`+`  File "/PRIVATE/customer.py", line 41 in ${'x'.repeat(81)}\n`;
+ const stack=capture(privateRows+frame('/PRIVATE/predict-classifier.py',31));assert.equal(stack[7].file,'predict-classifier.py');assert.equal(stack[7].omittedBefore,4);assert.equal(JSON.stringify(stack).includes('customer'),false);
  const boundary=capture(Array.from({length:55},(_,index)=>native(index+9)).join('')+frame('/PRIVATE/numeric-predictor.py',28));assert.equal(boundary[7].file,'numeric-predictor.py');assert.equal(boundary[7].omittedBefore,56);
  const second=capture('Timeout (0:00:25)!\n'+frame('/PRIVATE/numeric-predictor.py',28));assert.equal(second[7].line,8);
 });
