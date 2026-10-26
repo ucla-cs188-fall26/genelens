@@ -5,7 +5,7 @@ const preparedConflictResolutions=new WeakMap();
 const conflictFields=record=>[record?.id,record?.operationId,record?.parentRevision,record?.actor,record?.payload?.start,record?.payload?.end,record?.payload?.sequence];
 const sameConflict=(record,fields)=>record?.status==='open'&&conflictFields(record).every((value,index)=>Object.is(value,fields[index]));
 
-export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope,conflictAttempts,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
   const bookmarkRenderIntent=bookmarkNameIntent.current;
   const targetReady=!!selectionIntent&&!!exactSelectionScope&&['object','function'].includes(typeof exactSelectionScope)&&['capture','isCurrent','getSelectionSnapshot'].every(key=>typeof selectionIntent[key]==='function')&&typeof captureModalSession==='function'&&typeof isCurrentModalSession==='function';
   const originalTarget=targetReady?selectionIntent.capture():null,originalSource=targetReady?createSettingsSourceGuard(work):null,originalGeneration=loadGeneration?.current,originalRange=Object.freeze({start:range?.start,end:range?.end});
@@ -19,6 +19,7 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     const matches=(current.conflicts||[]).filter(item=>item.id===conflict?.id&&item.status==='open');
     if(matches.length!==1)throw Error('This proposal is no longer uniquely open in the reviewed workspace.');
     const canonical=matches[0];
+    if(conflictAttempts?.read({workspaceId:work.id,actor:user?.id,conflict:canonical}))throw Error('The original conflict resolution is pending or unconfirmed. Read its saved status before another choice.');
     return {current,canonical};
   }
   function targetReason(){
@@ -119,7 +120,7 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     const workspaceId=work.id,actor=user?.id;
     const owns=()=>isCurrentInteraction()&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&committedDraftAcceptance.current?.historyIndex===historyIndex;
     if(!owns())return {issued:false,reason:'This conflict interaction is no longer current.'};
-    let entered=false;
+    let entered=false,attemptToken=null;
     try{
       const current=workRef.current;
       if(historyIndex!==null||committedDraftAcceptance.current?.historyIndex!==null||navigationPreviewRef.current||current.owner!==actor&&current.roles?.[actor]==='viewer')throw new Error('Return to an editable live project to resolve conflicts.');
@@ -135,8 +136,11 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
         if(workRef.current!==current||!current.conflicts.includes(canonical))throw Error('The conflict target changed before its request could be sent.');
       }
       const payload=resolution==='apply-reviewed'?prepared.payload:{start:range.start,end:range.end,sequence:canonical.payload.sequence};
+      if(conflictAttempts){attemptToken=conflictAttempts.begin({workspaceId,actor,conflict:canonical,revision:current.revision,resolution,payload},{silent:true});if(!attemptToken)throw Error('The original conflict resolution is pending or unconfirmed. Read its saved status before another choice.');}
       entered=true;if(prepared)prepared.phase='issued';
-      const result=await api(`/workspaces/${workspaceId}/conflicts/${canonical.id}/resolve`,{revision:current.revision,resolution,payload});
+      const response=api(`/workspaces/${workspaceId}/conflicts/${canonical.id}/resolve`,{revision:current.revision,resolution,payload});
+      if(attemptToken)conflictAttempts.publish();
+      const result=await response;
       if(owns()&&result.workspace?.id===workspaceId)accept(result.workspace);
       return {issued:true,outcome:'response'};
     }catch(error){
@@ -146,6 +150,16 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
       fail(error.message);
       return {issued:entered,outcome:entered?(error.status>=400&&!error.transportFailure?'rejected':'unconfirmed'):'not-issued',reason:error.message};
     }
+  }
+  function readConflictAttempt(conflict){return conflictAttempts?.read({workspaceId:work?.id,actor:user?.id,conflict})??null;}
+  function reconcileConflictAttempts(){
+    try{
+      const current=workRef.current;
+      if(!conflictAttempts||!originalSource||!conflictCurrent()||current.revision!==work.revision||!originalSource(current))return false;
+      let changed=false;
+      for(const conflict of current.conflicts||[]){if(!conflictCurrent()||workRef.current!==current||!originalSource(current))return changed;changed=conflictAttempts.reconcile({workspaceId:work.id,actor:user?.id,conflict},current)||changed;}
+      return changed;
+    }catch{return false;}
   }
   async function saveNamedVersion() {
     const intent=bookmarkRenderIntent,actor=user?.id,workspaceId=work.id,generation=loadGeneration.current;
@@ -161,5 +175,5 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     if(!isCurrentInteraction()||workRef.current?.id!==work?.id||statusIdentity.current?.userId!==user?.id||committedDraftAcceptance.current?.historyIndex!==historyIndex)return;
     setPlaying(false);setHistoryIndex(revision);
   }
-  return {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,preparePreservedConflict,applyPreparedConflict,saveNamedVersion,selectNamedVersion};
+  return {readConflictAttempt,reconcileConflictAttempts,subscribeConflictAttempts:conflictAttempts?.subscribe,conflictAttemptsSnapshot:conflictAttempts?.getSnapshot,undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,preparePreservedConflict,applyPreparedConflict,saveNamedVersion,selectNamedVersion};
 }

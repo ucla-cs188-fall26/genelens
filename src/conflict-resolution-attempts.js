@@ -7,10 +7,10 @@ export function createConflictResolutionAttempts(){
  const notify=()=>{serial++;for(const listener of [...listeners])try{listener();}catch{}};
  const same=(a,b)=>a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
  function read(subject){const entry=entries.get(key(subject));return entry?entry.snapshot:null;}
- function begin(input){
+ function begin(input,{silent=false}={}){
   const id=key(input);if(entries.has(id)||typeof input.workspaceId!=='string'||typeof input.actor!=='string'||typeof input.conflict?.id!=='string')return null;
   const token=Object.freeze({}),entry={key:id,workspaceId:input.workspaceId,actor:input.actor,fields:fields(input.conflict),revision:input.revision,resolution:input.resolution,payload:Object.freeze({start:input.payload.start,end:input.payload.end,sequence:input.payload.sequence}),phase:'pending',snapshot:Object.freeze({phase:'pending'})};
-  entries.set(id,entry);tokens.set(token,entry);notify();return token;
+  entries.set(id,entry);tokens.set(token,entry);if(!silent)notify();return token;
  }
  function settle(token){const entry=tokens.get(token);if(!entry||entries.get(entry.key)!==entry||entry.phase!=='pending')return false;entry.phase='unconfirmed';entry.snapshot=Object.freeze({phase:'unconfirmed'});notify();return true;}
  function reconcile(subject,work){
@@ -22,5 +22,5 @@ export function createConflictResolutionAttempts(){
   if(applied?(!edit||edit.type!=='edit'||edit.userId!==entry.actor||edit.revision!==entry.revision+1||work.events[edit.revision-1]!==edit||edit.payload?.conflictId!==conflict.id||edit.payload?.start!==entry.payload.start||edit.payload?.end!==entry.payload.end||edit.payload?.sequence!==entry.payload.sequence):receipt.editEventId!==null)return false;
   entry.phase='confirmed';entry.snapshot=Object.freeze({phase:'confirmed'});entry.fields=null;entry.payload=null;notify();return true;
  }
- return Object.freeze({begin,settle,read,reconcile,subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},getSnapshot:()=>serial});
+ return Object.freeze({begin,settle,read,reconcile,publish:notify,subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);},getSnapshot:()=>serial});
 }
