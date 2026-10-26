@@ -1,0 +1,38 @@
+﻿S13 individual analysis pause reasons - isolated checkpoint 2026-10-25
+
+Base c7deb679. ONE production file src/AnalysisLayerControls.jsx, copy-only change.
+No App/store/request/science/authority changes. Parent still passes exactly
+ disabled={!enabled||settings.paused}
+from AutomaticAnalysis. Individual disabled predicates remain disabled||!enabled;
+all original onRun(id) and onChange({layers:...}) handlers/payloads unchanged.
+
+When existing parent-disabled AND existing settings.paused, both individual policy
+and run controls name global pause and the actual Resume local refresh prerequisite.
+Context-disabled controls retain their context-unavailable reason. Disabled layer
+still names Enable this layer. Existing own-layer paused Run remains possible;
+new explanatory text explicitly separates one-time run from automatic layer refresh
+and global pause. It does not imply external submission or override pause.
+
+Actual mounted baseline28ba09df:3PASS1FAIL546.2545ms. Five layer IDs x run/policy
+all lacked the exact global pause prerequisite. Other original callback/payload
+positives passed already. Source0d658137:4PASS315.9488ms. Copy successor corrects
+awkward 'global local refresh' to 'local refresh is not globally paused'.
+Inspected lightweight three-file final cohort21PASS0FAIL1625.1058ms:
+ tests/analysis-layer-pause-reasons-mounted.test.js
+ tests/automatic-nested-evidence-mounted.test.js
+ tests/settings-disclosure-arrival-mounted.test.js
+Commands use explicit C:/Program Files/nodejs/node.exe --test. Logs under
+D:/BioLens-Verification-Archive/audits/analysis-layer-pause-reasons-{baseline,fixed,expanded}.log.
+The existing disclosure cohort includes controlled loading of installed pinned
+profile metadata, not a provider request/model/server. No actual server, browser,
+build, Python, full suite or heavy job launched.
+
+Real SettingsControl supplies visible description span and actual React useId;
+new controls assert actual aria-describedby targets, no activation on opening,
+original own-layer paused Run and exact unchanged policy payload. This is not native
+geometry, focus, AT or human wording validation. No all-S13/all26 release claim.
+
+Current root evidence per handoff: Stage B45PASS1085ms, fresh build15.12s and
+lost-response native4PASS23.7s with actual summary assertions. Full113 remains
+5830PASS4FAIL71654ms; focused fixture correction does not resolve timing failures.
+Original V5 full S01-S26, science/provider/LOAD/device/AT/human scope unchanged.
