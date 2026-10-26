@@ -20,7 +20,7 @@ async function fixture(run){
 }
 
 test('actual parent opening/source scope preserves original current review through neutral view ACK',()=>fixture(async f=>{
- const old=f.value.scope;assert.equal(old.isCurrent(old.owner),true);f.canonical({id:'view',type:'view',payload:{center:1004,span:72}});await f.render();assert.equal(f.value.scope.owner,old.owner);assert.equal(old.isCurrent(old.owner),true);
+ const old=f.value.scope,sourceIdentity=f.value.sourceIdentity;assert.ok(sourceIdentity);assert.equal(old.isCurrent(old.owner),true);f.canonical({id:'view',type:'view',payload:{center:1004,span:72}});await f.render();assert.equal(f.value.scope.owner,old.owner);assert.equal(f.value.sourceIdentity,sourceIdentity);assert.equal(old.isCurrent(old.owner),true);
 }));
 test('actual parent setOpen invalidates close/open and functional toggle ABA before React even with final same boolean',()=>fixture(async f=>{
  let old=f.value.scope;await act(async()=>{f.value.setOpen(false);f.value.setOpen(true);assert.equal(old.isCurrent(old.owner),false);});assert.equal(f.value.scope.isCurrent(f.value.scope.owner),true);assert.notEqual(f.value.scope.owner,old.owner);
@@ -42,8 +42,8 @@ test('parent read refusal and unmount retire literal scope without scientific mu
 });
 
 test('separate source READ scope survives a target-only write but never source or opening retirement',()=>fixture(async f=>{
- const source=f.value.sourceScope,target=f.value.scope;assert.ok(source);assert.equal(source.isCurrent(source.owner),true);
+ const source=f.value.sourceScope,target=f.value.scope,sourceIdentity=f.value.sourceIdentity;assert.ok(source);assert.equal(source.isCurrent(source.owner),true);
  f.selectionIntent.wrap(()=>{})({start:3,end:5});assert.equal(target.isCurrent(target.owner),false);assert.equal(source.isCurrent(source.owner),true,'READ source is not an old target permission');await f.render();assert.equal(f.value.sourceScope.owner,source.owner);
- await act(async()=>f.value.retire());assert.equal(source.isCurrent(source.owner),false);assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);
- const next=f.value.sourceScope;f.canonical({id:'source-edit',type:'edit',payload:{start:0,end:1,sequence:'T'}});assert.equal(next.isCurrent(next.owner),false);await f.render();assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);assert.equal(next.isCurrent(next.owner),false);
+ await act(async()=>f.value.retire());assert.equal(source.isCurrent(source.owner),false);assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);assert.equal(f.value.sourceIdentity,sourceIdentity,'opening retirement does not erase raw source buffer identity');
+ const next=f.value.sourceScope;f.canonical({id:'source-edit',type:'edit',payload:{start:0,end:1,sequence:'T'}});assert.equal(next.isCurrent(next.owner),false);await f.render();assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);assert.equal(next.isCurrent(next.owner),false);assert.notEqual(f.value.sourceIdentity,sourceIdentity);
 }));
