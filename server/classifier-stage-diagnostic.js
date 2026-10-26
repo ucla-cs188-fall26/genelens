@@ -15,15 +15,25 @@ function packageFrame(path){
 
 export function createClassifierStageCapture(){
  let pending='',mode='pending',stderr='',invalid=false,overflow=false,finished=false;
- const records=[],stack=[];let readingStack=false;
+ const records=[],stack=[];let readingStack=false,sawDump=false,sawThread=false,observedFrames=0,seventhOrdinal=0;
  function observeStack(line){
-  if(/^Timeout \(0:00:25\)!\r?$/.test(line)){readingStack=true;return;}
-  if(!readingStack||stack.length>=8)return;
-  const match=/^\s*File "([^"\r\n]+)", line (\d+) in ([A-Za-z0-9_<>.:-]{1,80})\r?$/.exec(line);if(!match)return;
+  if(/^Timeout \(0:00:25\)!\r?$/.test(line)){readingStack=!sawDump;sawDump=true;return;}
+  if(!readingStack)return;
+  if(/^(?:Current thread|Thread) 0x[0-9a-f]+(?: \(most recent call first\))?:\r?$/i.test(line)){
+   if(sawThread||observedFrames>0)readingStack=false;else sawThread=true;return;
+  }
+  // Count syntactic frame records before privacy rejection. Only the first
+  // traceback section is eligible; optional lookahead never exceeds64 records.
+  const match=/^\s*File "([^"\r\n]+)", line (\d+) in ([^\r\n]+)\r?$/.exec(line);if(!match)return;
+  observedFrames++;if(observedFrames>=64)readingStack=false;
   const file=match[1].replaceAll('\\','/').split('/').at(-1),number=Number(match[2]);
-  if(file.length>100||!Number.isSafeInteger(number)||number<1)return;
+  if(file.length>100||!Number.isSafeInteger(number)||number<1||!/^[A-Za-z0-9_<>.:-]{1,80}$/.test(match[3]))return;
   if(!/^[A-Za-z0-9_. -]+\.(?:py|pyx)$/.test(file)&&!/^<frozen [A-Za-z0-9_.]+>$/.test(file))return;
-  stack.push({file,line:number,function:match[3],...packageFrame(match[1])});
+  const frame={file,line:number,function:match[3],...packageFrame(match[1])};
+  if(stack.length<8){stack.push(frame);if(stack.length===7)seventhOrdinal=observedFrames;if(stack.length===8&&stack.some(value=>!value.file.startsWith('<frozen ')))readingStack=false;return;}
+  if(frame.module||file==='numeric-predictor.py'||file==='predict-classifier.py'){
+   stack[7]={...frame,omittedBefore:observedFrames-seventhOrdinal-1};readingStack=false;
+  }
  }
  const ordinary=value=>{stderr=(stderr+value).slice(-2000);};
  function record(value){
