@@ -1,0 +1,118 @@
+﻿BioLens V5.35 - original26 acceptance delta, 2026-10-25
+
+Source basis root d7f2858e. Original specs/v5/biolens-menu-audit-v5.txt S01-S26,
+global/menu/focus/LOAD/scientific/provider/device/AT/human criteria remain unchanged.
+This map separates actual source work from unexecuted verification. It does not
+replace any original requirement or call every control complete.
+
+Latest evidence and corrections
+S05 branch naming correction is integrated: local Frame working feature; external
+Open editable reference sequence. Actual loadRegion opens editable DNA, creates a
+separate workspace for nonempty existing DNA/viewer, may load an empty owned one.
+Do NOT reuse the erroneous Browse reference feature interpretation. Current root
+local Inspector/ExactTools coexistence native6PASS24.9s at1440/760/390 both layouts;
+trusted external UCSC editable-copy native2PASS10.4s retains original workspace DNA
+and new picker/workspace identity. Those precede the final Inspector History tip
+one-line route fix; they do not prove that later callback's replay interaction.
+S13 global-pause prerequisite copy and original own-layer one-time run semantics
+are integrated:21focusedPASS1068ms. S05 corrected35PASS844ms. Inspector History tip
+now uses canonical activatePanel route; App/canvas adjacent24PASS2244ms. Stage B
+summary/lost-response actual assertions passed scoped native4PASS23.7s/build15.12s.
+Full113 remains5830PASS4FAIL71654ms; one stale bookmark fixture corrected11PASS1004ms,
+two HTTP-startup timeouts and one classifier30s timeout unresolved. Do not infer
+full-green from later focused/native proof. Durable page-restart unknown work and
+funded canonical construction remain active separate owners, not absent or done.
+
+Prioritized current source requirements
+1 S03 assembly selector naming/scope, narrow copy-only source gap
+ WorkspaceCollectionSidebar.jsx ORGANISM + Select organism bind value={assembly};
+ option values are organisms[].id with name+assembly display. Actual
+ workspace-navigation.js organismChange selects default chromosome then navigate;
+ navigate dispatches browse, not editable loadRegion. Original S03 already requires
+ explicit assembly selection and whether it only browses. Rename user text to
+ Reference assembly / Select reference assembly and describe reference browsing
+ versus retained working DNA. Keep callback, exact ids/option values, disabled
+ policies and underlying names/data unchanged. Actual mounted two assemblies of
+ same species, exact selected id and unchanged callback required; static/native
+ caller migrations must preserve original source/working-DNA assertions. No new
+ browsing/creation behavior or reference-current authority.
+2 S05 saved annotation regions remain descriptive, not an actionable reopen flow
+ WorkspaceInspector saved annotation regions only maps strong genome/chrom/start
+ and annotation labels. No per-region action/receipt is supplied. Original S05
+ calls for deliberate reopen, but a new button cannot safely borrow the selected
+ feature callback: saved region is a different object/source/lifetime. Next API
+ must read actual saved region identity/sequence ownership and distinguish inspect,
+ frame/browse, and opening exact retained DNA. No product in this slice; preserve
+ rows/original annotations until original store/producer protocol reviewed.
+3 S25 recovery grouping/attention and restart durability remain distinct
+ Dialog summary is now actual current subscribed inventory. Unknown preparation
+ references is a narrow category, not every unknown outcome; zero there must not
+ erase conflict-resolution uncertainty. No summed totals for overlapping original/
+ conflict categories. Restart-durable unknown work is assigned separately. Current
+ dialog has no unified Needs attention/Saving/Retained drafts/Conflicts/Archived
+ navigation or persistent actionable attention badge. Derive any new view only
+ from the same current subscriptions/owned records; no global scanner or fabricated
+ empty/never-issued claim. Review source/API before adding grouped state.
+4 S26 guidance wording needs actual mode/platform source audit, not blind rewrite
+ NavigationHintsDialog currently gives global 'Drag empty space to rotate',
+ 'Click a base or boundary to type', 'F frames the selection'. Original requires
+ active-tool/platform-correct hints. Verify real scene keyboard/gesture eligibility
+ and readonly/replay behavior before claiming these are always actionable. This is
+ source review priority, not a proved permission bug or proposed command change.
+
+Full original surface map: implemented slices credited; remaining gates retained
+S01 Shared Menu/context menu/compact geometry exist. Every compact category route,
+    active availability, platform modifiers/AT/human discovery still needs matrix.
+S02 Shared search/query/IME/location state exists. All pending/invalid/source-change,
+    keyboard/gesture/preview-vs-open intents retain original verification scope.
+S03 Exact overlay/scale controls and availability exist; assembly noun gap above;
+    source retrieval/partial loaded versus enabled remains genuine full parity.
+S04 Picker category/context/reasons/keyboard improved; all large/alternate/metadata/
+    source/viewer/replay states are not established by two current native cases.
+S05 Bounded original metadata/records, correct editable/local action and History tip
+    implemented; saved-region reopen source protocol and hierarchy/AT remain.
+S06 Explicit Frame/context/Rotation descriptions fixed; all levels/locus continuity,
+    coverage source states and input/device matrix remain original gates.
+S07 Staged widths and11 pin/default/migration routes implemented and native scoped;
+    all persisted layouts/actors/44px/union/human preference scope stays explicit.
+S08 Honest status/retry/graphics fallback and local diagnostics exist; missing
+    draw/pick/layer timings remain missing, not ready/performance-passed inference.
+S09 Mode-specific precision/local preview/disjoint/unknown recovery/readonly reasons
+    implemented; drag/pin/text/sketch/touch/source/IME full matrix remains.
+S10 Compact roster/tail/edit/dirty/read-only copy/caret source and native slices
+    exist; remote conflict/reanchor/deleted target/device outcomes remain distinct.
+S11 Original ink occurrence preview/anchor restore/focus exists; nonstored camera
+    orientation cannot be reconstructed. Locus/numeric/viewport paths distinct.
+S12 Staged comparison/raw buffers/feedback/never-issued cleanup/owned focus exist;
+    exact stage/Confirm/issued/recovery fields and source/device matrices retained.
+S13 Exact global vs individual pause explanation corrected without compute changes;
+    complete layer/halo/partial/stale/permissions and scientific evidence still needed.
+S14 All18 optimizer forms/assumptions require individual registry/state/result/export
+    acceptance. No obsolete blanket JSON-only claim; no all18 approval from one form.
+S15 Bounded snapshot100/Last/explicit Frame implemented; complete retained originals,
+    actual source-current/replay/focus/export/cancel matrices still apply.
+S16 Models three-task chooser/eligibility/drafts/recovery implemented; all dataset/
+    metadata/model availability and recorded/live distinctions remain original scope.
+S17 Protein task-first/structured AF3 partners/monitoring implemented; unchanged
+    provider/consent/ownership/lossless JSON and all result handoffs remain gates.
+S18 All3 Research forms/scientific assumptions/policies retain per-mode acceptance;
+    do not infer every scenario from policy or one project native case.
+S19 Activity recorded-original/Stop/metadata/cancel/guidance implemented; actual
+    server/provider cancellation versus monitor stop remains precisely qualified.
+S20 Create/rename/count/name and ownership implemented; no stale missing-name claim.
+S21 Import destination/full count/branch-specific action implemented; partial creates,
+    original parser/schema/source/clipboard/drop and file-size gates unchanged.
+S22 Export center/BED omissions/VCF preflight implemented; full artifact/provenance/
+    permissions/actual file exactness remains individual acceptance.
+S23 Account Switch/Signout/retained fields/pending reason implemented, sharing not
+    duplicated here; all auth/private-session/provider/browser storage matrices apply.
+S24 History labels/filter persistence/local replay/compare totals/restore implemented;
+    canonical entry tip source fix not yet claimed native, replay revision remains.
+S25 Staged exact conflict application/current summaries/canonical discovery implemented;
+    original grouping/badge/restart uncertainty distinctions above remain.
+S26 Invitation/resume/private focus implemented; current-mode/platform accurate hints
+    and actual AT/human onboarding remain original acceptance, not new criteria.
+
+Next actual work should repair a source-backed behavior or verify original gates,
+not generate more specification versions in place of interaction. Small S03 wording
+is a bounded next implementation; larger S05/S25 protocols need current source review.
