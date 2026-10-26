@@ -1,0 +1,83 @@
+V5 actual auth/saved-read source activation candidate, 2026-10-25
+
+Prerequisites aafef3eb -> 23d55d85 -> 0fb77dce -> a91d21ed -> db3abfbb.
+db3abfbb closes the prior checkpoint's admission-time nuance: preparation now runs
+INSIDE the original 20,000ms saved-read deadline, not before its timer. A held
+admission that arrives after that original deadline cannot start a fetch. No
+deadline increase, retry, warmup, worker change or performance threshold change.
+35P225.2313ms original/new four-suite evidence:
+D:/BioLens-Verification-Archive/audits/v5-workspace-publication-deadline-20261025-a.log.
+
+New candidate source
+workspace-publication-controller is owned by the committed App runtime mount and
+actual auth/status/work/load refs. Its independently scoped auth-session child
+uses the SAME existing aggregate governor/capacities/reserves. Waiting for the
+committed parent is within the existing read deadline. A pending/unknown actor
+cannot read; old waiters cannot borrow a remounted binding. Same-actor replacement
+auth objects retire the old source owner. Auth retirement explicitly closes the
+original captures; native cleanup retains its original parent debit until known.
+Actual work-bound evidence/reference authorities retain their original fences.
+They may retire on workspace changes without canceling this separate physical
+source owner. Support itself still requires exact current workspace object,
+load generation, verified auth object, actor and membership.
+
+The real App moves its UNCHANGED referenceAuthority expression and runtime owner
+hook before the saved-read factory. It passes actual refs into that same runtime
+owner and passes runtimeResources.workspace to saved read, transport and auth
+transition factories. There is still exactly one aggregate governor hook. No
+canonical transcript/AA/Inspector source consumer has been changed here.
+App isolated base was f085b3c2, App original blob4f2c18a5; candidate blob
+32bd935082522e1cd6f485fb17410cbafcd148cb. Root's newer History-tip/durable-conflict
+and other additive App changes must be retained during integration. No source
+pin was changed or blindly refreshed by this agent.
+
+The actual verified initial-auth loader now uses the native saved GET producer.
+Its original scoped candidate remains held until actual accept, then metadata is
+finished without dropping the retained source. Unused candidates are discarded
+only for their original auth read scope. Join/create/demo-load/view ACK graphs
+are not generically registered: initial adoption deliberately obtains a committed
+GET of that exact resulting workspace. Existing known saved GET branches do not
+add that extra read. Error/status/membership/identity fences remain in place.
+This does NOT fund the earlier join/create/ACK JSON parsing itself or live socket
+application; those remain open origins and are not misrepresented as solved.
+
+Producer caps now reject POST, another workspace, collection and query paths
+before fetch. Server workspace detail and authorization error responses add the
+same primitive serialized-shape metadata while retaining original status/message/
+Retry-After/JSON bytes. Funded HTTP errors without a workspace preserve their
+original server message and do not mint source support or use a second r.json.
+Three original durable-read fixtures now model actual Express set/get/type/send
+serialization and keep both exact wire bytes and parsed semantic bodies; all
+original privacy/final authority/failed-save assertions are retained.
+
+Verification
+91 PASS, 0 FAIL/cancel/skip/todo, 377.9049ms across12 source/light files:
+workspace-request-access; workspace-publication-controller;
+owned-workspace-publication; saved-workspace-request; workspace-transport-factory;
+workspace-auth-transition-factory; runtime-resource-owner-mounted;
+app-runtime-resource-wiring; workspace-json-publication;
+workspace-durable-final-send; conflict-resolution-committed-read;
+generation-recovery-routes.
+Log D:/BioLens-Verification-Archive/audits/v5-workspace-auth-publication-20261025-e.log.
+Includes actual API/saved-reader/transport composition; actual verified auth
+transition native saved GET before exact adoption; mounted StrictMode source
+owner sharing the original parent while work-bound authority changes; old scope,
+session, source object and cap misuse refusal; original errors and durable sends.
+Earlier incremental a58P292ms, b59P370ms, c66P303ms, d86P508ms are narrower scoped
+milestones, not failed full runs or performance benchmarks.
+No full suite, build, real server, browser, Python or4k/16k workload was run for
+this source candidate. Root owns serialized build/native verification after
+integration and reviewed pin update. Native/device/AT/science acceptance stays
+open. Logical resource accounting is not browser heap/RSS/cold-latency evidence.
+
+Remaining original scope
+Live event ACK/socket delta parse/application, imported/local/custom/overview and
+history-derived track materialization need actual owned producer paths. Arbitrary
+ACK/socket clones currently retire old GET support instead of inheriting it.
+Initial create/join/demo ACK parsing still precedes its funded committed GET.
+Canonical sourceData/projectEvidenceData/projectImportedTracks/projectOverviewTracks
+and transcriptContextModels remain the original synchronous path. The original
+complete source/annotation/science/ownership invariants, all output occurrences,
+full-parts/Inspector handoffs, and actual native cold performance must be proved
+before activating the held canonical/full-parts preparation candidates. This
+checkpoint is concrete infrastructure and App integration, not a LOAD waiver.
