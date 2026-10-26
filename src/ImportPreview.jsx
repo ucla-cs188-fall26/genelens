@@ -4,6 +4,7 @@ import { createImportContext, customImportBaseline, importReferenceBaseline } fr
 import { parseImportInWorker } from './parse-import-worker.js';
 import { ARCHIVE_LIMITS } from '../shared/archive-format.js';
 import { importSourcePresentation } from '../shared/import-source-presentation.js';
+import {importDestinationPresentation} from './import-destination-presentation.js';
 
 export function ImportPreview({ state, referenceState, chromosomes, workspaceId, revision, pending=false, onInputIntent, onImport, onError }) {
   const [assemblyMode,setAssemblyMode]=useState('displayed');
@@ -23,6 +24,7 @@ export function ImportPreview({ state, referenceState, chromosomes, workspaceId,
   const inputKey=useMemo(()=>({}),[workspaceId,revision,text,resolvedFormat,name,assembly,state.chrom,contigsKey,minimumsKey,resolvedFormat==='vcf'?referenceKey:null]);
   const presentation=useMemo(()=>importSourcePresentation(text),[text]);
   const preview=prepared?.key===inputKey?prepared.result:null;
+  const destination=importDestinationPresentation({format:resolvedFormat,preview,context:preview?prepared.context:null,workspaceId,revision});
   useEffect(()=>setReviewPage(0),[inputKey]);
   useEffect(() => () => {epoch.current++;fileEpoch.current++;controller.current?.abort();}, []);
   useEffect(()=>{controller.current?.abort();epoch.current++;setPrepared(null);setParseError('');setParsing(false);if(!resolvedFormat||!text.trim())return;scheduled.current=setTimeout(()=>inspect(),300);return()=>{clearTimeout(scheduled.current);controller.current?.abort();epoch.current++;};},[inputKey]);
@@ -41,7 +43,8 @@ async function readFile(file){if(!file)return;onInputIntent?.();const generation
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <section className="import-preview" aria-label="Import staging area" onDragOver={event=>{event.preventDefault();}} onDrop={event=>{event.preventDefault();if(saving)return;const files=event.dataTransfer.files;if(files.length>1){onError('Drop one file at a time; records within a file remain separate.');return;}if(files.length)readFile(files[0]);else replaceText(event.dataTransfer.getData('text/plain'));}}><label>Format <select aria-label="Import format" disabled={saving} value={format} onChange={e => {onInputIntent?.();setFormat(e.target.value);}}><option value="auto">Detect from content</option>{["fasta", "bed", "gff3", "gtf", "vcf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
-    <p role="status">{format==='auto'?`${detection.status}${resolvedFormat?` · ${resolvedFormat.toUpperCase()}`:''}: ${detection.reason}`:`Explicit ${format.toUpperCase()} parser; automatic detection will not replace your choice.`} Drop or paste to stage; only Import previewed data creates records.</p>
+    <p role="status">{format==='auto'?`${detection.status}${resolvedFormat?` · ${resolvedFormat.toUpperCase()}`:''}: ${detection.reason}`:`Explicit ${format.toUpperCase()} parser; automatic detection will not replace your choice.`} Drop or paste to stage; use the final action to import the previewed data.</p>
+    <p aria-label="Import destination">{destination.summary}</p>
     <label>Interval assembly <select aria-label="Import assembly" disabled={saving} value={assemblyMode} onChange={e=>{onInputIntent?.();setAssemblyMode(e.target.value);}}><option value="displayed">Displayed assembly: {state.genome}</option><option value="unresolved">Unknown assembly — retain unmapped</option></select></label>
     {!assembly&&<p>All accepted records are retained, but cannot be displayed or interpreted at genomic locations until their assembly is resolved.</p>}
     {assembly==='custom'&&<p>{customBaseline?`Custom intervals use original baseline [${customBaseline.start}, ${customBaseline.end}), not edited DNA coordinates.`:'Original custom baseline unavailable; select unknown assembly to retain unmapped records.'}</p>}
@@ -55,7 +58,7 @@ async function readFile(file){if(!file)return;onInputIntent?.();const generation
       {preview.sequences&&<FastaRecordInventory records={preview.sequences} owner={inputKey} pending={saving}/>}
       {preview.format==='vcf'&&<p>Variant evidence only: importing does not change working DNA. Samples: {preview.samples?.join(', ')||'none declared'}. Genotypes and haplotype phase remain separate from transcript reading-frame phase; unresolved alleles require review.</p>}
 {preview.format==='vcf'&&<section aria-label="VCF reference review"><p>{reference?`REF checks use original ${reference.genome} ${reference.chrom} [${reference.start}, ${reference.start+reference.sequence.length}) only, not edited DNA. Other contigs or uncovered records are unevaluated.`:'No matching immutable reference baseline available; REF checks are unevaluated.'}</p><ul>{preview.variants.slice(reviewPage*50,(reviewPage+1)*50).map((variant,index)=><li key={index}>{variant.chrom}:{variant.start+1} REF {variant.reference} · {variant.genotype.sample||'no sample'} · {variant.referenceCheck.status}: {variant.referenceCheck.reason}</li>)}</ul>{preview.variants.length>50&&<p>Page {reviewPage+1} of {Math.ceil(preview.variants.length/50)} · {preview.variants.length} previewed sample-variant checks of {preview.variantCount??preview.variants.length}. {preview.vcfDataset?'Complete checks are reproducible from the retained original VCF and immutable reference baseline.':'All checks remain in imported records.'} <button disabled={reviewPage===0} onClick={()=>setReviewPage(p=>p-1)}>Previous REF checks</button><button disabled={(reviewPage+1)*50>=preview.variants.length} onClick={()=>setReviewPage(p=>p+1)}>Next REF checks</button></p>}</section>}
-      <button disabled={saving} onClick={async () => { if(savingRef.current||pending)return;savingRef.current=true;setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview, context:prepared.context }); } catch(error) { onError(error.message); } finally { savingRef.current=false;setSaving(false); } }}>Import previewed data</button></div>}
+      <button data-import-confirm="true" disabled={saving} onClick={async () => { if(savingRef.current||pending)return;savingRef.current=true;setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview, context:prepared.context }); } catch(error) { onError(error.message); } finally { savingRef.current=false;setSaving(false); } }}>{destination.action}</button></div>}
   </section>;
 }
 
