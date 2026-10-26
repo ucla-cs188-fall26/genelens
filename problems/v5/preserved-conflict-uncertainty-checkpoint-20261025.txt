@@ -1,0 +1,37 @@
+S25 issued conflict uncertainty — qualified source checkpoint 2026-10-25
+Base9fdd1d35; isolated v5-conflict-uncertainty-20261025. Rootfull112 at0f859c06:5736PASS66644.339ms is prior runtime, not this unmerged candidate. Root native8801 is separately governed; no author server/native/build/model runs.
+
+Original source requirement: specs/v5/biolens-menu-audit-v5.txt S25: Unknown outcomes never get a blind resubmit button. No new permission, retry policy, science, canonical protocol or deadline introduced.
+
+Chronological complete chain:
+69498d63 pure API tests;8a82008e attempt core;
+da0bf409 real producer red;4f4d9905 original issue guard;
+550e66b9 actual mounted dialog red;dfe26bd6 actual App bridge red;
+37a21c03 actual leaf/read-state presentation;6cb0e260 App-lived owner and existing saved-read integration;
+df9242a9 faithful original App fixture +read-owner red;
+9f181c9b pending/remount/reconciliation/late-owner controls;
+ca271979 owned read-flight/settlement corrections;
+bfd18212 original Keep receipt +actual owned-reader protocol controls.
+
+Production: src/conflict-resolution-attempts.js NEW; workspace-revision-commands.js; use-preserved-conflict-review.js; PreservedConflictApplication.jsx; RecoveryConflictDialog.jsx; App.jsx. App blob d4ab60e10d0d7e2e5da6df232708d3748edc5e75. No source-pin refresh. Preserve Root later recovery labels/history fix in three-way merge.
+
+App owns one private controller outside modal. Original producer captures exact workspace/actor/conflict fields/request revision/resolution/payload before entering transport. Both Apply and Keep are blocked against pending, unknown or confirmed original-attempt tombstone; no new explicit review borrows a new target to bypass uncertainty. The source registers silently immediately before original api call, publishes AFTER api has entered fetch, so an observer cannot retire target between final admission and dispatch. Subscriber exceptions cannot create another slot; finally settles only original private token. Already-issued work is durable; old completion does not adopt into replacement owner.
+
+Read-only metadata exposes only phase. Original payload remains private until exact saved proof then is cleared, retaining a confirmed tombstone. Fresh object/owner/close, empty/open conflict list, generic HTTP error or arbitrary event revision is never a non-dispatch proof. Current server generic error handling defaults even thrown persistence errors to400, so status alone cannot safely clear. Exact canonical resolutionReceipt actor/request revision/resolution +original full conflict fields +unique original edit/resolution events at exact canonical positions are required. Keep additionally requires editEventId null. Matching current actor/source/interaction checks bracket producer reconciliation.
+
+Explicit Read saved conflict status calls EXISTING readSavedWorkspace with captured workspace/user/generation/current-scope and reason conflict-reconciliation. Existing saved reader performs actual owned GET/readOnlyRefresh adoption; it does not emit recovery's online retry event. App layout reconciles only from current canonical adoption. No automatic read/poll or POST added. New source/owner cannot inherit old read busy; old read completion cannot clear current read lock. Retired actual reader cannot adopt or return private workspace through the UI adapter.
+
+Evidence:
+Pure API missing-module baseline0PASS1FAIL98.3554ms is missing capability, not an existing runtime defect.
+Real actual-producer unknown/remount baseline0PASS3FAIL530.3286ms.
+Actual mounted both-choice unknown baseline0PASS2FAIL705.6593ms.
+Actual App wiring baseline0PASS2FAIL201.9206ms.
+First expanded cohort65PASS4FAIL1101.9665ms: faithful old App AST fixture lacked new controller binding; supplied actual controller/forwarded props without assertion changes, then69PASS1044.6776ms.
+Read-owner first2PASS1FAIL533.0723ms and519.6241ms had non-ASCII label adapter mismatch, retained as setup; corrected ASCII exact label exposed actual old-scope read-busy failure2PASS1FAIL642.2764ms, corrected source3PASS810.2038ms.
+Extra actual late completion control exposed pending phase never settled9PASS1FAIL724.5737ms (initial text edit missed finally); explicit finally corrected10PASS730.1613ms. Blocking before that correction did not prove truthful settled status.
+Final11files81PASS0fail/cancel/skip/todo989.7261ms; diffcheckpass. Logs in isolated worktree conflict-*.log remain local ignored evidence.
+
+Exact PowerShell command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/conflict-resolution-attempts.test.js tests/conflict-resolution-uncertainty.test.js tests/conflict-resolution-uncertainty-mounted.test.js tests/conflict-resolution-uncertainty-app.test.js tests/preserved-conflict-app-wiring-mounted.test.js tests/conflict-review-first-apply-mounted.test.js tests/preserved-conflict-target-admission.test.js tests/preserved-conflict-review-focus-mounted.test.js tests/preserved-conflict-prepared-receipts.test.js tests/workspace-revision-commands.test.js tests/saved-workspace-request.test.js
+
+Remaining original S25 scope: this controller is App-lifetime, NOT persistent across page/process restart; durable compact original-reference protocol is next, not claimed fixed. Unknown records are not evicted to satisfy an invented cap; aggregate funding/retention remains explicit. Confirmed tombstones clear DNA/field payload but may accumulate over App lifetime; safe source-monotonic pruning needs separate proof, never revival from stale open DTO. No known-non-dispatch recovery proof is invented for unresolved failed requests. Native unknown/reopen/device proof remains unrun. Existing original server exact-idempotence semantics were unchanged; no claim of whole S25 recovery grouping/discovery/export/history acceptance from this cohort.
