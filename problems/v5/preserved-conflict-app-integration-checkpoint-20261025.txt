@@ -1,0 +1,21 @@
+S25 actual App preserved-conflict integration checkpoint — 2026-10-25
+
+Isolated base c05028be; root current 20bc4ef5 has no App divergence per root.
+Prerequisite reviewed UI original source chain: b2a1a623,b6adad43,4b6a3758,c2d5ef74,e45ea176,b3b5d986,567869d5,b26841b0,1ca7cc82,de879edf,6e533cb2,48eac4f8.
+New bridge chain: 80333205 (actual App baseline),73ef67ed (scope controls),8b81d0f1 (App source).
+
+Only production file changed by this bridge is src/App.jsx. Numeric hook/delegates/props are unchanged. Original onResolve remains for Keep current. preparePreservedConflict is read-only and not follow-wrapped; only applyPreparedConflict is added to the existing mutation boundary.
+
+Scope captures original strict actor epoch/auth session/workspace/load generation/modal opening/selection/history intent/HEAD and original source guard. It commits via insertion effect and rechecks after external callbacks. No current grant is freshly captured during confirmation. Neutral same-HEAD clone retains scope. History setters retire synchronously even A?B?A before React. Public member DTO uses existing workspaceHasMember. No extra contiguous-target condition is imposed on Keep current; the original producer owns Apply target validation.
+
+Evidence uses actual App AST declarations/JSX expressions, real dialog/leaf/hook/revision producer/follow wrapper, verified actor and controlled HTTP. This is not full-App native evidence.
+Baseline: 1 pass / 2 failures,1228.2344 ms (unwired pair reached).
+First successor:3 pass /0 failures,567.8651 ms.
+Expanded six-file run:56 pass /2 failures,856.7371 ms. Failures retained in preserved-app-focused.log: workspace-revision-commands.test.js direct apply-reviewed tests at line31 and issued conflict history ABA case invoke legacy resolve without new reviewed receipt; no request is issued. No original assertion was changed.
+Five-file reviewed pair cohort:42 pass /0 fail/cancel/skip/todo,978.474 ms, preserved-app-five-file.log.
+
+Exact command (PowerShell, explicit Node22.23.4):
+& 'C:/Program Files/nodejs/node.exe' --test tests/preserved-conflict-app-wiring-mounted.test.js tests/conflict-review-first-apply-mounted.test.js tests/preserved-conflict-target-admission.test.js tests/preserved-conflict-review-focus-mounted.test.js tests/preserved-conflict-prepared-receipts.test.js
+
+Additional controls cover preReact actor retirement, modal ABA, selection invalidation, membership revoke, auth-session replacement, load generation, history ABA, strict HEAD advance, neutral clone, original Keep endpoint, zero first-click POST and exact one Confirm payload/follow boundary.
+No source pin refresh, build, browser, classifier, server, package install, threshold or science change. Root must review full App diff and refresh its own pin if integrating. Full S25 native/durable uncertainty acceptance remains separate; unknown outcome is not relabeled Saved.
