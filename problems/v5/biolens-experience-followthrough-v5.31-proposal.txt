@@ -181,3 +181,40 @@ task>50ms and original supported-device/scientific/provider/rights requirements.
 No browser performance/VoiceOver/physical touch/Mac trackpad/natural scroll/200%
 whole-interface or≥90% unassisted human-task pass is supplied by this source review.
 All26 original families remain the goal; this document lowers no gate.
+
+V5.31 source-only numeric followthrough status — 2026-10-25
+Reviewed root4e83f045 numeric target/form junction, actual AdvancedRangeEditor,
+useAdvancedCoordinateDraft, useAdvancedEditScope and original parser. Private raw
+coordinate retention now has separate numericTarget/source identity; replacement
+form changes must not reset that raw text, while original full selection intent
+still gates comparison and scientific issue. This is the right contract separation;
+it does not weaken private write receipts or authorize stale edits. Root numeric
+native pipeline outcome remains unreported here; earlier3e0→3 expectation is not
+reclassified by this review as either accepted normalization or a science defect.
+
+Concrete remaining feedback gap, source-only (no new product/test in this update):
+AdvancedRangeEditor onBlur/unmodified Enter calls coordinateDraft.commit() and
+ignores its boolean result. shared/advanced-coordinate-draft returns incomplete or
+invalid for blank/minus/unfinished exponent, out-of-bounds and reversed endpoints.
+Actual fields now override type=number with type=text, so native number validity
+cannot provide that missing explanation. No aria-invalid or per-field message is
+shown on failed Enter/blur. Only a later Replace/Insert/Delete click publishes the
+generic Enter complete coordinates / Insert uses Start only message. Thus typing
+'-' then Enter visibly retains text correctly but does not explain why the target
+was not committed. This is a local usability/feedback gap under original AC24 /
+MENU10, not a newly established authority or scientific correctness defect.
+
+Prospective narrow acceptance after root backlog review: invalid Enter leaves exact
+raw text/parent range/scientific ledger intact and displays a linked concise reason;
+complete valid Enter commits original numeric target, clears obsolete reason and
+retains intended raw spelling. Insert considers Start only; End invalidity must not
+falsely disable or poison Insert. IME/modifiers/native editing remain unchanged.
+No new parser, scientific store, authority read, automatic mutation or claim of
+native AT behavior. Do not expand source now while current numeric pipeline runs.
+
+S15 frozen4fee96af19focusedPASS694.6038ms and S21 frozenf8e6b18e29nonserverPASS
+1320.8022ms remain isolated/root-review queued. Their receipts preserve original
+baselines, exact scope and source metadata limits. S21 additional existing startup
+route failed before import assertions and remains separately qualified, no causal
+claim or retry. S25 frozen48eac4f8 likewise still needs atomic root App integration.
+No queued slice or this update closes any original26, LOAD, human/device/AT gate.
