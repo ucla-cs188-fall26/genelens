@@ -11,7 +11,8 @@ const actualPartInspection=await actualJsxCompiler()(new URL('../src/TranscriptP
 const actualOriginalRecords=await actualJsxCompiler()(new URL('../src/ObservedOriginalRecords.jsx',import.meta.url));
 const actualMetadata=await actualJsxCompiler()(new URL('../src/OriginalMetadataInspection.jsx',import.meta.url));
 let source=await readFile(new URL('../src/WorkspaceInspector.jsx',import.meta.url),'utf8');
-source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
+// Static tree boundary only; real useId/IDREF behavior is exercised by mounted intent tests.
+source=source.replace("import React,{useId} from 'react';","import React from 'react'; const useId=()=> 'static-inspector-action';").replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';",'const MousePointer2="i-pointer",X="i-close",ArrowUpRight="i-link",GitBranch="i-history",ChevronRight="i-right";')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import AnnotationInspection from './AnnotationInspection.jsx';",'const AnnotationInspection="test-annotation-inspection";')
@@ -33,7 +34,7 @@ test('actual inspector labels original fields by source without attributing user
   const links=all.filter(node=>node.props?.className==='button ucsc-link');
   assert.equal(links.length,assembly==='custom'?0:1);
   if(links.length)assert.match(links[0].props.href,/db=hg38&position=chr11:121-140/);
-  const action=all.find(node=>node.type==='button'&&text(node)==='Open feature sequence');assert.equal(action.props.disabled,false);assert.equal(action.props.onClick,open);
+  const action=all.find(node=>node.type==='button'&&text(node)===(assembly==='custom'?'Frame working feature':'Browse reference feature'));assert.equal(action.props.disabled,false);assert.equal(action.props.onClick,open);
  }
  const empty=text(Inspector(defaults()));assert.ok(empty.includes('source metadata'));assert.ok(!empty.includes('coordinates and UCSC metadata'));
 });
@@ -58,7 +59,7 @@ test('saved annotation inspection delegates the already-resolved canonical ident
 test('ordinary feature inspector retains details, explicit/fallback URLs and inspect action delegation',()=>{
  const open=()=>{},selected={kind:'Gene',name:'Feature',description:'Source evidence',start:10,end:20,strand:'-',details:{score:5,metadata:{source:'provider'}}},tree=Inspector({...defaults(),selected,onOpenFeature:open}),all=nodes(tree);
  assert.ok(text(tree).includes('Source evidence'));const details=all.find(n=>n.type?.name==='OriginalMetadataInspection');assert.equal(details.props.value,selected.details);assert.deepEqual(Object.keys(details.props.value),['score','metadata']);assert.equal(details.props.value.metadata.source,'provider');
- const link=all.find(n=>n.type==='a');assert.equal(link.props.href,'https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=chr11:11-20');assert.equal(link.props.rel,'noreferrer');assert.equal(link.props.target,'_blank');assert.equal(all.find(n=>n.type==='button'&&text(n)==='Open feature sequence').props.onClick,open);
+ const link=all.find(n=>n.type==='a');assert.equal(link.props.href,'https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=chr11:11-20');assert.equal(link.props.rel,'noreferrer');assert.equal(link.props.target,'_blank');assert.equal(all.find(n=>n.type==='button'&&text(n)==='Browse reference feature').props.onClick,open);
  const explicit=nodes(Inspector({...defaults(),selected:{...selected,url:'https://example.test/evidence'}})).find(n=>n.type==='a');assert.equal(explicit.props.href,'https://example.test/evidence');
 });
 
