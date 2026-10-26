@@ -8,8 +8,17 @@ import {useHistoryFilters} from './use-history-filters.js';
 import {historyActionFilters} from '../shared/history-filter-presentation.js';
 import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
 
+// Describe the existing comparison only; do not replay or rebuild sequence here.
+function sequenceDifferenceTotals(parts){
+  if(!Array.isArray(parts))return null;
+  let added=0,removed=0;
+  for(const part of parts){if(!part||typeof part.value!=='string'||part.added&&part.removed)return null;if(part.added)added+=part.value.length;else if(part.removed)removed+=part.value.length;if(!Number.isSafeInteger(added)||!Number.isSafeInteger(removed))return null;}
+  return {added,removed};
+}
+
 export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange,filterOwner,filterOpening,isCurrentFilterOwner}) {
   const [inspection,setInspection]=useState(null);
+  const diffTotals=useMemo(()=>open?sequenceDifferenceTotals(diff):null,[open,diff]);
   const historyOwner=useMemo(()=>({}),[historyInitial]),committed=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focused=useRef(null);
   useInsertionEffect(()=>{const value={owner:historyOwner,initial:historyInitial,open,token:inspection?.token};committed.current=value;return()=>{if(committed.current===value)committed.current=null;};});
   const current=()=>committed.current?.owner===historyOwner&&committed.current.initial===historyInitial&&committed.current.open;
@@ -97,6 +106,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                       </button>
                     </div>
                     <p role="status">{historyIndex!==null?`Comparing historical revision ${historyIndex}`:historyTargetIsDraft?'Comparing intended local draft (not yet acknowledged)':`Comparing acknowledged working sequence at revision ${headRevision}`} against revision {Number.isSafeInteger(diffFrom)&&diffFrom>=0?Math.min(diffFrom,headRevision):'unavailable'}. This preview does not change saved history.</p>
+                    {diffTotals&&<p role="status" aria-label="Sequence comparison totals">{diffTotals.added} {diffTotals.added===1?'base':'bases'} added ? {diffTotals.removed} {diffTotals.removed===1?'base':'bases'} removed. {diffTotals.added===0&&diffTotals.removed===0&&<span>No sequence changes.</span>}</p>}
                     <div className="diff-view">
                       {!Array.isArray(diff) ? <span role="status">Sequence comparison unavailable. Choose valid revisions with available sequence history.</span> : diff.length ? (
                         diff.map((p, i) => (
@@ -113,9 +123,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                             {p.value}
                           </span>
                         ))
-                      ) : (
-                        <span>No sequence changes.</span>
-                      )}
+                      ) : null}
                     </div>
                     {comparison&&<section ref={comparisonRef} tabIndex={-1} aria-label="Recorded DNA edit comparison">
                       <h3>Exact recorded event</h3>
