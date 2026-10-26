@@ -35,14 +35,14 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
   async function detail(req,res){
     const result=await httpObservation(req,res,req.params.id);if(res.destroyed||res.writableEnded)return;
     const status=finalStatus(req,result);
-    if(status===200)return res.json(result.workspace);
+    if(status===200)return sendWorkspaceJSON(res,result.workspace);
     if(status===503)res.setHeader?.('Retry-After','1');
     return res.status(status).json({error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});
   }
   async function error(req,res,status,message,{conflictId}={}){
     const result=await httpObservation(req,res,req.params.id);if(res.destroyed||res.writableEnded)return;
     const body={error:message};if(finalStatus(req,result)===200){body.workspace=result.workspace;const conflict=conflictId?result.workspace.conflicts?.find(item=>item.id===conflictId):null;if(conflict)body.conflict=conflict;}
-    return res.status(status).json(body);
+    res.status(status);return body.workspace?sendWorkspaceJSON(res,body):res.json(body);
   }
   async function invitation(req,res){
     const result=await httpObservation(req,res,req.params.id,{project:w=>({owner:w.owner,invite:w.invite||null,role:w.inviteRole==='viewer'?'viewer':'editor'})});
@@ -54,3 +54,4 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
   }
   return {capture,authority,admitted,observe,list,detail,error,invitation};
 }
+import {sendWorkspaceJSON} from './workspace-json-publication.js';
