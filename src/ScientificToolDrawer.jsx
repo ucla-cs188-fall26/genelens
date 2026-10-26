@@ -12,9 +12,9 @@ export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPan
   const destinationOwner=useMemo(()=>({}),[keyedPanelIdentity,annotationUserId,workspaceId,replayRevision,historyToken?.eventCount,historyToken?.headEventId]);
   return <ScientificDestinationProvider request={destinationRequest} open={open} panel={shownPanel} owner={destinationOwner}><div className="tool-drawer" hidden={!open} ref={scrollRef} data-ordinary-surface="tool">
     <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={toolsWidth}/>
-    <button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Return to 3D</button>
+    <button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Close tool panel</button>
     {shownPanel === 'alphafold' ? (
-      <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
+      <Suspense fallback={<div className="loading-panel">Loading Protein tools…</div>}>
         <AlphaFoldPanel key={keyedPanelIdentity} replaySnapshot={replaySnapshot} mutationsAllowed={mutationsAllowed}
           proteinContext={transcript} structureEnabled work={panelWorkspace} readOnly={readOnly} onError={onError} onCreate={onCreateSequence}/>
       </Suspense>
@@ -24,7 +24,7 @@ export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPan
           onRecord={onRecord} onError={onError} readOnly={readOnly} onInspectRun={onInspectRun} onPublishSimulation={onPublishSimulation} onInputIntent={onInputIntent} onFocus={onFocus}/>
       </Suspense>
     ) : shownPanel === 'training' ? (
-      <Suspense fallback={<div className="loading-panel">Loading inverse design lab…</div>}>
+      <Suspense fallback={<div className="loading-panel">Loading Models…</div>}>
         <TrainingPanel userId={annotationUserId} mutationsAllowed={mutationsAllowed} key={keyedPanelIdentity} replaySnapshot={replaySnapshot}
           work={panelWorkspace} readOnly={readOnly} onError={onError} onCreate={onCreateSequence}/>
       </Suspense>

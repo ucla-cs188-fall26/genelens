@@ -1,0 +1,18 @@
+Original S01 terminology followthrough, 2026-10-25
+
+ScientificToolDrawer visible dismissal now says Close tool panel, matching its
+existing accessible name and existing onClose. The 3D scene remains visible;
+Return to3D incorrectly described that action. Models and Protein tools loading
+fallbacks now use the same family names as their existing Tools commands rather
+than inverse design lab/AlphaFold. Actual scientific mode names/content/keys,
+permissions, hidden host retention and callbacks are unchanged.
+
+Existing four-file original cohort: ordinary-surface-app-mounted,
+app-scientific-destination-mounted, scientific-destination-fields-mounted,
+workspace-scientific-playback-boundaries (tests/*.test.js),48PASS602.9537ms.
+Initial47PASS1FAIL610.9276ms retained: original playback fixture expected old
+AlphaFold fallback. Only two expected fallback literals updated to reviewed
+final family labels; all original callback/permission/identity assertions kept.
+Logs D:/BioLens-Verification-Archive/audits/v5-root-scientific-drawer-labels-20261025-a.log
+and -b.log. No new tests for this copy-only correction. Native current-source
+build/presentation acceptance remains separate and pending. Whole V5 incomplete.
