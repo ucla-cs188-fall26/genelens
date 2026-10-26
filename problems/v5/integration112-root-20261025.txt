@@ -1,0 +1,24 @@
+Root full112, 2026-10-25 local / 2026-10-26 UTC
+
+Source0f859c06, original node --test tests/*.test.js through explicitPython
+launcher.5736tests,5736PASS0FAIL, zero cancel/skip/todo,66644.339ms. Exit0,
+passedtrue,environmentRestoredtrue. Original workers/retries/deadlines/capacities
+and scientific inputs unchanged. Classifier stage1/startupstage1/preload0 retains
+original child argv; no prewarm/importenvironment change. Both original startup
+persistence cases and full public23770-marker classifier passed this run.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-twelfth-integration-units-20261025-a
+
+This is the first full-suite success after root asynchronous startup lineage,
+S24 History totals and complete S25 App bridge integration. Full111 failure and
+earlier intermittent classifier/startup failures remain historical evidence;
+one successful full workload is not proof every intermittent cause is resolved.
+No product/runtime edits, browser/build/agentserver/Python/heavy jobs overlapped
+the full112 source window. Isolated source-only/light review remained permitted.
+
+Subsequent fresh production build source0f859c06/c03604fa (latter adds only
+prospective native tests/docs) succeeded12.79s. Original >1200kB warning retained.
+Log D:/BioLens-Verification-Archive/audits/v5-root-conflict-history-build-20261025-a.log
+Native conflict/history check is separately recorded once terminal; no native
+success is inferred here. All26families, full canonical constructor/Inspector,
+scientific/source/resource/performance/device/accessibility and human acceptance
+requirements remain intact; whole V5 completion is not established by unit green.
