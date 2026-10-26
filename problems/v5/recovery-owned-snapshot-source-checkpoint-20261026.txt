@@ -1,0 +1,71 @@
+V5 original S25: owned recovery overview SOURCE checkpoint, 2026-10-26
+
+This is a held implementation candidate. It does not close S25 or any of the
+original 26 requirements. Parent integration, source review, combined App pin,
+build and real browser execution remain necessary. No test budgets, retry rules
+or scientific evidence criteria change.
+
+Integration order, excluding already delivered atlas/focus/fixture fixes:
+9f011b07 10f3f02c 28e47713 e6f88a3d 515388c1 73409067 b8c5d03f
+ec9aa38b 24ee569a 7102278e 50efe28e 43ae19e8
+Then the native author / this receipt commit.
+
+Implementation sources:
+- shared/recovery-center-snapshot.js composes five separately counted groups.
+  Their membership overlaps; there is no combined total. Missing sources remain
+  unavailable/partial, never a fabricated empty or all-clear state. Recorded
+  original IDs and invalid request intervals are shown without repair or clamp.
+  No attempt timestamp is inferred from an update timestamp.
+- src/use-recovery-center-snapshot.js reads existing originals beneath one
+  committed actor/workspace/auth/load/source read scope. It shares original
+  preparation receipts, journal inventory, saved-copy reference and resolution
+  references; no replacement scientific payload or operation identity is made.
+  Item handoffs independently recheck original bytes/receipt/source after render.
+- src/owned-recovery-archives.js reads the existing archive format and original
+  limits in bounded pages. Another actor's key is filtered before reading bytes.
+  An incomplete or unrecognized page remains explicit; bounded original bytes
+  can be exported exactly. Paging does not erase or truncate stored records.
+- src/recovery-journal-observation.js observes real same-count transitions and
+  keeps normal delivery updates separate from archive payload invalidation.
+- RecoveryOverviewProvider supplies the same snapshot to the center, persistent
+  badge and save wording. A mounted test verifies that a journal change does not
+  rerender the stable scene child. Global network-pending is not local Saving.
+- RecoveryConflictDialog/RecoveryGroupNavigation retain original controls behind
+  a deliberate visible inspection entry. Actual App callbacks invoke existing
+  commands and enforce their role/replay predicates. Original payload controls,
+  IDs, confirmations, status reads and archive/export authority are retained.
+
+Evidence (isolated source / controlled mounted components; not native proof):
+- Twelve files: 81 passed, 689.493 ms before final ID/interval metadata changes.
+  Log: audits/v5-ui-recovery-center-integration-20261026-a.log.
+- Final five focused files: 32 passed, 591.8141 ms, including actual App callback
+  bridge, owned mounted snapshot, grouped boundary, stable scene provider and
+  thirteen pure category cases. Log:
+  audits/v5-ui-recovery-metadata-20261026-a.log.
+- Earlier genuine red foreign-private-read test is retained in the chain;
+  scoped key filtering fixed it. Invalid-hook legacy fixture failures were
+  corrected by mounting actual hooks, retaining original assertions.
+- e2e/v5-owned-recovery-center.spec.js: four authored real-server cases, both
+  layouts. Actual numeric producer -> persistent badge -> retained group ->
+  existing tool with exact raw draft, no scientific submission. Actual server
+  rejection -> original retained entry -> actual archive writer -> exact raw
+  download while a different original remains paused unchanged. Bounded writes,
+  page errors, IDs, original invalid offsets, server sequence/reference/events
+  and revision are asserted. Syntax checked only; native execution pending.
+- Three existing preserved-conflict files retain six original native cases and
+  use the visible original-controls entry. Successful row absence is rechecked
+  after the controls remount, so lazy unmount cannot satisfy the assertion.
+
+Remaining S25 gates / limits:
+1. Root source review/integration/build and real browser cases, including original
+   compatibility cases affected by the new visible original-controls entry.
+2. Unknown/malformed/oversized/retired-actor/source transitions in real storage
+   and native callbacks; source tests do not substitute browser evidence.
+3. Full generic user draft coverage is not established. Current Retained drafts
+   explicitly inventories known original-preparation drafts. Generic persisted
+   defaults or saved library entries do not prove a user has an unsaved draft;
+   additional tool-owned draft producer metadata/registry is needed for honest
+   coverage. The current caption states this limitation instead of implying all
+   local fields are inventoried. This is not a reduction of original S25 scope.
+4. No blanket source/science/device/accessibility/human acceptance is inferred.
+   Original remaining 26-item gates remain unchanged.
