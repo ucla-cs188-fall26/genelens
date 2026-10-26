@@ -4,6 +4,7 @@ import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {canonicalInput} from '../shared/analysis-run.js';
 import {inspectUndoPrerequisites} from './retained-undo-target.js';
 import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
+import {publishRecoveryJournalChange} from './recovery-journal-observation.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
@@ -15,9 +16,9 @@ export function list(filter={}){
 export function enqueue(request,{reuseOriginalRequest=false}={}){
   const current=list(),resolved=reuseOriginalRequest?originalRecoveryRequest(current,request):request;
   const entries=enqueueRecovery(current,resolved),entry=entries.find(item=>item.key===journalKey(request));
-  storage().setItem(PREFIX+entry.key,JSON.stringify(entry));return entry;
+  storage().setItem(PREFIX+entry.key,JSON.stringify(entry));publishRecoveryJournalChange(entry.request);return entry;
 }
-export function remove(identity){storage().removeItem(PREFIX+journalKey(identity));}
+export function remove(identity){storage().removeItem(PREFIX+journalKey(identity));publishRecoveryJournalChange(identity);}
 export function admitDirectRequest(request,{workspace}={}){
   if(request.type==='undo'||request.type==='redo')return {status:'waiting-intent',reason:'Undo requires its explicit retained-intent dispatcher.'};
   const entries=list({workspaceId:request.workspaceId,userId:request.userId});
@@ -42,6 +43,7 @@ export function archive(identity) {
   if (!['conflict','rejected'].includes(entry.status)) throw new Error('Only a reviewed conflict or rejected operation can be archived.');
   // Write first: a quota failure must leave the blocking proposal intact.
   storage().setItem('biolens.recovery-archive.v1:' + key, JSON.stringify({ ...entry, archivedAt: Date.now() }));
+  publishRecoveryJournalChange(entry.request);
   remove(identity);
 }
 export function acknowledgeResolutions(workspace, userId) {
@@ -57,7 +59,7 @@ export function update(identity,change){
   const key=PREFIX+journalKey(identity),raw=storage().getItem(key);if(raw===null)throw new Error('Recovery operation is unavailable.');
   const entry=updateRecovery(readRecoveryEntry(raw),change),updated=list().map(item=>item.key===entry.key?entry:item);
   if(new TextEncoder().encode(JSON.stringify(updated)).length>JOURNAL_LIMITS.bytes)throw new Error('Local recovery storage is full; the pending operation is preserved.');
-  storage().setItem(key,JSON.stringify(entry));return entry;
+  storage().setItem(key,JSON.stringify(entry));publishRecoveryJournalChange(entry.request);return entry;
 }
 async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatchers={}}){
   if(!workspaceId||!userId||typeof send!=='function')throw new Error('Recovery replay needs a user, workspace and send function.');
