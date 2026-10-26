@@ -164,7 +164,11 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
       const current=workRef.current;
       if(!conflictAttempts||!originalSource||!conflictCurrent()||current.revision!==work.revision||!originalSource(current))return false;
       let changed=conflictReferences?.reconcile(current)===true;
-      for(const conflict of current.conflicts||[]){if(!conflictCurrent()||workRef.current!==current||!originalSource(current))return changed;changed=conflictAttempts.reconcile({workspaceId:work.id,actor:user?.id,conflict},current)||changed;}
+      for(const conflict of current.conflicts||[]){
+        if(!conflictCurrent()||workRef.current!==current||!originalSource(current))return changed;
+        const subject={workspaceId:work.id,actor:user?.id,conflict};changed=conflictAttempts.reconcile(subject,current)||changed;
+        if(conflictReferences&&conflict.status==='resolved'&&conflictReferences.read(conflict)===null&&conflictCurrent()&&workRef.current===current&&originalSource(current))changed=conflictAttempts.releaseConfirmed(subject)||changed;
+      }
       return changed;
     }catch{return false;}
   }
