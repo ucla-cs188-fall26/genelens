@@ -106,7 +106,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                       </button>
                     </div>
                     <p role="status">{historyIndex!==null?`Comparing historical revision ${historyIndex}`:historyTargetIsDraft?'Comparing intended local draft (not yet acknowledged)':`Comparing acknowledged working sequence at revision ${headRevision}`} against revision {Number.isSafeInteger(diffFrom)&&diffFrom>=0?Math.min(diffFrom,headRevision):'unavailable'}. This preview does not change saved history.</p>
-                    {diffTotals&&<p role="status" aria-label="Sequence comparison totals">{diffTotals.added} {diffTotals.added===1?'base':'bases'} added ? {diffTotals.removed} {diffTotals.removed===1?'base':'bases'} removed. {diffTotals.added===0&&diffTotals.removed===0&&<span>No sequence changes.</span>}</p>}
+                    {diffTotals&&<p role="status" aria-label="Sequence comparison totals">{diffTotals.added} {diffTotals.added===1?'base':'bases'} added; {diffTotals.removed} {diffTotals.removed===1?'base':'bases'} removed. {diffTotals.added===0&&diffTotals.removed===0&&<span>No sequence changes.</span>}</p>}
                     <div className="diff-view">
                       {!Array.isArray(diff) ? <span role="status">Sequence comparison unavailable. Choose valid revisions with available sequence history.</span> : diff.length ? (
                         diff.map((p, i) => (
