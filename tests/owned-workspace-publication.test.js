@@ -4,7 +4,7 @@ import {api} from '../src/api.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,workspaceSourceReservation} from '../src/owned-workspace-publication.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceTrack,workspaceSourceReservation} from '../src/owned-workspace-publication.js';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
@@ -42,6 +42,16 @@ test('clones, arbitrary objects, another scope and uncommitted responses cannot 
   f.accept(value);assert.equal(readOwnedWorkspacePublication(value,other.scope),null);assert.equal(readOwnedWorkspacePublication(value,{...f.scope,sessionToken:{}}),null);
   f.owner.finishRead(cap);cap=null;f.authRef.current={phase:'verified',userId:'u'};assert.equal(readOwnedWorkspacePublication(value,f.scope),null);
  }finally{if(cap)f.owner.finishRead(cap);f.cleanup();other.cleanup();globalThis.fetch=original;}
+});
+
+test('working import construction support keeps exact native track fields and retires without dropping captured source pins',async()=>{
+ const f=fixture(),original=globalThis.fetch,raw=makeWorkspace();raw.state.tracks[0].importDataset={id:'original',context:{assembly:'hg38',coordinatePolicy:'0-based-half-open'}};raw.state.tracks[0].overflow={records:[{source:'retained'}]};let cap,lease;
+ try{
+  cap=await f.begin();globalThis.fetch=async()=>response(raw);const value=await api('/workspaces/A',undefined,{workspacePublication:cap}),track=value.state.tracks[0];assert.equal(readOwnedWorkspaceTrack(track,value,f.scope),null);f.accept(value);
+  assert.equal(readOwnedWorkspaceTrack({...track},value,f.scope),null);assert.equal(readOwnedWorkspaceTrack(structuredClone(track),value,f.scope),null);assert.equal(readOwnedWorkspaceTrack(track,{...value},f.scope),null);
+  const input=readOwnedWorkspaceTrack(track,value,f.scope);assert.ok(input);lease=await input.acquire();assert.equal(lease.track,track);assert.equal(lease.features,track.features);assert.equal(lease.canonicalState,value.state);assert.equal(lease.ownsConstructionField('importDataset',track.importDataset),true);assert.equal(lease.ownsConstructionField('overflow',track.overflow),true);assert.equal(lease.ownsConstructionField('importDataset',{...track.importDataset}),false);assert.equal(lease.ownsConstructionField('unrelated',track.importDataset),false);assert.deepEqual(track.importDataset,raw.state.tracks[0].importDataset);
+  f.owner.finishRead(cap);cap=null;assert.equal(lease.retirementSignal.aborted,false);f.owner.forgetCurrent();assert.equal(lease.retirementSignal.aborted,true);assert.equal(lease.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0);lease.release();lease=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);lease?.release();f.cleanup();globalThis.fetch=original;}
 });
 
 test('a source cap cannot be used for POST, another workspace, a list or a query',async()=>{

@@ -22,9 +22,12 @@ export function workspaceSourceReservation(shape){
  const retainedBytes=sum(2*D,2*S,64*K,128*C,32*V,2048),retainedRows=sum(8*C,2*K,V,32);
  return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes),retainedBytes,rowSlots:sum(retainedRows,2*K,4*C,32),keySlots:sum(K,64)}),retained:freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0})});
 }
+function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
 function recordCurrent(record){
+ if(!record.committed||record.retired)return false;
  const owner=record.owner;
- try{return !!record.live&&!!record.committed&&owner.current===record&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&workspaceHasMember(record.workspace,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&record.live&&record.committed;}catch{return false;}
+ let current=false;try{current=!!record.live&&owner.current===record&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&workspaceHasMember(record.workspace,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&record.live&&!record.retired;}catch{}
+ if(!current)retireRecord(record);return current;
 }
 /** Actor/session physical source ledger. Workspace/load/READ are independently
  * captured at actual accept; work-bound R/A ledgers are never weakened/reused. */
@@ -38,7 +41,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
  const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,schedule,workQuantum,current:null};
- function drop(record){if(--record.references)return;record.live=false;sources.delete(record.workspace);records.delete(record);record.pin.release();record.metadata.release();record.workspace=null;record.data=null;}
+ function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);record.pin.release();record.metadata.release();record.workspace=null;record.data=null;}
  async function beginRead({workspaceId,isCurrent,signal}={}){
   if(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace read signal required.');
@@ -56,9 +59,9 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   const record=sources.get(workspace);if(!record||record.owner!==state||record.committed||!record.context.current()||!workspaceHasMember(workspace,actorId))return null;
   const previous=workRef.current,generation=loadRef.current+(previous?.id===workspace.id?0:1),context=record.context;let used=false;
   return freeze({commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
-   const old=state.current;record.generation=generation;record.committed=true;record.context=null;state.current=record;if(old&&old!==record)drop(old);return recordCurrent(record);
+   const old=state.current;record.generation=generation;record.committed=true;record.context=null;state.current=record;if(old&&old!==record){retireRecord(old);drop(old);}return recordCurrent(record);
   }});
- },forgetCurrent(workspace){const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;if(old)drop(old);},retire(){if(!alive)return;alive=false;for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
+ },forgetCurrent(workspace){const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;if(old){retireRecord(old);drop(old);}},retire(){if(!alive)return;alive=false;for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;retireRecord(old);drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
  owners.set(api,state);state.drop=drop;state.records=records;return api;
 }
 export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
@@ -84,14 +87,14 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
   const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(workspace?.id!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
-  const frames=[{value:data,keys:Reflect.ownKeys(data),index:0}];let steps=0;
+  const nativeTracks=new WeakSet(),workingTracks=workspace.state?.tracks,frames=[{value:data,keys:Reflect.ownKeys(data),index:0}];let steps=0;
   while(frames.length){
    if(!current())throw abort();
    if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
-   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object')frames.push({value,keys:Reflect.ownKeys(value),index:0});
+   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'){if(frame.value===workingTracks)nativeTracks.add(value);frames.push({value,keys:Reflect.ownKeys(value),index:0});}
   }
   if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
-  const record={owner,context,data,workspace,shape,pin,metadata:context.metadata,references:1,live:true,committed:false};pin=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
+  const record={owner,context,data,workspace,shape,pin,metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
  }finally{
   context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;body=null;pin?.release();ticket?.release();
   if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
@@ -104,9 +107,24 @@ export function readOwnedWorkspacePublication(workspace,scope){
  return freeze({counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),async acquire({signal}={}){
   if(!recordCurrent(record))throw abort();const owner=record.owner,estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});let wrapper;
   try{await wait(ticket.ready,signal??new AbortController().signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retain({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
-   return freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),isCurrent:()=>!released&&recordCurrent(record)&&!released,release(){if(released)return;released=true;wrapper.release();owner.drop(record);}});
+   return freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:record.retirement.signal,isCurrent:()=>!released&&recordCurrent(record)&&!released,release(){if(released)return;released=true;wrapper.release();owner.drop(record);}});
   }finally{finish(ticket);}
  }});
 }
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
 export function isWorkspacePublicationCandidate(workspace,cap){const context=contexts.get(cap),record=sources.get(workspace);return !!context&&!context.closed&&record?.context===context&&context.current();}
+
+/** Exact working track occurrence from the actual native saved-workspace tree.
+ * Clones, local projections, ACK graphs, and caller-owned metadata cannot enter.
+ * Full native workspace counts conservatively bound this captured source alias. */
+export function readOwnedWorkspaceTrack(track,workspace,scope){
+ const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);
+ if(!source||!record.nativeTracks.has(track)||!Array.isArray(track.features))return null;
+ const features=track.features,counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes});
+ return freeze({counts,async acquire({signal}={}){
+  const support=await source.acquire({signal});
+  if(!support.isCurrent()||!record.nativeTracks.has(track)||track.features!==features){support.release();throw abort();}
+  return freeze({features,track,canonicalState:workspace.state,counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&record.nativeTracks.has(track)&&track.features===features,
+   ownsConstructionField(key,value){return ['importDataset','vcfDataset','overflow'].includes(key)&&record.nativeTracks.has(track)&&own(track,key)?.value===value;},release:()=>support.release()});
+ }});
+}
