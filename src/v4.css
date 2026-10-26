@@ -5,7 +5,8 @@
 .studio-app.spec2-app .modal > .first-use-hints-text { min-width:0; min-height:0; max-height:min(160px,25dvh); overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
 .studio-app.spec2-app .modal > .first-use-hints-text p { margin:3px 0; line-height:1.4; }
 .studio-app.spec2-app .modal > .first-use-hints-text:focus-visible { outline:2px solid #f6bd60; outline-offset:-2px; }
-.studio-app.spec2-app .modal > .first-use-hints-text + button { min-height:44px; }
+.studio-app.spec2-app .modal > .first-use-hints-text ~ button { min-height:44px; }
+.studio-app.spec2-app .navigation-hint-commands button { min-height:44px; width:100%; text-align:left; white-space:normal; }
 .short-scene-hud { display:none; }
 .studio-app.spec2-app .scene-controls-content { min-width:0; overflow-wrap:anywhere; }
 .studio-app.spec2-app .scene-controls-content :is(.viewer-toolbar,.view-footer,.viewport-title,.genome-context,.studio-toolrail) { position:static; inset:auto; transform:none; width:auto; max-width:100%; height:auto; max-height:none; min-width:0; box-sizing:border-box; margin:8px 0; }
