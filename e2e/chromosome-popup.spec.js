@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {PerspectiveCamera,Vector3,MathUtils} from 'three';
 import {initialState,applyAction,replay} from '../shared/model.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 
 const chromosomes=Array.from({length:24},(_,i)=>({name:`chr${i<22?i+1:i===22?'X':'Y'}`,size:250000000-i*4000000}));
 async function fixture(page,level='genome',{hints=false,layout}={}){
@@ -22,6 +23,12 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
       const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
       work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
     }else if(path.endsWith('/models'))data=[];
+    if(route.request().method()==='GET'&&path===`/api/workspaces/${work.id}`){
+      // Faithful current workspace constructor metadata for these EXACT bytes;
+      // the real client still owns its grant, READ checks and source publication.
+      const body=JSON.stringify(data);
+      return route.fulfill({body,contentType:'application/json',headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(body))}});
+    }
     await route.fulfill({json:data});
   });
   await page.goto('/');
