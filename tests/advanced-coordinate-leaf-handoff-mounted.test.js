@@ -37,3 +37,7 @@ test('actual canonical DNA source replacement retires partial raw coordinates ev
 test('modal-like presentation owner change preserves partial coordinates while old field callbacks retire',()=>fixture(async({env,render,f})=>{
  await act(async()=>field(env,'Edit start').props.onChange({target:{value:'-'}}));const old=field(env,'Edit start').props.onChange;f.uiCurrent={};await render({uiOwner:f.uiCurrent});assert.equal(field(env,'Edit start').props.value,'-');await act(async()=>old({target:{value:'9'}}));assert.equal(field(env,'Edit start').props.value,'-');assert.deepEqual(f.issued,[]);
 }));
+test('source reset remains pending while READ is unavailable and never re-adopts old raw on later availability',()=>fixture(async({env,render,f})=>{
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'-'}}));const owner=f.uiCurrent;f.uiCurrent={};f.canonical({id:'source-during-read-loss',userId:'actor',type:'edit',payload:{start:0,end:1,sequence:'T'}});await render({});assert.equal(field(env,'Edit start').props.value,'2');
+ f.uiCurrent=owner;await render({});assert.equal(field(env,'Edit start').props.value,'2','unavailable reset must not adopt old source raw on a later neutral render');assert.deepEqual(f.issued,[]);
+}));
