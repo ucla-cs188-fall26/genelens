@@ -23,14 +23,14 @@ function constructionEnvironmentCurrent(){
 }
 const constructionCost=Object.freeze({readers:0,transientBytes:21504,retainedBytes:11264,rowSlots:352,keySlots:352});
 const constructionRetained=Object.freeze({readers:0,transientBytes:0,retainedBytes:11264,rowSlots:176,keySlots:0});
-const finishConstructionTicket=ticket=>{const state=ticket.snapshot().status;ticket.release();if(state==='admitted'||state==='retiring')ticket.finish();};
+const finishConstructionTicket=ticket=>{if(!ticket)return;const state=ticket.snapshot().status;ticket.release();if(state==='admitted'||state==='retiring')ticket.finish();};
 export async function acquireEvidenceConstructionSupport({ledger,actorId,sessionToken,isCurrent,priority,signal}={}){
  const scope=Object.freeze({ledger,actorId,sessionToken});
  const current=()=>{try{return !signal?.aborted&&ledger.owns(scope)===true&&isCurrent()===true;}catch{return false;}};
  if(!current()||!['foreground','structure','evidence'].includes(priority))return null;
- const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:constructionCost});
- let pin;
+ let ticket,pin;
  try{
+  ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:constructionCost});
   // Optional metadata must never wait behind its own stream's funded bytes.
   const snapshot=ticket.snapshot();
   if(snapshot.status!=='admitted'&&snapshot.waitingFor!=='confirmation'){Promise.resolve(ticket.ready).catch(()=>{});return null;}

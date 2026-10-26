@@ -49,3 +49,12 @@ test('changed JSON parser receives no construction certificate while legacy deco
  }finally{JSON.parse=original;context.release();}
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
 });
+
+test('optional metadata allocation refusal and reentrant actor disposal remain unavailable',async()=>{
+ const unsupported=resource({priority:'structure'});
+ assert.equal(await acquireEvidenceConstructionSupport(unsupported),null);
+ assert.deepEqual(unsupported.ledger.diagnostics().used,zero);
+ const retired=resource();retired.isCurrent=()=>{retired.ledger.dispose();return true;};
+ assert.equal(await acquireEvidenceConstructionSupport(retired),null);
+ assert.deepEqual(retired.ledger.diagnostics().used,zero);
+});
