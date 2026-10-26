@@ -1,14 +1,16 @@
-import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import React,{useId,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import {BASE_COLORS} from '../shared/model.js';
 import EditFeedback from './EditFeedback.js';
 import {useAdvancedEditReview} from './use-advanced-edit-review.js';
 import AdvancedEditComparison from './AdvancedEditComparison.jsx';
+import {coordinateDraftValue,coordinateDraftRange} from '../shared/advanced-coordinate-draft.js';
 
 export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   const composing=useRef(new Set()),pendingCoordinates=useRef(null),[coordinateNotice,setCoordinateNotice]=useState(null);
+  const coordinateErrorId=useId(),[coordinateErrors,setCoordinateErrors]=useState(null);
   const eventOwner=useMemo(()=>({}),[reviewScope?.owner,mutationDisabled,shownPanel,replacementDNA,strand,range.start,range.end,review.ready]),committedEvent=useRef(null);
   useInsertionEffect(()=>{committedEvent.current=eventOwner;return()=>{if(committedEvent.current===eventOwner)committedEvent.current=null;};},[eventOwner]);
   const disposePending=()=>{const pending=pendingCoordinates.current;pending?.dispose?.();pendingCoordinates.current=null;};
@@ -20,6 +22,21 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
     if(coordinateDraft.consumeReview(pending.ticket,mode=>review.request(mode,pending.invoker)))disposePending();
   };
   useLayoutEffect(()=>{consume();});
+  const coordinatesCurrent=()=>{try{return !!coordinateDraft&&committedEvent.current===eventOwner&&coordinateDraft.reviewScope.isCurrent(coordinateDraft.reviewScope.owner)===true&&committedEvent.current===eventOwner;}catch{return false;}};
+  const clearCoordinateFeedback=()=>{setCoordinateErrors(null);setCoordinateNotice(null);};
+  const validateCoordinates=(mode='range')=>{
+    const errors={},check=(field,label)=>{const value=coordinateDraftValue(coordinateDraft[field],sequence.length);if(value.status==='incomplete')errors[field]=`Enter a complete ${label} coordinate.`;else if(value.status==='invalid')errors[field]=`${label} must be a whole number from 0 to ${sequence.length}.`;return value;};
+    const first=check('start','start'),last=mode==='insert'?null:check('end','end');
+    const parsed=coordinateDraftRange({start:coordinateDraft.start,end:coordinateDraft.end,length:sequence.length,mode});
+    if(parsed.status==='invalid'&&first.status==='ready'&&last?.status==='ready')errors.end='End must be at or after Start.';
+    if(parsed.status!=='ready'){if(coordinatesCurrent())setCoordinateErrors({owner:eventOwner,...errors});return false;}
+    return true;
+  };
+  const commitCoordinates=()=>{
+    const accepted=coordinateDraft.commit();
+    if(accepted)clearCoordinateFeedback();
+    else if(coordinatesCurrent()&&validateCoordinates()){setCoordinateErrors(null);setCoordinateNotice({owner:reviewScope?.owner,text:'Coordinates were not committed. Review the current target and try again.'});}
+  };
   const request=(mode,invoker)=>{
     if(!coordinateDraft)return review.request(mode,invoker);
     if(committedEvent.current!==eventOwner||mutationDisabled||composing.current.size||!review.ready)return;
@@ -29,17 +46,20 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
     if(doc?.addEventListener){doc.addEventListener('focusin',interrupt,true);pending.dispose=()=>doc.removeEventListener('focusin',interrupt,true);}
     pendingCoordinates.current=pending;
     pending.ticket=coordinateDraft.requestReview(mode);
-    if(!pending.ticket){disposePending();setCoordinateNotice({owner:reviewScope?.owner,text:'Enter complete coordinates for this action. Insert uses Start only.'});return;}
+    if(!pending.ticket){disposePending();if(coordinatesCurrent()&&validateCoordinates(mode))setCoordinateNotice({owner:reviewScope?.owner,text:'Coordinates were not committed. Review the current target and try again.'});return;}
+    clearCoordinateFeedback();
     // The parent publishes the ticket with its committed target scope. The
     // current event still holds the preceding render's props, even for no-op ranges.
   };
   const coordinateProps=field=>coordinateDraft?{
     type:'text',inputMode:'numeric',value:coordinateDraft[field],
-    onChange:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady)coordinateDraft.change(field,event.target.value);},
+    'aria-invalid':coordinateErrors?.owner===eventOwner&&!!coordinateErrors[field]||undefined,
+    'aria-describedby':coordinateErrors?.owner===eventOwner&&coordinateErrors[field]?coordinateErrorId+'-'+field:undefined,
+    onChange:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady&&coordinateDraft.change(field,event.target.value))clearCoordinateFeedback();},
     onCompositionStart:()=>{if(review.fieldsReady&&coordinateDraft.retireReview()){composing.current.add(field);disposePending();}},
     onCompositionEnd:()=>{if(review.fieldsReady&&coordinateDraft.retireReview())composing.current.delete(field);},
-    onBlur:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady&&!composing.current.size&&!event.nativeEvent?.isComposing)coordinateDraft.commit();},
-    onKeyDown:event=>{if(!review.fieldsReady||event.target!==event.currentTarget||event.nativeEvent?.isComposing||event.isComposing||composing.current.size||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='Enter'){event.preventDefault();coordinateDraft.commit();}else if(event.key==='Escape'){event.preventDefault();coordinateDraft.revert(field);}},
+    onBlur:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady&&!composing.current.size&&!event.nativeEvent?.isComposing)commitCoordinates();},
+    onKeyDown:event=>{if(!review.fieldsReady||event.target!==event.currentTarget||event.nativeEvent?.isComposing||event.isComposing||composing.current.size||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='Enter'){event.preventDefault();commitCoordinates();}else if(event.key==='Escape'){event.preventDefault();if(coordinateDraft.revert(field))clearCoordinateFeedback();}},
   }:{};
   return (
                   <section ref={review.editorRootRef} className="editor-panel">
@@ -131,6 +151,9 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                             />
                           </label>
                         </div>
+                        {coordinateDraft&&<div role={coordinateErrors?.owner===eventOwner&&(coordinateErrors.start||coordinateErrors.end)?'status':undefined} tabIndex={coordinateErrors?.owner===eventOwner&&(coordinateErrors.start||coordinateErrors.end)?0:undefined} style={{height:'2.8em',overflowY:'auto'}}>
+                          {coordinateErrors?.owner===eventOwner&&<><span id={coordinateErrorId+'-start'}>{coordinateErrors.start}</span>{coordinateErrors.start&&coordinateErrors.end&&' '}<span id={coordinateErrorId+'-end'}>{coordinateErrors.end}</span></>}
+                        </div>}
                         <label className="field-label">
                           Replacement / inserted sequence
                         </label>
