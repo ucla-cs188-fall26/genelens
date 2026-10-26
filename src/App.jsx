@@ -174,6 +174,8 @@ import {savedAnnotationCard} from './saved-annotation-card.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
+import {createSavedRegionCopyOriginal} from './saved-region-copy-original.js';
+import {useSavedRegionScope} from './use-saved-region-scope.js';
 import {useOriginalRecordsScope} from './use-original-records-scope.js';
 import {useReferenceScientificScope} from './use-reference-scientific-scope.js';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
@@ -791,7 +793,15 @@ export default function App() {
   useLayoutEffect(()=>{if(conflictReviewScope.isReadCurrent(conflictReviewScope.owner))reconcileConflictAttempts();},[work,conflictReviewScope,conflictReferences]);
   const {editDNA,applyEdit,prepareAdvancedEdit,applyPreparedEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,onEditNotIssued:editFeedback.markNotIssued,readEditEvidence:editFeedback.readEvidence,selectionIntent,exactSelectionScope:scientificTaskOwner,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
-  const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
+  const savedRegionOriginal=useMemo(()=>createSavedRegionCopyOriginal({store:workspaceFieldStore,actor:surfaceActor,workspaceId:surfaceWorkspace}),[surfaceActor,surfaceWorkspace,conflictActorEpoch]);
+  const savedRegionSourceGuard=useMemo(()=>createSettingsSourceGuard(work),[work]);
+  const savedRegionScope=useSavedRegionScope({work,documentState:inspectionDocument,historyIndex,original:savedRegionOriginal,
+    isCurrent:()=>!!surfaceActor&&authIdentity.current===surfaceSession&&surfaceSession.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current===work&&(work?.owner===surfaceActor||['editor','viewer'].includes(work?.roles?.[surfaceActor]))&&savedRegionSourceGuard(workRef.current)&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
+  function frameSavedAnnotationRegion(index,region){
+    if(!savedRegionScope.isCurrent(index,region)||!savedRegionScope.readAvailability(index,region).canFrame||!savedRegionScope.isCurrent(index,region))return;
+    frameWorkingDNA({center:region.start+region.sequence.length/2,span:Math.max(36,region.sequence.length*1.3),sceneLevel:'sequence',geneView:false,camera:null});
+  }
+  const {documentInputIntent,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal});
   async function exportWorkspaceArchive() {
     const isCurrent=()=>authIdentity.current===commandSession&&isCommandOwnerCurrent()&&workRef.current===work;
     try {
@@ -1563,6 +1573,7 @@ export default function App() {
                 ) : null}
               </div>
               <WorkspaceInspector open={inspectorVisible} scrollRef={ordinarySurfaces.refs.inspector} width={presentation.panelWidths?.inspector} selected={selected} originalRecordsScope={originalRecordsScope} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
+                savedRegionScope={savedRegionScope} onFrameSavedRegion={frameSavedAnnotationRegion} onCopySavedRegion={copySavedAnnotationRegion}
                 transcriptModels={transcriptModels} transcriptScope={transcriptScope} canInspectTranscript={canInspectTranscript} onInspectTranscript={inspectTranscript}
                 onClose={() => {if(ordinarySurfaces.dismiss('inspector'))setPropertiesOpen(false);}} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
                 onOpenFeature={openInspectedFeature} onHistory={() => activatePanel("history")} decode={decode}

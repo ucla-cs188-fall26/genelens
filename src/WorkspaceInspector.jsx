@@ -6,8 +6,9 @@ import {resolveFeatureContext} from '../shared/feature-context.js';
 import TranscriptPartInspection from './TranscriptPartInspection.jsx';
 import ObservedOriginalRecords from './ObservedOriginalRecords.jsx';
 import OriginalMetadataInspection from './OriginalMetadataInspection.jsx';
+import SavedAnnotationRegions from './SavedAnnotationRegions.jsx';
 
-export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope}) {
+export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope,savedRegionScope,onFrameSavedRegion,onCopySavedRegion}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
   const featureActionId=useId();
   const featureAction=inspectorFeatureAction(featureContext,{isLive,assembly,chrom});
@@ -85,14 +86,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                 )}
                 <div className="inspector-section">
                   <span className="eyebrow">OPEN SEQUENCE</span>
-                  {(annotationLibrary || []).length > 0 && <details>
-                    <summary>Saved annotation regions ({annotationLibrary.length})</summary>
-                    <small>Retained across navigation. Reopening identical DNA at the same locus restores its annotations.</small>
-                    {annotationLibrary.map((region, index) => <div key={index} className="saved-annotation-region">
-                      <strong>{region.genome} · {region.chrom}:{region.start + 1}</strong>
-                      <small>{region.annotations.map(item => item.label).join(" · ") || "No active annotations"}</small>
-                    </div>)}
-                  </details>}
+                  {(annotationLibrary || []).length > 0 && <SavedAnnotationRegions regions={annotationLibrary} scope={savedRegionScope} onFrame={onFrameSavedRegion} onCopy={onCopySavedRegion}/>}
                   <div className="stat-row">
                     <span>Length</span>
                     <strong>{sequenceLength.toLocaleString()} bp</strong>
