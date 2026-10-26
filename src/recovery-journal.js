@@ -10,7 +10,8 @@ const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
 export function list(filter={}){
   const store=storage(),entries=[];
-  for(let index=0;index<store.length;index++){const key=store.key(index);if(key?.startsWith(PREFIX)){const entry=readRecoveryEntry(store.getItem(key));if(PREFIX+entry.key!==key)throw new Error('Local recovery record key is inconsistent.');entries.push(entry);}}
+  const scoped=typeof filter.userId==='string'&&!!filter.userId&&typeof filter.workspaceId==='string'&&!!filter.workspaceId?PREFIX+[filter.userId,filter.workspaceId].map(encodeURIComponent).join(':')+':':PREFIX;
+  for(let index=0;index<store.length;index++){const key=store.key(index);if(key?.startsWith(scoped)){const entry=readRecoveryEntry(store.getItem(key));if(PREFIX+entry.key!==key)throw new Error('Local recovery record key is inconsistent.');entries.push(entry);}}
   return orderedRecovery(entries,filter);
 }
 export function enqueue(request,{reuseOriginalRequest=false}={}){
