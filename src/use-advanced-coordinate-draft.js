@@ -4,7 +4,7 @@ import {coordinateDraftRange} from '../shared/advanced-coordinate-draft.js';
 
 // Always mounted by the owning parent. Only raw UI text is retained here; the
 // original numeric range and original producer remain scientific authority.
-export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,length,selectionIntent,scope,sourceScope,onCommitRange,onDraftIntent}){
+export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity,actorId,range,length,selectionIntent,scope,sourceScope,onCommitRange,onDraftIntent}){
  const epoch=useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);
  // Never acquire under whichever actor happens to be current while stale A
  // props are awaiting replacement by B. Source scope itself commits later;
@@ -14,7 +14,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),request=useRef(null),[,publish]=useState(null);
  const target=selectionIntent.capture();
  const initial=()=>({start:String(range.start),end:String(range.end)});
- const currentSource=()=>store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
+ const currentSource=()=>!!sourceIdentity&&typeof sourceIdentity==='object'&&store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
  const live=()=>{
   const owner=committed.current;
   return !!entry&&owner?.entry===entry&&owner.scopeOwner===scope?.owner&&owner.sourceOwner===sourceScope?.owner&&selectionIntent.isCurrent(target)&&currentSource()&&scope?.isCurrent(scope.owner)===true&&committed.current===owner&&selectionIntent.isCurrent(target)&&store.actorVersion()===epoch;
@@ -28,7 +28,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
   owner.onCommitRange(next,receipt);
  }),[selectionIntent,entry]);
  const prior=previous.current;
- const changed=!!prior&&(prior.entry!==entry||!selectionIntent.isCurrent(prior.target));
+ const changed=!!prior&&(prior.entry!==entry||prior.sourceIdentity!==sourceIdentity||!selectionIntent.isCurrent(prior.target));
  const own=pending.current;
  const ownPending=own?.entry===entry&&own.sourceOwner===sourceScope?.owner&&selectionIntent.isWriteReceiptCurrent(own.receipt,writer)&&store.receiptCurrent(own.fieldReceipt);
  const echoed=ownPending&&range.start===own.next.start&&range.end===own.next.end;
@@ -36,7 +36,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
  useInsertionEffect(()=>{const owner={entry,scopeOwner:scope?.owner,sourceOwner:sourceScope?.owner,live,currentSource,onCommitRange,onDraftIntent};committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};});
  useLayoutEffect(()=>{
   if(changed&&!ownPending&&currentSource())store.set(entry,initial());
-  previous.current={entry,target};if(!ownPending||echoed)pending.current=null;
+  previous.current={entry,target,sourceIdentity};if(!ownPending||echoed)pending.current=null;
  });
  const invalidate=()=>{request.current=null;intent.current={};publish(intent.current);};
  const change=(field,text)=>{

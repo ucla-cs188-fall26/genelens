@@ -59,5 +59,7 @@ export function useAdvancedEditScope({owner,work,documentState=work?.state,actor
   const retire=()=>{if(!committed.current)return false;const next={};opening.current=next;publishOpening(next);return true;};
   return {retire,setOpen(value){const entry=committed.current;if(!entry||typeof entry.writeOpen!=='function')return;retire();return entry.writeOpen(value);}};
  },[]);
- return {...controls,scope,sourceScope};
+ // Opaque reset identity only: unlike sourceScope.owner it excludes opening.
+ // It is not a persisted key or an authority/currentness predicate.
+ return {...controls,scope,sourceScope,sourceIdentity:sourceOwner};
 }
