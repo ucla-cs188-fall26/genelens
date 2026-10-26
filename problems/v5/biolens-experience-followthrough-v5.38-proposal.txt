@@ -1,0 +1,141 @@
+BioLens V5.38 - current original26 implementation and acceptance map, 2026-10-25
+
+Authoritative source inspected: root f76d3c59. Original
+specs/v5/biolens-menu-audit-v5.txt S01-S26 and inherited scientific, provider,
+privacy, ownership, LOAD, performance, device, accessibility and human gates
+remain unchanged. This credits verified interactions without equating them with
+all-family completion. Later candidate source is marked separately below.
+
+Current evidence
+Full116 source4bbf0de3:5885PASS2FAIL of5887,59214.7977ms,0skip/cancel/todo.
+Original23770-marker classifier timed out; observed dependency load stack does
+not establish cause. Recovery dialog data-URL child-import fixture corrected
+8PASS451.6028ms after full116. The full run is still failed, not retroactively
+green. Full115 startup failures passed full116, without proving the intermittent
+latency cause resolved. See integration116-root-20261025.txt.
+
+S05 retained-region source is now actually integrated (7a1b8244), superseding
+V5.35/V5.36's earlier missing-UI statements. Real-server native4PASS13.3s covers
+normal explicit copies and actual lost-reply/reload recovery in both layouts.
+Destination preserves exact retained edited DNA/reference/sequence revision and
+annotations; original source provenance is explicitly unknown. Real canonical
+restore removes the saved row before reload; recovery card remains with0rows,
+reuses SAME original body/ID and returns SAME destination. Original exact-tools/
+Inspector coexistence6PASS27.1s at1440/760/390 widths remains separate evidence.
+See saved-region-native-root-20261025.txt. Viewer-copy/replay/device/AT/human and
+complete Inspector hierarchy acceptance are not established by those four cases.
+
+S25 durable conflict implementation is integrated. Native lost-response Apply/
+Keep x bothlayouts4PASS35.8s plus actual reload4PASS25.3s verifies original private
+metadata bytes, exact actor/request/event proof and no automatic second POST.
+Confirmed committed GET may legitimately reconcile after reload; tests do not
+fabricate an open unknown after exact proof. Grouped attention navigation/badge,
+all restart/storage failure modes and remaining source/input gates stay open.
+See durable-conflict-native-root-20261025.txt; its older full115 timing statement
+is superseded by the specific full116 observations above.
+
+S14 four guide modes now have actual scalar and original target/candidate field
+updates, separate from Run. Scalar native8PASS19.2s and dataset native8PASS20.6s
+cover all four modes x bothlayouts. Tail candidate21 is reached through paging;
+explicit row updates retain exact complete JSON including unknown large integer
+and duplicate field bytes. No optimization/edit/analysis submission occurs.
+Initial dataset native-a was incomplete/stopped after a proved exact accessible
+name timeout; product labels were corrected, not test deadlines/locators weakened.
+Codon Standard-code solver now rejects incompatible retained genetic-code choices
+before dispatch, preserving supported code1 behavior. This is honest eligibility,
+not newly implemented alternate-code science. See guide-constraints-native-root-
+20261025.txt and guide-dataset-codon-root-integration-20261025.txt.
+
+S26 contextual hints source is integrated through f76d3c59. Actual mode, readonly,
+replay and LOD descriptions replace universal camera/typing/F claims. Exact
+existing commands use guarded modal handoff and original resolver. Actual App
+junction/current-mode checks plus adjacent files35PASS2445.3023ms as reported by
+root; this is scoped source evidence, not native S26 acceptance. Separate tiny
+scope-label candidate24a96373 and native authorbb269d14 await root integration/
+execution at this source snapshot. Four native cases cover bothlayouts owner
+mode/handoff/replay and real viewer command inspection; authored is not passed.
+Original chromosome-popup geometry/focus/scroll/hit assertions are preserved with
+only two obsolete description strings migrated. Retained stale callbacks have
+actual App mounted proof, not hidden/synthetic browser-click evidence.
+
+Highest remaining implementation work
+LOAD complete canonical transcript construction and all-source preparation:
+cooperative/funded foundation is present, but actual App synchronous canonical
+transcript useMemo/source projection path still needs complete producer-to-
+consumer integration, including ordinary saved documents/history/import/overview
+and worker origins. An E-only optional reader does not cover every origin.
+Held candidate catalog/Inspector/fullparts channels cannot be called active
+until coherent resource/ownership/source proofs and actual App wiring exist.
+Cold navigation/zoom/dense-source responsiveness needs measured native evidence;
+logical allocation accounting or a small fixture cannot substitute for it.
+S25 attention grouping/navigation/badge remains an actual UI gap, independent
+of the now-verified durable conflict receipt/reload behavior.
+S26 native handoffs and full current-input/platform guidance remain acceptance
+work after the scoped implementation above; no unsupported gesture is invented.
+
+Original26 surface map (implemented slices; explicit remaining scope)
+S01 Shared Menu/context/compact presentation exists. Every compact route,
+    availability/focus/platform modifier and AT/human discovery matrix remains.
+S02 Shared search/query/IME/location state exists. Pending/invalid/source-change,
+    keyboard/gesture and preview versus opening intents retain original gates.
+S03 Reference assembly noun and browse-versus-working-DNA scope are corrected;
+    exact option IDs/callback retained. Full source retrieval/partial/loading/
+    enabled parity and all scale/overlay acceptance still require evidence.
+S04 Picker category/context/reasons/keyboard are improved. Large/alternate
+    chromosome metadata/source/viewer/replay matrix is not universally proved.
+S05 Editable-reference/local Frame and History tip exist; retained-region copy/
+    same-original reload recovery now verified as above. Remaining Viewer/replay/
+    hierarchy/source/focus/AT states retain full original acceptance.
+S06 Explicit Frame/context/Rotation descriptions exist; all LOD/locus continuity,
+    coverage states and camera/input/device combinations remain distinct gates.
+S07 Staged widths and11 pin/default/migration routes exist with scoped native
+    evidence; all persisted layouts/actors/44px/union/human preference gates stay.
+S08 Honest status/retry/graphics fallback/local diagnostics exist. Missing draw,
+    pick and layer timing data is still missing, not performance acceptance.
+S09 Precision/disjoint/unknown recovery/readonly reasons exist. Drag/pin/text/
+    highlight/sketch/touch/source/IME all-state matrix remains original scope.
+S10 Compact roster/tail/edit/dirty/readonly/caret slices exist; remote conflicts,
+    deleted/reanchored targets and remaining input/device outcomes stay distinct.
+S11 Original ink occurrence preview/anchor restore/focus exists; unstored camera
+    orientation cannot be reconstructed. All sketch domains retain distinct gates.
+S12 Comparison/raw buffers/feedback/never-issued/focus exist. Exact review/Confirm/
+    issued/recovery data and remaining source/device matrices still need proof.
+S13 Global versus individual pause prerequisite copy is corrected; full layer/
+    halo/partial/stale/permissions and scientific source evidence remain required.
+S14 Four guide-mode scalar/row preparation now verified above. All18 optimizers
+    require individual forms, assumptions, eligibility, results and exact exports;
+    guide form updates do not prove solver efficacy or other optimizer families.
+S15 Bounded snapshot100/Last/explicit Frame exists. Complete originals/current
+    source/replay/focus/export/cancel matrices remain original acceptance.
+S16 Three-task Models chooser/eligibility/drafts/recovery exists. All dataset,
+    model metadata/availability and recorded-versus-live distinctions remain.
+S17 Task-first Protein/structured AF3 partners/monitoring exists. Provider/consent/
+    ownership/lossless JSON/result handoffs require their original evidence.
+S18 Three Research forms/policies/scientific assumptions retain per-mode
+    acceptance; one project path does not prove every scientific scenario.
+S19 Activity original/Stop/metadata/cancel/guidance exists. Server/provider
+    cancellation versus local monitoring stop remains explicitly distinguished.
+S20 Create/rename/count/name/ownership exists. Original source/actor/pending/
+    partial-record and keyboard states remain, without obsolete missing-name claim.
+S21 Import destination/full counts/branch-specific actions exist. Parser/schema,
+    original source/clipboard/drop/file sizes and partial creates remain gates.
+S22 Export center/BED omissions/VCF preflight exists. Every actual file, full
+    artifact/provenance/permissions and unavailable-data outcome remains required.
+S23 Account switching/signout/retained fields/pending reason exists. All private
+    session/provider/browser storage/ownership matrices retain original scope.
+S24 History labels/filter/local replay/compare totals/restore exists. Canonical
+    Inspector tip source fix does not itself prove every native replay/focus case.
+S25 Exact conflict review, durable originals, read-only reconciliation and scoped
+    reload proof now exist. Attention grouping/badge and all-source recovery/
+    offline/storage/device/AT matrices remain explicit requirements.
+S26 Goal-based invitation/resume/private focus and contextual hints exist in
+    scoped source. Pending native handoffs/input/platform/AT/human onboarding
+    must be verified; tutorial setup must still never alter scientific settings.
+
+Common acceptance remains per original surface: empty/valid/missing/disjoint/
+browsed/custom/pending/partial/failed/stale/live/viewer/replay/offline/paused/
+conflict/remote completion/account/workspace changes; ordinary text/IME and
+local control keys; visible reasons/shared predicates; focus-stack/Escape/outside
+click; durable identity/no double submit; lossless science/provider attribution;
+both layouts, original responsive and native/device/accessibility/human checks.
+No percent or blanket completion claim follows from this map.
