@@ -27,8 +27,8 @@ test('same-turn dirty intent retires old review before React; neutral render and
  const callback=f.value.change;await act(async()=>{f.close();assert.equal(callback('start','9'),false);f.reopen();});assert.equal(f.value.end,'2e');assert.equal(callback('start','9'),false,'old opening never revives');
 }));
 test('external range ABA cannot adopt old raw draft, and actor revocation rejects literal buffer callbacks',()=>fixture(async f=>{
- await act(async()=>f.value.change('start','-'));const old=f.value.change;
- await act(async()=>{f.external({start:2,end:6});f.external({start:1,end:5});assert.equal(f.value.commit(),false);});assert.equal(f.value.start,'1');
+ await act(async()=>f.value.change('start','-'));const old=f.value.change,oldReview=f.value.reviewScope;
+ await act(async()=>{f.external({start:2,end:6});f.external({start:1,end:5});assert.equal(f.value.commit(),false);});assert.equal(f.value.start,'1');assert.notEqual(f.value.reviewScope.owner,oldReview.owner,'fresh target intent must retire child review even with equal final numeric range');
  await act(async()=>f.actor.activate(null));assert.equal(old('start','8'),false);assert.deepEqual(f.writes,[]);
 }));
 test('reentrant raw notification cannot overwrite a newer field write or borrow returned actor authority',()=>fixture(async f=>{
