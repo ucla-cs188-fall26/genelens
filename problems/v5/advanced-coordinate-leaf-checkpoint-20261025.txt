@@ -81,3 +81,23 @@ first repeated observer retirement; flag remains set BEFORE external READ. No
 science grant or new scope adoption. Original listener cleanup unchanged.
 Same eleven-file cohort92PASS1339.9032ms,0fail/cancel/skip/todo,cohort-f log.
 This is controlled native-ref/event delivery, not browser/OS focus acceptance.
+Absent expected actor edge:adf02c26 actual missing actor props with verified other
+account0P1F175.9119ms seeded raw1..5 under that account, because existing store API
+actorAvailable(undefined) intentionally means any available actor.5e2f93b4 requires
+nonempty expected actor string BEFORE acquire/currentSource. Shared store unchanged.
+Same eleven-file cohort93PASS1335.8557ms,cohort-g log. No App activation/edits.
+
+Raw field receipt ABA:22dbde15 actual original field-store A/B/A bypassing change
+left old review current0P1F178.9288ms.4b6d9900 subscribes to receipt and checks
+captured receipt around review currentness.94PASS1754.0252ms,cohort-h.
+
+Pending reset API:81e37fd6 constant physical key + canonical source replacement
+during READ=false then recovery0P1F362.8148ms: first display fresh, later old raw
+reappeared because previous metadata advanced before reset admitted. Root normal
+App event-ID key avoids this exact collision; this is still promised fallback API.
+Coordinated cc6a82c5 retains previous metadata while reset pending, hides old raw
+and denies input/review adoption until actual setWithReceipt migration passes
+original field/owner/READ checks. Original own-echo path unchanged.
+Targeted1PASS332.3348ms; same eleven-file cohort95PASS1851.4273ms,cohort-j.
+All failure logs retained; no Root App edit/native/server/Python/full-suite runs.
+Production frozen after cc6a82c5 for Root activation/build/native review window.
