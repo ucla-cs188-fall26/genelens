@@ -1,0 +1,34 @@
+Root full114, 2026-10-25 local /2026-10-26 UTC
+
+Source0666caf4, original explicitPython launcher/node --test tests/*.test.js.
+5864tests:5863PASS1FAIL72200.1285ms, zero cancel/skip/todo; exit1,
+environmentRestoredtrue. Original worker/retry/deadline/capacity/science inputs
+unchanged. Classifierstage1/startupstage1/preload0 preserves original serverargv.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-fourteenth-integration-units-20261025-a
+No root runtime/source edits or other heavy/server/build/native/Python job during
+this run; isolated source-only/light agent work permitted as coordinated.
+
+Original public23770-marker classifier, evidence/import HTTP startup and both
+startup persistence cases PASSED. This is a successful full-load observation of
+those cases after bounded orderedreadpipeline; not universal resolution of
+intermittent earlier timing or a controlled before/after speed benchmark.
+
+Only failure: demonstration-routes test server selected random127.0.0.1:55547.
+Server reached lineage-end2685.5909ms, init-end2689.1421ms, recovery-end2690.143ms,
+listen-request2705.1636ms; native listen threw EACCES(errno-4092 permissiondenied).
+This run's failure is a concrete OS port binding failure, not elapsed startup
+timing/hash/scientific failure. No claim which Windows reservation/service caused
+that port to be denied, and no firewall/permission settings changed.
+
+Faithful fixture correction: OS-assigned PORT0/HOST127.0.0.1, derive actualport
+from bounded original listener stdout. Same100readiness polls/50ms waits and
+every original demo/source/transcript/cache/trusted-load assertion unchanged.
+No retry, deadline increase or test removal. Original demo-route plus startup-
+persistence3PASS1470.7366ms; log
+D:/BioLens-Verification-Archive/audits/v5-root-demo-os-port-20261025-a.log
+This targeted correction does not retroactively turn full114 green.
+
+Latest current whole-source full acceptance remains pending. Restart-safe
+uncertainty references, actual workspace source publication/grants, complete
+canonical/AA/Inspector activation, original26families/device/performance/science
+acceptance remain open. V5 active; no completion or percentage claim.
