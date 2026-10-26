@@ -1,0 +1,44 @@
+Startup attribution API/tests before source changes
+
+Observed original full108 startup5s blank stderr failure; original focused startup
+clean670ms/recovery633ms and ancestry10.398s passed. No timeout cause established.
+Source audit: eager runtime-lineage synchronously walks/hashes source files and
+executes root/HEAD/scoped-status git commands before index body. HiGHS168088-byte
+JS loader is statically imported but actual WASM initialization remains lazy.
+init and interrupted remote-submission persistence already correctly precede
+listen. Automatic armed-policy recovery runs AFTER actual listening message.
+
+Proposed diagnostic-only source, no optimization/prewarm/cache/worker/deadline change:
+server/startup-diagnostic.js exports createStartupStageDiagnostic and fixed frozen
+STARTUP_PHASES; exported markStartupStage delegates one module-local opt-in logger.
+Flag BIOLENS_SERVER_STARTUP_DIAGNOSTIC must equal literal'1'. Default returns shared
+noop, no uptime/read/output access, no process listeners/timers or stored records.
+Enabled emits <=14 lines to stderr, prefix BIOLENS_SERVER_STARTUP plus JSON ONLY
+{stage,uptimeMs}. Stage is one fixed enum; uptime process.uptime()*1000, finite/
+nonnegative/monotonic. Duplicate/unknown labels never probe payloads or clocks.
+Clock/write exceptions are swallowed ONLY by diagnostic, never startup work.
+No source hash, file paths, process arguments, workspace IDs, inputs or data values.
+
+Finite phases in actual order:
+preload,lineage-begin,lineage-end,index-body,init-begin,init-end,recovery-begin,
+recovery-end,routes-begin,dist-begin,dist-end,routes-end,listen-request,listening.
+Lineage calls bracket ORIGINAL buildLineage value/error. Index markers bracket
+ORIGINAL awaited init/recovery, original route/middleware/dist registration, and
+listen. Listening marker executes ONLY inside native callback, never as readiness
+substitute. Original stdout readiness line,5s timer,health fetch,cleanup unchanged.
+
+Early ESM boundary: static module resolution/link/parse precedes index body. Tiny
+server/startup-diagnostic-preload.js imports ONLY mark helper and marks'preload'.
+tests/helpers/startup-diagnostic-args.js prepends --import trusted fileURL ONLY
+when opt-in flag equals'1'; all default child args unchanged. Actual original
+startup-persistence fixture uses this helper but retains same data/PORT0/input/
+assertions/deadline/cleanup. Preload performs no server/store/model import or work.
+Without preload, process uptime at lineage-begin still reflects prior startup but
+cannot separate bootstrap from import graph. Even preload does not observe OS
+spawn delay/native Node initialization; do not infer cause from a missing line.
+
+Frozen tests: startup-diagnostic-contract.test.js (bounded/privacy/default-off/
+invalid clock/errors); startup-diagnostic-cutover.test.js executes ACTUAL lineage
+body with fake value/error and actual fixture argv expression, AST-verifies actual
+index await order/markers/native callback. No server/model/native process launched
+in author baseline. Root runs original real startup cases after source review.
