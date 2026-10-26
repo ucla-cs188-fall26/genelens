@@ -12,10 +12,19 @@ test('actual pointer Replace stages latest raw pair with one gesture and issues 
  await act(async()=>button(env,'Replace').props.onClick());assert.ok(button(env,'Confirm replacement'),'one gesture must reach comparison after owned echo');assert.deepEqual(f.fields.range,{start:3,end:7});assert.equal(f.issued.length,0);
  await act(async()=>button(env,'Confirm replacement').props.onClick());assert.deepEqual(f.issued[0].payload,{start:3,end:7,sequence:'TT'});
 }));
-test('actual keyboard activation Insert ignores unused invalid End while Enter/Escape and IME retain raw text',()=>fixture(async({env,f})=>{
+test('actual detail-zero Insert ignores unused invalid End while composition event controls block preparation',()=>fixture(async({env,f})=>{
  await act(async()=>{field(env,'Edit start').props.onChange({target:{value:'7'}});field(env,'Edit end').props.onChange({target:{value:'-'}});});
  let start=field(env,'Edit start');assert.equal(typeof start.props.onCompositionStart,'function');await act(async()=>start.props.onCompositionStart({target:start,currentTarget:start}));
  await act(async()=>button(env,'Insert').props.onClick({detail:0}));assert.equal(button(env,'Confirm insertion'),undefined,'native composition cannot stage review');
  start=field(env,'Edit start');await act(async()=>start.props.onCompositionEnd({target:start,currentTarget:start}));await act(async()=>button(env,'Insert').props.onClick({detail:0}));assert.ok(button(env,'Confirm insertion'));assert.equal(field(env,'Edit end').props.value,'-');assert.equal(f.issued.length,0);
  await act(async()=>button(env,'Confirm insertion').props.onClick());assert.deepEqual(f.issued[0].payload,{start:7,end:7,sequence:'TT'});
+}));
+test('actual raw blank/blur stays visible; Escape reverts and unmodified Enter alone commits exact exponent coordinates',()=>fixture(async({env,f})=>{
+ await act(async()=>{field(env,'Edit start').props.onChange({target:{value:''}});field(env,'Edit end').props.onChange({target:{value:'5'}});});let input=field(env,'Edit start');await act(async()=>input.props.onBlur({target:input,currentTarget:input}));assert.equal(field(env,'Edit start').props.value,'');assert.equal(f.fields.range.start,2);
+ const event=(node,key,extra={})=>({key,target:node,currentTarget:node,preventDefault(){},...extra});input=field(env,'Edit start');await act(async()=>input.props.onKeyDown(event(input,'Escape')));assert.equal(field(env,'Edit start').props.value,'2');assert.equal(f.fields.range.start,2);
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'3e0'}}));input=field(env,'Edit start');await act(async()=>input.props.onKeyDown(event(input,'Enter',{ctrlKey:true})));assert.equal(f.fields.range.start,2);input=field(env,'Edit start');await act(async()=>input.props.onKeyDown(event(input,'Enter')));assert.deepEqual(f.fields.range,{start:3,end:5});assert.equal(f.issued.length,0);
+}));
+test('actual semantic no-op raw value preserves a staged comparison and original confirmation',()=>fixture(async({env,f})=>{
+ await act(async()=>{field(env,'Edit start').props.onChange({target:{value:'2'}});field(env,'Edit end').props.onChange({target:{value:'5'}});});await act(async()=>button(env,'Replace').props.onClick());const confirm=button(env,'Confirm replacement').props.onClick;
+ await act(async()=>field(env,'Edit start').props.onChange({target:{value:'2'}}));await act(async()=>confirm());assert.equal(f.issued.length,1);assert.deepEqual(f.issued[0].payload,{start:2,end:5,sequence:'TT'});
 }));
