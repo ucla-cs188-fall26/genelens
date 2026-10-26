@@ -49,9 +49,25 @@ test('working import construction support keeps exact native track fields and re
  try{
   cap=await f.begin();globalThis.fetch=async()=>response(raw);const value=await api('/workspaces/A',undefined,{workspacePublication:cap}),track=value.state.tracks[0];assert.equal(readOwnedWorkspaceTrack(track,value,f.scope),null);f.accept(value);
   assert.equal(readOwnedWorkspaceTrack({...track},value,f.scope),null);assert.equal(readOwnedWorkspaceTrack(structuredClone(track),value,f.scope),null);assert.equal(readOwnedWorkspaceTrack(track,{...value},f.scope),null);
-  const input=readOwnedWorkspaceTrack(track,value,f.scope);assert.ok(input);lease=await input.acquire();assert.equal(lease.track,track);assert.equal(lease.features,track.features);assert.equal(lease.canonicalState,value.state);assert.equal(lease.ownsConstructionField('importDataset',track.importDataset),true);assert.equal(lease.ownsConstructionField('overflow',track.overflow),true);assert.equal(lease.ownsConstructionField('importDataset',{...track.importDataset}),false);assert.equal(lease.ownsConstructionField('unrelated',track.importDataset),false);assert.deepEqual(track.importDataset,raw.state.tracks[0].importDataset);
+  const input=readOwnedWorkspaceTrack(track,value,f.scope);assert.ok(input);lease=await input.acquire();assert.equal(lease.track,track);assert.equal(lease.features,track.features);assert.equal(lease.canonicalState,value.state);assert.equal(lease.ownsConstructionField('importDataset',track.importDataset),true);assert.equal(lease.ownsConstructionField('overflow',track.overflow),true);assert.equal(lease.ownsConstructionField('importDataset',{...track.importDataset}),false);assert.equal(lease.ownsConstructionField('unrelated',track.importDataset),false);assert.equal(lease.ownsConstructionField('vcfDataset',undefined),false);assert.deepEqual(track.importDataset,raw.state.tracks[0].importDataset);
   f.owner.finishRead(cap);cap=null;assert.equal(lease.retirementSignal.aborted,false);f.owner.forgetCurrent();assert.equal(lease.retirementSignal.aborted,true);assert.equal(lease.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0);lease.release();lease=null;assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{if(cap)f.owner.finishRead(cap);lease?.release();f.cleanup();globalThis.fetch=original;}
+});
+
+test('native source and track proof never inherit an omitted workspace ID or feature array',async()=>{
+ const original=globalThis.fetch;
+ try{
+  {
+   const f=fixture(),raw=makeWorkspace();delete raw.id;Object.defineProperty(Object.prototype,'id',{value:'A',configurable:true});let cap;
+   try{cap=await f.begin();globalThis.fetch=async()=>response(raw);await assert.rejects(api('/workspaces/A',undefined,{workspacePublication:cap}),{name:'UnpreparableInputError'});}
+   finally{delete Object.prototype.id;if(cap)f.owner.finishRead(cap);f.cleanup();}
+  }
+  {
+   const f=fixture(),raw=makeWorkspace();delete raw.state.tracks[0].features;Object.defineProperty(Object.prototype,'features',{value:[{id:'outside-native-source'}],configurable:true});let cap;
+   try{cap=await f.begin();globalThis.fetch=async()=>response(raw);const value=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(value);assert.equal(readOwnedWorkspaceTrack(value.state.tracks[0],value,f.scope),null);}
+   finally{delete Object.prototype.features;if(cap)f.owner.finishRead(cap);f.cleanup();}
+  }
+ }finally{globalThis.fetch=original;}
 });
 
 test('a source cap cannot be used for POST, another workspace, a list or a query',async()=>{

@@ -1,7 +1,8 @@
 import {createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {workspaceHasMember} from '../shared/workspace-membership.js';
-const header='x-biolens-workspace-shape',parse=JSON.parse,freeze=Object.freeze,own=Object.getOwnPropertyDescriptor;
+const header='x-biolens-workspace-shape',parse=JSON.parse,freeze=Object.freeze,own=Object.getOwnPropertyDescriptor,ownKeys=Reflect.ownKeys,arrayIsArray=Array.isArray;
+const weakSetHas=WeakSet.prototype.has,weakSetAdd=WeakSet.prototype.add;
 const apply=Reflect.apply,bodyOf=own(Response.prototype,'body').get,getReader=ReadableStream.prototype.getReader,read=ReadableStreamDefaultReader.prototype.read,cancel=ReadableStreamDefaultReader.prototype.cancel,cancelStream=ReadableStream.prototype.cancel,unlock=ReadableStreamDefaultReader.prototype.releaseLock;
 const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap();
 const abort=()=>new DOMException('Workspace source publication retired.','AbortError');
@@ -14,7 +15,7 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 function shapeOf(response){
  const text=response.headers.get(header);if(typeof text!=='string'||text.length>1024)throw unavailable();
  const value=parse(text),keys=['bytes','objects','arrays','scalars','stringUnits','totalOwnKeys','totalOwnKeyUnits','maxOwnStringKeys','maxOwnKeyUnits','maxDepth'];
- if(!value||Reflect.ownKeys(value).length!==keys.length)throw unavailable();
+ if(!value||ownKeys(value).length!==keys.length)throw unavailable();
  for(const key of keys)integer(value[key]);if(value.bytes<1||value.maxDepth<1)throw unavailable();return freeze(value);
 }
 export function workspaceSourceReservation(shape){
@@ -86,12 +87,12 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   // they never become source candidates or trigger an unbudgeted r.json fallback.
   if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
-  const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(workspace?.id!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
-  const nativeTracks=new WeakSet(),workingTracks=workspace.state?.tracks,frames=[{value:data,keys:Reflect.ownKeys(data),index:0}];let steps=0;
+  const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(!workspace||own(workspace,'id')?.value!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
+  const nativeTracks=new WeakSet(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
   while(frames.length){
    if(!current())throw abort();
    if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
-   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'){if(frame.value===workingTracks)nativeTracks.add(value);frames.push({value,keys:Reflect.ownKeys(value),index:0});}
+   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);frames.push({value,keys:ownKeys(value),index:0});}
   }
   if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
   const record={owner,context,data,workspace,shape,pin,metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
@@ -119,12 +120,13 @@ export function isWorkspacePublicationCandidate(workspace,cap){const context=con
  * Full native workspace counts conservatively bound this captured source alias. */
 export function readOwnedWorkspaceTrack(track,workspace,scope){
  const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);
- if(!source||!record.nativeTracks.has(track)||!Array.isArray(track.features))return null;
- const features=track.features,counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes});
+ if(!source||!apply(weakSetHas,record.nativeTracks,[track]))return null;
+ const features=own(track,'features')?.value;if(!arrayIsArray(features))return null;
+ const counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes});
  return freeze({counts,async acquire({signal}={}){
   const support=await source.acquire({signal});
-  if(!support.isCurrent()||!record.nativeTracks.has(track)||track.features!==features){support.release();throw abort();}
-  return freeze({features,track,canonicalState:workspace.state,counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&record.nativeTracks.has(track)&&track.features===features,
-   ownsConstructionField(key,value){return ['importDataset','vcfDataset','overflow'].includes(key)&&record.nativeTracks.has(track)&&own(track,key)?.value===value;},release:()=>support.release()});
+  if(!support.isCurrent()||!apply(weakSetHas,record.nativeTracks,[track])||own(track,'features')?.value!==features){support.release();throw abort();}
+  return freeze({features,track,canonicalState:own(workspace,'state')?.value,counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&apply(weakSetHas,record.nativeTracks,[track])&&own(track,'features')?.value===features,
+   ownsConstructionField(key,value){if(!['importDataset','vcfDataset','overflow'].includes(key)||!apply(weakSetHas,record.nativeTracks,[track]))return false;const field=own(track,key);return !!field&&Object.hasOwn(field,'value')&&field.value===value;},release:()=>support.release()});
  }});
 }

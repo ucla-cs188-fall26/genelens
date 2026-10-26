@@ -5,6 +5,7 @@ import {assertTranscriptCoercionEnvironment} from '../shared/transcript-catalogu
 import {projectImportedTracks,isImportedTrack,importedRecordIdentity} from '../shared/import-source-context.js';
 import {projectSourceBoundary} from '../shared/source-boundary-projection.js';
 import {createEvidencePayloadOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
+import {readOwnedWorkspaceTrack} from './owned-workspace-publication.js';
 
 const abort=()=>new DOMException('Reference/import projection retired.','AbortError');
 const unsupported=()=>Object.assign(Error('Original source construction or canonical mapping is unavailable.'),{name:'UnpreparableInputError'});
@@ -24,11 +25,16 @@ function environment(){
  * The mapping reader/current guard is captured canonical input, NOT new source
  * authority. Ordinary unowned workspace/import/overview origins remain separate.
  * No App activation; legacy projectImportedTracks is unchanged. */
-export async function prepareOwnedReferenceImportProjection(features,{scope:providedScope,readState,isCurrent,signal,schedule=()=>Promise.resolve(),workQuantum=256}={}){
+export async function prepareOwnedReferenceImportProjection(features,options={}){return prepareImportProjection(features,options,null,false);}
+/** Native saved working-track origin; exact captured mapping only. Derived
+ * history/draft/overview inputs do not borrow the working source certificate. */
+export async function prepareOwnedWorkspaceImportProjection(track,workspace,options={}){return prepareImportProjection(track,options,workspace,true);}
+async function prepareImportProjection(inputValue,{scope:providedScope,readState,isCurrent,signal,schedule=()=>Promise.resolve(),workQuantum=256}={},workspace,workspaceInput){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native projection cancellation signal required.');
  if(typeof readState!=='function'||typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1)throw TypeError('Captured canonical mapping/currentness and scheduler required.');
- const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=readOwnedEvidencePreparationInput(features,scope);
+ const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=workspaceInput?readOwnedWorkspaceTrack(inputValue,workspace,scope):readOwnedEvidencePreparationInput(inputValue,scope);
  if(!input)throw unsupported();
+ let features=workspaceInput?null:inputValue;
  const controller=new AbortController();let support,state,controllerTicket,censusTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};
  signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
@@ -43,8 +49,10 @@ export async function prepareOwnedReferenceImportProjection(features,{scope:prov
  const reserve=async reservation=>{check();const ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation});try{await wait(ticket.ready,controller.signal);check();return ticket;}catch(error){finish(ticket);throw error;}};
  try{
   support=await input.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);if(support.retirementSignal.aborted)stop();check();
-  controllerTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:66}).reservation);
-  state=readState();check();if(!state||!support.track)throw unsupported();
+  features=workspaceInput?support.features:features;
+  const constructionDepth=workspaceInput?integer(support.counts.constructionDepth):64;
+  controllerTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(constructionDepth,2)}).reservation);
+  state=readState();check();if(!state||!support.track||workspaceInput&&state!==support.canonicalState)throw unsupported();
   const track=support.track,segments=state.sequenceRevision?.segments||[],M=Array.isArray(segments)?segments.length:0,F=features.length;
   for(const key of ['importDataset','vcfDataset','overflow'])if(track[key]!==undefined&&!support.ownsConstructionField(key,track[key]))throw unsupported();
   const bounds=support.enumerationBounds;if(!bounds)throw unsupported();
@@ -57,9 +65,10 @@ export async function prepareOwnedReferenceImportProjection(features,{scope:prov
   let total=0,validMap=reference?.assembly===state.genome&&reference?.contig===state.chrom&&Array.isArray(segments);
   for(const segment of segments){await step('import-map-count');validMap=validMap&&!!segment&&Number.isSafeInteger(segment.length)&&segment.length>0&&(!segment.orientation||segment.orientation==='+')&&(segment.referenceStart===null||Number.isSafeInteger(segment.referenceStart)&&segment.referenceStart>=0);total+=segment?.length||0;}
   validMap=validMap&&total===state.sequence?.length;
-  let sourceKeys=0,outputKeys=0,outputRows=0,generatedUnits=0,scopedRows=0;
+  let sourceKeys=0,outputKeys=0,outputRows=0,generatedUnits=0,coercionUnits=0,scopedRows=0;
   for(const feature of features){
-   await step('import-source-count');const keys=Reflect.ownKeys(feature).length;sourceKeys=add(sourceKeys,keys);
+   await step('import-source-count');if(workspaceInput&&!imported)continue;
+   const keys=workspaceInput&&(!feature||typeof feature!=='object')?0:Reflect.ownKeys(feature).length;sourceKeys=add(sourceKeys,keys);
    if(!imported)continue;
    const identity=importedRecordIdentity(track,feature);if(blocked||!identity.resolved||identity.assembly!==state.genome||identity.contig!==state.chrom)continue;
    scopedRows++;let count=1;
@@ -69,15 +78,20 @@ export async function prepareOwnedReferenceImportProjection(features,{scope:prov
     else {count=0;for(const segment of segments){await step('import-fragment-count');if(segment.referenceStart!=null&&Math.min(identity.end,segment.referenceStart+segment.length)>Math.max(identity.start,segment.referenceStart))count++;}}
    }
    outputRows=add(outputRows,count);outputKeys=add(outputKeys,integer(count*(keys+16)));
-   if(count>1)for(let index=0;index<count;index++){await step('import-id-count');generatedUnits=add(generatedUnits,(feature.id||track.id).length,32);}
+   if(count>1)for(let index=0;index<count;index++){
+    await step('import-id-count');const id=feature.id||track.id;
+    const complex=workspaceInput&&id!==null&&typeof id==='object';
+    const units=!workspaceInput||typeof id==='string'?id.length:complex?integer(16*support.counts.constructionBytes):32;
+    generatedUnits=add(generatedUnits,units,workspaceInput?64:32);if(complex)coercionUnits=add(coercionUnits,integer(units*constructionDepth));
+   }
   }
   // Full source/raw metadata is ALIASED under support. Charge new shallow
   // wrappers, map pieces, indices, arrays and generated IDs, not D per row.
   const retainedRows=imported?add(32,integer(16*outputRows),headerKeys,outputKeys):16;
   const retainedBytes=imported?add(2048,integer(2048*outputRows),integer(32*(headerKeys+outputKeys)),integer(2*generatedUnits)):1024;
-  const transientBytes=add(4096,integer(4096*(F+M+1)),integer(64*(sourceKeys+outputKeys+headerKeys)),integer(4*generatedUnits));
+  const transientBytes=add(4096,integer(4096*(F+M+1)),integer(64*(sourceKeys+outputKeys+headerKeys)),integer(4*generatedUnits),integer(4*coercionUnits));
   const rowSlots=add(retainedRows,integer(32*(F+M+1)),integer(2*(sourceKeys+outputKeys+headerKeys))),keySlots=add(sourceKeys,outputKeys,headerKeys,integer(8*(F+M+1)));
-  const counts=Object.freeze({sourceRows:F,mapSegments:M,scopedRows,outputRows:imported?outputRows:F,sourceKeys,outputKeys,generatedUnits});
+  const counts=Object.freeze({sourceRows:F,mapSegments:M,scopedRows,outputRows:imported?outputRows:F,sourceKeys,outputKeys,generatedUnits,...(workspaceInput?{coercionUnits}: {})});
   derivedTicket=await reserve({readers:0,transientBytes,retainedBytes,rowSlots,keySlots});
   await step('import-constructor-admitted');check();const tracks=projectImportedTracks([track],state);check();
   for(const outputTrack of tracks){
