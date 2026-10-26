@@ -107,3 +107,13 @@ and all original producer guards. Five actual/static source-control files35PASS
 756.3914ms; original native /workspaces/copy assertions must not be weakened. This
 corrects the reviewer stopping one call layer too early; leaf tests alone did not
 prove browse semantics. See inspector-feature-action-intent-review-20261025.txt.
+
+S05/S24 canonical entry followthrough - 2026-10-25
+A separate real entry seam remained after shared History replay fix: Inspector's
+Explore version history still called setPanel directly, so replay kept recorded
+non-History presentation. Actual App/Inspector/ordinary-surface composed baseline
+0P4F corrected by ONE callback activatePanel('history'); actual same local replay
+route retains revision and zero writes, live keeps original one view action.
+Final four-file cohort18PASS747.0113ms, no native/backend claim. Exact receipt:
+inspector-history-route-review-20261025.txt. This corrects a concrete remaining
+entrypoint, not a new history authority or all-S24/all26 acceptance claim.

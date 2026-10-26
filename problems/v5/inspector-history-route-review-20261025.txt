@@ -1,0 +1,39 @@
+﻿Inspector History canonical route - 2026-10-25
+
+Base root01062dd3. Ordered chain add77935 (actual baseline), fadbeffe (ONE App JSX
+callback),5cd777a8 (exact surface predicate + retained callback controls/static
+fixture correction), then this receipt. No source pins refreshed by agent.
+
+Actual Inspector Explore version history called setPanel('history') directly.
+In replay shownPanel falls back recorded state.view.panel (explore fixture), so
+that direct setter did not reveal History. In live Immersive it also missed ordinary
+surface claim and original generic route's view action. Root's existing history.open
+path is activatePanel('history'), which already locally reveals History in replay.
+Fix uses that SAME existing route/callback semantics, no new history owner or action.
+
+Actual mounted baseline add77935:0PASS4FAIL951.4978ms layouts x replay/live.
+App callback fix first4PASS635.8819ms. The test extracts literal onHistory from actual
+WorkspaceInspector JSX; extracts actual activatePanel/showHistoryFilterPanel and
+retirement bodies, actual shownPanel and isCommandOwnerCurrent expressions. Final
+fixture additionally extracts actual ordinarySurfaces.isCurrent expression and uses
+REAL useWorkspaceSurfaces under mounted React, with actual verified session/work/
+load/history readers. A new authIdentity pointer before React denies the literal old
+Inspector callback. No fake successful currentness predicate replaces App authority.
+
+Replay retains exact historical revision and zero action boundary writes. Live
+retains exactly original action('view',{panel:'history'},true). These are controlled
+transport-boundary assertions, not actual HTTP/backend/native proof. Real Inspector
+button output and state hook rerenders execute; no whole-App boot/browser claim.
+
+Expanded first17PASS1FAIL710.9969ms: old workspace-inspector-boundary static assertion
+explicitly pinned bypass setPanel callback. It now pins exact canonical activatePanel
+callback; all other original source/frame/browse/length/link/metadata assertions kept.
+Final FOUR inspected lightweight files18PASS0FAIL747.0113ms:
+ tests/inspector-history-app-route-mounted.test.js
+ tests/history-filter-app-bridge.test.js
+ tests/inspector-feature-action-intent-mounted.test.js
+ tests/workspace-inspector-boundary.test.js
+Logs inspector-history-route-{baseline,fixed,expanded,final}.log in
+D:/BioLens-Verification-Archive/audits. No server/Python/build/native/heavy jobs.
+Root original full113 timing failures remain open; no full-green inference.
+Original all26/device/AT/human/scientific acceptance scope unchanged.
