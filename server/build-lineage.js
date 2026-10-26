@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {markStartupStage} from './startup-diagnostic.js';
 
 const defaultRoot=fileURLToPath(new URL('../',import.meta.url));
 // Deliberately excludes data, credentials, generated artifacts and user files.
@@ -16,11 +17,22 @@ export function buildLineage(root=defaultRoot) {
   }
   roots.forEach(visit);
   for(const file of files){try{readFileSync(path.join(root,file));entries.push(file);}catch(error){if(error.code!=='ENOENT')throw error;}}
+  markStartupStage('walk-end');
   const hash=createHash('sha256');
   for(const name of entries.sort()){const bytes=readFileSync(path.join(root,name));hash.update(name+'\0'+bytes.length+'\0');hash.update(bytes);}
+  markStartupStage('hash-end');
   const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore'],windowsHide:true}).trim();
   let revision=null,sourceDirty=null;
-  try{if(path.resolve(git('rev-parse','--show-toplevel')).toLowerCase()===path.resolve(root).toLowerCase()){revision=git('rev-parse','HEAD');sourceDirty=Boolean(git('status','--porcelain','--',...roots,...files));}}catch{}
+  try{
+    const gitRoot=git('rev-parse','--show-toplevel');
+    markStartupStage('git-root-end');
+    if(path.resolve(gitRoot).toLowerCase()===path.resolve(root).toLowerCase()){
+      revision=git('rev-parse','HEAD');
+      markStartupStage('git-head-end');
+      sourceDirty=Boolean(git('status','--porcelain','--',...roots,...files));
+      markStartupStage('git-status-end');
+    }
+  }catch{}
   const version=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8')).version;
   return Object.freeze({name:'BioLens',version,revision,sourceDirty,sourceTreeSha256:hash.digest('hex'),sourceFiles:entries.length,identityScope:'application source and dependency lock; excludes datasets, weights, environment and external providers'});
 }

@@ -74,14 +74,12 @@ import { createAutomaticPolicyService } from './automatic-policy-service.js';
 import {recoverRemoteSubmissions} from './recover-remote-submissions.js';
 import {createWorkspaceRequestAccess} from './workspace-request-access.js';
 import {markStartupStage} from './startup-diagnostic.js';
-markStartupStage('index-body');
 markStartupStage('init-begin');
 await init();
 markStartupStage('init-end');
 markStartupStage('recovery-begin');
 await recoverRemoteSubmissions({db,save,observeJobStatus,observeProviderReplay});
 markStartupStage('recovery-end');
-markStartupStage('routes-begin');
 const app = express(),
   server = http.createServer(app),
   wss = new WebSocketServer({ noServer: true, maxPayload: 20000 }),
@@ -190,7 +188,6 @@ installWorkspaceSocket(server,{isStopping:shutdown.isStopping,wss,session,getDat
 const heartbeat=startWorkspacePeerHeartbeat({peers,rates,getDatabase:()=>db,now:()=>Date.now(),schedule:setInterval});
 app.use(apiNotFound);
 const dist = path.resolve("dist");
-markStartupStage('dist-begin');
 try {
   await fs.access(path.join(dist, "index.html"));
   app.use(express.static(dist));
@@ -198,14 +195,12 @@ try {
     res.sendFile(path.join(dist, "index.html")),
   );
 } catch {}
-markStartupStage('dist-end');
 app.use((err, req, res, next) => {
   console.error(req.path, err.message);
   res
     .status(err.status || 400)
     .json({ error: err.message || "Request failed." });
 });
-markStartupStage('routes-end');
 markStartupStage('listen-request');
 server.listen(port, host, () => {
   markStartupStage('listening');

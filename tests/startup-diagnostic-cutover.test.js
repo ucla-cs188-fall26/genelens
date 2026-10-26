@@ -43,7 +43,7 @@ test('actual server still awaits load and interrupted-submission persistence bef
 });
 test('actual index finite markers surround real work and listening comes from native callback',async()=>{
  const {ast}=await read('../server/index.js'),body=ast.program.body,markers=new Map(body.filter(node=>node.type==='ExpressionStatement'&&call(node.expression,'markStartupStage')).map(node=>[node.expression.arguments[0].value,node]));
- const names=['index-body','init-begin','init-end','recovery-begin','recovery-end','routes-begin','dist-begin','dist-end','routes-end','listen-request'];
+ const names=['init-begin','init-end','recovery-begin','recovery-end','listen-request'];
  for(const name of names)assert.ok(markers.has(name),'actual top-level marker '+name);
  for(let index=1;index<names.length;index++)assert.ok(markers.get(names[index-1]).end<markers.get(names[index]).start);
  const awaited=name=>body.find(node=>node.type==='ExpressionStatement'&&node.expression.type==='AwaitExpression'&&call(node.expression.argument,name));

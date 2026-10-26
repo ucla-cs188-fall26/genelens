@@ -1,5 +1,5 @@
 // Opt-in observation only. No source/workspace/job identity is accepted here.
-export const STARTUP_PHASES=Object.freeze(['preload','lineage-begin','lineage-end','index-body','init-begin','init-end','recovery-begin','recovery-end','routes-begin','dist-begin','dist-end','routes-end','listen-request','listening']);
+export const STARTUP_PHASES=Object.freeze(['preload','lineage-begin','walk-end','hash-end','git-root-end','git-head-end','git-status-end','lineage-end','init-begin','init-end','recovery-begin','recovery-end','listen-request','listening']);
 const disabled=Object.freeze({mark(){return false;}});
 export function createStartupStageDiagnostic(options={}){
  let clock,write;
