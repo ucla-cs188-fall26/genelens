@@ -16,6 +16,6 @@ test('current-mode dialog links exact commands and rechecks scope before invokin
  return mountedChrome('NavigationHintsDialog',{mode:'highlight',readOnly:false,replaying:false,level:'sequence',scope:{isCurrent:()=>current},readCommand,onCommand:id=>calls.push(id),onClose(){},onDismiss(){}},async({env})=>{
   const guidance=env.nativeNodes().find(node=>node.props['aria-label']==='Schematic genome workspace guidance');assert.match(chromeText(guidance),/Highlight interval/);assert.doesNotMatch(chromeText(guidance),/Drag empty space to rotate/);
   const reset=env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)==='Reset to head-on view');await act(async()=>reset.props.onClick());assert.deepEqual(calls,['view.head-on']);current=false;await act(async()=>reset.props.onClick());assert.deepEqual(calls,['view.head-on']);
-  const blocked=env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)==='annotate.select');assert.equal(blocked.props.disabled,true);
+  const blocked=env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)==='annotate.select');assert.equal(blocked.props.disabled,true);assert.equal(chromeText(env.nativeNodes().find(node=>node.props.id===blocked.props['aria-describedby'])),'Wait for the current operation.');
  });
 });
