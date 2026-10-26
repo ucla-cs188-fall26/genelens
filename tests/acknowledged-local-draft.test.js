@@ -46,8 +46,11 @@ test('actual App passive cleanup reuses only the exact captured draft acknowledg
 test('actual App publication lines batch acknowledged cleanup without a second passive render',async()=>{
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const source=readFileSync(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
- const snippet='workRef.current = w;\n      setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));\n      setWork(w);';assert.ok(source.replaceAll('\r','').includes(snippet));
- const publish=new Function('w','workRef','setLocalDraft','setWork','acknowledgedLocalDraft',snippet);
+ const normalized=source.replaceAll('\r',''),begin=normalized.indexOf('      workRef.current = w;'),ending='      setWork(w);',end=normalized.indexOf(ending,begin);assert.ok(begin>=0&&end>begin);
+ const snippet=normalized.slice(begin,end+ending.length);assert.ok(snippet.includes('setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));\n      setWork(w);'));
+ // Execute the ACTUAL publication slice, including its optional source seam.
+ // This original React-batching fixture intentionally has no native candidate.
+ const publish=new Function('w','workRef','setLocalDraft','setWork','acknowledgedLocalDraft','publication','publicationOwner',snippet);
  let accept,setDraft,observed=[];const initial={...work,revision:1,state:{...work.state,sequence:'ACGT'}},ref={current:initial};
  function Harness(){const [current,setWork]=useState(initial),[local,setLocal]=useState(draft);setDraft=setLocal;accept=w=>{if(!ref.current||w.id!==ref.current.id||w.revision>=ref.current.revision)publish(w,ref,setLocal,setWork,acknowledgedLocalDraft);};observed.push({current,local});useEffect(()=>{if(local&&(local.owner!==current.id||acknowledgedLocalDraft(local,current)===null))setLocal(previous=>previous?.owner!==current.id?null:acknowledgedLocalDraft(previous,current));},[current,local]);return null;}
  const canvas={width:10,height:10},root=createRoot(canvas);
