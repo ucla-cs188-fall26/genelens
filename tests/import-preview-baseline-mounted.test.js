@@ -8,6 +8,7 @@ const moduleSource=`import React,{useState,useRef,useEffect,useMemo} from ${JSON
 import {createImportContext,customImportBaseline,importReferenceBaseline} from ${JSON.stringify(new URL('../shared/import-source-context.js',import.meta.url).href)};
 import {detectImportFormat} from ${JSON.stringify(new URL('../shared/import-detection.js',import.meta.url).href)};
 import {importSourcePresentation} from ${JSON.stringify(new URL('../shared/import-source-presentation.js',import.meta.url).href)};
+import {importDestinationPresentation} from ${JSON.stringify(new URL('../src/import-destination-presentation.js',import.meta.url).href)};
 import {ARCHIVE_LIMITS} from ${JSON.stringify(new URL('../shared/archive-format.js',import.meta.url).href)};
 import {parseImport} from ${JSON.stringify(new URL('../shared/import-format.js',import.meta.url).href)};
 let capture,observed;export function setup(fn,observer){capture=fn;observed=observer;}
@@ -26,10 +27,10 @@ test('mounted ImportPreview passes original working baseline while browsing anot
   await act(async()=>find(n=>n.props?.['aria-label']==='Import content').props.onChange({target:{value:'##fileformat=VCFv4.5\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\nchr1\t1\tx\tA\tG\t.\tPASS\t.\n'}}));
   await act(async()=>{await find(n=>n.type==='button'&&n.props.children==='Preview import').props.onClick();});
   assert.equal(options.reference.sequence,'ACGT');assert.equal(options.reference.chrom,'chr1');
-  await act(async()=>{await find(n=>n.type==='button'&&n.props.children==='Import previewed data').props.onClick();});
+  await act(async()=>{await find(n=>n.type==='button'&&n.props['data-import-confirm']==='true').props.onClick();});
   assert.equal(submitted.preview.variants[0].referenceMatch,true);assert.match(submitted.context.referenceBaselineHash,/^[a-f0-9]{64}$/);
   props={...props,referenceState:{...props.referenceState,reference:'TCGT'}};await render();
-  assert.equal(find(n=>n.type==='button'&&n.props.children==='Import previewed data'),null);
+  assert.equal(find(n=>n.type==='button'&&n.props['data-import-confirm']==='true'),null);
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 });
 
@@ -38,7 +39,7 @@ test('mounted large-source staging bounds DOM only and retains complete worker, 
  const canvas={width:20,height:20},root=createRoot(canvas);let tree,workerText,submitted,downloadBlob,downloadClicks=0;const errors=[];
  setup(value=>tree=value,(_options,text)=>workerText=text);
  const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
- const button=label=>find(n=>n.type==='button'&&n.props.children===label),content=()=>find(n=>n.props?.['aria-label']==='Import content');
+ const button=label=>find(n=>n.type==='button'&&(label==='Import previewed data'?n.props['data-import-confirm']==='true':n.props.children===label)),content=()=>find(n=>n.props?.['aria-label']==='Import content');
  let props={state:{genome:'hg38',chrom:'chr1'},referenceState:null,chromosomes:[{name:'chr1',size:100000}],workspaceId:'full-source',revision:1,onImport:value=>submitted=value,onError:message=>errors.push(message)};
  const render=async()=>act(async()=>root.render(React.createElement(ImportPreview,props)));
  const original='>complete-original\n'+'ACGT'.repeat(18000)+'\n',replacement='>replacement\n'+'TGCA'.repeat(18000)+'\n';
@@ -74,7 +75,7 @@ test('mounted import staging claims synchronously before React saving render and
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,canvas={width:20,height:20},root=createRoot(canvas);let tree,release,submitted,intents=0,calls=0;
  setup(value=>tree=value,()=>{});
  const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
- const button=label=>find(n=>n.type==='button'&&n.props.children===label),props={state:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'},referenceState:null,chromosomes:[],workspaceId:'claim-import',revision:1,onInputIntent:()=>{intents++;},onError:message=>assert.fail(message),onImport:value=>{calls++;submitted=value;return new Promise(resolve=>{release=resolve;});}};
+ const button=label=>find(n=>n.type==='button'&&(label==='Import previewed data'?n.props['data-import-confirm']==='true':n.props.children===label)),props={state:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'},referenceState:null,chromosomes:[],workspaceId:'claim-import',revision:1,onInputIntent:()=>{intents++;},onError:message=>assert.fail(message),onImport:value=>{calls++;submitted=value;return new Promise(resolve=>{release=resolve;});}};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(ImportPreview,props)));
   await act(async()=>find(n=>n.props?.['aria-label']==='Import content').props.onChange({target:{value:'>one\nACGT\n'}}));await act(async()=>button('Preview import').props.onClick());assert.equal(intents,1);
