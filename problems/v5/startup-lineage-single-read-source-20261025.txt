@@ -1,0 +1,48 @@
+Startup lineage single-read source checkpoint
+
+Root full110 retained original5s clean-start failure. Fine stages showed:
+lineage-begin1585.8614,walk-end1592.7992,hash-end4051.532,
+git-root4459.886,git-head4614.096,git-status4924.438,lineage-end4925.213ms.
+This locates startup work, not a package/model cause or proof all latency comes
+from duplicate reads. Full110 had5677PASS2FAIL63447ms; classifier passed.
+
+Isolated tree v5-lineage-single-read-20261025, base e959ca78.
+f5047a05 freezes ORIGINAL source and actual function execution oracles:
+2PASS1FAIL148.9249ms (only new single-read obligation fails).
+b1f3c27f changes source and faithful existing fine-phase controlled-fs fixture.
+11PASS165.8469ms across build-lineage-single-read, startup-lineage-phases and
+startup-diagnostic-contract tests. All filesystem/git are controlled fakes in
+these function oracles; actual cryptographic hash runs on tiny exact byte buffers.
+No actual server, Python, native browser, build, full suite or real git subprocess
+was run for verification. Original failure evidence is retained by root.
+
+Changes
+Explicit five file discovery uses statSync, not a whole file read just for
+existence. Non-ENOENT discovery errors still propagate. Sorted hashing still
+reads EVERY discovered source's full bytes exactly once and applies identical
+name+NUL+actual byte length+NUL then bytes, in identical order. No partial hash,
+skipped root/lock/dependency files, source cache, persistent state or guessed hash.
+One local package.json Buffer is retained until version parse so version uses the
+same bytes hashed in THIS invocation; missing required manifest still fails.
+Six redundant reads are removed on the normal full explicit set (manifest3→1).
+Git commands, options, root matching, trim, revision/sourceDirty values and catch
+behavior are unchanged. Symlink/tree traversal/filter rules and schema unchanged.
+Runtime lineage import order and mandatory init+interrupted-job persistence before
+listen are untouched; no threshold, worker count or diagnostic record changes.
+
+Tradeoffs and fidelity
+Exact stable-tree outputs match the frozen original for matching/other git roots,
+missing optional files and swallowed HEAD/status failures. Read access failure and
+required manifest errors remain failures with original codes/messages. No read
+count is treated as a normative public API. If source files change mid-call, the
+new version deliberately describes hashed manifest bytes instead of a third later
+read; arbitrary changing-tree mixed-snapshot behavior is not promised equivalent.
+No cross-call cache: changing manifest in a new invocation changes version/hash.
+stat presence does not prove readability; actual hash read still enforces that.
+Directory/special-file/error timing may differ while failing truthfully; no errors
+are suppressed except original discovery ENOENT and original git catch.
+
+This avoids concrete duplicate work. It does not establish a startup timing win,
+solve full-load5s failures or attribute hash/git contention. Root owns actual
+original-threshold follow-up and full-run evidence. Constructor funding packet
+remains separately frozen/unactivated; no App or science changes in this branch.
