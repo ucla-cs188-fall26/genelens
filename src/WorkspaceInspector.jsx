@@ -86,7 +86,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                 )}
                 <div className="inspector-section">
                   <span className="eyebrow">OPEN SEQUENCE</span>
-                  {(annotationLibrary || []).length > 0 && <SavedAnnotationRegions regions={annotationLibrary} scope={savedRegionScope} onFrame={onFrameSavedRegion} onCopy={onCopySavedRegion}/>}
+                  {((annotationLibrary || []).length > 0||savedRegionScope?.readOriginal?.().status==='retained') && <SavedAnnotationRegions regions={annotationLibrary||[]} scope={savedRegionScope} onFrame={onFrameSavedRegion} onCopy={onCopySavedRegion}/>}
                   <div className="stat-row">
                     <span>Length</span>
                     <strong>{sequenceLength.toLocaleString()} bp</strong>

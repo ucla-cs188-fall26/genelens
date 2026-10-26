@@ -49,7 +49,7 @@ function retainedCopyFixture(){
  const f=fixture(),values=new Map(),store=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)})});store.activateActor('u');
  f.env.savedRegionOriginal=createSavedRegionCopyOriginal({store,actor:'u',workspaceId:'A',storage:()=>({getItem:key=>values.get(key)??null})});
  const region={genome:'custom',chrom:'retained',start:20,sequence:'TTAA',sequenceRevision:{id:'saved-revision'},annotations:[]};f.env.workRef.current.state.annotationLibrary=[region];
- const args={index:0,region,scope:{isCurrent:(index,value)=>index===0&&value===region}},api=f.env.api;let lose=true,prepared;
+ const args={index:0,region,scope:{isOwnerCurrent:()=>true,isCurrent:(index,value)=>index===0&&value===region}},api=f.env.api;let lose=true,prepared;
  f.env.api=async(url,payload)=>{
   if(!url.endsWith('/copy'))return api(url,payload);
   f.requests.push({url,payload:structuredClone(payload)});
@@ -62,7 +62,8 @@ test('actual saved-region creation retains lost reply original and explicit reco
  const f=retainedCopyFixture();await f.handlers.copySavedAnnotationRegion(f.args);
  assert.equal(f.env.savedRegionOriginal.inspect().status,'retained');assert.equal(f.calls.some(row=>row[0]==='accept'),false);
  await f.handlers.copySavedAnnotationRegion(f.args);assert.equal(f.requests.filter(row=>row.url.endsWith('/copy')).length,1,'fresh duplicate refused');
- await f.handlers.copySavedAnnotationRegion({...f.args,recover:true});const copies=f.requests.filter(row=>row.url.endsWith('/copy'));
+ f.env.workRef.current.revision++;f.env.workRef.current.state.annotationLibrary=[];
+ await f.handlers.copySavedAnnotationRegion({scope:f.args.scope,recover:true});const copies=f.requests.filter(row=>row.url.endsWith('/copy'));
  assert.equal(copies.length,2);assert.deepEqual(copies[1].payload,copies[0].payload);assert.equal(f.env.savedRegionOriginal.inspect().status,'empty');assert.equal(f.env.workRef.current.id,'retained-copy');assert.equal(f.db.get('A').state.sequence,'ACGT');
 });
 test('actual saved-region original storage refusal prevents API dispatch',async()=>{

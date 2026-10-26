@@ -21,10 +21,10 @@ test('stale captured saved-region button cannot invoke a current replacement sou
  });
 });
 test('retained unknown request offers recovery explicitly and cannot create a fresh original',()=>{
- let recovered;const scope={isCurrent:()=>true,readAvailability:()=>({canCopy:false,canFrame:false,canRecover:true,reason:'Recover the original request.'})};
+ let recovered;const scope={isCurrent:()=>true,isOwnerCurrent:()=>true,readOriginal:()=>({status:'retained',canRecover:true,index:8,revision:4,sequenceRevisionId:'original-sequence-revision'}),readAvailability:()=>({canCopy:false,canFrame:false,reason:'Recover the original request.'})};
  return mountedChrome('SavedAnnotationRegions',{regions:[region],scope,onCopy:value=>{recovered=value;}},async({env})=>{
   await act(async()=>button(env,'Inspect retained region').props.onClick());assert.equal(button(env,'Create editable copy').props.disabled,true);
-  await act(async()=>button(env,'Recover original copy request').props.onClick());assert.equal(recovered.recover,true);assert.equal(recovered.region,region);
+  await act(async()=>button(env,'Recover original copy request').props.onClick());assert.equal(recovered.recover,true);assert.equal(recovered.region,undefined);assert.equal(recovered.index,undefined);
  });
 });
 test('unavailable original adapter before verified actor remains inspectable with disabled copy controls',()=>{

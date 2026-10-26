@@ -55,5 +55,5 @@ export function createSavedRegionCopyOriginal({store,actor,workspaceId,storage=(
   const receipt=store.setWithReceipt(entry,null);
   return current()&&store.receiptCurrent(receipt)&&entry.saved&&!entry.storageError&&store.value(entry)===null;
  }
- return {inspect,prepare,request,confirmed};
+ return {inspect,prepare,request,confirmed,subscribe:listener=>entry?store.subscribe(entry,listener):()=>{},snapshot:()=>current()?store.receipt(entry):null};
 }

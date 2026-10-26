@@ -85,20 +85,21 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
   async function copySavedAnnotationRegion({index,region,scope,recover=false}){
     let intent;
     try{
-      if(!savedRegionOriginal||historyIndex!==null||scope?.isCurrent(index,region)!==true)throw new Error('Inspect this saved annotation region in the live workspace again.');
+      const scopeCurrent=()=>recover?scope?.isOwnerCurrent?.()===true:scope?.isCurrent(index,region)===true;
+      if(!savedRegionOriginal||historyIndex!==null||!scopeCurrent())throw new Error('Inspect this saved annotation region in the live workspace again.');
       const current=workRef.current;
-      if(current?.state?.annotationLibrary?.[index]!==region)throw new Error('This saved annotation region changed. Inspect it again.');
+      if(!recover&&current?.state?.annotationLibrary?.[index]!==region)throw new Error('This saved annotation region changed. Inspect it again.');
       const retained=savedRegionOriginal.inspect();
       if(recover&&retained.status!=='retained')throw new Error('The original copy request is unavailable.');
       if(!recover&&retained.status!=='empty')throw new Error('An original copy request is retained. Recover that original before creating another copy.');
-      if(recover&&retained.index!==index)throw new Error('Recover the saved region belonging to the original request.');
-      const occurrence={revision:current.revision,index,sequenceRevisionId:region.sequenceRevision?.id};
+      const sourceRevision=current.revision;
+      const occurrence=recover?{revision:retained.revision,index:retained.index,sequenceRevisionId:retained.sequenceRevisionId}:{revision:current.revision,index,sequenceRevisionId:region.sequenceRevision?.id};
       const sourceState=current.state,sourceOwner=current.owner,sourceRole=current.roles?.[user?.id];
-      if(scope.isCurrent(index,region)!==true||workRef.current!==current)throw new Error('The workspace changed. Inspect this saved annotation region again.');
+      if(!scopeCurrent()||workRef.current!==current)throw new Error('The workspace changed. Inspect this saved annotation region again.');
       intent=beginDocumentSubmission('Copying saved annotation region');if(!intent)return;
       const token=recover?retained.token:savedRegionOriginal.prepare(occurrence,crypto.randomUUID());
       const payload=token&&savedRegionOriginal.request(token);
-      const sameSource=()=>workRef.current===current&&current.state===sourceState&&current.revision===occurrence.revision&&current.state.annotationLibrary?.[index]===region&&region.sequenceRevision?.id===occurrence.sequenceRevisionId&&current.owner===sourceOwner&&current.roles?.[intent.actor]===sourceRole;
+      const sameSource=()=>workRef.current===current&&current.state===sourceState&&current.revision===sourceRevision&&(recover||current.state.annotationLibrary?.[index]===region&&region.sequenceRevision?.id===occurrence.sequenceRevisionId)&&current.owner===sourceOwner&&current.roles?.[intent.actor]===sourceRole;
       // beginDocumentSubmission deliberately advances the old scope generation.
       // Its captured document intent owns that advance; source and occurrence
       // must still match after every external persistence subscriber callback.
