@@ -18,6 +18,7 @@ test('paid decoder certifies exact original JSON arrays and releases after last 
  assert.equal(result.status,'complete');assert.ok(held);
  assert.ok(held.bounds.maxOwnStringKeys>=13);assert.ok(held.bounds.maxOwnKeyUnits>=20);
  assert.equal(held.bounds.maxOwnSymbols,0);
+ for(let index=0;index<100;index++)assert.equal(retainEvidenceConstructionBounds(page),null,'one metadata transfer per exact payload; family aliases reuse its owner');
  assert.equal(retainEvidenceConstructionBounds(Object.freeze({...page})),null);
  context.release();assert.equal(held.isCurrent(),true);
  held.release();assert.equal(held.isCurrent(),false);assert.equal(retainEvidenceConstructionBounds(page),null);

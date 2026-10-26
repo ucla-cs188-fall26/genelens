@@ -34,26 +34,27 @@ export async function acquireEvidenceConstructionSupport({ledger,actorId,session
   // Optional metadata must never wait behind its own stream's funded bytes.
   const snapshot=ticket.snapshot();
   if(snapshot.status!=='admitted'&&snapshot.waitingFor!=='confirmation'){Promise.resolve(ticket.ready).catch(()=>{});return null;}
-  await ticket.ready;if(!current())return null;
+  await awaitEvidenceOwnership(ticket.ready,signal);if(!current())return null;
   pin=ticket.retain({token:Object.freeze({}),cost:constructionRetained});
   constructionContexts??=new ConstructionWeakMap();constructionPayloads??=new ConstructionWeakMap();
   let references=1,closed=false;const payloads=[],heldPin=pin;
-  const state={scope,payloads,live:()=>!closed&&ledger.owns(scope)===true,retain(){if(!state.live())return null;references++;return release;}};
+  const state={scope,payloads,live(){try{return !closed&&ledger.owns(scope)===true;}catch{return false;}},retain(){if(!state.live())return null;references++;return release;}};
   function release(){if(--references!==0||closed)return;closed=true;for(let index=0;index<payloads.length;index++){const payload=constructionApply(constructionDeref,payloads[index],[]);if(payload)deleteConstruction(constructionPayloads,payload);}payloads.length=0;heldPin.release();}
   const cap=Object.freeze({release(){if(getConstruction(constructionContexts,cap)!==state)return;deleteConstruction(constructionContexts,cap);release();}});
   setConstruction(constructionContexts,cap,state);pin=null;
   return cap;
- }finally{pin?.release();finishConstructionTicket(ticket);}
+ }catch{return null;}finally{pin?.release();finishConstructionTicket(ticket);}
 }
 function bindConstructionPayload(context,payload,bounds){
  const state=getConstruction(constructionContexts,context);if(!state?.live()||!bounds||!constructionEnvironmentCurrent()||state.payloads.length>=8)return;
  const value=Object.freeze({maxOwnStringKeys:bounds.maxOwnStringKeys,maxOwnKeyUnits:bounds.maxOwnKeyUnits,maxOwnSymbols:0});
- setConstruction(constructionPayloads,payload,{state,bounds:value});state.payloads.push(new ConstructionWeakRef(payload));
+ setConstruction(constructionPayloads,payload,{state,bounds:value,claimed:false});state.payloads.push(new ConstructionWeakRef(payload));
 }
 export function retainEvidenceConstructionBounds(payload){
- const entry=getConstruction(constructionPayloads,payload);if(!entry?.state.live())return null;
+ const entry=getConstruction(constructionPayloads,payload);if(!entry?.state.live()||entry.claimed)return null;
  const release=entry.state.retain();if(!release)return null;let released=false;
- return Object.freeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live(),release(){if(released)return;released=true;release();}});
+ entry.claimed=true;
+ return Object.freeze({bounds:entry.bounds,isCurrent:()=>!released&&entry.state.live(),release(){if(released)return;released=true;entry.claimed=false;release();}});
 }
 
 // Linear structural scan with per-object key sets, followed by one native parse.
