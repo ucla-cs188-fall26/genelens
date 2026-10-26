@@ -1,0 +1,168 @@
+﻿BioLens V5.32 prioritized acceptance delta — 2026-10-25
+Current rootd3200a99, original26 families remain the goal
+
+Additive source-backed followthrough under ORIGINAL V5/menu-audit. This does not
+replace original requirements, introduce new thresholds, or turn missing evidence
+into a product defect. Review-only while root full110 LIVE62726; no tests, server,
+build, Python, native, scientific execution or runtime edits. No terminal result
+is inferred for that live suite.
+
+Current integrated credit — remove obsolete absent-feature claims
+Rootd320 receipt records snapshot paging/explicit per-record Frame, exact prepared
+import destination/count copy and linked numeric feedback integrated. Actual15file
+cohort102PASS1590.168ms,build24.19s; original import native4PASS42.6s in both layouts.
+Those import cases preserve no-write-before-action/full source/final records and
+context, with synthetic browser DataTransfer—not native OS drag/device acceptance.
+They do not establish native snapshot paging or numeric-feedback readability.
+Root earlier numeric B8PASS32.4s included retained exponent after replacement and
+invalid End ignored by Insert with exact payload. Do not repeat the old3e0→3 finding
+as an unresolved current source defect. Current global result is still separate.
+S20 creation association/count and owned Rename remain fixed; do not re-propose them.
+
+Queued source, not current runtime acceptance
+S25 complete private comparison/UI chain48eac4f8 and root inline packet791df9ef;
+root/peer actual App adapter pending. Current root Recovery remains original direct
+Apply until atomic integration. S25 must not be described as integrated from71units.
+Canonical658f59f0/full-parts25467313/Inspector1ae95bc8 and ready-unmatched correction
+45729599 remain independently frozen; source/current/funding/App/native boundaries
+are explicit. None funds constructors merely by scheduling or supplies parent READ
+authority. Internal channel publish(null,preparation) merge requirement retained.
+
+P0 — finish original critical path before more UI surface expansion
+Original LOAD canonical constructor funding273028b5 remains the next loading
+priority: actual source/import/overview→canonical full collection→visible projection
+and inspected full-parts demand must be admitted BEFORE their scratch/maps/strings/
+wrappers. Preserve all ordinary sources/overflow/occurrences and exact matching.
+Compatible known context may stay noninteractive while current construction waits;
+missing/currentness-denied is not empty. Source-only current App still performs
+viewport-dependent transcriptContextModels synchronously. Root/peer constructor
+implementation and actual bridge, not another reviewer scanner, must close it.
+S25 atomic App guard/pair follows root queue. Unknown transport warning must not
+be misrepresented as a new enforced global reconciliation latch; original strict
+HEAD/durable conflict receipt/unknown original-operation protocol stays authoritative.
+
+P1 — remaining recovery discoverability is a concrete current source gap
+Original M02/S25 require combined actionable recovery discovery and separate states.
+Root App1149 supplies menubar conflictCount from OPEN SERVER conflicts only;
+WorkspaceMenubar59 and registry recovery.open title still say Review edit conflicts.
+OriginalOperationRecovery also contains queued NON-edit operations, uncertain IDs,
+unrecognized preparations and retained originals. A user with unknown non-edit save
+and zero open conflicts must know that this route is useful. Raw JSON remains eager
+and prominent in original recovery rows. S25 comparison alone does not solve this.
+Next reviewed API should use existing verified current recovery/status inventories,
+not invent summed counts across overlapping categories. Actual baseline: zero server
+conflicts +one current uncertain/local item is discoverable through same shared Menu/
+search route, truthful badge/name, grouped reason+safe next action; no implicit retry,
+new source reads, archive-as-cancel, operation duplication or discarded original.
+Full large raw originals should use explicit lazy inspection/export after existing
+scope/source lifetime contract review, not truncate or reinterpret request bodies.
+
+P2 — general History comparison still relies on colored sequence spans
+Current WorkspaceHistoryPanel blob9f139275e5d4bc10af9e6fdf393b961677af4350.
+Lines98–117 correctly name historical/current/draft target and base revision, then
+render diff parts as diff-added/diff-removed classes. No textual added/removed totals
+for that GENERAL comparison. Optional exact recorded-event comparison124 does have
+counts, but requires another action and refers to a different comparison target.
+Original S24 requires explicit counts/not color alone for comparison, already in
+scope. Equal nonempty comparison ordinarily produces one unmarked diff part, so the
+fallback No sequence changes branch (diff.length0) does not supply a textual zero
+summary for that normal equal-DNA case.
+Proposed meaningful actual leaf baseline/API (no implementation here): real current
+visibleHistoryDiff/diffChars output for insert/delete/equal/replay/local-draft; concise
+inserted/removed base totals for exactly the existing comparison; unknown/nonarray
+remains unavailable, never0. Derive only current diff parts/string lengths, no replay
+or new DNA parse in the leaf, no filtering original sequence context, no permission/
+source callback changes. Same revisions/draft labels, exact event comparison and
+closed nofold/no writes preserved. Root source review before product.
+
+P3 — cross-family close/status terms still contradict the actual task
+Current ScientificToolDrawer blob968b656150e429f4a80585de9b9181c1b2573e00.
+Line16 accessible Close tool panel is correct, but visible action still says Return
+to3D although the scene remains visible under a transient drawer. Original S01
+explicitly calls out this misleading wording. Neutral Models chooser is implemented,
+but its Suspense fallback28 still says Loading inverse design lab, concealing the
+no-training pretrained task. Protein chooser fallback says Loading AlphaFold even
+for Existing structure. These are actual stale task labels, not speculative styling.
+Small actual mounted baseline before copy-only correction: literal original onClose
+once, no panel/selection/scientific resets; loading labels reflect the family and do
+not imply running or predicting. Keep lazy controllers/current destination focus,
+registry routes and retained drafts; no fallback simulated completion.
+
+P4 — source-domain action labels need the actual branch, not a new permission rule
+Collection blob9716e5a3b8d736a8481cd06f0344ae08c3c3c843 still shows ORGANISM and
+Select organism although value is an ASSEMBLY id; options already include assembly.
+workspace-navigation organismChange154 navigates/browses selected assembly default
+locus. Original S03 asks to clarify assembly browsing. Copy should name Assembly/
+Browse assembly and retain exact original ID/callback; do not claim it changes the
+stored working construct or auto-open a new editable workspace.
+Inspector blobbf8c5891f767d3857f8383f293d47d188f5b6a0e button70 says Open feature
+sequence for both branches in AppopenInspectedFeature: local source frames current
+working DNA and opens dock; external source browses reference via loadRegion.
+Original S05 asks explicit Frame/Browse/Open separate construct distinctions.
+Future exact existing featureContext branch presentation should disclose Working
+sequence vs Reference browser and precise disabled reason before activation, with
+no new source/interval mapping or callback side effect. Source alone is not a leak.
+
+Other26-surface acceptance deltas — verified credit vs remaining work
+S01: compact/menu/context focus implemented; stale drawer copy above needs source;
+     all compact categories, actual AT/human discovery remain evidence gates.
+S02: same search/IME/combined location retained; ready outcomes hide status and valid
+     coordinate Enter only previews. Explicit choose-to-navigate guidance remains
+     a source-copy proposal, not authorization to break no-navigation preview tests.
+S03: exact overlay/scale/source labels present; assembly label above is source work;
+     full source readiness/per-control retrieval and ordinary loading remain open.
+S04: picker source/status/focus improved; all categories/large lists/readOnly/platform
+     paths need actual evidence, not another unsupported redesign claim.
+S05: bounded metadata/originals implemented; queued prepared Inspector status/1001
+     tail and generic branch label above retain separate source/integration gates.
+S06: feature context/Frame/Rotation corrected; all levels/coverage/device/AT remain.
+S07: widths/pins/default provenance integrated; all11 routes and root/native scope
+     recorded, wider human/layout/device ergonomics not globally passed.
+S08: compact truthful status/diagnostics exist; missing draw/pick/layer samples stay
+     missing, not performance passed; actual constructor/usable boundary still open.
+S09: mode/precision/permissions/disjoint unknown recovery implemented with scoped
+     native; full text/pin/sketch/drag/cancel/source/device matrices remain distinct.
+S10:51 roster/caret/copy/dirty guidance implemented; remote conflict/reanchor and
+     assistive/native interaction matrices remain, not absent-editor claims.
+S11: actual saved ink preview/restore/focus corrected; saved anchor lacks camera
+     orientation. Do not promise camera reconstruction or genomic interval Frame.
+S12: original staged comparison/numeric+feedback integrated; current numeric/native
+     credit above. General small3panel geometry/AT/human gates stay open.
+S13: layer run/pause logic exists. Global pause blocks one-shot runs, own-layer pause
+     permits them only while global active; current explanatory copy does not name
+     both conditions together. Future small state-matrix/copy baseline only; no new
+     scientific pause semantics inferred from wording.
+S14: structured optimizer/primer/source/example review expanded; full18-mode exact
+     settings/required-data/current-result/exports is still a matrix, not JSON-only.
+S15: snapshot records now bounded with explicit Frame; native exact source1001tail/
+     keyboard/return focus and full proposal applicability remain evidence gates.
+S16: Models tasks/model eligibility/recovery corrected; full datasets/failed/current/
+     replay/multirun and human model option readability remain scoped.
+S17: Protein chooser/lossless partner form/task-first monitor/source summary exist;
+     real providers/scientific rights/chain mappings/AT remain distinct.
+S18: all3 research forms/scopes retained; complete model/dataset/timeline/artifact/
+     synthetic workspace handoffs remain actual scientific/UX evidence requirements.
+S19: Activity original inspection/cancel/stop/unknown states improved; supported
+     provider cancellation/reconciliation is not inferred from local monitoring.
+S20: New and Rename fixed; multi-record partial save and input/device/durability
+     matrix not closed by naming fix or four controlled Rename browser cases.
+S21: destination/branch/count NOW integrated and4native originalstaging cases pass;
+     other legacy exact label callers still need reviewed migration+execution,
+     all import formats and real OS drag not automatically accepted.
+S22: Export center/BED omissions/VCF preflight implemented; complete artifact/source/
+     currentness/download feedback across tools remains, not absent-center claim.
+S23: account/permissions/share effective role improved; real collaboration/actor/
+     storage/AT/device matrices remain; old link-on-open finding is not current.
+S24: summary/filter persistence/replay routes fixed; general diff textual counts
+     above need source correction; comparison/restore/collaboration remain scoped.
+S25: comparison queued, discovery/grouping source gap above; immutable originals/
+     unknown outcomes/durable exact retry are not interchangeable categories.
+S26: invitation/resume/owned guide focus implemented; real barrier/input/platform/
+     task handoffs and unassisted human success remain separate acceptance.
+
+No tests or source changes follow from this document alone. Root full110 result
+must be read at terminal. Original p95 input50ms,warm bases150ms,bytes-to-usable100ms,
+no core app task>50ms,zero obsolete takeover, full scientific/provider/rights gates,
+Mac input/VoiceOver/reduced-motion/zoom and≥90% unassisted human goals unchanged.
+Evidence-only gaps are not automatically product defects. Concrete source fixes
+should use real leaf/producer regressions and normal native actions after review.
