@@ -77,6 +77,16 @@ test('changed Math bound operation is not probed and cannot mint understated cer
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
 });
 
+test('changed constructor descriptor attributes cannot mint a trusted certificate',async()=>{
+ const scope=resource(),context=await acquireEvidenceConstructionSupport(scope),descriptor=Object.getOwnPropertyDescriptor(Math,'max');
+ try{
+  Object.defineProperty(Math,'max',{...descriptor,writable:!descriptor.writable});
+  const result=await readEvidenceProgress(response(),{expected,constructionSupport:context,onPage(value){assert.equal(retainEvidenceConstructionBounds(value,scope),null);}});
+  assert.equal(result.status,'complete');
+ }finally{Object.defineProperty(Math,'max',descriptor);context.release();}
+ assert.deepEqual(scope.ledger.diagnostics().used,zero);
+});
+
 test('constructor qualification adds no JSON accessor probes to unchanged legacy decoding',async()=>{
  const scope=resource(),context=await acquireEvidenceConstructionSupport(scope),descriptor=Object.getOwnPropertyDescriptor(JSON,'parse');let probes=0;
  Object.defineProperty(JSON,'parse',{configurable:descriptor.configurable,enumerable:descriptor.enumerable,get(){probes++;return descriptor.value;}});
