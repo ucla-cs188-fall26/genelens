@@ -6,15 +6,16 @@ import {coordinateDraftRange} from '../shared/advanced-coordinate-draft.js';
 // original numeric range and original producer remain scientific authority.
 export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity,actorId,range,length,selectionIntent,scope,sourceScope,onCommitRange,onDraftIntent}){
  const epoch=useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);
+ const expectedActor=typeof actorId==='string'&&actorId.length>0;
  // Never acquire under whichever actor happens to be current while stale A
  // props are awaiting replacement by B. Source scope itself commits later;
  // this initial seed is actor-local UI data, never an eligibility grant.
- const entry=store.actorAvailable(actorId)?store.acquire(workspaceId,'advanced-coordinate-ui:'+sourceKey,'input',()=>({start:String(range.start),end:String(range.end)})):null;
+ const entry=expectedActor&&store.actorAvailable(actorId)?store.acquire(workspaceId,'advanced-coordinate-ui:'+sourceKey,'input',()=>({start:String(range.start),end:String(range.end)})):null;
  const record=useSyncExternalStore(listener=>entry?store.subscribe(entry,listener):()=>{},()=>entry?store.value(entry):null);
  const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),request=useRef(null),[,publish]=useState(null);
  const target=selectionIntent.capture();
  const initial=()=>({start:String(range.start),end:String(range.end)});
- const currentSource=()=>!!sourceIdentity&&typeof sourceIdentity==='object'&&store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
+ const currentSource=()=>expectedActor&&!!sourceIdentity&&typeof sourceIdentity==='object'&&store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
  const live=()=>{
   const owner=committed.current;
   return !!entry&&owner?.entry===entry&&owner.scopeOwner===scope?.owner&&owner.sourceOwner===sourceScope?.owner&&selectionIntent.isCurrent(target)&&currentSource()&&scope?.isCurrent(scope.owner)===true&&committed.current===owner&&selectionIntent.isCurrent(target)&&store.actorVersion()===epoch;
