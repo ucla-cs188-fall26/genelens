@@ -1,0 +1,45 @@
+Numeric target vs full form intent — 2026-10-25
+
+Original native8 at Rootc3daf654: original ownership4PASS; new4FAIL AFTER
+comparison Cancel (line27), not after ordinary Enter. Earlier raw partial,
+cross-close and Escape assertions passed. All later Insert oracles unreached.
+First assumption about Enter was corrected; unchanged raw exponent control
+4287af4d passes1case369.935ms. No test oracle was relaxed.
+
+Actual cause: App setEditSequence is wrapped in the SAME original selection intent
+as setRange. Replacement input retires full generation, and numeric raw reset
+previously treated every full generation change as a new coordinate target.
+Actual leaf reds ca401a24:0P2F424.6473ms, exponent3e0 and partial-/2e lost after
+real original wrapped replacement. New API tests05ae7a99:0P3F76.8101ms, missing
+methods. Root approved the exact scoped private-target API before source.
+
+Pending ordered chain:4287af4d(optional exact event control),ca401a24,
+05ae7a99,db006251,6130f8a7 plus this receipt. No App edit from author.
+db006251 changes helper wrapForm ONLY when ownedCoordinates opt-in is true;
+all original default adapters keep original wrap semantics.
+
+6130f8a7 adds private numeric-target owner/captures distinct from original full
+owner/tokens. Generic wrap/invalidate/beginSelection/owned range writer advance
+BOTH. wrapForm advances ORIGINAL full counter only. Original captures, native
+readSelectionIntent and full write-receipt checks retain their exact strictness.
+Numeric TEXT reset uses isTargetCurrent(native opaque token), never range equality.
+Numeric TEXT own carry uses target-write receipt. Request/live/consume/producer
+still use original FULL capture/receipt. Form input during held numeric echo keeps
+raw text but retires the pending prepare; only a NEW explicit gesture can prepare.
+External target ABA still retires raw, target receipt clones/foreign writers deny.
+
+Root App ONE-LINE integration: setEditSequence:intent.wrapForm(rawSetEditSequence).
+Leave setRange/setSelected/setInteractionMode/setNumericPinBoundary and strand
+invalidate unchanged. This is local form provenance, not source/permission grant.
+
+Exact final command: & 'C:/Program Files/nodejs/node.exe' --test
+tests/selection-target-intent.test.js tests/advanced-coordinate-leaf-handoff-mounted.test.js
+tests/advanced-coordinate-owned-buffer-mounted.test.js tests/advanced-coordinate-draft-value.test.js
+tests/selection-own-write-receipt.test.js tests/advanced-editor-scope-mounted.test.js
+tests/advanced-edit-preview.test.js tests/advanced-edit-prepared-receipts.test.js
+tests/advanced-edit-staging-mounted.test.js tests/advanced-edit-selection-owner.test.js
+tests/advanced-edit-review-focus-mounted.test.js tests/advanced-coordinate-existing-owner-interfaces.test.js
+tests/exact-selection-intent.test.js
+106PASS1463.1673ms,0fail/cancel/skip/todo, diffcheck pass, Node22.23.4.
+Log advanced-numeric-target-final-cohort.log; no browser/server/Python run.
+Native original8 unchanged requires Root rerun; no claim native issue resolved.
