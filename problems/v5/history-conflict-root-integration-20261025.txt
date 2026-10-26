@@ -1,0 +1,41 @@
+Root S24/S25 composition checkpoint, 2026-10-25
+
+History comparison totals source cf6afe22 plus exact semicolon correction
+f7a9c522 integrated with original5file cohort17PASS679.069ms. Original diff
+contents/order/classes/callbacks unchanged; totals distinguish added/removed,
+equal nonempty/empty explicitly says no sequence changes, unavailable never0.
+Log D:/BioLens-Verification-Archive/audits/v5-root-history-counts-integration-20261025-a.log
+
+Complete reviewed S25 UI12 source chain plus actual App bridge8b81d0f1 and
+legacy receipt-path adapter288b3661 integrated atomically through095f265f.
+Actual App scope captures verified auth/session+actor epoch, workspace/load,
+native selection, history intent, modal opening and strict head. PreReact history
+setter retires conflict-only epoch while preserving original numeric retirement.
+Same actual scientificTaskOwner/selectionIntent supplied to original producer;
+prepare is readonly, applyPreparedConflict joins existing mutation/follow boundary.
+Literal pair/scope forwarded at actual inline RecoveryConflictDialog. No invented
+modal layer. First Apply comparison has0POST; Confirm uses private exact receipt.
+Original Keep current endpoint remains. Held request cancellation is presentation
+only; unknown-outcome/new-deliberate-review qualification in original receipt
+still applies (no new global reconciliation latch).
+
+Root8file cohort80PASS1036.5526ms: preserved-conflict-app-wiring-mounted,
+conflict-review-first-apply-mounted, preserved-conflict-target-admission,
+preserved-conflict-review-focus-mounted, preserved-conflict-prepared-receipts,
+workspace-revision-commands, advanced-coordinate-owned-buffer-mounted,
+advanced-coordinate-leaf-handoff-mounted (tests/*.test.js).
+Log D:/BioLens-Verification-Archive/audits/v5-root-conflict-integration-20261025-a.log
+
+Reviewed exact App diff09dc930e→49757741: scope/private historyintent/import,
+original revision factory pair/current owner, mutationlist and literal recovery
+props only. Numeric source/buffer/field/producer unchanged. Original canvas bridge
+fixture pin updated to reviewed497577416636ef698c1d5864989607c59530f068;
+canvas-bridge-lifecycle-mounted/ordinary-surface-app-mounted/
+app-scientific-destination-mounted40PASS2050.825ms, all existing assertions kept.
+Log audits/v5-root-conflict-app-adjacent-20261025-a.log under D archive.
+
+No current-root production build or native S25 acceptance yet. Native exact
+payload, firstApply/noPOST, Confirm/Cancel/Keep current and focus/layout proof
+remains required. Full112 not yet run. Historical full1115684PASS1FAIL remains
+unchanged; async startup does not yet have full-load acceptance. Whole26families
+and canonical/Inspector/scientific/performance/device gates remain open as scoped.
