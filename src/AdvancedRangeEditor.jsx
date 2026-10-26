@@ -1,4 +1,4 @@
-import React,{useLayoutEffect,useRef,useState} from 'react';
+import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import {BASE_COLORS} from '../shared/model.js';
@@ -9,18 +9,20 @@ import AdvancedEditComparison from './AdvancedEditComparison.jsx';
 export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   const composing=useRef(new Set()),pendingCoordinates=useRef(null),[coordinateNotice,setCoordinateNotice]=useState(null);
+  const eventOwner=useMemo(()=>({}),[reviewScope?.owner,mutationDisabled,shownPanel,replacementDNA,strand,range.start,range.end,review.ready]),committedEvent=useRef(null);
+  useInsertionEffect(()=>{committedEvent.current=eventOwner;return()=>{if(committedEvent.current===eventOwner)committedEvent.current=null;};},[eventOwner]);
   const disposePending=()=>{const pending=pendingCoordinates.current;pending?.dispose?.();pendingCoordinates.current=null;};
   useLayoutEffect(()=>()=>disposePending(),[]);
   useLayoutEffect(()=>{composing.current.clear();},[coordinateDraft?.targetOwner,coordinateDraft?.sourceOwner]);
   const consume=()=>{
     const pending=pendingCoordinates.current;if(!pending||!coordinateDraft)return;
-    if(pending.interrupted||coordinateDraft.reviewRequest!==pending.ticket){disposePending();return;}
+    if(pending.interrupted||mutationDisabled||!review.ready||coordinateDraft.reviewRequest!==pending.ticket){disposePending();return;}
     if(coordinateDraft.consumeReview(pending.ticket,mode=>review.request(mode,pending.invoker)))disposePending();
   };
   useLayoutEffect(()=>{consume();});
   const request=(mode,invoker)=>{
     if(!coordinateDraft)return review.request(mode,invoker);
-    if(composing.current.size||!review.ready)return;
+    if(committedEvent.current!==eventOwner||mutationDisabled||composing.current.size||!review.ready)return;
     disposePending();
     const pending={ticket:null,invoker,interrupted:false,dispose:null},doc=invoker?.ownerDocument;
     const interrupt=event=>{if(event.target===invoker)return;pending.interrupted=true;coordinateDraft.retireReview();};
