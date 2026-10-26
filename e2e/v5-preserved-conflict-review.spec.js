@@ -23,19 +23,20 @@ for(const layout of ['studio','immersive'])test(`${layout}: original durable sta
   await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   // Trusted field input commits the actual current forward-working target.
   await invokeWorkspaceCommand(page,'Advanced range editor');const editor=page.locator('.editor-panel');await editor.getByLabel('Edit start',{exact:true}).fill('2');await editor.getByLabel('Edit end',{exact:true}).fill('5');await editor.getByLabel('Edit end',{exact:true}).press('Enter');await editor.getByRole('button',{name:'Close advanced editor',exact:true}).click();
-  await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:/Review edit conflicts/}).click();
+  await invokeWorkspaceCommand(page,'Review edit conflicts');
   const dialog=page.getByRole('dialog',{name:'Preserved edit proposals',exact:true});await expect(dialog).toBeVisible();
   const first=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"TT"'})}),apply=first.getByRole('button',{name:'Apply proposal to selected interval',exact:true});await expect(first).toHaveCount(1);
-  await expect(first).toContainText('Current selected project interval: [2, 5).');const baselineWrites=writes.length;
+  await expect(first).toContainText('Current selected project interval: [2, 5).');const reviewed=await read(),baselineWrites=writes.length;
   await apply.click();const comparison=first.getByRole('region',{name:'Review preserved conflict application',exact:true});await expect(comparison).toBeVisible();await expect(comparison.getByRole('heading',{name:'Review conflict application',exact:true})).toBeFocused();
-  expect(writes).toHaveLength(baselineWrites);expect((await read()).state.sequence).toBe(before);
+  expect(writes).toHaveLength(baselineWrites);const unchanged=await read();expect(unchanged.state.sequence).toBe(before);expect(unchanged.revision).toBe(reviewed.revision);
   await comparison.getByRole('button',{name:'Cancel review',exact:true}).click();await expect(comparison).toHaveCount(0);await expect(apply).toBeFocused();expect(writes).toHaveLength(baselineWrites);
   await apply.click();await comparison.getByRole('button',{name:'Confirm reviewed application',exact:true}).click();
   const expected=before.slice(0,2)+'TT'+before.slice(5);await expect.poll(async()=>(await read()).state.sequence).toBe(expected);
   const resolutions=()=>writes.filter(row=>row.path.includes('/conflicts/'));
-  expect(resolutions()).toEqual([{path:`/api/workspaces/${work.id}/conflicts/${proposals[0].id}/resolve`,body:{revision:work.revision,resolution:'apply-reviewed',payload:{start:2,end:5,sequence:'TT'}}}]);
+  expect(resolutions()).toEqual([{path:`/api/workspaces/${work.id}/conflicts/${proposals[0].id}/resolve`,body:{revision:reviewed.revision,resolution:'apply-reviewed',payload:{start:2,end:5,sequence:'TT'}}}]);
   // Same real canonical workspace now resolves the other original proposal by
   // keeping current DNA. This remains distinct from applying a comparison.
+  await expect(first).toHaveCount(0);
   const second=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"GG"'})});await second.getByRole('button',{name:'Keep current DNA',exact:true}).click();
   await expect.poll(async()=>(await read()).conflicts.find(row=>row.id===proposals[1].id)?.status).toBe('resolved');
   const final=await read();expect(final.state.sequence).toBe(expected);expect(final.conflicts.find(row=>row.id===proposals[0].id).status).toBe('resolved');

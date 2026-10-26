@@ -1,0 +1,49 @@
+Root real-server S24/S25 native checkpoint, 2026-10-25
+
+Full1120f859c06:5736PASS66644.339ms recorded separately. Original production
+build source0f859c06/c03604fa succeeded12.79s; chunkwarning retained.
+New real-server e2e/v5-preserved-conflict-review.spec.js uses actual two stale409
+conflicts, trusted numeric target, firstApply0POST, actual visible heading focus,
+Cancel literalApply focus, Confirmexact1canonical payload, backendDNA/conflict
+status and Keepcurrent unchangedDNA/no ordinaryedit requests; bothlayouts.
+
+Native-a all4failed: two prospective History cases waited on a hidden History
+slider after replay changed to its recorded panel (120second limit retained).
+Two conflict cases reached exact payload assertion: setup revision2 versus
+actual reviewedrevision3 after legitimate edit-panel view event. Exact current
+backend revision is now captured BEFORE firstApply, required unchanged through
+comparison, and asserted in request; no recapture at Confirm. Canonical adoption
+also required by first resolved article disappearance before secondKeepcurrent.
+All source/payload/currenttarget/noPOST/DNA assertions preserved. Exact command
+palette replaces Studio-only Edit menu in both layouts.
+
+Native-b2PASS2FAIL1.3min: S25 passed BOTHlayouts; History failed because actual
+History&replay command did not show History while replaying recorded Explore.
+ActualApp activatePanel('history') changed only local panel state, while replay
+shownPanel ignored it. Productfix: existing showHistoryFilterPanel() local owner
+path invoked when opening History during replay. No saved history/view/DNA write,
+revision change or new authority from that presentation path. App exactdiff
+49757741→ec0b1fb2 reviewed; original canvas fixture updated to ec0b1fb280c70b7ca18b42e3a8774721bc9a730f.
+Six adjacent original files53PASS11233.8887ms; no performance attribution.
+Log D:/BioLens-Verification-Archive/audits/v5-root-history-replay-open-20261025-a.log
+
+Rebuilt currentproduct24.32s; native-c ONLY two changed Historycases2PASS9.5s.
+Bothlayouts verify3added/2removed,0/0explicitNochanges, historical reverse2/3,
+Returntolive0/0, savedDNA unchanged and exactly original1edit/no browseredits.
+Actual replaytoolbar preserves requestedrevision; command opens History locally.
+S25cases were not redundantly repeated after unrelated one-line Historyfix.
+
+Evidence under D:/BioLens-Verification-Archive/audits:
+v5-root-conflict-history-browser-20261025-a (all4fail retained)
+v5-root-conflict-history-browser-20261025-b (S25bothpass/Historybothfail)
+v5-root-history-replay-browser-20261025-c (Historybothpass)
+Each has companion .log. Newbuild: v5-root-history-replay-build-20261025-b.log.
+Original test/expect deadlines, one worker, zero retries unchanged throughout.
+
+Happy-path S25 browser success does NOT close originalunknown-outcome/reopen
+requirement. Reviewer found settled uncertainty warning can retire on modal
+remount and permit new review; original server receipts prevent duplicate
+canonical effects, but UI requirement still needs retained attempt/reconciliation.
+Agent implementing focused regressions/source separately. Current Historyfix
+postdates full112; no current-source full-suite result inferred. WholeV5 remains
+active including canonical constructors/Inspector and all26original families.

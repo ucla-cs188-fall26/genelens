@@ -916,6 +916,7 @@ export default function App() {
     setMenuOpen(false);
     setContextMenu(null);
     if (id === "edit") setDockOpen(true);
+    if (id === "history" && historyIndex !== null) showHistoryFilterPanel();
     if (id !== "history") {
       setHistoryIndex(null);
       setPlaying(false);
