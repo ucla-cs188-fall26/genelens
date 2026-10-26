@@ -1,4 +1,5 @@
 import React,{useSyncExternalStore} from 'react';
+const noResolutionSubscription=()=>()=>{},zeroResolutionSnapshot=()=>0;
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {recoveryInventorySummary} from './recovery-inventory-summary.js';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
@@ -28,16 +29,17 @@ export function originalOperationInventory(identity,records,entries,events){
  return {queued,unknown};
 }
 
-export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,unrecognizedPreparations=[],serverConflicts,privateReady=true,readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
+export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,unrecognizedPreparations=[],serverConflicts,resolutionSummary,privateReady=true,readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
  const active=['waiting','retrying'].includes(recoveryRetryStatus?.status);
  const hasUnrecognized=unrecognizedPreparation||unrecognizedPreparations.length>0;
- const summary=recoveryInventorySummary({queued,unknown,serverConflicts,privateReady,hasUnrecognized,journalError,storageStatus});
+ const summary=recoveryInventorySummary({queued,unknown,serverConflicts,privateReady,hasUnrecognized,journalError,storageStatus,additionalOriginalsComplete:!resolutionSummary||resolutionSummary.known});
  return <section aria-label="Original save operations">
   <h3>Original save operations</h3>
   <section aria-label="Recovery summary"><h4>Recovery summary</h4>
    <p>Inventory: {summary.state}.{summary.state!=='ready'?' Existing originals remain retained; absence has not been established.':''}</p>
    <p>Queued originals: {summary.queuedCount??'unavailable'}.</p>
    <p>Outcome-unknown preparation references: {summary.unknownCount??(privateReady?'not fully inventoried':'unavailable')}.</p>
+   {resolutionSummary&&<p>Retained conflict resolution references: {privateReady&&resolutionSummary.known?resolutionSummary.count:privateReady?'not fully inventoried':'unavailable'}.</p>}
    <p>Open server conflicts: {summary.serverCount??'unavailable'}.</p>
    <small>Counts describe separate categories. A retained original request may also have a server conflict.</small>
   </section>
@@ -52,7 +54,7 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
   {hasUnrecognized&&<p role="status">Original requests cannot be fully inventoried because unrecognized local preparation is retained. Its contents are not evidence of an empty inventory.</p>}
   {unrecognizedPreparation&&<section aria-label="Unrecognized motif preparation recovery"><p>Unrecognized local motif preparation retained. Its contents do not establish which requests were issued. Copy for review in Optimization studio; existing journal operations were not removed.</p><textarea aria-label="Unrecognized motif annotation preparation" readOnly value={JSON.stringify(unrecognizedRaw)}/></section>}
   {unrecognizedPreparations.map(item=><section key={item.kind} aria-label={`Unrecognized ${item.label} preparation recovery`}><p>Unrecognized local {item.label} preparation retained. Its contents do not establish which requests were issued. Copy for review; existing journal operations were not removed. Issued requests may still complete.</p><textarea aria-label={`Unrecognized ${item.label} preparation`} readOnly value={JSON.stringify(item.raw)}/></section>)}
-  {summary.originalsComplete&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
+  {summary.originalsComplete&&!queued.length&&!unknown.length&&(!resolutionSummary||resolutionSummary.count===0)&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
   <small role="status">{storageStatus.message}</small>
  </section>;
 }
@@ -60,7 +62,10 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
 export default function OriginalOperationRecovery(props){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion),{workspaceId,userId}=props.identity||{};
  const ready=typeof workspaceId==='string'&&!!workspaceId&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
- if(!ready)return <OriginalOperationRecoveryView {...props} queued={[]} unknown={[]} privateReady={false} storageStatus={{state:'unavailable',message:'Verify the current account before reading its retained original requests.'}}/>;
+ const references=props.resolutionReferences;useSyncExternalStore(references?.subscribe??noResolutionSubscription,references?.getSnapshot??zeroResolutionSnapshot,references?.getSnapshot??zeroResolutionSnapshot);
+ let resolutionSummary;if(references){resolutionSummary={known:false,count:null};if(ready)try{const parsed=references.readAll();if(parsed.status==='absent')resolutionSummary={known:true,count:0};else if(parsed.status==='known'&&Array.isArray(parsed.record?.originals))resolutionSummary={known:true,count:parsed.record.originals.length};}catch{}}
+ props={...props,resolutionSummary};
+ if(!ready||workspaceFieldStore.actorVersion()!==epoch||!workspaceFieldStore.actorAvailable(userId))return <OriginalOperationRecoveryView {...props} queued={[]} unknown={[]} privateReady={false} storageStatus={{state:'unavailable',message:'Verify the current account before reading its retained original requests.'}}/>;
  return <OwnedOriginalOperationRecovery key={JSON.stringify([userId,workspaceId,epoch])} {...props} actorEpoch={epoch}/>;
 }
 

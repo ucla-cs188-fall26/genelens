@@ -5,7 +5,7 @@ const own=(object,key)=>{const descriptor=object&&typeof object==='object'?Objec
 
 /** Presentation only; original revision producer owns every resolution request. */
 export function usePreservedConflictReview({conflict,range,readOnly,onResolve,onPrepareConflict,onConfirmConflict,reviewScope,readConflictAttempt,subscribeConflictAttempts,conflictAttemptsSnapshot,onReadConflictStatus}){
- const owner=own(reviewScope,'owner'),reader=own(reviewScope,'isCurrent'),scopeReady=owner!==null&&['object','function'].includes(typeof owner)&&typeof reader==='function',legacy=onPrepareConflict===undefined&&onConfirmConflict===undefined&&reviewScope===undefined,ready=scopeReady&&typeof onPrepareConflict==='function'&&typeof onConfirmConflict==='function';
+ const owner=own(reviewScope,'owner'),reader=own(reviewScope,'isCurrent'),readReader=own(reviewScope,'isReadCurrent')??reader,scopeReady=owner!==null&&['object','function'].includes(typeof owner)&&typeof reader==='function',legacy=onPrepareConflict===undefined&&onConfirmConflict===undefined&&reviewScope===undefined,ready=scopeReady&&typeof onPrepareConflict==='function'&&typeof onConfirmConflict==='function';
  useSyncExternalStore(subscribeConflictAttempts??noSubscribe,conflictAttemptsSnapshot??zeroSnapshot,conflictAttemptsSnapshot??zeroSnapshot);
  let attempt=null;try{attempt=readConflictAttempt?.(conflict)??null;}catch{attempt={phase:'unconfirmed'};}
  const [readFlight,setReadFlight]=useState(null),[readNotice,setReadNotice]=useState(null),readFlightRef=useRef(null);
@@ -13,15 +13,15 @@ export function usePreservedConflictReview({conflict,range,readOnly,onResolve,on
  const reading=readFlight?.scope===scope,readMessage=readNotice?.scope===scope?readNotice.message:'';
  const [,publishFlight]=useState(0);
  const initial=useMemo(()=>({scope,ticket:{},phase:'idle'}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false),flight=useRef(null),rootRef=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focus=useRef(null),observation=useRef(null);
- useInsertionEffect(()=>{const captured={scope,choice,owner,reader,readOnly};committed.current=captured;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===captured)committed.current=null;};});
+ useInsertionEffect(()=>{const captured={scope,choice,owner,reader,readReader,readOnly};committed.current=captured;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===captured)committed.current=null;};});
  useLayoutEffect(()=>{setStored(previous=>previous&&previous.scope!==scope?null:previous);},[scope]);
  function current(expected=choice,phase='event',closing=null){
   try{const captured=committed.current,same=()=>captured&&committed.current===captured&&captured.scope===scope&&expected.scope===scope&&intent.current?.ticket===(closing?.ticket??expected.ticket)&&(captured.choice.ticket===expected.ticket||phase==='prepare'&&captured.choice.ticket===expected.previousTicket);
-   if(!same()||captured.readOnly)return false;
+   if(!same()||captured.readOnly&&phase!=='refresh')return false;
    if(phase==='keep'&&legacy)return same();
    if(!scopeReady||phase!=='keep'&&!ready||captured.owner!==owner||typeof captured.reader!=='function')return false;
    if(phase==='confirm'&&(!expected.preview||captured.choice.preview!==expected.preview||captured.choice.receipt!==expected.receipt))return false;
-   return captured.reader(owner)===true&&same()&&captured.reader(owner)===true&&same();
+   const activeReader=phase==='refresh'?captured.readReader:captured.reader;return activeReader(owner)===true&&same()&&activeReader(owner)===true&&same();
   }catch{return false;}
  }
  function stopObservation(record){if(record?.listener){record.document.removeEventListener?.('focusin',record.listener);record.listener=null;}}
