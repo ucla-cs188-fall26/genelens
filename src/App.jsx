@@ -72,6 +72,7 @@ import {useAdvancedEditScope} from './use-advanced-edit-scope.js';
 import {useAdvancedCoordinateDraft} from './use-advanced-coordinate-draft.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {createConflictResolutionAttempts} from './conflict-resolution-attempts.js';
+import {useConflictResolutionReferences} from './use-conflict-resolution-references.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -578,17 +579,18 @@ export default function App() {
   const conflictReviewSourceGuard=useMemo(()=>createSettingsSourceGuard(work),[conflictReviewOwner]);
   const committedConflictReviewOwner=useRef(null);
   useInsertionEffect(()=>{committedConflictReviewOwner.current=conflictReviewOwner;return()=>{if(committedConflictReviewOwner.current===conflictReviewOwner)committedConflictReviewOwner.current=null;};},[conflictReviewOwner]);
-  const conflictReviewScope=useMemo(()=>({owner:conflictReviewOwner,isCurrent:expected=>{
+  const conflictReviewScope=useMemo(()=>{const check=(expected,writable)=>{
     try{
       const current=workRef.current;
-      const stable=()=>expected===conflictReviewOwner&&committedConflictReviewOwner.current===conflictReviewOwner&&!!surfaceActor&&!!surfaceWorkspace&&Number.isSafeInteger(conflictHead)&&historyIndex===null&&
+      const stable=()=>expected===conflictReviewOwner&&committedConflictReviewOwner.current===conflictReviewOwner&&!!surfaceActor&&!!surfaceWorkspace&&Number.isSafeInteger(conflictHead)&&(!writable||historyIndex===null)&&
         authIdentity.current===surfaceSession&&surfaceSession.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&statusIdentity.current?.workspaceId===surfaceWorkspace&&
         workRef.current===current&&current?.id===surfaceWorkspace&&current.revision===conflictHead&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&
         conflictHistoryIntent.current===conflictHistoryToken&&modal==='conflicts'&&!!conflictOpening&&workspaceFieldStore.actorAvailable(surfaceActor)&&workspaceFieldStore.actorVersion()===conflictActorEpoch;
-      if(!stable()||!isCurrentModalSession(conflictOpening)||!selectionIntent.isCurrent(conflictSelection)||!workspaceHasMember(current,surfaceActor)||!conflictReviewSourceGuard(current)||!canDispatchWorkspaceRecovery())return false;
+      if(!stable()||!isCurrentModalSession(conflictOpening)||!selectionIntent.isCurrent(conflictSelection)||!workspaceHasMember(current,surfaceActor)||!conflictReviewSourceGuard(current)||writable&&!canDispatchWorkspaceRecovery())return false;
       return stable()&&isCurrentModalSession(conflictOpening)&&selectionIntent.isCurrent(conflictSelection)&&conflictReviewSourceGuard(current)&&stable();
     }catch{return false;}
-  }}),[conflictReviewOwner]);
+  };return {owner:conflictReviewOwner,isCurrent:expected=>check(expected,true),isReadCurrent:expected=>check(expected,false)};},[conflictReviewOwner]);
+  const conflictReferences=useConflictResolutionReferences({workspaceId:surfaceWorkspace,userId:surfaceActor,sourceScope:conflictReviewScope});
   const historyFilterOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace]);
   const historyFilterModal=captureModalSession(),historyFilterIntent=useRef({});
   const historyFilterOpening=useMemo(()=>({modal:historyFilterModal,intent:historyFilterIntent.current}),[historyFilterModal,historyFilterIntent.current]);
@@ -785,8 +787,8 @@ export default function App() {
     setLensOpen(true); setFocusToken(value => value + 1);
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
-  const {readConflictAttempt,reconcileConflictAttempts,subscribeConflictAttempts,conflictAttemptsSnapshot,undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,preparePreservedConflict,applyPreparedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope:scientificTaskOwner,conflictAttempts,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
-  useLayoutEffect(()=>{if(conflictReviewScope.isCurrent(conflictReviewScope.owner))reconcileConflictAttempts();},[work,conflictReviewScope]);
+  const {readConflictAttempt,reconcileConflictAttempts,subscribeConflictAttempts,conflictAttemptsSnapshot,undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,preparePreservedConflict,applyPreparedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope:scientificTaskOwner,conflictAttempts,conflictReferences,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
+  useLayoutEffect(()=>{if(conflictReviewScope.isReadCurrent(conflictReviewScope.owner))reconcileConflictAttempts();},[work,conflictReviewScope,conflictReferences]);
   const {editDNA,applyEdit,prepareAdvancedEdit,applyPreparedEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,onEditNotIssued:editFeedback.markNotIssued,readEditEvidence:editFeedback.readEvidence,selectionIntent,exactSelectionScope:scientificTaskOwner,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
@@ -1625,8 +1627,8 @@ export default function App() {
         onExportAll={()=>download("biolens-pending-operations.json",JSON.stringify(recoveryJournal.list({workspaceId:work.id,userId:user.id}),null,2))}
         onExportEntry={entry=>download("biolens-unapplied-proposal.json",JSON.stringify(entry,null,2))}
         onArchive={entry=>{try{recoveryJournal.archive(entry.request);setRecoveryCount(recoveryJournal.list({workspaceId:work.id,userId:user.id}).length,{workspaceId:work.id,userId:user.id});window.dispatchEvent(new Event("online"));}catch(error){fail(error.message);}}}
-        onResolve={resolvePreservedConflict} onPrepareConflict={preparePreservedConflict} onConfirmConflict={applyPreparedConflict} reviewScope={conflictReviewScope} readConflictAttempt={readConflictAttempt} subscribeConflictAttempts={subscribeConflictAttempts} conflictAttemptsSnapshot={conflictAttemptsSnapshot}
-        onReadConflictStatus={()=>{if(!conflictReviewScope.isCurrent(conflictReviewScope.owner))return Promise.reject(Error("This recovery opening is no longer current."));return readSavedWorkspace({workspaceId:work.id,userId:user.id,generation:surfaceGeneration,reason:"conflict-reconciliation",isCurrent:()=>conflictReviewScope.isCurrent(conflictReviewScope.owner)}).then(result=>{if(result.status!=="available")throw Error("Saved conflict status could not be read.");});}}/>}
+        onResolve={resolvePreservedConflict} onPrepareConflict={preparePreservedConflict} onConfirmConflict={applyPreparedConflict} reviewScope={conflictReviewScope} readConflictAttempt={readConflictAttempt} subscribeConflictAttempts={subscribeConflictAttempts} conflictAttemptsSnapshot={conflictAttemptsSnapshot} conflictReferences={conflictReferences}
+        onReadConflictStatus={()=>{if(!conflictReviewScope.isReadCurrent(conflictReviewScope.owner))return Promise.reject(Error("This recovery opening is no longer current."));return readSavedWorkspace({workspaceId:work.id,userId:user.id,generation:surfaceGeneration,reason:"conflict-reconciliation",isCurrent:()=>conflictReviewScope.isReadCurrent(conflictReviewScope.owner)}).then(result=>{if(result.status!=="available")throw Error("Saved conflict status could not be read.");});}}/>}
     </div></WindowArrangementContext.Provider>
   ));
 }
