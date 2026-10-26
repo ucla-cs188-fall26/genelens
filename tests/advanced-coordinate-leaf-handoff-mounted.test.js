@@ -28,3 +28,6 @@ test('actual semantic no-op raw value preserves a staged comparison and original
  await act(async()=>{field(env,'Edit start').props.onChange({target:{value:'2'}});field(env,'Edit end').props.onChange({target:{value:'5'}});});await act(async()=>button(env,'Replace').props.onClick());const confirm=button(env,'Confirm replacement').props.onClick;
  await act(async()=>field(env,'Edit start').props.onChange({target:{value:'2'}}));await act(async()=>confirm());assert.equal(f.issued.length,1);assert.deepEqual(f.issued[0].payload,{start:2,end:5,sequence:'TT'});
 }));
+test('retained action callback cannot change coordinates after committed mutation permission replacement',()=>fixture(async({env,render,f})=>{
+ await act(async()=>{field(env,'Edit start').props.onChange({target:{value:'4'}});field(env,'Edit end').props.onChange({target:{value:'8'}});});const old=button(env,'Replace').props.onClick;await render({mutationDisabled:true});await act(async()=>old());assert.deepEqual(f.fields.range,{start:2,end:5});assert.equal(button(env,'Confirm replacement'),undefined);assert.deepEqual(f.issued,[]);
+}));
