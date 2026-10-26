@@ -1,0 +1,53 @@
+Advanced numeric UI, actual leaf checkpoint — 2026-10-25
+
+No App activation. Root owns final rawSetRange/coordinateDraft bridge and pins.
+Existing staged source/focus and opening hook prerequisites already reviewed.
+Required ordered pending chain (excluding already-root opening and classifier doc):
+dfd1ab2b 258119a6 ecf2bacf 8dd9ef5d
+56313739 01efc95a 0228a816 a1bcfa67 c4ff731b 0fd1114b 72c7da21
+58a8dd70 7679af87 a3a5cd55 3cd1c4bd
+279d8a79 ffde7425 8767fdd0 990da665
+853c2b85 3bcbfc03 5b6d86af f361f9af
+Historical checkpoint docs 97417524/7c05b331/6f48aa3b are optional receipt context.
+Do NOT integrate original intentionally red raw-draft API tests d6a/562: their
+sequential parent event expectation predates approved atomic paired writer API.
+
+Changed production: shared/selection-intent.js (additive private write receipts),
+shared/advanced-coordinate-draft.js (UI parsing), src/use-advanced-edit-scope.js
+(source-only READ), src/use-advanced-coordinate-draft.js (actor-owned raw buffer
+and opaque exact-echo request), src/AdvancedRangeEditor.jsx (optional opt-in leaf).
+Existing helper gains opt-in ownedCoordinates path; default original adapter stays.
+Preserve root's additional helper seams if any when merging its narrow hunks.
+
+Actual leaf baseline 853c2b85:0P2F409.156ms: raw event prematurely updates parent,
+and composition handlers absent. First new source0P2F384.598ms caught disposing
+pending ticket against preceding render's props; fixed before final source commit.
+Expanded four actual leaf controls pass481.6084ms: one Replace gesture uses3..7,
+Insert uses7..7 with invalid unused End, IME controls block, Escape/Enter/exponent
+and semantic no-op comparison behavior preserved. All final DNA issues only occur
+after explicit comparison Confirm and actual original producer/model payloads.
+
+Original-plus-new eleven-file cohort first82P5F1331.9495ms exposed real legacy
+null notice dereference (undefined owner equality); fixed f361f9af, not adapter.
+Final exact command: & 'C:/Program Files/nodejs/node.exe' --test
+tests/advanced-coordinate-leaf-handoff-mounted.test.js
+tests/advanced-coordinate-owned-buffer-mounted.test.js
+tests/advanced-coordinate-draft-value.test.js tests/selection-own-write-receipt.test.js
+tests/advanced-editor-scope-mounted.test.js tests/advanced-edit-preview.test.js
+tests/advanced-edit-prepared-receipts.test.js tests/advanced-edit-staging-mounted.test.js
+tests/advanced-edit-selection-owner.test.js tests/advanced-edit-review-focus-mounted.test.js
+tests/advanced-coordinate-existing-owner-interfaces.test.js
+87PASS,0FAIL/cancel/skip/todo,1316.5635ms, Node22.23.4, diffcheck pass.
+Logs advanced-numeric-final-cohort.log and advanced-numeric-final-cohort-b.log
+retain both outcomes. No browser/server/Python/import/build/full-suite run.
+
+Integration: parent always mounts buffer, passes exact scope/sourceScope and own
+selectionIntent. onCommitRange must call rawSetRange(next), NOT wrapped setRange.
+Pass returned coordinateDraft plus its reviewScope to actual leaf. One request
+waits for privately proven own committed range echo, then current paired prepare;
+never invokes old producer, captures a fresh unrelated target, or queues mutation.
+Focus interruption while waiting retires request via captured ownerDocument
+focusin listener; cleanup on disposal/unmount. Native focus/listener behavior,
+actual App strict source integration, cross-close UI restoration and browser wheel
+validation remain Root-native followthrough; mounted controls are not device proof.
+Original AC24/MENU10 and full V5 acceptance remain qualified/open.
