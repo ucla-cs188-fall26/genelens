@@ -69,6 +69,7 @@ import {useWorkspaceBootstrap,useWorkspaceSocket} from './use-workspace-session-
 import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands as buildWorkspaceDraftCommands} from './workspace-editor-controller.js';
 import {useEditFeedback} from './use-edit-feedback.js';
 import {useAdvancedEditScope} from './use-advanced-edit-scope.js';
+import {useAdvancedCoordinateDraft} from './use-advanced-coordinate-draft.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -441,6 +442,15 @@ export default function App() {
   }});
   advancedScopeControls.current=advancedScope;
   const setAdvancedEditing=advancedScope.setOpen;
+  const advancedCoordinateSourceKey=useMemo(()=>{
+    const events=work?.events||[],end=historyIndex??work?.revision??0;
+    let sourceEvent=null;
+    for(let index=Math.min(end,events.length)-1;index>=0;index--)if(['edit','batch','load','restore'].includes(events[index]?.type)){sourceEvent=events[index].id;break;}
+    // UI storage identity only; source/target permission stays in the scopes.
+    // Never serialize sequence bytes or an arbitrary source metadata object.
+    return JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,declaredSourceVersion(state),sourceEvent].map(value=>typeof value==='string'||typeof value==='number'||value===null?value:null));
+  },[advancedScope.sourceIdentity]);
+  const advancedCoordinateDraft=useAdvancedCoordinateDraft({workspaceId:work?.id,sourceKey:advancedCoordinateSourceKey,sourceIdentity:advancedScope.sourceIdentity,actorId:user?.id,range,length:state.sequence.length,selectionIntent,scope:advancedScope.scope,sourceScope:advancedScope.sourceScope,onCommitRange:next=>rawSetRange(next)});
   useLayoutEffect(()=>{const scope={assembly:state.genome,records:chromosomes,epoch:chromosomeMetadataRetry,token:chromosomeMetadataToken,pending:currentChromosomeMetadataStatus.status==='pending'};chromosomeMetadataScope.current=scope;return()=>{if(chromosomeMetadataScope.current===scope)chromosomeMetadataScope.current=null;};},[state.genome,chromosomes,chromosomeMetadataRetry,chromosomeMetadataToken,currentChromosomeMetadataStatus.status]);
   async function openReferenceChromosome(sequence){
     if(!ownsChromosomeDescriptor(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
@@ -1487,7 +1497,7 @@ export default function App() {
                 </SettingsDestinationProvider>
                 {shownPanel === "edit" && advancedEditing ? (
                   <AdvancedRangeEditor layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
-                    onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit} reviewScope={advancedScope.scope} strand={activeStrand}
+                    onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit} reviewScope={advancedCoordinateDraft.reviewScope} coordinateDraft={advancedCoordinateDraft} strand={activeStrand}
                     editFeedback={editFeedback.descriptor} onDismissEditFeedback={editFeedback.dismiss}
                     replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject||state.browsingReference===true} mutationUnavailableReason={state.browsingReference?'Return to the working project before editing reference DNA.':null}
                     onClose={() => setAdvancedEditing(false)} onExport={() =>
