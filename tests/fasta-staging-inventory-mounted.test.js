@@ -10,7 +10,7 @@ import {transform} from 'esbuild';
 import {parseImportInWorker} from '../src/parse-import-worker.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url);let serial=0;
-for(const [name,pin]of [['../src/ImportPreview.jsx','4760dee6b34736df3c2c486fc331cf1bb1d29c61'],['../shared/import-format.js','971fdbeb016fdb7e495f1cc5f86cc4c37410a30b']]){const bytes=Buffer.from((await readFile(new URL(name,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual staged component/parser before updating pin');}
+for(const [name,pin]of [['../src/ImportPreview.jsx','7aa09839a6ff602f0d6689140b4ba091d89eb64e'],['../shared/import-format.js','971fdbeb016fdb7e495f1cc5f86cc4c37410a30b']]){const bytes=Buffer.from((await readFile(new URL(name,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual staged component/parser before updating pin');}
 const original=Array.from({length:51},(_,index)=>`>SIMULATED-same-prefix-${String(index+1).padStart(3,'0')} original-description-${index+1}\n${'ACGT'.repeat(index+1)}\n`).join('');
 const text=node=>node.children.join('');
 async function mounted(run){
@@ -34,12 +34,12 @@ test('actual multiFASTA staging exposes complete bounded named record roster bef
  await act(async()=>f.button('Previous FASTA records').props.onClick());assert.equal(rows().length,50);assert.equal(f.button('Previous FASTA records').props.disabled,true);
 }));
 test('actual all-record import retains every original identifier description and sequence without selection redesign',()=>mounted(async f=>{
- const parsed=f.parses.at(-1).value,copy=structuredClone(parsed);await act(async()=>f.button('Import previewed data').props.onClick());assert.equal(f.imports.length,1);assert.equal(f.imports[0].text,original);assert.equal(f.imports[0].format,'fasta');assert.deepEqual(f.imports[0].preview,copy);assert.deepEqual(parsed,copy);assert.equal(f.imports[0].preview.sequences.length,51);assert.equal(f.imports[0].context.workspaceId,f.props.workspaceId);
+ const parsed=f.parses.at(-1).value,copy=structuredClone(parsed);await act(async()=>f.button('Create 51 workspaces').props.onClick());assert.equal(f.imports.length,1);assert.equal(f.imports[0].text,original);assert.equal(f.imports[0].format,'fasta');assert.deepEqual(f.imports[0].preview,copy);assert.deepEqual(parsed,copy);assert.equal(f.imports[0].preview.sequences.length,51);assert.equal(f.imports[0].context.workspaceId,f.props.workspaceId);
 }));
 test('replacement staging retires original roster controls and resets original ordinal without importing',()=>mounted(async f=>{
  const next=f.button('Next FASTA records');assert.ok(next);const retired=next.props.onClick;await act(async()=>retired());
  await f.stage('>SIMULATED-replacement new-source-description\nACGTN\n');const rows=()=>f.nodes().filter(node=>node.type==='li'&&text(node).startsWith('Record '));assert.equal(rows().length,1);assert.equal(text(rows()[0]),'Record 1 · SIMULATED-replacement · 5 bases · new-source-description');await act(async()=>retired());assert.equal(rows().length,1);assert.equal(text(rows()[0]),'Record 1 · SIMULATED-replacement · 5 bases · new-source-description');assert.equal(f.imports.length,0);
- await f.render({pending:true});assert.equal(f.button('Import previewed data').props.disabled,true);assert.equal(f.button('Next FASTA records').props.disabled,true);assert.equal(f.button('Previous FASTA records').props.disabled,true);
+ await f.render({pending:true});assert.equal(f.button('Create 1 workspace').props.disabled,true);assert.equal(f.button('Next FASTA records').props.disabled,true);assert.equal(f.button('Previous FASTA records').props.disabled,true);
 }));
 test('roster callbacks cannot cross workspace ABA pending or unmount boundaries',()=>mounted(async f=>{
  const rows=()=>f.nodes().filter(node=>node.type==='li'&&text(node).startsWith('Record ')),owner=f.props.workspaceId,retired=f.button('Next FASTA records').props.onClick;

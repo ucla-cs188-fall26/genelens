@@ -1,0 +1,36 @@
+Root full110, 2026-10-25 local / 2026-10-26 UTC
+
+Runtime source d3200a99, original node --test tests/*.test.js via explicit
+Python launcher. 5679 tests: 5677 PASS, 2 FAIL, zero cancel/skip/todo,
+63447.1922ms. Exit1, environmentRestoredtrue. Original workers, retries,
+deadlines, science and resource limits unchanged. Classifier stage1, startup
+stage1, startup preload0; original server argv retained. No root runtime edits,
+build/browser/Python agent workloads during run.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-hundredtenth-integration-units-20261025-a
+
+Failure1: fasta-staging-inventory-mounted.test.js stopped before assertions at
+the old ImportPreview source pin. Reviewed exact old/new blobs4760dee6→7aa09839:
+only destination presentation import/call/text and data-import-confirm marker
+plus final label changed; worker input, preview ownership, records and onImport
+payload unchanged. Fixture now pins reviewed7aa09839 and invokes exact Create51
+workspaces / checks disabled Create1workspace after replacement. All original
+51-record descriptions/sequence/roster/pagination/pending/ABA/unmount assertions
+retained. Original FASTA plus import-copy/presentation cohort11PASS389.245ms.
+Log audits/v5-root-fasta-destination-fixture-20261025-a.log under D archive.
+This does not retroactively make the full run green.
+
+Failure2: original clean-startup persistence test exceeded5000ms (5193.0254ms).
+Captured monotonic server uptime stages, milliseconds:
+lineage-begin1585.8614; walk-end1592.7992; hash-end4051.532;
+git-root-end4459.8859; git-head-end4614.0958; git-status-end4924.4379;
+lineage-end4925.2128. This directly locates substantial synchronous startup
+source-hashing/Git work in this failing run. It does not establish a universal
+cause for earlier blank-log failures or justify weakening source identity or
+moving persistence after listen. Independent equivalence-preserving startup
+optimization review requested. Original recovery persistence case passed.
+
+Original public23770-marker classifier passed this run; intermittent classifier
+timeouts remain unresolved, and a passing sample is not a causal repair.
+Whole V5, native/device/accessibility/performance/scientific acceptance remains
+incomplete. S25 and funded canonical/Inspector chains remain isolated pending
+actual root composition, source review and appropriate verification.
