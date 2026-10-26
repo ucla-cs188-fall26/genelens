@@ -15,6 +15,9 @@ test('legacy finite JSON helper ignores extra arguments and cannot expose privat
  let probes=0;const extra=new Proxy({},{get(){probes++;throw Error('unexpected extra argument inspection');}});
  assert.deepEqual(parseBoundedFiniteJSON('{"a":1}',extra),{a:1});assert.equal(probes,0);
 });
+test('actual source wire rejects numeric and empty feature ids before any owned projection',async()=>{
+ for(const id of [17,''])await assert.rejects(readEvidenceProgress(evidenceWireResponse(url,{features:[{id,start:1,end:10,details:{}}],sourceVersion:'v1'}),{expected}),/Invalid source feature/);
+});
 function resource(extra={}){const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity,foregroundReserve:zero});return {ledger,actorId:'actor',sessionToken,isCurrent:()=>true,priority:'evidence',...extra};}
 
 test('paid decoder certifies exact original JSON arrays and releases after last retained metadata owner',async()=>{

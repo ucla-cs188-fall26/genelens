@@ -13,12 +13,12 @@ function add(...values){return integer(values.reduce((sum,value)=>sum+integer(va
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(status==='admitted'||status==='retiring')ticket.finish();}
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 const descriptor=Object.getOwnPropertyDescriptor;
-const importFields=['importDataset','vcfDataset','materializedRange','coordinatePolicy','variantRecords','anchor','start0','end0','contig','sourceScope','scope','recordCount','contigs','browsingReference','sequenceRevision','reference','segments','length','orientation','mappedSegments','mappingStatus','referenceStart','referenceEnd','affinity'];
-const importEnvironment=[[Array.prototype,['flatMap','every','some','reduce','find']],[String.prototype,['trim']],[Set.prototype,['has','add',Symbol.iterator]]].flatMap(([object,keys])=>keys.map(key=>({object,key,before:descriptor(object,key)})));
+const importFields=['importDataset','vcfDataset','materializedRange','coordinatePolicy','context','variantRecords','anchor','start0','end0','start','end','kind','contig','sourceScope','scope','recordCount','contigs','browsingReference','sequence','sequenceRevision','reference','segments','length','orientation','mappedSegments','mappingStatus','referenceStart','referenceEnd','affinity'];
+const importEnvironment=[[globalThis,['Set']],[Array.prototype,['flatMap','every','some','reduce','find']],[String.prototype,['trim']],[Set.prototype,['has','add',Symbol.iterator]]].flatMap(([object,keys])=>keys.map(key=>({object,key,before:descriptor(object,key)})));
 function environment(){
  assertTranscriptCoercionEnvironment();
  for(const key of importFields)if(descriptor(Object.prototype,key))throw unsupported();
- for(const entry of importEnvironment){const next=descriptor(entry.object,entry.key),before=entry.before;if(!next||next.value!==before.value||next.get!==before.get||next.set!==before.set)throw unsupported();}
+ for(const entry of importEnvironment){const next=descriptor(entry.object,entry.key),before=entry.before;if(!next||next.value!==before.value||next.get!==before.get||next.set!==before.set||next.writable!==before.writable||next.enumerable!==before.enumerable||next.configurable!==before.configurable)throw unsupported();}
 }
 
 /** One exact owned reference source, including its original imported metadata.
