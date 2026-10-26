@@ -1,0 +1,34 @@
+Bounded classifier context frame — API proposal, 2026-10-25
+
+Root full109 retained5626PASS2FAIL68277ms: classifier original30s timeout,
+array-load-begin+607ms, first8 frames all frozen import machinery. Startup cases
+passed under same workload; no causal attribution. This does not identify which
+module or why import was slow. Existing report discarded later frames; no current
+raw traceback recovery or package inference is claimed.
+
+Keep original8-frame OUTPUT cap and all file/line/function/package privacy fields.
+Keep original head exactly when any first8 frame is not frozen. When all first8
+are frozen, bounded lookahead within SAME first traceback section may select ONE
+later allowlisted package frame or fixed numeric-predictor.py/predict-classifier.py
+basename. Keep first7 native frames; replace eighth with first such context frame.
+This necessarily omits eighth plus intervening frames; it does not retain9 output.
+Add integer omittedBefore to that ONE record. Formatter must place an explicit
+'N observed frame records omitted' gap, not a direct contiguous arrow across it.
+No claim chosen reported filename is trusted module allocation identity.
+
+Proposed lookahead bound:64 observed syntactic faulthandler frame records total.
+Never scan a second Thread/Current thread section as if contiguous with first.
+Stop optional selection after first context candidate or64 records; preserve head
+if no candidate. Existing256-character line and8192 feed-chunk processing limits,
+13 stage records,2000 ordinary stderr tail,30s inference/5s cleanup unchanged.
+No stderr grep outside Timeout traceback, arbitrary tail inference, raw prefix,
+locals/payload, extra Python tracer/thread, prewarm, retry, imports or inference.
+Default wire/scientific operation and informative-head diagnostic output unchanged.
+
+Pure tests model original grammar: eight frozen+laterpackage/fixedscript; first7
+preserved with exact gap count; existing informative head unchanged; one candidate
+only; beyond64 no candidate; different thread cannot supply context; malformed/
+unallowlisted/traversal paths cannot supply candidate; prefix privacy and output8.
+Then fake-child existing actual timeout adapter must emit explicit gap after owned
+cleanup and preserve original30000/5000ms controls. No real process in author run.
+Implementation pending Root review; next governed run only can gain attribution.
