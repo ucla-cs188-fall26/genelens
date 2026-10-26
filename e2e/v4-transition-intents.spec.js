@@ -63,7 +63,7 @@ for(const layout of ['studio','immersive']){
   // Gene framing must retain the selected source record, not require picking
   // that absent custom track a second time or fabricate reference evidence.
   await expect(inspector.locator('h2')).toHaveText('SIMULATED gene B');await expect(inspector.locator('dd').nth(0)).toHaveText('hg38');await expect(inspector.locator('dd').nth(1)).toHaveText('chr2');await expect(inspector.locator('dd').nth(2)).toHaveText('900,003');await expect(inspector.locator('dd').nth(3)).toHaveText('900,010');
-  const retainedLink=new URL(await inspector.getByRole('link',{name:'Open in UCSC',exact:true}).getAttribute('href'));expect(retainedLink.searchParams.get('db')).toBe('hg38');expect(retainedLink.searchParams.get('position')).toBe('chr2:900003-900010');await expect(inspector.getByRole('button',{name:'Open feature sequence',exact:true})).toBeEnabled();
+  const retainedLink=new URL(await inspector.getByRole('link',{name:'Open in UCSC',exact:true}).getAttribute('href'));expect(retainedLink.searchParams.get('db')).toBe('hg38');expect(retainedLink.searchParams.get('position')).toBe('chr2:900003-900010');await expect(inspector.getByRole('button',{name:'Open editable reference sequence',exact:true})).toBeEnabled();
   const retainedOriginal=await f.read(),sourceTrack=retainedOriginal.state.tracks.find(track=>track.id==='synthetic-cross-locus');expect(sourceTrack).toMatchObject({id:'synthetic-cross-locus',source:'SIMULATED'});expect(sourceTrack.features.find(feature=>feature.id==='simulated-gene-B')).toMatchObject({id:'simulated-gene-B',name:'SIMULATED gene B',genome:'hg38',chrom:'chr2',start:900002,end:900010,source:'SIMULATED'});expect(retainedOriginal.state.sequence).toBe(input.sequence);
   // This explicit editable reference copy must use real server-authoritative
   // UCSC DNA, not the synthetic browsing-only adapter above. request.get
@@ -71,7 +71,7 @@ for(const layout of ['studio','immersive']){
   const trustedResponse=await page.request.get('/api/region?genome=hg38&chrom=chr2&start=900002&end=900010&tracks=false');expect(trustedResponse.ok(),await trustedResponse.text()).toBeTruthy();const verifiedActual=await trustedResponse.json();expect(verifiedActual).toMatchObject({genome:'hg38',chrom:'chr2',start:900002,end:900010,source:'UCSC'});expect(verifiedActual.sequence).toMatch(/^[ACGTN]{8}$/i);
   await page.route('**/api/region?**',route=>{const q=new URL(route.request().url()).searchParams;if(q.get('genome')==='hg38'&&q.get('chrom')==='chr2'&&q.get('start')==='900002'&&q.get('end')==='900010'&&q.get('tracks')==='false')return route.fulfill({json:verifiedActual});return route.fallback();});
   const created=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith('/api/workspaces'));
-  await inspector.getByRole('button',{name:'Open feature sequence',exact:true}).click();const copy=await(await created).json();
+  await inspector.getByRole('button',{name:'Open editable reference sequence',exact:true}).click();const copy=await(await created).json();
   await expect.poll(async()=>{const w=await(await page.request.get(`/api/workspaces/${copy.id}`)).json();return [w.state.genome,w.state.chrom,w.state.start,w.state.sequence,w.state.source];}).toEqual(['hg38','chr2',900002,verifiedActual.sequence,'UCSC']);
   expect((await f.read()).state.sequence).toBe(input.sequence,'Explicit feature sequence creates a copy instead of replacing the original construct');
  });

@@ -1,0 +1,54 @@
+Root S05/S13/Inspector History checkpoint, 2026-10-25
+
+Inspector chain8d69bb81→9e796888 integrated49edad9d→f36bd238. Root35PASS875.9919ms.
+Source review traced actual loadRegion one layer further: remote action opens
+EDITABLE reference, not browsing; nonempty current construct/viewer creates a
+workspace, empty owned workspace may load directly. Author corrected inference
+with5c31fb93/208408a8 integrated6643859a/d353fdfa; V5.34 correction6266bdee→01062dd3.
+Final label Openeditable reference sequence and linked scope description; local
+Frameworkingfeature unchanged. Same callbacks/disabled guards/resolveFeatureContext.
+Final original fivefiles35PASS844.974ms; log
+D:/BioLens-Verification-Archive/audits/v5-root-inspector-editable-intent-20261025-b.log
+Earlier implementation-source cohort log v5-root-inspector-intent-integration-20261025-a.log.
+
+S13 globalpause chain28ba09df→af4b9087 integratedc230df30→f085b3c2. Existing
+parent-disabled/settings.paused now names actual globalpause prerequisite;
+individual pausedRun exception retained. Same flags/callbacks/policy payloads.
+Original threefiles21PASS1068.2893ms, log
+audits/v5-root-analysis-pause-integration-20261025-a.log under D archive.
+
+Production build14.51s, original >1200kB warning retained. Native ORIGINAL
+exact-tools/Inspector coexistence6PASS24.9s: Studio+Immersive×1440/760/390px.
+Preparednote/native focus/nonoverlap/hittest/scrollwidth/framing/DNA/zeroannotations
+oracles preserved. Fixture uses actual Anchoredtext tool (Select mode has no Note
+field), exact visible commandpalette and keyboard actual Accessiblefeaturelist
+selection. These replace unavailable Studio-only tool and old source-button
+spelling; no forced/hidden click, timeout/retry/worker or product relaxation.
+Actual Frameworkingfeature sets savedcenter1030, retainsnote and Inspector.
+Evidence audits/v5-root-inspector-coexistence-browser-20261025-a and .log.
+Build audits/v5-root-inspector-pause-build-20261025-a.log under D archive.
+
+New focused external intent native2PASS10.4s, bothlayouts. Actual server/provider
+GET verifies UCSC hg38/chr2 [900002,900010)8bases; synthetic declaredfeature is
+explicitly NOT a biological annotation claim. Literal editable action creates
+new actual workspace from populated A, backend and currentpicker select its ID,
+loaded bytes/source/locus exactly match verified reference; originalA DNA and
+sourcefeature retained/noedit. No reference fake or cache timestamp change.
+Evidence audits/v5-root-inspector-reference-browser-20261025-a and .log.
+Legacy transition-intents exact remote selector literals migrated; its other
+original multi-transition/native oracles remain unmodified and not rerun here.
+
+Additional actual source defect: Inspector onHistory bypassed canonical route
+with rawsetPanel, hiding History during replay. Actual returnedbutton/App
+callbacks/ordinary-surface+authguards red/fix chainadd77935→588706a8 integrated
+5d1cf21c→d7f2858e. ONE Appcallback now activatePanel(history), replaylocal0writes
+and exactrevision; live originalview action. Reviewed4f2c18a5→52421fe5 onlythatline;
+canvasfixture now52421fe539e04f68aac705e7f43e1ec32019cef2. Fivefiles24PASS2244.946ms
+inclcanvas; log audits/v5-root-inspector-history-integration-20261025-a.log.
+This last App line postdates above productionbuild/native; actualmounted proof
+is separate, no fresh wholeApp/native acceptance inferred.
+
+Full1135830PASS4FAIL remains latest recorded full; bookmarkfixture repair11PASS
+does not retroactively greenit. Startup/classifier timing, restart-safe unknown
+references, actual funded workspace/import/history/overview producers and
+canonical/AA/Inspector activation/all26families still open. V5 remains active.
