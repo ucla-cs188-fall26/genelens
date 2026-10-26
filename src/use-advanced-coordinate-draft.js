@@ -57,6 +57,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,actorId,range,
   return change(field,String(range[field]));
  };
  const reviewIntent=intent.current;
- const reviewScope={owner:reviewIntent,isCurrent:owner=>owner===reviewIntent&&intent.current===reviewIntent&&live()};
+ const reviewOwner=useMemo(()=>({}),[reviewIntent,scope?.owner,sourceScope?.owner]);
+ const reviewScope={owner:reviewOwner,isCurrent:owner=>owner===reviewOwner&&intent.current===reviewIntent&&live()};
  return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope};
 }
