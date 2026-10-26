@@ -16,6 +16,7 @@ source=source.replace("import React,{useId} from 'react';","import React from 'r
  .replace("import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';",'const MousePointer2="i-pointer",X="i-close",ArrowUpRight="i-link",GitBranch="i-history",ChevronRight="i-right";')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import AnnotationInspection from './AnnotationInspection.jsx';",'const AnnotationInspection="test-annotation-inspection";')
+ .replace("import SavedAnnotationRegions from './SavedAnnotationRegions.jsx';",'const SavedAnnotationRegions="test-saved-regions";')
  .replace("from './TranscriptPartInspection.jsx'",`from ${JSON.stringify(actualPartInspection)}`)
  .replace("from './ObservedOriginalRecords.jsx'",`from ${JSON.stringify(actualOriginalRecords)}`)
  .replace("from './OriginalMetadataInspection.jsx'",`from ${JSON.stringify(actualMetadata)}`)
@@ -43,7 +44,8 @@ test('production inspector preserves host/resize/stats/library and unique collab
  const props=defaults(),close=()=>{},history=()=>{},region={genome:'hg38',chrom:'chr11',start:999,annotations:[{label:'Saved region'}]};props.annotationLibrary=[region];props.peers=[{user:props.user},{user:{id:'p',name:'Peer',guest:true,color:'#abcdef'}}];
  const tree=Inspector({...props,onClose:close,onHistory:history}),all=nodes(tree);
  assert.equal(tree.type,'aside');assert.equal(tree.props.className,'inspector open');assert.deepEqual(all.find(n=>n.type==='test-resize').props,{label:'properties',maxWidth:600,anchoredRight:true,persistedWidth:320});assert.equal(all.find(n=>n.props?.['aria-label']==='Close inspector').props.onClick,close);
- assert.ok(text(tree).includes('Follow your curiosity'));assert.ok(text(tree).includes('42.5%'));assert.ok(text(tree).includes('Saved region'));assert.ok(text(tree).includes('hg38 · chr11:1000'));
+ assert.ok(text(tree).includes('Follow your curiosity'));assert.ok(text(tree).includes('42.5%'));
+ const saved=all.find(n=>n.type==='test-saved-regions');assert.ok(saved);assert.equal(saved.props.regions,props.annotationLibrary);assert.equal(saved.props.regions[0],region);
  const collaborators=all.filter(n=>n.props?.className==='collaborator');assert.deepEqual(collaborators.map(n=>n.key),['u','p']);assert.ok(text(collaborators[0]).includes('(you)'));assert.ok(text(collaborators[1]).includes('Guest researcher'));assert.equal(all.find(n=>n.type==='button'&&text(n).includes('Explore version history')).props.onClick,history);
  const closed=Inspector({...props,open:false});assert.equal(closed.props.className,'inspector');assert.ok(nodes(closed).some(n=>n.props?.className==='inspector-section'),'closed presentation stays mounted');
 });

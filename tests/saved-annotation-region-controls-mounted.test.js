@@ -8,6 +8,8 @@ const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chro
 test('saved region inspection stages exact retained copy and framing as distinct explicit actions',()=>{
  let copies=0,frames=0;const scope={isCurrent:(index,value)=>index===0&&value===region,readAvailability:()=>({canCopy:true,canFrame:false})};
  return mountedChrome('SavedAnnotationRegions',{regions:[region],scope,onCopy:value=>{assert.equal(value.region,region);assert.equal(value.scope,scope);copies++;},onFrame:()=>frames++},async({env})=>{
+  assert.ok(env.nativeNodes().some(node=>node.tag==='strong'&&chromeText(node)==='hg38 · chr11:21'));
+  assert.ok(env.nativeNodes().some(node=>node.tag==='small'&&chromeText(node)==='Original annotation'));
   assert.equal(button(env,'Create editable copy'),undefined);await act(async()=>button(env,'Inspect retained region').props.onClick());
   assert.equal(copies,0);assert.equal(button(env,'Frame matching working DNA').props.disabled,true);assert.equal(button(env,'Create editable copy').props.disabled,false);
   await act(async()=>button(env,'Create editable copy').props.onClick());assert.equal(copies,1);assert.equal(frames,0);

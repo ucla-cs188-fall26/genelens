@@ -1,0 +1,35 @@
+V5 saved-region and guide constraint integration
+
+Guide candidate d6f6b7d9 integrated4a011640: four CRISPR modes have explicit
+structured scalar constraints; Update guide inputs is separate from Run.
+Lossless JSON span edits preserve unrelated exact input bytes. Solver/default
+semantics unchanged; displayed defaults checked against cover/eligibleCoverGuide.
+Root five files26PASS579.5827ms, v5-root-guide-constraints-20261025-a.log.
+Target/candidate structured editors and full per-mode acceptance remain open.
+
+Saved-region13commit candidate through63fb34eb integrated7a1b8244. Actual
+Inspector leaf, insertion-committed App ownership, private original request
+field and existing document creation workflow are wired to canonical server copy.
+Unknown requests retain the SAME operation tuple. Dedicated recovery card does
+not claim a newer region at the same list index belongs to the original request.
+Malformed original storage bytes are preserved; post-persistence source change
+refuses dispatch. Destination preserves retained DNA/reference/sequence revision
+and annotations, explicitly labels unknown original provenance, no UCSC refetch.
+Combined App blob8bcee70fa2549f944e8d548ac4acf42a400d9a8d reviewed; only
+App pin changed. Durable conflict READ/WRITE and History route preserved.
+Root seven files71PASS2474.3924ms, v5-root-saved-region-integration-20261025-a.log.
+
+Adjacent first run55P1F1307.831ms: static Inspector data-URL boundary fixture
+left new SavedAnnotationRegions relative import unresolved. Corrected explicit
+child stub and checked original library/region literal delegation. Original
+locus and label display checks now execute on actual mounted leaf, not a static
+parent tree that does not execute child components.
+Final12files64PASS1340.28ms, v5-root-guide-saved-adjacent-20261025-b.log.
+Explicit boundary plus mounted leaf9PASS306.1035ms,
+v5-root-saved-region-boundary-20261025-a.log.
+
+Production build exit0 /15.30s, v5-root-guide-saved-build-20261025-a.log.
+Existing >1200kB chunk warning retained. Evidence under
+D:/BioLens-Verification-Archive/audits/. Real saved-region browser/server copy
+and lost-response/reload acceptance remains pending, not established by fixture
+or mounted tests. Original26, source/science/device/AT/human gates remain intact.
