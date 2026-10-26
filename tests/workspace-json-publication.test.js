@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sendWorkspaceJSON,workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 function response(settings={}){const headers=new Map();return {headers,app:{get:key=>settings[key]},set(key,value){headers.set(key.toLowerCase(),value);return this;},get(key){return headers.get(key.toLowerCase());},type(value){headers.set('content-type',value);return this;},send(value){this.body=value;return this;}};}
-function actualShape(value){let objects=0,arrays=0,scalars=0,stringUnits=0,totalOwnKeys=0,maxOwnStringKeys=0,maxOwnKeyUnits=0,maxDepth=0;function walk(value,depth){if(value&&typeof value==='object'){const keys=Reflect.ownKeys(value);if(Array.isArray(value))arrays++;else objects++;totalOwnKeys+=keys.length;maxOwnStringKeys=Math.max(maxOwnStringKeys,keys.length);maxOwnKeyUnits=Math.max(maxOwnKeyUnits,keys.reduce((sum,key)=>sum+key.length,0));maxDepth=Math.max(maxDepth,depth);for(const key of keys)if(!(Array.isArray(value)&&key==='length')){if(!Array.isArray(value))stringUnits+=key.length;walk(value[key],depth+1);}}else{scalars++;if(typeof value==='string')stringUnits+=value.length;}}walk(value,1);return {objects,arrays,scalars,stringUnits,totalOwnKeys,maxOwnStringKeys,maxOwnKeyUnits,maxDepth};}
+function actualShape(value){let objects=0,arrays=0,scalars=0,stringUnits=0,totalOwnKeys=0,totalOwnKeyUnits=0,maxOwnStringKeys=0,maxOwnKeyUnits=0,maxDepth=0;function walk(value,depth){if(value&&typeof value==='object'){const keys=Reflect.ownKeys(value),units=keys.reduce((sum,key)=>sum+key.length,0);if(Array.isArray(value))arrays++;else objects++;totalOwnKeys+=keys.length;totalOwnKeyUnits+=units;maxOwnStringKeys=Math.max(maxOwnStringKeys,keys.length);maxOwnKeyUnits=Math.max(maxOwnKeyUnits,units);maxDepth=Math.max(maxDepth,depth);for(const key of keys)if(!(Array.isArray(value)&&key==='length')){if(!Array.isArray(value))stringUnits+=key.length;walk(value[key],depth+1);}}else{scalars++;if(typeof value==='string')stringUnits+=value.length;}}walk(value,1);return {objects,arrays,scalars,stringUnits,totalOwnKeys,totalOwnKeyUnits,maxOwnStringKeys,maxOwnKeyUnits,maxDepth};}
 
 test('workspace publication adds primitive source bounds without changing JSON bytes or values',()=>{
  const value={id:'workspace',state:{sequence:'ACGT',tracks:[{id:'gene',details:{'escaped\nkey':'🧬 <>&',list:Array.from({length:128},(_,index)=>index)}}]},events:[],absent:undefined};
@@ -30,4 +30,14 @@ test('publication uses existing array replacer and preserves native serializatio
 test('workspace source metadata introduces no wire depth64 or byte cap',()=>{
  let value={sequence:'ACGT'};for(let index=0;index<128;index++)value={nested:value};
  const text=JSON.stringify(value),shape=workspaceJSONShape(text);assert.equal(shape.maxDepth,129);assert.equal(shape.bytes,Buffer.byteLength(text));assert.equal(shape.objects,129);
+});
+
+test('publication captures Express escape settings before mutating getters or replacers run',()=>{
+ for(const from of [false,true])for(const kind of ['getter','replacer']){
+  const settings={'json escape':from},res=response(settings);let value={html:'<>&'};
+  if(kind==='getter')value={get html(){settings['json escape']=!from;return '<>&';}};
+  else settings['json replacer']=function(key,item){settings['json escape']=!from;return item;};
+  sendWorkspaceJSON(res,value);
+  assert.equal(res.body,from?' {"html":"\\u003c\\u003e\\u0026"}'.trim():'{"html":"<>&"}');
+ }
 });
