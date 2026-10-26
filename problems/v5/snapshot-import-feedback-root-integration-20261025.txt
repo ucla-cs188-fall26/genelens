@@ -1,0 +1,38 @@
+Root integrated checkpoint, 2026-10-25
+
+Runtime source c05028be includes snapshot record paging, exact prepared import
+destination/count copy, and linked numeric validation feedback. Original user
+dirty v4 files remain untouched and unstaged.
+
+Original author cohorts run together using installed Node v22.23.4:
+run-snapshot-record-pages-mounted, snapshot-record-pages,
+run-snapshot-click-navigation-mounted, run-snapshot-inspection,
+import-destination-copy-mounted, import-destination-presentation,
+import-preview-baseline-mounted, import-source-context,
+workspace-creation-factory, workspace-creation-account-boundaries,
+advanced-coordinate-feedback-mounted, advanced-coordinate-leaf-handoff-mounted,
+advanced-coordinate-owned-buffer-mounted, advanced-coordinate-draft-value,
+advanced-edit-review-focus-mounted (all tests/*.test.js).
+102 PASS, 0 fail/cancel/skip/todo, 1590.168ms.
+Log D:/BioLens-Verification-Archive/audits/v5-root-snapshot-import-feedback-20261025-a.log
+
+Production Vite build succeeded, 24.19s. Original >1200kB chunk warning retained.
+Build log: audits/v5-root-snapshot-import-feedback-build-20261025-a.log under
+D:/BioLens-Verification-Archive.
+
+Original e2e/v4-import-staging.spec.js: 4 PASS, 42.6s, real production server,
+Studio and Immersive. Exact final action labels now distinguish Create 2
+workspaces from Attach 1 evidence record. Both layouts invoke the existing
+visible command palette rather than an absent Immersive File menu. All original
+no-write-before-action, parser ownership, ambiguous/invalid/superseded preview,
+exact submitted text, unchanged DNA, final-record, and error assertions retained.
+Original worker/retry/deadline configuration unchanged. Browser DataTransfer
+remains synthetic delivery, not native OS drag acceptance.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-import-destination-browser-20261025-a
+Companion log uses same path with .log suffix.
+
+This does not certify all import families or snapshot/numeric native behavior.
+Other legacy import browser fixtures still need exact branch-specific action
+label migration and execution. Latest full109 remains 5626 PASS / 2 FAIL;
+focused integration does not retroactively change that result. Whole V5 remains
+incomplete, including canonical construction/loading and S25 App integration.
