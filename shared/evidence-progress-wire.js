@@ -126,7 +126,7 @@ function incompleteSnapshot(root){return frozen({features:root.features,status:'
 // invoking it. Evidence call sites and their original semantics are unchanged.
 export {legacyStrictJSON as parseBoundedFiniteJSON};
 export async function readEvidenceProgress(response,options={}){
- const {expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides}=options;
+ let {expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides}=options;
  const constructionSupport=constructionDescriptor(options,'constructionSupport')?.value;
  const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
  const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();
