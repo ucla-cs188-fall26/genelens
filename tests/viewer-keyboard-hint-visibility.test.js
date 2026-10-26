@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),postcss=require('postcss'),css=postcss.parse(await readFile(new URL('../src/v4.css',import.meta.url),'utf8')),rules=[];css.walkRules(rule=>{if(rule.selector.includes('viewer-keyboard-hint'))rules.push(rule);});
 const display=rule=>rule.nodes.find(item=>item.type==='decl'&&item.prop==='display')?.value;
 test('actual hint CSS follows keyboard viewer focus without appearing over a clicked atlas control',()=>{
- assert.ok(rules.some(rule=>rule.selector.split(',').some(selector=>selector.trim()==='.scene:focus-visible>.viewer-keyboard-hint')&&display(rule)==='block'),'keyboard-focused viewer retains its navigation cue');
+ assert.ok(rules.some(rule=>rule.selector.includes('.scene:focus-within:not(:has(:is(button,a[href],summary):focus:not(.viewer-keyboard-hint *)))>.viewer-keyboard-hint')&&display(rule)==='block'),'viewer-to-hint control focus retains its common ancestor while unrelated focused controls stay excluded');
  assert.ok(!rules.some(rule=>rule.selector.split(',').some(selector=>selector.trim()==='.scene:focus-within>.viewer-keyboard-hint')&&display(rule)==='block'),'pointer-focused atlas buttons must not reveal an overlay during their click');
  assert.ok(rules.some(rule=>rule.selector.includes('.viewer-keyboard-hint:focus-within')&&display(rule)==='block'),'preserve original direct hint focus support');
 });

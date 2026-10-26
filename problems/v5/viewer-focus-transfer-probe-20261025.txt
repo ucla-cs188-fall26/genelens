@@ -1,0 +1,33 @@
+One leased native setContent CSS/DOM probe, 2026-10-25
+node problems/v5/probe-viewer-focus-transfer-20261025.mjs
+Terminalexit0,1.0644709seconds. browser.close awaited in finally.
+No actual application server/build/scene/native suite was run by this agent.
+
+Original focus-visible variant:
+Viewer keyboard Tab: active=scene, sceneFocusVisible=true, hintdisplay=block.
+Then reset.focus(): active=BODY, sceneFocusVisible=false, hintdisplay=none.
+Pointer atlas click: active=atlas-chromosome-label, hintdisplay=none, activations1.
+
+Common ancestor focus-within excluding focused native controls OUTSIDE hint:
+Viewer keyboard Tab: active=scene, sceneFocusVisible=true, hintdisplay=block.
+Then reset.focus(): active=reset, sceneFocusVisible=false, hintdisplay=block.
+Pointer atlas click: active=atlas-chromosome-label, hintdisplay=none, activations1.
+
+Explicit keyboard-cue attribute variant likewise preserved reset/block and
+pointer atlas activation1/none. It required extra focus/pointer lifecycle state;
+the narrow source fix uses the tested common-ancestor selector instead.
+This fixes the observed atlas native-control and reset transfer. It does not
+claim every canvas-pointer/display interaction was newly investigated.
+
+Actual application baseline remains root six atlas cases failed /12 guide
+groupB passed; focus-visible's SECOND visibility assertion failed after reset
+focus, not its initial viewer-focus cue. Earlier Studio390 failure before hints
+is the original pointer-focus overlay case. Both baseline receipts remain red.
+
+Source CSS plus actual App keyboard-adjacent tests11PASS421.5794ms.
+Native fixture retains bounded focus observations and genuine Tab/reset actions,
+all24label hits/card/content/nonoverlap/scroll/resize/draft/source checks.
+Immersive chrome intentionally overlays full viewport in V5: its equivalent
+geometry checks assert within viewport and unobscured targets/card nonoverlap,
+not the obsolete assumption that header occupies space above the scene.
+Corrected actual application native cases remain UNRUN at this checkpoint.
