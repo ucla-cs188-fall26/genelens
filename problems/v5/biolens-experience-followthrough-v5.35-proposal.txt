@@ -116,3 +116,11 @@ S26 Invitation/resume/private focus implemented; current-mode/platform accurate 
 Next actual work should repair a source-backed behavior or verify original gates,
 not generate more specification versions in place of interaction. Small S03 wording
 is a bounded next implementation; larger S05/S25 protocols need current source review.
+
+S03 narrow implementation status, 2026-10-25
+The assembly-name source gap above now has isolated same-authority candidate
+43c6f8cc after actual mounted4P1F baseline. Reference assembly label + linked browse/
+working-DNA scope; exact existing option IDs/callback/producer semantics retained.
+Five original/new focused files33PASS703.1126ms. Two original native selector-only
+migrations8a048d4d authored UNRUN. This is not full S03 or all26 acceptance. See
+reference-assembly-label-review-20261025.txt; no new product criterion introduced.

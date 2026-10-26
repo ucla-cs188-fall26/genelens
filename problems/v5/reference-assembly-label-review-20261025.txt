@@ -1,0 +1,39 @@
+﻿S03 reference assembly selector - 2026-10-25
+
+Base rootd7f2858e. Independent source-backed V5.35 proposal751638ce keeps original
+26surface scope, separates implemented slices from actual source gaps/evidence-only
+requirements. Narrow S03 same-authority source correction follows original audit:
+Select organism actually selected assembly IDs; Human GRCh37 and Human GRCh38 are
+same organism, different reference assemblies.
+
+Actual producer checked to the action boundary (not merely function name):
+workspace-navigation.js organismChange chooses actual organisms[].id defaultChr and
+calls navigate, which dispatches browse, not loadRegion. Working DNA retained.
+ONE production WorkspaceCollectionSidebar.jsx now says Reference assembly / Select
+reference assembly and links exact same select to visible browsing/working-DNA
+scope text via actual React useId. Custom-DNA text asks to choose an assembly;
+no unavailable reference promise. Original onOrganismChange(e.target.value), exact
+option IDs/labels/value, private stores/guards/callbacks/source fetching unchanged.
+No App/pins/model/transport edits.
+
+Actual mounted parent baseline d289c37b4PASS1FAIL446.1225ms. Existing child boundaries
+resize/picker/evidence/status controlled; actual parent hooks and original callbacks
+execute. Same-species hg19/hg38 case verifies exact original option IDs/labels,
+selected value, linked scope text, no render action and unchanged explicit callback.
+Source43c6f8cc first5PASS255.4261ms. Original static controlled parent callback test
+only changes exact aria-label selector; every old workspace/source/evidence/ownership
+assertion remains. Native8a048d4d changes TWO selector literals only in original
+v4-chromosome-metadata-ownership and v4-evidence-archive; full original options,
+source/assembly/state/payload/working-DNA assertions, configs/deadlines unchanged.
+No browser executed or actual OS/AT/geometry evidence inferred.
+
+Final FIVE inspected nonserver files33PASS0FAIL703.1126ms:
+ tests/workspace-sidebar-header-boundaries.test.js
+ tests/transition-intent-handlers.test.js
+ tests/pending-navigation-replay-ownership.test.js
+ tests/reference-picker-availability.test.js
+ tests/immersive-panel-clearance-mounted.test.js
+Logs reference-assembly-label-{baseline,first,expanded}.log under
+D:/BioLens-Verification-Archive/audits. No server/build/Python/native/heavy jobs.
+All original S03 independent layer/source retrieval/selected-loaded distinction and
+all26 science/LOAD/device/AT/human gates remain open as originally specified.
