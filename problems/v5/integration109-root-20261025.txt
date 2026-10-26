@@ -1,0 +1,44 @@
+Root full109,2026-10-25 local /2026-10-26 UTC
+
+Source4e83f045. Original node --test tests/*.test.js through explicitPython
+launcher:5628tests,5626PASS2FAIL,0cancel/skip/todo,68276.9342ms. Result
+passedfalse/exit1/environmentRestoredtrue. Original workers/deadlines/retries/caps
+and scientific inputs unchanged. Classifier stage flag1, server startup stage1,
+startup PRELOAD0: original server child argv retained, no prewarm/cache/import
+environment/model changes. Evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-hundredninth-integration-units-20261025-a
+
+Failure1 existing public23770-marker VCF classifier30s timeout. Last verified
+array-load-begin+607.003ms, top8 sampled frames all frozen loader: native
+create_module1317/module_from_spec813/_load_unlocked921 etc. No allowed package
+path in retained head; new package attribution cannot reconstruct discarded deeper
+frames. This locates sampled extension/module loading, not a proven specific
+module/dependency cause or science-math failure. Next bounded attribution proposal
+must retain8 output cap and explicitly label any omitted middle frames.
+
+Failure2 genome-upstream-transport module stopped before assertions: old exact
+error-boundary regex required direct adjacency to server.listen, now separated
+by literal listen-request diagnostic marker. Root fixture now allows ONLY that
+known optional marker while capturing exact unchanged registered error handler.
+Original HTTP status/retry/cache/cancellation assertions retained. Focused26PASS,
+246.607ms at D:/BioLens-Verification-Archive/audits/v5-root-upstream-boundary-diagnostic-fixture-20261026-a.log
+This focused repair is not successful full-suite acceptance.
+
+Original startup persistence cases passed in this full run. Earlier focused
+preload-observed2FAIL retained: first only preload50ms then timeout; second
+preload22ms/lineage-begin3723ms then timeout. Separate stage-only original argv
+comparison1PASS1FAIL6614ms retained: failed clean startup lineage-begin263ms,
+no end by original5s; recovery startup passed1444ms. Fine lineage stages replace
+redundant markers within SAME14-record cap, preserve original source traversal/
+hash bytes/order/git branch/status/errors and persistence-before-listen behavior.
+Root fine pure15PASS244.23ms and actual finer startup2PASS1633.986ms are not
+proof intermittent issue resolved. Observation/possible preload effect qualified.
+Evidence logs under audits:
+v5-root-startup-observed-20261025-a.log
+v5-root-startup-stage-only-20261025-a.log
+v5-root-startup-fine-phases-integration-20261025-a.log
+v5-root-startup-lineage-observed-20261025-a.log
+
+S12 numeric native8PASS32.4s and focused120PASS retained, see numeric-root receipt.
+Full109 is not green; original all26/scientific/performance/device/AT/human and
+canonical constructor/prepared Inspector/resource-funding work remain open.

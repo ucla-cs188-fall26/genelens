@@ -1,0 +1,62 @@
+Root numeric integration,2026-10-25 local
+
+Original raw coordinate source/API integrated through target/form correction.
+Parent always mounts useAdvancedCoordinateDraft after actual advancedScope.
+Actual rawSetRange is the sole numeric commit delegate; existing wrapped setter
+is NOT reused. App passes SAME returned coordinateDraft and its reviewScope.
+Metadata-only source key excludes sequence bytes and arbitrary objects; captured
+physical source identity excludes presentation/modal lifetime. READ/review opening
+still captures actual modal/session/source/selection context and stays strict.
+
+Original opaque write receipt is minted BEFORE setter entry. Raw text retention
+needs exact private numeric-target receipt+committed pair echo; preparation stays
+on original FULL intent/receipt and actual producer. One pending explicit Review
+is not a DNA mutation queue. Actor mismatch/missing actor cannot seed raw under
+another account. Reentrant field replacement/raw receipt ABA/source reset while
+READ unavailable all retire/hide old raw correctly. Observer interruption is
+sticky before reentrant READ calls; denied/consumed/superseded/unmounted cleanup
+retained. Same-key fallback and normal actual source-event key are distinguished.
+
+Root source merges preserved existing f.onReadCurrent/ref observer test seams,
+explicit reference unavailable reason and comparison DNA wrapping. Root thirteen
+file App/canvas/browsed/original numeric cohort109PASS2695.146ms before later
+target/form correction. Earlier partial-source94PASS1521ms and source-reset
+95PASS1371ms are not final App proof. Relevant logs under
+D:/BioLens-Verification-Archive/audits/v5-root-numeric-{integration,app-integration}-20261025-*.log
+
+Native A c3daf654 fresh build24.62s: original ownership4PASS; new numeric4FAIL,
+2.0min. Raw-/2e/cross-close/Escape and ordinary Enter checks passed. Failure was
+AFTER comparison Cancel at line27, not immediately after Enter. Actual cause:
+replacementDNA input used original shared full intent wrap, which numeric reset
+mistook for coordinate target change. Original full generation retirement must
+remain; raw numeric text must survive form-only replacement change.
+Actual leaf counterexamples ca401a24 reproduced both raw exponent and incomplete
+text loss; new private target API missing-method tests failed honestly first.
+Source d2f81125 +App4e83f045 introduces private target-only epoch/captures distinct
+from original full owner/tokens. Generic target wrappers/invalidate/own writes
+advance BOTH; wrapForm(rawSetEditSequence) advances ORIGINAL full counter only.
+Raw TEXT retention uses target token/receipt; all callback/live/request/producer
+admission and pending prepare still use FULL proofs. Form input during held own
+echo retains text but cancels old pending prepare. No equal-range authority grant.
+Root fifteen-file original/new/App cohort120PASS2364.2445ms:
+D:/BioLens-Verification-Archive/audits/v5-root-numeric-target-integration-20261025-a.log
+Reviewed App blob09dc930ef352960b2ae4d523e6cddda7e12cd035.
+
+Native B4e83f045 fresh build22.16s:8PASS32.4s, SAME native A oracles unchanged.
+Studio/Immersive x+/− raw drafts: exact-/2e across close/reopen, Escape reverts
+current field without closing editor, Enter/exponent and wheel behavior, replacement
+change/Cancel retains3e0, one Insert ignores invalid unused End without erasing it,
+current visible focused comparison, Cancel literal return, no edit before Confirm,
+one exact confirmed forward-working payload (explicit+7/TT,explicit−5/AA).
+These are deliberately typed different forward-working examples, NOT automatic
+strand conversion. No claim OS IME/device testing from these browser cases.
+Original four target guards also pass: pending/disjoint refusal, explicit contiguous
+confirmation, original precise payload/DNA and default/saved900 geometry.
+Evidence directories retain A failures and B original artifacts:
+D:/BioLens-Verification-Archive/audits/v5-root-numeric-owned-browser-20261025-{a,b}
+Original120s/20s/one worker/no retries; no forceclick/oracle reduction.
+
+Remaining local UX: invalid Enter/blur needs linked explanation (source review,
+not mutation defect). Full109 outcome recorded separately. Original all26/science/
+performance/native/device/AT/human acceptance and larger funding/Inspector lanes
+remain open; no full goal completion claim.

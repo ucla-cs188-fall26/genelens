@@ -10,7 +10,7 @@ import vm from 'node:vm';
 // opening a server. This establishes the caller-visible status, not just an
 // assertion about an unconsumed error property.
 const index=await fs.readFile(new URL('../server/index.js',import.meta.url),'utf8');
-const boundary=index.match(/app\.use\((\(err, req, res, next\) => \{[\s\S]*?\n\})\);\r?\nserver\.listen/);
+const boundary=index.match(/app\.use\((\(err, req, res, next\) => \{[\s\S]*?\n\})\);\r?\n(?:markStartupStage\('listen-request'\);\r?\n)?server\.listen/);
 assert.ok(boundary,'exact root error boundary is available');
 const rootErrorBoundary=vm.runInNewContext(`(${boundary[1]})`,{console:{error(){}}});
 function rootResponse(error){let status,body;const response={status(value){status=value;return this;},json(value){body=value;return this;}};rootErrorBoundary(error,{path:'/api/track'},response,()=>assert.fail('terminal error boundary'));return {status,body};}
