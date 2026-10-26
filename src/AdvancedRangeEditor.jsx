@@ -11,6 +11,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   const composing=useRef(new Set()),pendingCoordinates=useRef(null),[coordinateNotice,setCoordinateNotice]=useState(null);
   const coordinateErrorId=useId(),[coordinateErrors,setCoordinateErrors]=useState(null);
+  const coordinateFeedbackOwner=useMemo(()=>({}),[coordinateDraft?.sourceOwner,coordinateDraft?.start,coordinateDraft?.end,range.start,range.end]);
   const eventOwner=useMemo(()=>({}),[reviewScope?.owner,mutationDisabled,shownPanel,replacementDNA,strand,range.start,range.end,review.ready]),committedEvent=useRef(null);
   useInsertionEffect(()=>{committedEvent.current=eventOwner;return()=>{if(committedEvent.current===eventOwner)committedEvent.current=null;};},[eventOwner]);
   const disposePending=()=>{const pending=pendingCoordinates.current;pending?.dispose?.();pendingCoordinates.current=null;};
@@ -29,7 +30,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
     const first=check('start','start'),last=mode==='insert'?null:check('end','end');
     const parsed=coordinateDraftRange({start:coordinateDraft.start,end:coordinateDraft.end,length:sequence.length,mode});
     if(parsed.status==='invalid'&&first.status==='ready'&&last?.status==='ready')errors.end='End must be at or after Start.';
-    if(parsed.status!=='ready'){if(coordinatesCurrent())setCoordinateErrors({owner:eventOwner,...errors});return false;}
+    if(parsed.status!=='ready'){if(coordinatesCurrent())setCoordinateErrors({owner:coordinateFeedbackOwner,...errors});return false;}
     return true;
   };
   const commitCoordinates=()=>{
@@ -53,8 +54,8 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
   };
   const coordinateProps=field=>coordinateDraft?{
     type:'text',inputMode:'numeric',value:coordinateDraft[field],
-    'aria-invalid':coordinateErrors?.owner===eventOwner&&!!coordinateErrors[field]||undefined,
-    'aria-describedby':coordinateErrors?.owner===eventOwner&&coordinateErrors[field]?coordinateErrorId+'-'+field:undefined,
+    'aria-invalid':coordinateErrors?.owner===coordinateFeedbackOwner&&!!coordinateErrors[field]||undefined,
+    'aria-describedby':coordinateErrors?.owner===coordinateFeedbackOwner&&coordinateErrors[field]?coordinateErrorId+'-'+field:undefined,
     onChange:event=>{if(event.currentTarget&&event.target!==event.currentTarget)return;if(review.fieldsReady&&coordinateDraft.change(field,event.target.value))clearCoordinateFeedback();},
     onCompositionStart:()=>{if(review.fieldsReady&&coordinateDraft.retireReview()){composing.current.add(field);disposePending();}},
     onCompositionEnd:()=>{if(review.fieldsReady&&coordinateDraft.retireReview())composing.current.delete(field);},
@@ -151,8 +152,8 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                             />
                           </label>
                         </div>
-                        {coordinateDraft&&<div role={coordinateErrors?.owner===eventOwner&&(coordinateErrors.start||coordinateErrors.end)?'status':undefined} tabIndex={coordinateErrors?.owner===eventOwner&&(coordinateErrors.start||coordinateErrors.end)?0:undefined} style={{height:'2.8em',overflowY:'auto'}}>
-                          {coordinateErrors?.owner===eventOwner&&<><span id={coordinateErrorId+'-start'}>{coordinateErrors.start}</span>{coordinateErrors.start&&coordinateErrors.end&&' '}<span id={coordinateErrorId+'-end'}>{coordinateErrors.end}</span></>}
+                        {coordinateDraft&&<div role={coordinateErrors?.owner===coordinateFeedbackOwner&&(coordinateErrors.start||coordinateErrors.end)?'status':undefined} tabIndex={coordinateErrors?.owner===coordinateFeedbackOwner&&(coordinateErrors.start||coordinateErrors.end)?0:undefined} style={{height:'2.8em',overflowY:'auto'}}>
+                          {coordinateErrors?.owner===coordinateFeedbackOwner&&<><span id={coordinateErrorId+'-start'}>{coordinateErrors.start}</span>{coordinateErrors.start&&coordinateErrors.end&&' '}<span id={coordinateErrorId+'-end'}>{coordinateErrors.end}</span></>}
                         </div>}
                         <label className="field-label">
                           Replacement / inserted sequence
