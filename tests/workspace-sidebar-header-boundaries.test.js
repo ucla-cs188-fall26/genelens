@@ -100,3 +100,10 @@ test('App keeps workspace-switch order, reference navigation and source-scoped e
  assert.match(app,/unresolvedResume=\{unresolvedResume\?\.workspaceId===work\?\.id\?unresolvedResume:null\}/);
  assert.match(app,/onRename=\{\(\)=>workspaceCommands.invoke\('workspace.rename'\)\}/);assert.match(app,/renameCommand=\{workspaceCommands.resolve\('workspace.rename'\)\}/);
 });
+
+test('reference selector names assembly scope and preserves same-species assembly IDs and original callback',async()=>{
+ const calls=[],props={...sidebarProps(),assembly:'hg19',organisms:[{id:'hg19',name:'Human',scientific:'Homo sapiens',assembly:'GRCh37'},{id:'hg38',name:'Human',scientific:'Homo sapiens',assembly:'GRCh38'}],onOrganismChange:value=>calls.push(value)};
+ const nodes=all(await sidebarTree(props)),picker=nodes.find(node=>node.type==='select'&&node.props.value==='hg19');assert.ok(picker);assert.equal(picker.props['aria-label'],'Select reference assembly');assert.ok(text(nodes.find(node=>node.props?.className==='sidebar-section')).includes('Reference assembly'));
+ const linked=nodes.filter(node=>(picker.props['aria-describedby']||'').split(/\s+/).includes(node.props?.id));assert.match(linked.map(text).join(' '),/browsed reference assembly/);assert.match(linked.map(text).join(' '),/working DNA stays in its workspace/);
+ assert.deepEqual(all(picker).filter(node=>node.type==='option').map(node=>[node.props.value,text(node)]),[['hg19','Human · GRCh37'],['hg38','Human · GRCh38']]);assert.deepEqual(calls,[]);picker.props.onChange({target:{value:'hg38'}});assert.deepEqual(calls,['hg38']);assert.equal(props.assembly,'hg19');
+});
