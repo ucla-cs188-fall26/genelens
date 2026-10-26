@@ -1,0 +1,49 @@
+﻿Guide constraints S14 group-A source audit and implementation, 2026-10-25
+
+Original basis specs/v5/biolens-menu-audit-v5.txt S14: common selected-target
+operations need structured forms; preserve arbitrary advanced JSON, imported
+ownership, explicit run, original exact inputs/result/model exports. Source audit
+found actual PrimerPreparationFields for primer/multiplex-pcr but no structured
+field editor for population-crispr/crispr/minimal-guides/multiplex-crispr.
+
+This checkpoint adds explicit Update guide inputs, separate from Run. Actual
+server/optimization.js cover and shared/guide-eligibility.js determine fields:
+maxGuides, spacing, gcMin/gcMax, maxOffTarget, explicit genome-wide uniqueness;
+lambda/gamma only crispr/multiplex-crispr; populationCoverage/minEfficiency only
+population-crispr. Defaults are hints and never inserted on opening. Arbitrary
+Advanced JSON remains fully available; solver validation and server semantics
+are unchanged. Population compatibility review remains its existing gate.
+
+Shared original JSON scanner extracted unchanged from primer-input-fields into
+lossless-json-object; primer uses same scanner and original patch implementation.
+Guide changes replace only deliberate scalar spans, retain every unrelated byte
+including large integer spellings, unknown/duplicate unrelated keys, target and
+candidate arrays. Edited duplicate keys or ambiguous GC bound fail closed.
+Atomic multi-field validation failure preserves original entire input text.
+
+Actual private input receipt and actor epoch captured in useGuideInputScope;
+committed owner plus exact original store receipt/value checked before and after
+notification, including asynchronous notification. Same-turn raw A/B/A, actor,
+source/owner/mode/permission retirement cannot borrow new input. Form partial
+numeric text stays local; no optimization or DNA action exists on the form.
+
+Verification:
+Initial attempt:12PASS2FAIL104.5ms solely missing React resolution in fresh
+isolated worktree. Existing root node_modules linked as junction; no install.
+Original/new helper+leaf4files19PASS412.4371ms after dependency link.
+Final helper+leaf+actual parent+original primer5files26PASS2434.1307ms.
+Adjacent10files64PASS1209.2099ms, includes original all18 example review/open-
+sequence controls, optimizer lifecycle, live tool permissions, source/invocation
+and population readiness. No server, Python, solver, build or browser run.
+Logs D:/BioLens-Verification-Archive/audits/v5-guide-form-agent-{light,adjacent}-20261025-*.log.
+
+Remaining original groupA requirements and evidence limits:
+- Four guide modes still use Advanced JSON for target coverage and supplied
+  candidate/conflict tables. This checkpoint is scalar constraints, not a claim
+  that every common selected-target field or all18 forms are complete.
+- Primer and multiplex-PCR existing structured form and original legacy tests
+  pass; their full selected-target native device/IME/source matrices remain.
+- Real guide solver/output/model/export scientific behavior was not executed here.
+  Existing producer/source/Run/result/export callbacks remain unchanged by diff.
+- New actual browser layout/focus/native interaction for guide form is unrun.
+- No all18 acceptance, performance, scientific calibration or AT/human claim.
