@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {acquireEvidenceConstructionSupport,retainEvidenceConstructionBounds,readEvidenceProgress,parseBoundedFiniteJSON} from '../shared/evidence-progress-wire.js';
 import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
 import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
+import {createEvidenceBudgetedReader} from '../src/evidence-budgeted-reader.js';
+import {fetchEvidenceProgress} from '../src/evidence-progress-client.js';
+import {readEvidenceOwnershipConstructionBounds} from '../src/evidence-payload-ownership.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const capacity={readers:1,transientBytes:50000,retainedBytes:50000,rowSlots:1000,keySlots:1000};
 const expected={source:{assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'a',sourceTrack:'a',sample:null,snapshotId:null},chrom:'chr1',start:0,end:16,requestedSourceVersion:null};
@@ -82,4 +85,18 @@ test('constructor qualification adds no JSON accessor probes to unchanged legacy
   assert.equal(result.status,'complete');assert.ok(legacyProbes>0);assert.equal(probes,legacyProbes);
  }finally{Object.defineProperty(JSON,'parse',descriptor);context.release();}
  assert.deepEqual(scope.ledger.diagnostics().used,zero);
+});
+
+test('actual owned reader preserves complete scientific result when optional metadata cannot fit',async()=>{
+ const actualCapacity={readers:1,transientBytes:8192,retainedBytes:32768,rowSlots:128,keySlots:256};
+ const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:actualCapacity,foregroundReserve:zero});
+ const scope={ledger,actorId:'actor',sessionToken},factory=createEvidenceBudgetedReader({...scope,resourceLedger:ledger,isCurrent:()=>true,request:fetchEvidenceProgress,resourcePolicy:{priority:'evidence',reservation:actualCapacity,preparationSupport:true}});
+ const originalFetch=globalThis.fetch;globalThis.fetch=async input=>evidenceWireResponse(input,{features:[{id:'a',start:1,end:10,details:{exonStarts:'1',exonEnds:'10'}}],sourceVersion:'v1'});
+ let lease,ownership;
+ try{
+  lease=factory.acquire({intent:{id:'a',source:'UCSC',sourceTrack:'a',assembly:'hg38',type:'genePred'},assembly:'hg38',chrom:'chr1',tile:{start:0,end:16}});
+  const result=await lease.ready;assert.equal(result.status,'ready');assert.equal(result.features.length,1);
+  ownership=lease.takeResultOwnership();assert.ok(ownership);assert.equal(readEvidenceOwnershipConstructionBounds(ownership,scope),null);
+ }finally{ownership?.release();lease?.release();factory.dispose();globalThis.fetch=originalFetch;}
+ assert.deepEqual(ledger.diagnostics().used,zero);assert.equal(ledger.diagnostics().waiting,0);
 });
