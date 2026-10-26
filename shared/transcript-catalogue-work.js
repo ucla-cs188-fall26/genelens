@@ -11,11 +11,12 @@ const objectPrototype=Object.prototype,arrayPrototype=Array.prototype;
 const parserPrototypes=[objectPrototype,arrayPrototype,String.prototype,Number.prototype,Boolean.prototype];
 const parserFields=['structuralAnnotation','format','model','details','transcriptModel','schema','exonStarts','exonEnds','cdsStart','cdsEnd','transl_table','name','version','chrom','genome','assembly','strand','cdsStartStat','cdsEndStat','proteinIdentity','verifiedAccession','verified','accession','accessionSource','source','accessionVersion','recordId','id'];
 const methodGroups=[
- [globalThis,['Number','String','Boolean','Object','Array']],
+ [globalThis,['Number','String','Boolean','Object','Array','RegExp']],
  [arrayPrototype,['join','toString','map','filter','constructor','at','push','pop','includes',Symbol.iterator]],
  [objectPrototype,['toString','valueOf']],
  [String.prototype,['split','slice','toUpperCase']],
  [Number,['isFinite','isSafeInteger']],
+ [RegExp.prototype,['test','exec']],
  [Object,['hasOwn','defineProperty','freeze','getOwnPropertyDescriptor','getPrototypeOf']],
  [Array,['isArray']],
  [Reflect,['ownKeys']],
