@@ -7,6 +7,13 @@ import {createWorkspaceAuthTransitions} from '../src/workspace-auth-transitions.
 
 function clock(){const pending=new Map();let serial=0;return {pending,setTimer(fn,ms){assert.equal(ms,20000);pending.set(++serial,fn);return serial;},clearTimer(id){pending.delete(id);}};}
 async function until(predicate){for(let i=0;i<30&&!predicate();i++)await Promise.resolve();assert.ok(predicate());}
+
+test('original saved-read deadline includes publication admission and prevents a late grant from starting fetch',async()=>{
+ const timer=clock();let resolve,signal,requests=0;
+ const read=createSavedWorkspaceRequest({...timer,preparePublication:input=>{signal=input;return new Promise(yes=>resolve=yes);},request:async()=>{requests++;return {id:'A'};}});
+ const pending=read('/workspaces/A');await until(()=>resolve);assert.equal(signal.aborted,false);timer.pending.values().next().value();
+ await assert.rejects(pending,{name:'SavedWorkspaceReadTimeout'});assert.equal(signal.aborted,true);resolve({});await Promise.resolve();await Promise.resolve();assert.equal(requests,0);assert.equal(timer.pending.size,0);
+});
 test('actual established saved-read caller settles a stalled read and rejects its late result',async()=>{
  const timer=clock(),work={id:'A',revision:1},workRef={current:work},statuses=[];let resolve,accepted=0;
  const read=createSavedWorkspaceRequest({...timer,request:()=>new Promise(yes=>{resolve=yes;})});

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {readSavedWorkspaceRequest} from './saved-workspace-request.js';
+import {readSavedWorkspaceRequest,createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 
 // Presentation ownership only: no document cache, save queue or retry timer.
@@ -14,10 +14,17 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
     const current=()=>owner.current.request===token&&baseCurrent(options)&&(!options.isCurrent||options.isCurrent())&&owner.current.request===token&&baseCurrent(options);
     if(!baseCurrent(options)||options.isCurrent&&!options.isCurrent())return {status:'obsolete'};
     owner.current.request?.sourceController?.abort();owner.current.request=token;owner.current.issue=null;setStatus({status:'reading',workspaceId:options.workspaceId});
-    let publication;
+    let publication,clearDeadlineSignal;
     try{
-      if(publicationOwner!==undefined){if(!publicationOwner)throw Object.assign(Error('Workspace publication resources are pending.'),{name:'UnpreparableInputError'});publication=await publicationOwner.beginRead({workspaceId:options.workspaceId,isCurrent:current,signal:sourceController.signal});}
-      const workspace=await request('/workspaces/'+options.workspaceId,publication);
+      const ownedRequest=publicationOwner===undefined?request:createSavedWorkspaceRequest({
+        preparePublication:async signal=>{
+          if(!publicationOwner)throw Object.assign(Error('Workspace publication resources are pending.'),{name:'UnpreparableInputError'});
+          const stop=()=>sourceController.abort();signal.addEventListener('abort',stop,{once:true});clearDeadlineSignal=()=>signal.removeEventListener('abort',stop);if(signal.aborted)stop();
+          publication=await publicationOwner.beginRead({workspaceId:options.workspaceId,isCurrent:current,signal:sourceController.signal});return publication;
+        },
+        ...(request===readSavedWorkspaceRequest?{}:{request:(url,_body,options)=>request(url,options.workspacePublication)}),
+      });
+      const workspace=await ownedRequest('/workspaces/'+options.workspaceId);
       if(!current())return {status:'obsolete'};
       if(workspace?.id!==options.workspaceId)throw new Error('The saved workspace does not match the requested workspace.');
       if(publication!==undefined&&!isWorkspacePublicationCandidate(workspace,publication))throw Object.assign(Error('Saved workspace has no original owned source publication.'),{name:'UnpreparableInputError'});
@@ -33,6 +40,7 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
       setStatus({status:'unavailable',workspaceId:options.workspaceId,message:error.message,httpStatus:error.status});
       return {status:'unavailable',error};
     }finally{
+      clearDeadlineSignal?.();
       if(publication!==undefined)publicationOwner.finishRead(publication);
       token.pending=false;
       if(owner.current.request===token&&!current()){owner.current.request=null;owner.current.issue=null;if(owner.current.alive)setStatus(null);}
