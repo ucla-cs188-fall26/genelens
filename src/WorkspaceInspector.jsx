@@ -64,7 +64,6 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                       Open in UCSC
                       <ArrowUpRight size={14} />
                     </a>}
-                    {featureContext.status!=='available'&&<p role="status">{featureContext.reason}</p>}
                     <button
                       disabled={!featureAction.available}
                       aria-describedby={featureAction.reason?featureActionId:undefined}
@@ -72,7 +71,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                     >
                       {featureAction.label}
                     </button>
-                    {featureAction.reason&&<p id={featureActionId}>{featureAction.reason}</p>}
+                    {featureAction.reason&&<p role="status" id={featureActionId}>{featureAction.reason}</p>}
                   </div>
                 ) : (
                   <div className="inspector-empty">
