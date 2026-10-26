@@ -44,6 +44,15 @@ test('clones, arbitrary objects, another scope and uncommitted responses cannot 
  }finally{if(cap)f.owner.finishRead(cap);f.cleanup();other.cleanup();globalThis.fetch=original;}
 });
 
+test('a source cap cannot be used for POST, another workspace, a list or a query',async()=>{
+ const f=fixture(),original=globalThis.fetch;let cap,fetches=0;
+ try{
+  cap=await f.begin();globalThis.fetch=async()=>{fetches++;return response(makeWorkspace());};
+  for(const [url,body]of [['/workspaces/A',{}],['/workspaces/B',undefined],['/workspaces',undefined],['/workspaces/A?copy=1',undefined]])await assert.rejects(api(url,body,{workspacePublication:cap}),/exact original workspace GET/);
+  assert.equal(fetches,0);f.owner.finishRead(cap);cap=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);f.cleanup();globalThis.fetch=original;}
+});
+
 test('reader grant is captured before headers and stays debited until aborted native fetch settles',async()=>{
  const f=fixture(),original=globalThis.fetch,gate=deferred();let cap,pending,signal;
  try{
@@ -62,6 +71,14 @@ test('bad metadata, truncated bodies and wrong identity refuse publication and s
    assert.deepEqual(f.governor.diagnostics().used,zero);assert.equal(f.owner.prepareAccept(makeWorkspace()),null);
   }
  }finally{f.cleanup();globalThis.fetch=original;}
+});
+
+test('original HTTP status, server message and retry hint survive funded non-workspace error JSON',async()=>{
+ const f=fixture(),original=globalThis.fetch;let cap;
+ try{
+  cap=await f.begin();const text=JSON.stringify({error:'Saved workspace is not available yet. Retry reading the saved workspace.'});globalThis.fetch=async()=>new Response(text,{status:503,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text)),'Retry-After':'1'}});
+  await assert.rejects(api('/workspaces/A',undefined,{workspacePublication:cap}),error=>error.status===503&&error.message===JSON.parse(text).error&&error.retryAfterMs===1000);f.owner.finishRead(cap);cap=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);f.cleanup();globalThis.fetch=original;}
 });
 
 test('source enumeration yields within its original grant and source retirement during a slice publishes nothing',async()=>{

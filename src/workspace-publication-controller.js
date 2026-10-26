@@ -1,0 +1,63 @@
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
+import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
+
+const abort=()=>new DOMException('Workspace publication session retired.','AbortError');
+function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});return {promise,resolve,reject};}
+function wait(value,signal){
+ const observed=Promise.resolve(value);if(signal?.aborted){observed.catch(()=>{});return Promise.reject(abort());}
+ return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal?.addEventListener('abort',stop,{once:true});observed.then(result=>{signal?.removeEventListener('abort',stop);signal?.aborted?reject(abort()):resolve(result);},error=>{signal?.removeEventListener('abort',stop);reject(error);});});
+}
+
+// One committed App mount, actual auth refs, and the SAME aggregate governor.
+// No source object registration: only the original native API producer can mint
+// candidates. Source support remains separately work/load/member qualified.
+export function createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy,schedule,workQuantum}={}){
+ let alive=true,binding=null,gate=deferred(),currentOwner=null,epoch={};
+ const caps=new Map(),staged=new Map();
+ const sessionCurrent=(auth,actor)=>alive&&authRef.current===auth&&auth?.phase==='verified'&&auth.userId===actor&&statusRef.current?.userId===actor;
+ function closeCap(cap){const entry=caps.get(cap);if(!entry)return;caps.delete(cap);if(entry.workspace)staged.delete(entry.workspace);entry.owner.finishRead(cap);}
+ function retireSession(){for(const cap of [...caps.keys()])closeCap(cap);currentOwner?.owner.retire();currentOwner=null;}
+ function retire(){if(!alive)return;alive=false;epoch={};retireSession();binding=null;gate.reject(abort());}
+ async function ownerFor({signal,isCurrent}){
+  const auth=authRef.current,actor=auth?.userId,opening=epoch;
+  const current=()=>epoch===opening&&sessionCurrent(auth,actor)&&isCurrent()===true&&epoch===opening&&sessionCurrent(auth,actor);
+  if(!current())throw abort();const parent=await wait(gate.promise,signal);if(!current()||binding!==parent)throw abort();
+  if(currentOwner?.auth!==auth){retireSession();if(!current())throw abort();currentOwner={auth,owner:createWorkspacePublicationOwner({actorId:actor,sessionToken:{},authRef,statusRef,workRef,loadRef,governor:parent.governor,policy,priority:'foreground',...(schedule?{schedule}:{}),...(workQuantum?{workQuantum}:{})})};}
+  return {owner:currentOwner.owner,current};
+ }
+ async function beginRead({workspaceId,isCurrent,signal}={}){
+  if(typeof isCurrent!=='function')throw TypeError('Actual captured workspace read scope required.');
+  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal});
+  if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
+ }
+ const api=Object.freeze({
+  bindGovernor(governor){
+   if(!governor)throw TypeError('Actual aggregate governor required.');
+   if(binding)retire();if(!alive){alive=true;gate=deferred();epoch={};}
+   const captured={governor};binding=captured;gate.resolve(captured);
+   return ()=>{if(binding===captured)retire();};
+  },
+  retire,retireSession,beginRead,finishRead:closeCap,
+  async read(path,{isCurrent}={}){
+   if(typeof isCurrent!=='function')throw TypeError('Actual authenticated read scope required.');
+   const match=/^\/workspaces\/([A-Za-z0-9_-]{1,128})$/.exec(path);if(!match)throw TypeError('Exact saved workspace detail path required.');
+   let cap,retained=false;
+   try{
+    const request=createSavedWorkspaceRequest({preparePublication:async signal=>{cap=await beginRead({workspaceId:match[1],isCurrent,signal});return cap;}});
+    const workspace=await request(path),entry=caps.get(cap);
+    if(!entry||isCurrent()!==true||!isWorkspacePublicationCandidate(workspace,cap))throw abort();
+    entry.workspace=workspace;entry.readScope=isCurrent;staged.set(workspace,{cap,entry});retained=true;return workspace;
+   }finally{if(cap&&!retained)closeCap(cap);}
+  },
+  hasCandidate(workspace){const saved=staged.get(workspace);return !!saved&&isWorkspacePublicationCandidate(workspace,saved.cap);},
+  discardReads(readScope){for(const {cap,entry} of [...staged.values()])if(entry.readScope===readScope)closeCap(cap);},
+  prepareAccept(workspace){
+   const owner=currentOwner?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
+   const saved=staged.get(workspace);
+   return Object.freeze({commit(){try{return token.commit();}finally{if(saved)closeCap(saved.cap);}}});
+  },
+  forgetCurrent(workspace){for(const {cap} of [...staged.values()])closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
+  readSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspacePublication(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},
+ });
+ return api;
+}

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {readFile} from 'node:fs/promises';
+import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
 import {createWorkspacePersistence} from '../server/workspace-persistence.js';
 import {installGenerationRecoveryRoutes} from '../server/generation-recovery-routes.js';
 import {generationRecoveryHash as hash,generationRawHash,publicGenerationWorkspace} from '../server/generation-recovery-contract.js';
@@ -88,7 +89,7 @@ test('opaque quarantine binds exact raw and terminal ledger, survives retry, and
  assert.deepEqual((await f.invoke('get',statePath,{},'other')).quarantines,[]);
  const publicWorkspace=publicGenerationWorkspace(f.w);assert.equal(Object.hasOwn(publicWorkspace,'generationRecoveryQuarantines'),false);
  const descriptor={memberIds:['u','other'],summary:{id:'A'}},reads=createWorkspaceDurableReads({session:()=>({token:'t',userId:'other'}),getDatabase:()=>f.db,getDescriptor:()=>descriptor,listDescriptors:()=>[descriptor],readWorkspace:async()=>({status:'ready',workspace:structuredClone(f.w),descriptor}),data:publicGenerationWorkspace});
- const responseBody={json(value){this.body=value;return this;}};await reads.detail({params:{id:'A'}},responseBody);assert.equal(JSON.stringify(responseBody.body).includes('SECRET'),false,'actual committed workspace detail projection cannot disclose another actor raw');
+ const responseBody=serializedWorkspaceResponse({json(value){this.body=value;return this;}});await reads.detail({params:{id:'A'}},responseBody);assert.equal(JSON.stringify(responseBody.body).includes('SECRET'),false,'actual committed workspace detail projection cannot disclose another actor raw');
  const socketObservation=await reads.observe({},'A');assert.equal(socketObservation.status,200);assert.equal(JSON.stringify(socketObservation.workspace).includes('SECRET'),false,'same committed socket observation is sanitized');
  const copyRoutes=new Map();let copied;
  installWorkspaceImportRoutes({post:(path,...handlers)=>copyRoutes.set(path,handlers.at(-1))},{authorize(){},workspace:()=>f.w,save:async()=>{},newWorkspace:()=>{copied={id:'copy',owner:'other',members:['other'],state:{...initialState(),name:'copy'},events:[],revision:0};return copied;},data:publicGenerationWorkspace});

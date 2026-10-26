@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createWorkspaceRequestAccess} from '../server/workspace-request-access.js';
+import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
 
 const token='a'.repeat(64);
 const request=(cookie=`biolens=${token}`)=>({headers:{cookie}});
@@ -32,7 +33,7 @@ test('cookie boundary and expiration rules remain exact, including equality at e
 test('authorize shares session lookup and stops middleware with the existing 401 payload',()=>{
  const f=fixture();let next=0;const req=request();f.service.authorize(req,{status:()=>assert.fail('Unexpected unauthorized')},()=>next++);
  assert.equal(next,1);assert.equal(req.auth.user,f.db.users.u);
- f.db.sessions={};const response={code:null,body:null,status(code){this.code=code;return this},json(body){this.body=body;return this}};
+ f.db.sessions={};const response=serializedWorkspaceResponse({code:null,body:null,status(code){this.code=code;return this},json(body){this.body=body;return this}});
  assert.equal(f.service.authorize(request(),response,()=>next++),response);assert.equal(next,1);assert.equal(response.code,401);assert.deepEqual(response.body,{error:'Sign in to open this workspace.'});
 });
 

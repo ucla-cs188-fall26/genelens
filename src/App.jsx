@@ -471,8 +471,15 @@ export default function App() {
     current.pending=true;setChromosomeMetadataStatus({assembly:state.genome,status:'pending',error:null});setChromosomeMetadataRetry(value=>value+1);
   }
   const {fetchWorkspaceList,refreshList}=createWorkspaceListController({user,statusIdentity,workspaceListRequest,api,setWorkspaces,fail});
-  const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex});
-  const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace});
+  const referenceAuthority=useMemo(()=>{
+    const actorId=user?.id,workspaceId=work?.id,session=authIdentity.current;
+    const verified=authPhase==='verified'&&session.phase==='verified'&&session.userId===actorId&&!!actorId;
+    return {actorId:verified?actorId:null,sessionToken:{},isCurrent:()=>verified&&authIdentity.current===session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===actorId&&workRef.current?.id===workspaceId};
+  },[user?.id,work?.id,authPhase,authIdentity.current]);
+  const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v2-selected',workspaceRefs:{authRef:authIdentity,statusRef:statusIdentity,workRef,loadRef:loadGeneration}});
+  const publicationOwner=runtimeResources.workspace;
+  const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex,publicationOwner});
+  const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner});
   useDocumentOpenReadLifetime(documentOpenRead);
   const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({documentOpenRead,sourceIntentContextOwned:true,work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
@@ -531,11 +538,6 @@ export default function App() {
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
   },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
   const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
-  const referenceAuthority=useMemo(()=>{
-    const actorId=user?.id,workspaceId=work?.id,session=authIdentity.current;
-    const verified=authPhase==='verified'&&session.phase==='verified'&&session.userId===actorId&&!!actorId;
-    return {actorId:verified?actorId:null,sessionToken:{},isCurrent:()=>verified&&authIdentity.current===session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===actorId&&workRef.current?.id===workspaceId};
-  },[user?.id,work?.id,authPhase,authIdentity.current]);
   const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
   const inkSourceOwner=useMemo(()=>({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,session:captureModalSession()}),[referenceAuthority,loadGeneration.current,historyIndex,modal]);
   const currentInkConnection=()=>referenceAuthority.isCurrent()&&modal==='annotations'&&isCurrentModalSession(inkSourceOwner.session)&&loadGeneration.current===inkSourceOwner.generation&&committedDraftAcceptance.current?.historyIndex===inkSourceOwner.historyIndex&&workspaceHasMember(workRef.current,referenceAuthority.actorId);
@@ -547,7 +549,6 @@ export default function App() {
     const anchor=viewportInkAnchor(record);
     updateView({center:anchor.center,span:anchor.span,sceneLevel:anchor.sceneLevel});
   }
-  const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v2-selected'});
   const referenceIntent=useReferenceIntent({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,genome:state.genome,chrom:state.chrom,readCurrent:()=>({generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex})});
   const referenceScientificGeneration=loadGeneration.current;
   const referenceScientificOwner=useMemo(()=>({}),[referenceAuthority,referenceScientificGeneration,historyIndex]);
@@ -656,7 +657,7 @@ export default function App() {
     setSyncPaused(identity,true);
     setNotice('Saved workspace opened. Syncing is paused so reading does not resend local operations. Use Resume syncing to send them.');
   }
-  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({documentOpenRead,authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
+  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({documentOpenRead,authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,publicationOwner});
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
   const speculationPressure=useSpeculationPressure({foregroundDemand:runtimeResources.governor?.foregroundDemand,structureDemand:runtimeResources.governor?.structureDemand,interactionBarriers:tutorialBarriers,actionStatus,busy,navigationPending:!!navigationPreview,draftPending});

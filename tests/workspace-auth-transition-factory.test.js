@@ -4,6 +4,10 @@ import {readFile} from 'node:fs/promises';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {initialState,applyAction} from '../shared/model.js';
+import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 const source=await readFile(new URL('../src/workspace-auth-transitions.js',import.meta.url),'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import {readLocal} from '../shared/layout-preferences.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function retireAuthWorkspace(','  const {api,readLocal,location,history}=environment;\n  function retireAuthWorkspace(');
 const {createWorkspaceAuthTransitions,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
@@ -18,6 +22,19 @@ function fixture(){const guest={id:'u',name:'Guest',guest:true},account={id:'v',
  input.readWorkspace=path=>api(path);
  return {input,calls,requests,session,original,db,create:patch=>createWorkspaceAuthTransitions({...input,...patch}),set meFailure(value){meFailure=value;},set listFailure(value){listFailure=value;},set readFailure(value){readFailure=value;},hold(path){const pending=deferred();gate=current=>current===path?pending.promise:undefined;return pending;}};
 }
+
+test('actual verified auth transition loads native saved DNA through the shared source producer before exact adoption',async()=>{
+ const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),originalFetch=globalThis.fetch,urls=[];
+ for(const value of f.db.values())value.members=[{id:value.owner}];
+ const publication=createWorkspacePublicationController({authRef:f.input.authIdentity,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()}),baseAccept=f.input.accept;
+ publication.bindGovernor(governor);
+ const accept=value=>{const token=publication.prepareAccept(value);assert.ok(token,'only original native candidate can be adopted as an owned source');baseAccept(value);assert.equal(token.commit(),true);};
+ try{
+  globalThis.fetch=async url=>{urls.push(url);assert.equal(f.input.authIdentity.current.phase,'verified');assert.equal(f.input.statusIdentity.current.userId,'v');const raw=f.db.get(url.split('/').at(-1)),text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};
+  await f.create({publicationOwner:publication,accept}).runAccountMutation('login',{});
+  assert.deepEqual(urls,['/api/workspaces/B']);assert.equal(f.input.workRef.current.id,'B');assert.equal(f.input.workRef.current.state.sequence,f.db.get('B').state.sequence);assert.ok(publication.readSupport(f.input.workRef.current));assert.equal(f.calls.filter(call=>call[0]==='accept').length,1);assert.equal(f.requests.some(item=>item.path==='/workspaces/B'),false,'the unowned injected document reader was not used');assert.equal(governor.diagnostics().used.readers,0);
+ }finally{publication.retire();governor.dispose();globalThis.fetch=originalFetch;}
+});
 
 test('actual auth factory is inert and reuses canonical cookie/session controller across fresh render callbacks',()=>{
  const f=fixture(),first=f.create(),second=f.create();assert.notEqual(first.runAccountMutation,second.runAccountMutation);assert.equal(f.requests.length,0);assert.equal(f.calls.length,0);assert.equal(f.input.workRef.current,f.original);assert.equal(f.input.authIdentity.current.phase,'verified');

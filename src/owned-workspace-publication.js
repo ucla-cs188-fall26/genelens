@@ -62,7 +62,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  owners.set(api,state);state.drop=drop;state.records=records;return api;
 }
 export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
-export function beginWorkspacePublicationTransport(cap){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();context.transportStarted=true;}
+export function beginWorkspacePublicationTransport(cap,{url,body}={}){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();if(url!=='/workspaces/'+context.workspaceId||body!==undefined)throw TypeError('Owned source publication requires its exact original workspace GET.');context.transportStarted=true;}
 export function finishWorkspacePublicationFetchFailure(cap){const context=contexts.get(cap);if(context?.transportStarted)finishTransport(context);}
 
 export async function readWorkspacePublicationResponse(response,cap,{signal,onCancelledCleanup}={}){
@@ -79,6 +79,9 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
   if(used!==shape.bytes)throw unavailable();body=new TextDecoder('utf-8').decode(buffer);buffer=null;
   if(!current())throw abort();const data=parse(body);body=null;if(!current())throw abort();
+  // Original HTTP errors without a workspace retain their exact server message;
+  // they never become source candidates or trigger an unbudgeted r.json fallback.
+  if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
   const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(workspace?.id!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
   const frames=[{value:data,keys:Reflect.ownKeys(data),index:0}];let steps=0;

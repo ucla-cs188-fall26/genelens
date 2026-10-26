@@ -7,7 +7,7 @@ export async function api(url, body, options = {}) {
   const abortHeaders=()=>transport.abort();
   if(transport){sourceSignal.addEventListener('abort',abortHeaders);options.signal?.addEventListener('abort',abortHeaders);if(sourceSignal.aborted||options.signal?.aborted)abortHeaders();}
   let r;
-  try{if(publication!==undefined)beginWorkspacePublicationTransport(publication);r = await fetch("/api" + url, {
+  try{if(publication!==undefined)beginWorkspacePublicationTransport(publication,{url,body});r = await fetch("/api" + url, {
     method: body === undefined ? "GET" : "POST",
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

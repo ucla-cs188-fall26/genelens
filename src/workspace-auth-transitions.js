@@ -6,10 +6,11 @@ import {activateWorkspaceFieldActor} from './workspace-field-owner.js';
 import {retireDocumentOpenRead} from './document-open-read.js';
 
 // Per-render callbacks with canonical shared auth/session/transport owners.
-export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,documentOpenRead,readWorkspace=readSavedWorkspaceRequest}){
+export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,documentOpenRead,readWorkspace=readSavedWorkspaceRequest,publicationOwner}){
   function retireAuthWorkspace(handle,kind){
     if(!authController.current.isCurrent(handle))return null;
     if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
+    publicationOwner?.retireSession();
     retireDocumentOpenRead(documentOpenRead);
     activateWorkspaceFieldActor(null);
     const current=workRef.current,previous=authFlight.current;
@@ -30,11 +31,12 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
   async function loadAuthenticatedWorkspace(me,context){
     const actorCurrent=()=>authController.current.isCurrent(context.handle)&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===me.id;
     const owns=()=>actorCurrent()&&context.generation===loadGeneration.current&&isCurrentModalSession(context.session);
+    const readDocument=path=>publicationOwner===undefined?readWorkspace(path):publicationOwner.read(path,{isCurrent:owns});
     let list;
     try{
       if(context.readOnlyRetry){
         if(!context.readTargetId){await fetchWorkspaceList(me.id);if(owns()){setAuthDocumentError('Choose a verified workspace. Retrying a read does not create a document.');setBusy('');}return;}
-        const prepared=await readWorkspace('/workspaces/'+context.readTargetId);
+        const prepared=await readDocument('/workspaces/'+context.readTargetId);
         if(!owns())return;
         if(prepared?.id!==context.readTargetId)throw new Error('The saved workspace does not match the requested workspace.');
         if(workRef.current?.id!==prepared.id)pauseReadRetryRecovery({workspaceId:prepared.id,userId:me.id});
@@ -55,13 +57,13 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
         // Successful membership is not contingent on a second list fetch.
         fetchWorkspaceList(me.id).catch(()=>{});
       }else if(context.continuity?.actor===me.id&&list.some(item=>item.id===context.continuity.workspace.id)){
-        const id=context.continuity.workspace.id;context.readTargetId=id;prepared=await readWorkspace('/workspaces/'+id);
+        const id=context.continuity.workspace.id;context.readTargetId=id;prepared=await readDocument('/workspaces/'+id);
         if(prepared?.id!==id)throw new Error('The recovered workspace identity does not match the verified account.');
         restoreContinuity=true;
       }else if(list.length){
         const resume=readLocal(`biolens:resume:${me.id}`),id=list.some(item=>item.id===resume?.workspaceId)?resume.workspaceId:list[0].id;
         context.readTargetId=id;
-        prepared=await readWorkspace('/workspaces/'+id);
+        prepared=await readDocument('/workspaces/'+id);
         if(prepared?.id!==id)throw new Error('The workspace identity does not match the verified account.');
       }else{
         if(!owns())return;
@@ -73,15 +75,19 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
       if(prepared.owner===me.id&&!prepared.state.sequence&&!prepared.events.length){
         const loaded=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'load',payload:{demonstration:true}});
         if(!owns())return;
-        prepared=loaded.workspace||await readWorkspace('/workspaces/'+prepared.id);
+        prepared=loaded.workspace||await readDocument('/workspaces/'+prepared.id);
         if(!owns())return;
         const demo=prepared.state,gene=demo.tracks.find(track=>track.kind==='genes')?.features[0],exon=gene&&geneExons(gene)[0];
         const viewed=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'view',payload:{center:exon?exon.start+Math.min(36,(exon.end-exon.start)/2):demo.start+demo.sequence.length/2,span:72,sceneLevel:'sequence'}});
         if(!owns())return;
-        prepared=viewed.workspace||await readWorkspace('/workspaces/'+prepared.id);
+        prepared=viewed.workspace||await readDocument('/workspaces/'+prepared.id);
         if(!owns())return;
       }
       if(!owns())return;
+      if(publicationOwner!==undefined&&!publicationOwner.hasCandidate(prepared)){
+        const id=prepared.id;prepared=await readDocument('/workspaces/'+id);if(!owns())return;
+        if(prepared?.id!==id)throw new Error('The verified source identity does not match the opened workspace.');
+      }
       if(restoreContinuity){
         // Fresh server head includes pre-gate issued edits whose ACK was ignored.
         // Same-owner accept reconciles it without resetting scoped draft/context.
@@ -89,7 +95,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
       }else setHistoryIndex(null);
       accept(prepared);authIdentity.current.modalWorkspaceId=null;
       setAuthDocumentError('');setBusy('');
-    }catch(error){if(owns()){setAuthDocumentError(error.message);setBusy('');}}
+    }catch(error){if(owns()){setAuthDocumentError(error.message);setBusy('');}}finally{publicationOwner?.discardReads(owns);}
   }
   async function finishAuthSession(handle,context,alive=()=>true){
     const result=await handle.promise;

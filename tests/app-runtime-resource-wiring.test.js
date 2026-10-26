@@ -14,3 +14,13 @@ test('actual App always passes one committed runtime owner to evidence and refer
   assert.equal(resource.type,'MemberExpression');assert.equal(resource.object.name,'runtimeResources');assert.equal(resource.property.name,field);
  }
 });
+
+test('actual App routes saved and initial authenticated reads through the same committed auth-ref source owner',async()=>{
+ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),nodes=[];
+ function visit(node){if(!node||typeof node!=='object')return;nodes.push(node);for(const [key,value]of Object.entries(node))if(key!=='loc'){if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}}visit(ast);
+ const property=(object,name)=>object.properties.find(item=>item.type==='ObjectProperty'&&item.key.name===name)?.value,calls=name=>nodes.filter(node=>node.type==='CallExpression'&&node.callee.name===name);
+ const runtime=calls('useRuntimeResourceOwner');assert.equal(runtime.length,1);const refs=property(runtime[0].arguments[0],'workspaceRefs');
+ for(const [name,actual]of [['authRef','authIdentity'],['statusRef','statusIdentity'],['workRef','workRef'],['loadRef','loadGeneration']])assert.equal(property(refs,name).name,actual);
+ const binding=nodes.find(node=>node.type==='VariableDeclarator'&&node.id.name==='publicationOwner');assert.equal(binding.init.object.name,'runtimeResources');assert.equal(binding.init.property.name,'workspace');
+ for(const name of ['useWorkspaceSavedRead','createWorkspaceTransport','createWorkspaceAuthTransitions']){const call=calls(name);assert.equal(call.length,1);assert.equal(property(call[0].arguments[0],'publicationOwner').name,'publicationOwner');assert.ok(runtime[0].start<call[0].start);}
+});

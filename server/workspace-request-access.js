@@ -1,3 +1,4 @@
+import {sendWorkspaceJSON} from './workspace-json-publication.js';
 // Shared HTTP/upgrade authority. Read the canonical database at request time;
 // never retain a user, session or workspace snapshot across requests.
 export function createWorkspaceRequestAccess({getDatabase}) {
@@ -13,8 +14,9 @@ export function createWorkspaceRequestAccess({getDatabase}) {
   }
   function authorize(req, res, next) {
     const s = session(req);
-    if (!s)
-      return res.status(401).json({ error: "Sign in to open this workspace." });
+    if (!s){
+      res.status(401);return sendWorkspaceJSON(res,{ error: "Sign in to open this workspace." });
+    }
     req.auth = s;
     next();
   }

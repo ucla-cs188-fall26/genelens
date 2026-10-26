@@ -2,19 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
-async function fixture(run,{strict=false,policyName='desktop-wire-logical-v1'}={}){
+async function fixture(run,{strict=false,policyName='desktop-wire-logical-v1',workspaceRefs}={}){
  const {useRuntimeResourceOwner}=await import('../src/use-runtime-resource-owner.js');
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const canvas={width:10,height:10},root=createRoot(canvas);let current,authority,live=true;const renders=[];
  const next=id=>({actorId:id,sessionToken:{},isCurrent:()=>live});
  authority=next('actor-A');
- function Probe(){current=useRuntimeResourceOwner({authority,policyName});renders.push(current);return null;}
+ function Probe(){current=useRuntimeResourceOwner({authority,policyName,workspaceRefs});renders.push(current);return null;}
  const render=async value=>{authority=value;const probe=React.createElement(Probe);await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,probe):probe));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},get authority(){return authority;},renders,render,next,revoke:()=>{live=false;},act});}
  finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
+
+test('mounted StrictMode auth-session publication shares the original parent and survives only work-bound child replacement',async()=>{
+ const originalFetch=globalThis.fetch,workspaceRefs={authRef:{current:{phase:'verified',userId:'actor-A'}},statusRef:{current:{userId:'actor-A'}},workRef:{current:null},loadRef:{current:0}};
+ const raw={id:'A',revision:2,members:[{id:'actor-A'}],state:{sequence:'ACGT',tracks:[]},events:[]},text=JSON.stringify(raw);
+ globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});
+ try{await fixture(async f=>{
+  const first=f.current,publication=first.workspace;assert.ok(publication);const value=await publication.read('/workspaces/A',{isCurrent:()=>true}),token=publication.prepareAccept(value);assert.ok(token);workspaceRefs.loadRef.current++;workspaceRefs.workRef.current=value;assert.equal(token.commit(),true);assert.ok(publication.readSupport(value));
+  await f.render(f.next('actor-A'));assert.equal(f.current.workspace,publication);assert.equal(f.current.governor,first.governor);assert.equal(first.isCurrent(),false);assert.ok(publication.readSupport(value),'current physical source is independent of old work-bound child authority');
+  workspaceRefs.authRef.current={phase:'unknown',userId:null};workspaceRefs.statusRef.current={userId:null};publication.retireSession();assert.equal(publication.readSupport(value),null);assert.deepEqual(first.governor.diagnostics().used,zero);
+ },{strict:true,policyName:'desktop-wire-logical-v2-selected',workspaceRefs});}
+ finally{globalThis.fetch=originalFetch;}
+});
 test('resource owner begins explicitly pending and commits exact E/P ledgers without render allocation',()=>fixture(async f=>{
  assert.equal(f.renders[0].status,'waiting');assert.equal(f.renders[0].evidence,null);assert.equal(f.renders[0].reference,null);assert.equal(f.renders[0].governor,null);
  assert.equal(f.current.status,'ready');assert.ok(f.current.evidence.ledger);assert.ok(f.current.reference.ledger);assert.equal(f.current.isCurrent(),true);

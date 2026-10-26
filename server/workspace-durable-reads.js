@@ -37,7 +37,7 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     const status=finalStatus(req,result);
     if(status===200)return sendWorkspaceJSON(res,result.workspace);
     if(status===503)res.setHeader?.('Retry-After','1');
-    return res.status(status).json({error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});
+    res.status(status);return sendWorkspaceJSON(res,{error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});
   }
   async function error(req,res,status,message,{conflictId}={}){
     const result=await httpObservation(req,res,req.params.id);if(res.destroyed||res.writableEnded)return;
