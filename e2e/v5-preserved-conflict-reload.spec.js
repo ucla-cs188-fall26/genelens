@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+import {inspectOriginalRecoveryControls} from './helpers/recovery-center.js';
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 for(const layout of ['studio','immersive'])for(const resolution of ['apply-reviewed','keep-current'])test(`${layout} ${resolution}: lost original response retains exact metadata across page reload until canonical proof`,async({page},testInfo)=>{
  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED unknown conflict original'}}));
@@ -20,7 +21,7 @@ for(const layout of ['studio','immersive'])for(const resolution of ['apply-revie
  try{
   await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await expect.poll(()=>receipt.blockedSockets).toBeGreaterThan(0);
   await invokeWorkspaceCommand(page,'Advanced range editor');const editor=page.locator('.editor-panel');await editor.getByLabel('Edit start',{exact:true}).fill('2');await editor.getByLabel('Edit end',{exact:true}).fill('5');await editor.getByLabel('Edit end',{exact:true}).press('Enter');await editor.getByRole('button',{name:'Close advanced editor',exact:true}).click();
-  await invokeWorkspaceCommand(page,'Recovery & conflicts','outcome unknown');const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true}),row=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"TT"'})});await expect(row).toHaveCount(1);await expect(row).toContainText('Current selected project interval: [2, 5).');const head=await read(),beforeIssue=writes.length;
+  await invokeWorkspaceCommand(page,'Recovery & conflicts','outcome unknown');const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true}),row=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"TT"'})});await inspectOriginalRecoveryControls(dialog);await expect(row).toHaveCount(1);await expect(row).toContainText('Current selected project interval: [2, 5).');const head=await read(),beforeIssue=writes.length;
   const summary=dialog.getByRole('region',{name:'Recovery summary',exact:true});await expect(summary).toContainText('Queued originals: 0.');await expect(summary).toContainText('Outcome-unknown preparation references: 0.');await expect(summary).toContainText('Open server conflicts: 1.');
   if(resolution==='apply-reviewed'){await row.getByRole('button',{name:'Apply proposal to selected interval',exact:true}).click();await expect(row.getByRole('region',{name:'Review preserved conflict application',exact:true})).toBeVisible();expect(writes).toHaveLength(beforeIssue);await row.getByRole('button',{name:'Confirm reviewed application',exact:true}).click();}
   else await row.getByRole('button',{name:'Keep current DNA',exact:true}).click();
@@ -45,9 +46,10 @@ for(const layout of ['studio','immersive'])for(const resolution of ['apply-revie
   const resolutionEvents=proof.events.filter(item=>item.id===ack.resolutionEventId);expect(resolutionEvents).toHaveLength(1);const resolutionEvent=resolutionEvents[0];
   expect(resolutionEvent).toMatchObject({type:'conflictResolution',userId:user.id,revision:head.revision+(resolution==='apply-reviewed'?2:1),payload:{id:conflict.id,resolution,parentRevision:conflict.parentRevision}});expect(proof.events[resolutionEvent.revision-1]).toEqual(resolutionEvent);
   if(resolution==='apply-reviewed'){const edits=proof.events.filter(item=>item.id===ack.editEventId);expect(edits).toHaveLength(1);expect(edits[0]).toMatchObject({type:'edit',userId:user.id,revision:head.revision+1,payload:{...exact.payload,conflictId:conflict.id}});expect(proof.events[edits[0].revision-1]).toEqual(edits[0]);}else expect(ack.editEventId).toBeNull();
-  await invokeWorkspaceCommand(page,'Recovery & conflicts','outcome unknown');await expect(dialog).toBeVisible();await expect(row).toHaveCount(0);
+  await invokeWorkspaceCommand(page,'Recovery & conflicts','outcome unknown');await expect(dialog).toBeVisible();await inspectOriginalRecoveryControls(dialog);await expect(row).toHaveCount(0);
   await expect.poll(async()=>JSON.parse(await readOriginal()).value.originals).toEqual([]);await expect(dialog.getByRole('region',{name:'Original conflict resolution references',exact:true})).toHaveCount(0);
   expect(writes.filter(item=>item.path===path)).toEqual([{path,body:exact}]);expect(writes.filter(item=>item.path.endsWith('/events')&&item.body.type==='edit')).toEqual([]);
   expect(writes).toHaveLength(beforeIssue+1);const final=await read();expect(final.state.sequence).toBe(expected);expect(final.events.filter(item=>item.type==='conflictResolution'&&item.payload.id===conflict.id)).toHaveLength(1);expect(final.events.filter(item=>item.type==='edit'&&item.payload.conflictId===conflict.id)).toHaveLength(resolution==='apply-reviewed'?1:0);expect(errors).toEqual([]);expect(receipt.overflow).toBe(false);
  }finally{await page.unroute(pattern);await testInfo.attach('bounded-real-reload-conflict-observations',{body:JSON.stringify({layout,resolution,conflictId:conflict.id,receipt,writes,errors}),contentType:'application/json'});}
 });
+

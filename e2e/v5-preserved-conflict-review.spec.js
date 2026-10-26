@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+import {inspectOriginalRecoveryControls} from './helpers/recovery-center.js';
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 for(const layout of ['studio','immersive'])test(`${layout}: original durable stale conflict requires a reviewed explicit application`,async({page},testInfo)=>{
  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));
@@ -24,7 +25,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: original durable sta
   // Trusted field input commits the actual current forward-working target.
   await invokeWorkspaceCommand(page,'Advanced range editor');const editor=page.locator('.editor-panel');await editor.getByLabel('Edit start',{exact:true}).fill('2');await editor.getByLabel('Edit end',{exact:true}).fill('5');await editor.getByLabel('Edit end',{exact:true}).press('Enter');await editor.getByRole('button',{name:'Close advanced editor',exact:true}).click();
   await invokeWorkspaceCommand(page,'Recovery & conflicts','outcome unknown');
-  const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true});await expect(dialog).toBeVisible();
+  const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true});await expect(dialog).toBeVisible();await inspectOriginalRecoveryControls(dialog);
   const first=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"TT"'})}),apply=first.getByRole('button',{name:'Apply proposal to selected interval',exact:true});await expect(first).toHaveCount(1);
   await expect(first).toContainText('Current selected project interval: [2, 5).');const reviewed=await read(),baselineWrites=writes.length;
   await apply.click();const comparison=first.getByRole('region',{name:'Review preserved conflict application',exact:true});await expect(comparison).toBeVisible();await expect(comparison.getByRole('heading',{name:'Review conflict application',exact:true})).toBeFocused();
@@ -36,10 +37,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: original durable sta
   expect(resolutions()).toEqual([{path:`/api/workspaces/${work.id}/conflicts/${proposals[0].id}/resolve`,body:{revision:reviewed.revision,resolution:'apply-reviewed',payload:{start:2,end:5,sequence:'TT'}}}]);
   // Same real canonical workspace now resolves the other original proposal by
   // keeping current DNA. This remains distinct from applying a comparison.
-  await expect(first).toHaveCount(0);
+  await expect(first).toHaveCount(0);await inspectOriginalRecoveryControls(dialog);await expect(first).toHaveCount(0);
   const second=dialog.locator('article').filter({has:page.locator('pre').filter({hasText:'"GG"'})});await second.getByRole('button',{name:'Keep current DNA',exact:true}).click();
   await expect.poll(async()=>(await read()).conflicts.find(row=>row.id===proposals[1].id)?.status).toBe('resolved');
   const final=await read();expect(final.state.sequence).toBe(expected);expect(final.conflicts.find(row=>row.id===proposals[0].id).status).toBe('resolved');
   expect(resolutions()).toHaveLength(2);expect(resolutions()[1].body.resolution).toBe('keep-current');expect(writes.filter(row=>row.path.endsWith('/events')&&row.body.type==='edit')).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);
  }finally{await testInfo.attach('bounded-real-conflict-observations',{body:JSON.stringify({layout,workspace:work.id,proposals:proposals.map(row=>row.id),writes,errors,overflow}),contentType:'application/json'});}
 });
+
+
