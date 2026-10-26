@@ -894,6 +894,23 @@ test('owned reference/import constructor denies source ABA during cooperative ce
  assert.equal(changed,true);assert.deepEqual(f.usage(),before);
 },{coldSupport:true}));
 
+test('owned reference/import constructor cannot acquire public clones or inspect unknown Proxy arrays',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage();let probes=0;
+ const proxy=new Proxy([],{get(){probes++;throw Error('unknown array probe');}});
+ for(const input of [Object.freeze([...features]),proxy])await assert.rejects(prepareOwnedReferenceImportProjection(input,{scope:f.fundingScope,readState:()=>{throw Error('unowned mapping read');},isCurrent:()=>{throw Error('unowned scientific read');}}),{name:'UnpreparableInputError'});
+ assert.equal(probes,0);assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
+test('owned reference/import constructor refuses changed Set before importing identity strings',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage(),original=globalThis.Set;let changed=false,probes=0;
+ function replacement(...args){if(Array.isArray(args[0])&&args[0].includes('hg38'))probes++;return Reflect.construct(original,args);}
+ replacement.prototype=original.prototype;
+ try{
+  await assert.rejects(prepareOwnedReferenceImportProjection(features,{scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>{if(!changed){changed=true;globalThis.Set=replacement;}return Promise.resolve();}}),{name:'UnpreparableInputError'});
+ }finally{globalThis.Set=original;}
+ assert.equal(changed,true);assert.equal(probes,0);assert.deepEqual(f.usage(),before);
+},{coldSupport:true}));
+
 test('stage2 separately prepays own enumeration and ignores unrelated inherited enumerable fields',()=>fixture(async f=>{
  const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:['0'],cdsEnd:['65']};
  f.setWireFeatures([{id:'SIMULATED-enumeration',name:'SIMULATED-enumeration',start:0,end:65,strand:'+',details}]);
