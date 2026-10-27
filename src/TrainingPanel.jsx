@@ -16,7 +16,7 @@ import { trainingExample } from "../shared/training-example.js";
 import {completedModelPresentation} from '../shared/completed-model-presentation.js';
 import {createAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,canonicalInput} from '../shared/analysis-run.js';
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
-import { useWorkspaceField } from './use-workspace-field.js';
+import { useWorkspaceField,writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft } from './use-workspace-field.js';
 import ComputationPolicyControls from './ComputationPolicyControls.jsx';
 import { useSubmissionIdentity } from './use-submission-identity.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
@@ -72,7 +72,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const result = historical ? historical.result : draftResult;
   const temperature = historical ? historical.temperature : draftTemperature;
   const trainingPreviewOwner=useMemo(()=>({}),[work.id,userId,readOnly,replaySnapshot?.key]);
-  const importDataset=useScopedFileImport({scope:JSON.stringify([work.id,'training-dataset',readOnly?replaySnapshot?.key:null]),readOnly,onImport:text=>setConfig(text),onError});
+  const importDataset=useScopedFileImport({scope:JSON.stringify([work.id,'training-dataset',readOnly?replaySnapshot?.key:null]),readOnly,onImport:text=>writeWorkspaceToolUserDraft(setConfig,text),onError});
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
@@ -83,7 +83,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const generationContext=useRef(null),generationFlight=useRef(null),generationIntent=useRef(0);
   const generationInput={modelId,function:functionText,maxTokens:100,temperature};
   const temperatureContext=useMemo(()=>({}),[dispatchOwner,modelId,functionText,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.reference,work.state.sequenceRevision?.id,work.state.source,declaredSourceVersion(work.state)]);
-  const temperatureDraft=useOwnedNumericDraft({value:temperature,owner:dispatchOwner,context:temperatureContext,readOnly:mutationBlocked,onCommit:setTemperature,min:0,max:2,label:'Temperature'});
+  const temperatureDraft=useOwnedNumericDraft({value:temperature,owner:dispatchOwner,context:temperatureContext,readOnly:mutationBlocked,onCommit:next=>writeWorkspaceToolUserDraft(setTemperature,next),min:0,max:2,label:'Temperature'});
   const generationKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']);
   function refreshGenerationJobs(scope=generationKey){return refreshGenerationHistory({workspaceId:work.id,scope,readContext:()=>generationContext.current,service:workspaceJobs,onStatus:message=>setGenerationMonitorMessage(message?{key:scope,message}:null)});}
   useLayoutEffect(()=>{generationIntent.current++;const context={key:generationKey,input:canonicalInput(generationInput),allowed:!mutationBlocked};generationContext.current=context;return()=>{if(generationContext.current===context)generationContext.current=null;};},[generationKey,mutationBlocked,modelId,functionText,temperature,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.sequenceRevision?.id]);
@@ -191,7 +191,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     }
     workspaceJobs.ensure(work.id);
   }, [work.id, readOnly, readOnly ? work.state : null]);
-  useEffect(() => { const done = models.findLast(m => m.status === 'complete'); if (done) setModelId(id => id || done.id); }, [models]);
+  useEffect(() => { const done = models.findLast(m => m.status === 'complete'); if (done) writeWorkspaceToolDerivedDraft(setModelId,id => id || done.id); }, [models]);
   async function train() {
     if (!ownsTask('train') || mutationBlocked || !capturePermission()() || pretrainedBusy || busy || active) return;
     setBusy(true,'Supervised training request');
@@ -286,11 +286,11 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         <h3 ref={destinations.pretrained.headingRef} tabIndex={-1} data-scientific-destination="models.pretrained">Pretrained model playground · no training required</h3>
         <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
         <label className="field-label" htmlFor="pretrained-mode">Pretrained mode</label>
-        <select id="pretrained-mode" value={pretrainedMode} disabled={pretrainedBusy} onChange={event => { pretrainedInputIntent();setPretrainedMode(event.target.value); setPretrainedResult(null); setPretrainedMessages([]); }}>
+        <select id="pretrained-mode" value={pretrainedMode} disabled={pretrainedBusy} onChange={event => { pretrainedInputIntent();writeWorkspaceToolUserDraft(setPretrainedMode,event.target.value); setPretrainedResult(null); setPretrainedMessages([]); }}>
           <option value="chat">Pretrained chat · SmolLM2-135M-Instruct</option><option value="base">Base text completion · SmolLM2-135M</option>
         </select>
         <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
-        <textarea ref={destinations.pretrained.fieldRef} id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();setPretrainedPrompt(event.target.value);}} />
+        <textarea ref={destinations.pretrained.fieldRef} id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();writeWorkspaceToolUserDraft(setPretrainedPrompt,event.target.value);}} />
         <button type="button" disabled={Boolean(pretrainedReason)} aria-describedby={pretrainedReason?`${availabilityId}-pretrained`:undefined} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
         {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { pretrainedInputIntent();setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
           <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
@@ -327,7 +327,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             </label>
             <button
               disabled={readOnly}
-              onClick={() => {if(readOnly)return;importDataset.invalidate();setConfig(JSON.stringify(trainingExample, null, 2));}}
+              onClick={() => {if(readOnly)return;importDataset.invalidate();writeWorkspaceToolUserDraft(setConfig,JSON.stringify(trainingExample, null, 2));}}
             >
               Reset example
             </button>
@@ -346,7 +346,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             spellCheck="false"
             value={config}
             readOnly={readOnly}
-            onChange={(e) => {importDataset.invalidate();setConfig(e.target.value);}}
+            onChange={(e) => {importDataset.invalidate();writeWorkspaceToolUserDraft(setConfig,e.target.value);}}
           />
           <button
             className="primary run-solver"
@@ -483,7 +483,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           {generationInventory.map(record=><div key={record.manifest.id}>
             <span>{record.manifest.id} · {record.status} · {record.input.function}</span>
             <button disabled={busy} onClick={()=>{generationIntent.current++;setGenerationRecovery(record);}}>Choose original request</button>
-            <button disabled={mutationBlocked||busy} onClick={()=>{generationIntent.current++;setModelId(record.input.modelId);setFunctionText(record.input.function);setTemperature(record.input.temperature);setGenerationRecovery(record);setGenerationMessage('Original inputs restored; no computation submitted.');}}>Restore original generation inputs</button>
+            <button disabled={mutationBlocked||busy} onClick={()=>{generationIntent.current++;writeWorkspaceToolUserDraft(setModelId,record.input.modelId);writeWorkspaceToolUserDraft(setFunctionText,record.input.function);writeWorkspaceToolUserDraft(setTemperature,record.input.temperature);setGenerationRecovery(record);setGenerationMessage('Original inputs restored; no computation submitted.');}}>Restore original generation inputs</button>
             {record.status==='acknowledged'&&<button disabled={mutationBlocked||busy} onClick={()=>archiveOriginalGeneration(record)}>Archive acknowledged original request</button>}
           </div>)}
         </details>}
@@ -533,7 +533,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           aria-label="Trained model"
           disabled={readOnly}
           value={modelId}
-          onChange={(e) => setModelId(e.target.value)}
+          onChange={(e) => writeWorkspaceToolUserDraft(setModelId,e.target.value)}
         >
           <option value="">Select a completed run</option>
           {completedModelOptions
@@ -563,7 +563,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           style={{ fontFamily: "inherit" }}
           value={functionText}
           readOnly={readOnly}
-          onChange={(e) => setFunctionText(e.target.value)}
+          onChange={(e) => writeWorkspaceToolUserDraft(setFunctionText,e.target.value)}
         />
         <div className="inline-actions">
           <label>
@@ -582,7 +582,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             <small id="generation-temperature-guidance" role={temperatureDraft.error?'alert':'status'}>{temperatureDraft.error||temperatureDraft.guidance||'Committed temperature. Press Enter to commit changes; Escape restores the last committed value.'}</small>
           </label>
           <LocalComputationPolicyControls workspaceId={work.id} action="generation" provider="local-generation"
-            input={modelId?{modelId,function:functionText,maxTokens:100,temperature}:null} readOnly={readOnly || active || pretrainedBusy} mutationsAllowed={mutationsAllowed}
+            input={modelId?{modelId,function:functionText,maxTokens:100,temperature}:null} readOnly={readOnly || active || pretrainedBusy} mutationsAllowed={mutationsAllowed&&temperatureDraft.valid&&!temperatureDraft.dirty} isInputCurrent={temperatureDraft.canRun}
             onAuthorization={setGenerationAuthorization} onError={onError}/>
           <button
             className="primary"

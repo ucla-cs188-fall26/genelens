@@ -1,4 +1,4 @@
-const persisted=new Set(['kind','input','config','sequence','partners','accession','name','type','seed','protein','email','sequenceLinked','accessionLinked','functionText','temperature','pretrainedMode','pretrainedPrompt','pretrainedMessages','ancestrySample','ancestryPanel']);
+const persisted=new Set(['kind','input','config','modelId','sequence','partners','accession','name','type','seed','protein','email','sequenceLinked','accessionLinked','functionText','temperature','pretrainedMode','pretrainedPrompt','pretrainedMessages','ancestrySample','ancestryPanel']);
 const emptyStatus=Object.freeze({state:'ready',message:'Tool drafts are retained on this device; scientific runs use the durable server ledger.'});
 const weight=value=>{try{return new TextEncoder().encode(JSON.stringify(value)??'').length;}catch{return 262145;}};
 import {readToolDraftIntent,updateToolDraftWrapper} from './tool-draft-wrapper.js';
@@ -11,7 +11,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
   let actor=null,epoch=0;
   const actorListeners=new Set(),inputObservers=new Map();
-  function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(entry.field!=='input'||!group)return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
+  function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(!group||!entry.persist&&entry.draftIntent!=='user-edit')return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
   const legacyCaptures=new WeakMap();
   const receiptStates=new WeakMap(),receipts=new WeakMap();
   function rotateReceipt(entry){const state=receiptStates.get(entry)||{};state.token=Object.freeze({});receiptStates.set(entry,state);receipts.set(state.token,{entry,state,actor,epoch});}
@@ -43,7 +43,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     for(const id of statuses.keys())if(!retained.has(id)&&!statusListeners.get(id)?.size)statuses.delete(id);
     if(nextPressure!==pressure){pressure=nextPressure;for(const id of new Set([...retained,...statusListeners.keys()]))queueMicrotask(()=>refreshStatus(id));}
   }
-  function acquire(workspaceId,panel,field,initial){
+  function acquire(workspaceId,panel,field,initial,acceptSavedValue){
     const key=keyFor(workspaceId,panel,field);let entry=fields.get(key);
     if(entry){
       if(!current(entry)){entry={...entry,epoch,listeners:new Set()};rotateReceipt(entry);fields.set(key,entry);refreshStatus(workspaceId);}
@@ -53,7 +53,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     if(entry.persist)try{
       if(requireActor)entry.legacyQuarantined=storage().getItem('biolens:tool-draft:v1:'+JSON.stringify([workspaceId||'unscoped',panel,field]))!==null;
       const text=storage().getItem(entry.storageKey);entry.wrapperDigest=wrapperDigest(text);
-      if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&Object.hasOwn(saved,'value')&&typeof saved.value===typeof entry.value){entry.draftIntent=readToolDraftIntent(saved);entry.value=saved.value;entry.saved=true;}else entry.draftIntent='unknown';}
+      if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&Object.hasOwn(saved,'value')&&(typeof saved.value===typeof entry.value||typeof acceptSavedValue==='function'&&acceptSavedValue(saved.value)===true)){entry.draftIntent=readToolDraftIntent(saved);entry.value=saved.value;entry.saved=true;}else entry.draftIntent='unknown';}
     }catch(error){entry.storageError=error.message;}
     rotateReceipt(entry);entry.bytes=weight(entry.value);fields.set(key,entry);sweep(entry);
     if(entry.legacyQuarantined)refreshStatus(workspaceId);
@@ -116,7 +116,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     const token=receiptStates.get(entry).token;
     const previous=entry.value;entry.value=typeof next==='function'?next(entry.value):next;
     if(origin==='user-edit')entry.draftIntent='user-edit';
-    else if(origin==='derived')entry.draftIntent=entry.draftIntent==='user-edit'?'user-edit':'automatic';
+    else if(origin==='derived')entry.draftIntent=entry.draftIntent==='user-edit'?'user-edit':entry.draftIntent==='automatic'||entry.draftIntent===undefined&&!entry.saved?'automatic':entry.draftIntent??'unclassified';
     else if(!Object.is(previous,entry.value)&&['user-edit','automatic'].includes(entry.draftIntent))entry.draftIntent='unclassified';
     entry.bytes=weight(entry.value);entry.touched=++serial;
     persist(entry);publishInput(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
@@ -148,6 +148,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
     // Inspection does not construct a default, migrate data or claim an entry.
     inspectToolInput(workspaceId,panel){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,'input'));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
+    inspectDeclaredField(workspaceId,panel,field){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,field));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
     subscribeToolInputs(workspaceId,listener){let group=inputObservers.get(workspaceId);if(!group){group={token:Object.freeze({}),listeners:new Set(),pending:false};inputObservers.set(workspaceId,group);}group.listeners.add(listener);return()=>{group.listeners.delete(listener);if(!group.listeners.size&&inputObservers.get(workspaceId)===group)inputObservers.delete(workspaceId);};},
     toolInputsSnapshot:workspaceId=>inputObservers.get(workspaceId)?.token??null,
     subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},

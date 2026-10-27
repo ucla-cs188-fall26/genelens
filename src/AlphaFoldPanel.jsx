@@ -3,7 +3,7 @@ import { api, download } from "./api.js";
 import { buildAlphaFold3, safeStructureUrl } from "../shared/alphafold.js";
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
 import JobMonitoringControls from './JobMonitoringControls.jsx';
-import { useWorkspaceField } from './use-workspace-field.js';
+import { useWorkspaceField,writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft } from './use-workspace-field.js';
 import ComputationPolicyControls from './ComputationPolicyControls.jsx';
 import { useSubmissionIdentity } from './use-submission-identity.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
@@ -20,6 +20,8 @@ import {workspaceFieldStore} from './workspace-field-owner.js';
 import AF3PartnerFields from './AF3PartnerFields.jsx';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {proteinTaskSourceSummary} from '../shared/protein-task-source.js';
+import {isAF3SeedDraftValue,validAF3SeedDraft} from '../shared/af3-seed-draft.js';
+import {useOwnedNumericDraft} from './use-owned-numeric-draft.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const destinationContext=useScientificDestinationContext();
@@ -54,9 +56,11 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     [declarationRead, setDeclarationRead] = useState(null),
     [name, setName] = field('name', work.state.name), [type, setType] = field('type', "dna"),
     [sequence, setSequence] = field('sequence', work.state.sequence), [partners, setPartners] = field('partners', "[]"),
-    [seed, setSeed] = field('seed', 1), [consent, setConsent] = useState(false), [busy, setBusy] = field('busy', false),
+    [seed, setSeed] = useWorkspaceField(work.id,fieldScope,'seed',1,isAF3SeedDraftValue), [consent, setConsent] = useState(false), [busy, setBusy] = field('busy', false),
     [protein, setProtein] = field('protein', ""), [email, setEmail] = field('email', ""), [searchConsent, setSearchConsent] = useState(false);
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
+  const seedContext=useMemo(()=>({}),[dispatchOwner,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.reference,work.state.source,declaredSourceVersion(work.state),work.state.sequenceRevision?.id]);
+  const seedDraft=useOwnedNumericDraft({value:seed,owner:dispatchOwner,context:seedContext,onCommit:next=>writeWorkspaceToolUserDraft(setSeed,next),min:0,max:2147483647,label:'Random seed',integer:true,operation:'AF3 submission and export'});
   const declarationOwner=useMemo(()=>({}),[dispatchOwner]);
   const declarationRequest=useRef(null),[declarationRetry,setDeclarationRetry]=useState(0);
   const currentDeclaration=declarationRead?.owner===declarationOwner?declarationRead:null;
@@ -68,7 +72,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     setDeclarationRead({owner:declarationOwner,status:'pending'});
     setDeclarationRetry(value=>value+1);
   }
-  const importSequence=useScopedFileImport({scope:JSON.stringify([work.id,replayKey]),readOnly,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>raw,onImport:raw=>{setSequenceLinked(false);setSequence(raw);},onError});
+  const importSequence=useScopedFileImport({scope:JSON.stringify([work.id,replayKey]),readOnly,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>raw,onImport:raw=>{setSequenceLinked(false);writeWorkspaceToolUserDraft(setSequence,raw);},onError});
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
   const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);
@@ -95,7 +99,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     const identity=JSON.stringify([lookupOwner,missing?null:proteinContext.accession]),changed=committedLinkedAccession.current!==null&&committedLinkedAccession.current!==identity;
     committedLinkedAccession.current=identity;
     if(missing||changed||lookupRequests.current.generation)lookupRequests.current.generation++;
-    if(missing)setAccession('');
+    if(missing)writeWorkspaceToolDerivedDraft(setAccession,'');
     if(missing||changed){setRecords(null);setSelectedAlignment(null);}
   },[lookupOwner,readOnly,accessionLinked,proteinContext?.verifiedAccession,proteinContext?.accession]);
   useEffect(()=>{if(ownsDispatch()&&!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[dispatchOwner,structureEvidence]);
@@ -108,10 +112,11 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const declarationReason=config?.reason==null?null:typeof config.reason==='string'&&config.reason.trim().length>0&&config.reason.length<=2000?config.reason:'Backend declaration details are unavailable. Offline preparation and export remain available.';
   const providerReady=!readOnly&&config?.configured===true&&config?.submissionReady===true&&af3ManifestDisplayable(config.manifest)&&[af3Envelope.providerIdentity,af3Envelope.providerContractHash].every(value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value));
   const af3Qualification=React.useMemo(()=>{
+    if(!validAF3SeedDraft(seed)||!seedDraft.valid||seedDraft.dirty)return {ready:false,reason:'Commit a whole-number seed from 0 to 2147483647 before submitting.'};
     if(!providerReady)return {ready:false,reason:null};
     try{validateAF3ProviderInput(buildAlphaFold3(af3Envelope.input),config.manifest);return {ready:true,reason:'Input fits the declared entity and capacity limits. Server admission remains authoritative.'};}
     catch(error){const reasons={'unsupported-entity':'This input contains an entity not supported by the declared backend.','chain-limit':'This input exceeds the declared chain limit.','per-chain-limit':'A chain exceeds its declared residue limit.','total-residue-limit':'This input exceeds the declared total residue limit.'};return {ready:false,reason:reasons[error?.code]||'This draft is not a valid input for the declared backend. Review the sequence, partner chains and native input requirements. Offline export remains independently available for valid native input.'};}
-  },[providerReady,config?.manifest,name,type,sequence,seed,partners]);
+  },[providerReady,config?.manifest,name,type,sequence,seed,partners,seedDraft.raw,seedDraft.valid,seedDraft.dirty]);
   const contractKey=JSON.stringify([work.id,replayKey,af3Envelope.providerIdentity,af3Envelope.providerContractHash]);
   const contractOwner=React.useMemo(()=>({key:contractKey}),[contractKey,dispatchOwner]),committedContract=useRef(null);
   useLayoutEffect(()=>{committedContract.current=contractOwner;setConsent(false);setConsentContract(null);setAuthorization({trigger:'user'});setAuthorizationContract(null);return()=>{if(committedContract.current===contractOwner)committedContract.current=null;};},[contractOwner]);
@@ -133,7 +138,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     if(destinationContext){
       if(!destinationContext.requestOwned('protein.similarity',{isCurrent:current}))return;
     }else chooseTask('similarity');
-    setProtein(record.uniprotSequence);
+    writeWorkspaceToolUserDraft(setProtein,record.uniprotSequence);
   }
   const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archiveSupplement(work.archivedSnapshots,'alphafoldJobs')||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
   const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archiveSupplement(work.archivedSnapshots,'proteinSearchJobs')||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
@@ -151,9 +156,9 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   }
   useEffect(() => {
     if (!ownsDispatch()||!sequenceLinked) return;
-    if (sequenceLinked === 'dna' || !proteinContext) { setType('dna'); setSequence(work.state.sequence); }
-    else if (preparedProtein.status === 'ready') { setType('protein'); setSequence(preparedProtein.sequence); }
-    else { setType('protein'); setSequence(''); }
+    if (sequenceLinked === 'dna' || !proteinContext) { writeWorkspaceToolDerivedDraft(setType,'dna'); writeWorkspaceToolDerivedDraft(setSequence,work.state.sequence); }
+    else if (preparedProtein.status === 'ready') { writeWorkspaceToolDerivedDraft(setType,'protein'); writeWorkspaceToolDerivedDraft(setSequence,preparedProtein.sequence); }
+    else { writeWorkspaceToolDerivedDraft(setType,'protein'); writeWorkspaceToolDerivedDraft(setSequence,''); }
   }, [dispatchOwner,sequenceLinked, type, work.state.sequence, proteinContext?.protein, proteinContext?.status,preparedProtein.sequence,preparedProtein.status]);
   const base = `/workspaces/${work.id}/alphafold`;
   useLayoutEffect(() => {
@@ -170,7 +175,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   },[declarationOwner,declarationRetry]);
   useEffect(()=>{if(!readOnly&&ownsDispatch())workspaceJobs.ensure(work.id);},[dispatchOwner,work.id,readOnly]);
   async function run(task,{allowReplay=false,mutation=false,kind='task',taskId='predict'}={}) {
-    if (!ownsDispatch()||committedTask.current!==taskId||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
+    if (!ownsDispatch()||committedTask.current!==taskId||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || taskId==='predict'&&!seedDraft.canRun() || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
     const lease={kind,release:()=>setBusy(false)},leases=runLeases.current;
     leases.set(lookupOwner,lease);
@@ -181,21 +186,21 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   function changeAccession(value){
     if(!ownsDispatch())return;
     lookupRequests.current.generation++;
-    setAccessionLinked(false);setAccession(value);setRecords(null);setSelectedAlignment(null);
+    setAccessionLinked(false);writeWorkspaceToolUserDraft(setAccession,value);setRecords(null);setSelectedAlignment(null);
     const lease=runLeases.current.get(lookupOwner);
     // Editing this field retires only a lookup, never an unrelated submission.
     if(lease?.kind==='lookup'){runLeases.current.delete(lookupOwner);lease.release();}
   }
-  function input() { return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
+  function input() { if(!validAF3SeedDraft(seed)||!seedDraft.canRun())throw Error('Commit a whole-number random seed before exporting or submitting.');return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
   async function lookup(id = accession,alignment=null) {
     if(!ownsDispatch()||readOnly)return;
-    const isCurrent=beginLookup();setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null);setAccession(id);
+    const isCurrent=beginLookup();setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null);writeWorkspaceToolUserDraft(setAccession,id);
     try{const result=await api("/alphafold/database/"+encodeURIComponent(id.trim()));if(isCurrent())setRecords(result);}
     catch(error){if(isCurrent())throw error;}
   }
   useEffect(() => {
     if (!ownsDispatch()||readOnly || !accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
-    setAccession(proteinContext.accession);
+    writeWorkspaceToolDerivedDraft(setAccession,proteinContext.accession);
     if (!structureEnabled || readOnly) return;
     let cancelled=false;const isCurrent=beginLookup();setRecords(null);setSelectedAlignment(null);
     api('/alphafold/database/'+encodeURIComponent(proteinContext.accession)).then(result=>{if(!cancelled&&isCurrent())setRecords(result);}).catch(error=>{if(!cancelled&&isCurrent())onError(error.message);});
@@ -234,9 +239,9 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <h3 ref={destinations.similarity.headingRef} tabIndex={-1} data-scientific-destination="protein.similarity">Protein similarity search</h3>
       <p>BLASTP against UniProtKB/Swiss-Prot. A similar protein is not necessarily an identical structure or function, and may not have an AlphaFold entry.</p>
       <label className="field-label" htmlFor="af-protein">Protein sequence / single-record FASTA</label>
-      <textarea ref={destinations.similarity.fieldRef} id="af-protein" className="json-editor" value={protein} onChange={e => setProtein(e.target.value)} />
+      <textarea ref={destinations.similarity.fieldRef} id="af-protein" className="json-editor" value={protein} onChange={e => writeWorkspaceToolUserDraft(setProtein,e.target.value)} />
       <label className="field-label" htmlFor="af-email">Email required by EMBL-EBI</label>
-      <input id="af-email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
+      <input id="af-email" type="email" value={email} onChange={e => writeWorkspaceToolUserDraft(setEmail,e.target.value)} />
       <label><input type="checkbox" checked={searchConsent} onChange={e => {if(ownsDispatch())setSearchConsent(e.target.checked);}} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
       {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} mutationsAllowed={mutationsAllowed} consentGranted={searchConsent} onAuthorization={value=>{if(ownsDispatch())setSearchAuthorization(value);}} onError={onError}/>}
       <button disabled={busy || mutationBlocked || (!searchConsent && !searchAuthorization.policyId)} onClick={() => run(async () => {
@@ -262,22 +267,22 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       </article>)}
     </section></div><div className="studio-output" hidden={selectedTask!=='predict'}>
       <h3 ref={destinations.predict.headingRef} tabIndex={-1} data-scientific-destination="protein.predict">New AlphaFold3 input</h3>
-      <label className="field-label" htmlFor="af-name">Job name</label><input id="af-name" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field-label" htmlFor="af-name">Job name</label><input id="af-name" value={name} onChange={e => writeWorkspaceToolUserDraft(setName,e.target.value)} />
       <label className="field-label" htmlFor="af-type">Main chain type</label>
-      <select id="af-type" value={type} onChange={e => {importSequence.invalidate();setSequenceLinked(false);setType(e.target.value);}}><option value="dna">DNA</option><option value="protein">Protein</option><option value="rna">RNA</option></select>
+      <select id="af-type" value={type} onChange={e => {importSequence.invalidate();setSequenceLinked(false);writeWorkspaceToolUserDraft(setType,e.target.value);}}><option value="dna">DNA</option><option value="protein">Protein</option><option value="rna">RNA</option></select>
       <label className="field-label" htmlFor="af-sequence">Sequence / single-record FASTA</label>
-      <textarea ref={destinations.predict.fieldRef} id="af-sequence" className="json-editor" value={sequence} onChange={e => { importSequence.invalidate();setSequenceLinked(false); setSequence(e.target.value); }} />
+      <textarea ref={destinations.predict.fieldRef} id="af-sequence" className="json-editor" value={sequence} onChange={e => { importSequence.invalidate();setSequenceLinked(false); writeWorkspaceToolUserDraft(setSequence,e.target.value); }} />
       <p role="status">Sequence: {sequenceLinked ? (type === 'dna' ? 'linked to current working DNA' : sequence ? 'linked to annotated translated protein; not an inferred reference structure identity' : 'annotated protein unavailable or incomplete; choose a valid interpretation') : 'user-supplied; retained when browsing or editing'}.</p>
-      <div className="button-row"><button onClick={() => { importSequence.invalidate();setType("dna"); setSequenceLinked('dna'); setSequence(work.state.sequence); }}>Use current edited DNA</button>
+      <div className="button-row"><button onClick={() => { importSequence.invalidate();writeWorkspaceToolUserDraft(setType,"dna"); setSequenceLinked('dna'); writeWorkspaceToolUserDraft(setSequence,work.state.sequence); }}>Use current edited DNA</button>
         <label>Upload FASTA / text <input type="file" disabled={readOnly} accept=".fa,.fasta,.fna,.faa,.txt" onChange={importSequence} /></label></div>
       <AF3PartnerFields workspaceId={work.id} panelScope={fieldScope} value={partners} owner={dispatchOwner} editable={true}
         sourceContext={{genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,workingSequence:work.state.sequence,source:work.state.source,sourceVersion:declaredSourceVersion(work.state),sequenceRevision:work.state.sequenceRevision?.id??null,replayKey,mainType:type}}
-        onChange={text=>{if(ownsDispatch())setPartners(text);}}/>
+        onChange={text=>{if(ownsDispatch())writeWorkspaceToolUserDraft(setPartners,text);}}/>
       <label className="field-label" htmlFor="af-partners">Partner chains (JSON array: type, sequence, optional id)</label>
-      <textarea id="af-partners" value={partners} onChange={e => {if(ownsDispatch())setPartners(e.target.value);}} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
-      <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="number" min="0" max="2147483647" value={seed} onChange={e => setSeed(e.target.value)} />
-      <button disabled={busy} onClick={() => run(() => { const data = buildAlphaFold3(input()); download("alphafold3-input.json", JSON.stringify(data, null, 2)); },{allowReplay:true})}>Export AlphaFold3 JSON</button>
-      <button disabled={busy || readOnly || type !== "dna"} onClick={() => run(() => { const data = buildAlphaFold3(input()); onCreate(data.sequences[0].dna.sequence, name); })}>Open DNA in sequence editor</button>
+      <textarea id="af-partners" value={partners} onChange={e => {if(ownsDispatch())writeWorkspaceToolUserDraft(setPartners,e.target.value);}} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
+      <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="text" inputMode="numeric" value={seedDraft.raw} aria-invalid={!seedDraft.valid} aria-describedby="af-seed-guidance" onChange={seedDraft.onChange} onKeyDown={seedDraft.onKeyDown}/><small id="af-seed-guidance" role={seedDraft.error?'alert':'status'}>{seedDraft.error||seedDraft.guidance||'Committed whole-number seed. Enter commits changes; Escape restores the last committed seed.'}</small>
+      <button disabled={busy||!seedDraft.valid||seedDraft.dirty} onClick={() => run(() => { const data = buildAlphaFold3(input()); download("alphafold3-input.json", JSON.stringify(data, null, 2)); },{allowReplay:true})}>Export AlphaFold3 JSON</button>
+      <button disabled={busy || readOnly || type !== "dna" || !seedDraft.valid || seedDraft.dirty} onClick={() => run(() => { const data = buildAlphaFold3(input()); onCreate(data.sequences[0].dna.sequence, name); })}>Open DNA in sequence editor</button>
       <p>Exports native alphafold3 dialect v1 (not the AlphaFold Server website format). DNA allows only A/C/G/T; ambiguous bases are rejected. No automatic translation or double-strand partner is assumed. Large inputs may exceed GPU capacity.</p>
       <h3>Connected AF3 backend</h3>
       <section aria-label="AF3 provider declaration">
@@ -287,7 +292,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       </section>
       {providerReady&&<p role="status" aria-label="AF3 input qualification">{af3Qualification.reason}</p>}
       <label><input id="af3-transmission-consent" type="checkbox" disabled={!providerReady||mutationBlocked} checked={contractConsent} onChange={e => {if(!ownsDispatch()||committedContract.current!==contractOwner)return;setConsent(e.target.checked);setConsentContract(contractKey);}} /> I agree to send these sequences to this declared AF3 backend and accept its compute costs.</label>
-      {!readOnly&&<ComputationPolicyControls key={contractKey} workspaceId={work.id} action="alphafold3" provider="configured-af3" input={af3Envelope} mutationsAllowed={mutationsAllowed} consentGranted={contractConsent&&af3Qualification.ready} onAuthorization={value=>{if(!ownsDispatch()||committedContract.current!==contractOwner)return;setAuthorization(value);setAuthorizationContract(contractKey);}} onError={onError} />}
+      {!readOnly&&<ComputationPolicyControls key={contractKey} workspaceId={work.id} action="alphafold3" provider="configured-af3" input={af3Envelope} mutationsAllowed={mutationsAllowed&&seedDraft.valid&&!seedDraft.dirty} isInputCurrent={seedDraft.canRun} consentGranted={contractConsent&&af3Qualification.ready} onAuthorization={value=>{if(!ownsDispatch()||committedContract.current!==contractOwner)return;setAuthorization(value);setAuthorizationContract(contractKey);}} onError={onError} />}
       <button disabled={busy || mutationBlocked || !providerReady || !af3Qualification.ready || (!contractConsent && !contractAuthorization.policyId)} onClick={() => run(async () => {
         if(!ownsDispatch()||committedContract.current!==contractOwner||!providerReady||!af3Qualification.ready||(!contractConsent&&!contractAuthorization.policyId))return;
         validateAF3ProviderInput(buildAlphaFold3(af3Envelope.input),config.manifest);

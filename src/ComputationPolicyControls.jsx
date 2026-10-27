@@ -12,13 +12,13 @@ export default function ComputationPolicyControls(props) {
   return <PolicyControls key={scope} {...props} actorEpoch={actorEpoch}/>;
 }
 
-function PolicyControls({ workspaceId, action, provider, input, readOnly, mutationsAllowed=true, consentGranted, onAuthorization, onError,sourceContext=null,actorEpoch }) {
+function PolicyControls({ workspaceId, action, provider, input, readOnly, mutationsAllowed=true, consentGranted, onAuthorization, onError,sourceContext=null,isInputCurrent=null,actorEpoch }) {
   const actorAvailable=()=>workspaceFieldStore.actorVersion()===actorEpoch&&workspaceFieldStore.actorAvailable();
   const mutationBlocked=readOnly||!mutationsAllowed||!actorAvailable();
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [inventory,setInventory]=useState(null),[digest,setDigest]=useState(null),[selection,setSelection]=useState(null),[name,setName]=useState(''),[maxRuns,setMaxRuns]=useState(1),[hours,setHours]=useState(1),[busyOwner,setBusyOwner]=useState(null),[arming,setArming]=useState(null);
   const key=canonicalInput(input),sourceKey=canonicalInput(sourceContext);
-  const owner=useMemo(()=>({}),[actorEpoch,workspaceId,action,provider,key,sourceKey,readOnly,mutationsAllowed,consentGranted]);
+  const owner=useMemo(()=>({}),[actorEpoch,workspaceId,action,provider,key,sourceKey,readOnly,mutationsAllowed,consentGranted,isInputCurrent]);
   // A prepared checkbox is not authorization. Granting consent preserves the
   // choice, but never revives the old consent-dependent dispatch capability.
   const choiceOwner=useMemo(()=>({}),[actorEpoch,workspaceId,action,provider,key,sourceKey,readOnly,mutationsAllowed]);
@@ -36,7 +36,7 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
   },[inventoryOwner]);
   const ownsInventory=()=>committedInventory.current===inventoryOwner&&actorAvailable();
   const owns=()=>{
-    try{return committed.current===owner&&actorAvailable()&&canonicalInput(input)===key&&canonicalInput(sourceContext)===sourceKey;}
+    try{return committed.current===owner&&actorAvailable()&&canonicalInput(input)===key&&canonicalInput(sourceContext)===sourceKey&&(isInputCurrent===null||typeof isInputCurrent==='function'&&isInputCurrent()===true);}
     catch{return false;}
   };
   const policies=inventory?.owner===inventoryOwner&&actorAvailable()?inventory.policies:[];

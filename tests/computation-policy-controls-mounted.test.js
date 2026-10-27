@@ -62,6 +62,10 @@ test('current verified explicit policy creation preserves original manual author
  assert.equal(posts[0].body.maxRuns,7);assert.equal(posts[0].body.inputHash,'a'.repeat(64));assert.equal(posts[0].body.mode,undefined);
  assert.ok(f.authorizations.some(value=>value.trigger==='policy'&&value.policyId==='current-policy'));assert.deepEqual(f.errors,[]);
 }));
+test('actual producer pending-input guard refuses a retained policy action before React without inventing scientific source metadata',()=>fixture(async f=>{
+ let current=true;await f.render({isInputCurrent:()=>current});await f.change('Policy name','Original seed input');const authorize=f.button('Authorize this bounded input').onClick;current=false;await act(async()=>authorize());assert.equal(f.requests.filter(call=>call.body).length,0);assert.equal(f.authorizations.filter(value=>value.trigger==='policy').length,0);
+ current=true;await f.click('Authorize this bounded input');assert.equal(f.requests.filter(call=>call.body).length,1);assert.equal(f.requests.find(call=>call.body).body.mode,undefined);
+}));
 
 test('source summary uses the actual prepared sequenceRevision, never the unrelated revision field',async()=>fixture(async f=>{
  assert.match(f.text(),/working-exact-17/);assert.doesNotMatch(f.text(),/WRONG-OLD-FIELD/);

@@ -1,0 +1,78 @@
+S25 original AF3 / Models fields and seed restore SOURCE packet - 2026-10-27
+
+Integration order after866dbf7c:51520a9b(seed red),9a6b752f(legacy origin red),
+then this source packet. Root integration/build/native acceptance pending.
+No source/role/science/privacy/performance/device/AT/human gate is closed here.
+
+Original schemas, not a second input store:
+- Plain useWorkspaceField writers get the same private exact-entry provenance
+  map already used by tool writers. Classification occurs only at marked actual
+  user producers, never on construction. Actual actor/epoch receipts remain.
+- Actual AF3 accession/sequence/name/type/partners/seed/protein/contact edits,
+  import, explicit current-DNA and similarity handoffs mark their own original
+  field. Linked background source preparation remains a marked derived writer.
+- Models prompt/mode, dataset/config, desired function, committed temperature,
+  model choice and explicit original-input restore mark their original fields.
+  Consent, authorization, provider responses and model records are excluded.
+- modelId is now persisted in its EXISTING actor/workspace string field. This
+  repairs an original whitelist omission; no copied model/library is made. The
+  original completed-model/source/availability/server checks still govern use.
+- Fixed inventory now covers35 declarations:18 optimizer +3 Research input
+  fields,8 AF3 fields,6 Models fields. Every original field has separate identity
+  and literal wrapper export; captions say field records, not scientific runs.
+  Original task commands remain exact, guarded, no-input-copy handoffs.
+- Cached metadata stays fixed fingerprints/receipts, not duplicate scientific
+  strings. Unchanged entries avoid repeated get/parse/hash; source ownership and
+  exact stored bytes or memory receipts are rechecked at action/export time.
+
+Genuine AF3 seed bug and repair:
+- Original DOM handler persisted strings but numeric initial1 rejected their
+  type on restore. Red51520a9b:1PASS1FAIL; literal007 incorrectly became1.
+- The seed receiver explicitly accepts original numeric OR raw text draft
+  schema without coercion. Other generic receivers retain their default type
+  contract. Invalid original blank/minus/fractional text stays visible invalid,
+  never silently replaced with a valid default or interpreted as zero.
+- An owned integer draft requires explicit Enter, permits Escape, and blocks
+  dirty/invalid/fractional/out-of-range export, DNA-open and AF3 submission.
+  Valid commit persists a numeric seed; native build still uses original AF3
+  modelSeeds semantics. Legacy007 bytes remain literal until explicit commit.
+- Optional actual producer guard in ComputationPolicyControls blocks retained
+  policy actions before React sees a pending seed/temperature input. No fake
+  genomic sourceContext is invented. Original actor/input/role/consent guards
+  remain. Stable logical numeric guard avoids rehash/rearm on equivalent rerender.
+- Replay-local AF3 preparation/offline export remains local; actual provider
+  submission/consent still retains its original replay restriction.
+
+Genuine provenance correction:
+- Red9a6b752f:4PASS1FAIL. A derived write had relabeled retained unclassified
+  legacy inputs automatic, potentially hiding them from recovery.
+- Derived writes now preserve existing unclassified/unknown/user origin. Only
+  a fresh unsaved constructor or already-proven automatic field is automatic.
+  A stored default's appearance alone never manufactures user or default proof.
+
+Evidence:
+-27 source/mounted files218PASS2870.7094ms, no skips/cancellations, before the
+  final explicit lookup-origin marker (the same source producer call only).
+  D:/BioLens-Verification-Archive/audits/v5-ui-af3-models-final-source-20261027-c.log.
+- Final explicit lookup-origin marker revalidated with actual AF3 parent/actor
+  files27PASS1618.3265ms, audits/v5-ui-af3-final-lookup-origin-20261027-a.log.
+- Actual plain-field hooks/actor store plus actual AF3/Models parents prove
+  default absence, explicit user classification, exact original exports and no
+  scientific POST or DNA change. Selected model reference survives original
+  field reload and is absent under another actor.
+- Actual AF3 parent restores literal007 with unknown large integer/duplicate
+  wrapper bytes, blocks retained export before React after empty intent, rejects
+  fractional commit, commits9 and exports original native modelSeeds:[9].
+- Actual parent policy prop + actual policy child tests prove pending-input
+  refusal without fake source metadata. Existing actor/replay/provider consent,
+  model choice, generation history, original copy/conflict receipt cases remain.
+- Ten native cases authored and syntax checked ONLY:4 actual task-field recovery
+  journeys x2layouts, plus2 seed legacy/invalid/commit/export/reload journeys.
+  Root owns real browser execution after integration/fresh build.
+
+Remaining:
+Uncommitted numeric presentation fragments across full surface unmount/restart
+are not proved. Unsupported wrapper/storage/source transition, every declared
+field/device/AT/human and scientific eligibility matrix remains original scope.
+Initial cold35-field inventory is not a measured browser latency result. No
+generic tool/scientific completion claim follows from these source checks.

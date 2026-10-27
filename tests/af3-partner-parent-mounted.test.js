@@ -12,13 +12,15 @@ import {createWorkspaceJobService} from '../src/workspace-jobs.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {ScientificDestinationProvider} from '../src/scientific-destination-context.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {transcriptContext} from '../shared/transcript-consequences.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
-async function fixture(run,{replay=false,database=null,proteinContext=null,storageFault=false,legacy=false,monitorFailure=false,workingState=null}={}){
+async function fixture(run,{replay=false,database=null,proteinContext=null,storageFault=false,legacy=false,monitorFailure=false,workingState=null,seedRaw=null}={}){
  const actor=createVerifiedToolActor('partner-parent'),host=createMountedNativeHost(),key='__partnerParent'+(++serial),prior={fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT,storage:globalThis.localStorage},requests=[],exports=[],errors=[],focuses=[],monitorActions=[],storage=new Map();
  const work={id:'SIMULATED-partner-parent-'+serial,state:workingState||{name:'SIMULATED local input',sequence:'ACGT',genome:'custom',chrom:'SIMULATED',start:0,source:'SIMULATED',sequenceRevision:{id:'SIMULATED-r1'}},structureEvidence:[],structureCorrespondences:[]},before=structuredClone(work),scope=replay?'alphafold:replay:SIMULATED-past':'alphafold';let root,Panel,request=null,onAdmitted=null;const destinationOwner={};function Admission({children,request}){useLayoutEffect(()=>{const callback=onAdmitted;onAdmitted=null;callback?.();},[request]);return children;}
  if(legacy)storage.set('biolens:tool-draft:v1:'+JSON.stringify([work.id,'alphafold','partners']),JSON.stringify({version:1,value:'SIMULATED unassigned original'}));
+ if(seedRaw!==null)storage.set('biolens:tool-draft:v2:'+JSON.stringify(['partner-parent',work.id,scope,'seed']),seedRaw);
  globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>{if(storageFault)throw Error('SIMULATED storage unavailable');storage.set(key,value);},removeItem:key=>storage.delete(key)};
  const service=createWorkspaceJobService({schedule:()=>({}),unschedule(){},request:async path=>{requests.push({method:'GET',path,monitor:true});if(monitorFailure)throw Error('SIMULATED monitoring unavailable');return path.endsWith('/computation-policies')?{runs:[],policies:[]}:[];}});
  const originalStop=service.stop.bind(service),originalResume=service.resumeWorkspace.bind(service);service.stop=id=>{monitorActions.push('stop');return originalStop(id);};service.resumeWorkspace=id=>{monitorActions.push('resume');return originalResume(id);};
@@ -192,3 +194,15 @@ test('actual replay summaries remain local preparation without borrowing working
  for(const chip of chips){assert.match(chip.props.children,/Replay-local.*not recorded job input/);assert.doesNotMatch(chip.props.children,/Linked working DNA/);}
  assert.equal(f.nodes().filter(node=>node.props.className==='job-monitoring-compact').length,0);assert.deepEqual(f.requests,[]);
 },{replay:true}));
+
+test('actual seed receiver restores legacy numeric text literally and requires an owned whole-number commit before export',()=>{
+ const original='{ "version":2,"value":"007","updatedAt":1,"future":9007199254740993,"duplicate":1,"duplicate":2 }';
+ return fixture(async f=>{
+  const seed=()=>f.nodes().find(node=>node.props.id==='af-seed'),key='biolens:tool-draft:v2:'+JSON.stringify(['partner-parent',f.work.id,'alphafold','seed']),enter=async()=>f.act(async()=>{const target={};seed().props.onKeyDown({key:'Enter',target,currentTarget:target,preventDefault(){}});});
+  assert.equal(seed().props.value,'007');assert.equal(f.storage.get(key),original);await f.act(async()=>f.button('New prediction').props.onClick());const oldExport=f.button('Export AlphaFold3 JSON').props.onClick,requests=structuredClone(f.requests);
+  await f.act(async()=>{seed().props.onChange({target:{value:''}});oldExport();});assert.equal(f.exports.length,0);assert.equal(seed().props.value,'');assert.equal(seed().props['aria-invalid'],true);await enter();assert.equal(f.storage.get(key),original);
+  await f.act(async()=>seed().props.onChange({target:{value:'1.5'}}));await enter();assert.equal(f.storage.get(key),original);assert.equal(f.exports.length,0);
+  await f.act(async()=>seed().props.onChange({target:{value:'9'}}));assert.equal(f.button('Export AlphaFold3 JSON').props.disabled,true);await enter();assert.equal(seed().props.value,'9');assert.equal(workspaceFieldStore.inspectDeclaredField(f.work.id,'alphafold','seed').intent,'user-edit');const wrapper=f.storage.get(key);assert.ok(wrapper.includes('"future":9007199254740993,"duplicate":1,"duplicate":2'));assert.equal(JSON.parse(wrapper).value,9);
+  await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.deepEqual(JSON.parse(f.exports[0][1]).modelSeeds,[9]);assert.deepEqual(f.requests,requests);assert.deepEqual(f.work,f.before);assert.deepEqual(f.errors,[]);
+ },{seedRaw:original});
+});

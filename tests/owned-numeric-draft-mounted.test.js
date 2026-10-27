@@ -19,8 +19,8 @@ async function fixture(run){
   }finally{if(root)await act(async()=>root.unmount());await act(async()=>activateWorkspaceFieldActor(null));if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('owned scalar draft survives equivalent callback rerender and invokes latest committed delegate',()=>fixture(async f=>{
-  const old=[],latest=[];await f.render({onCommit:value=>old.push(value)});await f.change('0.735');
-  await f.render({onCommit:value=>latest.push(value)});assert.equal(f.get().raw,'0.735');await f.enter();assert.deepEqual(old,[]);assert.deepEqual(latest,[0.735]);
+  const old=[],latest=[];await f.render({onCommit:value=>old.push(value)});await f.change('0.735');const runGuard=f.get().canRun;
+  await f.render({onCommit:value=>latest.push(value)});assert.equal(f.get().canRun,runGuard,'equivalent callback rerender must not rearm dependent policy ownership');assert.equal(f.get().raw,'0.735');await f.enter();assert.deepEqual(old,[]);assert.deepEqual(latest,[0.735]);
 }));
 test('owned scalar draft retires on value/context/owner ABA and denies literal retired commit',()=>fixture(async f=>{
   const commits=[],original=f.props().owner;await f.render({onCommit:value=>commits.push(value)});await f.change('0.735');const old=f.get().onKeyDown;

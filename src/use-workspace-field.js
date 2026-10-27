@@ -30,11 +30,14 @@ export function useWorkspaceFieldReceipt(workspaceId,panel,field,initial){
   const entry=store.acquire(workspaceId,panel,field,initial);
   return useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.receipt(entry),[entry]));
 }
-export function useWorkspaceField(workspaceId,panel,field,initial){
+export function useWorkspaceField(workspaceId,panel,field,initial,acceptSavedValue){
   useFieldActor();
-  const entry=store.acquire(workspaceId,panel,field,initial);
+  const entry=store.acquire(workspaceId,panel,field,initial,acceptSavedValue);
   const value=useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.value(entry),[entry]));
   const set=useCallback(next=>store.set(entry,next),[entry]);
+  // Plain provider/Models fields retain their original setter and entry too.
+  // Classification is opt-in at the actual user producer, never on construction.
+  toolFieldWriterEntries.set(set,entry);
   return [value,set];
 }
 export function useToolDraftStatus(workspaceId){
