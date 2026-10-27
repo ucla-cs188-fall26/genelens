@@ -21,3 +21,12 @@ not accepted. All26/toolscience/permissions/device/AT/humangates remainopen.
 Originalsource alias lifetime b47ec42c->953befe1 alsointegrated: workspace and
 catalogue queuedaliases nowobserve bothcaller andsource retirement; original
 physicalpins held untilconsumerrelease.3files38PASS765.182ms. No UI bypass.
+Confirmed localgate subscription fix7935a4a7->8dee44c0 integrated after18case
+unchanged diagnostic terminal. Sourcevalid modelgate nowrelays BOTH original
+sourcecontroller AND real local presentation owner notifications andcleansupboth.
+Genuine originalsource red0P1F407.4534ms; sourcefixgreen13P428.176ms; root4files
+20PASS1873.9938ms. No stale permission/source checks weakened, no assertionchange.
+Fresh combinedproviderbuild-b33.93s exit0, chunkwarning retained. Normalbrowser
+run provider-recovery-native20261027-a28cases active:22Recovery+6responsive
+ownedtranscript, diagnostic explicitly0, workers1/retries0/defaultdeadlines.
+No attribution of previoussporadicfailure to thisindependent sourcefix alone.
