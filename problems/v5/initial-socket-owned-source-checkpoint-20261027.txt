@@ -1,6 +1,7 @@
 Initial socket native source checkpoint — 2026-10-27
 
 Implementation: 48bc15e1. This is initial sync only, not all-origin completion.
+Required admission correction: eb1c5b3d. Retirement proof: 76ab0eb2.
 
 Actual mounted socket/native API regression against original client:
   node --test --test-name-pattern '^actual owned socket sync' tests/workspace-session-lifecycle.test.js
@@ -26,6 +27,14 @@ revision creates a new native source. The original source grant precedes body
 allocation. Optional private transport-byte retention has its own exact byte
 and row ticket before retention and stays physically charged through aliases.
 Capacity denial skips that optimization without refusing the original read.
+Later original source admission evicts the owner's optional caches when local
+or aggregate capacity would otherwise wait. A real tight-capacity regression
+failed on the initial packet (0 pass, 1 fail, 225.135 ms), then passed with the
+correction. The complete four-file cohort after correction: 49 pass, 0 fail,
+309.1047 ms. Evidence: audits/v5-socket-cache-pressure-red-20261027.log and
+audits/v5-socket-cache-pressure-green-20261027.log under the same archive root.
+An independently paused comparison test also proves retirement between bounded
+slices rejects and leaves physical alias costs charged until release.
 
 Tests cover actual native identity, admission before fetch, physical resource
 accounting, changed metadata, ignored forged socket graph, workspace/actor
