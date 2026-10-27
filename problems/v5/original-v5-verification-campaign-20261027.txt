@@ -193,3 +193,20 @@ NNNN is genuine loaded sequence and missing spans remain explicit. These are
 source/controlled-hook assertions, not current App/HTTP or device/timing acceptance.
 Do not duplicate them with mirrored tests. Prioritize real producer composition,
 exact current native source lifetimes and numerical performance evidence instead.
+
+LATEST SCOPED CHECKPOINTS,2026-10-27
+Root reports diagnosticfull121:6318tests6315PASS3FAIL97.677s;actual23770pipeline
+PASS28.087s with IMPORT1, whereas priornormal runs timeout30s. This is NOT a
+cold-start fix or normal green acceptance: import logging can perturb scheduling,
+and observer presently reports costs only on timeout, so successful actual import
+cost breakdown was not retained. Three extracted cleanup fixtures lacked new real
+observer imports;root corrected focused11 PASS107ms. Keep original scientific/
+immutable parity/dependency/deadline/concurrency gates. Root native18 sourcebridge
+batch running at message; no terminal result known here.
+Reviewer source2685bb1a+274cc475 adds truthful actual Molecular/BasePairs rendered
+exact/picking milestone producer and private shared frame observer;43source/mounted
+checks PASS1204.2516ms, no native/performance pass. Native authorf72e0aed realHTTP
+adjacentcold+containedwarm budgets syntax checked/unrun. These supersede the
+recorder's missing-producer SOURCE gap only after parent reviewed integration;
+original numerical/hardware/HTTP campaign remains pending realexecution. Root must
+preserve newer transcript source and review final Molecule lifecycle pin on cherry.
