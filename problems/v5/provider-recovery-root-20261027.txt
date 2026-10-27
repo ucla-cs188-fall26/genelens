@@ -1,0 +1,23 @@
+AF3/Models recovery root integration2026-10-27
+51520a9b->ef39428a genuine seedtype red;9a6b752f->1f4b896a genuine retained
+legacyinput-origin red;5b410953->a03c7542 source;47e5dcbb->e84aae9b readonly
+followup. Original actor/workspace fieldwrappers,35 declaredfields/taskhandoffs,
+modelId originalstring reference nowpersisted; no new scientificpayloadstore.
+AF3legacy007 andinvalidblank/-/fractiontext retained, explicitintegercommit,
+original0..2147483647range, no seed1/0substitution. Mutation-blocked numeric
+callbacks cannotwrite; separately owned committed-read supports offline readonly
+validexport. Pendingpolicy guard retains actual original permission/provider/
+consent/source gates; no provider request from metadata or recovery.
+Background derivation preserves unclassified/unknown legacyorigin, not hides it.
+Root15files121PASS2201.2449ms. Adjacent5files initially35PASS1FAIL: shared fake
+field variadicstub treated optionalrestore receiver as initialseedfalse. Corrected
+formal plain/tool field signatures, original viewer/export/write assertions
+unchanged;5files36PASS2002.4426ms. Actualseedrestore separatelyproved.
+ReviewedApp recoveryfamilymapping only; Canvas/context callbacksexpressions
+unchanged, Apppin431c85e874ec10a905549a9c69520e381f55144f.
+Freshbuild/nativepending; originalten newfield/seednative cases are authored,
+not accepted. All26/toolscience/permissions/device/AT/humangates remainopen.
+
+Originalsource alias lifetime b47ec42c->953befe1 alsointegrated: workspace and
+catalogue queuedaliases nowobserve bothcaller andsource retirement; original
+physicalpins held untilconsumerrelease.3files38PASS765.182ms. No UI bypass.
