@@ -91,7 +91,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed owned transcript hooks/source routing and prepared consumer props;
 // original Canvas registration/context recovery callback expressions unchanged.
 // Reviewed AF3/Models original-field recovery task mapping only; Canvas unchanged.
-for(const [source,pin]of[[sceneSource,'500dbc3a72b642978d8c0426ec067c6e402ff579'],[appSource,'431c85e874ec10a905549a9c69520e381f55144f'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'ab6ad3e86219fffa446a4aca35071b17c326664d']]){
+// Reviewed full E activation delta: explicit preparationSupport opt-in and exact
+// admitted reference groups; Canvas callbacks and Inspector forwarding unchanged.
+for(const [source,pin]of[[sceneSource,'500dbc3a72b642978d8c0426ec067c6e402ff579'],[appSource,'e1623cb49c5c8e2331fcfc53b4bc2bacfe8fa761'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'ab6ad3e86219fffa446a4aca35071b17c326664d']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

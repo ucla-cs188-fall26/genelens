@@ -30,3 +30,5 @@ Fresh combinedproviderbuild-b33.93s exit0, chunkwarning retained. Normalbrowser
 run provider-recovery-native20261027-a28cases active:22Recovery+6responsive
 ownedtranscript, diagnostic explicitly0, workers1/retries0/defaultdeadlines.
 No attribution of previoussporadicfailure to thisindependent sourcefix alone.
+
+Terminal normal browser result:27PASS1FAIL,2.0m. All22Recovery cases passed, including10new AF3/Models cases. Transcript5/6passed;Studio1440 first source-owned assertion passed then preparation-ready failed receivinglegacy20s. This is lost source admission before chooser, not evidence of an Inspector rejection. Original failure artifacts retained. No overall completion claim.
