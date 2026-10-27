@@ -179,3 +179,17 @@ All tests retain original deadlines/assertions/retries/workers/resource bounds.
 Avoid simultaneous Python/build/browser/performance batches; source-only independent
 cohorts may parallelize. Every run records exact selected files,source/build pins,
 terminal exit/counts,evidence scope and unresolved failures. No pass-by-filename.
+
+MANDATORY LOAD ASSERTIONS RECHECKED IN CURRENT SOURCE
+No missing mirror fixture was found for original scheduler/cache mandatory cases:
+provider-start-broker.test first case enqueues20 same-account background+DNA,
+asserts firstDNA,21 totalstarts and1050ms pacing. Following cases verify coalesced
+principal round robin and per-principal foreground/aged ordinary budget. Actual
+v5-reference-store-viewport hook100kb then72/36/140bp contained views asserts one
+visibleDNA request total. v5-reference-sequence-store traverses ten release/locus
+changes, proves retained halo's original request not aborted and all obsolete
+intermediates aborted; wrongidentity/short/invalid DNA cannot become ready while
+NNNN is genuine loaded sequence and missing spans remain explicit. These are
+source/controlled-hook assertions, not current App/HTTP or device/timing acceptance.
+Do not duplicate them with mirrored tests. Prioritize real producer composition,
+exact current native source lifetimes and numerical performance evidence instead.
