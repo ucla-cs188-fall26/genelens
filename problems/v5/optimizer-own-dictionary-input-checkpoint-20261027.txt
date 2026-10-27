@@ -29,3 +29,6 @@ normalizes only line endings, Git diff contains8added/18removed logical lines.
 
 Actual numerical/native reserved-ID cases remain an explicit missing gate; source
 proof is not called full all18/26 acceptance. Parent owns serialized runtime lease.
+
+Root numerical follow-up
+The new optimizer-own-dictionary-numerical.test.js calls the actual exported optimize function and actual HiGHS solver; no row-capture model or mocked result. Missing constructor/toString genotype calls yield infeasibility, while explicitly supplied calls select the sole cost2marker. Missing reserved variant observations cannot satisfy coverage; explicit observations produce 0.5*(1-exp(-1)), with original default weight1 or supplied2 and exact reported minimum0.1. Missing reserved flux coefficients allow upper3, supplied constraint2limits flux0.5, supplied stoichiometry2forces zero. Numerical zero allows signedzero from HiGHS; scientific tolerance1e-10. First author run2PASS1FAIL only because strictEqual distinguished -0 from0; actual output was not changed. Fresh row+numerical twofiles8PASS225.8494ms. These are real solver proofs, not browser/provider or broad biological validation.
