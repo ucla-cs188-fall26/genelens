@@ -7,8 +7,8 @@ const empty=Object.freeze([]);
  * source; replacing the actual source retires its viewport and all part demands.
  * This hook does not certify mixed/reference/history projections by resemblance.
  */
-export function useOwnedWorkspaceCanonical({workspace,publicationOwner,enabled=true,min,max,scheduler,workQuantum=2048}){
- const source=useMemo(()=>Object.freeze({workspace,publicationOwner,enabled}),[workspace,publicationOwner,enabled]);
+export function useOwnedWorkspaceCanonical({workspace,publicationOwner,referenceSources=empty,includeWorking=true,enabled=true,min,max,scheduler,workQuantum=2048}){
+ const source=useMemo(()=>Object.freeze({workspace,publicationOwner,referenceSources,includeWorking,enabled}),[workspace,publicationOwner,referenceSources,includeWorking,enabled]);
  const view=useMemo(()=>Object.freeze({source,min,max}),[source,min,max]);
  const committedSource=useRef(null),committedView=useRef(null),sourceRuntime=useRef(null),viewRuntime=useRef(null);
  const [sourceResult,setSourceResult]=useState(null),[viewResult,setViewResult]=useState(null);
@@ -20,7 +20,7 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,enabled=t
   const support=enabled?publicationOwner?.readSupport(workspace):null;
   if(!support){setSourceResult({source,status:'unavailable'});return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;};}
   captured.scope=support.scope;setSourceResult({source,status:'pending'});
-  prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope:support.scope,isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(catalogue=>{
+  prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope:support.scope,referenceSources,includeWorking,isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(catalogue=>{
    if(!current()){catalogue.release();return;}captured.catalogue=catalogue;setSourceResult({source,status:'ready',catalogue,captured});
   },error=>{if(current())setSourceResult({source,status:'unavailable',error});});
   return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;for(const part of captured.parts)part.release();captured.parts.clear();captured.catalogue?.release();};
