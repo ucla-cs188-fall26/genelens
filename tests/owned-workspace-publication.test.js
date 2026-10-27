@@ -78,6 +78,14 @@ test('transport-byte caching pays its own full debit and cannot block an otherwi
  }
 });
 
+test('an optional old byte cache cannot obstruct a subsequent original native source grant',async()=>{
+ const f=fixture({retainTransportBytes:true}),original=globalThis.fetch,raw=makeWorkspace(),shape=workspaceJSONShape(JSON.stringify(raw)),cost=workspaceSourceReservation(shape);let cap,blocker,pending,settled=false;
+ try{globalThis.fetch=async()=>response(raw);cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});const status=f.scope.ledger.diagnostics();blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,retainedBytes:status.capacity.retainedBytes-status.used.retainedBytes-cost.reservation.retainedBytes+Math.floor(shape.bytes/2)}});await blocker.ready;
+  pending=api('/workspaces/A',undefined,{workspacePublication:cap});pending.then(()=>settled=true,()=>settled=true);await tick();assert.equal(settled,true,'the optional old cache must be evicted rather than blocking a fitting original source');const next=await pending;assert.notEqual(next,first,'eviction removes exact-byte reuse proof, never source ownership checks');assert.ok(f.owner.prepareAccept(next));f.accept(next);f.owner.finishRead(cap);cap=null;blocker.release();blocker.finish();blocker=null;f.owner.forgetCurrent();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{blocker?.release();blocker?.finish();await pending?.catch(()=>{});if(cap)f.owner.finishRead(cap);f.cleanup();globalThis.fetch=original;}
+});
+
 test('clones, arbitrary objects, another scope and uncommitted responses cannot mint source support',async()=>{
  const f=fixture(),other=fixture(),original=globalThis.fetch;let cap;
  try{

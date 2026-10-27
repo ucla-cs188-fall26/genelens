@@ -78,6 +78,13 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  try{
   stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response),cost=workspaceSourceReservation(shape);
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
+  const admission=ticket.snapshot();
+  if(admission.status==='waiting'&&['local-capacity','aggregate-capacity'].includes(admission.waitingFor)){
+   // Optional transport caches may not obstruct a later original source grant.
+   // No worker captures rawBytes across a yield; an evicted comparison aborts
+   // before its next slice, so clearing the sole array field refunds physically.
+   for(const record of owner.records)if(record.cachePin){record.rawBytes=null;record.cachePin.release();record.cachePin=null;}
+  }
   await wait(ticket.ready,controller.signal);if(!current())throw abort();buffer=new Uint8Array(shape.bytes);
   reader=apply(getReader,stream,[]);
   for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
@@ -87,7 +94,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   // No IDs/revisions or caller-supplied hashes can qualify an arbitrary clone.
   const previous=owner.current;
   if(response.ok&&context.retainIdenticalCurrent&&validUTF8&&previous?.validUTF8&&previous.rawBytes&&previous.shape.bytes===shape.bytes&&previous.workspace?.id===context.workspaceId&&previous.data===previous.workspace&&recordCurrent(previous)){
-   let identical=true;for(let offset=0;offset<transportBytes.length;){const end=Math.min(offset+owner.workQuantum,transportBytes.length);for(;offset<end;offset++)if(transportBytes[offset]!==previous.rawBytes[offset]){identical=false;break;}if(!identical)break;if(offset<transportBytes.length){await owner.schedule();if(!current()||!recordCurrent(previous))throw abort();}}
+   let identical=true;for(let offset=0;offset<transportBytes.length;){const end=Math.min(offset+owner.workQuantum,transportBytes.length);for(;offset<end;offset++)if(transportBytes[offset]!==previous.rawBytes[offset]){identical=false;break;}if(!identical)break;if(offset<transportBytes.length){await owner.schedule();if(!current()||!recordCurrent(previous)||!previous.rawBytes)throw abort();}}
    if(identical&&current()&&recordCurrent(previous)){previous.references++;context.reusedRecord=previous;return previous.workspace;}
   }
   // Transport-byte retention is a separately funded, best-effort cache. It may
