@@ -1,0 +1,21 @@
+V5 complete canonical infrastructure root integration 2026-10-27
+Root5cb90850..22a030d4 integrates exact stable constructor/catalogue/viewport/
+parts/geometry and React ownership chain supplied by loading agent, excluding
+independent alreadyroot faa40508 fixture changes. Complete native+certified
+reference origins use original constructor/duplicate-ID ordering. No generic
+object registrar, source truncation, nearestcap or borrowed clone certificate.
+Root four native producer/shared-scope files36PASS731.3436ms.
+Actual E/native source cases selected via original test-name regex
+^owned (reference canonical|mixed canonical|reference/import constructor):
+10PASS915.1359ms. Includes exact source/library composition and currentness;
+source/mounted evidence only, no cold latency/native UI acceptance.
+Infrastructure is additive. Actual App synchronous canonical useMemo and mixed
+history/overview/worker origins remain to be replaced coherently; no existing
+mixed-origin functionality was removed or declared unavailable as substitute.
+Loading agent continuing coordinator/actual consumer wiring; root owns overview
+producer next using exact actor/session/ledger source and sticky retirement.
+
+Classifier import-only profile same explicitPython/thread settings:
+-X importtime import sklearn.svm._libsvm exited0, cumulative2838353us.
+Standalone controlled profile is NOT cold benchmark or full-suite explanation;
+original full118 timeout retained. No deadline/model/dependency changes.
