@@ -33,7 +33,8 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // disclosure JSX/builders, flux disclosure and raw export remain unchanged.
 // Reviewed four additional preparation modes/current ancestry declarations;
 // exercised result builders, flux disclosure and original raw export unchanged.
-const pins={ResearchPanel:'a61bf0b47ab35b4338b21e94f5be1adcad0f20e4',OptimizationPanel:'fd1e666540515a3e11a3f7ac2b44be4d8aea2c08'};
+// Reviewed parse-before-clear guard; original valid result/export builders stay.
+const pins={ResearchPanel:'a61bf0b47ab35b4338b21e94f5be1adcad0f20e4',OptimizationPanel:'cd328c52494193dcf92c111dacb777a77e976021'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');

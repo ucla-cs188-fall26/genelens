@@ -14,3 +14,16 @@ Studio actual rejected-original archive/export case passed. UI reviewer assigned
 actual failure investigation. No native completion or S25 acceptance claim.
 Original26 gates, generic persisted tool-draft classification, all-source loading,
 permissions/device/AT/human matrices remain open. Runtime held fixed during run.
+Terminal recovery follow-up: native20261027-a exited1,6PASS2FAIL1.4min.
+Both archive/exact-byte exports and all4 original conflict reload cases passed.
+Both numeric preparation badge cases failed. Actual source cause: original
+newWorkspace server omits empty conflicts; collector treated undefined as
+unavailable, creating permanent attention on pristine workspaces.
+Root6a01b7ed fixes original optional schema: undefined=>authoritative absent;
+null/object/string remain unavailable. Root20PASS565.8367ms. Native unchanged.
+Separate malformed optimizer guard integrated2ad51cb8,44PASS918.6524ms.
+Requires complete JSON object before new intent/clear/dispatch; prior result,
+manifest/export retained on invalid JSON/null/array. Disclosure source diff
+reviewed and pin updatedcd328c52494193dcf92c111dacb777a77e976021.
+Native author now uses real visible shared save-status dialog in Immersive,
+matching previously verified eight actual solver journeys; no absence-as-ACK.
