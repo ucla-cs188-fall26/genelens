@@ -1,0 +1,16 @@
+Metabolic/knockout root integration2026-10-27
+3916eec3->99a438dc metabolic selected original reaction/metabolite stoichiometry,
+constraint op/rhs/coefficient inputs.2cb7b1c5->90d4c922 exact originalpathway/gene
+membership add/remove with nestedspan ambiguity guards. Original solver/costs/
+ANDOR/activity/defaults unchanged. Unknownrawbytes and peridentity unfinished
+fragments retained; no scientific validation, units or model identities inferred.
+Nativeauthors21d60b63->920262e3 and51999f89->2e836f90 require actualHiGHS
+outputs, independent2reaction optimum4.5 and originalBoolean knockoutB cost2,
+realledger/event/fullartifact and unchangedDNA, no mocks/thresholdchanges.
+Root11files43PASS769.7418ms; disclosure/viewer/canvas3files22PASS2035.464ms.
+Reviewed panelimports+inputcomponent guardedcallback insertions only, original
+result/solvermodel/exportJSX unchanged, pinbaba42304a9748a72accd8726e81398758337bbc.
+Freshbuild31.64s exit0 withchunkwarning retained. Native6cases currentlyrunning
+v5-root-metabolic-knockout-native-20261027-a includes savedcustom129partsgate.
+Original18 per-mode inputs/science and complete26/device/AT/human/performance
+requirements remain open; sourcecounts alone do not establish completion.
