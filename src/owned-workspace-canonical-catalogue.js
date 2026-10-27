@@ -25,12 +25,13 @@ async function run(work,{check,signal,schedule}){try{for(;;){check();const next=
 // history/draft substitution, overview guess, or caller-owned track registrar.
 export async function prepareOwnedWorkspaceCanonicalCatalogue(workspace,options={}){return prepareCanonicalCatalogue(workspace,options,true);}
 export async function prepareOwnedReferenceCanonicalCatalogue(features,options={}){return prepareCanonicalCatalogue(features,options,false);}
-async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],includeWorking=true,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
+async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],projectionTracks,includeWorking=true,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical source and bounded scheduler required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native canonical cancellation signal required.');
  if(!nativeWorkspace&&typeof readState!=='function')throw TypeError('Captured reference mapping required.');
  const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=nativeWorkspace?readOwnedWorkspacePublication(source,scope):readOwnedEvidencePreparationInput(source,scope);if(!input)throw unavailable();
  if(!Array.isArray(referenceSources)||!nativeWorkspace&&referenceSources.length)throw TypeError('Positional native reference-source inputs required.');
+ if(projectionTracks!==undefined&&!Array.isArray(projectionTracks))throw TypeError('Actual projection track plan required.');
  const controller=new AbortController(),imports=[],references=[];let support,mappingState,controlTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted||references.some(item=>item.support.retirementSignal.aborted))controller.abort();};signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
  const referencesCurrent=()=>references.every(item=>item.support.isCurrent()&&item.readState()===item.state&&item.isCurrent()===true);
@@ -41,7 +42,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
  try{
   support=await input.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);if(support.retirementSignal.aborted)stop();check();
   const depth=nativeWorkspace?input.counts.maxDepth:64,nativeState=nativeWorkspace?own(source,'state')?.value:null;if(nativeWorkspace&&(!nativeState||typeof nativeState!=='object'))throw unavailable();
-  controlTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(depth,nativeWorkspace?own(nativeState,'tracks')?.value?.length??0:1,referenceSources.length,8)}).reservation);
+  controlTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(depth,nativeWorkspace?own(nativeState,'tracks')?.value?.length??0:1,referenceSources.length,projectionTracks?.length??0,8)}).reservation);
   const state=nativeWorkspace?own(source,'state')?.value:readState();if(!state||typeof state!=='object')throw unavailable();
   mappingState=state;check();
   const original=nativeWorkspace?own(state,'tracks')?.value??[]:[support.track];if(!Array.isArray(original))throw TypeError('Working tracks must be an array.');
@@ -53,7 +54,9 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   for(const entry of referenceSources){await step('canonical-reference-source');if(typeof entry?.readState!=='function'||typeof entry?.isCurrent!=='function')throw TypeError('Captured reference source mapping and currentness required.');const descriptor=readOwnedEvidencePreparationInput(entry.features,entry.scope);if(!descriptor||entry.scope?.actorId!==scope.actorId)throw unavailable();
    const held=await descriptor.acquire({signal:controller.signal});const reference={features:entry.features,scope:entry.scope,readState:entry.readState,isCurrent:entry.isCurrent,support:held,state:entry.readState(),descriptor};references.push(reference);held.retirementSignal.addEventListener('abort',stop);stop();check();if(!held.enumerationBounds)throw unavailable();ordered.set(held.track.id,{track:held.track,reference});
   }
-  for(const {track,reference} of ordered.values()){await step('canonical-source-track');if(track.kind!=='genes'||overlays[track.id]===false||overlays[track.kind]===false)continue;
+  const plan=projectionTracks===undefined?ordered.values():[];
+  if(projectionTracks!==undefined)for(const projected of projectionTracks){await step('canonical-projection-plan');if(projected.kind!=='genes')continue;const actual=ordered.get(projected.id);if(!actual||actual.track.kind!=='genes')throw unavailable();plan.push(actual);}
+  for(const {track,reference} of plan){await step('canonical-source-track');if(track.kind!=='genes'||overlays[track.id]===false||overlays[track.kind]===false)continue;
    const prepared=await (reference?prepareOwnedReferenceImportProjection(reference.features,{scope:reference.scope,readState:reference.readState,isCurrent:current,signal:controller.signal,schedule,workQuantum}):nativeWorkspace?prepareOwnedWorkspaceImportProjection(track,source,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum}):prepareOwnedReferenceImportProjection(source,{scope,readState:()=>{if(readState()!==state)throw abort();return state;},isCurrent:current,signal:controller.signal,schedule,workQuantum}));check();if(!prepared.isCurrent()){prepared.release();throw abort();}imports.push(prepared);for(const projected of prepared.tracks)tracks.push(projected);
   }
   let rows=0,primitiveWidth=0;for(const track of tracks)for(const group of [track.features||[],track.overflow||[]])for(const feature of group){await step('canonical-source-census');if(feature.geometry==='summary')continue;rows++;if(typeof feature==='string')primitiveWidth=Math.max(primitiveWidth,feature.length);}

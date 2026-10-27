@@ -17,6 +17,7 @@ import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.j
 import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-transcript-geometry.js';
 import {prepareOwnedCanonicalTranscriptPresentation} from '../src/owned-canonical-transcript-presentation.js';
 import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
+import {projectEvidenceData} from '../shared/automatic-presentation.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
@@ -106,6 +107,13 @@ test('native catalogue preserves actual last-value first-position duplicate-trac
  try{const tracks=[...new Map(f.workspace.state.tracks.map(track=>[track.id,track])).values()];assert.deepEqual(catalogue.models,transcriptContextModels(projectImportedTracks(tracks,f.workspace.state),{min:-1e9,max:1e9,overlays:f.workspace.state.overlays}));assert.equal(catalogue.models.length,1);assert.equal(catalogue.models[0].id,'replacement');}
  finally{catalogue.release();}
 },{count:1,tracks([track]){return [track,{...track,id:'suppressed',features:[gene(4)],overflow:[]},{...track,features:[{...gene(3),id:'replacement'}],overflow:[]},{id:'suppressed',kind:'custom',features:[]}];}}));
+
+test('actual automatic non-gene replacement suppresses the original native gene ID in the funded plan',()=>fixture(async f=>{
+ const state=f.workspace.state,source={domain:'project',sequence:state.sequence,start:state.start,genome:state.genome,chrom:state.chrom},projected=projectEvidenceData({sourceData:state,state,historyIndex:null,draftPending:false,workspaceId:f.workspace.id,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},{owner:f.workspace.id,source,motifs:{hits:[]}}),catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),projectionTracks:projected.tracks});
+ try{assert.deepEqual(catalogue.models,transcriptContextModels(projected.tracks,{min:-1e9,max:1e9,overlays:state.overlays}));assert.equal(catalogue.models.length,0);}
+ finally{catalogue.release();}
+ await assert.rejects(prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),projectionTracks:[{id:'unowned-gene-origin',kind:'genes'}]}),{name:'UnpreparableInputError'});
+},{count:1,configure(track){track.id='automatic-motifs';}}));
 
 test('full part constructor waits for original derived capacity and cancellation releases only its own reservations',()=>fixture(async f=>{
  const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),before=f.governor.diagnostics().used,caller=new AbortController(),phases=[];let blocker;
