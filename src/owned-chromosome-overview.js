@@ -15,8 +15,8 @@ function shapeOf(response){
  * caller object, clone, header alone or matching identifier grants provenance. */
 export async function loadOwnedChromosomeOverview({scope,genome,chrom,size,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}){
  if(!scope?.ledger?.owns(scope)||typeof isCurrent!=='function'||typeof genome!=='string'||typeof chrom!=='string'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Exact overview resource scope and bounded scheduler required.');
- const controller=new AbortController(),stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  let alive=true,record=null,transport,sourceTicket,metadata,pin,reader,stream,confirmed=false,transportStarted=false;
+ const controller=new AbortController(),stop=()=>{controller.abort();if(record)retire();};signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  const current=()=>{try{return alive&&!controller.signal.aborted&&scope.ledger.owns(scope)&&isCurrent()===true&&!controller.signal.aborted;}catch{return false;}};
  const check=()=>{if(!current())throw abort();};
  const drop=()=>{if(!record||--record.references)return;record.pin.release();record.metadata.release();sources.delete(record.overview);record.overview=null;};
@@ -57,7 +57,7 @@ export function readOwnedChromosomeOverview(overview,scope){
  const bounds=Object.freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0});
  return Object.freeze({counts:record.shape,async acquire({signal}={}){
   if(!current()||signal?.aborted)throw abort();const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});let pin;
-  try{await wait(ticket.ready,signal??new AbortController().signal);if(!current())throw abort();pin=ticket.retain({token:{},cost:cost.retainedCost});record.references++;let released=false;
+  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!current())throw abort();pin=ticket.retain({token:{},cost:cost.retainedCost});record.references++;let released=false;
    return Object.freeze({genes:overview.genes,track:overview.track,sourceVersion:overview.sourceVersion,genome:overview.genome,chrom:overview.chrom,counts:record.shape,enumerationBounds:bounds,retirementSignal:record.retirement.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;pin.release();record.drop();}});
   }finally{finish(ticket);}
  }});

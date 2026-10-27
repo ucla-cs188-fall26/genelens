@@ -29,3 +29,14 @@ test('cancelled overview and inconsistent wire size cannot publish or leak confi
   await assert.rejects(loadOwnedChromosomeOverview({scope:f.scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true}),/unavailable/);assert.equal(fetched,1);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{globalThis.fetch=prior;f.close();}
 });
+test('published source abort is immediate and cancels a queued alias without waiting for capacity',async()=>{
+ const f=fixture(),prior=globalThis.fetch,controller=new AbortController();let source,requests=0,released=0;
+ const original=f.scope.ledger,queued=new Promise(()=>{}),ledger={...original,request(args){if(++requests===3)return {ready:queued,snapshot:()=>({status:'waiting'}),release(){released++;},finish(){throw Error('Unadmitted ticket cannot finish');}};return original.request(args);}},scope={...f.scope,ledger};
+ try{
+  globalThis.fetch=async()=>response({genome:'hg38',chrom:'chr11',size:100,genes:[]});
+  source=await loadOwnedChromosomeOverview({scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true,signal:controller.signal});
+  const descriptor=readOwnedChromosomeOverview(source.overview,scope),pending=descriptor.acquire();controller.abort();
+  const result=await Promise.race([pending.then(()=>false,error=>error.name==='AbortError'),new Promise(resolve=>setTimeout(()=>resolve('still-waiting'),100))]);
+  assert.equal(result,true);assert.equal(released,1);assert.equal(readOwnedChromosomeOverview(source.overview,scope),null);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{source?.retire();globalThis.fetch=prior;f.close();}
+});
