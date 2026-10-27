@@ -11,6 +11,9 @@ import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
@@ -88,4 +91,23 @@ test('native catalogue preserves actual last-value first-position duplicate-trac
  try{const tracks=[...new Map(f.workspace.state.tracks.map(track=>[track.id,track])).values()];assert.deepEqual(catalogue.models,transcriptContextModels(projectImportedTracks(tracks,f.workspace.state),{min:-1e9,max:1e9,overlays:f.workspace.state.overlays}));assert.equal(catalogue.models.length,1);assert.equal(catalogue.models[0].id,'replacement');}
  finally{catalogue.release();}
 },{count:1,tracks([track]){return [track,{...track,id:'suppressed',features:[gene(4)],overflow:[]},{...track,features:[{...gene(3),id:'replacement'}],overflow:[]},{id:'suppressed',kind:'custom',features:[]}];}}));
+
+test('full part constructor waits for original derived capacity and cancellation releases only its own reservations',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),before=f.governor.diagnostics().used,caller=new AbortController(),phases=[];let blocker;
+ const pending=prepareOwnedCanonicalTranscriptParts(catalogue,catalogue.models[0],{...options(f),workQuantum:1,signal:caller.signal,schedule:async({phase})=>{phases.push(phase);if(phase==='parts-exon-count'&&!blocker){const status=f.scope.ledger.diagnostics(),retainedBytes=status.capacity.retainedBytes-f.policy.evidence.structureReserve.retainedBytes-status.used.retainedBytes;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes}});await blocker.ready;}}}),rejected=assert.rejects(pending,{name:'AbortError'});
+ try{for(let n=0;n<3000&&f.scope.ledger.diagnostics().waiting===0;n++)await Promise.resolve();assert.ok(blocker);assert.ok(f.scope.ledger.diagnostics().waiting>0);assert.equal(phases.includes('parts-constructor-admitted'),false);caller.abort();await rejected;}
+ finally{caller.abort();await pending.catch(()=>{});blocker?.release();blocker?.finish();}assert.deepEqual(f.governor.diagnostics().used,before);catalogue.release();
+},{count:1}));
+
+test('committed native hook preserves full source across pan and retires every captured demand on replacement',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let value;
+ function Probe(props){value=useOwnedWorkspaceCanonical(props);return null;}
+ const render=async patch=>act(async()=>root.render(React.createElement(Probe,{workspace:f.workspace,publicationOwner,min:0,max:10,scheduler,workQuantum:8,...patch})));
+ try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});assert.equal(value.status,'ready');const catalogue=value.catalogue,models=value.sourceModels,old=value,model=models.at(-1);let parts;
+  await act(async()=>{parts=await value.prepareParts(model);});assert.deepEqual(parts.parts,transcriptContextParts(model));
+  await render({min:32,max:42});assert.equal(value.status,'ready');assert.equal(value.catalogue,catalogue);assert.equal(value.sourceModels,models);assert.equal(old.isCurrent(),false);assert.equal(parts.isCurrent(),true,'pan does not retire complete source parts');
+  await render({workspace:{...f.workspace}});assert.equal(value.status,'unavailable');assert.equal(parts.isCurrent(),false);await assert.rejects(old.prepareParts(model),{name:'AbortError'});assert.equal(catalogue.isCurrent(),false);parts.release();
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:2}));
 
