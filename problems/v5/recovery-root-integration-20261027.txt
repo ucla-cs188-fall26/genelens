@@ -27,3 +27,12 @@ manifest/export retained on invalid JSON/null/array. Disclosure source diff
 reviewed and pin updatedcd328c52494193dcf92c111dacb777a77e976021.
 Native author now uses real visible shared save-status dialog in Immersive,
 matching previously verified eight actual solver journeys; no absence-as-ACK.
+Native corrected rerun20261027-b:6PASS26.5s exit0. Both layouts retained
+numeric preparation -> badge -> original form with unchanged raw text; actual
+rejected archive/export exact bytes + other paused original unchanged; malformed
+new JSON/null/array Run preserved actual prior result/export and issued no job.
+Fresh source build23.89s exit0; original chunk warning retained.
+Next same-form unfinished-field own-ACK packet root4410ded0->92096e87:
+33 focused PASS889.7803ms. Merge retained root useId/explicit accessible labels.
+Reviewed panel receipt-prop/metadata forwarding diff; output/export unchanged.
+Cross-form/unmount draft persistence still open and assigned parallel reviewer.
