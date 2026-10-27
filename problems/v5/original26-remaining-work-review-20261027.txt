@@ -184,3 +184,13 @@ is superseded as a SOURCE gap: implemented and actual mounted coverage exists.
 Full physical/native/source-state acceptance remains separate; no need duplicate
 this production fix. This illustrates why earlier receipt open items must be
 checked against current implementation before selecting another code slice.
+
+ORIGINAL NAV05/NAV02/NAV06 SOURCE GAP UPDATE
+Explicit Trackpad/Mouse wheel profiles and user direction preference, trackpad
+scroll-pan versus pinch zoom, shared 2D/3D wheel pan transform and stable diagonal
+axis ownership remain unimplemented in current deltaY-only zoom adapter. This is
+original specified product implementation work, not merely device-testing evidence.
+UI reviewer owns source implementation; original exact input/source/private actor
+and native-text/panel ownership guards remain. Hardware/AT/human gates separately
+remain after a source fix. Preserve original full scope rather than interpreting
+source-only existing keyboard arrows as all navigation complete.

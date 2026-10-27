@@ -210,3 +210,27 @@ adjacentcold+containedwarm budgets syntax checked/unrun. These supersede the
 recorder's missing-producer SOURCE gap only after parent reviewed integration;
 original numerical/hardware/HTTP campaign remains pending realexecution. Root must
 preserve newer transcript source and review final Molecule lifecycle pin on cherry.
+
+ORIGINAL NAVIGATION SOURCE GAP RECONFIRMED (NOT JUST HARDWARE EVIDENCE)
+Original NAV05 explicitly requires Trackpad and Mouse wheel profiles, a plainly
+labeled legacy option if needed, user direction preference, trackpad scroll pan
+and pinch zoom, with detection advisory rather than sole authority. NAV02/06 also
+require shared screen/genomic transform, relevant normalized delta axis, one stable
+diagonal gesture owner/axis and no no-op work. Current useViewportWheel still
+normalizes ONLY deltaY and always zooms; no explicit profile/direction preference
+was found in actual src/shared. SequenceTracks has separate vertical zoom/Shift
+lane behavior. Thus original S01/S06/navigation cross-cutting work contains an
+actual implementation gap, not merely unexecuted Mac tests. UI reviewer owns next
+shared gesture/profile source slice; preserve exact source/selection/actor/replay
+ownership and panel/native-text scroll boundaries. Physical-device gates still
+remain after implementation. RealHTTP budget author must select actual supported
+Mouse wheel or legacy profile when it lands; never retain a wheel-zoom fixture by
+silently imposing default legacy behavior or changing cold/budget assertions.
+
+Full122 root terminal6329tests6327PASS2FAIL103155.9537ms,IMPORT0. Actual23770
+classifier complete pipelinePASS31756.1572ms is TOTALpipeline, not child inference
+>30s and not an intermittent cold-start fix. Root corrected both actual-child JSX
+loader fixtures without changing assertions, focused19 PASS876ms. Current root
+custom-overview source chain is integrated; its own native producer/count/refund
+acceptance remains scoped pending root. Other origin/event/member/ACK/draft/history
+requirements are not implicitly complete. No all26/full goal completion claim.
