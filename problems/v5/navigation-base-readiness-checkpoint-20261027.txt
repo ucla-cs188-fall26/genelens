@@ -37,3 +37,20 @@ network EOF times and exact rendered/pick milestones. Initial ready adjacent vie
 is a necessary boundary traversal precondition, not prewarming requested cold tile.
 Do not invent absent physical times or claim external network latency is local app
 latency. Original50/150/100ms gates and physical-device qualifications remain.
+
+REAL HTTP ORIGINAL-BUDGET AUTHOR (UNRUN)
+e2e/v5-navigation-http-readiness.spec.js uses actual guest/workspace/event/reference
+HTTP, no page routes/mock/cache clearing/hidden application API. Initial100kb is
+mandatory containment setup, exact initial EOF awaited.18 physical native wheel
+contacts anchor just inside its right edge and must cause zero extra visible DNA
+requests. First actual viewer-arrow pan crosses beyond prior requested coverage,
+requires a genuine new HTTP response and same-navigation branded requiredReference
+EOF plus actual exact/picking stages. Asserts ORIGINAL publication afterbytes<=100ms;
+12 contained warm pans require zero new visible DNA fetches, warm cache evidence,
+p95 ready<=150ms and first-render feedback<=50ms. No larger timeout/retry/budget.
+Original sample/renderer/request/error/overflow observations attached even onfailure;
+external latency separately retained, all working DNA/source/annotations unchanged,
+zero scientific POST. This author is syntax checked only; no browser run/latency
+pass claimed. Device/GPU qualification and noncausal longtask attribution remain
+explicit, not Mac/Safari/AT/human or app-origin longtask certification. Actual
+source/backend/provider availability may expose failures; preserve all assertions.
