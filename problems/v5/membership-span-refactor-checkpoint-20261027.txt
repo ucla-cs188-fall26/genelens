@@ -1,0 +1,14 @@
+Preparation membership span refactor,2026-10-27
+
+Extracted repeated exact root-array occurrence splicing from assembly and paired
+haplotype read helpers into shared/lossless-array-fields.js. Domain eligibility,
+existing limits, original scientific validators and endpoint behavior stay in
+original domain helpers; generic span editing owns no science or permissions.
+Original nonselected element/unknown key/duplicate numeric bytes stay exact.
+Explicit missing/null creation is opt-in; original duplicate selected arrays,
+inexact indices and absent undefined replacement fail closed. No new cap.
+Fivefiles19PASS432.0765ms including original assembly/haplotype mounted plus pure
+and new generic span tests. Log D:/BioLens-Verification-Archive/audits/
+v5-membership-spans-refactor-agent-green-20261027-b.log. No native/heavy run.
+This extraction prepares actual codon exact forbidden-string membership without
+copying a third positional array mutation implementation. No codon UI yet.
