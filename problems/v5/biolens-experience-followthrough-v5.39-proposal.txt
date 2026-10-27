@@ -27,8 +27,12 @@ Original atlas tests also found actual narrow-layout guidance defects:
    Reset button pointer-active. This preserves the control's legitimate priority;
    it does not promise that an interactive Reset can never overlap every locus.
 
-The final physical chr17 click / original atlas six-case rerun remains pending
-at this child snapshot. Prior failed runs remain failed records. All original
+Root's terminal v5-root-atlas-real-optimizer-browser-20261025-a run now proves
+all six original atlas cases passing, including the physical chr17 click across
+both layouts and all three widths. The combined run was 10 passed / 4 failed:
+four Studio real solver cases passed; four Immersive solver cases stopped at
+a test's absent Studio-only .save-state selector before solver submission.
+Those optimizer journeys remain unverified. Prior failures remain failed records. All original
 24 hit-area, card, scroll, resize, source and draft assertions remain required.
 V5 Immersive overlays its header on the viewport, so migrated geometry tests
 assert actual viewport containment and card/control nonoverlap rather than an
@@ -67,6 +71,6 @@ LOAD all-source/canonical transcript construction and actual cold/dense-source
 responsiveness remain substantial integration and measured-evidence work.
 S25 needs root source review/integration, build, actual browser/storage and
 retirement evidence, full honest tool-draft coverage and original compatibility.
-S26 needs the final atlas physical-input regressions plus the original complete
+S26 retains the original complete
 platform/device/AT/human matrix. All other original S01-S26 gates remain exactly
 as recorded in V5.38; none are closed by these scoped source/native improvements.

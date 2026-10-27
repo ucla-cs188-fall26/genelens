@@ -69,3 +69,9 @@ Remaining S25 gates / limits:
    local fields are inventoried. This is not a reduction of original S25 scope.
 4. No blanket source/science/device/accessibility/human acceptance is inferred.
    Original remaining 26-item gates remain unchanged.
+
+2026-10-27 source revalidation: the same five focused files rerun at b54ac2d1
+passed32, failed0, skipped0, cancelled0, duration2180.5024ms. This remains
+source/controlled mounted evidence, not native UI or full S25 acceptance.
+Root reports all six atlas native cases passed in terminal combined run; see
+V5.39 update for exact scope and the separate four optimizer fixture failures.
