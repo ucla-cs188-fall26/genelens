@@ -56,3 +56,13 @@ regression red0P1F381.9334ms, green1P394.2734ms; root6files44PASS2767.5734ms.
 Native original desktop journey retained, now additionally runs760/390widths
 bothlayouts (six explicitcases,0retries) to exercise fallback/Inspector geometry.
 No assertion removed ordeadlinechanged. Freshbuild/nativepending.
+Responsive countfix native20261027-a terminal4PASS2FAIL51.5s, build34.49s.
+Studio760 and all3Immersive widths pass original13model/129part journey.
+Studio1440/390 stillfail absentInspector aftersinglemodelchoice. Count-only
+identity fix remains valid sourceproof but doesNOT resolve everynativefailure.
+Root found additional source coupling to investigate: ownedMolecule modelgate
+uses stagedEvidence.viewportGate even though stagedEvidence excludesgenes;
+unrelated evidence refresh may retire it while owned source/menu remainsready.
+Loadingreviewer assigned genuine independentgate regression before any new
+acceptanceclaim. No retries/forceclicks/deadlines/assertionschanged. Existing
+failedlogs/screenshotsretained. Allsource/performance/device/AT/humangatesopen.
