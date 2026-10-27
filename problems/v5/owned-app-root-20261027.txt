@@ -17,3 +17,15 @@ owned/readystatus, tailmodeloutside2geometrydemand, original129parts incltail,
 noanalysis/edit/annotation/DNAmutation. Not yetexecuted. Freshbuildpending.
 Allsource history/draft/ACK/socket/worker/customoverview and cold/denselatency,
 original26science/device/AT/humangates remain explicitlyopen.
+Actualsavedcustomnative20261027-a2FAIL. Bothlayouts mainowned/readystatus,
+13modelchooser and selecting originaltail tx12 passed, then original129part
+Inspector existed buthidden. Actualconsumer bug, not missing scientificsource:
+GeneStructure/Molecule chooser forwarded scene onSelect, which intentionally
+keeps scene popup selection Inspectorclosed. ActualApp already supplies separate
+guarded onInspectTranscript. Fix routes BOTH transcriptpresentation chooser
+nodes through that dedicated callback, retaining scene fallback standalone and
+all geometry selection behavior. Originalnativeassertions unchanged.
+ActualJSX handoff regression2FAIL0PASS149.5952ms beforefix; fourfiles39PASS
+2014.5302ms afterfix (presentation/currentness/complete source adjacent).
+Freshbuild/native rerunpending. Originalfailedbrowserlog retained. This doesnot
+close allorigins or broad performance/device/AT/human acceptance.
