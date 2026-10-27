@@ -40,3 +40,19 @@ prewarming, changing workers or replacing validated numerical inference.
 
 Parallel work remains safe: UI pending-currentJSON cue, canonical source origins,
 source-light original family-state audits. Parent owns runtime/diagnostic lease.
+
+OPT-IN IMPORT OBSERVER IMPLEMENTATION
+Separate BIOLENS_CLASSIFIER_IMPORT_DIAGNOSTIC=1 inserts only -X importtime into
+same interpreter command before original -B/script/directory. Default command,
+input/stdout, scientific code/dependency versions,30s timeout and cleanup unchanged.
+Capture bounded16 slowest self-time package-only records,8192 observed import
+records,256character line; rejects invalid timings, paths and oversized lines.
+Record snapshot freezes when original inference deadline fires; sanitized summary
+is attached only after original owned-process cleanup succeeds. No scientific
+values/paths retained. Invalid/overflow counts disclose incomplete observation.
+Only opt-in instrumentation; measurements may perturb timing, not acceptance fix.
+Two source files with new exact observer tests plus original stage tests:
+11 PASS108.6692ms. Includes every chunk split,CRLF,invalid/overflow,private-data
+rejection,default and opt-in spawn args,exact stdout/input,original30s and5s cleanup,
+no early rejection before exit,late cleanup import records excluded from snapshot.
+No additional Python/browser/server/build launched; root owns diagnostic full121.
