@@ -1,0 +1,7 @@
+Pending structured edits beside Run ? root integration
+
+Source a9fe8a1a -> c136879a. Metadata-only registry scoped to the actual optimizer input owner/receipt. Original form raw-versus-current values determine counts, not retained buffer entry count. Same-owner return action opens/focuses the real field section. Run, JSON, eligibility, policy, solver, scientific results, export and input persistence remain unchanged. Equal-value explicit Update clears only that field spelling token; unrelated incomplete drafts remain.
+
+Coverage at this checkpoint: GuidePreparationFields, GuideDatasetFields, OptimizerPreparationFields. Dedicated forms, membership preparation drafts and Primer still need registration; no universal pending count is claimed. Original per-mode source/science and all26 acceptance remain.
+
+Root reviewed complete OptimizationPanel delta: metadata provider plus adjacent notice; original Run/result/model/export code unchanged. Corresponding disclosure source pin updated after review. Five focused files:28PASS723.1693ms. Native author c3ead8d8 ->71216c88 retains original two raw-fragment journeys/screenshots and adds near-Run count/currentJSON/focus-return/unchanged-input assertions. Fresh build-f live97707; native not yet accepted. V5.47 integrated56c05bbb keeps failed full120 and exact partial coverage explicit.
