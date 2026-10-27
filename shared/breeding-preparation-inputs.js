@@ -1,0 +1,14 @@
+import {readLosslessJSONObject} from './lossless-json-object.js';
+import {patchLosslessJSONPath,readLosslessJSONPath} from './lossless-json-path.js';
+import {editLosslessArrayField} from './lossless-array-fields.js';
+function targetFrom(object){if(object.entries.filter(entry=>entry.key==='target').length!==1||typeof object.model.target!=='string'||! /^[01]{1,20}$/.test(object.model.target))throw Error('Supply one explicit target haplotype of 1?20 biallelic loci before creating model inputs.');return object.model.target;}
+export function editBreedingPreparation(input,operation,{id,firstHaplotype,secondHaplotype,index,probability}={}){
+ try{
+  const object=readLosslessJSONObject(input),parents=object.model.parents,parentFields=object.entries.filter(entry=>entry.key==='parents');if(['append-parent','remove-parent'].includes(operation)&&parentFields.length>1)throw Error('Duplicate original parent arrays are ambiguous.');
+  if(operation==='append-parent'){
+   const target=targetFrom(object);if(parentFields.length&&!Array.isArray(parents))throw Error('The original parent field must be an array.');if((parents?.length??0)>=30)throw Error('The original cross planner supports at most 30 initial parents.');if(typeof id!=='string'||!id.trim())throw Error('Supply an explicit nonempty new parent identity.');if(parents?.some(parent=>parent?.id===id))throw Error('The new parent identity already exists in the original collection.');if([firstHaplotype,secondHaplotype].some(value=>typeof value!=='string'||value.length!==target.length||/[^01]/.test(value)))throw Error('Supply two explicit phased 0/1 haplotypes matching the declared target length.');return {ok:true,text:editLosslessArrayField(input,'parents','append',{value:{id,haplotypes:[firstHaplotype,secondHaplotype]},create:true})};
+  }
+  if(operation==='remove-parent'){readLosslessJSONPath(input,['parents']);if(!Array.isArray(parents)||!Number.isSafeInteger(index)||index<0||index>=parents.length)throw Error('Choose an exact original parent occurrence.');if(parents.length<=1)throw Error('Keep at least one initial parent for the existing cross planner.');return {ok:true,text:editLosslessArrayField(input,'parents','remove',{index})};}
+  if(operation!=='set-uniform-recombination')throw Error('Choose an explicit cross-planner preparation action.');const target=targetFrom(object);if(typeof probability!=='string'||! /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(probability.trim())||!Number.isFinite(Number(probability))||Number(probability)<0||Number(probability)>0.5)throw Error('Supply an explicit adjacent-locus probability from 0 to 0.5.');return {ok:true,text:patchLosslessJSONPath(input,['recombination'],Array(target.length-1).fill(Number(probability)))};
+ }catch(error){return {ok:false,text:input,error:error.message};}
+}

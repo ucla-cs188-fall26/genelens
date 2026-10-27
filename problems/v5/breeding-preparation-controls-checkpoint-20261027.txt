@@ -1,0 +1,34 @@
+Original S14 explicit initial parents and recombination,2026-10-27
+
+Existing cross planner could edit an existing phased parent and probability row,
+but could not create a parent or intentionally initialize a missing/misaligned map
+without JSON. New BreedingPreparationFields takes an explicit unique nonempty new
+string parent ID and two phased0/1haplotypes matching the committed target. It appends
+only that new original parent or removes the exact original selected occurrence,
+preserving all remaining raw parent metadata/unknown fields. Original max30 and
+min1 initial parents and1?20target loci remain unchanged. Other supported JSON
+identity forms remain JSON; no original server acceptance gate is modified.
+
+Explicit uniform-map replacement takes a user-entered0?0.5probability and writes
+exactly target-length-minus-one entries. It deliberately replaces only the complete
+original recombination field; it never silently repairs lengths, infers a measured
+map or inserts existing0.5defaults without user action. Other original per-gap
+values may then be edited individually. Working DNA supplies no phased genotypes.
+Existing seed/cross/horizon/beam/draw/weights/search behavior and non-global-
+optimality disclosure remain unchanged. Neither new action runs a search or DNA edit.
+
+Shared original private buffer preserves unrelated incomplete scalar fields. Parent
+row removal refuses unapplied positional haplotype drafts until explicit discard;
+full map replacement similarly refuses per-gap raw drafts. Committed same-value
+positional fragments may be cleared before the explicit shift/replacement, while
+new-parent/probability text and unrelated source drafts remain. Actual before/after
+intent guards and marked parent writer retain mutation authority; stale callbacks
+cannot apply to a fresh source/input receipt.
+
+Pure4+actualprivate-store mounted2 tests6PASS506.0844ms. Final22files101PASS
+1676.3137ms,0fail/cancel/skip/todo across original neighboring form/binding/code/
+parent/primer/membership checks. Log D:/BioLens-Verification-Archive/audits/
+v5-breeding-preparation-agent-green-20261027-c.log. No heavy/server/build/browser/
+Python. Guidance and original18 matrix updated to actual current controls; next
+largest shared slice is guide candidate-target membership with original population
+compatibility invalidation, not fabricated specificity/cohort data.

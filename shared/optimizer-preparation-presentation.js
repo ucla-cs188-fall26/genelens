@@ -13,7 +13,7 @@ const guidance={
  codon:'Supply a standard protein or an explicit coding DNA interpretation. Use protein/GC, supplied codon preference and exact literal forbidden-string controls. Original standard-code eligibility remains required.',
  assembly:'Import or enter experimental reads, then use oriented-read fields, explicit append/remove and overlap controls. Open DNA does not supply read evidence or infer orientation/error correction.',
  haplotype:'Use observed-read/weight, locus-count and ploidy controls. Paired membership retains complete positional weights; sparse or non-array weight configurations remain in Advanced JSON. Missing alleles are not inferred.',
- breeding:'Use explicit parental haplotypes, target, recombination and search controls. Add parents or repair collection lengths in Advanced JSON.',
+ breeding:'Use explicit parental haplotypes, initial-parent append/removal, deliberate recombination-map replacement and search controls. Bulk imports remain in Advanced JSON; phased genotypes and recombination are not inferred.',
  knockout:'Use gene-cost, pathway-logic/activity and original pathway/gene membership controls. Add whole genes/pathways in Advanced JSON; supplied Boolean relationships are not experimental validation.',
  metabolic:'Use product, reaction-bound/objective, original stoichiometry and existing linear-constraint controls. Define new metabolites/reactions/constraints in Advanced JSON; supplied coefficients are not measured biological fluxes.',
  sequencing:'Use sample-cost, depth, budget and quality controls. Coverage constraints, weights and relatedness remain supplied Advanced JSON data.',
