@@ -155,12 +155,12 @@ export default function OptimizationPanel({
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext}});
   const preparationInputOwner=useMemo(()=>({}),[primerFieldOwner,state.sequence,state.genome,state.chrom,state.start,state.source,state.sequenceRevision,selection?.start,selection?.end]);
   const optimizerInputScope=useOptimizerInputScope({workspaceId,panelScope,kind,input,userId:annotationUserId,enabled:!mutationBlocked&&!busy&&!binding.preparing&&!inspecting,owner:preparationInputOwner,epoch:actorEpoch});
-  async function updatePreparationInputs(text,isCurrent){
+  async function updatePreparationInputs(text,isCurrent,metadata){
     if(!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
     try{const notified=onInputIntent?.();if(notified&&typeof notified.then==='function')await notified;}
     catch{if(optimizerInputScope.isCurrent()&&isCurrent()===true)onError?.('Optimizer input update was not confirmed. Original input was retained.');return;}
     if(!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
-    classifierChoice.current++;importJson.invalidate();binding.edit(text);
+    classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);
   }
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
   const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
@@ -390,12 +390,12 @@ export default function OptimizationPanel({
           </div>
           {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)&&<>
             <GuidePreparationFields kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
-            <GuideDatasetFields kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
+            <GuideDatasetFields owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
           </>}
           {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
             sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
             onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
-          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
+          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>

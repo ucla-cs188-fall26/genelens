@@ -1,0 +1,45 @@
+Structured unfinished field acknowledgment checkpoint, 2026-10-27
+
+02ad938e genuinely reproduced unrelated raw '-' loss after a valid different
+field update in OptimizerPreparationFields (haplotype loci/ploidy) and
+GuideDatasetFields (coverage/offTarget), using original private store input and
+useOptimizerInputScope: 0 PASS, 2 FAIL, 293.5655 ms.
+
+Fix reuses existing strict primer presentation lineage for the original sixteen
+structured optimizer modes. Only the actual tool-store writer qualifies. The
+leaf passes its private draft token through the unchanged before/after intent
+ownership guards to binding.edit. Input/ownership publication is still bracketed
+by the original actual writer, and the leaf carries local presentation only when
+receipt token, stable owner, source/context, exact input and actor lifetime match.
+The new input's actual private scope still controls every mutation. Display carry
+never supplies retry, Run, record, DNA, proposal or export authority. Unsupported
+ancestry modes remain excluded; all scientific checks are unchanged.
+
+Current regression composes actual useAnalysisBinding plus actual tool writer,
+with original supplied dataset pinned through the existing ownership field.
+Both forms retain unrelated incomplete raw text through the own acknowledgment.
+An external input ABA returning identical bytes retires the receipt/display.
+The stale pre-ack callback cannot write against a fresh receipt. Source replacement
+retires the draft scope. Existing strict primer own-ACK/ABA/source/actor tests pass.
+Full working sequence is captured by direct identity/value comparison rather than
+added to serialized presentation metadata on every guard call.
+
+Six focused files: 44 PASS, 0 fail/cancel/skip/todo, 1895.981 ms:
+optimizer-unfinished-draft-owned-ack-mounted, primer-form-binding-mounted,
+guide-dataset-fields-mounted, optimizer-preparation-fields-mounted,
+optimizer-preparation-parent-mounted, guide-input-parent-mounted.
+Five adjacent files: 22 PASS, 0 fail/cancel/skip/todo, 824.1139 ms:
+analysis-binding, groupc-optimizer-preparation-mounted,
+guide-preparation-fields-mounted, optimizer-invalid-draft-preserves-result-mounted,
+codon-linked-raw-input-mounted.
+Logs D:/BioLens-Verification-Archive/audits/
+v5-optimizer-unfinished-owned-ack-agent-{green,adjacent}-20261027-*.log.
+First harness revision lacked a binding declaration (0/2); next fixture failed
+because genuine linked guide preparation replaced an unpinned supplied dataset
+(1/2). Corrected actual existing user-supplied pin, no production bypass.
+
+Scope: retain incomplete fields within the same live form through its own Update.
+Cross-form updates (guide scalar vs dataset), surface/mode unmount/remount and
+restart persistence of unapplied local field fragments are NOT solved here;
+original IMM05/06/LAY01 draft acceptance still needs separate actual private-store
+presentation work and native confirmation. No build/browser/server/heavy run.

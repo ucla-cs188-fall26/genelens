@@ -25,12 +25,12 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const primer = ['primer','multiplex-pcr'].includes(kind);
   // Opt-in ONLY for the actual synchronous tool-store writer. No provenance
   // side effects are added to legacy/generic React functional updaters.
-  const presentationCandidate=primer&&primerPresentation?.writer===setInput&&primerPresentation?.owner!=null;
+  const presentationCandidate=['primer','multiplex-pcr','crispr','minimal-guides','multiplex-crispr','population-crispr','codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&primerPresentation?.writer===setInput&&primerPresentation?.owner!=null;
   const presentationInputEntry=useMemo(()=>presentationCandidate?acquireToolField(workspaceFieldStore,workspaceId,scope,kind,'input',input).entry:null,[actorEpoch,workspaceId,scope,kind,primerPresentation?.writer,primerPresentation?.owner,setInput]);
   const presentationEnabled=presentationCandidate&&workspaceToolFieldWriterMatches(setInput,presentationInputEntry);
-  const {ownership:_presentationOwnership,...presentationSource}=primerPresentation?.sourceContext||{};
+  const {ownership:_presentationOwnership,workingSequence:presentationSequence,...presentationSource}=primerPresentation?.sourceContext||{};
   const presentationSourceKey=JSON.stringify(presentationSource);
-  const presentationContext=useMemo(()=>({}),[actorEpoch,workspaceId,scope,kind,enabled,presentationEnabled,primerPresentation?.writer,primerPresentation?.owner,presentationSourceKey]);
+  const presentationContext=useMemo(()=>({}),[actorEpoch,workspaceId,scope,kind,enabled,presentationEnabled,primerPresentation?.writer,primerPresentation?.owner,presentationSourceKey,presentationSequence]);
   const presentationCommitted=useRef(null),presentationLineage=useRef(null),ownedPublication=useRef(null);
   const signal=useMemo(()=>{const value={epoch:{},listeners:new Set()};return {...value,subscribe:fn=>{value.listeners.add(fn);return()=>value.listeners.delete(fn);},snapshot:()=>value.epoch,retire:()=>{value.epoch={};for(const fn of value.listeners)fn();}};},[]);
   const publicationEpoch=useSyncExternalStore(signal.subscribe,signal.snapshot,signal.snapshot);
@@ -38,8 +38,8 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const presentationEntries=useMemo(()=>presentationEnabled?{input:presentationInputEntry,ownership:workspaceFieldStore.acquire(workspaceId,scope,'ownership:'+kind,{})}:null,[presentationContext,presentationInputEntry]);
   useLayoutEffect(()=>{presentationCommitted.current=presentationContext;return()=>{if(presentationCommitted.current===presentationContext)presentationCommitted.current=null;};},[presentationContext]);
   const presentationCurrent=()=>{
-    const {ownership:_currentOwnership,...currentSource}=primerPresentation?.sourceContext||{};
-    return presentationEnabled&&enabled&&presentationCommitted.current===presentationContext&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch&&JSON.stringify(currentSource)===presentationSourceKey;
+    const {ownership:_currentOwnership,workingSequence:currentSequence,...currentSource}=primerPresentation?.sourceContext||{};
+    return presentationEnabled&&enabled&&presentationCommitted.current===presentationContext&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch&&currentSequence===presentationSequence&&JSON.stringify(currentSource)===presentationSourceKey;
   };
   const ownershipKey=value=>JSON.stringify(value);
   function invalidatePrimerPresentation(){presentationLineage.current=null;if(presentationEnabled)signal.retire();}
