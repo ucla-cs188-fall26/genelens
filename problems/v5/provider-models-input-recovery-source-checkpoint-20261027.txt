@@ -76,3 +76,15 @@ are not proved. Unsupported wrapper/storage/source transition, every declared
 field/device/AT/human and scientific eligibility matrix remains original scope.
 Initial cold35-field inventory is not a measured browser latency result. No
 generic tool/scientific completion claim follows from these source checks.
+
+Readonly seed follow-up after parent review:
+Actual numeric edit/readiness now receives mutationBlocked, and its commit
+delegate also checks the actual dispatch owner and mutation block. A separate
+owned committed-read readiness allows valid offline readonly/replay export
+without granting edits or provider execution. The native input carries readOnly
+as a visible property, but source tests invoke callbacks directly to prove the
+guard, not merely DOM behavior. Historical direct change/Enter preserves value,
+storage and DNA; mutation-blocked legacy007 stays literal and exports modelSeeds7.
+Old committed-read callbacks also retire with the owner/unmount.
+Five actual parent/actor/numeric/provider files59PASS3008.8561ms,
+audits/v5-ui-af3-readonly-seed-20261027-b.log. Native execution remains pending.

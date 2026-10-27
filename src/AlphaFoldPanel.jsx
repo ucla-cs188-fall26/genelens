@@ -60,7 +60,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     [protein, setProtein] = field('protein', ""), [email, setEmail] = field('email', ""), [searchConsent, setSearchConsent] = useState(false);
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
   const seedContext=useMemo(()=>({}),[dispatchOwner,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.reference,work.state.source,declaredSourceVersion(work.state),work.state.sequenceRevision?.id]);
-  const seedDraft=useOwnedNumericDraft({value:seed,owner:dispatchOwner,context:seedContext,onCommit:next=>writeWorkspaceToolUserDraft(setSeed,next),min:0,max:2147483647,label:'Random seed',integer:true,operation:'AF3 submission and export'});
+  const seedDraft=useOwnedNumericDraft({value:seed,owner:dispatchOwner,context:seedContext,readOnly:mutationBlocked,onCommit:next=>{if(ownsDispatch()&&!mutationBlocked)writeWorkspaceToolUserDraft(setSeed,next);},min:0,max:2147483647,label:'Random seed',integer:true,operation:'AF3 submission and export'});
   const declarationOwner=useMemo(()=>({}),[dispatchOwner]);
   const declarationRequest=useRef(null),[declarationRetry,setDeclarationRetry]=useState(0);
   const currentDeclaration=declarationRead?.owner===declarationOwner?declarationRead:null;
@@ -175,7 +175,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   },[declarationOwner,declarationRetry]);
   useEffect(()=>{if(!readOnly&&ownsDispatch())workspaceJobs.ensure(work.id);},[dispatchOwner,work.id,readOnly]);
   async function run(task,{allowReplay=false,mutation=false,kind='task',taskId='predict'}={}) {
-    if (!ownsDispatch()||committedTask.current!==taskId||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || taskId==='predict'&&!seedDraft.canRun() || mutation&&(mutationBlocked||!capturePermission()())) return;
+    if (!ownsDispatch()||committedTask.current!==taskId||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || taskId==='predict'&&!(mutation?seedDraft.canRun():seedDraft.canReadCommitted()) || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
     const lease={kind,release:()=>setBusy(false)},leases=runLeases.current;
     leases.set(lookupOwner,lease);
@@ -191,7 +191,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     // Editing this field retires only a lookup, never an unrelated submission.
     if(lease?.kind==='lookup'){runLeases.current.delete(lookupOwner);lease.release();}
   }
-  function input() { if(!validAF3SeedDraft(seed)||!seedDraft.canRun())throw Error('Commit a whole-number random seed before exporting or submitting.');return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
+  function input() { if(!validAF3SeedDraft(seed)||!seedDraft.canReadCommitted())throw Error('Commit a whole-number random seed before exporting or submitting.');return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
   async function lookup(id = accession,alignment=null) {
     if(!ownsDispatch()||readOnly)return;
     const isCurrent=beginLookup();setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null);writeWorkspaceToolUserDraft(setAccession,id);
@@ -280,7 +280,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         onChange={text=>{if(ownsDispatch())writeWorkspaceToolUserDraft(setPartners,text);}}/>
       <label className="field-label" htmlFor="af-partners">Partner chains (JSON array: type, sequence, optional id)</label>
       <textarea id="af-partners" value={partners} onChange={e => {if(ownsDispatch())writeWorkspaceToolUserDraft(setPartners,e.target.value);}} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
-      <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="text" inputMode="numeric" value={seedDraft.raw} aria-invalid={!seedDraft.valid} aria-describedby="af-seed-guidance" onChange={seedDraft.onChange} onKeyDown={seedDraft.onKeyDown}/><small id="af-seed-guidance" role={seedDraft.error?'alert':'status'}>{seedDraft.error||seedDraft.guidance||'Committed whole-number seed. Enter commits changes; Escape restores the last committed seed.'}</small>
+      <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="text" inputMode="numeric" readOnly={mutationBlocked} value={seedDraft.raw} aria-invalid={!seedDraft.valid} aria-describedby="af-seed-guidance" onChange={seedDraft.onChange} onKeyDown={seedDraft.onKeyDown}/><small id="af-seed-guidance" role={seedDraft.error?'alert':'status'}>{seedDraft.error||seedDraft.guidance||'Committed whole-number seed. Enter commits changes; Escape restores the last committed seed.'}</small>
       <button disabled={busy||!seedDraft.valid||seedDraft.dirty} onClick={() => run(() => { const data = buildAlphaFold3(input()); download("alphafold3-input.json", JSON.stringify(data, null, 2)); },{allowReplay:true})}>Export AlphaFold3 JSON</button>
       <button disabled={busy || readOnly || type !== "dna" || !seedDraft.valid || seedDraft.dirty} onClick={() => run(() => { const data = buildAlphaFold3(input()); onCreate(data.sequences[0].dna.sequence, name); })}>Open DNA in sequence editor</button>
       <p>Exports native alphafold3 dialect v1 (not the AlphaFold Server website format). DNA allows only A/C/G/T; ambiguous bases are rejected. No automatic translation or double-strand partner is assumed. Large inputs may exceed GPU capacity.</p>

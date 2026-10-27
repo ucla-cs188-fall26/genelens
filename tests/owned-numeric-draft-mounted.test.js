@@ -29,8 +29,8 @@ test('owned scalar draft retires on value/context/owner ABA and denies literal r
 }));
 test('owned scalar readonly and unmount retire literal key/write/run capabilities',()=>fixture(async f=>{
   const commits=[];await f.render({onCommit:value=>commits.push(value)});const old=f.get();await f.render({readOnly:true});
-  await act(async()=>old.onChange({target:{value:'0.8'}}));assert.equal(f.get().raw,'1.2');assert.equal(old.canRun(),false);assert.equal(f.get().canRun(),false);assert.deepEqual(commits,[]);
-  const readonly=f.get();await f.unmount();assert.equal(readonly.canRun(),false);await act(async()=>old.onChange({target:{value:'0.9'}}));assert.deepEqual(commits,[]);
+  await act(async()=>old.onChange({target:{value:'0.8'}}));assert.equal(f.get().raw,'1.2');assert.equal(old.canRun(),false);assert.equal(old.canReadCommitted(),false);assert.equal(f.get().canRun(),false);assert.equal(f.get().canReadCommitted(),true);assert.deepEqual(commits,[]);
+  const readonly=f.get();await f.unmount();assert.equal(readonly.canRun(),false);assert.equal(readonly.canReadCommitted(),false);await act(async()=>old.onChange({target:{value:'0.9'}}));assert.deepEqual(commits,[]);
 }));
 for(const [raw,valid] of [['0',true],['2',true],['0.735',true],['1e-7',true],['Infinity',false],['-0.1',false],['2.01',false]])test(`owned scalar preserves original finite [0,2] contract for ${raw}`,()=>fixture(async f=>{
   const commits=[];await f.render({onCommit:value=>commits.push(value)});await f.change(raw);await f.enter();assert.deepEqual(commits,valid?[Number(raw)]:[]);

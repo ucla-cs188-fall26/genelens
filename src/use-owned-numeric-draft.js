@@ -8,7 +8,8 @@ export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommi
   const committed=useRef(null),delegate=useRef(null),presentation=useRef(null),pendingIntent=useRef(null),[draft,setDraft]=useState(null);
   useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
   useInsertionEffect(()=>{const entry={lifetime,onCommit};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onCommit]);
-  const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch;
+  const readable=()=>committed.current===lifetime&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch;
+  const current=()=>!readOnly&&readable();
   const raw=draft?.owner===lifetime?draft.raw:String(value);
   const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
   const parsed=raw.trim()!==''&&decimal.test(raw.trim())?Number(raw):NaN;
@@ -38,7 +39,8 @@ export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommi
     if(event.key==='Enter'){event.preventDefault();commit();}
     else if(event.key==='Escape'){event.preventDefault();pendingIntent.current=null;setDraft(null);}
   }
-  const canRun=useCallback(()=>current()&&pendingIntent.current?.owner!==lifetime&&presentation.current?.lifetime===lifetime&&presentation.current.valid&&!presentation.current.dirty,[lifetime]);
-  return {raw,error,dirty,valid,onChange,onKeyDown,canRun,
+  const canReadCommitted=useCallback(()=>readable()&&pendingIntent.current?.owner!==lifetime&&presentation.current?.lifetime===lifetime&&presentation.current.valid&&!presentation.current.dirty,[lifetime]);
+  const canRun=useCallback(()=>!readOnly&&canReadCommitted(),[lifetime,canReadCommitted]);
+  return {raw,error,dirty,valid,onChange,onKeyDown,canRun,canReadCommitted,
     guidance:dirty?`Press Enter to commit ${label.toLowerCase()}, or Escape to restore the last committed value. ${operation} waits for an explicit commit.`:null};
 }
