@@ -52,6 +52,13 @@ test('a byte-identical admitted native notification GET preserves the original o
  }finally{if(cap)f.owner.finishRead(cap);held?.release();f.cleanup();globalThis.fetch=original;}
 });
 
+test('native byte comparison stops on source retirement between bounded work slices and refunds all physical pins',async()=>{
+ const pause=deferred();let block=false,entered=false;const f=fixture({retainTransportBytes:true,workQuantum:8,schedule:()=>{if(block){entered=true;return pause.promise;}return Promise.resolve();}}),original=globalThis.fetch;let cap,pending,held;
+ try{globalThis.fetch=async()=>response(makeWorkspace());cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;held=await readOwnedWorkspacePublication(first,f.scope).acquire();block=true;
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});pending=api('/workspaces/A',undefined,{workspacePublication:cap});const rejected=assert.rejects(pending,{name:'AbortError'});await tick();assert.equal(entered,true);f.owner.forgetCurrent();assert.equal(held.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0);pause.resolve();await rejected;f.owner.finishRead(cap);cap=null;held.release();held=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{pause.resolve();await pending?.catch(()=>{});if(cap)f.owner.finishRead(cap);held?.release();f.cleanup();globalThis.fetch=original;}
+});
+
 test('native source reuse is opt-in and requires the complete original serialized representation',async()=>{
  const f=fixture({retainTransportBytes:true}),original=globalThis.fetch,raw=makeWorkspace();let cap;
  try{globalThis.fetch=async()=>response(raw);cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;
