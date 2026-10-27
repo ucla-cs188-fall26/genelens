@@ -57,7 +57,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   function publish(writer,entry,next){
     if(!presentationEnabled)return writer(next);
     const previous=ownedPublication.current,record={context:presentationContext,entry,expected:null};ownedPublication.current=record;
-    try{return writer(current=>{const value=typeof next==='function'?next(current):next;record.expected=value;return value;});}
+    try{const result=writer(current=>{const value=typeof next==='function'?next(current):next;record.expected=value;return value;});const lineage=presentationLineage.current;if(presentationCurrent()&&lineage?.context===presentationContext&&workspaceFieldStore.value(entry)===record.expected)primerPresentation?.fragments?.acknowledge(lineage.token);return result;}
     finally{ownedPublication.current=previous;}
   }
   function readPrimerPresentationReceipt(text){
@@ -88,6 +88,8 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     const finishPreparation=message=>{if(owns())setStatus(ownerRef.current.$dataset==='user-supplied'?importedStatus:message);};
     const bind = derived => {
       if (!owns()) return;
+      const fragmentToken=primerPresentation?.fragments?.currentEditToken();
+      if(presentationCurrent()&&fragmentToken&&!presentationLineage.current)presentationLineage.current={context:presentationContext,token:fragmentToken,rows:[{text:input,ownership:ownershipKey(ownerRef.current)}]};
       publish(setInput,presentationEntries?.input,current => {
         if(!owns())return current;
         if(ownerRef.current.$dataset==='user-supplied')return current;

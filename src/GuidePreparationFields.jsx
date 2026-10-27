@@ -2,22 +2,22 @@ import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} f
 import {readGuideInputFields,patchGuideInputFields} from '../shared/guide-input-fields.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 
-export default function GuidePreparationFields({input,kind,owner,userId,sourceContext,inputScope,readOnly=false,onChange}){
+export default function GuidePreparationFields({fragmentBuffer,input,kind,owner,userId,sourceContext,inputScope,readOnly=false,onChange}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const {workingSequence,...source}=sourceContext??{},sourceKey=JSON.stringify(source);
  const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,userId,sourceKey,workingSequence,inputScope?.owner,readOnly]);
- const committed=useRef(null),delegate=useRef(null),[draft,setDraft]=useState(null);
+ const committed=useRef(null),delegate=useRef(null),[localDraft,setLocalDraft]=useState(null),draft=fragmentBuffer?fragmentBuffer.read('GuidePreparationFields'):localDraft,setDraft=value=>fragmentBuffer?fragmentBuffer.write('GuidePreparationFields',value):setLocalDraft(value);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  useInsertionEffect(()=>{const record={owner:lifetime,onChange};delegate.current=record;return()=>{if(delegate.current===record)delegate.current=null;};},[lifetime,onChange]);
  function current(){const {workingSequence:nowSequence,...nowSource}=sourceContext??{};return committed.current===lifetime&&!readOnly&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&nowSequence===workingSequence&&JSON.stringify(nowSource)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&committed.current===lifetime;}
- const model=useMemo(()=>readGuideInputFields(input,kind),[input,kind]),local=draft?.owner===lifetime?draft:null,available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
+ const model=useMemo(()=>readGuideInputFields(input,kind),[input,kind]),local=draft&&(fragmentBuffer||draft.owner===lifetime)?draft:null,available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function change(key,raw){if(!current())return;setDraft({owner:lifetime,values:{...local?.values,[key]:raw},error:null});}
  function update(){
   if(!current()||!local||!Object.keys(local.values).length)return;
   const changes=Object.fromEntries(Object.entries(local.values).map(([key,raw])=>[key,key==='requireGenomeWideUnique'?(raw==='true'?true:raw==='false'?false:raw):raw]));
   const result=patchGuideInputFields(input,kind,changes);
   if(!current())return;if(!result.ok){setDraft({...local,error:result.error});return;}
-  if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current);
+  if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken});
   else setDraft(null);
  }
  return <fieldset className="guide-preparation-fields" disabled={readOnly||!available}>

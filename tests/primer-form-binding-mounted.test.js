@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {useOptimizerFragmentBuffer} from '../src/use-optimizer-fragment-buffer.js';
 import {useAnalysisBinding} from '../src/use-analysis-binding.js';
 import {useWorkspaceToolField} from '../src/use-workspace-field.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
@@ -15,7 +16,7 @@ import {acquireToolField} from '../shared/tool-field-scope.js';
 
 const require=createRequire(import.meta.url);
 let serial=0;
-async function fixture(run){
+async function fixture(run,{buffered=false}={}){
  const prior={fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT},actor=createVerifiedToolActor('primer-roundtrip'),host=createMountedNativeHost(),key='__primerRoundtrip'+(++serial),requests=[];
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis[key]=host.create;
  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/primers','No Run/Apply/provider call');const body=JSON.parse(options.body);requests.push(body);const candidate=[{id:'candidate-'+requests.length,forward:'ACGT',reverse:'TGCA',targets:['selected-target']}],held=heldNext;heldNext=null;return {ok:true,json:async()=>held?held.promise:candidate};};
@@ -28,8 +29,9 @@ async function fixture(run){
   function Probe(){
    const [input,setInput]=useWorkspaceToolField('primer-roundtrip-'+serial,'optimization','primer','input','{"step":5,"unknown":9007199254740993,"duplicate":1,"duplicate":2}');
    const sourceContext={genome:state.genome,chrom:state.chrom,start:state.start,source:state.source,sourceVersion:null,sequenceRevision:'r1',workingSequence:state.sequence,selection:{start:50,end:60},strand:'-'};
-   const binding=useAnalysisBinding({workspaceId:'primer-roundtrip-'+serial,kind:'primer',state,selection:{start:50,end:60},input,setInput,primerPresentation:{writer:setInput,owner,sourceContext}});
-   current={input,binding,setInput,sourceContext};return React.createElement(Fields,{kind:'primer',input,owner,sourceContext:{...sourceContext,ownership:binding.ownership},presentationContext:binding.primerPresentationContext,presentationReceipt:binding.readPrimerPresentationReceipt(input),isPresentationCurrent:binding.isPrimerPresentationCurrent,onChange:(text,metadata)=>binding.edit(text,false,metadata)});
+   const fragmentBuffer=useOptimizerFragmentBuffer({workspaceId:'primer-roundtrip-'+serial,panelScope:'optimization',kind:'primer',input,userId:'primer-roundtrip',epoch:workspaceFieldStore.actorVersion(),sourceContext,enabled:buffered});
+   const binding=useAnalysisBinding({workspaceId:'primer-roundtrip-'+serial,kind:'primer',state,selection:{start:50,end:60},input,setInput,primerPresentation:{writer:setInput,owner,sourceContext,fragments:buffered?fragmentBuffer:undefined}});
+   current={input,binding,setInput,sourceContext};return React.createElement(Fields,{kind:'primer',input,owner,fragmentBuffer:buffered?fragmentBuffer:undefined,sourceContext:{...sourceContext,ownership:binding.ownership},presentationContext:binding.primerPresentationContext,presentationReceipt:binding.readPrimerPresentationReceipt(input),isPresentationCurrent:binding.isPrimerPresentationCurrent,onChange:(text,metadata)=>binding.edit(text,false,metadata)});
   }
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Probe)));
@@ -103,3 +105,5 @@ test('mutable binding source context revocation rejects old carried-field callba
 test('actual input observers do not accumulate on owner changes and fully retire on unmount',async()=>{
  let count,guard,context;await fixture(async f=>{count=f.inputListenerCount;const initial=count();assert.ok(initial>=2,'actual tool-field subscription and lineage observer attached');for(let i=0;i<4;i++){await f.renderOwner({});assert.equal(count(),initial);}guard=f.current.binding.isPrimerPresentationCurrent;context=f.current.binding.primerPresentationContext;assert.equal(guard(context),true);});assert.equal(count(),0);assert.equal(guard(context),false);
 });
+
+test('private fragment buffer retains primer raw edits through actual clear and ready candidate publications',()=>fixture(async f=>{await f.change('tmMax','-');await f.change('step','7');assert.equal(JSON.parse(f.current.input).step,7);assert.equal(f.field('tmMax').props.value,'-');const original=f.current.input;await act(async()=>{f.current.setInput(original+' ');f.current.setInput(original);});assert.equal(f.field('tmMax').props.value,'');},{buffered:true}));

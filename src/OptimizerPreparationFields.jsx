@@ -1,19 +1,19 @@
 import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {readOptimizerInputFields,patchOptimizerInputField} from '../shared/optimizer-input-fields.js';import {workspaceFieldStore} from './workspace-field-owner.js';
 const pageSize=20;
-export default function OptimizerPreparationFields({input,kind,userId,owner,sourceContext,inputScope,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
+export default function OptimizerPreparationFields({fragmentBuffer,input,kind,userId,owner,sourceContext,inputScope,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion),{workingSequence,...source}=sourceContext??{},sourceKey=JSON.stringify(source);
  const lifetime=useMemo(()=>({}),[epoch,input,kind,userId,owner,sourceKey,workingSequence,inputScope?.owner,readOnly,presentationContext]),committed=useRef(null),delegate=useRef(null);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  useInsertionEffect(()=>{const value={owner:lifetime,onChange};delegate.current=value;return()=>{if(delegate.current===value)delegate.current=null;};},[lifetime,onChange]);
  const draftScope=useMemo(()=>({}),[epoch,kind,userId,owner,sourceKey,workingSequence,readOnly,presentationContext]);
- const model=useMemo(()=>readOptimizerInputFields(input,kind),[input,kind]),[stored,setStored]=useState(null),carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored?.owner===lifetime||carried?stored:{owner:lifetime,drafts:{},indices:{},error:null};
+ const model=useMemo(()=>readOptimizerInputFields(input,kind),[input,kind]),[localStored,setLocalStored]=useState(null),stored=fragmentBuffer?fragmentBuffer.read('OptimizerPreparationFields'):localStored,setStored=value=>fragmentBuffer?fragmentBuffer.write('OptimizerPreparationFields',value):setLocalStored(value),carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored&&(fragmentBuffer||stored.owner===lifetime||carried)?stored:{owner:lifetime,drafts:{},indices:{},error:null};
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
- function change(token,value){if(current())setStored({...local,owner:lifetime,scope:draftScope,token:local.token||{},drafts:{...local.drafts,[token]:value},error:null});}
+ function change(token,value){if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[token]:value},error:null});}
  function update(key,field,index=null){
   if(!current())return;const token=JSON.stringify([key,index,field.key]);if(!Object.hasOwn(local.drafts,token))return;const raw=local.drafts[token],value=field.type==='boolean'?(raw==='true'?true:raw==='false'?false:raw):raw;
-  const result=patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:local.token});
+  const result=patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
  }
  function control(key,field,value,index=null,unavailable=false){
   const token=JSON.stringify([key,index,field.key]),raw=local.drafts[token]??(['string','number','boolean'].includes(typeof value)?String(value):'');

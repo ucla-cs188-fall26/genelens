@@ -4,26 +4,26 @@ import {workspaceFieldStore} from './workspace-field-owner.js';
 
 // This form edits explicit fields only. Its parent retains the original JSON
 // and applies the existing binding/manual-import ownership policy.
-export default function PrimerPreparationFields({input,kind,owner,sourceContext,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
+export default function PrimerPreparationFields({fragmentBuffer,input,kind,owner,sourceContext,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const sourceKey=JSON.stringify(sourceContext??null);
  const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,sourceKey,readOnly,presentationContext]);
  const {ownership:_sourceOwnership,...sourceIdentity}=sourceContext||{};
  const sourceIdentityKey=JSON.stringify(sourceIdentity);
  const draftScope=useMemo(()=>({}),[epoch,kind,owner,sourceIdentityKey,readOnly,presentationContext]);
- const committed=useRef(null),delegate=useRef(null),[drafts,setDrafts]=useState(null);
+ const committed=useRef(null),delegate=useRef(null),[localDrafts,setLocalDrafts]=useState(null),drafts=fragmentBuffer?fragmentBuffer.read('PrimerPreparationFields'):localDrafts,setDrafts=value=>fragmentBuffer?fragmentBuffer.write('PrimerPreparationFields',value):setLocalDrafts(value);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  useInsertionEffect(()=>{const entry={owner:lifetime,onChange};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onChange]);
  const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true);
  const carried=drafts?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===drafts?.token;
- const visibleDraft=drafts?.owner===lifetime||carried?drafts:null;
+ const visibleDraft=drafts&&(fragmentBuffer||drafts.owner===lifetime||carried)?drafts:null;
  const model=readPrimerInputFields(input,kind),local=visibleDraft?.values||{};
  const target=sourceContext?.selection;
  const validTarget=Number.isSafeInteger(target?.start)&&Number.isSafeInteger(target?.end)&&target.start>=0&&target.end>target.start&&typeof sourceContext?.workingSequence==='string'&&target.end<=sourceContext.workingSequence.length;
  function change(field,raw){
   if(!current())return;
   const result=patchPrimerInputField(input,kind,field.key,field.key==='requireAll'?(raw==='true'?true:raw==='false'?false:raw):raw);
-  const token=visibleDraft?.token||{};
+  const token=fragmentBuffer?.editToken||visibleDraft?.token||{};
   setDrafts({owner:lifetime,scope:draftScope,token,values:{...local,[field.key]:{raw,error:result.ok?null:result.error}}});
   if(result.ok&&result.text!==input&&current()&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,{primerEditToken:token});
  }

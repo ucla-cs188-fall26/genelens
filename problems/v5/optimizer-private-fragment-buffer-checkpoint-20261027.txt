@@ -1,0 +1,52 @@
+Original IMM05/IMM06/LAY01 structured raw fragments, 2026-10-27
+
+New original per-tool private-store field structuredFragments holds only an opaque
+nonpersisted token. Module WeakMap data is presentation-only: original raw fields,
+row indices, exact original input/ownership receipts, actor epoch and exact source
+metadata/working-sequence reference. No serialized full input/DNA copy, defaults,
+job identity, computation/retry authority or scientific assertion is introduced.
+Opaque token writes notify actual store subscribers; existing actor/store lifetime
+and eviction govern retention. Weak keys do not keep retired entry tokens alive.
+
+Four original leaf forms now use the shared original tool buffer when provided:
+GuidePreparationFields, GuideDatasetFields, OptimizerPreparationFields and
+PrimerPreparationFields. Existing standalone leaf behavior remains available.
+Actual guarded own field edits share a private edit token; actual binding writer
+publication refreshes buffer receipts only under the original owned-publication
+bracket, exact live presentation lineage and matching final actual entry value.
+After a full owner remount, current exact original receipts may reestablish only
+display lineage for subsequent actual linked preparation; this never revives an
+old callback, retries a job or borrows fresh scientific mutation permission.
+
+Actual private-store/mounted proofs:
+- Dataset update retains unfinished scalar '-' and scalar update retains unfinished
+  dataset '-'. Original complete input still changes only explicit valid fields.
+- Tool kind switch, leaf unmount, return: original incomplete fragments retained.
+- All owner hooks and leaf fully unmount; new owner reads original fragments under
+  still-current original receipts. Input ABA during complete absence drops them.
+- Source replacement, external ABA and stale pre-ACK callback remain fail closed.
+- Actual primer clear/ready candidate publications preserve incomplete raw fields;
+  external input ABA retires buffered primer fragments.
+- Original standalone primer observer/actor/source/ABA checks remain unchanged.
+
+Eleven files68PASS1221.8994ms, 0 fail/cancel/skip/todo, final source:
+optimizer-unfinished-draft-owned-ack-mounted,primer-form-binding-mounted,
+guide-dataset-fields-mounted,optimizer-preparation-fields-mounted,
+optimizer-preparation-parent-mounted,guide-input-parent-mounted,analysis-binding,
+groupc-optimizer-preparation-mounted,guide-preparation-fields-mounted,
+optimizer-invalid-draft-preserves-result-mounted,codon-linked-raw-input-mounted.
+Log D:/BioLens-Verification-Archive/audits/
+v5-optimizer-fragment-buffer-agent-green-20261027-k.log. git diff --check PASS.
+Intermediate fixture revisions used the wrong scalar key, then the wrong activeKind
+property spelling (failure corrected in fixture, not production guards). No heavy,
+server, build, Python or native browser execution in this checkpoint.
+
+Integration: parent already integrated marked user-draft producer9fc9f08e as
+1e9a2f7b. Preserve its final binding.edit marked writer junction AND this change's
+post-writer exact-lineage buffer acknowledgment. No shared store changes here.
+
+Scope remains same-session original tool/surface/layout draft retention. Full
+page reload/restart persistence of unapplied fragments is explicitly NOT claimed:
+nonpersisted opaque receipts cannot establish restart mutation authority. Native
+focus/layout interactions and all original26 acceptance gates remain separate.
+Ancestry source/QC/model/digest contracts remain untouched, no false percentages.

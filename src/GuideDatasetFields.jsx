@@ -2,7 +2,7 @@ import React,{useId,useInsertionEffect,useMemo,useRef,useState,useSyncExternalSt
 import {readGuideDatasetFields,patchGuideDatasetField} from '../shared/guide-dataset-fields.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 const pageSize=20;
-export default function GuideDatasetFields({input,kind,userId,owner,sourceContext,inputScope,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
+export default function GuideDatasetFields({fragmentBuffer,input,kind,userId,owner,sourceContext,inputScope,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
  const descriptionId=useId();
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const {workingSequence,...source}=sourceContext??{},sourceKey=JSON.stringify(source);
@@ -11,16 +11,16 @@ export default function GuideDatasetFields({input,kind,userId,owner,sourceContex
  useInsertionEffect(()=>{const value={owner:lifetime,onChange};delegate.current=value;return()=>{if(delegate.current===value)delegate.current=null;};},[lifetime,onChange]);
  const targets=useMemo(()=>readGuideDatasetFields(input,kind,'targets'),[input,kind]),candidates=useMemo(()=>readGuideDatasetFields(input,kind,'candidates'),[input,kind]);
  const draftScope=useMemo(()=>({}),[epoch,kind,userId,owner,sourceKey,workingSequence,readOnly,presentationContext]);
- const [stored,setStored]=useState(null),carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored?.owner===lifetime||carried?stored:{owner:lifetime,indices:{targets:0,candidates:0},drafts:{},error:null};
+ const [localStored,setLocalStored]=useState(null),stored=fragmentBuffer?fragmentBuffer.read('GuideDatasetFields'):localStored,setStored=value=>fragmentBuffer?fragmentBuffer.write('GuideDatasetFields',value):setLocalStored(value),carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored&&(fragmentBuffer||stored.owner===lifetime||carried)?stored:{owner:lifetime,indices:{targets:0,candidates:0},drafts:{},error:null};
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
  function select(key,index,total){if(!current()||!Number.isSafeInteger(index)||index<0||index>=total)return;setStored({...local,indices:{...local.indices,[key]:index},error:null});}
- function change(key,index,field,raw){if(!current())return;setStored({...local,owner:lifetime,scope:draftScope,token:local.token||{},drafts:{...local.drafts,[JSON.stringify([key,index,field])]:raw},error:null});}
+ function change(key,index,field,raw){if(!current())return;setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[JSON.stringify([key,index,field])]:raw},error:null});}
  function update(key,index,field){
   if(!current())return;const token=JSON.stringify([key,index,field]);if(!Object.hasOwn(local.drafts,token))return;
   const result=patchGuideDatasetField(input,kind,key,index,field,local.drafts[token]);if(!current())return;
   if(!result.ok){setStored({...local,error:result.error});return;}
-  if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:local.token});
+  if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
  }
  function section(key,data){
   const index=local.indices[key],row=data.rows[index],id=key==='targets'&&typeof row==='string'?row:row?.id,start=Math.floor(index/pageSize)*pageSize,stop=Math.min(data.rows.length,start+pageSize),fields=key==='targets'?['coverage']:kind==='minimal-guides'?['offTarget']:['efficiency','offTarget'];

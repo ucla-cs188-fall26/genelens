@@ -1,3 +1,4 @@
+import {useOptimizerFragmentBuffer} from './use-optimizer-fragment-buffer.js';
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect,useInsertionEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {optimizerOpenSequenceCapability} from '../shared/optimizer-open-sequence.js';
@@ -152,7 +153,8 @@ export default function OptimizationPanel({
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const primerFieldOwner=useMemo(()=>({}),[workspaceId,panelScope,kind,annotationUserId,readOnly,mutationsAllowed,inspecting]);
   const primerSourceContext={genome:state.genome,chrom:state.chrom,start:state.start,source:state.source,sourceVersion:declaredSourceVersion(state),sequenceRevision:state.sequenceRevision?.id??null,workingSequence:state.sequence,selection,strand:state.view?.strand??'+'};
-  const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext}});
+  const fragmentBuffer=useOptimizerFragmentBuffer({workspaceId,panelScope,kind,input,userId:annotationUserId,epoch:actorEpoch,sourceContext:primerSourceContext,enabled:!mutationBlocked&&!inspecting});
+  const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext,fragments:fragmentBuffer}});
   const preparationInputOwner=useMemo(()=>({}),[primerFieldOwner,state.sequence,state.genome,state.chrom,state.start,state.source,state.sequenceRevision,selection?.start,selection?.end]);
   const optimizerInputScope=useOptimizerInputScope({workspaceId,panelScope,kind,input,userId:annotationUserId,enabled:!mutationBlocked&&!busy&&!binding.preparing&&!inspecting,owner:preparationInputOwner,epoch:actorEpoch});
   async function updatePreparationInputs(text,isCurrent,metadata){
@@ -389,13 +391,13 @@ export default function OptimizationPanel({
             </label>
           </div>
           {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)&&<>
-            <GuidePreparationFields kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
-            <GuideDatasetFields owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
+            <GuidePreparationFields fragmentBuffer={fragmentBuffer} kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
+            <GuideDatasetFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
           </>}
-          {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
+          {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields fragmentBuffer={fragmentBuffer} kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
             sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
             onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
-          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
+          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>
