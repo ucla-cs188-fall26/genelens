@@ -39,3 +39,12 @@ server/build/Python. Native real-run author follows separately.
 
 Scope is existing original pathways/genes. Adding whole genes/pathways, provenance,
 full biological validation and other original18/26 acceptance remain separate.
+
+Additive e2e/v5-knockout-pathway-membership.spec.js authored2layouts: actual selected
+known gene add/idempotentadd/remove in original pathway, original generic cost'-'
+retained then explicit local cost update, raw exact input export, actual HiGHS Run.
+Independent supplied Boolean oracle: final OR-inactive pathway contains B only,
+so B must be knocked out; positive original costs A1/B2 imply unique selectedB
+and objective2. Verify real ledger/event/fullartifact/unchangedDNA,0priorPOST.
+Labels explicitly deny biological/experimental validation. Uses actual layout save
+helper; no mocks/prewarm/force/deadline/retry changes. SyntaxPASS; nativeUNRUN.
