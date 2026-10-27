@@ -26,14 +26,14 @@ async function run(work,{check,signal,schedule}){try{for(;;){check();const next=
 // history/draft substitution, overview guess, or caller-owned track registrar.
 export async function prepareOwnedWorkspaceCanonicalCatalogue(workspace,options={}){return prepareCanonicalCatalogue(workspace,options,true);}
 export async function prepareOwnedReferenceCanonicalCatalogue(features,options={}){return prepareCanonicalCatalogue(features,options,false);}
-async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],overviewSource,projectionTracks,includeWorking=true,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
+async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],referenceTrackGroups=[],overviewSource,projectionTracks,includeWorking=true,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical source and bounded scheduler required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native canonical cancellation signal required.');
  if(!nativeWorkspace&&typeof readState!=='function')throw TypeError('Captured reference mapping required.');
  const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=nativeWorkspace?readOwnedWorkspacePublication(source,scope):readOwnedEvidencePreparationInput(source,scope);if(!input)throw unavailable();
- if(!Array.isArray(referenceSources)||!nativeWorkspace&&referenceSources.length)throw TypeError('Positional native reference-source inputs required.');
+ if(!Array.isArray(referenceSources)||!Array.isArray(referenceTrackGroups)||!nativeWorkspace&&(referenceSources.length||referenceTrackGroups.length))throw TypeError('Positional native reference-source inputs required.');
  if(projectionTracks!==undefined&&!Array.isArray(projectionTracks))throw TypeError('Actual projection track plan required.');
- const controller=new AbortController(),imports=[],references=[];let support,overviewSupport,overviewControlTicket,mappingState,controlTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
+ const controller=new AbortController(),imports=[],references=[];let support,overviewSupport,overviewControlTicket,groupTicket,mappingState,controlTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted||overviewSupport?.retirementSignal.aborted||references.some(item=>item.support.retirementSignal.aborted))controller.abort();};signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
  const referencesCurrent=()=>references.every(item=>item.support.isCurrent()&&item.readState()===item.state&&item.isCurrent()===true);
  const overviewCurrent=()=>!overviewSupport||overviewSupport.isCurrent()&&overviewSource.isCurrent()===true;
@@ -44,7 +44,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
  try{
   support=await input.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);if(support.retirementSignal.aborted)stop();check();
   const depth=nativeWorkspace?input.counts.maxDepth:64,nativeState=nativeWorkspace?own(source,'state')?.value:null;if(nativeWorkspace&&(!nativeState||typeof nativeState!=='object'))throw unavailable();
-  controlTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(depth,nativeWorkspace?own(nativeState,'tracks')?.value?.length??0:1,referenceSources.length,projectionTracks?.length??0,8)}).reservation);
+  controlTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(depth,nativeWorkspace?own(nativeState,'tracks')?.value?.length??0:1,referenceSources.length,referenceTrackGroups.length,projectionTracks?.length??0,8)}).reservation);
   const state=nativeWorkspace?own(source,'state')?.value:readState();if(!state||typeof state!=='object')throw unavailable();
   mappingState=state;check();
   const original=nativeWorkspace?own(state,'tracks')?.value??[]:[support.track];if(!Array.isArray(original))throw TypeError('Working tracks must be an array.');
@@ -54,8 +54,17 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   // Match the actual evidence projection: later duplicate IDs replace values
   // while preserving their first insertion position, including non-gene rows.
   if(includeWorking||!nativeWorkspace)for(const track of original){await step('canonical-source-track-index');ordered.set(track.id,{track,reference:null});}
-  for(const entry of referenceSources){await step('canonical-reference-source');if(typeof entry?.readState!=='function'||typeof entry?.isCurrent!=='function')throw TypeError('Captured reference source mapping and currentness required.');const descriptor=readOwnedEvidencePreparationInput(entry.features,entry.scope);if(!descriptor||entry.scope?.actorId!==scope.actorId)throw unavailable();
-   const held=await descriptor.acquire({signal:controller.signal});const reference={features:entry.features,scope:entry.scope,readState:entry.readState,isCurrent:entry.isCurrent,support:held,state:entry.readState(),descriptor};references.push(reference);held.retirementSignal.addEventListener('abort',stop);stop();check();if(!held.enumerationBounds)throw unavailable();ordered.set(held.track.id,{track:held.track,reference});
+  const appendReference=async(entry,expectedTrack)=>{await step('canonical-reference-source');if(typeof entry?.readState!=='function'||typeof entry?.isCurrent!=='function')throw TypeError('Captured reference source mapping and currentness required.');const descriptor=readOwnedEvidencePreparationInput(entry.features,entry.scope);if(!descriptor||entry.scope?.actorId!==scope.actorId)throw unavailable();
+   const held=await descriptor.acquire({signal:controller.signal}),reference={features:entry.features,scope:entry.scope,readState:entry.readState,isCurrent:entry.isCurrent,support:held,state:undefined,descriptor};references.push(reference);held.retirementSignal.addEventListener('abort',stop);reference.state=entry.readState();stop();check();if(!held.enumerationBounds)throw unavailable();if(expectedTrack)for(const key of ['id','kind','source','sourceVersion'])if(own(expectedTrack,key)?.value!==own(held.track,key)?.value)throw unavailable();ordered.set(held.track.id,{track:held.track,reference});
+  };
+  for(const entry of referenceSources)await appendReference(entry);
+  if(referenceTrackGroups.length&&!(overviewSupport&&overviewSource.replaceGenes===true)){let aliases=0;for(const group of referenceTrackGroups){await step('canonical-reference-group-count');if(!Array.isArray(group.tracks))throw TypeError('Actual reference track array required.');aliases=sum(aliases,group.tracks.length);}
+   groupTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(aliases,8)}).reservation);const candidates=new Map(),needed=new Set();
+   if(projectionTracks)for(const track of projectionTracks){await step('canonical-reference-needed');if(track.kind==='genes')needed.add(track.id);}
+   for(const group of referenceTrackGroups)for(const track of group.tracks){await step('canonical-reference-group-index');candidates.set(own(track,'id')?.value,{track,group});}
+   for(const [id,{track,group}]of candidates){await step('canonical-reference-group-select');const kind=own(track,'kind')?.value;if(kind!=='genes'){ordered.set(id,{track:{id,kind},reference:null});continue;}if(projectionTracks&&!needed.has(id))continue;
+    await appendReference({features:own(track,'features')?.value,scope:group.scope,readState:group.readState,isCurrent:group.isCurrent},track);
+   }
   }
   const replaceOverview=overviewSupport&&overviewSource.replaceGenes===true,appendOverview=overviewSupport&&overviewSource.appendGenes===true&&overlays.genes!==false&&overlays[overviewSupport.track?.id]!==false;
   const plan=replaceOverview?[]:projectionTracks===undefined?ordered.values():[];
@@ -94,7 +103,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   const options=createProjectionWorkScope({workQuantum,isCurrent:()=>!controller.signal.aborted}),models=await run(collectTranscriptContextModelsWork(tracks,{overlays:{},overview:appendOverview?overviewSource.overview:null},options),{check,signal:controller.signal,schedule});
   for(const model of models){await step('canonical-output-freeze');if(model.transcriptSource)Object.freeze(model.transcriptSource);if(Array.isArray(model.mappedSegments))Object.freeze(model.mappedSegments);Object.freeze(model);}Object.freeze(models);check();
   const counts=Object.freeze({sourceRows:rows,models:models.length,properties:keys,identityUnits,coercionUnits,listEntries,maxLists,mapSegments:mapped,sourceBytes:D,sourceDepth:H}),output=Object.freeze({models,counts});pin=derivedTicket.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(derivedTicket);derivedTicket=null;
-  finish(enumerationTicket);enumerationTicket=null;finish(controlTicket);controlTicket=null;finish(overviewControlTicket);overviewControlTicket=null;
+  finish(enumerationTicket);enumerationTicket=null;finish(controlTicket);controlTicket=null;finish(overviewControlTicket);overviewControlTicket=null;finish(groupTicket);groupTicket=null;
   let live=true,consumers=1,closed=false;const retainedSupport=support,retainedImports=imports,retainedOwnership=ownership;
   const retainedReferences=references;
   const release=()=>{if(--consumers||closed)return;closed=true;signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();for(const reference of retainedReferences){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}retainedSupport.release();};
@@ -104,7 +113,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
    try{await wait(ticket.ready,childSignal?AbortSignal.any([childSignal,controller.signal]):controller.signal);if(!available()||childSignal?.aborted)throw abort();wrapper=ticket.retain({token:Object.freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).retainedCost});consumers++;let released=false;return Object.freeze({models,counts,enumerationBounds:bounds,retirementSignal:controller.signal,isCurrent:()=>!released&&available()&&!childSignal?.aborted,release(){if(released)return;released=true;wrapper.release();release();}});}finally{finish(ticket);}
   }};
   const result=Object.freeze({models,counts,isCurrent:available,retirementSignal:controller.signal,release(){if(!live)return;live=false;controller.abort();release();}});publications.set(result,record);if(!available()){result.release();throw abort();}transferred=true;return result;
- }finally{pin?.release();finish(derivedTicket);finish(enumerationTicket);finish(controlTicket);finish(overviewControlTicket);if(!transferred){signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);ownership?.release();for(const imported of imports)imported.release();for(const reference of references){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}support?.release();}}
+ }finally{pin?.release();finish(derivedTicket);finish(enumerationTicket);finish(controlTicket);finish(overviewControlTicket);finish(groupTicket);if(!transferred){signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);ownership?.release();for(const imported of imports)imported.release();for(const reference of references){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}support?.release();}}
 }
 
 export function readOwnedCanonicalCatalogue(catalogue,scope){const record=publications.get(catalogue);return record&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current()?Object.freeze({models:record.models,counts:record.counts,enumerationBounds:record.enumerationBounds,acquire:record.acquire}):null;}
