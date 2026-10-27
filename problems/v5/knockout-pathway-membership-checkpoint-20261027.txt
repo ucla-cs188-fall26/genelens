@@ -1,0 +1,41 @@
+Original S14 knockout pathway/gene membership,2026-10-27
+
+New original KnockoutPathwayFields selects an exact original pathway occurrence
+and unique original known gene identity. Explicit Add/Remove changes only that
+pathway's exact genes array; add of an already-single member is idempotent. Removing
+an original selected gene with multiple occurrences is refused rather than silently
+collapsing repeated solver terms. Duplicate pathway labels do not choose a row;
+occurrence index is explicit. Existing gene costs, pathway activity/AND/OR and
+solver/model/source remain unchanged. Labels describe supplied Boolean modeling,
+not validated gene function or experimental knockout evidence.
+
+Original selected gene object must have exactly one id key; duplicate root arrays,
+selected genes fields, unknown/nonunique gene identities and inexact pathways
+fail closed. Gene choices page20display only across all known unique nonempty
+identities; all original pathway occurrences remain selectable. Raw invalid or
+ambiguous original data remain in Advanced JSON, no scientific cap is added.
+Explicit Add alone may create omitted/null pathway membership with only the known
+chosen gene; no logic/activity/cost/default or unknown identity is inferred.
+An explicit final Remove retains [] and leaves original engine feasibility owned.
+
+Shared exact array-field helper now accepts an exact nested original path through
+replaceLosslessJSONPathRaw. Only selected raw parent span is replaced; nonselected
+original escapes, cost2.00, unknown large integer and duplicate unknown bytes stay
+exact. Ancestor ambiguity/inexact indices fail closed. Original assembly, paired
+haplotype and codon membership callers retain their string-root paths unchanged.
+
+Actual mounted test composes new membership and original generic cost controls
+against the SAME real private store/binding/buffer. Incomplete gene cost '-' survives
+add/removes in different pathways. Source replacement retires old action callbacks.
+Duplicate selected occurrence is visibly refused with input0writes. Private actor/
+input/source/current-scope and marked parent writer authority unchanged; no Run or
+DNA side effects in membership controls.
+
+Focused3pure+2mounted+5span10PASS401.9997ms. Final19files93PASS1215.3997ms,
+0fail/cancel/skip/todo; original neighboring codeadmission/rawbinding/parent/primer/
+othermembership checks included. git diff --check PASS. Log D:/BioLens-Verification-
+Archive/audits/v5-knockout-membership-agent-green-20261027-c.log. No heavy/browser/
+server/build/Python. Native real-run author follows separately.
+
+Scope is existing original pathways/genes. Adding whole genes/pathways, provenance,
+full biological validation and other original18/26 acceptance remain separate.

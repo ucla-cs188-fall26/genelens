@@ -22,3 +22,10 @@ export function patchLosslessJSONPath(text,path,value){
  if(!matches.length){if(rest.length)throw Error('The original nested field is unavailable.');const next=JSON.stringify(value);if(next===undefined)throw Error('The replacement must be explicit JSON data.');return text.slice(0,object.close)+(object.entries.length?',':'')+JSON.stringify(key)+':'+next+text.slice(object.close);}
  const span=matches[0],next=rest.length?patchLosslessJSONPath(text.slice(span.start,span.end),rest,value):JSON.stringify(value);if(next===undefined)throw Error('The replacement must be explicit JSON data.');if(!rest.length&&Object.is(object.model[key],value))return text;return text.slice(0,span.start)+next+text.slice(span.end);
 }
+
+/** Replace exact existing path with already serialized JSON, preserving all other bytes. */
+export function replaceLosslessJSONPathRaw(text,path,replacement){
+ if(!Array.isArray(path)||!path.length||typeof replacement!=='string')throw Error('Choose an explicit existing JSON path and serialized replacement.');JSON.parse(replacement);
+ function replace(original,remaining){const [key,...rest]=remaining;let span;if(typeof key==='number'){const array=readLosslessJSONArray(original);if(!Number.isSafeInteger(key)||key<0)throw Error('Choose an exact original occurrence.');span=array.entries[key];}else if(typeof key==='string'){const object=readLosslessJSONObject(original),matches=object.entries.filter(entry=>entry.key===key);if(matches.length!==1)throw Error('The original path is missing or ambiguous.');span=matches[0];}if(!span)throw Error('The original occurrence is unavailable.');const next=rest.length?replace(original.slice(span.start,span.end),rest):replacement;return original.slice(0,span.start)+next+original.slice(span.end);}
+ return replace(text,path);
+}
