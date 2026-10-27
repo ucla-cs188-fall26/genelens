@@ -1,0 +1,73 @@
+﻿BioLens experience followthrough V5.45 proposal - 2026-10-27
+
+All original S01-S26 requirements and acceptance in V5.38 remain in force.
+V5.39-V5.44 are retained historical checkpoints. This adds current source and
+bounded evidence, without reducing scientific, privacy, performance, resource,
+retry/deadline, device, AT or human gates. No full completion/percentage claim.
+
+Current normal evidence supersedes V5.44's live startup status
+Root fixed the React185 startup dependency loop (5e86ff2c). The subsequent normal
+24-case run75203 finished22PASS2FAIL: breeding2, guide8, sequencing2 and Models6
+passed, as did4of6 transcript cases. Both390-layout transcript failures occur at
+the NEW physical inner-wheel return assertion, after owned source/preparation,
+chooser hit testing, source help and153 source-part facts have passed. They are
+not evidence that the initial owned-source activation failed in these cases.
+Root full119 then finished6302 total/6289PASS13FAIL109307ms. Those failures remain
+recorded; targeted repairs do not make this full run pass. AF3 fixtures and other
+fixture issues are owned separately. The prior full classifier timeout remains
+an original performance gate until its ordinary full-run evidence resolves it.
+
+S06/S11 real transcript scroll and scene zoom conflict
+Reviewed actual Studio390 artifact:
+D:/BioLens-Verification-Archive/audits/v5-root-controls-and-models-native-20261027-b/artifacts/v5-owned-custom-transcript-e2fb7-ses-the-complete-tail-model/test-failed-1.png
+The pane scrollTop remains579 after reverse wheel. More significantly the scene
+has changed from600bp to383bp, to the helix rendering, and tail source-window
+intersection counts change. Actual useViewportWheel listens on the parent scene;
+paragraph descendants of transcript controls lacked the existing declared input
+ownership marker. Its wheel handling therefore also changes the genomic view.
+The narrow repair marks BOTH original scene details and fallback aside with
+existing data-genome-input-owner. It adds no alternate wheel handler, forced
+scroll, generic CSS interception, changed source membership or inspection gate.
+Actual markup/actual wheel hook red was4PASS1FAIL; marked source passes. Original
+native six-case author retains physical down/up wheel and scroll return and now
+also checks unchanged live caption plus saved center/span/camera/rotation/
+sceneLevel/geneView. That enhanced native author is UNRUN at this checkpoint.
+
+Original lifecycle fixture repair preserves its purpose
+The molecule-edit-lifecycle-mounted file failed at its explicit source blob pin,
+not a TranscriptContextHelp loader error. Reviewed old-to-current actual source
+changes are owned transcript preparation/membership and inspection routing.
+Actual BasePairs resource/geometry/color/glyph effect bodies and all original
+lifecycle assertions remain unchanged. The source pin is updated with that
+review; the existing actual recursive JSX compiler already loads the new helper.
+Wheel/lifecycle/static-caption/three transcript mounted files:33PASS2405.2732ms.
+This is mounted/source evidence, not physical browser or GPU/performance proof.
+
+S16 screenshot review after actual six responsive native passes
+Viewed both actual Studio1440 and390 models-prompt PNGs under the same audit's
+v5-models-header-layout-st-bd4fa-al-local-input-without-jobs and
+v5-models-header-layout-st-0f27d-al-local-input-without-jobs artifact directories.
+The prompt uses the available form width, Run sits below it, and the task lead
+now says pretrained/no training required rather than a global LoRA claim.
+At390 the panel remains a narrow scrolling overlay with dense explanatory copy;
+its native select label extends toward the right edge. The passed tests prove
+their authored prompt/task/hit/no-job journey, not every control's narrow layout,
+all assistive technology, provider execution or training. Audit that remaining
+native select/control containment before broad narrow-screen acceptance.
+
+Next source-backed navigation honesty slice (not implemented)
+WorkspaceViewFooter's Helix preset is500bp, while actual semanticDetail keeps
+an already coarse skeleton at500 until<=460. Thus the same preset produces a
+helix from a close view but a backbone from overview. Footer also calls spans
+through3000 Helix although renderer skeleton activates above540, and geneView
+can keep Gene active after changing to another sceneLevel. Preserve hysteresis
+and genomic-vs-camera scale truth; make presets reliably name their actual
+context, and keep renderer captions authoritative. No new biological geometry
+or misleading physical scale should be introduced to repair the labels.
+
+Remaining original scope
+S25 all declared-field/role/history/unknown/ownership branches, pending raw draft
+lifetimes, all-source LOAD/responsiveness and provider/model capability evidence
+remain bounded by original requirements. S14 all18 optimizers, S20-S26 real AT,
+platform/device, human workflow and complete lifecycle/privacy/resource gates
+remain open wherever their original acceptance lacks direct current evidence.
