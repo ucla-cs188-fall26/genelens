@@ -38,3 +38,11 @@ New actual App-forwarding AST regression red2PASS1FAIL239.2755ms; green4files
 singlecallbackprop (no Canvas/context lifecycle changes), now50196f5a3ea5f70ce88c76d5239e49c044765209.
 Freshbuild-c/native-cpending; originalfailedlogs retained. No nativeUI acceptance
 claim from scoped sourcechecks. Remaining all26gates stillopen.
+Terminal freshbuild-c32.90s exit0; unchangednative-c2PASS5.7s.
+BOTHlayouts actualmainowned/readystatus,13complete modelchooser, tailtx12outside
+initialgeometry, VISIBLE Inspector129originalparts, secondoverflowpage/final505
+partselect and originalrecorddetails pass. Savedsequence/reference/revision/
+annotations/tracks unchanged; noanalysis/edit/annotationevents orpageerrors.
+Both actualforwarding fixes necessary; originalfailed-a/-b logs remainfailed.
+This verifies actualsavedcustomUI source/consumerpath, not allorigins/native
+referenceproviders/coldperformance/device/AT/human/final26completion.
