@@ -1414,6 +1414,7 @@ export default function App() {
                           transcriptModels={transcriptModels}
                           transcriptPreparation={transcriptPreparation}
                           canInspectTranscript={canInspectTranscript}
+                          onInspectTranscript={inspectTranscript}
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
                           userId={user.id}

@@ -29,3 +29,12 @@ ActualJSX handoff regression2FAIL0PASS149.5952ms beforefix; fourfiles39PASS
 2014.5302ms afterfix (presentation/currentness/complete source adjacent).
 Freshbuild/native rerunpending. Originalfailedbrowserlog retained. This doesnot
 close allorigins or broad performance/device/AT/human acceptance.
+Native20261027-b2FAIL after firstcallback fix. The actual primary GenomeScene
+was ALSO missing onInspectTranscript prop; only WorkspaceInspector previously
+received it. Thus standalone fallback stillselected scene; productissue confirmed.
+Added original guarded inspectTranscript prop at sole actualGenomeScene.
+New actual App-forwarding AST regression red2PASS1FAIL239.2755ms; green4files
+36PASS2129.8148ms afterfix. Nativeassertions unchanged. Source/Apppin reviewed
+singlecallbackprop (no Canvas/context lifecycle changes), now50196f5a3ea5f70ce88c76d5239e49c044765209.
+Freshbuild-c/native-cpending; originalfailedlogs retained. No nativeUI acceptance
+claim from scoped sourcechecks. Remaining all26gates stillopen.

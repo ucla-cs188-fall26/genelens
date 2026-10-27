@@ -10,3 +10,9 @@ for(const [index,node]of nodes.entries())test(`actual transcript chooser ${index
  const scene=()=>assert.fail('Explicit inspection must not take the scene popup path'),inspect=(record,intent)=>{calls.push([record,intent]);return 'inspected';};
  assert.equal(select(scene,inspect),inspect);assert.equal(select(scene,inspect)(feature,options),'inspected');assert.deepEqual(calls,[[feature,options]]);assert.equal(select(scene,undefined),scene);
 });
+test('actual App forwards its original inspection command to the primary GenomeScene',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),scenes=[];
+ function visit(node){if(!node||typeof node!=='object')return;if(node.type==='JSXOpeningElement'&&node.name.name==='GenomeScene')scenes.push(node);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}
+ visit(parse(app,{sourceType:'module',plugins:['jsx']}));assert.equal(scenes.length,1);
+ const callback=scenes[0].attributes.find(attr=>attr.name?.name==='onInspectTranscript');assert.ok(callback,'The real scene must receive the original guarded inspection callback');assert.equal(callback.value.expression.name,'inspectTranscript');
+});
