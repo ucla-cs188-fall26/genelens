@@ -36,3 +36,12 @@ flux or complete experiment design; original model inputs stay supplied data.
 Final17files87PASS1439.5285ms,0fail/cancel/skip/todo. Log:
 D:/BioLens-Verification-Archive/audits/v5-metabolic-preparation-agent-green-20261027-e.log.
 git diff --check PASS. Native real-run author follows separately.
+
+Additive e2e/v5-metabolic-preparation-controls.spec.js authored2layouts. Actual
+visible selected coefficient invalid?valid, original constraint coefficient/op/rhs
+edits, identity switching retains unfinished stoichiometry, other valid update
+retains rhs'-', exact raw input export, explicit actual HiGHS Run. Independent
+2reaction1metabolite oracle: 2vin-vout=0 and2vin+vout<=9 give vin2.25,vout4.5 and
+maxproduct4.5; verify actual flux conservation, cap/objective, ledger/event/result
+export and unchangedDNA,0priorPOST. No mocks/prewarm/force/deadline/retry changes.
+Uses actual layout save helper; syntaxPASS, nativeUNRUN, root owns runtime lease.
