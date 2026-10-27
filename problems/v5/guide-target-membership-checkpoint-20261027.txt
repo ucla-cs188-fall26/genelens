@@ -32,3 +32,13 @@ actor availability; original assertion unchanged. Final12files65PASS1004.9601ms,
 ownACK checks. Log D:/BioLens-Verification-Archive/audits/v5-guide-membership-agent-
 green-20261027-c.log. No heavy/server/build/native/Python. Guidance/matrix updated
 without declaring all18/26 accepted. Native author follows separately.
+
+Additive e2e/v5-guide-target-membership.spec.js authored8cases4modes?2layouts.
+Actual selected links/unlinks retain incomplete scalar/coverage/score fields,
+then explicit Update restores current drafts, exact raw input export, actual
+HiGHS Run. Independent one-guide oracle: maxGuides1 and targetB only covered by
+g1 force g1 alone; both targets have actual1, objective0.8 for scoremax modes
+or1 for countmin modes. Population explicitly uses original cohort review UI
+and checks declared compatibility coverage1, not measured biology. Real saved
+ledger/event/fullartifact, unchangedDNA and0priorPOST. Uses actual layout save
+helper; no mocks/prewarm/force/deadline/retry changes. SyntaxPASS; nativeUNRUN.
