@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {api} from '../src/api.js';
+import {initialState,applyAction} from '../shared/model.js';
+import {transcriptContextModels,transcriptContextParts} from '../shared/transcript-context.js';
+import {transcriptDisplaySegments} from '../shared/transcript-display.js';
+import {prepareOwnedCanonicalTranscriptParts} from '../src/owned-canonical-transcript-parts.js';
+import {projectImportedTracks} from '../shared/import-source-context.js';
+import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport,readOwnedCanonicalCatalogue} from '../src/owned-workspace-canonical-catalogue.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
+async function fixture(run,{count=12,configure=()=>{},tracks:configureTracks=tracks=>tracks,edit=false}={}){
+ const track={id:'test-genes',kind:'genes',source:'Synthetic fixture, not biological annotation',sourceVersion:'test/v1',features:Array.from({length:count},(_,index)=>gene(index)),overflow:[gene(count)]};configure(track);
+ const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'seq',start:0,sequence:'ACGT'.repeat(8*(count+1)),source:'Custom sequence',tracks:configureTracks([track])}}),state=edit?applyAction(initial,{id:'insert',type:'edit',payload:{start:4,end:4,sequence:'AA'}}):initial;
+ const raw={id:'A',owner:'u',members:[{id:'u'}],revision:1,initial,state,events:[]},policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),originalFetch=globalThis.fetch;let cap;
+ try{cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const workspace=await api('/workspaces/A',undefined,{workspacePublication:cap}),token=owner.prepareAccept(workspace);workRef.current=workspace;assert.equal(token.commit(),true);owner.finishRead(cap);cap=null;await run({workspace,owner,scope,governor,policy});}
+ finally{if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=originalFetch;}
+}
+const options=f=>({scope:f.scope,isCurrent:()=>true,schedule:()=>Promise.resolve(),workQuantum:8});
+const expected=(f,min=-1e9,max=1e9)=>transcriptContextModels(projectImportedTracks(f.workspace.state.tracks,f.workspace.state),{min,max,overlays:f.workspace.state.overlays});
+
+test('actual native working/custom producer retains the full canonical catalogue while independently funding each viewport',()=>fixture(async f=>{
+ const receipts=[],catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),schedule:async receipt=>receipts.push(receipt)});let first,next;
+ try{assert.deepEqual(catalogue.models,expected(f));assert.equal(catalogue.models.length,13);assert.equal(catalogue.models[0].details,f.workspace.state.tracks[0].features[0].details);assert.equal(Object.isFrozen(catalogue.models[0].transcriptSource),true);
+  const work=receipts.filter(item=>item.kind==='projection-work');assert.ok(work.length>1);assert.deepEqual(work.map(item=>item.work),work.map((_,index)=>(index+1)*8));
+  first=await prepareOwnedCanonicalViewport(catalogue,{...options(f),min:0,max:10});assert.deepEqual(first.models,expected(f,0,10));assert.equal(first.models.length,1);assert.equal(first.sourceModels,catalogue.models);assert.equal(first.sourceReady,true);
+  next=await prepareOwnedCanonicalViewport(catalogue,{...options(f),min:160,max:170});assert.deepEqual(next.models,expected(f,160,170));assert.equal(next.models[0].id,'gene-10');assert.equal(next.sourceModels,first.sourceModels);assert.equal(next.isCurrent(),true);
+ }finally{first?.release();next?.release();catalogue.release();}
+}));
+
+test('canonical producer reuses exact native import mapping then merges all original mapped fragments',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));try{assert.deepEqual(catalogue.models,expected(f));const model=catalogue.models.find(item=>item.id==='gene-0');assert.equal(model.mappedSegments.length,2);assert.equal(model.mappedSegments[0].referenceStart,0);assert.equal(model.mappedSegments[1].referenceEnd,12);}finally{catalogue.release();}
+},{count:2,edit:true,configure(track){track.assembly='custom';track.contig='seq';track.importDataset={id:'dataset',context:{assembly:'custom',coordinatePolicy:'resolved'},recordCount:3,contigs:['seq']};for(const feature of [...track.features,...track.overflow])feature.anchor={assembly:'custom',contig:'seq',kind:'interval',start0:feature.start,end0:feature.end};}}));
+
+test('complete canonical derived grant precedes construction and cancellation refunds only its own original allocations',()=>fixture(async f=>{
+ const before=f.governor.diagnostics().used,caller=new AbortController(),phases=[];let blocker;
+ const pending=prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),workQuantum:1,signal:caller.signal,schedule:async({phase})=>{phases.push(phase);if(phase==='canonical-key-census'&&!blocker){const status=f.scope.ledger.diagnostics(),retainedBytes=status.capacity.retainedBytes-f.policy.evidence.structureReserve.retainedBytes-status.used.retainedBytes;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes}});await blocker.ready;}}});const rejected=assert.rejects(pending,{name:'AbortError'});
+ try{for(let n=0;n<3000&&f.scope.ledger.diagnostics().waiting===0;n++)await Promise.resolve();assert.ok(blocker);assert.ok(f.scope.ledger.diagnostics().waiting>0);assert.equal(phases.includes('canonical-constructor-admitted'),false);caller.abort();await rejected;}
+ finally{caller.abort();await pending.catch(()=>{});blocker?.release();blocker?.finish();}assert.deepEqual(f.governor.diagnostics().used,before);
+},{count:2}));
+
+test('canonical authority cannot be minted from workspace/catalogue clones or an unowned graph getter',()=>fixture(async f=>{
+ let reads=0;const unknown=new Proxy({}, {get(){reads++;throw Error('unknown graph');}});await assert.rejects(prepareOwnedWorkspaceCanonicalCatalogue(unknown,options(f)),{name:'UnpreparableInputError'});assert.equal(reads,0);await assert.rejects(prepareOwnedWorkspaceCanonicalCatalogue({...f.workspace},options(f)),{name:'UnpreparableInputError'});
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));try{assert.equal(readOwnedCanonicalCatalogue({...catalogue},f.scope),null);await assert.rejects(prepareOwnedCanonicalViewport({...catalogue},{...options(f),min:0,max:10}),{name:'UnpreparableInputError'});}finally{catalogue.release();}
+}));
+
+test('native metadata deeper than wire64 is retained through the complete catalogue',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));try{assert.deepEqual(catalogue.models,expected(f));let value=catalogue.models[0].deep;for(let n=0;n<100;n++)value=value.next;assert.equal(value.retained,'original');}finally{catalogue.release();}
+},{count:2,configure(track){let value={retained:'original'};for(let n=0;n<100;n++)value={next:value};track.features[0].deep=value;}}));
+
+test('retiring the source during canonical census publishes no partial catalogue',()=>fixture(async f=>{
+ let retired=false;await assert.rejects(prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),workQuantum:1,schedule:async({phase})=>{if(phase==='canonical-list-census'&&!retired){retired=true;f.owner.forgetCurrent();}}}),{name:'AbortError'});assert.equal(retired,true);assert.deepEqual(f.governor.diagnostics().used,zero);
+},{count:2}));
+
+test('retired catalogue loses authority immediately while its captured viewport retains original physical sources until release',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),view=await prepareOwnedCanonicalViewport(catalogue,{...options(f),min:0,max:10});
+ catalogue.release();f.owner.forgetCurrent();assert.equal(view.isCurrent(),false);assert.equal(catalogue.retirementSignal.aborted,true);assert.ok(f.governor.diagnostics().used.retainedBytes>0);view.release();assert.deepEqual(f.governor.diagnostics().used,zero);
+},{count:2}));
+
+test('full-catalogue tail model keeps complete original parts independently of viewport',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let view,parts;
+ try{view=await prepareOwnedCanonicalViewport(catalogue,{...options(f),min:0,max:10});const model=catalogue.models.at(-1);assert.equal(view.models.includes(model),false);
+  parts=await prepareOwnedCanonicalTranscriptParts(catalogue,model,options(f));assert.deepEqual(parts.parts,transcriptContextParts(model));assert.deepEqual(parts.segments,transcriptDisplaySegments(model));assert.ok(parts.counts.partUpperBound>=parts.parts.length);assert.equal(parts.isCurrent(),true);
+  await assert.rejects(prepareOwnedCanonicalTranscriptParts(catalogue,{...model},options(f)),{name:'UnpreparableInputError'});
+  catalogue.release();f.owner.forgetCurrent();assert.equal(parts.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+ }finally{parts?.release();view?.release();catalogue.release();}assert.deepEqual(f.governor.diagnostics().used,zero);
+},{count:2}));
+
+test('full parts retain every exon in a multi-exon model',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let parts;
+ try{const model=catalogue.models[0];parts=await prepareOwnedCanonicalTranscriptParts(catalogue,model,options(f));assert.deepEqual(parts.parts,transcriptContextParts(model));assert.deepEqual(parts.segments,transcriptDisplaySegments(model));assert.ok(parts.parts.length>=129);assert.ok(parts.counts.partUpperBound>=parts.parts.length);}
+ finally{parts?.release();catalogue.release();}
+},{count:1,configure(track){const feature=track.features[0];feature.end=512;Object.assign(feature.details,{txEnd:512,cdsEnd:512,exonStarts:Array.from({length:129},(_,n)=>n*3).join(','),exonEnds:Array.from({length:129},(_,n)=>n*3+2).join(',')});}}));
+
+test('retirement during full parts census publishes no partial parts and refunds its own allocations',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let retired=false;
+ try{await assert.rejects(prepareOwnedCanonicalTranscriptParts(catalogue,catalogue.models[0],{...options(f),workQuantum:1,schedule:async({phase})=>{if(phase==='parts-list-count'&&!retired){retired=true;f.owner.forgetCurrent();}}}),{name:'AbortError'});assert.equal(retired,true);}
+ finally{catalogue.release();}assert.deepEqual(f.governor.diagnostics().used,zero);
+},{count:1}));
+
+test('native catalogue preserves actual last-value first-position duplicate-track semantics',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));
+ try{const tracks=[...new Map(f.workspace.state.tracks.map(track=>[track.id,track])).values()];assert.deepEqual(catalogue.models,transcriptContextModels(projectImportedTracks(tracks,f.workspace.state),{min:-1e9,max:1e9,overlays:f.workspace.state.overlays}));assert.equal(catalogue.models.length,1);assert.equal(catalogue.models[0].id,'replacement');}
+ finally{catalogue.release();}
+},{count:1,tracks([track]){return [track,{...track,id:'suppressed',features:[gene(4)],overflow:[]},{...track,features:[{...gene(3),id:'replacement'}],overflow:[]},{id:'suppressed',kind:'custom',features:[]}];}}));
+

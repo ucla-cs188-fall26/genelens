@@ -58,7 +58,10 @@ async function prepareImportProjection(inputValue,{scope:providedScope,readState
   const bounds=support.enumerationBounds;if(!bounds)throw unsupported();
   const I=integer(support.counts.intentUnits||0),headerBounds={maxOwnStringKeys:add(bounds.maxOwnStringKeys,I,64),maxOwnKeyUnits:add(bounds.maxOwnKeyUnits,I,1024),maxOwnSymbols:0};
   enumerationTicket=await reserve(estimateTranscriptEnumeration(headerBounds));
-  censusTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(F,M,bounds.maxOwnStringKeys,8)}).reservation);
+  let complexSource=false;
+  if(workspaceInput&&!track.importDataset){complexSource=!!track.source&&typeof track.source==='object';for(const feature of features){await step('import-source-label-count');const label=feature?.provenance?.source;if(label&&typeof label==='object')complexSource=true;}}
+  const censusReservation=estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(F,M,bounds.maxOwnStringKeys,8)}).reservation;
+  censusTicket=await reserve(workspaceInput?{...censusReservation,transientBytes:add(censusReservation.transientBytes,integer(16*support.counts.constructionBytes*(complexSource?constructionDepth:1)))}:censusReservation);
   const headerKeys=Reflect.ownKeys(track).length;
   const imported=isImportedTrack(track),blocked=imported&&features.some(feature=>feature.details?.variantRecords&&!importedRecordIdentity(track,feature).resolved);
   const reference=state.sequenceRevision?.reference;
