@@ -53,3 +53,10 @@ or analysis/edit/annotation, DNA unchanged. Fixture changed only actual componen
 identity selector; all original raw/lossless/no-submit checks retained. Root
 applied final correction directly, omitting abandoned intermediate805e348c.
 No new product routing code; earlier routing diagnosis explicitly retracted.
+Root integrated assembly membership258d98c6, five targetedfiles28PASS771.267ms.
+Explicit occurrence append/remove preserves unrelated literal raw JSON; original
+IUPAC and16-read/100000base limits unchanged. Unfinished indexed read fragments
+require update or explicit discard before removal. Haplotype indexed weights
+are not silently re-associated by this assembly-only control. UI text fixed to
+plain 1 to16 wording. Actual solver/ledger/export native author pending.
+V5.41 source-backed spec independently integrated9118f921, original26 unchanged.

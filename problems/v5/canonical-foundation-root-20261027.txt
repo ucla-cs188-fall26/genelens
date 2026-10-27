@@ -19,3 +19,8 @@ Classifier import-only profile same explicitPython/thread settings:
 -X importtime import sklearn.svm._libsvm exited0, cumulative2838353us.
 Standalone controlled profile is NOT cold benchmark or full-suite explanation;
 original full118 timeout retained. No deadline/model/dependency changes.
+Root fe91c0ce adds tested presentation coordinator, original29ce6fe9.
+Complete catalogue metadata/counts and independent scene/Inspector demands;
+selected tail model not restricted to viewport truncation. Exact source/part
+currentness and retirement remain. Fourfiles38PASS816.4989ms. Still additive;
+actual mixed-origin App/Scene activation and overview/history producer work open.

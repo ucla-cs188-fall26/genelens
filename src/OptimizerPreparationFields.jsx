@@ -35,7 +35,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    if(operation==='remove')setStored({...local,drafts:clearReads(),indices:{...local.indices,reads:Math.min(index,rows.length-2)},error:null});
    if(delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
   }
-  return <fieldset><legend>Assembly read membership</legend><p>Append an explicit oriented IUPAC read or remove the selected original occurrence. Existing solver limits are 1?16 reads and 100,000 bases per read. No orientation, error correction, solver run or DNA edit is inferred.</p>
+  return <fieldset><legend>Assembly read membership</legend><p>Append an explicit oriented IUPAC read or remove the selected original occurrence. Existing solver limits are 1 to 16 reads and 100,000 bases per read. No orientation, error correction, solver run or DNA edit is inferred.</p>
    <label>New oriented read<input type="text" aria-label="New oriented read" value={local.newAssemblyRead??''} onChange={event=>{if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},newAssemblyRead:event.target.value,error:null});}}/></label>
    <button type="button" onClick={()=>membership('append')}>Append oriented read</button><button type="button" disabled={!rows?.length} onClick={()=>membership('remove')}>Remove selected read occurrence</button>
    {unfinished&&<><p>Unfinished read edits are retained. Update or discard them explicitly before changing row positions.</p><button type="button" onClick={()=>{if(current())setStored({...local,drafts:clearReads(),error:null});}}>Discard unfinished read edits</button></>}
