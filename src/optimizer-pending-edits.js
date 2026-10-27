@@ -19,5 +19,5 @@ export function useOptimizerPendingSection({count,current,rootRef,findTarget,ord
 }
 
 /** Display comparison only, never validation, defaults or a Run permission. */
-export function optimizerDraftMatches(raw,value){const display=['string','number','boolean'].includes(typeof value)?String(value):'';return raw===display||typeof value==='number'&&typeof raw==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())&&Object.is(Number(raw),value);}
+export function optimizerDraftMatches(raw,value){const display=['string','number','boolean'].includes(typeof value)?String(value):'';return raw===display||typeof value==='number'&&typeof raw==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())&&Number(raw)===value;}
 export function optimizerPendingCount(values,original){let count=0;for(const [key,raw]of Object.entries(values??{})){try{if(!optimizerDraftMatches(raw,original(key)))count++;}catch{count++;}}return count;}
