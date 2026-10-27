@@ -173,3 +173,14 @@ its broader device/representation/continuity gates; exact root preset receipt ow
 the source pin, not this earlier source snapshot. Full120 now running session59970
 on d5db7dc3 with original selection/deadline, explicit Python/stageStartup1; no
 terminal result yet. Runtime freeze: no agent server/browser/build/Python/heavy.
+
+ADDITIONAL SOURCE RECHECK
+Current root AdvancedRangeEditor.jsx already has actual validateCoordinates on
+failed Enter/blur, scoped aria-invalid/aria-describedby, and explanatory incomplete/
+invalid/order messages. tests/advanced-coordinate-feedback-mounted.test.js covers
+actual mounted unfinished '-' Enter feedback and retaining it across replacement
+edits. Thus S12 'invalid Enter/blur explanation still needs actual review' above
+is superseded as a SOURCE gap: implemented and actual mounted coverage exists.
+Full physical/native/source-state acceptance remains separate; no need duplicate
+this production fix. This illustrates why earlier receipt open items must be
+checked against current implementation before selecting another code slice.
