@@ -1,0 +1,11 @@
+V5 full integration120 ? 27 October 2026
+
+Source: d5db7dc3. Original node --test tests/*.test.js, explicit .venv Python, classifier/startup diagnostics enabled. No selection, concurrency, retry, or deadline changes. Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-twentieth-integration-units-20261027-a.
+
+Terminal: 6,310 tests; 6,307 passed; 3 failed; zero skipped/cancelled/todo; 107314.1823 ms; launcher exit1 with environment restored. This is not a green full run.
+
+One actual 23,770-marker classifier inference timed out at its original30s deadline. Last verified stage array-load-begin +60.9368ms; observed stack in SciPy stats import. Parallel reviewer owns a separately coordinated pinned-dependency cold-import diagnostic. Existing NumPy/sklearn/libsvm/model/validation/parity identities and original timing gates remain authoritative. No prewarm or speculative package bypass is acceptance evidence.
+
+Two footer boundary assertions retained the superseded500bp Helix target and interval-based active mode claims. Root updated these to the intentionally changed450bp window preset and exact preset membership. Original off-preset180/181/500/3000/3001 boundaries remain tested and now require no false active preset. Added450bp and preserved72/500 chromosome-size exclusivity, now also testing450-sized chromosomes. Original callbacks, settings keys, rotation, source-independent track and camera checks remain. Two focused files:9PASS1090.2392ms. The separate actual responsive preset/Models12PASS31.3s remains stronger scoped browser evidence; no full green is inferred.
+
+All119 extracted-fixture failures passed this full120. Remaining full timeout, unfinished canonical source origins and original26 performance/state/device/accessibility/human acceptance remain open.
