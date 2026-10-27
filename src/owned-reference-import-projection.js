@@ -59,7 +59,12 @@ async function prepareImportProjection(inputValue,{scope:providedScope,readState
   const bounds=support.enumerationBounds;if(!bounds)throw unsupported();
   const I=integer(support.counts.intentUnits||0),headerBounds={maxOwnStringKeys:add(bounds.maxOwnStringKeys,I,64),maxOwnKeyUnits:add(bounds.maxOwnKeyUnits,I,1024),maxOwnSymbols:0};
   enumerationTicket=await reserve(estimateTranscriptEnumeration(headerBounds));
-  if(normalizeOverview){normalizationTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(bounds.maxOwnStringKeys,4)}).reservation);features=Array.isArray(features)?features:features&&typeof features==='object'?[features]:[];track={...track,features};Object.freeze(features);Object.freeze(track);}
+  if(normalizeOverview){
+   normalizationTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(bounds.maxOwnStringKeys,4)}).reservation);
+   features=Array.isArray(features)?features:features&&typeof features==='object'?[features]:[];const normalized={};
+   for(const key of Reflect.ownKeys(track)){await step('overview-track-normalization');const field=descriptor(track,key);if(field.enumerable)Object.defineProperty(normalized,key,{value:field.value,writable:true,enumerable:true,configurable:true});}
+   Object.defineProperty(normalized,'features',{value:features,writable:true,enumerable:true,configurable:true});track=normalized;Object.freeze(features);Object.freeze(track);
+  }
   let complexSource=false;
   if(workspaceInput&&!track.importDataset){complexSource=!!track.source&&typeof track.source==='object';for(const feature of features){await step('import-source-label-count');const label=feature?.provenance?.source;if(label&&typeof label==='object')complexSource=true;}}
   const censusReservation=estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(F,M,bounds.maxOwnStringKeys,8)}).reservation;
