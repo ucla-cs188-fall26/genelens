@@ -37,3 +37,10 @@ sets new override but simply using it would leave real generic command broken.
 Assigned actual routing fix plus regression; original nativeModels count0 gate
 retained. No force clicks/assertion removal/retry/deadline changes.
 Fresh fragment build29.14s exit0; large chunk warning retained.
+Correction after authoritative failed-page inspection: prior routing diagnosis
+above was WRONG. Models actually mounted successfully; TrainingPanel shares
+section.optimization CSS class. Actual root activatePanel already retires task
+override with clearPanel=true. No production routing defect established.
+Native selector must identify unique actual optimizer #solver-input(count0),
+plus visible Models controls, retaining original genericModels route/unmount
+requirement. Reviewer correcting fixture only; prior failed run remains failed.
