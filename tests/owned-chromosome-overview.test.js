@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,OVERVIEW_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {loadOwnedChromosomeOverview,readOwnedChromosomeOverview} from '../src/owned-chromosome-overview.js';
+function fixture(){const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),sessionToken={};let live=true;const ledger=createGovernedEvidenceResourceLedger({actorId:'u',sessionToken,isCurrent:()=>live,governor,...policy.evidence}),scope={ledger,actorId:'u',sessionToken};return {scope,governor,close(){live=false;ledger.dispose();governor.dispose();}};}
+function response(value,shape){const text=JSON.stringify(value);return new Response(text,{headers:{[OVERVIEW_SHAPE_HEADER]:JSON.stringify(shape??workspaceJSONShape(text))}});}
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+test('native overview funds reader before fetch and full immutable source before publication; aliases retain debit through retirement',async()=>{
+ const f=fixture(),prior=globalThis.fetch;let source,alias,yields=0;
+ let details={original:'retained'};for(let i=0;i<100;i++)details={nested:details};
+ const original={genome:'hg38',chrom:'chr11',size:10000,genes:Array.from({length:130},(_,i)=>({id:'gene'+i,start:i*10,end:i*10+5,details})),track:{source:'original'},sourceVersion:'v1'};
+ try{
+  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/genome/hg38/chromosome-overview?chrom=chr11');assert.ok(options.signal instanceof AbortSignal);assert.equal(f.governor.diagnostics().used.readers,1);return response(original);};
+  source=await loadOwnedChromosomeOverview({scope:f.scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true,workQuantum:16,schedule:async()=>{yields++;}});
+  assert.deepEqual(source.overview,original);assert.ok(yields>100);assert.ok(Object.isFrozen(source.overview.genes[129].details));assert.equal(f.governor.diagnostics().used.readers,0);
+  assert.equal(readOwnedChromosomeOverview(structuredClone(source.overview),f.scope),null);assert.equal(readOwnedChromosomeOverview(source.overview,{...f.scope,sessionToken:{}}),null);
+  const descriptor=readOwnedChromosomeOverview(source.overview,f.scope);assert.equal(descriptor.counts.maxDepth,104);alias=await descriptor.acquire();assert.equal(alias.genes,source.overview.genes);assert.equal(alias.track,source.overview.track);
+  source.retire();assert.equal(alias.isCurrent(),false);assert.equal(alias.retirementSignal.aborted,true);assert.equal(readOwnedChromosomeOverview(source.overview,f.scope),null);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+  alias.release();alias=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{alias?.release();source?.retire();globalThis.fetch=prior;f.close();}
+});
+test('cancelled overview and inconsistent wire size cannot publish or leak confirmed transport',async()=>{
+ const f=fixture(),prior=globalThis.fetch;let fetched=0;
+ try{
+  globalThis.fetch=async()=>{fetched++;return response({genome:'hg38',chrom:'chr11',genes:[]},{...workspaceJSONShape('{}'),bytes:1});};
+  const controller=new AbortController();controller.abort();await assert.rejects(loadOwnedChromosomeOverview({scope:f.scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true,signal:controller.signal}),{name:'AbortError'});assert.equal(fetched,0);
+  await assert.rejects(loadOwnedChromosomeOverview({scope:f.scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true}),/unavailable/);assert.equal(fetched,1);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{globalThis.fetch=prior;f.close();}
+});

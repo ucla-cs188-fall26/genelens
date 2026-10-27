@@ -1,30 +1,26 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {api} from './api.js';
+import {loadOwnedChromosomeOverview} from './owned-chromosome-overview.js';
+export {readOwnedChromosomeOverview} from './owned-chromosome-overview.js';
 
-export function validateChromosomeOverview(value,{genome,chrom,size}){
-  const interval=item=>item&&Number.isSafeInteger(item.start)&&Number.isSafeInteger(item.end)&&item.start>=0&&item.end>item.start&&item.end<=value.size;
-  if(!value||value.genome!==genome||value.chrom!==chrom||!Number.isSafeInteger(value.size)||value.size<=0||(size!=null&&value.size!==size)||!Array.isArray(value.genes)||value.genes.length>4000||!value.genes.every(interval))throw Error('Gene annotation coordinates do not match this chromosome.');
-  const bin=item=>item&&Number.isSafeInteger(item.start)&&Number.isSafeInteger(item.end)&&item.start>=0&&item.end>=item.start&&item.end<=value.size&&Number.isFinite(item.coverage)&&item.coverage>=0&&item.coverage<=1&&(item.start!==item.end||item.coverage===0)&&Number.isSafeInteger(item.geneCount)&&item.geneCount>=0;
-  if(value.bins!==undefined&&(!Array.isArray(value.bins)||value.bins.length>4000||!value.bins.every(bin)))throw Error('Gene annotation coverage bins are invalid.');
-  if(value.representativeLabels!==undefined&&(!Array.isArray(value.representativeLabels)||value.representativeLabels.length>32||!value.representativeLabels.every(interval)))throw Error('Gene annotation labels are invalid.');
-  if(value.warnings!==undefined&&(!Array.isArray(value.warnings)||value.warnings.length>100||value.warnings.some(item=>typeof item!=='string'||item.length>2000)))throw Error('Gene annotation warnings are invalid.');
-  return value;
-}
+import {validateChromosomeOverview} from './chromosome-overview-validation.js';
+export {validateChromosomeOverview};
 
 // Explicit read-only GET retry. No polling, navigation or scientific mutation.
-export function useChromosomeOverview({genome,chrom,size,enabled,ownerKey,request=api}){
-  const owner=useMemo(()=>({}),[genome,chrom,size,enabled,ownerKey,request]),committed=useRef(null),flight=useRef(null);
+export function useChromosomeOverview({genome,chrom,size,enabled,ownerKey,request=api,publicationScope}){
+  const owner=useMemo(()=>({}),[genome,chrom,size,enabled,ownerKey,request,publicationScope?.ledger,publicationScope?.actorId,publicationScope?.sessionToken]),committed=useRef(null),flight=useRef(null);
   const [snapshot,setSnapshot]=useState(null),[epoch,setEpoch]=useState(0);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   useEffect(()=>{
     if(!enabled)return;
-    const token={owner,status:'pending'};flight.current=token;
+    const token={owner,status:'pending',source:null},controller=new AbortController();flight.current=token;
     const current=()=>committed.current===owner&&flight.current===token&&token.status==='pending';
+    const sourceCurrent=()=>committed.current===owner&&flight.current===token&&token.status!=='retired';
     setSnapshot({owner,status:'pending'});
-    Promise.resolve().then(()=>{if(current())return request(`/genome/${encodeURIComponent(genome)}/chromosome-overview?`+new URLSearchParams({chrom}));}).then(value=>{
+    Promise.resolve().then(async()=>{if(!current())return;if(publicationScope){const source=await loadOwnedChromosomeOverview({scope:publicationScope,genome,chrom,size,isCurrent:sourceCurrent,signal:controller.signal});if(!sourceCurrent()){source.retire();return;}token.source=source;return source.overview;}return request(`/genome/${encodeURIComponent(genome)}/chromosome-overview?`+new URLSearchParams({chrom}));}).then(value=>{
       if(!current())return;const overview=validateChromosomeOverview(value,{genome,chrom,size});token.status='ready';setSnapshot({owner,status:'ready',overview});
     }).catch(error=>{if(current()){token.status='failed';setSnapshot({owner,status:'failed',error:typeof error?.message==='string'?error.message.slice(0,2000):'Gene annotation read failed.'});}});
-    return()=>{token.status='retired';if(flight.current===token)flight.current=null;};
+    return()=>{token.status='retired';controller.abort();token.source?.retire();if(flight.current===token)flight.current=null;};
   },[owner,epoch]);
   const retry=()=>{
     const token=flight.current;

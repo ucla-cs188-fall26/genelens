@@ -1,0 +1,21 @@
+Root owned overview native loader 2026-10-27
+loadOwnedChromosomeOverview performs actual nativeGET after reader admission,
+uses exact X-BioLens-Overview-Shape to fund bodydecode/parse/enumeration/freeze,
+publishes private exact native overview only. Unknown fullmetadata retained;
+original scientific interval/bin/schema validator moved unchanged into shared
+client module. No new overview cap/default/nearest truncation.
+readOwnedChromosomeOverview rejects clones/wrongscope, admits alias wrappers,
+retains physical source+metadata pins until finalconsumer release after sticky
+retirement. No genericregistration. Optional publicationScope hook path calls
+loader and retires on committed owner/source/unmount; ordinary legacy callers
+retain original path until App supplies actual resource scope.
+Root fourfiles23PASS546.7386ms. New direct tests include nativeResponse/native
+fetch, readerbeforefetch, deep100metadata/130genes/fulltail, cooperative yields,
+clone/sessionrefusal, finalrefund, abortbeforefetch and exactwirelength refusal.
+Existing actual overview retry/status/partial fixtures and savedsource tests pass.
+Optional hook path still needs actual mounted/native App evidence and allsource
+integration; custom overview/history origins remain open. Not coldlatency proof.
+
+Haplotype+assembly realnative20261027-a4PASS17.6s on build32.49s exit0.
+Bothlayouts actual weightedmismatch/sequence oracle, ledger/event/fullartifact,
+pairedoriginal read/weights and unrelatedrawfragments preserved, DNAunchanged.
