@@ -22,10 +22,10 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
   const current=()=>committedSource.current===source&&sourceRuntime.current===captured&&!controller.signal.aborted;
   const support=enabled?publicationOwner?.readSupport(workspace):null;
   if(!support){setSourceResult({source,status:'unavailable'});return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;};}
-  captured.scope=support.scope;setSourceResult({source,status:'pending'});
-  prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope:support.scope,referenceSources,referenceTrackGroups,overviewSource,projectionTracks,includeWorking,isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(catalogue=>{
-   if(!current()){catalogue.release();return;}captured.catalogue=catalogue;setSourceResult({source,status:'ready',catalogue,captured});
-  },error=>{if(current())setSourceResult({source,status:'unavailable',error});});
+  captured.scope=support.scope;let admitted=false;setSourceResult({source,status:'pending',admitted});
+  prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope:support.scope,referenceSources,referenceTrackGroups,overviewSource,projectionTracks,includeWorking,onSourceAdmitted(){if(current()){admitted=true;setSourceResult({source,status:'pending',admitted});}},isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(catalogue=>{
+   if(!current()){catalogue.release();return;}captured.catalogue=catalogue;setSourceResult({source,status:'ready',admitted,catalogue,captured});
+  },error=>{if(current())setSourceResult({source,status:'unavailable',admitted,error});});
   return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;for(const part of captured.parts)part.release();captured.parts.clear();captured.catalogue?.release();};
  },[source,scheduler,workQuantum]);
  const actualSource=sourceResult?.source===source?sourceResult:null;
@@ -42,7 +42,7 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
  return useMemo(()=>{
   const captured=actualSource?.captured,catalogue=actualSource?.catalogue,projection=actualView?.projection;
   const current=()=>committedSource.current===source&&sourceRuntime.current===captured&&catalogue?.isCurrent()===true;
-  return Object.freeze({status:actualSource?.status==='ready'?(actualView?.status??'pending'):(actualSource?.status??(enabled?'pending':'unavailable')),
+  return Object.freeze({status:actualSource?.status==='ready'?(actualView?.status??'pending'):(actualSource?.status??(enabled?'pending':'unavailable')),sourceAdmitted:actualSource?.admitted===true,
    models:projection?.models??empty,sourceModels:catalogue?.models??empty,catalogue:catalogue??null,
    isCurrent:()=>current()&&committedView.current===view&&projection?.isCurrent()===true,
    async prepareParts(model,{signal}={}){

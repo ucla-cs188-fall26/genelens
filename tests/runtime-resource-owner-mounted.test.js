@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
-async function fixture(run,{strict=false,policyName='desktop-wire-logical-v1',workspaceRefs}={}){
+async function fixture(run,{strict=false,policyName='desktop-wire-logical-v1',workspaceRefs,preparationSupport=false}={}){
  const {useRuntimeResourceOwner}=await import('../src/use-runtime-resource-owner.js');
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const canvas={width:10,height:10},root=createRoot(canvas);let current,authority,live=true;const renders=[];
  const next=id=>({actorId:id,sessionToken:{},isCurrent:()=>live});
  authority=next('actor-A');
- function Probe(){current=useRuntimeResourceOwner({authority,policyName,workspaceRefs});renders.push(current);return null;}
+ function Probe(){current=useRuntimeResourceOwner({authority,policyName,workspaceRefs,preparationSupport});renders.push(current);return null;}
  const render=async value=>{authority=value;const probe=React.createElement(Probe);await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,probe):probe));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},get authority(){return authority;},renders,render,next,revoke:()=>{live=false;},act});}
  finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
@@ -33,6 +34,10 @@ test('resource owner begins explicitly pending and commits exact E/P ledgers wit
  assert.equal(f.current.status,'ready');assert.ok(f.current.evidence.ledger);assert.ok(f.current.reference.ledger);assert.equal(f.current.isCurrent(),true);
  const active=f.current;await f.render(f.next(null));assert.equal(f.current.status,'waiting');assert.equal(f.current.evidence,null);assert.equal(active.isCurrent(),false);
 }));
+
+test('explicit native construction support uses the same committed E capacity and no ambient source grant',()=>fixture(async f=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected');assert.equal(f.current.evidence.preparationSupport,true);assert.deepEqual(f.current.evidence.ledger.diagnostics().capacity,policy.evidence.capacity);assert.deepEqual(f.current.governor.diagnostics().used,zero);const old=f.current;await f.render(f.next('actor-B'));assert.equal(old.isCurrent(),false);assert.equal(f.current.evidence.preparationSupport,true);assert.notEqual(f.current.evidence.ledger,old.evidence.ledger);assert.equal(f.current.governor,old.governor);assert.deepEqual(f.current.governor.diagnostics().used,zero);
+},{policyName:'desktop-wire-logical-v2-selected',preparationSupport:true}));
 test('replacement authority shares parent charge until captured old native cleanup, including ABA',()=>fixture(async f=>{
  const old=f.current,held=[];let pending;
  try{

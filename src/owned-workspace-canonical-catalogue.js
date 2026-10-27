@@ -26,8 +26,8 @@ async function run(work,{check,signal,schedule}){try{for(;;){check();const next=
 // history/draft substitution, overview guess, or caller-owned track registrar.
 export async function prepareOwnedWorkspaceCanonicalCatalogue(workspace,options={}){return prepareCanonicalCatalogue(workspace,options,true);}
 export async function prepareOwnedReferenceCanonicalCatalogue(features,options={}){return prepareCanonicalCatalogue(features,options,false);}
-async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],referenceTrackGroups=[],overviewSource,projectionTracks,includeWorking=true,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
- if(typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical source and bounded scheduler required.');
+async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],referenceTrackGroups=[],overviewSource,projectionTracks,includeWorking=true,onSourceAdmitted=()=>{},isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
+ if(typeof isCurrent!=='function'||typeof onSourceAdmitted!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical source and bounded scheduler required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native canonical cancellation signal required.');
  if(!nativeWorkspace&&typeof readState!=='function')throw TypeError('Captured reference mapping required.');
  const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=nativeWorkspace?readOwnedWorkspacePublication(source,scope):readOwnedEvidencePreparationInput(source,scope);if(!input)throw unavailable();
@@ -62,14 +62,15 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
    groupTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(aliases,8)}).reservation);const candidates=new Map(),needed=new Set();
    if(projectionTracks)for(const track of projectionTracks){await step('canonical-reference-needed');if(track.kind==='genes')needed.add(track.id);}
    for(const group of referenceTrackGroups)for(const track of group.tracks){await step('canonical-reference-group-index');candidates.set(own(track,'id')?.value,{track,group});}
-   for(const [id,{track,group}]of candidates){await step('canonical-reference-group-select');const kind=own(track,'kind')?.value;if(kind!=='genes'){ordered.set(id,{track:{id,kind},reference:null});continue;}if(projectionTracks&&!needed.has(id))continue;
+   for(const [id,{track,group}]of candidates){await step('canonical-reference-group-select');const kind=own(track,'kind')?.value;if(kind!=='genes'){ordered.set(id,{track:{id,kind},reference:null});continue;}if(overlays.genes===false||overlays[id]===false||projectionTracks&&!needed.has(id))continue;if(includeWorking&&ordered.get(id)?.track===track)continue;
     await appendReference({features:own(track,'features')?.value,scope:group.scope,readState:group.readState,isCurrent:group.isCurrent},track);
    }
   }
   const replaceOverview=overviewSupport&&overviewSource.replaceGenes===true,appendOverview=overviewSupport&&overviewSource.appendGenes===true&&overlays.genes!==false&&overlays[overviewSupport.track?.id]!==false;
   const plan=replaceOverview?[]:projectionTracks===undefined?ordered.values():[];
-  if(projectionTracks!==undefined)for(const projected of projectionTracks){await step('canonical-projection-plan');if(projected.kind!=='genes')continue;if(replaceOverview){if(projected.id!=='chromosome-genes')throw unavailable();continue;}const actual=ordered.get(projected.id);if(!actual||actual.track.kind!=='genes')throw unavailable();plan.push(actual);}
+  if(projectionTracks!==undefined)for(const projected of projectionTracks){await step('canonical-projection-plan');if(projected.kind!=='genes'||overlays.genes===false||overlays[projected.id]===false)continue;if(replaceOverview){if(projected.id!=='chromosome-genes')throw unavailable();continue;}const actual=ordered.get(projected.id);if(!actual||actual.track.kind!=='genes')throw unavailable();plan.push(actual);}
   if(replaceOverview&&overlays.genes!==false&&overlays['chromosome-genes']!==false)tracks.push(Object.freeze({id:'chromosome-genes',kind:'genes',label:overviewSupport.track?.label||'Chromosome gene regions',type:'genePred',features:overviewSupport.genes,truncated:overviewSource.overview.truncated}));
+  check();onSourceAdmitted();check();
   for(const {track,reference} of plan){await step('canonical-source-track');if(track.kind!=='genes'||overlays[track.id]===false||overlays[track.kind]===false)continue;
    const prepared=await (reference?prepareOwnedReferenceImportProjection(reference.features,{scope:reference.scope,readState:reference.readState,isCurrent:current,signal:controller.signal,schedule,workQuantum}):nativeWorkspace?prepareOwnedWorkspaceImportProjection(track,source,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum}):prepareOwnedReferenceImportProjection(source,{scope,readState:()=>{if(readState()!==state)throw abort();return state;},isCurrent:current,signal:controller.signal,schedule,workQuantum}));check();if(!prepared.isCurrent()){prepared.release();throw abort();}imports.push(prepared);for(const projected of prepared.tracks)tracks.push(projected);
   }

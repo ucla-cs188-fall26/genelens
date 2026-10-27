@@ -6,11 +6,11 @@ import {createWorkspacePublicationController} from './workspace-publication-cont
 // One committed App mount owns aggregate capacity, independently of biological
 // authority. Explicit null resources mean pending; callers must never substitute
 // an ungoverned request path while this owner is unavailable.
-export function useRuntimeResourceOwner({authority,policyName,workspaceRefs}){
+export function useRuntimeResourceOwner({authority,policyName,workspaceRefs,preparationSupport=false}){
  const policy=useMemo(()=>evidenceRuntimePolicy(policyName),[policyName]);
  const publication=useMemo(()=>workspaceRefs?createWorkspacePublicationController({...workspaceRefs,policy:policy.evidence}):null,[workspaceRefs?.authRef,workspaceRefs?.statusRef,workspaceRefs?.workRef,workspaceRefs?.loadRef,policy]);
  const actorId=authority?.actorId,sessionToken=authority?.sessionToken,readCurrent=authority?.isCurrent;
- const lifetime=useMemo(()=>({}),[authority,actorId,sessionToken,readCurrent,policy]),committed=useRef(null);
+ const prepares=preparationSupport===true,lifetime=useMemo(()=>({}),[authority,actorId,sessionToken,readCurrent,policy,prepares]),committed=useRef(null);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  const [parent,setParent]=useState(null),[children,setChildren]=useState(null);
  useEffect(()=>{
@@ -25,7 +25,7 @@ export function useRuntimeResourceOwner({authority,policyName,workspaceRefs}){
   const ledgers=[];let live=true;
   try{
    const make=capacity=>{const ledger=createGovernedEvidenceResourceLedger({governor:parent.governor,actorId,sessionToken,isCurrent:()=>live&&current(),capacity:capacity.capacity,foregroundReserve:capacity.foregroundReserve,...(capacity.structureReserve===undefined?{}:{structureReserve:capacity.structureReserve})});ledgers.push(ledger);return ledger;};
-   const evidence={...policy.evidence,ledger:make(policy.evidence)},reference={...policy.reference,ledger:make(policy.reference)};
+   const evidence={...policy.evidence,...(prepares?{preparationSupport:true}:{}),ledger:make(policy.evidence)},reference={...policy.reference,ledger:make(policy.reference)};
    setChildren({lifetime,parent,evidence,reference});
   }catch{setChildren({lifetime,parent,error:true});}
   return()=>{live=false;for(const ledger of ledgers)ledger.dispose();};

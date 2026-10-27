@@ -8,6 +8,7 @@ test('actual App always passes one committed runtime owner to evidence and refer
  const owners=nodes.filter(node=>node.type==='CallExpression'&&node.callee.name==='useRuntimeResourceOwner');assert.equal(owners.length,1);
  const owner=owners[0].arguments[0],property=(object,name)=>object.properties.find(item=>item.type==='ObjectProperty'&&item.key.name===name)?.value;
  assert.equal(property(owner,'authority').name,'referenceAuthority');assert.equal(property(owner,'policyName').value,'desktop-wire-logical-v2-selected');
+ assert.equal(property(owner,'preparationSupport').value,true,'actual App must admit native E construction support before retrieval, not merely expose an unused consumer');
  for(const [hook,index,field]of [['useEvidenceTracks',6,'evidence'],['useReferenceViewport',0,'reference']]){
   const calls=nodes.filter(node=>node.type==='CallExpression'&&node.callee.name===hook);assert.equal(calls.length,1);
   const resource=property(calls[0].arguments[index],'resources');assert.ok(resource,'resources must be present even before admission');
