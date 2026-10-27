@@ -1,0 +1,64 @@
+BioLens experience followthrough V5.44 proposal - 2026-10-27
+
+All original S01-S26 requirements and acceptance in V5.38 remain in force.
+V5.39-V5.43 and this version update evidence/source priorities only. No scope,
+science, source/privacy, resource, retries/deadlines, device, AT or human gate is
+reduced. There is no full completion or percentage claim.
+
+Current highest priority: runtime startup regression
+Root's newest combined build is followed by a blank app with React185/maximum
+update depth before controls. A fresh anonymous page reproduces it. The normal
+18case run remains live, with8startup failures reported so far, not a terminal
+result. A new source identity/dependency loop is being investigated; its cause
+is not yet established here. Prior green runs do not prove this current head.
+The isolated Models presentation source below is not integrated into that build.
+
+Last earlier normal browser evidence
+The prior28case run finished27PASS1FAIL: all22Recovery cases passed;5of6owned
+transcript cases passed. Studio1440 stayed on the legacy source before its
+chooser. This differs from earlier Inspector-delivery symptoms; the original
+normal-path issue remains open rather than explained by diagnostic successes.
+V5.43's diagnostic6PASS/18PASS and zero-rejection attachments remain scoped
+diagnostic evidence, not proof the ordinary path is fixed. Trace stays defaultOFF.
+
+S25 actual recovery advance before the startup regression
+Those22 earlier normal passes include all newly authored AF3/Models/seed cases
+and prior optimizer/Research/sketch/archive cases in both layouts. They prove
+their scoped original input/export/reopen/reload and no-scientific-job journeys
+on that earlier source. Readonly direct callback/source/storage/memory and every
+individual field/role/device/AT/human matrix still retain original acceptance.
+No provider inference, training efficacy or general biological capability is
+inferred from local input recovery or frontend scientific non-submission tests.
+
+S16 screenshot-backed Models source slice
+The inspected1440px Immersive screenshot proves Models routing is correct in
+the earlier generic-class failure. It also shows a roughly170px prompt inside
+a615px form and an unconditional135M/LoRA badge on the no-training pretrained
+task. This separate candidate now makes context task-aware, removes invented
+global architecture metadata and uses only a current unique selected model's
+recorded base where applicable. Missing/ambiguous records replace the header
+claim, preserving original generation eligibility and read-only/history gates.
+Prompt uses available width and Run follows it; values, limits, defaults, focus,
+task capability, job guards and no-training behavior remain unchanged.
+Six source/mounted files58passed in1825.4662ms. Actual recorded-custom-base /
+missing / ambiguous source transitions are tested without provider execution.
+Six native responsive width/hit/task cases are authored, not executed. Their
+source and screenshot evidence is in models-header-prompt-visual-review-20261027.txt.
+This candidate does not fix or close the current startup failure.
+
+Intuition review remains active
+Compact transcript card source retains all provenance/count/unknown/Ctrl facts
+in expandable details and labels models selectedfor3D, not necessarily drawn.
+Its new normal native hit/scroll/44px checks are currently blocked by the startup
+regression; do not call them passing from mounted tests. The all-origin loading
+agent retains source/catalogue/Inspector ownership work and the original race.
+Parallel review requested bounded screenshots of unapplied structured fields
+beside unchanged committed JSON/Run. Until inspected, this version introduces
+no blanket Run gate or new approval requirement from a pending raw field alone.
+
+Remaining original work remains the complete all-origin LOAD architecture and
+cold/dense responsiveness, all18 optimizer preparation/science/results/exports,
+honest draft/source recovery, and every original26 input/responsive/accessibility/
+human criterion. Latest full118 remains6111PASS7FAIL110285ms, with6fixture
+failures targeted-corrected and classifier full-run timeout unresolved despite
+the isolated32.7s pass. No fresh full green or current-head browser green exists.

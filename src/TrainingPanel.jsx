@@ -251,21 +251,29 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const availabilityId=React.useId();
   const parsedTrainingConfig=useMemo(()=>{try{return JSON.parse(config);}catch{return null;}},[config]);
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
+  const modelTaskEyebrow=readOnly?'RECORDED MODEL CONTEXT':selectedTask==='pretrained'?'PRETRAINED LANGUAGE MODEL':selectedTask==='train'?'FUNCTION → DNA TRAINING':'UNAPPLIED DNA CANDIDATE';
+  let modelTaskContext=readOnly?'Recorded task context':selectedTask==='pretrained'?'No training required':'Dataset and training settings';
+  if(selectedTask==='generate'){
+    if(!modelId)modelTaskContext=readOnly?'No recorded model selection':'Choose a completed model';
+    else if(selectedModelChoices.length>1)modelTaskContext='Selected model is ambiguous';
+    else if(!selectedModelMetadata)modelTaskContext='Selected model unavailable';
+    else modelTaskContext=selectedModelMetadata.baseModel?`Recorded base: ${selectedModelMetadata.baseModel}`:'Recorded base unavailable';
+  }
   return (
     <section className="optimization">
       {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
-      <div className="section-title">
+      <div className="section-title models-heading" data-model-heading-task={selectedTask}>
         <div>
-          <span className="eyebrow">FUNCTION → DNA</span>
+          <span className="eyebrow">{modelTaskEyebrow}</span>
           <h2>Models</h2>
           <p>
             Use pretrained weights without training, fine-tune paired examples,
             or generate an unapplied DNA candidate.
           </p>
         </div>
-        <span className="chip">
+        <span className="chip model-task-chip" aria-label="Model task context">
           <BrainCircuit size={15} />
-          SmolLM2 · 135M parameters · LoRA
+          {modelTaskContext}
         </span>
       </div>
       <div role="group" aria-label="Model task">{[['pretrained','Use pretrained'],['train','Train'],['generate','Generate']].map(([task,label])=><button key={task} type="button" aria-pressed={selectedTask===task} onClick={()=>chooseTask(task)}>{label}</button>)}</div>
@@ -291,7 +299,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         </select>
         <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
         <textarea ref={destinations.pretrained.fieldRef} id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();writeWorkspaceToolUserDraft(setPretrainedPrompt,event.target.value);}} />
-        <button type="button" disabled={Boolean(pretrainedReason)} aria-describedby={pretrainedReason?`${availabilityId}-pretrained`:undefined} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
+        <button type="button" className="pretrained-run" disabled={Boolean(pretrainedReason)} aria-describedby={pretrainedReason?`${availabilityId}-pretrained`:undefined} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
         {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { pretrainedInputIntent();setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
           <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
         <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>

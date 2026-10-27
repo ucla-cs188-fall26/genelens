@@ -47,9 +47,13 @@ async function fixture(run,{models=[],historical=false,post=null,computations=[]
 
 test('actual Models task choice is explicit while all original field controllers and local drafts stay mounted',()=>fixture(async f=>{
  const prompt=f.field('pretrained-prompt'),config=f.field('training-config');assert.ok(prompt);assert.ok(config);assert.equal(f.writes.length,0);
+ const header=()=>f.nodes().find(node=>node.props['data-model-heading-task']),context=()=>text(f.named('Model task context').props.children).trim();assert.match(text(header().props.children),/PRETRAINED LANGUAGE MODEL/);assert.equal(context(),'No training required');assert.doesNotMatch(text(header().props.children),/135M|LoRA|SmolLM2/);
  assert.ok(f.button('Use pretrained'),'explicit task choice is missing');assert.ok(f.button('Train'));assert.ok(f.button('Generate'));
- const reads=structuredClone(f.requests);await f.act(async()=>f.button('Train').props.onClick());assert.ok(f.field('pretrained-prompt')===prompt);assert.ok(f.field('training-config')===config);assert.deepEqual(f.requests,reads);assert.deepEqual(f.work,f.before);
+ const reads=structuredClone(f.requests);await f.act(async()=>f.button('Train').props.onClick());assert.ok(f.field('pretrained-prompt')===prompt);assert.ok(f.field('training-config')===config);assert.equal(context(),'Dataset and training settings');assert.match(text(header().props.children),/FUNCTION → DNA TRAINING/);await f.act(async()=>f.button('Generate').props.onClick());assert.equal(context(),'Choose a completed model');assert.match(text(header().props.children),/UNAPPLIED DNA CANDIDATE/);assert.deepEqual(f.requests,reads);assert.deepEqual(f.work,f.before);
 }));
+test('actual Models header uses only the unique selected recorded base and removes it when metadata becomes unavailable or ambiguous',()=>fixture(async f=>{
+ await f.arrive('models.generate');const context=()=>text(f.named('Model task context').props.children).trim();assert.equal(context(),'Recorded base: Recorded custom base');assert.doesNotMatch(context(),/SmolLM2|135M|LoRA/);await f.refreshModels([]);assert.equal(context(),'Selected model unavailable');await f.refreshModels([{id:'recorded-model',status:'complete',baseModel:'First source'},{id:'recorded-model',status:'complete',baseModel:'Other source'}]);assert.equal(context(),'Selected model is ambiguous');assert.deepEqual(f.writes,[]);assert.deepEqual(f.work,f.before);
+},{models:[{id:'recorded-model',status:'complete',baseModel:'Recorded custom base'}]}));
 
 test('actual train command keeps original field focus and identifies its selected task without new computation',()=>fixture(async f=>{
  await f.arrive('models.train');assert.deepEqual(f.focuses,['training-config']);assert.equal(f.writes.length,0);

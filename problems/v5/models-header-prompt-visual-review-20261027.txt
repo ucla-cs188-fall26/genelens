@@ -1,0 +1,45 @@
+V5 Models task metadata / prompt visual SOURCE review - 2026-10-27
+
+Actual screenshot viewed:
+D:/BioLens-Verification-Archive/audits/v5-root-fragment-native-20261027-a/artifacts/v5-optimizer-raw-fragments-129a5-m-updates-and-tool-surfaces/test-failed-1.png
+The original failed generic-class identity premise was wrong: Models is visibly
+open. It is not evidence of a Models routing defect. At1440x1000 Immersive, the
+pretrained prompt uses a browser-default roughly170px width inside an approximately
+615px panel. Run sits inline at its lower edge, leaving much of the form unused.
+The global FUNCTION->DNA / SmolLM2 /135M/LoRA badge remains on the pretrained
+task, even though its own description says original weights, no training needed.
+
+Separate source slice:
+- Header describes the selected task. No-training capability stays explicit.
+  Training and readonly context are distinguished without claiming a model was
+  trained or that a provider is ready.
+- Generate shows ONLY base metadata from the current unique selected recorded
+  model. Missing, absent and ambiguous records replace the label immediately;
+  no arbitrary model gets a default SmolLM/size/LoRA claim. Recorded metadata is
+  not proof of quality, identity or applicability; original details/guards stay.
+- Prompt uses the available panel width, readable inherited font, vertical
+  resizing and existing text value/limit; Run sits on the next line. Header
+  wraps at narrow widths. No input/default/job/provider/data behavior changes.
+
+Evidence:
+Six source/mounted files58PASS1825.4662ms (final change afterward only expands
+the equivalent nested conditional into explicit branches).
+D:/BioLens-Verification-Archive/audits/v5-ui-models-task-header-final-source-20261027-a.log.
+Actual parent tests keep original field-controller identity, no extra requests,
+exact task focus, original DNA and0writes. A unique recorded custom base is
+displayed, then removed on missing/ambiguous model source. Original model/action/
+history/consent tests retain their gates and assertions.
+
+Six native cases (2layouts x1440/760/390) authored/syntax checked only in
+e2e/v5-models-header-layout.spec.js. They require actual header/task wording,
+physical prompt width/viewport/hit rectangles and Run-below-prompt placement,
+original prompt retention across tasks,0scientific jobs and unchanged DNA.
+Bounded screenshots/observations are proposed for UI review. They have not run.
+No heavy/native/build job ran during root's current lease.
+
+Current root runtime is regressed: after the latest combined build, normal
+browser startup shows React185/maximum update depth before controls, confirmed
+by a fresh anonymous page. The18case run is still live (root reports8startup
+failures so far). Cause is under source investigation, not proved by this review.
+This isolated Models slice is not integrated and cannot explain or close that
+runtime failure. No green UI/performance/full26 claim follows from source tests.
