@@ -77,12 +77,14 @@ function SequenceTracks({
       // either scroll edge. Wheeling its records must not navigate the genome.
       const list=event.target?.closest?.('ul');
       if(list&&list.closest('.exon-omission-details')&&element.contains(list)&&list.scrollHeight>list.clientHeight)return;
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?element.clientHeight:1);
+      if(!Number.isFinite(delta)||delta===0)return;
       event.preventDefault();event.stopPropagation();
       const svg=element.querySelector("svg"),rect=svg?.getBoundingClientRect();
       if(!rect?.width)return;
       const fraction=Math.max(0,Math.min(1,(((event.clientX-rect.left)/rect.width)*1000-144)/836));
       const current=windowView.current,coordinate=current.center-current.span/2+fraction*current.span;
-      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?element.clientHeight:1);
+
       zoom.current(Math.exp(Math.max(-250,Math.min(250,delta))*.0018),coordinate);
     };
     element.addEventListener("wheel",wheel,{passive:false});
