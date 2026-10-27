@@ -9,6 +9,7 @@ import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import {useStagedTranscriptParts} from './use-staged-transcript-parts.js';
+import TranscriptContextHelp from './TranscriptContextHelp.jsx';
 
 function ModelSection({model,parts,status,modelReady,authority,min,max,strand,projectionGateFor}){
  const gate=useMemo(()=>combinedPresentationGate(model[AUTOMATIC_PRESENTATION_GATE],projectionGateFor?.(model)),[model,projectionGateFor]),ref=useAutomaticDOMGate(gate);
@@ -25,5 +26,14 @@ function MountedTranscriptContextPresentation({models,displayed,min,max,strand='
  const counts=useMemo(()=>modelReady&&preparation?.counts&&sections.every(section=>section.status==='ready')?{external:true,models:models.length,displayedModels:displayed.length,parts:preparation.counts.parts,geometryParts:sections.reduce((n,item)=>n+Math.min(128,item.parts.length),0)}:{external:true,schema:'biolens-transcript-preparation/1',state:status,models:models.length,displayedModels:displayed.length,parts:null,geometryParts:null},[models,displayed.length,modelReady,preparation,sections,status]);
  useLayoutEffect(()=>{channel?.claim(authority.token);return()=>channel?.release(authority.token);},[channel,authority.token]);
  useLayoutEffect(()=>{if(layout.ready&&authority.owns()){if(models.length&&layout.external)channel?.publish(authority.token,counts,preparation??undefined);else channel?.publish(authority.token,null);}},[channel,authority.token,layout.ready,layout.external,counts,models.length,preparation]);
- return <group ref={root}>{models.length>0&&!layout.external&&<Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><details ref={layout.panelRef} className="scene-transcript-context" open style={{position:'absolute',left:layout.left,top:layout.top,width:layout.width,maxWidth:'calc(100% - 24px)',maxHeight:layout.maxHeight,overflow:'auto',boxSizing:'border-box',padding:10,pointerEvents:'auto',fontSize:14,lineHeight:1.45,color:'#ecedf0',background:'#292e36',border:'1px solid #8996a6',borderRadius:6}}><summary>{models.length} transcript models overlap the current locus · {displayed.length} geometry models</summary><p>Loaded annotation, not recomputed by DNA edits. Geometry limits are not absent parts. Ordinary inspection does not frame; Ctrl or the inspected card's Focus deliberately frames verified source coordinates.</p>{counts.parts===null&&<p role="status">Full transcript part counts: {status}. Missing counts do not establish absent annotation.</p>}{models.length>1&&<OverflowChoice disabled={!modelReady} records={models} label={`transcript models (${models.length})`} recordLabel={transcriptDisplayLabel} onSelect={authority.model}/>} {sections.map(({model,parts,status})=><ModelSection key={transcriptSourceIdentity(model)} model={model} parts={parts} status={status} modelReady={modelReady} authority={authority} projectionGateFor={projectionGateFor} min={min} max={max} strand={strand}/>)}</details></Html>}</group>;
+ return <group ref={root}>{models.length>0&&!layout.external&&<Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}>
+  <details ref={layout.panelRef} className="scene-transcript-context" open style={{position:'absolute',left:layout.left,top:layout.top,width:layout.width,maxWidth:'calc(100% - 24px)',maxHeight:layout.maxHeight,overflow:'auto',overscrollBehavior:'contain',scrollbarGutter:'stable',boxSizing:'border-box',padding:8,pointerEvents:'auto',fontSize:14,lineHeight:1.45,color:'#ecedf0',background:'#292e36',border:'1px solid #8996a6',borderRadius:6}}>
+   <summary>{models.length} transcript annotations · {displayed.length} selected for 3D</summary>
+   {counts.parts===null&&<p role="status" style={{margin:'6px 0'}}>Transcript part counts: {status}.</p>}
+   <p style={{margin:'4px 0'}}>Inspect without moving the camera.</p>
+   {models.length>1&&<OverflowChoice disabled={!modelReady} records={models} label={`transcript models (${models.length})`} recordLabel={transcriptDisplayLabel} onSelect={authority.model}/>}
+   <TranscriptContextHelp models={models.length} displayedModels={displayed.length} parts={counts.parts} geometryParts={counts.geometryParts} state={status}/>
+   {sections.map(({model,parts,status})=><ModelSection key={transcriptSourceIdentity(model)} model={model} parts={parts} status={status} modelReady={modelReady} authority={authority} projectionGateFor={projectionGateFor} min={min} max={max} strand={strand}/>)}
+  </details>
+ </Html>}</group>;
 }

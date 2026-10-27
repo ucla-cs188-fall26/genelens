@@ -1,0 +1,53 @@
+V5 transcript card visual intuition review and SOURCE copy/layout slice
+2026-10-27. Fresh isolated branch based on root1294aa63.
+
+Viewed actual screenshot:
+D:/BioLens-Verification-Archive/audits/v5-root-metabolic-knockout-native-20261027-a/artifacts/v5-owned-custom-transcript-900a2-ses-the-complete-tail-model/test-failed-1.png
+This is a1440x1000 Studio failure image, not a claim about all viewports.
+The main3D viewport already dominates the screen. The bottom-right240px card
+spends roughly six text lines on geometry/source implementation wording; its
+first record content is visibly clipped beneath the selector. The default
+selector placeholder remains visible. The image alone does not establish the
+root cause of the separate Inspector delivery/ownership failure.
+The synthetic source has multiple transcripts; it does not establish a real
+chromosome/gene-color defect or require different colors for one gene's isoforms.
+
+Source copy/layout change, no authority/data changes:
+- Compact lead says N transcript annotations / M selected for3D. It never says
+  geometry was drawn merely because selected records exist or counts are pending.
+- One short camera-stability instruction and the SAME original model selector
+  remain near the top. Original labels, records and Ctrl-only callbacks stay.
+- New expandable Transcript source and display details preserves ALL original
+  locus/selected counts, DNA-edit non-recomputation fact, known part/box counts,
+  pending/unavailable-not-absence fact, Ctrl/Focus framing and fallback placement
+  explanation. Its summary has a44px minimum target; no new approval flow.
+- The same bounded240px scroll container gains contained overscroll/stable gutter
+  and slightly smaller padding. Existing source/preparation/layout ownership,
+  model/part membership, canonical catalogue, geometry and camera are untouched.
+
+Evidence:
+- Actual mounted presentation/layout/ownership3files25PASS2225.6492ms before the
+  final44px summary style-only refinement. Controlled390/760/1440 hosts preserve
+  full258 source parts/256 selected boxes and exact ordinary/Meta-not-Ctrl
+  inspection options. Pending state remains unknown, never shown-as-drawn/zero.
+  audits/v5-ui-transcript-copy-source-20261027-a.log.
+- Final same3files including44px target refinement25PASS2104.9523ms,
+  audits/v5-ui-transcript-copy-final-20261027-a.log.
+- These controlled hosts do NOT prove browser rectangles, hit testing, native
+  scrolling, touch/AT or responsiveness. No such proof is claimed from them.
+- Original six actual-server owned-transcript cases retain all original tail
+  source129parts/final505part/source-DNA assertions and add physical selector/
+  source-summary hit tests,44px target, source detail expansion/full153part
+  count, actual inner wheel scroll with unchanged document scroll and natural
+  return to the same selector. Authored/syntax checked only; root native pending.
+No native/build/heavy job ran during root's active lease.
+
+Additional visual priorities, not fixed here:
+- Selected Helix/Molecular View wording should distinguish the coarse straight
+  coordinate backbone from rendered turns; the screenshot alone does not prove
+  incorrect scientific geometry. Keep original S06 scope and validate real data.
+- The evidence legend singular/plural wording and pending-versus-committed
+  optimizer field presentation deserve subsequent screenshot-backed review.
+  Staged field Update versus Run is an intentional separation; no new blanket
+  Run gate or approval requirement is inferred merely from a raw pending field.
+Original26 source/science/device/AT/human acceptance remains in force.

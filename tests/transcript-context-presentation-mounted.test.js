@@ -57,6 +57,15 @@ test('actual two-model context preserves geometry and all parts without overlapp
  }finally{await f.close();if(old===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=old;}
 });
 
+for(const width of [390,760,1440])test(`actual ${width}px transcript controls keep compact choice and expandable source facts without changing inspection`,async()=>{
+ const old=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const calls=[],f=await fixture({width,height:width===390?844:1000});
+ try{
+  await f.render({onSelect:(record,options)=>calls.push({record,options})});const nodes=f.nodes(),help=nodes.find(node=>node.tag==='details'&&node.props['aria-label']==='Transcript source and display details');assert.ok(help);assert.notEqual(help.props.open,true);assert.match(help.text,/2 transcript annotations overlap the current locus; 2 are selected for 3D/);assert.match(help.text,/256 of 258 intersecting parts selected as 3D boxes/);assert.match(help.text,/not recalculated from DNA edits/);assert.match(help.text,/does not mean source parts are absent/);assert.match(help.text,/Ctrl-click.*Focus/);
+  const panel=nodes.find(node=>node.props.className==='scene-transcript-context'),fallback=nodes.find(node=>node.props.className==='transcript-context-fallback');assert.ok(panel||fallback);assert.ok(nodes.some(node=>node.tag==='p'&&node.text==='Inspect without moving the camera.'));if(panel){assert.ok(panel.props.style.width<=width);assert.equal(panel.props.style.maxHeight,240);assert.equal(panel.props.style.overflow,'auto');assert.equal(panel.props.style.overscrollBehavior,'contain');}else assert.match(help.text,/outside the 3D viewport/);
+  const chooser=nodes.find(node=>node.tag==='select'&&/^Inspect (current )?transcript models \(2\)$/.test(node.props['aria-label']));assert.ok(chooser);assert.equal(chooser.props.disabled,false);await act(async()=>{chooser.props.onKeyDown({key:'End',ctrlKey:false,metaKey:true});chooser.props.onChange({target:{value:'1'}});});assert.equal(calls.length,1);assert.equal(calls[0].record,genes[1]);assert.deepEqual(calls[0].options,{zoom:false});
+ }finally{await f.close();if(old===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=old;}
+});
+
 test('actual transcript chooser retains second-page 29 parts and original source on ordinary and Ctrl inspection',async()=>{
  const old=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const selected=[],f=await fixture();
  try{await f.render({onSelect:(record,options)=>selected.push({record,options})});const expected=transcriptDisplaySegments(genes[0]);assert.equal(expected.length,129);let nodes=f.nodes(),next=nodes.filter(node=>node.props['aria-label']==='Next overflow records')[0];assert.ok(next);await act(async()=>{next.props.onClick();});nodes=f.nodes();const options=nodes.filter(node=>node.tag==='option'&&node.props.value!==''&&Number(node.props.value)>=100);assert.equal(options.length,29);assert.equal(options.at(-1).props.value,128);
@@ -104,6 +113,7 @@ for(const external of [false,true])test(`actual staged transcript leaf retains s
  const old=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const scheduler=sceneScheduler(),f=await fixture({width:external?900:1440,height:external?200:870,scheduler}),displayed=[genes[0]];
  try{
   await f.render({displayed});const labels=()=>f.nodes().filter(node=>node.tag==='label'&&/^parts of /.test(node.text));
+  const detail=f.nodes().find(node=>node.tag==='details'&&node.props['aria-label']==='Transcript source and display details');assert.ok(detail);assert.notEqual(detail.props.open,true);assert.match(detail.text,/Full transcript part counts: pending/);assert.match(detail.text,/Missing counts do not establish absent annotation/);assert.doesNotMatch(detail.text,/0 of 0|shown in 3D/);
   assert.equal(labels().length,0,'unprepared parts must not synchronously mount interactive option rows');
   assert.match(f.nodes().map(node=>node.text).join('\n'),/Transcript parts: pending|Full transcript part counts: pending/);
   if(external){assert.equal(f.report.state,'pending');assert.equal(f.report.parts,null);const chooser=f.nodes().find(node=>node.tag==='select'&&node.props['aria-label']==='Inspect current transcript models (2)');assert.ok(chooser);await act(async()=>chooser.props.onChange({target:{value:'0'}}));assert.equal(f.selected,null,'pending model proof cannot fall back to unprepared legacy authority');}

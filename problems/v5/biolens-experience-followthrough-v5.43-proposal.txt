@@ -1,0 +1,76 @@
+BioLens experience followthrough V5.43 proposal - 2026-10-27
+
+Full original S01-S26 scope in V5.38 remains unchanged. V5.39-V5.42 and this
+version update source/evidence/remaining work; no completion percentage, reduced
+gate, science claim or blanket family acceptance follows.
+
+S25 current actual recovery evidence
+Root's Research recovery run96726 is terminal12PASS50.6s: all six Research
+family/layout cases plus prior optimizer/sketch/archive cases across both
+layouts. This advances V5.42's pending Research-native state; it does not prove
+every field, source/storage/role transition or all remaining scientific tools.
+
+S14 supplied models and actual solver journeys
+The latest combined six-case run had5PASS1FAIL: four real metabolic/knockout
+solver journeys passed; an Immersive owned-transcript journey passed; one Studio
+owned-transcript journey failed. This is not a complete green combined run.
+Codon preferences are supplied objective coefficients, with source score
+log(max(1e-9,coefficient)) and unspecified preference1, not measured organism
+frequencies. Forbidden IUPAC strings are matched literally by the existing
+solver, not expanded as ambiguity patterns. Haplotype full numeric/null weights
+and sparse/trailing/object forms keep their original Advanced JSON/server
+support. Metabolic coefficients retain declared supplied units, not measured
+biological flux claims. Source controls do not imply all18 efficacy acceptance.
+
+LOAD native progress and unresolved ordinary-path failure
+Earlier source fixes made the actual original full catalogue/Inspector bridge
+reachable: a scoped two-layout run passed2 in5.7s, including13 models, tail
+selection,129 original parts and final505part without DNA changes. Subsequent
+normal Studio failure remains unexplained; an earlier pass does not override it.
+Latest diagnostic six-case rerun passed6 in12.0s, followed by explicit repeat-
+each3 diagnostic18PASS32.9s. Root reports0rejected/36deliveries across those
+attachments and no captured failure trace. These diagnostic successes do not
+establish the cause or closure of the prior normal failure. Trace is defaultOFF,
+with BIOLENS_TRANSCRIPT_DIAGNOSTIC=1 explicit only. Normal rerun remains required.
+Every source origin, cold/dense responsiveness and original full catalogue/
+Inspector readiness/lifecycle/performance matrix still retains its gates.
+
+S25 AF3/Models source packet and genuine corrections
+Candidate chain51520a9b/9a6b752f/5b410953/47e5dcbb preserves original per-actor
+field wrappers and now covers35 declared input fields. Actual user producers,
+not default presence, classify inputs; selected model references persist in the
+original field and do not grant model availability or execution permissions.
+Seed DOM strings were previously rejected by numeric restore, so007 became1.
+The explicit seed draft schema now preserves valid AND invalid legacy raw text;
+scientific seed commitment separately requires a finite bounded whole number.
+Dirty/invalid seed cannot export, open DNA or submit; owned policy guards also
+reject retained pending-input actions before React. Readonly seed callbacks are
+blocked while valid committed offline readonly export remains independently
+available. No provider consent/authorization is persisted or fabricated.
+A second genuine provenance bug relabeled unclassified legacy drafts automatic
+on background derivation. Its separate red control now requires retaining the
+unclassified/unknown origin rather than silently hiding originals.
+Child source evidence218passed plus readonly follow-up59passed; root reports
+integration121sourcePASS2201ms and36adjacentPASS2002ms after its viewer fixture
+formal-argument correction. Ten AF3/Models/seed native cases remain authored,
+not passed at this checkpoint. Uncommitted raw scalar fragments across full
+surface unmount/restart are not proved and remain original requirements.
+
+Screenshot-backed intuition change, candidate source only
+The inspected Studio screenshot shows the240px transcript card using six prose
+lines before its selector and clipping record content. It does not independently
+prove the Inspector delivery bug. A separate compact-copy slice preserves all
+counts/provenance/Ctrl/unknown facts in accessible expandable source details,
+uses 'selected for3D' instead of claiming a draw, and keeps the original chooser
+near the top with bounded scroll. Actual controlled mounted responsive/pending/
+authority checks25PASS; physical hit/scroll/44px/source-count checks are authored
+into the original six native cases, not yet executed. Details are recorded in
+transcript-card-visual-review-20261027.txt. Source/card copy does not close LOAD.
+
+Remaining original priorities
+Complete all-origin LOAD and measured cold/dense performance; all18 optimizer
+forms/science/results/exports; honest tool draft and source/storage recovery;
+LOD/view naming, pending-versus-committed input clarity; original26 responsive,
+keyboard/IME/touch/accessibility/human matrices. Latest full118 remains6111PASS/
+7FAIL110285ms, six fixture failures targeted-corrected and classifier full-run
+timeout unresolved despite its isolated32.7s pass. No fresh full green is claimed.
