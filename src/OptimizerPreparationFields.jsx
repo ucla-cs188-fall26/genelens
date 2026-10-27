@@ -1,4 +1,5 @@
 import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {editAssemblyReadMembership} from '../shared/assembly-read-membership.js';
 import {readOptimizerInputFields,patchOptimizerInputField} from '../shared/optimizer-input-fields.js';import {workspaceFieldStore} from './workspace-field-owner.js';
 const pageSize=20;
 export default function OptimizerPreparationFields({fragmentBuffer,input,kind,userId,owner,sourceContext,inputScope,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
@@ -23,6 +24,23 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    <button type="button" disabled={unavailable||!Object.hasOwn(local.drafts,token)} onClick={()=>update(key,field,index)}>Update {field.label.toLowerCase()}</button>
   </label>;
  }
+ function assemblyMembership(){
+  const rows=model.collections.find(group=>group.key==='reads')?.rows,index=local.indices.reads??0;
+  const isReadToken=token=>{try{return JSON.parse(token)[0]==='reads';}catch{return false;}};
+  const unfinished=Object.entries(local.drafts).some(([token,raw])=>{if(!isReadToken(token))return false;const row=JSON.parse(token)[1];return raw!==String(rows?.[row]??'');});
+  function clearReads(){return Object.fromEntries(Object.entries(local.drafts).filter(([token])=>!isReadToken(token)));}
+  function membership(operation){
+   if(!current())return;if(operation==='remove'&&unfinished){setStored({...local,error:'Update or explicitly discard unfinished read edits before removing an occurrence. Other raw fields are retained.'});return;}
+   const result=editAssemblyReadMembership(input,operation,{sequence:local.newAssemblyRead??'',index});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}
+   if(operation==='remove')setStored({...local,drafts:clearReads(),indices:{...local.indices,reads:Math.min(index,rows.length-2)},error:null});
+   if(delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
+  }
+  return <fieldset><legend>Assembly read membership</legend><p>Append an explicit oriented IUPAC read or remove the selected original occurrence. Existing solver limits are 1?16 reads and 100,000 bases per read. No orientation, error correction, solver run or DNA edit is inferred.</p>
+   <label>New oriented read<input type="text" aria-label="New oriented read" value={local.newAssemblyRead??''} onChange={event=>{if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},newAssemblyRead:event.target.value,error:null});}}/></label>
+   <button type="button" onClick={()=>membership('append')}>Append oriented read</button><button type="button" disabled={!rows?.length} onClick={()=>membership('remove')}>Remove selected read occurrence</button>
+   {unfinished&&<><p>Unfinished read edits are retained. Update or discard them explicitly before changing row positions.</p><button type="button" onClick={()=>{if(current())setStored({...local,drafts:clearReads(),error:null});}}>Discard unfinished read edits</button></>}
+  </fieldset>;
+ }
  function section(group){const index=local.indices[group.key]??0,rows=group.rows,start=Math.floor(index/pageSize)*pageSize,stop=rows?Math.min(rows.length,start+pageSize):0,row=rows?.[index];
   function select(next){if(current()&&rows&&Number.isSafeInteger(next)&&next>=0&&next<rows.length)setStored({...local,indices:{...local.indices,[group.key]:next},error:null});}
   return <fieldset key={group.key}><legend>{group.label}</legend>{!rows?<p>Supply the original {group.key} {group.dictionary?'object':'array'} in Advanced JSON; no data is inferred.</p>:!rows.length?<p>No {group.key} rows supplied.</p>:<>
@@ -33,7 +51,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  }
  return <fieldset className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
   <p>Update an explicit field or original row, then run separately. No update submits a solver job or changes DNA. Unknown input fields, original metadata and complete Advanced JSON exports are retained.</p>
-  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}</>}
+  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{kind==='assembly'&&assemblyMembership()}</>}
   {local.error&&<p role="alert">{local.error} No input was changed.</p>}
  </fieldset>;
 }

@@ -1,0 +1,40 @@
+Original S14 assembly membership slice, 2026-10-27
+
+Prior structured assembly form could edit scalar overlap/required-join and one
+existing oriented read but could not append/remove original occurrences. Users
+still needed Advanced JSON for this ordinary task. New Assembly read membership
+controls append an explicit oriented read and remove the exact selected original
+occurrence. Append validates ONLY with original dna() (100,000 bases) and original
+assembly solver cap16. Only the newly supplied read is canonicalized to uppercase.
+Existing read escapes, whitespace, duplicate occurrences, unknown nested keys,
+duplicate unknown fields and large integer bytes remain exact. Missing reads may
+be created only through explicit Append; no data/default is inferred. Removal
+keeps at least one original read, matching existing list solver acceptance.
+
+Lossless helper selects one unambiguous root reads array, operates on exact spans
+and refuses duplicate selected reads keys, malformed roots/arrays/indices/DNA.
+Nonselected reads are never parsed/reserialized to produce new bytes. The solver,
+source derivation, biological interpretations, old caps and valid Run remain
+unchanged; append/remove are local input edits, not DNA edits or solver actions.
+
+Row-index safety: original field drafts are indexed by row. Removing an occurrence
+with unfinished read edits is refused; explicit Discard unfinished read edits
+clears only those raw read-field fragments. Already committed same-value read
+fragments may be cleared before shifting (no unfinished user data is removed).
+Unrelated unfinished scalar fields and newly typed append text remain retained.
+Stale old membership callback is rejected by original private input/source guard.
+Existing before/after async intent checks and original marked user edit producer
+remain authoritative in parent; this slice only invokes the existing callback.
+
+Pure5 + actual-store mounted2 tests initially7PASS358.7857ms. Final13files75PASS
+1215.013ms,0fail/cancel/skip/todo; original fragment/primer/guide/generic/parent/
+binding/science adjacent checks unchanged. git diff --check PASS. Final log:
+D:/BioLens-Verification-Archive/audits/v5-assembly-membership-agent-green-20261027-c.log.
+
+Remaining original S14 gaps are real: haplotype read membership must preserve the
+existing index-based weights (not silently shift them); assembly does not infer
+orientation/error correction. Guide memberships, codon supplied frequency maps,
+knockout memberships, metabolic stoichiometry/constraints, dataset row addition,
+and genotype/source/scientific evidence acceptance remain Advanced JSON or earlier
+original workflows. This slice does not claim all18 complete. No heavy/server/
+build/Python/browser run. Native real-run membership author follows separately.
