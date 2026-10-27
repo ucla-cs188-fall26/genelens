@@ -15,6 +15,8 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.js';
 import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-transcript-geometry.js';
+import {prepareOwnedCanonicalTranscriptPresentation} from '../src/owned-canonical-transcript-presentation.js';
+import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
@@ -90,6 +92,15 @@ test('retirement during full parts census publishes no partial parts and refunds
  finally{catalogue.release();}assert.deepEqual(f.governor.diagnostics().used,zero);
 },{count:1}));
 
+test('funded presentation counts every visible original model and exposes separate full tail inspection',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let presentation,tail;const progress=[];
+ try{presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:512,onProgress:value=>progress.push(value)});assert.equal(presentation.models.length,13);assert.equal(presentation.displayed.length,6);assert.equal(presentation.counts.parts,catalogue.models.reduce((total,model)=>total+transcriptContextParts(model).length,0));assert.equal(presentation.counts.geometryParts,presentation.displayed.reduce((total,model)=>total+Math.min(128,transcriptContextParts(model).length),0));assert.ok(progress.some(value=>value.counts===null&&value.sectionFor(value.displayed[0]).status==='ready'));
+  const section=presentation.sectionFor(presentation.displayed[0]);assert.equal(presentation.currentPart(section.parts[0]),section.parts[0]);
+  tail=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:10,selected:catalogue.models.at(-1)});const inspection=tail.fullPartsFor(catalogue.models.at(-1));assert.equal(tail.models.length,1);assert.equal(inspection.status,'ready');assert.deepEqual(inspection.parts,transcriptContextParts(catalogue.models.at(-1)));assert.equal(tail.currentPart(inspection.parts[0]),inspection.parts[0]);
+  presentation.release();assert.equal(progress[0].isCurrent(),false);assert.equal(presentation.currentPart(section.parts[0]),null);
+ }finally{tail?.release();presentation?.release();catalogue.release();}
+}));
+
 test('native catalogue preserves actual last-value first-position duplicate-track semantics',()=>fixture(async f=>{
  const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));
  try{const tracks=[...new Map(f.workspace.state.tracks.map(track=>[track.id,track])).values()];assert.deepEqual(catalogue.models,transcriptContextModels(projectImportedTracks(tracks,f.workspace.state),{min:-1e9,max:1e9,overlays:f.workspace.state.overlays}));assert.equal(catalogue.models.length,1);assert.equal(catalogue.models[0].id,'replacement');}
@@ -112,6 +123,16 @@ test('committed native hook preserves full source across pan and retires every c
   let geometry;await act(async()=>{parts=await value.prepareParts(model);geometry=await value.prepareGeometry(parts);});assert.deepEqual(parts.parts,transcriptContextParts(model));assert.equal(geometry.isCurrent(),true);
   await render({min:32,max:42});assert.equal(value.status,'ready');assert.equal(value.catalogue,catalogue);assert.equal(value.sourceModels,models);assert.equal(old.isCurrent(),false);assert.equal(parts.isCurrent(),true,'pan does not retire complete source parts');assert.equal(geometry.isCurrent(),false,'pan retires separately owned geometry');geometry.release();
   await render({workspace:{...f.workspace}});assert.equal(value.status,'unavailable');assert.equal(parts.isCurrent(),false);await assert.rejects(old.prepareParts(model),{name:'AbortError'});assert.equal(catalogue.isCurrent(),false);parts.release();
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:2}));
+
+test('actual composed UI hooks publish original prepared Inspector parts and deny retired viewport callbacks',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const root=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let canonical,prepared;
+ function Probe(props){canonical=useOwnedWorkspaceCanonical({...props,publicationOwner,scheduler,workQuantum:8});prepared=useOwnedTranscriptPresentation({canonical,selected:props.selected,geneView:props.geneView});return null;}
+ const render=async patch=>act(async()=>root.render(React.createElement(Probe,{workspace:f.workspace,min:0,max:10,...patch})));
+ try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});assert.equal(prepared.status,'ready');assert.equal(prepared.counts.models,1);const selected=canonical.sourceModels.at(-1);await render({selected});const tail=prepared.fullPartsFor(selected),old=prepared;assert.equal(tail.status,'ready');assert.deepEqual(tail.parts,transcriptContextParts(selected));assert.equal(prepared.currentPart(tail.parts[0]),tail.parts[0]);
+  await render({selected,min:32,max:42,geneView:true});assert.equal(prepared.status,'ready');assert.equal(prepared.displayed.length,1);assert.equal(old.isCurrent(),false);assert.equal(old.currentPart(tail.parts[0]),null);assert.equal(prepared.fullPartsFor(selected).status,'ready');
+  await render({workspace:{...f.workspace}});assert.equal(prepared.status,'unavailable');assert.equal(prepared.currentPart(tail.parts[0]),null);
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:2}));
 

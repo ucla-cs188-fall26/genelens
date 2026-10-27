@@ -2,6 +2,7 @@ import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport} from './owned-workspace-canonical-catalogue.js';
 import {prepareOwnedCanonicalTranscriptParts} from './owned-canonical-transcript-parts.js';
 import {prepareOwnedCanonicalTranscriptGeometry} from './owned-canonical-transcript-geometry.js';
+import {prepareOwnedCanonicalTranscriptPresentation} from './owned-canonical-transcript-presentation.js';
 
 const empty=Object.freeze([]);
 const partHandles=new WeakMap();
@@ -30,12 +31,12 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
  const actualSource=sourceResult?.source===source?sourceResult:null;
  useLayoutEffect(()=>{
   if(actualSource?.status!=='ready')return;
-  const controller=new AbortController(),captured={view,projection:null,geometries:new Set()};viewRuntime.current=captured;setViewResult({view,status:'pending'});
+  const controller=new AbortController(),captured={view,projection:null,geometries:new Set(),presentations:new Set()};viewRuntime.current=captured;setViewResult({view,status:'pending'});
   const current=()=>committedView.current===view&&viewRuntime.current===captured&&!controller.signal.aborted&&actualSource.catalogue.isCurrent();
   prepareOwnedCanonicalViewport(actualSource.catalogue,{scope:actualSource.captured.scope,min,max,isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(projection=>{
    if(!current()){projection.release();return;}captured.projection=projection;setViewResult({view,status:'ready',projection});
   },error=>{if(current())setViewResult({view,status:'unavailable',error});});
-  return()=>{controller.abort();if(viewRuntime.current===captured)viewRuntime.current=null;for(const geometry of captured.geometries)geometry.release();captured.geometries.clear();captured.projection?.release();};
+  return()=>{controller.abort();if(viewRuntime.current===captured)viewRuntime.current=null;for(const presentation of captured.presentations)presentation.release();captured.presentations.clear();for(const geometry of captured.geometries)geometry.release();captured.geometries.clear();captured.projection?.release();};
  },[view,actualSource,scheduler,workQuantum]);
  const actualView=viewResult?.view===view?viewResult:null;
  return useMemo(()=>{
@@ -58,6 +59,13 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
     const geometry=await prepareOwnedCanonicalTranscriptGeometry(handle.parts,{scope:captured.scope,min,max,includeGeneExonCounts,isCurrent:available,signal,...(scheduler?{schedule:scheduler}:{}),workQuantum});
     if(!available()){geometry.release();throw new DOMException('Canonical geometry viewport retired.','AbortError');}
     let released=false;const owned=Object.freeze({...geometry,release(){if(released)return;released=true;viewport.geometries.delete(owned);geometry.release();}});viewport.geometries.add(owned);return owned;
+   },
+   async preparePresentation({signal,selected,geneView=false,onProgress}={}){
+    const viewport=viewRuntime.current,available=()=>current()&&committedView.current===view&&viewRuntime.current===viewport&&viewport?.view===view;
+    if(!available())throw new DOMException('Canonical presentation viewport retired.','AbortError');
+    const presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope:captured.scope,min,max,selected,geneView,isCurrent:available,signal,...(onProgress?{onProgress}:{}),...(scheduler?{schedule:scheduler}:{}),workQuantum});
+    if(!available()){presentation.release();throw new DOMException('Canonical presentation viewport retired.','AbortError');}
+    let released=false;const owned=Object.freeze({...presentation,release(){if(released)return;released=true;viewport.presentations.delete(owned);presentation.release();}});viewport.presentations.add(owned);return owned;
    }
   });
  },[source,view,actualSource,actualView,enabled,scheduler,workQuantum]);
