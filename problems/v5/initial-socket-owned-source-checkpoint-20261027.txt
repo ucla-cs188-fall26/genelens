@@ -45,3 +45,7 @@ Remaining: socket event/member transitions, action ACK, draft/history and custom
 overview producers, plus actual integrated browser release validation. Existing
 mixed-origin functionality remains required; this checkpoint does not replace
 those origins with blanket unavailable or claim them complete.
+
+Root integration
+48bc/76ab/eb1/fdda ->3a61621d/32fbc3bf/f18885b1/f050f26f. Reviewed complete source transport/controller/socket delta and App sole publicationOwner prop; Canvas callback expressions unchanged, corresponding reviewed App pin updated. Exact-byte private cache separately charged; real tight-capacity red exposed future read obstruction, mandatory eviction fix removes optional caches before awaiting fitting source grant. Eviction during comparison falls through original native parse; actual source retirement still aborts. Old source ownership never derives from IDs/revision/hashes or socket clones. All actor/metadata-change/refund and original legacy protocol assertions retained.
+Root six-file cohort74PASS2745.4085ms includes actual native/socket/controller/server and pending append metadata/Canvas lifecycle tests. This is initial-sync only; event/member/ACK/local-draft/history/custom overview producers remain separate original requirements. Freshbuild-h live30523; actual browser source/append verification pending.

@@ -1,3 +1,5 @@
+// Reviewed sole App socket delta: original hook receives publicationOwner.
+// Native sync producer source guards reviewed; Canvas callbacks unchanged.
 // Reviewed one enabled source-plan dependency change: actual state/stream/tracks
 // replace retry-wrapper identity; Canvas and Inspector callbacks unchanged.
 // Reviewed startup-only App fix: disabled reference groups capture no changing
@@ -97,7 +99,7 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed AF3/Models original-field recovery task mapping only; Canvas unchanged.
 // Reviewed full E activation delta: explicit preparationSupport opt-in and exact
 // admitted reference groups; Canvas callbacks and Inspector forwarding unchanged.
-for(const [source,pin]of[[sceneSource,'500dbc3a72b642978d8c0426ec067c6e402ff579'],[appSource,'55dabfaceeef0cc4b07a878b6bd720ead4230560'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'ab6ad3e86219fffa446a4aca35071b17c326664d']]){
+for(const [source,pin]of[[sceneSource,'500dbc3a72b642978d8c0426ec067c6e402ff579'],[appSource,'a3368e6e368c1421c994da828c7a3b751d2f68f9'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'ab6ad3e86219fffa446a4aca35071b17c326664d']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
