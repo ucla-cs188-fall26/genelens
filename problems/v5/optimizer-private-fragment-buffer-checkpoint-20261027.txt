@@ -50,3 +50,12 @@ page reload/restart persistence of unapplied fragments is explicitly NOT claimed
 nonpersisted opaque receipts cannot establish restart mutation authority. Native
 focus/layout interactions and all original26 acceptance gates remain separate.
 Ancestry source/QC/model/digest contracts remain untouched, no false percentages.
+
+Additive native proposal e2e/v5-optimizer-raw-fragments.spec.js: 2 actual layouts,
+manual exact raw unknown duplicate/large-integer input, deliberate cross-form valid
+updates preserving unrelated raw '-' both directions, mode return, then Models
+family actual OptimizationPanel unmount and return. Checks raw exact bytes and
+0optimizePOST/0analysis-edit-annotation/unchanged DNA. No routes/mocks/prewarm/force
+or deadline/retry changes. node --check PASS; native UNRUN, parent owns lease.
+ScientificToolDrawer source proves training family replaces analysis branch;
+ordinary Edit DNA surface only hides the drawer and would not prove unmount.
