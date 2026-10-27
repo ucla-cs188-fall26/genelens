@@ -1,17 +1,18 @@
 import {respondProgressiveTrack} from './evidence-progress-response.js';
+import {sendChromosomeOverviewJSON} from './workspace-json-publication.js';
 import {resolveDependencyReadContext,bindDependencyReadContext} from './dependency-read-context.js';
 // Registration is explicit and side-effect free on import. Bootstrap invokes
 // this at the original position, after model artifacts and before guide routes.
 export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session=()=>null,readDependencyWorkspace}) {
   const sequencePurposes=new Map([['visible-sequence','foreground'],['motif-halo','background'],['transcript-flank','background'],['prefetch','prefetch']]);
   function sequenceKind(req){const purpose=req.query.purpose??'visible-sequence';if(!sequencePurposes.has(purpose))throw Object.assign(Error('Unsupported sequence purpose.'),{status:400});return sequencePurposes.get(purpose);}
-  async function respond(req,res,kind,read,context=null){
+  async function respond(req,res,kind,read,context=null,publish=(response,value)=>response.json(value)){
     const identity=context?.identity??session(req),controller=new AbortController();
     const demand=bindDependencyReadContext({principal:identity?'account:'+identity.userId:'anonymous',kind,signal:controller.signal},context);
     const abort=()=>controller.abort();
     const cleanup=()=>{req.removeListener?.('aborted',abort);res.removeListener?.('close',abort);res.removeListener?.('finish',cleanup);};
     req.once?.('aborted',abort);res.once?.('close',abort);res.once?.('finish',cleanup);
-    try{if(req.aborted||res.destroyed)abort();if(controller.signal.aborted)return;const value=await read(demand);if(demand.isCurrent&&!demand.isCurrent())throw new DOMException('Dependency read authority retired.','AbortError');if(!controller.signal.aborted)res.json(value);}
+    try{if(req.aborted||res.destroyed)abort();if(controller.signal.aborted)return;const value=await read(demand);if(demand.isCurrent&&!demand.isCurrent())throw new DOMException('Dependency read authority retired.','AbortError');if(!controller.signal.aborted)publish(res,value);}
     catch(error){if(!controller.signal.aborted)throw error;}
     finally{cleanup();}
   }
@@ -20,7 +21,7 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
   );
   app.get('/api/demo',async(req,res)=>res.json(await demonstration()));
   app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
-    respond(req,res,'background',demand=>chromosomeOverview(req.params.genome,req.query.chrom,demand)),
+    respond(req,res,'background',demand=>chromosomeOverview(req.params.genome,req.query.chrom,demand),null,sendChromosomeOverviewJSON),
   );
   app.get("/api/genome/:genome/tracks", async (req, res) =>
     respond(req,res,'background',demand=>catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand)),

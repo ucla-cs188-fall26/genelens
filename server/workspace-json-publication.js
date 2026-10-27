@@ -1,4 +1,5 @@
 export const WORKSPACE_SHAPE_HEADER='X-BioLens-Workspace-Shape';
+export const OVERVIEW_SHAPE_HEADER='X-BioLens-Overview-Shape';
 
 // Observe serialized JSON, not arbitrary JS source objects. No recursive parser,
 // semantic validation, depth limit or per-record registry is introduced.
@@ -27,11 +28,14 @@ export function workspaceJSONShape(text){
 
 // Match Express's JSON stringify/escape settings and send EXACTLY those bytes.
 // The extra header is constructor accounting metadata, not READ authority.
-export function sendWorkspaceJSON(res,value){
+function sendPublicationJSON(res,value,header){
  const app=res.app,escape=app?.get('json escape'),replacer=app?.get('json replacer'),spaces=app?.get('json spaces');
  const text=JSON.stringify(value,replacer,spaces);
  const body=escape&&text?text.replace(/[<>&]/g,char=>char==='<'?'\\u003c':char==='>'?'\\u003e':'\\u0026'):text;
- if(typeof body==='string')res.set(WORKSPACE_SHAPE_HEADER,JSON.stringify(workspaceJSONShape(body)));
+ if(typeof body==='string')res.set(header,JSON.stringify(workspaceJSONShape(body)));
  if(!res.get('Content-Type'))res.type('json');
  return res.send(body);
 }
+export function sendWorkspaceJSON(res,value){return sendPublicationJSON(res,value,WORKSPACE_SHAPE_HEADER);}
+// Metadata for the exact overview envelope; it grants no client READ authority.
+export function sendChromosomeOverviewJSON(res,value){return sendPublicationJSON(res,value,OVERVIEW_SHAPE_HEADER);}

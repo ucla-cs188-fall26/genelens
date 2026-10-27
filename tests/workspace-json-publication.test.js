@@ -1,8 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sendWorkspaceJSON,workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {sendWorkspaceJSON,sendChromosomeOverviewJSON,workspaceJSONShape,WORKSPACE_SHAPE_HEADER,OVERVIEW_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 function response(settings={}){const headers=new Map();return {headers,app:{get:key=>settings[key]},set(key,value){headers.set(key.toLowerCase(),value);return this;},get(key){return headers.get(key.toLowerCase());},type(value){headers.set('content-type',value);return this;},send(value){this.body=value;return this;}};}
 function actualShape(value){let objects=0,arrays=0,scalars=0,stringUnits=0,totalOwnKeys=0,totalOwnKeyUnits=0,maxOwnStringKeys=0,maxOwnKeyUnits=0,maxDepth=0;function walk(value,depth){if(value&&typeof value==='object'){const keys=Reflect.ownKeys(value),units=keys.reduce((sum,key)=>sum+key.length,0);if(Array.isArray(value))arrays++;else objects++;totalOwnKeys+=keys.length;totalOwnKeyUnits+=units;maxOwnStringKeys=Math.max(maxOwnStringKeys,keys.length);maxOwnKeyUnits=Math.max(maxOwnKeyUnits,units);maxDepth=Math.max(maxDepth,depth);for(const key of keys)if(!(Array.isArray(value)&&key==='length')){if(!Array.isArray(value))stringUnits+=key.length;walk(value[key],depth+1);}}else{scalars++;if(typeof value==='string')stringUnits+=value.length;}}walk(value,1);return {objects,arrays,scalars,stringUnits,totalOwnKeys,totalOwnKeyUnits,maxOwnStringKeys,maxOwnKeyUnits,maxDepth};}
+
+test('overview envelope accounts exact serialized metadata under its separate header',()=>{
+ let details={unknown:'<retained>'};for(let index=0;index<100;index++)details={nested:details};
+ const value={genome:'hg38',chrom:'chr11',size:1000,genes:[{start:10,end:20,details}],track:{source:'original'}},res=response({'json escape':true,'json spaces':2});
+ sendChromosomeOverviewJSON(res,value);
+ assert.deepEqual(JSON.parse(res.body),value);assert.equal(res.headers.has(WORKSPACE_SHAPE_HEADER.toLowerCase()),false);
+ const shape=JSON.parse(res.headers.get(OVERVIEW_SHAPE_HEADER.toLowerCase())),{bytes,...dimensions}=shape;
+ assert.equal(bytes,Buffer.byteLength(res.body));assert.deepEqual(dimensions,actualShape(value));assert.ok(shape.maxDepth>100);
+});
 
 test('workspace publication adds primitive source bounds without changing JSON bytes or values',()=>{
  const value={id:'workspace',state:{sequence:'ACGT',tracks:[{id:'gene',details:{'escaped\nkey':'🧬 <>&',list:Array.from({length:128},(_,index)=>index)}}]},events:[],absent:undefined};

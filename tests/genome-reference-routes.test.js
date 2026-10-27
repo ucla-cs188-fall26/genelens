@@ -5,13 +5,16 @@ import {installGenomeReferenceRoutes} from '../server/genome-reference-routes.js
 
 const paths=['/api/genome/:genome/chromosomes','/api/demo','/api/genome/:genome/chromosome-overview','/api/genome/:genome/tracks','/api/genome/:genome/schema','/api/genome/:genome/search','/api/region','/api/track'];
 function fixture(){
-  const routes=[],calls=[],responses=[],demands=[];
+  const routes=[],calls=[],responses=[],demands=[],responseHeaders=[];
   // Keep the complete original service-argument assertions below. Provider
   // ownership is a new separate final parameter, not a request-query authority.
   const services=Object.fromEntries(['chromosomes','demonstration','chromosomeOverview','catalog','trackSchema','search','region','trackData'].map(name=>[name,async(...args)=>{if(args.at(-1)?.signal instanceof AbortSignal)demands.push([name,args.pop()]);calls.push([name,...args]);return {service:name};}]));
   installGenomeReferenceRoutes({get:(...args)=>routes.push(args)},services);
-  const invoke=(index,query={},params={genome:'hg38'})=>routes[index][1]({query,params},{json:value=>responses.push(value)});
-  return {routes,calls,responses,demands,invoke};
+  const invoke=(index,query={},params={genome:'hg38'})=>{
+    const headers=new Map(),res={json:value=>responses.push(value),set(key,value){headers.set(key,value);return this;},get:key=>headers.get(key),type(){return this;},send:text=>responses.push(JSON.parse(text))};
+    responseHeaders.push(headers);return routes[index][1]({query,params},res);
+  };
+  return {routes,calls,responses,demands,responseHeaders,invoke};
 }
 
 test('genome reference registration preserves eight public GET routes and exact order',()=>{
@@ -24,6 +27,7 @@ test('actual genome handlers forward declared service arguments and original res
   for(let index=0;index<6;index++)await f.invoke(index,query);
   assert.deepEqual(f.calls,[['chromosomes','hg38'],['demonstration'],['chromosomeOverview','hg38','chr11'],['catalog','hg38',{hubUrl:query.hubUrl}],['trackSchema','hg38','signal',{hubUrl:query.hubUrl}],['search','hg38','HBB']]);
   assert.deepEqual(f.responses,f.calls.map(([name])=>({service:name})));
+  assert.equal(f.responseHeaders[2].get('X-BioLens-Overview-Shape'),JSON.stringify({bytes:32,objects:1,arrays:0,scalars:1,stringUnits:25,totalOwnKeys:1,totalOwnKeyUnits:7,maxOwnStringKeys:1,maxOwnKeyUnits:7,maxDepth:1}));
   assert.deepEqual(f.demands.map(([name,demand])=>[name,demand.principal,demand.kind]),[['chromosomes','anonymous','background'],['chromosomeOverview','anonymous','background'],['catalog','anonymous','background'],['trackSchema','anonymous','background'],['search','anonymous','background']]);
 });
 

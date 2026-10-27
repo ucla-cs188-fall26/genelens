@@ -1,0 +1,17 @@
+Overview native wire precursor 2026-10-27
+Actual chromosome-overview GET now publishes X-BioLens-Overview-Shape for the
+EXACT serialized original envelope. Reuses original Express escape/replacer/
+spaces capture before getters; separate overview/workspace header constants,
+no source registrar or ownership granted by metadata. Existing workspace bytes
+and behavior unchanged. Existing other7 route values/order/servicearguments and
+provider signal ownership preserved. No new depth/size cap.
+Tests actual overview handler header + deep100+metadata/serializeddimensions,
+original getter/replacer/escape/error cases and eight route semantics:
+12PASS127.5735ms. Earlier no-route-headerassert cohort12PASS160.6512ms retained.
+Client native source transport/freezing/publication and custom producer still
+must be integrated before overview catalogue funding or UI speed claims.
+
+Recovery native v5-root-tool-inventory-native-20261027-a terminal8PASS35.3s.
+Bothlayouts retained optimizer exact-wrapperexport/reopen+reload, sketches,
+archive/exactbytes/pausedotheroriginal and crossform/unmount fragments passed.
+No scientificsubmission, DNAunchanged. Original broader26 scope remains open.
