@@ -8,7 +8,7 @@ import ObservedOriginalRecords from './ObservedOriginalRecords.jsx';
 import OriginalMetadataInspection from './OriginalMetadataInspection.jsx';
 import SavedAnnotationRegions from './SavedAnnotationRegions.jsx';
 
-export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope,savedRegionScope,onFrameSavedRegion,onCopySavedRegion}) {
+export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptPreparation,transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope,savedRegionScope,onFrameSavedRegion,onCopySavedRegion}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
   const featureActionId=useId();
   const featureAction=inspectorFeatureAction(featureContext,{isLive,assembly,chrom});
@@ -55,7 +55,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                     </dl>
                     {selected.details&&<OriginalMetadataInspection selection={selected} value={metadata} enabled={open} separateAggregationOriginals={hasOriginals}/>}
                     {hasOriginals&&<ObservedOriginalRecords selection={selected} records={originals} declaredCount={selected.details.aggregation.count} scope={originalRecordsScope}/>}
-                    <TranscriptPartInspection selected={selected} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript}/>
+                    <TranscriptPartInspection preparation={transcriptPreparation} selected={selected} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript}/>
                     {featureContext.ucscURL&&<a
                       className="button ucsc-link"
                       href={featureContext.ucscURL}

@@ -38,20 +38,20 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
-  const stagedGenes=useStagedGeneStructure({owner:evidenceOwner,state,data,chromosomeOverview,min,max,center:view.center,selected:selectedFeature,scheduler:projectionScheduler});
-  const genes=stagedGenes.genes,displayedGenes=stagedGenes.displayed;
+  const stagedGenes=useStagedGeneStructure({owner:evidenceOwner,state,data,chromosomeOverview,min,max,center:view.center,selected:selectedFeature,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
+  const genes=providedTranscriptPreparation?.models??stagedGenes.genes,displayedGenes=providedTranscriptPreparation?.displayed??stagedGenes.displayed,geneStatus=providedTranscriptPreparation?.status??stagedGenes.status;
   const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
   const tracks=stagedEvidence.tracks;
-  const models=canonicalTranscriptModels||genes;
+  const models=providedTranscriptPreparation?.models??canonicalTranscriptModels??genes;
   const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,stagedGenes.status,genes]);
   const localParts=useStagedTranscriptParts({scope:modelOwner,sourceOwner:evidenceOwner,sourceModels:models,models,displayed:displayedGenes,min,max,includeGeneExonCounts:true,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
   const transcriptPreparation=providedTranscriptPreparation===undefined?localParts:providedTranscriptPreparation;
-  const inspectCurrent=useMemo(()=>()=>stagedGenes.isCurrent()&&(!canInspectTranscript||canInspectTranscript()===true),[stagedGenes.isCurrent,canInspectTranscript]);
+  const inspectCurrent=useMemo(()=>()=>((providedTranscriptPreparation?.isCurrent??stagedGenes.isCurrent)())&&(!canInspectTranscript||canInspectTranscript()===true),[providedTranscriptPreparation,stagedGenes.isCurrent,canInspectTranscript]);
   const modelGateFor=useGeneStructureGates({owner:modelOwner,models,canInspect:inspectCurrent,membership:transcriptPreparation?.membership??null});
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
-    {stagedGenes.status!=='ready'&&<Html position={[0,1.5,0]} center style={{whiteSpace:'nowrap',pointerEvents:'none',color:'#b9c4cd',fontSize:13}}>Gene annotation: {stagedGenes.status}{genes.length?' · Known context is noninteractive while the current window is prepared.':'. Annotation absence is not established.'}</Html>}
-    {stagedGenes.status==='ready'&&!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
+    {geneStatus!=='ready'&&<Html position={[0,1.5,0]} center style={{whiteSpace:'nowrap',pointerEvents:'none',color:'#b9c4cd',fontSize:13}}>Gene annotation: {geneStatus}{genes.length?' · Known context is noninteractive while the current window is prepared.':'. Annotation absence is not established.'}</Html>}
+    {geneStatus==='ready'&&!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
     <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} scheduler={projectionScheduler} preparation={transcriptPreparation} geneView/>
     {displayedGenes.map((gene,index)=>{
       const y=2-index*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=geneColor(gene.name);
@@ -296,9 +296,10 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   );
   const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
-  const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,maximaById:true,scheduler:projectionScheduler});
+  const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,excludeGenes:providedTranscriptPreparation!==undefined,maximaById:true,scheduler:projectionScheduler});
   const projectedTracks=stagedEvidence.tracks;
   const genePresentation=useMemo(()=>{
+    if(providedTranscriptPreparation!==undefined)return {models:providedTranscriptPreparation?.models??[],gates:null};
     const genes=[],sourceGates=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes")){
       const sourceRecords=[...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary').map(feature=>({...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:feature[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]}));
@@ -308,11 +309,11 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     }
     const gates=new Map();for(const [key,values]of sourceGates){let gate=stagedEvidence.viewportGate;for(const value of values)gate=combinedPresentationGate(value,gate);gates.set(key,gate);}
     return {models:mergeTranscriptDisplayRecords(genes).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)),gates};
-  },[projectedTracks,min,max,stagedEvidence.viewportGate]);
+  },[projectedTracks,min,max,stagedEvidence.viewportGate,providedTranscriptPreparation]);
   const geneMarkers=genePresentation.models;
-  const transcriptProjectionGate=useMemo(()=>model=>genePresentation.gates.get(transcriptSourceIdentity(model))||stagedEvidence.viewportGate,[genePresentation,stagedEvidence.viewportGate]);
-  const displayedGenes=useMemo(()=>prioritizeTranscripts(geneMarkers,selectedFeature,6),[geneMarkers,selectedFeature]);
-  const transcriptModels=canonicalTranscriptModels||geneMarkers;
+  const transcriptProjectionGate=useMemo(()=>model=>providedTranscriptPreparation?.membership?.gateFor(model,stagedEvidence.viewportGate)??genePresentation.gates?.get(transcriptSourceIdentity(model))??stagedEvidence.viewportGate,[providedTranscriptPreparation,genePresentation,stagedEvidence.viewportGate]);
+  const displayedGenes=useMemo(()=>providedTranscriptPreparation?.displayed??prioritizeTranscripts(geneMarkers,selectedFeature,6),[providedTranscriptPreparation,geneMarkers,selectedFeature]);
+  const transcriptModels=providedTranscriptPreparation?.models??canonicalTranscriptModels??geneMarkers;
   const transcriptPartsOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,geneMarkers]);
   const localTranscriptParts=useStagedTranscriptParts({scope:transcriptPartsOwner,sourceOwner:evidenceOwner,sourceModels:transcriptModels,models:transcriptModels,displayed:displayedGenes,min,max,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined&&transcriptModels.length>0});
   const transcriptPreparation=providedTranscriptPreparation===undefined?localTranscriptParts:providedTranscriptPreparation;
