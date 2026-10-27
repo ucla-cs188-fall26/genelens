@@ -514,6 +514,7 @@ async function primers(input, multiplex) {
   };
 }
 async function sequencing(input) {
+  const supplied=(map,key)=>map!=null&&Object.hasOwn(map,key)?map[key]:undefined;
   const candidates = list(input.individuals, "individuals", 1000),
     depths = list(input.depths, "depths", 20),
     m = new Model(true),
@@ -542,7 +543,7 @@ async function sequencing(input) {
       const info = Object.entries(person.variants || {}).reduce(
         (a, [v, p]) =>
           a +
-          number(input.weights?.[v], 1) *
+          number(supplied(input.weights,v), 1) *
             number(p) *
             Math.max(0, quality - known),
         0,
@@ -565,7 +566,7 @@ async function sequencing(input) {
   );
   m.row(vars.map(v=>[1,v]),">=",minSamples);
   m.row(vars.map(v=>[1,v]),"<=",maxSamples);
-  for(const c of requested)m.row(options.map((o,i)=>[o.expectedCoverage[c.id]||0,vars[i]]),">=",c.minimum);
+  for(const c of requested)m.row(options.map((o,i)=>[supplied(o.expectedCoverage,c.id)??0,vars[i]]),">=",c.minimum);
   for (const [a, b, relatedness] of input.relatedness || [])
     if (relatedness >= number(input.maxRelatedness, 0.9))
       m.row(
@@ -582,7 +583,7 @@ async function sequencing(input) {
     selected: chosen,
     totalCost: chosen.reduce((a, x) => a + x.cost, 0),
     sampleCount:chosen.length,
-    coverage:Object.fromEntries(requested.reduce((byId,c)=>{const previous=byId.get(c.id);byId.set(c.id,{required:previous?Math.max(number(previous.required),number(c.minimum)):c.minimum,actual:previous?.actual??chosen.reduce((sum,o)=>sum+(o.expectedCoverage[c.id]||0),0)});return byId;},new Map())),
+    coverage:Object.fromEntries(requested.reduce((byId,c)=>{const previous=byId.get(c.id);byId.set(c.id,{required:previous?Math.max(number(previous.required),number(c.minimum)):c.minimum,actual:previous?.actual??chosen.reduce((sum,o)=>sum+(supplied(o.expectedCoverage,c.id)??0),0)});return byId;},new Map())),
     assumptions:
       "Quality = 1 − exp(−depth / qualityScale); information is weighted incremental variant quality. Related pairs above the threshold cannot both be chosen. minSamples/maxSamples bound sample count. requiredCoverage (or coverage) maps variant IDs to minimum expected observations, summing presence probability × quality over selected individuals; an array of {variant,minCoverage} or targets {id,coverage} is also accepted. Coverage is expected, not guaranteed realized coverage.",
   };
@@ -595,13 +596,7 @@ async function variants(input) {
   for (let i = 0; i < samples.length; i++)
     for (let j = i + 1; j < samples.length; j++)
       m.row(
-        snps.flatMap((s, k) =>
-          s.genotypes?.[samples[i]] !== undefined &&
-          s.genotypes?.[samples[j]] !== undefined &&
-          s.genotypes[samples[i]] !== s.genotypes[samples[j]]
-            ? [[1, vars[k]]]
-            : [],
-        ),
+        snps.flatMap((s, k) => {const calls=s.genotypes;if(calls==null||!Object.hasOwn(calls,samples[i]))return [];const a=calls[samples[i]];if(a===undefined||!Object.hasOwn(calls,samples[j]))return [];const b=calls[samples[j]];return b!==undefined&&a!==b?[[1,vars[k]]]:[];}),
         ">=",
         1,
       );
@@ -636,6 +631,7 @@ async function variants(input) {
   };
 }
 async function metabolic(input) {
+  const supplied=(map,key)=>map!=null&&Object.hasOwn(map,key)?map[key]:undefined;
   const reactions = list(input.reactions, "reactions", 3000),
     metabolites = list(input.metabolites, "metabolites", 1000),
     m = new Model(true),
@@ -649,19 +645,13 @@ async function metabolic(input) {
     );
   for (const metabolite of metabolites)
     m.row(
-      reactions.flatMap((r, i) =>
-        r.stoichiometry?.[metabolite]
-          ? [[number(r.stoichiometry[metabolite]), vars[i]]]
-          : [],
-      ),
+      reactions.flatMap((r, i) => {const value=supplied(r.stoichiometry,metabolite);return value?[[number(value),vars[i]]]:[];}),
       "=",
       0,
     );
   for (const c of input.constraints || [])
     m.row(
-      reactions.flatMap((r, i) =>
-        c.coefficients?.[r.id] ? [[number(c.coefficients[r.id]), vars[i]]] : [],
-      ),
+      reactions.flatMap((r, i) => {const value=supplied(c.coefficients,r.id);return value?[[number(value),vars[i]]]:[];}),
       c.op,
       c.rhs,
     );

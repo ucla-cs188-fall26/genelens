@@ -1,0 +1,31 @@
+Actual optimizer observations must come from own supplied dictionary entries,2026-10-27
+
+Genuine source-body regressiond35b8fde: samples constructor/toString with an empty
+SNP.genotypes map were falsely distinguished by inherited JavaScript functions.
+Related actual lookups treated absent reserved-name sequencing coverage/weights or
+metabolic coefficients as inherited values instead of absence/default. No caller
+supplied those values. This is a data-read correctness bug, not a new schema rule.
+Initial1PASS4FAIL129.4785ms. Actual original variants/sequencing/metabolic, original
+list/number/ids/selected execute; Model is explicitly SIMULATED row capture with
+no numerical solve claim. Explicit own reserved-name entries already pass and
+must keep original strict comparisons/coefficient values.
+
+Narrow worker correction reads actual own properties for those dictionaries.
+Variant comparison preserves original undefined and strict-value behavior (no new
+null/NA/missing-token interpretation). Sequencing absent coverage contributes0,
+absent objective weight retains1, explicit own values remain original. Metabolic
+absent coefficient contributes no term, explicit coefficients/bounds unchanged.
+No reserved ID is banned, no input/default/LP cap/solver endpoint is added. Ordinary
+keys, supplied own values and all public input shapes retain their original paths.
+The earlier duplicate-requirement report maximum remains unchanged. Source-only
+actual row tests are not a substitute for reserved-ID real solver/native acceptance.
+
+Focused4files18PASS149.4813ms. Final14files68PASS1146.5074ms,0fail/cancel/skip/todo,
+including new actual fields/parent/ownACK/original population/primer checks. Log
+D:/BioLens-Verification-Archive/audits/v5-optimizer-own-dictionaries-agent-green-
+20261027-c.log. git diff --check PASS. No heavy/server/build/browser/Python. First
+source-edit script failed to match CRLF text and wrote nothing; final exact patch
+normalizes only line endings, Git diff contains8added/18removed logical lines.
+
+Actual numerical/native reserved-ID cases remain an explicit missing gate; source
+proof is not called full all18/26 acceptance. Parent owns serialized runtime lease.
