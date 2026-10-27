@@ -9,6 +9,7 @@ import {createActionStatus} from '../shared/action-status.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createModalSession} from '../shared/modal-session.js';
 import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {workspaceHasMember} from '../shared/workspace-membership.js';
 import {bindFollowLocalCommands} from '../shared/follow-input-intent.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
@@ -19,9 +20,11 @@ import {createConflictResolutionAttempts} from '../src/conflict-resolution-attem
 import {useAdvancedEditScope} from '../src/use-advanced-edit-scope.js';
 import {initialState,applyAction} from '../shared/model.js';
 const {parse}=createRequire(import.meta.url)('@babel/parser'),source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']});
-const declarations=new Map();let factory,opening,historyWriter;
+const declarations=new Map();let factory,opening,historyWriter,closeRecovery;
 function walk(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'){if(node.id.type==='Identifier')declarations.set(node.id.name,node);if(node.id.type==='ObjectPattern'&&node.init?.callee?.name==='createWorkspaceRevisionCommands')factory=node;if(node.id.type==='ArrayPattern'&&node.id.elements[0]?.name==='setHistoryIndex')historyWriter=node;}if(node.type==='JSXOpeningElement'&&node.name?.name==='RecoveryConflictDialog')opening=node;for(const [key,value]of Object.entries(node))if(!['loc','start','end'].includes(key)){if(Array.isArray(value))value.forEach(walk);else if(value&&typeof value==='object')walk(value);}}
 walk(ast);assert.ok(factory&&opening&&historyWriter);
+function findClose(node){if(!node||typeof node!=='object')return;if(node.type==='FunctionDeclaration'&&node.id?.name==='closeRecoveryDialog')closeRecovery=node;for(const [key,value]of Object.entries(node))if(!['loc','start','end'].includes(key)){if(Array.isArray(value))value.forEach(findClose);else if(value&&typeof value==='object')findClose(value);}}
+findClose(ast);assert.ok(closeRecovery);
 const code=node=>source.slice(node.start,node.end),evaluate=expression=>Function('e','with(e){return ('+expression+');}');
 const wrapper=Function('buildWorkspaceRevisionCommands','localCommands','return ('+code(declarations.get('createWorkspaceRevisionCommands').init)+');');
 const factoryCall=evaluate(code(factory.init)),boundNames=factory.id.properties.map(property=>property.value.name);
@@ -29,6 +32,10 @@ const attributes=new Map(opening.attributes.filter(attribute=>attribute.type==='
 const scopeFirst=declarations.get('conflictActorEpoch'),scopeLast=declarations.get('conflictReviewScope');
 const scopeCode=scopeFirst&&scopeLast?source.slice(source.lastIndexOf('const ',scopeFirst.start),scopeLast.end)+';return conflictReviewScope;':null;
 const scopeHook=scopeCode?Function('React','e','const{useSyncExternalStore,useMemo,useRef,useInsertionEffect}=React;with(e){'+scopeCode+'}'):()=>undefined;
+const recoveryFirst=declarations.get('recoveryReadSession'),recoveryLast=declarations.get('recoveryDialogOpening');
+assert.ok(recoveryFirst&&recoveryLast);
+const recoveryCode=source.slice(source.lastIndexOf('const ',recoveryFirst.start),recoveryLast.end)+';'+code(closeRecovery)+';return {closeRecoveryDialog,recoveryReadScope};';
+const recoveryHook=Function('React','e','const{useMemo,useRef,useInsertionEffect}=React;with(e){'+recoveryCode+'}');
 const historyHook=Function('React','e','const{useState}=React;with(e){return ('+code(historyWriter.init)+')[0];}');
 const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText({props:node.props}).trim()===label);
 async function fixture(run){
@@ -39,11 +46,13 @@ async function fixture(run){
  try{await mountedChrome('RecoveryConflictDialog',{},context=>run({...context,f,button:label=>button(context.env,label)}),{useProps:()=>{
   const [historyIndex,rawSetHistoryIndex]=useState(null),conflictHistoryIntent=useRef({}),advancedScopeControls=useRef(null),user={id:'actor'},state=f.work.state,readOnlyProject=false;
   const base={work:f.work,user,state,historyIndex,readOnlyProject,range:{start:2,end:5},bookmarkName:'',bookmarkNameIntent:{current:0},restorePreview:null,...f,workspaceFieldStore,workspaceHasMember,createSettingsSourceGuard,conflictHistoryIntent,advancedScopeControls,rawSetHistoryIndex,surfaceSession:f.authIdentity.current,surfaceActor:user.id,surfaceWorkspace:f.work.id,surfaceGeneration:f.loadGeneration.current,captureModalSession:modalOwner.capture,isCurrentModalSession:modalOwner.isCurrent,committedSceneCardLifetime:sceneRef,sceneCardLifetime:scene,retainedUndo:{},queue:{},accept:value=>f.accepted.push(value),action:()=>assert.fail('conflict uses original resolve route'),setNotice:()=>{},fail:reason=>f.failures.push(reason),setPlaying:()=>{},setModal:next=>{modalOwner.intent();f.modal=next;},setRestorePreview:()=>{},setBookmarkName:()=>{}};
+  base.authPhase='verified';base.declaredSourceVersion=declaredSourceVersion;
   useInsertionEffect(()=>{f.committedDraftAcceptance.current={historyIndex};});
   advancedScopeControls.current=useAdvancedEditScope({owner:scene,work:f.work,actorId:user.id,authSession:f.authIdentity.current,generation:f.loadGeneration.current,historyIndex,selectionIntent:f.selectionIntent,open:false,writeOpen:()=>{},readCurrent:()=>null});
   const setHistoryIndex=historyHook(React,base);f.historySetter=setHistoryIndex;base.setHistoryIndex=setHistoryIndex;
   base.canDispatchWorkspaceRecovery=()=>{const current=f.workRef.current,actor=f.statusIdentity.current?.userId;return !!current&&!!actor&&f.committedDraftAcceptance.current?.historyIndex===null&&f.navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');};
   f.scope=scopeHook(React,base);base.conflictReviewScope=f.scope;const capturedScope=f.scope;base.conflictReferences=React.useMemo(()=>createOwnedConflictReferences({store:f.referenceStore,workspaceId:f.work.id,userId:'actor',isCurrent:()=>capturedScope.isCurrent(capturedScope.owner),storage:()=>f.referenceStorage}),[capturedScope.owner]);
+  const recovery=recoveryHook(React,base);base.closeRecoveryDialog=recovery.closeRecoveryDialog;f.closeRecoveryDialog=recovery.closeRecoveryDialog;
   const make=wrapper(buildWorkspaceRevisionCommands,(commands,names)=>bindFollowLocalCommands(commands,names,()=>{f.follow++;}));base.createWorkspaceRevisionCommands=make;f.commands=factoryCall(base);for(const name of boundNames)base[name]=f.commands[name];
   const actual={};for(const name of ['onResolve','onPrepareConflict','onConfirmConflict','reviewScope','readConflictAttempt','subscribeConflictAttempts','conflictAttemptsSnapshot','onReadConflictStatus','conflictReferences','readOnly','onClose'])if(attributes.has(name))actual[name]=attributes.get(name)(base);
   return {store:createActionStatus(()=>({workspaceId:work.id,userId:'actor'})),identity:{workspaceId:work.id,userId:'actor'},readLocalEntries:()=>[],conflicts:f.work.conflicts,range:base.range,events:f.work.events,...actual};
@@ -68,3 +77,8 @@ test('actual App captured confirmation refuses strict actor retirement, modal AB
 });
 
 test('actual App READ scope retains member inspection while viewer/history cannot issue',()=>fixture(async({f,render})=>{f.work.owner='other';f.work.roles.actor='viewer';assert.equal(f.scope.isCurrent(f.scope.owner),false);assert.equal(f.scope.isReadCurrent(f.scope.owner),true);assert.equal(f.commands.preparePreservedConflict(f.work.conflicts[0],{isReviewCurrent:()=>true}).prepared,false);await act(async()=>f.historySetter(1));assert.equal(f.scope.isCurrent(f.scope.owner),false);assert.equal(f.scope.isReadCurrent(f.scope.owner),true);assert.equal(f.calls.length,0);f.authIdentity.current={phase:'verified',userId:'actor'};assert.equal(f.scope.isReadCurrent(f.scope.owner),false);}));
+
+test('actual guarded recovery Close uses original current read scope and refuses retired session/load/modal callbacks',async()=>{
+ await fixture(async({f})=>{await act(async()=>f.closeRecoveryDialog());assert.equal(f.modal,null);assert.equal(f.calls.length,0);});
+ for(const retire of [f=>{f.authIdentity.current={phase:'verified',userId:'actor'};},f=>{f.loadGeneration.current++;},f=>{f.modalOwner.intent();}])await fixture(async({f})=>{const close=f.closeRecoveryDialog;retire(f);await act(async()=>close());assert.equal(f.modal,'conflicts');assert.equal(f.calls.length,0);});
+});
