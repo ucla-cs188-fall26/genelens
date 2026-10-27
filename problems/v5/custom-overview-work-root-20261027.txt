@@ -1,0 +1,13 @@
+Complete custom overview work precursor2026-10-27
+New pure prepareCustomGeneOverviewWork consumes separately original/projected
+track inputs; caller still must acquire exactnative source/projection and fund
+metadata/scratch/output before running it. No ownership from publicpuredata.
+Cooperative eligibility, originaltracklookup, metadata keycopy, fragmentclip,
+group identity/indexing and fullcoverage bins. Legacy synchronous publichelper
+unchanged. completeGenes retains EVERY scientificfragment; overview.genes keeps
+original4000geometrylimit with explicit omission counts, not silent truncation.
+Root4files18PASS417.4816ms: exactoldhelperoracle mixedwarnings/foreign/unmapped/
+hiddenrecords; actualGFF import/revisiongap/unavailablemap;5001sourcefragmenttail;
+wideunknownmetadata retirement withoutoriginalmutation. Earlier17P447ms retained.
+Actual ownedcustom publication/admission and App consumer stillnext; this pure
+work/sourceevidence alone is not realframe/heap/coldlatency acceptance.
