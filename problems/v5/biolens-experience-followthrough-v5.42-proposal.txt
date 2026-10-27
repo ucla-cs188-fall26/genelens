@@ -1,0 +1,61 @@
+BioLens experience followthrough V5.42 proposal - 2026-10-27
+
+The complete original S01-S26 map in V5.38 remains in force, together with
+V5.39-V5.41 evidence updates. No acceptance threshold, test budget, science,
+resource, source, privacy, device, accessibility or human gate is relaxed.
+This is scoped progress evidence, not a percentage or completion declaration.
+
+S25 original input inventory now has native evidence
+Root reports terminal generic recovery run97332: 8 passed in35.3s. Across both
+layouts it covers actual optimizer input edit -> exact original wrapper export
+-> original tool reopening -> reload recovery, numeric preparation recovery,
+original archives, and cross-form continuity. This is stronger than V5.41's
+pending optimizer inventory state. Original input bytes, ownership/currentness
+and scientific non-submission requirements remain; other tools are not inferred.
+
+S14 actual solver evidence
+Root reports terminal assembly+haplotype run38111:4 passed in17.6s, both layouts,
+real solvers, original analysis ledger and full artifacts, unchanged DNA.
+The earlier assembly-only2 passed in10.1s remains a separate scoped run. These
+results do not prove all18 optimizers or every science/eligibility/export case.
+
+S25 Research source packet866dbf7c
+The actual three Research input producers now mark deliberate raw edits,
+structured updates, imports, example choices and accepted tissue candidates
+in the same original field wrapper. Candidate original receipt checks remain,
+including a separate refusal for a retained stale candidate receipt.
+The inventory enumerates only original18 optimizer plus3 Research declarations,
+with family/kind keys and exact original family-command handoff. It never adopts
+foreign private values or uses a generic arbitrary-source registrar. Optimizer
+example confirmation now marks the actual deliberate input choice after its
+original review/currentness/notification guards; default construction does not.
+This Research packet is held for root review/integration/native verification at
+this snapshot. Final16 source/mounted files82 passed in1713.1363ms. Six real-server
+Research cases are authored and syntax checked only. They are not native passes.
+
+S25 repeated local inventory work
+The same held packet caches fixed metadata summaries, fingerprints and receipts,
+without retaining duplicate scientific strings. Instrumented source controls
+prove repeated unchanged reads touch0 stored wrappers; one original input edit
+reloads only its1 wrapper. A declared cross-tab key invalidates exactly that key;
+foreign keys cause0 reads. Export/handoff still independently checks original
+bytes/receipts; cached presentation is not action authority. Initial cold reads
+still cover all declared originals. No measured native latency or dense-source
+responsiveness follows from these operation-count controls.
+
+Remaining original source and acceptance work
+AF3 and Models use different original field schemas and producer paths. Their
+fields must be classified from actual user actions and declared scope, not by
+guessing that a stored default, auto-linked sequence or recorded result is a user
+draft. Their original payloads, provider consent, original submission identity,
+actor/source/replay guards and exact exports must remain authoritative.
+Research native cases, unknown/unsupported/memory-only and storage/account/
+workspace transitions, device/AT/human recovery journeys remain explicit gates.
+
+LOAD all-origin canonical transcript construction and measured cold/dense
+responsiveness remain substantial work. Full18 optimizer preparation/science/
+results/export and original26 family matrices remain. Latest original full118
+is still6111 passed /7 failed in110285ms. Six extracted-fixture failures have
+targeted corrections; original full-run classifier timeout remains unresolved.
+Its isolated pass32.7s does not explain the full-run SciPy import timeout, and
+there is no fresh full-suite green result at this checkpoint.
