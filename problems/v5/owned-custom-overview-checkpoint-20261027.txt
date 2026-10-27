@@ -1,0 +1,34 @@
+Owned custom overview source checkpoint — 2026-10-27
+
+Producer/App chain: ec0c71db -> 776c1e64.
+Prerequisites already in root: 376194e0 and 918bba2c (pure cooperative helpers).
+Private cherry aliases 61110b7e/dca4d615 must not be replayed into root.
+
+Source/light command:
+node --test tests/owned-custom-gene-overview.test.js tests/custom-gene-overview-work.test.js tests/custom-gene-bin-work.test.js tests/owned-workspace-import-projection.test.js tests/disabled-canonical-startup-mounted.test.js tests/genomic-context-source-status.test.js tests/custom-gene-renderers-mounted.test.js
+29 pass, 0 fail, 1099.0541 ms.
+Audit: D:/BioLens-Verification-Archive/audits/v5-owned-custom-overview-source-20261027-e.log
+
+The actual native workspace certificate and each original per-track import
+projection are separately acquired. Source aliases, controller metadata,
+enumeration, census/coercion scratch and complete output are admitted before
+their associated allocations. Every original fragment remains in completeGenes;
+only the existing individual geometry list retains its original 4000 limit.
+Original bins use all fragments, preserve gaps and duplicate source semantics.
+
+Tests exercise 5001 fragments with scientific tail and 1001 geometry omissions;
+actual parsed GFF plus edited coordinate-map gaps, original source hash and
+110-deep unknown metadata; clone/wrong actor rejection; mid-census retirement;
+real output capacity waiting with no ready/partial publication and exact abort
+refund; and the actual App expression with real native producer/mounted hook.
+Analysis/view wrappers preserve source identity, disabled cleanup refunds to raw
+source baseline, and changed original source publishes changed evidence.
+
+App staging: until exact native/per-track qualification is admitted, existing
+unsupported paths remain intact. Once admitted, pending/refused output explicitly
+passes null and cannot run synchronous fallback. Actual renderers distinguish
+null from undefined, and context presents unavailable rather than empty-ready.
+Nonarray original track.features compatibility remains an unadmitted legacy
+path; this checkpoint does not declare that shape or draft/history/ACK/socket
+event/member origins complete. Integrated native browser checks remain required.
+No build, server, browser, Python or full suite was launched by this agent.
