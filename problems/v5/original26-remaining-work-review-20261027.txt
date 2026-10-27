@@ -164,3 +164,12 @@ Parallel-review: this all26 source review and source-light coherent control/scie
 fixes. Tests may parallelize only independent light/source cohorts; provider/large
 classifier/browser lease conflicts and resource accounting remain explicit. No
 agent may convert unrun/failed evidence to completion or expand retries/deadlines.
+
+POST-REVIEW ROOT UPDATE (arrived after initial document freeze)
+Root integrated fixture packet as d5db7dc3; exact3 root tests10 PASS328ms.
+Root reports fresh actual preset/Models strict12 PASS31.3s; this supersedes the
+S06 statement that its concrete preset correction is still unimplemented. Preserve
+its broader device/representation/continuity gates; exact root preset receipt owns
+the source pin, not this earlier source snapshot. Full120 now running session59970
+on d5db7dc3 with original selection/deadline, explicit Python/stageStartup1; no
+terminal result yet. Runtime freeze: no agent server/browser/build/Python/heavy.
