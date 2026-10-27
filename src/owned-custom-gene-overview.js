@@ -47,13 +47,14 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
   // traversal. Original nested metadata remains aliased under captured leases.
   const D=input.counts.bytes,H=input.counts.maxDepth;
   census=await reserve({...estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(H,tracks.length,8)}).reservation,transientBytes:sum(integer(16*D*H),4096)});
-  let rows=0,keys=0,identityUnits=0,sourceRows=0;
+  let rows=0,keys=0,identityUnits=0,warningUnits=0,sourceRows=0;
   const units=value=>typeof value==='string'?value.length:value!==null&&typeof value==='object'?integer(16*D*H):32;
-  for(const track of tracks)for(const feature of track.features){await step('working-overview-output-census');sourceRows++;const mapped=Array.isArray(feature.mappedSegments)?feature.mappedSegments:null,count=mapped?mapped.length:1;rows=sum(rows,count);const featureKeys=Reflect.ownKeys(Object(feature)).length;let pieceKeys=0;
+  for(const track of tracks){await step('working-overview-warning-census');warningUnits=sum(warningUnits,integer(2*units(track.label||track.id)),units(track.error),256);}
+  for(const track of tracks)for(const feature of track.features){await step('working-overview-output-census');sourceRows=sum(sourceRows,1);const mapped=Array.isArray(feature.mappedSegments)?feature.mappedSegments:null,count=mapped?mapped.length:1;rows=sum(rows,count);const featureKeys=Reflect.ownKeys(Object(feature)).length;let pieceKeys=0;
    if(mapped)for(const piece of mapped){await step('working-overview-piece-census');pieceKeys=sum(pieceKeys,Reflect.ownKeys(Object(piece)).length);}
    keys=sum(keys,integer(count*(featureKeys+24)),pieceKeys);identityUnits=sum(identityUnits,integer(count*sum(units(track.id),units(feature.sourceRecordId||feature.id),128)));
   }
-  const retainedRows=sum(integer(16*rows),keys,integer(16*tracks.length),2048),retainedBytes=sum(integer(1024*rows),integer(64*keys),integer(4*identityUnits),integer(512*tracks.length),65536);
+  const retainedRows=sum(integer(16*rows),keys,integer(16*tracks.length),2048),retainedBytes=sum(integer(1024*rows),integer(64*keys),integer(4*identityUnits),integer(4*warningUnits),integer(512*tracks.length),65536);
   derived=await reserve({readers:0,transientBytes:sum(retainedBytes,integer(16*D*H),integer(8*identityUnits),integer(64*keys)),retainedBytes,rowSlots:sum(retainedRows,integer(16*rows),integer(4*sourceRows)),keySlots:sum(integer(2*keys),integer(16*rows),128)});
   check();const work=prepareCustomGeneOverviewWork(state,original,tracks,{},createProjectionWorkScope({workQuantum,isCurrent:current}));let output;
   try{for(;;){check();const next=work.next();check();if(next.done){output=next.value;break;}await wait(schedule(next.value),controller.signal);}}finally{work.return();}
