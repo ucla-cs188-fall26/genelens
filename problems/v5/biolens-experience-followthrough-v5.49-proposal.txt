@@ -1,0 +1,72 @@
+﻿BioLens experience followthrough V5.49 proposal - 2026-10-27
+
+All original S01-S26 requirements/acceptance in V5.38 remain unchanged. V5.39-
+V5.48 retain historical evidence. These are current scoped findings, not a full
+completion percentage or relaxation of science, source/privacy, resource,
+performance/deadline, device/AT/platform or human requirements.
+
+Full-suite boundary remains explicit
+Root full121 IMPORT diagnostic:6318 tests/6315PASS3FAIL97.677s. The classifier
+passed28.087s under import observation, which perturbs execution; ordinary cold
+full-run classifier timeout acceptance remains unresolved. Three mocked native-
+observer cleanup fixtures lacked the new target observer and were corrected with
+actual cleanup behavior retained: targeted11PASS107ms. This targeted correction
+is not a new all-green ordinary full run. Prior full120/full119 failures remain.
+
+Ordinary browser acceptance already earned, narrowly
+The original2 pending raw-fragment journeys pass11.3s after stable original form
+order fixes Return targeting. Cue2 is adjacent to Run, physical Return focuses
+Maximum7 without applying JSON, Update reduces2to1, invalid coverage stays and
+original mode/full tool-unmount retention/no-job assertions pass. Both original
+screenshots were visually reviewed: explanation and Return remain visible when
+the source controls are offscreen. Original12 responsive preset/Models cases and
+8 transcript-wheel/raw-fragment cases retain their recorded scoped passes.
+No all18 scientific/native or all-origin LOAD claim follows from those cases.
+
+Expanded original producer inventory and direct mounted proof
+All current structured raw producers now have source-backed metadata comparison:
+guide scalar/dataset, generic optimizer scalars/original rows, Primer, codon
+preferences/forbidden occurrences, metabolic stoichiometry/constraint fields,
+sequencing presence/weights/coverage and breeding uniform-map fields. Original
+parsed display values and existing private raw fields are compared; scientific
+validity/defaults and Run policies are unchanged. Equivalent numeric spellings,
+including signed zero, are display-equivalent; invalid or cleared existing values
+stay pending. Primer valid changes already apply on edit, so cue copy says use
+Update where shown. Knockout membership and guide links expose selection plus
+immediate explicit actions, not staged text; selection itself is not pending.
+AncestryInputReview has no separate raw input controls. This is source inventory,
+not evidence that every field/role/history/scientific workflow is accepted.
+
+Append drafts now have a coherent acknowledgment lifecycle
+Original read, paired read+weight, parent identity/haplotypes, forbidden-string
+and additive-coverage text count while staged. They clear only after explicit
+append receives the actual original private writer ACK. Guards require current
+actor/source capture, exact current input and ownership receipts, actual expected
+input bytes, same private edit token and exact original form-record identity.
+Only submitted draft keys clear; unrelated fields and scientific unknown bytes
+remain. Async notifications are supported. Rejected/readonly submission and newer
+raw edits, including same-value ABA, cannot be cleared by an older acknowledgment.
+This changes no solver input except the existing explicit action, introduces no
+scientific store/default/permission and never silently runs or applies drafts.
+Nine actual producer/metadata/receipt mounted files:46PASS1658.0749ms. Controlled
+native-host focus remains source/mounted evidence, not browser/AT proof.
+
+New ordinary browser selection is pending at this checkpoint
+Root integrated the append lifecycle and authored additions to the SAME existing
+5 real append journeys in both layouts: assembly1to0, haplotype2to0, breeding5to2,
+codon2to1 and sequencing2to1 pending counts, submitted field clearing, unrelated
+unfinished drafts retained. Original actual solver/artifact/scientific assertions
+remain and no extra solver jobs were added. Root fresh build30523 is live, then
+plans18 cases: original append10, transcript6 and raw-fragments2. These are not
+terminal or passed here. New socket initial-source/capacity/fallback work is part
+of that head; earlier source/browser results do not establish this newer head.
+
+Remaining intuition priorities
+Use original task-specific controls for Return, retain honest exact source and
+camera-vs-genomic scale explanations, and inspect the resulting actual append
+screenshots/ordinary actions before broad acceptance. Keep narrow control layout,
+nonvisual/keyboard/AT operation and real human task comprehension separate from
+Chromium geometric passes. The all26 review remains the remaining-scope map;
+provider/model efficacy, all18 scientific gates, complete role/history/reload/
+privacy/resource and all-origin performance/device/AT/human matrices still need
+their own original direct current acceptance evidence.
