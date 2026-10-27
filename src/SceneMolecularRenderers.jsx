@@ -298,8 +298,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
   const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,excludeGenes:providedTranscriptPreparation!==undefined,maximaById:true,scheduler:projectionScheduler});
   const projectedTracks=stagedEvidence.tracks;
+  const preparedGenePresentation=useMemo(()=>({models:providedTranscriptPreparation?.models??[],gates:null}),[providedTranscriptPreparation?.models]);
   const genePresentation=useMemo(()=>{
-    if(providedTranscriptPreparation!==undefined)return {models:providedTranscriptPreparation?.models??[],gates:null};
+    if(providedTranscriptPreparation!==undefined)return preparedGenePresentation;
     const genes=[],sourceGates=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes")){
       const sourceRecords=[...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary').map(feature=>({...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:feature[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]}));
@@ -309,9 +310,10 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     }
     const gates=new Map();for(const [key,values]of sourceGates){let gate=stagedEvidence.viewportGate;for(const value of values)gate=combinedPresentationGate(value,gate);gates.set(key,gate);}
     return {models:mergeTranscriptDisplayRecords(genes).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)),gates};
-  },[projectedTracks,min,max,stagedEvidence.viewportGate,providedTranscriptPreparation]);
+  },[projectedTracks,min,max,stagedEvidence.viewportGate,providedTranscriptPreparation===undefined,preparedGenePresentation]);
   const geneMarkers=genePresentation.models;
-  const transcriptProjectionGate=useMemo(()=>model=>providedTranscriptPreparation?.membership?.gateFor(model,stagedEvidence.viewportGate)??genePresentation.gates?.get(transcriptSourceIdentity(model))??stagedEvidence.viewportGate,[providedTranscriptPreparation,genePresentation,stagedEvidence.viewportGate]);
+  const transcriptMembership=providedTranscriptPreparation?.membership;
+  const transcriptProjectionGate=useMemo(()=>model=>transcriptMembership?.gateFor(model,stagedEvidence.viewportGate)??genePresentation.gates?.get(transcriptSourceIdentity(model))??stagedEvidence.viewportGate,[transcriptMembership,genePresentation,stagedEvidence.viewportGate]);
   const displayedGenes=useMemo(()=>providedTranscriptPreparation?.displayed??prioritizeTranscripts(geneMarkers,selectedFeature,6),[providedTranscriptPreparation,geneMarkers,selectedFeature]);
   const transcriptModels=providedTranscriptPreparation?.models??canonicalTranscriptModels??geneMarkers;
   const transcriptPartsOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,geneMarkers]);
