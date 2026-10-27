@@ -9,6 +9,6 @@ export function useStructuredOptimizerDraft({componentKey,input,owner,userId,sou
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&inputScope?.isCurrent?.()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true);}
  function save(next){if(!current())return;const value={...next,owner:lifetime,token:fragmentBuffer?.editToken||local.token||{}};if(fragmentBuffer)fragmentBuffer.write(componentKey,value);else setLocalStored(value);}
  function change(patch){save({...local,...patch,error:null});}
- function publishInputDraft(text){if(current()&&text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});}
+ function publishInputDraft(text,{clear=[]}={}){if(!current()||text===input||delegate.current?.owner!==lifetime)return;const record=fragmentBuffer?.read(componentKey),editToken=fragmentBuffer?.editToken||local.token,result=delegate.current.onChange(text,current,{primerEditToken:editToken});const finish=()=>fragmentBuffer?.clearCommitted?.(componentKey,record,clear,text,editToken);if(clear.length){if(result&&typeof result.then==='function')result.then(finish,()=>{});else finish();}return result;}
  return {local,current,save,change,publishInputDraft,available};
 }

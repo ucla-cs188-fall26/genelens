@@ -18,5 +18,8 @@ export function useOptimizerFragmentBuffer({workspaceId,panelScope,kind,input,us
  function write(name,value){if(!current()||store.value(entries.input)!==input)return;const previous=valid(),data={epoch,sourceKey,sequence:workingSequence,inputReceipt:store.receipt(entries.input),ownershipReceipt:store.receipt(entries.ownership),editToken:previous?.editToken??(value?.token&&typeof value.token==='object'?value.token:{}),forms:{...previous?.forms,[name]:value}},next={};fragments.set(next,data);store.set(entries.buffer,next);}
  // Called only inside binding's verified original writer publication bracket.
  function acknowledge(editToken){const data=original(true);if(!data||data.editToken!==editToken)return;const next={};fragments.set(next,{...data,inputReceipt:store.receipt(entries.input),ownershipReceipt:store.receipt(entries.ownership)});store.set(entries.buffer,next);}
- return {read,write,acknowledge,currentEditToken:()=>valid()?.editToken,editToken:valid()?.editToken,token};
+ // Clear only an explicitly submitted append draft after the actual original
+ // private writer ACK. A newer form record, actor/source or input receipt wins.
+ function clearCommitted(name,record,keys,text,editToken){const data=original(true);if(!record||!data||data.editToken!==editToken||data.forms[name]!==record||!store.receiptCurrent(data.inputReceipt)||!store.receiptCurrent(data.ownershipReceipt)||store.value(entries.input)!==text)return false;const form={...record};for(const key of keys)delete form[key];const next={};fragments.set(next,{...data,forms:{...data.forms,[name]:form}});store.set(entries.buffer,next);return true;}
+ return {read,write,acknowledge,clearCommitted,currentEditToken:()=>valid()?.editToken,editToken:valid()?.editToken,token};
 }
