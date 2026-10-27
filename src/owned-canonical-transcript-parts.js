@@ -7,6 +7,7 @@ import {estimateTranscriptEnumeration} from './owned-transcript-catalogue-prepar
 import {createEvidencePayloadOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
 
 const abort=()=>new DOMException('Canonical transcript parts retired.','AbortError');
+const publications=new WeakMap();
 const unavailable=()=>Object.assign(Error('Original owned canonical transcript model is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Transcript part accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
 const sum=(...values)=>integer(values.reduce((total,value)=>total+integer(value),0));
@@ -36,6 +37,7 @@ export async function prepareOwnedCanonicalTranscriptParts(catalogue,feature,{sc
    if(typeof value==='object')coercionUnits=sum(coercionUnits,units(value));return 32;
   };
   let T=0;for(const value of [raw.exonStarts,raw.exonEnds,raw.blockStarts,raw.blockSizes])T=sum(T,await list(value));
+  const rawListEntries=T;
   if(model?.exons)T=Array.isArray(model.exons)?model.exons.length:1;else if(feature.structuralAnnotation?.format==='bigGenePred')T=Array.isArray(feature.structuralAnnotation.exons)?feature.structuralAnnotation.exons.length:1;
   const rawCoding=model?.cdsSegments,rawStops=model?.stopCodonSegments||[],rawMaps=feature.mappedSegments,C=Array.isArray(rawCoding)?rawCoding.length:1,S=Array.isArray(rawStops)?rawStops.length:1,M=Array.isArray(rawMaps)?rawMaps.length:1;
   for(const value of [model?.cdsStart??raw.cdsStart,model?.cdsEnd??raw.cdsEnd])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));
@@ -59,7 +61,17 @@ export async function prepareOwnedCanonicalTranscriptParts(catalogue,feature,{sc
   const output=await run(prepareTranscriptContextPartsWork(feature,createProjectionWorkScope({workQuantum,isCurrent:()=>!controller.signal.aborted})),{check,signal:controller.signal,schedule});
   for(const part of output.segments){await step('parts-output-freeze');if(part.anchor)Object.freeze(part.anchor);if(part.details){for(const key of ['source','exon','sourceSegment','phaseSource'])if(part.details[key])Object.freeze(part.details[key]);Object.freeze(part.details);}Object.freeze(part);}
   for(const part of output.parts){await step('parts-output-freeze');Object.freeze(part);}Object.freeze(output.segments);Object.freeze(output.parts);Object.freeze(output);check();
-  const counts=Object.freeze({exonUpperBound:T,codingSegments:coding.length,stopSegments:stops.length,partUpperBound:pieces,parts:output.parts.length,textUnits,coercionUnits});pin=derivedTicket.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(derivedTicket);derivedTicket=null;finish(censusTicket);censusTicket=null;finish(enumerationTicket);enumerationTicket=null;finish(controlTicket);controlTicket=null;
-  let released=false;const heldSupport=support,heldOwnership=ownership;const result=Object.freeze({model:feature,parts:output.parts,segments:output.segments,counts,isCurrent(){let ready=false;try{ready=!released&&current()&&isEvidencePayloadOwnership(heldOwnership,scope);}catch{}if(!ready)controller.abort();return ready;},release(){if(released)return;released=true;controller.abort();heldOwnership.release();heldSupport.release();}});if(!result.isCurrent()){result.release();throw abort();}transferred=true;return result;
- }finally{signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);pin?.release();finish(derivedTicket);finish(censusTicket);finish(enumerationTicket);finish(controlTicket);if(!transferred){ownership?.release();support?.release();}}
+  const counts=Object.freeze({exonUpperBound:T,rawListEntries,sourceBytes:D,sourceDepth:H,codingSegments:coding.length,stopSegments:stops.length,partUpperBound:pieces,parts:output.parts.length,textUnits,coercionUnits});pin=derivedTicket.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(derivedTicket);derivedTicket=null;finish(censusTicket);censusTicket=null;finish(enumerationTicket);enumerationTicket=null;finish(controlTicket);controlTicket=null;
+  let released=false,consumers=1;const heldSupport=support,heldOwnership=ownership;
+  const close=()=>{if(--consumers)return;signal?.removeEventListener('abort',stop);heldSupport.retirementSignal.removeEventListener('abort',stop);heldOwnership.release();heldSupport.release();};
+  const result=Object.freeze({model:feature,parts:output.parts,segments:output.segments,counts,isCurrent(){let ready=false;try{ready=!released&&current()&&isEvidencePayloadOwnership(heldOwnership,scope);}catch{}if(!ready)controller.abort();return ready;},release(){if(released)return;released=true;controller.abort();close();}});
+  publications.set(result,{scope,result,enumerationBounds:input.enumerationBounds,async acquire({signal:childSignal}={}){
+   check();if(released)throw abort();const estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});let wrapper;
+   const stopped=new AbortController(),cancel=()=>stopped.abort();controller.signal.addEventListener('abort',cancel);childSignal?.addEventListener('abort',cancel);if(controller.signal.aborted||childSignal?.aborted)cancel();
+   try{await wait(ticket.ready,stopped.signal);check();if(released||childSignal?.aborted)throw abort();wrapper=ticket.retain({token:Object.freeze({}),cost:estimate.retainedCost});consumers++;let closed=false;return Object.freeze({model:feature,parts:output.parts,segments:output.segments,counts,enumerationBounds:input.enumerationBounds,retirementSignal:controller.signal,isCurrent:()=>!closed&&!childSignal?.aborted&&result.isCurrent(),release(){if(closed)return;closed=true;wrapper.release();close();}});}finally{controller.signal.removeEventListener('abort',cancel);childSignal?.removeEventListener('abort',cancel);finish(ticket);}
+  }});
+  if(!result.isCurrent()){result.release();throw abort();}transferred=true;return result;
+ }finally{pin?.release();finish(derivedTicket);finish(censusTicket);finish(enumerationTicket);finish(controlTicket);if(!transferred){signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);ownership?.release();support?.release();}}
 }
+
+export function readOwnedCanonicalTranscriptParts(parts,scope){const record=publications.get(parts);return record&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.result.isCurrent()?Object.freeze({counts:record.result.counts,acquire:record.acquire}):null;}

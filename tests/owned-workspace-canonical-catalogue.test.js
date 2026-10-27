@@ -14,6 +14,7 @@ import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-jso
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.js';
+import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-transcript-geometry.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
@@ -75,9 +76,12 @@ test('full-catalogue tail model keeps complete original parts independently of v
 },{count:2}));
 
 test('full parts retain every exon in a multi-exon model',()=>fixture(async f=>{
- const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let parts;
- try{const model=catalogue.models[0];parts=await prepareOwnedCanonicalTranscriptParts(catalogue,model,options(f));assert.deepEqual(parts.parts,transcriptContextParts(model));assert.deepEqual(parts.segments,transcriptDisplaySegments(model));assert.ok(parts.parts.length>=129);assert.ok(parts.counts.partUpperBound>=parts.parts.length);}
- finally{parts?.release();catalogue.release();}
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let parts,geometry;
+ try{const model=catalogue.models[0];parts=await prepareOwnedCanonicalTranscriptParts(catalogue,model,options(f));assert.deepEqual(parts.parts,transcriptContextParts(model));assert.deepEqual(parts.segments,transcriptDisplaySegments(model));assert.ok(parts.parts.length>=129);assert.ok(parts.counts.partUpperBound>=parts.parts.length);
+  geometry=await prepareOwnedCanonicalTranscriptGeometry(parts,{...options(f),min:0,max:512,includeGeneExonCounts:true});assert.equal(geometry.parts.length,parts.parts.length);assert.ok(geometry.geometryParts.length>=129);assert.equal(geometry.visibleExons,128);assert.equal(geometry.parts[0],parts.parts[0]);await assert.rejects(prepareOwnedCanonicalTranscriptGeometry({...parts},{...options(f),min:0,max:512}),{name:'UnpreparableInputError'});
+  parts.release();assert.equal(geometry.isCurrent(),false);catalogue.release();f.owner.forgetCurrent();assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+ }
+ finally{geometry?.release();parts?.release();catalogue.release();}assert.deepEqual(f.governor.diagnostics().used,zero);
 },{count:1,configure(track){const feature=track.features[0];feature.end=512;Object.assign(feature.details,{txEnd:512,cdsEnd:512,exonStarts:Array.from({length:129},(_,n)=>n*3).join(','),exonEnds:Array.from({length:129},(_,n)=>n*3+2).join(',')});}}));
 
 test('retirement during full parts census publishes no partial parts and refunds its own allocations',()=>fixture(async f=>{
@@ -105,8 +109,8 @@ test('committed native hook preserves full source across pan and retires every c
  function Probe(props){value=useOwnedWorkspaceCanonical(props);return null;}
  const render=async patch=>act(async()=>root.render(React.createElement(Probe,{workspace:f.workspace,publicationOwner,min:0,max:10,scheduler,workQuantum:8,...patch})));
  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});assert.equal(value.status,'ready');const catalogue=value.catalogue,models=value.sourceModels,old=value,model=models.at(-1);let parts;
-  await act(async()=>{parts=await value.prepareParts(model);});assert.deepEqual(parts.parts,transcriptContextParts(model));
-  await render({min:32,max:42});assert.equal(value.status,'ready');assert.equal(value.catalogue,catalogue);assert.equal(value.sourceModels,models);assert.equal(old.isCurrent(),false);assert.equal(parts.isCurrent(),true,'pan does not retire complete source parts');
+  let geometry;await act(async()=>{parts=await value.prepareParts(model);geometry=await value.prepareGeometry(parts);});assert.deepEqual(parts.parts,transcriptContextParts(model));assert.equal(geometry.isCurrent(),true);
+  await render({min:32,max:42});assert.equal(value.status,'ready');assert.equal(value.catalogue,catalogue);assert.equal(value.sourceModels,models);assert.equal(old.isCurrent(),false);assert.equal(parts.isCurrent(),true,'pan does not retire complete source parts');assert.equal(geometry.isCurrent(),false,'pan retires separately owned geometry');geometry.release();
   await render({workspace:{...f.workspace}});assert.equal(value.status,'unavailable');assert.equal(parts.isCurrent(),false);await assert.rejects(old.prepareParts(model),{name:'AbortError'});assert.equal(catalogue.isCurrent(),false);parts.release();
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:2}));

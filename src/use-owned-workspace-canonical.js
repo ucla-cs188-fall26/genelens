@@ -1,8 +1,10 @@
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport} from './owned-workspace-canonical-catalogue.js';
 import {prepareOwnedCanonicalTranscriptParts} from './owned-canonical-transcript-parts.js';
+import {prepareOwnedCanonicalTranscriptGeometry} from './owned-canonical-transcript-geometry.js';
 
 const empty=Object.freeze([]);
+const partHandles=new WeakMap();
 /** Committed native-source producer lifecycle. A viewport never retires the full
  * source; replacing the actual source retires its viewport and all part demands.
  * This hook does not certify mixed/reference/history projections by resemblance.
@@ -28,12 +30,12 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
  const actualSource=sourceResult?.source===source?sourceResult:null;
  useLayoutEffect(()=>{
   if(actualSource?.status!=='ready')return;
-  const controller=new AbortController(),captured={view,projection:null};viewRuntime.current=captured;setViewResult({view,status:'pending'});
+  const controller=new AbortController(),captured={view,projection:null,geometries:new Set()};viewRuntime.current=captured;setViewResult({view,status:'pending'});
   const current=()=>committedView.current===view&&viewRuntime.current===captured&&!controller.signal.aborted&&actualSource.catalogue.isCurrent();
   prepareOwnedCanonicalViewport(actualSource.catalogue,{scope:actualSource.captured.scope,min,max,isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(projection=>{
    if(!current()){projection.release();return;}captured.projection=projection;setViewResult({view,status:'ready',projection});
   },error=>{if(current())setViewResult({view,status:'unavailable',error});});
-  return()=>{controller.abort();if(viewRuntime.current===captured)viewRuntime.current=null;captured.projection?.release();};
+  return()=>{controller.abort();if(viewRuntime.current===captured)viewRuntime.current=null;for(const geometry of captured.geometries)geometry.release();captured.geometries.clear();captured.projection?.release();};
  },[view,actualSource,scheduler,workQuantum]);
  const actualView=viewResult?.view===view?viewResult:null;
  return useMemo(()=>{
@@ -47,7 +49,15 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
     const parts=await prepareOwnedCanonicalTranscriptParts(catalogue,model,{scope:captured.scope,isCurrent:current,signal,...(scheduler?{schedule:scheduler}:{}),workQuantum});
     if(!current()){parts.release();throw new DOMException('Canonical source retired.','AbortError');}
     // Wrapped release removes the demand from the actual committed source owner.
-    let released=false;const owned=Object.freeze({...parts,release(){if(released)return;released=true;captured.parts.delete(owned);parts.release();}});captured.parts.add(owned);return owned;
+    let released=false;const owned=Object.freeze({...parts,release(){if(released)return;released=true;captured.parts.delete(owned);parts.release();}});partHandles.set(owned,{parts,source:captured});captured.parts.add(owned);return owned;
+   },
+   async prepareGeometry(partHandle,{signal,includeGeneExonCounts=false}={}){
+    const handle=partHandles.get(partHandle),viewport=viewRuntime.current;
+    const available=()=>current()&&committedView.current===view&&viewRuntime.current===viewport&&viewport?.view===view&&partHandle.isCurrent();
+    if(handle?.source!==captured||!available())throw new DOMException('Canonical geometry viewport retired.','AbortError');
+    const geometry=await prepareOwnedCanonicalTranscriptGeometry(handle.parts,{scope:captured.scope,min,max,includeGeneExonCounts,isCurrent:available,signal,...(scheduler?{schedule:scheduler}:{}),workQuantum});
+    if(!available()){geometry.release();throw new DOMException('Canonical geometry viewport retired.','AbortError');}
+    let released=false;const owned=Object.freeze({...geometry,release(){if(released)return;released=true;viewport.geometries.delete(owned);geometry.release();}});viewport.geometries.add(owned);return owned;
    }
   });
  },[source,view,actualSource,actualView,enabled,scheduler,workQuantum]);
