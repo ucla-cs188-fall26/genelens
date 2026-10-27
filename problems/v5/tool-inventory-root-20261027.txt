@@ -1,0 +1,16 @@
+V5 generic Recovery root integration 2026-10-27
+Integratedc52193dc->42839c2c into actual App shared provider. Declared18 original
+optimizer key reads, actor/epoch/scope receipts, exact stored-wrapper exports,
+memory-only separate export and original guarded design.kind handoffs.
+Legacy/unclassified/unsupported records explicitly partial; defaults use actual
+initializer provenance, not scientific text equality. No job/annotation authority
+from origin metadata. Preserve raw unknown wrapper fields and actual source guards.
+Merge retained private fragment ownACK and automatic derived writer marker plus
+existing codon/motif lossless source updates. No duplicated scientific payload.
+Root15files83PASS1398.3894ms; canvas+literal conflict2files12PASS2181.0736ms.
+Reviewed App eight-line recovery handoff/availability delta; Canvas/context/dock
+expressions unchanged, updatedApppin08360b50e0e255b98cb488efb02bb8ac76d29cd4.
+Fresh build31.59s exit0 with retained largechunk warning.
+Native8cases running v5-root-tool-inventory-native-20261027-a; pending not passed.
+Other tool producer classifications, inventory typing responsiveness, allorigin
+loading and original26/performance/device/AT/human gates remain open.
