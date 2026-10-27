@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
-for(const layout of ['studio','immersive'])test(`${layout}: saved custom source activates owned transcripts and exposes the complete tail model`,async({page})=>{
+for(const layout of ['studio','immersive'])for(const width of [1440,760,390])test(`${layout} ${width}: saved custom source activates owned transcripts and exposes the complete tail model`,async({page})=>{
+ await page.setViewportSize({width,height:1000});
  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED complete transcript source'}}));
  const features=Array.from({length:13},(_,index)=>{const start=index*10,count=index===12?129:2,starts=Array.from({length:count},(_,part)=>start+part*3),ends=starts.map(value=>value+2),end=ends.at(-1);return {id:'gene-'+index,name:'SIMULATED gene '+index,start,end,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:end,exonStarts:starts.join(',')+',',exonEnds:ends.join(',')+',',cdsStart:start,cdsEnd:end}};});
  for(const [type,payload]of [['load',{genome:'custom',chrom:'seq',start:0,sequence:'ACGT'.repeat(250),source:'SIMULATED',tracks:[{id:'original-genes',kind:'genes',features}]}],['view',{center:300,span:600,sceneLevel:'sequence',geneView:false,dockOpen:false}]])work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}}))).workspace;

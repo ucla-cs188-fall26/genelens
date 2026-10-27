@@ -46,3 +46,13 @@ annotations/tracks unchanged; noanalysis/edit/annotationevents orpageerrors.
 Both actualforwarding fixes necessary; originalfailed-a/-b logs remainfailed.
 This verifies actualsavedcustomUI source/consumerpath, not allorigins/native
 referenceproviders/coldperformance/device/AT/human/final26completion.
+Count-only chooser race correction2026-10-27
+Rootb0c522ef integrates standalonec5daccc6. Presentation publishes stable per-
+operation membership and cached per-model/local gates; Molecule preparation/
+projection gate identities depend on stable model/membership values rather than
+whole count snapshots. Actualsource/intent/localgate retirement checks retained.
+Author held realnativecertificate+funded13modelprogress+actualgene/authorityhook
+regression red0P1F381.9334ms, green1P394.2734ms; root6files44PASS2767.5734ms.
+Native original desktop journey retained, now additionally runs760/390widths
+bothlayouts (six explicitcases,0retries) to exercise fallback/Inspector geometry.
+No assertion removed ordeadlinechanged. Freshbuild/nativepending.
