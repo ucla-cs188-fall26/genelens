@@ -22,3 +22,8 @@ explicit same Python and diagnostic1,1PASS32755.2406ms (whole test process).
 No assertion/deadline/retry/model/science changes, no prewarm. This differs from
 full concurrent suite and does NOT resolve its reproduced timeout. Original full
 failure retained. Delays during SciPy import remain under investigation.
+Post118 conflict fixture repair root6aa397ba: actual guarded recovery read owner
+and Close scope mounted, no unconditional authority stub. Original fivecases
+unchanged +actual Close success/session-load-modal retirement control.
+Threefiles19PASS1659.5198ms. Full118 six fixture failures now individually
+corrected/targeted passing; no retroactive fullgreen claim.
