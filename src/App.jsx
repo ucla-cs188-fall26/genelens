@@ -176,6 +176,7 @@ import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/an
 import {savedAnnotationCard} from './saved-annotation-card.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
+import {useOwnedCustomGeneOverview,matchesNativeWorkingOverviewState} from './use-owned-custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import {createSavedRegionCopyOriginal} from './saved-region-copy-original.js';
 import {useSavedRegionScope} from './use-saved-region-scope.js';
@@ -540,7 +541,9 @@ export default function App() {
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
   },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
-  const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
+  const ownedWorkingOverviewCandidate=['chromosome','genome'].includes(sceneLevel)&&state.genome==='custom'&&historyIndex===null&&!draftPending&&matchesNativeWorkingOverviewState(work,state)&&!!publicationOwner?.readSupport(work);
+  const ownedWorkingOverview=useOwnedCustomGeneOverview({workspace:work,publicationOwner,enabled:ownedWorkingOverviewCandidate});
+  const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?ownedWorkingOverview.sourceAdmitted?ownedWorkingOverview.overview:customGeneOverview(sceneState):null,[sceneLevel,ownedWorkingOverview.sourceAdmitted,ownedWorkingOverview.overview,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
   const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
   const inkSourceOwner=useMemo(()=>({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,session:captureModalSession()}),[referenceAuthority,loadGeneration.current,historyIndex,modal]);
   const currentInkConnection=()=>referenceAuthority.isCurrent()&&modal==='annotations'&&isCurrentModalSession(inkSourceOwner.session)&&loadGeneration.current===inkSourceOwner.generation&&committedDraftAcceptance.current?.historyIndex===inkSourceOwner.historyIndex&&workspaceHasMember(workRef.current,referenceAuthority.actorId);
