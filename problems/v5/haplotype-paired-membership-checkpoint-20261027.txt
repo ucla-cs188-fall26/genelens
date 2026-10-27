@@ -33,3 +33,14 @@ Final16files92PASS1386.9935ms,0fail/cancel/skip/todo. Log D:/BioLens-Verificatio
 audits/v5-haplotype-membership-agent-green-20261027-f.log. No heavy/server/build/
 Python/browser run. Further original18 inputs/source/QC/provenance acceptance
 remain separate; no claim all18 or all original26 complete.
+
+Additive e2e/v5-haplotype-read-membership.spec.js authored2layouts: explicit paired
+append, pending weight removal refusal/explicit discard, exact paired selected
+removal, existing weight edit, unrelated incomplete ploidy retention, exact raw
+input export, actual HiGHS Run. Independent two fully observed positive-weight
+reads fit two phased haplotypes with nonnegative lowerbound0: check exact recovered
+haplotypes up to permutation, assignments and direct weighted mismatch sum0.
+Real ledger/event/result export and unchanged DNA,0prior solverPOST. Uses existing
+root expectWorkspaceSaved(page,layout) helper for actual visible Immersive status
+rather than hidden Studiofooter. No mocks/prewarm/force/deadline/retry changes.
+Syntax PASS; native UNRUN, root owns runtime lease.
