@@ -15,7 +15,7 @@ export function observeNavigationBases({scene,canvas,measurement,read}){
  let active=true,exact=false,picking=false;
  const current=()=>{try{return active&&measurement?.isCurrent()===true;}catch{return false;}};
  const stop=observeSceneAfterRender(scene,()=>{
-  if(!current())return;
+  if(exact&&picking||!current())return;
   let value;try{value=read();}catch{return;}
   if(!currentDetailedBaseModel(value?.points,value?.detailed)||!current())return;
   const count=value.points.length*2,glyphs=value.letters,pick=value.pickTargets,bonds=value.bonds;
