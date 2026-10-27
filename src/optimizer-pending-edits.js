@@ -17,3 +17,7 @@ export function useOptimizerPendingSection({count,current,rootRef,findTarget,ord
  useInsertionEffect(()=>{const value={registry,current,findTarget};latest.current=value;return()=>{if(latest.current===value)latest.current=null;};},[registry,current,findTarget]);
  useLayoutEffect(()=>{if(!registry||!Number.isSafeInteger(count)||count<=0)return;const record={count,order,current:()=>latest.current?.registry===registry&&latest.current.current()===true,focus(){if(!record.current())return;const root=rootRef.current;if(!root)return;for(let node=root;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;const target=latest.current?.findTarget?.(root)||root;if(!record.current())return;target.scrollIntoView?.({block:'center'});if(record.current())target.focus?.({preventScroll:true});}};return registry.register(record);},[registry,count,rootRef,order]);
 }
+
+/** Display comparison only, never validation, defaults or a Run permission. */
+export function optimizerDraftMatches(raw,value){const display=['string','number','boolean'].includes(typeof value)?String(value):'';return raw===display||typeof value==='number'&&typeof raw==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())&&Object.is(Number(raw),value);}
+export function optimizerPendingCount(values,original){let count=0;for(const [key,raw]of Object.entries(values??{})){try{if(!optimizerDraftMatches(raw,original(key)))count++;}catch{count++;}}return count;}
