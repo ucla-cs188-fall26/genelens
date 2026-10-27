@@ -1,0 +1,15 @@
+Root consumer/haplotype integration 2026-10-27
+17440ed4->c082dd41 routes optional prepared canonical models/fullparts/geometry
+through actual Scene and Inspector; no App route switched yet. Merge kept saved
+annotation region controls and all original callbackprops.
+c90976db->dcb1188f adds paired observed haplotype reads/weights. Complete supplied
+numeric/null arrays keep exact positional association; omitted/null root weights
+remain implicit; unsupported sparse/object/mismatched paired editing tells user
+original AdvancedJSON remains available. Original solver behavior unchanged.
+Merge kept plain 1 to16 assembly wording and original assembly controls.
+First-a cohort was inadvertently started after secondcherry conflict,30PASS5FAIL;
+not valid integrated-source acceptance. Resolved conflict then fresh-b8files
+41PASS2496.3407ms, zero skip/cancel. Includes nativeconsumer, phasedread+weight,
+assembly, unfinisheddraft and savedregion regressions. Original failedlog retained.
+Native author4c44d231->41c9ae7a requires actual weighted solve/ledger/export,
+not a mocked result. Freshbuild pending; native not yet run at checkpoint.
