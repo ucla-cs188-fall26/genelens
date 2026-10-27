@@ -1,0 +1,63 @@
+Original S14 all18 control/science/native review,2026-10-27
+
+Source-based continuation of the ORIGINAL V5 all18 per-mode requirement, not a
+replacement reduced goal. Existing Advanced JSON/import paths remain full input
+paths: adding a structured common-task control does not remove unknown fields or
+narrow valid server inputs. Conversely, valid JSON alone does not bypass a tool's
+biological/source/QC/model/permission gates. No new requirement is invented here.
+Native statuses below are evidence known to this reviewer, NOT an assertion that
+absence of a reported result means no parent run exists. Parent receipts/committed
+source pins own native acceptance. All same-session structured forms use original
+private actor/source/input receipts and shared raw-fragment display buffers.
+
+MODE | ACTUAL STRUCTURED COMMON CONTROLS | REMAINING INPUT CONTROLS / FULL JSON | SCIENCE GATE / KNOWN NATIVE
+Population-aware CRISPR | Guide scalar/cohort thresholds; per-target coverage; candidate scores | Candidate-target membership; conflicts/off-target identities; actual cohort data | Original exact compatibility review/provenance unchanged. 8-case scalar native across4modes previously passed; no current complete cohort-run claim.
+CRISPR guide selection | Scalar spacing/count/GC/score penalties; coverage; supplied scores | Candidate-target membership/conflicts, new target/candidate rows | Local guide scores do not prove genome-wide specificity. Existing scalar native passed; full per-mode current journey remains parent evidence.
+Minimal guide set | Applicable maxcount/spacing/filter/coverage fields; off-target score | Candidate-target membership/conflicts/new rows | No unused efficiency scoring control falsely offered. Existing scalar native passed; current full journey not claimed.
+Multiplex CRISPR | Applicable scalar penalties/filter/coverage; scores | Candidate-target membership/shared off-target identities/conflicts/new rows | Source geometry/cohort assertions are not fabricated. Existing scalar native passed; current full journey not claimed.
+Primer design | Selected-target search, length/step/amplicon/Tm/GC/tolerance and supplied JSON | Manual candidate membership/cost editing/new rows remain JSON | Exact source/working target and heuristic estimates remain original. Original strict own-ACK source tests pass; no new wet-lab validity claim.
+Multiplex PCR panel | Primer search plus structured pools/requireAll/shared-Tm tolerance | Manual candidate conflicts/costs/target links remain JSON | Pool constraints differ from candidate preparation; original source/science intact. No full native acceptance inferred from primer shared UI.
+Codon optimization | Protein/GC; selected64codon supplied coefficient set/remove; literal forbidden-string append/edit/remove | Bulk dictionary imports remain JSON; no new organism-frequency inference | Standard-code eligibility unchanged; log-floor objective and literal ambiguity semantics disclosed. Parent reported new2layout native PASS10.1s.
+Genome assembly | Original oriented read fields/overlap; explicit read append/remove | Bulk imports/orientation metadata remain JSON; orientation/error correction not inferred | Original1?16reads/100000bp limits unchanged. New2layout real-run author exists; parent outcome not reported here.
+Haplotype assembly | Loci/ploidy, read fields, existing mismatch weights; paired read/weight append/remove | Sparse/trailing/object weight forms remain full JSON; editor does not invent missing values | Original1?300loci,2?4ploidy,1?1000reads unchanged. New2layout real-run author exists; parent owns result.
+Genetic cross planner | Target; both existing parental haplotypes; recombination rows; horizon/cross/beam/draw/seed/objective weights | Adding/removing parents; explicit recombination creation/reset/length repairs are next meaningful control gap | Original1?20biallelicloci/30parents and sampled search semantics unchanged; no global-optimality claim. Baseline groupB native existed; new membership journey not authored yet.
+Gene knockout selection | Original gene costs; pathway AND/OR/activity; explicit selected original pathway/gene membership | Whole gene/pathway creation/removal remains JSON | Supplied Boolean viability is not biological validation; duplicate membership refuses silent dedup. New2layout real-run author queued; no native outcome claimed.
+Metabolic engineering | Product/bounds/objectives; exact original stoichiometry; existing constraint op/rhs/reaction coefficient | New metabolite/reaction/constraint membership remains JSON | Original steady-state/caps/solver unchanged; no measured-flux or unit inference. New2layout real-run author queued; parent owns outcome.
+Sequencing strategy | Budget/count/quality/relatedness threshold; original sample cost/quality and depth choices | Sample/depth addition, coverage dictionaries, sample weights and relatedness data remain JSON | Supplied observations do not become measured data. Existing real groupC2layout run author; parent evidence authoritative.
+Variant panel selection | Existing marker cost controls | Sample/marker additions; original genotype table and linkage controls remain JSON | Working DNA does not establish sample genotypes or ancestry. Existing real groupC2layout run author; parent evidence authoritative.
+Regulatory intervention | Steps, original node states/threshold/cost/intervenable, edge weights, original target dictionary | Node/edge membership and new targets remain JSON | Synchronous threshold network is supplied model, not inferred regulatory causality. Existing real groupC2layout run author; parent owns outcome.
+Motif detection | Explicit search sequence and IUPAC pattern | Current common solver inputs have structured fields; full raw JSON retained | Scan matches do not establish function/statistical significance. Existing real groupC2layout author plus malformed-result-retention author; parent owns current native evidence.
+Genetic ancestry classifier | Original imported sample/model preparation and readiness; bounded readonly original-input review | New synthetic genotype/model editors deliberately not introduced; original genotype/import JSON retained | Exact declared model/order/allele/QC/provenance authoritative; categorical confidence is not ancestry%. No whole-dataset native completion claimed here.
+Ancestry estimation | Original sample/reference panel preparation/QC and readonly actual-input review | Reference/genotype bulk data remain source/import JSON; no fake frequency/genotype editor preserving stale digests | Mixture percentages require actual validated/calibrated workflow, not UI fabrication. No calibration/whole-dataset acceptance claimed by form presence.
+
+NEXT SOURCE SLICE SELECTION
+Genetic cross planner is the largest remaining concrete common-task blocker among
+newly covered groupB: an existing parent can be edited but no new parent can be
+created without JSON. Actual source requires2phased0/1strings matching targetlength,
+a supplied parent identity, <=30parents, and
+exactlyloci-1recombination probabilities0?0.5 (or original omitted default0.5).
+Editor applicability should require a unique nonempty new string identity to keep
+route selection intelligible, without changing original JSON/server acceptance.
+Safe next work: explicit new parent identity/two haplotypes, exact occurrence
+removal preserving existing raw fields/identity; explicit deliberate recombination
+initialization only if requested, no silent length repair or inferred parental data.
+Guide candidate-target membership across original4modes is another large shared
+slice, but population edits must use existing compatibility review invalidation;
+no candidate coverage assertion may be relabeled as measured genome specificity.
+
+This review identifies remaining structured convenience controls separately from
+valid existing JSON workflows and science/provider/device/AT/human acceptance.
+Original V5 includes all18 AND remaining original sections; these additions are
+not a substitute for overall verification. No heavy/runtime job in this review.
+
+SOURCE REFERENCES
+Original specs/v5/biolens-experience-spec-v5.txt S14/all18 declaration;
+shared/examples.js tools; shared/primer-input-fields.js; shared/guide-input-fields.js;
+shared/guide-dataset-fields.js; shared/optimizer-input-fields.js; original
+server/optimization.js per-mode functions; use-analysis-binding.js and actual
+private buffer/input scope; new dedicated Codon/Metabolic/Knockout fields and
+per-mode problems/v5 checkpoints/native authors named above.
+Guidance in optimizer-preparation-presentation.js corrected to point to actual
+new controls instead of falsely sending already-supported work to Advanced JSON.
+Two original advisory/presence tests PASS77.5935ms; no values/defaults/Run authority
+added by guidance. No all18 completion assertion.
