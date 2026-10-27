@@ -19,7 +19,7 @@ import { api, download } from "./api.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
 import {researchSolverWarning} from '../shared/research-solver-warning.js';
-import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter,workspaceToolFieldWriterMatches } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
 import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
@@ -129,7 +129,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     let ready=false;try{ready=slot.read()?.status==='ready';}catch{}
     return ready&&preparationCurrent()&&preparationSlot.current===slot;
   };
-  const changePreparedInput=next=>{if(!preparationCurrent())return false;onInputIntent?.();importJson.invalidate();setInput(next);return true;};
+  const changePreparedInput=next=>{if(!preparationCurrent())return false;onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,next);return true;};
   const candidateInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,kind,'input',storedInput).entry,[dispatchOwner]);
   const candidateProviderOwner=useMemo(()=>({}),[preparationScope,mutationBlocked,setInput]),committedCandidateProvider=useRef(null);
   useInsertionEffect(()=>{committedCandidateProvider.current=candidateProviderOwner;return()=>{if(committedCandidateProvider.current===candidateProviderOwner)committedCandidateProvider.current=null;};},[candidateProviderOwner]);
@@ -141,7 +141,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     if(typeof text!=='string'||!isInputReceiptCurrent(receipt))return {accepted:false};
     importJson.invalidate();
     if(!isInputReceiptCurrent(receipt))return {accepted:false};
-    const original=workspaceFieldStore.setWithReceipt(candidateInputEntry,text);
+    const original=workspaceFieldStore.setUserWithReceipt(candidateInputEntry,text);
     return {accepted:original!==null,receipt:original};
   };
   const preparationDraftChanged=()=>{if(preparationCurrent())preparationChanged(value=>value+1);};
@@ -149,7 +149,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
-  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>setInput(text),onError});
+  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>writeWorkspaceToolUserDraft(setInput,text),onError});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   async function run() {
     if (!ownsDispatch() || mutationBlocked || busy || !preparationReady()) return;
@@ -254,7 +254,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           <div className="panel-header">
             <h3>{researchProjects.find((p) => p[0] === kind)[1]}</h3>
             <button
-              disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();importJson.invalidate();setInput(JSON.stringify(researchExamples[kind], null, 2));}}
+              disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,JSON.stringify(researchExamples[kind], null, 2));}}
             >
               Reset example
             </button>
@@ -287,7 +287,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => {onInputIntent?.();importJson.invalidate();setInput(e.target.value);}}
+            onChange={(e) => {onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,e.target.value);}}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onAuthorization={setAuthorization} onError={onError}/>

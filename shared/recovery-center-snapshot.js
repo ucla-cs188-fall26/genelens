@@ -59,7 +59,7 @@ export function recoveryCenterSnapshot({identity,journal,preparations,toolDrafts
  sourceStates.toolDrafts=knownList(toolDrafts,'records');
  for(const original of rows(toolDrafts,'records')){
   if(!belongs(original))continue;
-  const record=item('tool-input:'+original.tool,'tool-input',original,{actorId:identity.userId,originalAction:original.label,originalId:original.tool,status:original.status,recommendedAction:original.canOpen?'open-tool-input':'export-tool-input'});
+  const record=item('tool-input:'+original.panel+':'+original.tool,'tool-input',original,{actorId:identity.userId,originalAction:original.label,originalId:original.panel+':'+original.tool,status:original.status,recommendedAction:original.canOpen?'open-tool-input':'export-tool-input'});
   add(record,original.status==='user-edit'?['retainedDrafts']:['retainedDrafts','needsAttention']);
  }
  groups.saving.complete=sourceStates.journal;

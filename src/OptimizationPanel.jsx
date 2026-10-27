@@ -34,7 +34,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis,analysisResultSource} from '../shared/analysis-run.js';
-import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
@@ -199,7 +199,7 @@ export default function OptimizationPanel({
     classifierChoice.current++;importJson.invalidate();binding.invalidatePrimerPresentation();
     if(!exampleCurrent()||exampleLatest.current!==request||!workspaceFieldStore.receiptCurrent(request.receipt))return;
     if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}
-    else setInput(JSON.stringify(examples[kind],null,2));
+    else writeWorkspaceToolUserDraft(setInput,JSON.stringify(examples[kind],null,2));
   }
   const openSequenceCapability=optimizerOpenSequenceCapability({kind,readOnly,selection,sequenceLength:state.sequence.length,transcript});
   async function run() {

@@ -54,7 +54,7 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
  const toolVersion=useSyncExternalStore(toolSubscribe,toolSnapshot,toolSnapshot);
  const toolReader=useMemo(()=>current()?createOwnedToolDraftInventory({identity:{userId:actor,workspaceId:workspace},isCurrent:current}):null,[context,ready]);
  const [toolStorageVersion,setToolStorageVersion]=useState(null);
- useEffect(()=>{if(!toolReader||typeof window==='undefined')return;const change=event=>{if(toolReader.observesStorageKey(event.key))setToolStorageVersion({});};window.addEventListener('storage',change);return()=>window.removeEventListener('storage',change);},[toolReader]);
+ useEffect(()=>{if(!toolReader||typeof window==='undefined')return;const change=event=>{if(toolReader.invalidateStorageKey(event.key))setToolStorageVersion({});};window.addEventListener('storage',change);return()=>window.removeEventListener('storage',change);},[toolReader]);
  const toolDrafts=useMemo(()=>toolReader?.read()??{status:'unavailable',records:[]},[context,ready,toolReader,toolVersion,toolStorageVersion]);
  const subscribe=useMemo(()=>listener=>subscribeRecoveryJournal({userId:actor,workspaceId:workspace},listener),[actor,workspace]);
  const journalVersion=useSyncExternalStore(subscribe,recoveryJournalSnapshot,recoveryJournalSnapshot);

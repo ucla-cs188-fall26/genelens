@@ -13,7 +13,7 @@ async function fixture(kind,run){
  const entry=workspaceFieldStore.acquire(workspaceId,'optimization:tool:'+kind,'input',raw);workspaceFieldStore.set(entry,raw);
  workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,'optimization','ownership:'+kind,{}),{$dataset:'user-supplied'});
  try{await mountedProviderUI('OptimizationPanel.jsx',{workspaceId,annotationUserId:actor,state:{...initialState(),sequence:'ACGT',reference:'ACGT',genome:'custom',chrom:'SIMULATED'},onError(){},onInputIntent:()=>intents.push(true)},
- {initialFields:{kind},api:(path,body)=>{requests.push({path,body});return path==='/ancestry/classifier'?Promise.reject(Error('Metadata deliberately unavailable')):Promise.resolve([]);},download:(...args)=>exports.push(args),useWorkspaceJobs:()=>({computations:[]}),workspaceJobs:{refresh(){}}},async f=>run({...f,raw,requests,exports,intents,currentRaw:()=>workspaceFieldStore.value(entry),readCurrentRaw:()=>workspaceFieldStore.value(workspaceFieldStore.acquire(workspaceId,'optimization:tool:'+kind,'input',raw)),writeRaw:value=>workspaceFieldStore.set(entry,value)}));
+ {initialFields:{kind},api:(path,body)=>{requests.push({path,body});return path==='/ancestry/classifier'?Promise.reject(Error('Metadata deliberately unavailable')):Promise.resolve([]);},download:(...args)=>exports.push(args),useWorkspaceJobs:()=>({computations:[]}),workspaceJobs:{refresh(){}}},async f=>run({...f,raw,requests,exports,intents,currentRaw:()=>workspaceFieldStore.value(entry),userIntent:()=>workspaceFieldStore.draftIntent(entry),readCurrentRaw:()=>workspaceFieldStore.value(workspaceFieldStore.acquire(workspaceId,'optimization:tool:'+kind,'input',raw)),writeRaw:value=>workspaceFieldStore.set(entry,value)}));
  }finally{activateWorkspaceFieldActor(null);if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 }
 const button=(f,label)=>f.find(node=>node.type==='button'&&text(node)===label);
@@ -32,7 +32,7 @@ test('actual all18 examples require explicit review and cancel preserves exact i
    const confirm=button(f,'Confirm replacement').props.onClick;
    await f.act(async()=>{confirm();confirm();});
    assert.deepEqual(JSON.parse(f.currentRaw()),kind==='population-crispr'?syntheticPopulationExample(examples[kind]):examples[kind],kind+' preserves original mode-specific replacement');
-   assert.equal(f.intents.length,1);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+   assert.equal(f.intents.length,1);assert.equal(f.userIntent(),'user-edit',kind+' explicit confirmed example is a deliberate input choice');assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
  });
 });
 test('actual example confirm is one-shot; stale raw-input review cannot borrow a new review',()=>fixture('assembly',async f=>{
@@ -95,3 +95,4 @@ for(const retirement of ['readonly','source','raw precommit','actor ABA'])test('
  const before=f.currentRaw(),count=f.intents.length;await f.act(async()=>old());
  assert.equal(f.currentRaw(),before);assert.equal(f.intents.length,count);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
 }));
+

@@ -7,7 +7,7 @@ export default function RecoveryGroupNavigation({overview,onAction,readAction}){
  return <section className="recovery-center-groups" aria-label="Recovery center groups">
   <p>Live workspace {snapshot.identity?.workspaceId??'unavailable'} · account {snapshot.identity?.userId??'unavailable'}. Groups can overlap; their counts are not a combined total.</p>
   <nav aria-label="Recovery categories">{groups.map(([key,label])=><button type="button" key={key} aria-pressed={selected===key} onClick={()=>{if(current())setChoice({owner:overview.owner,group:key});}}>{label}: {snapshot.groups[key].count??'not fully inventoried'}</button>)}</nav>
-  {selected==='retainedDrafts'&&<p>These are original-preparation drafts and declared optimizer input records. Unclassified inputs may be defaults, historical inputs or user drafts; this is not an inventory of every local form field.</p>}
+  {selected==='retainedDrafts'&&<p>These are original-preparation drafts and declared optimizer and Research input records. Unclassified inputs may be defaults, historical inputs or user drafts; this is not an inventory of every local form field.</p>}
   <h3>{groups.find(([key])=>key===selected)[1]}</h3>
   {!group.complete&&<p role="status">This group is not fully inventoried. Existing originals remain retained; absence has not been established.</p>}
   {group.complete&&group.items.length===0&&<p>No recorded items in this category for this account and workspace.</p>}

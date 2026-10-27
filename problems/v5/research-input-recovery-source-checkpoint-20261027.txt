@@ -1,0 +1,54 @@
+S25 Research original input producers + unchanged metadata cache SOURCE packet
+2026-10-27. Depends on c52193dc optimizer recovery inventory.
+
+Actual ResearchPanel marks explicit raw edits, structured preparation updates,
+JSON import, deliberate example reset and accepted tissue-candidate input through
+the ORIGINAL tool writer / exact input entry. Candidate acceptance keeps the
+original supplied receipt guard and returns only its own setUserWithReceipt
+receipt; stale candidate receipt remains rejected. Initial/default field
+persistence is not a deliberate edit. Historical inspection writers remain
+unclassified. No scientific assumptions, solver request or output is changed.
+OptimizationPanel's non-population Confirm example branch also marks the actual
+confirmed choice; original review/notification/currentness guards stay intact.
+
+Inventory now has the original18 optimizer and3 Research declarations, with
+family+kind identity and exact keys. Actual App verifies that family/kind against
+its existing declared registry before invoking design.<kind> or research.<kind>.
+There is no generic arbitrary-command registrar, copied input or new Run action.
+Readonly/history refusal and literal original-wrapper exports retain all source
+guards. Generic other fields/AF3/Models remain outside this proven inventory.
+
+Performance correction: reader-local cache stores only fixed metadata summaries,
+original fingerprints and receipt tokens (no scientific raw strings). Unchanged
+current receipts reuse those summaries without re-reading/parsing/hashing every
+stored input on each keypress. A changed original receipt reloads only that one
+wrapper. Cross-tab storage events invalidate only the exact declared key; clear
+invalidates all; unrelated/foreign keys trigger no reads. Every export and
+handoff STILL rechecks exact original stored bytes or its explicit memory-only
+receipt. Cached display state never grants permission/currentness.
+Initial cold inventory still reads every declared original and is not a measured
+native responsiveness claim. No field, source, assertion, limit or deadline was
+dropped to improve measured work counts; all records remain reachable.
+
+Evidence: final16 source/mounted files82PASS1713.1363ms, no skips/cancellations.
+D:/BioLens-Verification-Archive/audits/v5-ui-research-inventory-complete-source-20261027-a.log.
+- Actual raw producer for each Research family, default absence, literal bytes,
+  known user marker, no request and exact original export.
+- Actual tissue candidate receipt accepted once; retained older receipt refuses.
+- Actual App Research exact-family handoff leaves original field/DNA unchanged.
+- All18 actual optimizer example review/confirm cases assert user origin only
+  after explicit confirmation; original cancellation/export/stale guards kept.
+- Instrumented original reader cache: repeated snapshot0storage reads; one real
+  field write reloads only1 original wrapper; exact external invalidation1read;
+  unrelated key invalidation0reads. This is not a wall-time/browser benchmark.
+- Existing preparation, actor, field-receipt, original-copy and core inventory
+  cases remain scoped source evidence, not full S25 acceptance.
+Six Research native cases (3families x2layouts) authored in the original recovery
+browser file and syntax checked only. Root must build/run them. They require
+actual edit/badge/group/literal download/exact tool with zero Research POSTs or
+scientific history mutations. No heavy jobs were run by this child.
+
+Provider-mounted fixture imports the ACTUAL new writer helper alongside its
+existing real original tool hooks; its generic useWorkspaceField seam remains
+unchanged. Root must review Optimization/Research source pins (result/export
+rendering unchanged) and merge source without dropping newer root changes.

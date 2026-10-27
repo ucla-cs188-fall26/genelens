@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {createRecoveryEntry,updateRecovery} from '../shared/recovery-journal.js';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 import {inspectOriginalRecoveryControls} from './helpers/recovery-center.js';
+import {researchProjects} from '../shared/research-examples.js';
 
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 async function fixture(page,layout){
@@ -26,6 +27,17 @@ async function numericForm(page){
  return details.getByRole('form',{name:'Numeric locus sketch',exact:true});
 }
 for(const layout of ['studio','immersive']){
+ for(const [kind,label]of researchProjects)test(`${layout}: ${kind} original Research input recovers through its exact family command`,async({page},testInfo)=>{
+  const f=await fixture(page,layout),raw='{"config":{"seed":7},"unknown":9007199254740993,"duplicate":1,"duplicate":2,',key='biolens:tool-draft:v2:'+JSON.stringify([f.user.id,f.work.id,'research:tool:'+kind,'input']),submissions=[];let overflow=false;
+  page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.includes('/research/')){if(submissions.length===8)overflow=true;else submissions.push(new URL(request.url()).pathname);}});
+  try{
+   await f.open();await invokeWorkspaceCommand(page,label);await expect(page.locator('#research-input')).toBeVisible();await page.locator('#research-input').fill(raw);
+   await page.locator('.recovery-attention-badge').getByRole('button',{name:'Retained recovery data',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true}),groups=dialog.getByRole('region',{name:'Recovery center groups',exact:true});await groups.getByRole('button',{name:'Retained drafts: 1',exact:true}).click();await expect(groups).toContainText(label);
+   const original=await page.evaluate(key=>localStorage.getItem(key),key);expect(JSON.parse(original).value).toBe(raw);const pending=page.waitForEvent('download');await groups.getByRole('button',{name:'Export original tool input wrapper',exact:true}).click();expect(await readFile(await(await pending).path(),'utf8')).toBe(original);
+   await groups.getByRole('button',{name:'Open retained tool input',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(page.locator('#research-input')).toHaveValue(raw);
+   expect(submissions).toEqual([]);expect(overflow).toBe(false);const saved=await f.read();expect(saved.state.sequence).toBe(f.work.state.sequence);expect(saved.state.reference).toEqual(f.work.state.reference);expect(saved.events.filter(event=>['analysis','research','annotation','edit'].includes(event.type))).toEqual([]);expect(f.errors).toEqual([]);expect(f.overflow()).toBe(false);
+  }finally{await testInfo.attach('research-original-input-recovery',{body:JSON.stringify({layout,kind,workspace:f.work.id,submissions,writes:f.writes,errors:f.errors,overflow:overflow||f.overflow()}),contentType:'application/json'});}
+ });
  test(`${layout}: original user-edited optimizer input is inventoried, exported and reopened through the exact tool`,async({page},testInfo)=>{
   const f=await fixture(page,layout),raw='{"sequence":"ACGT","pattern":"ACGT","extension":9007199254740993,';
   const optimizerRequests=[];let optimizerOverflow=false;page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/')){if(optimizerRequests.length===8)optimizerOverflow=true;else optimizerRequests.push(new URL(request.url()).pathname);}});

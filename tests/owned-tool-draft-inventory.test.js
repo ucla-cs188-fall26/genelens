@@ -26,3 +26,10 @@ test('actor ABA and retired source refuse private reads and captured exports bef
 test('inaccessible storage does not prevent original current in-memory user input export',()=>{
  const f=fixture(),entry=f.store.acquire('workspace','optimization:tool:motif','input','default');f.store.setUserWithReceipt(entry,'original in-memory {');f.storage.getItem=()=>{throw Error('storage denied');};const result=f.reader.read(),row=result.records.find(row=>row.tool==='motif');assert.equal(row.status,'memory-only');assert.equal(row.exportable,false);assert.equal(f.reader.isCurrent(row.token),true);assert.equal(f.reader.exportMemoryInput(row.token).text,'original in-memory {');assert.equal(f.reader.exportOriginal(row.token).status,'unavailable');f.retire();assert.equal(f.reader.exportMemoryInput(row.token).status,'unavailable');
 });
+test('ordinary edit refreshes only its original wrapper; unchanged summaries do not reread or parse all other tools',()=>{
+ const f=fixture(),entry=f.store.acquire('workspace','optimization:tool:motif','input','default');f.store.setUserWithReceipt(entry,'first');const first=f.reader.read().records.find(row=>row.tool==='motif');f.reads.length=0;
+ assert.equal(f.reader.read().records.find(row=>row.tool==='motif'),first);assert.deepEqual(f.reads,[]);
+ f.store.setUserWithReceipt(entry,'second');f.reads.length=0;const second=f.reader.read().records.find(row=>row.tool==='motif');assert.notEqual(second,first);assert.deepEqual(f.reads,[key('motif')]);assert.equal(f.reader.isCurrent(first.token),false);
+ f.reads.length=0;assert.equal(f.reader.invalidateStorageKey('foreign-private-key'),false);f.reader.read();assert.deepEqual(f.reads,[]);
+ f.values.set(key('codon'),JSON.stringify({version:2,value:'external unclassified'}));assert.equal(f.reader.invalidateStorageKey(key('codon')),true);const next=f.reader.read();assert.deepEqual(f.reads,[key('codon')]);assert.equal(next.records.find(row=>row.tool==='codon').status,'unclassified');
+});
