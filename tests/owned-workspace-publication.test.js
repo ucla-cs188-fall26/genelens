@@ -4,8 +4,9 @@ import {api} from '../src/api.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceTrack,workspaceSourceReservation} from '../src/owned-workspace-publication.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceTrack,workspaceSourceReservation,isWorkspacePublicationCandidate} from '../src/owned-workspace-publication.js';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const tick=async()=>{for(let n=0;n<40;n++)await Promise.resolve();};
@@ -14,7 +15,7 @@ const makeWorkspace=(id='A',revision=2)=>({id,revision,members:[{id:'u'}],state:
 function response(value,options={}){const text=JSON.stringify(value),shape=workspaceJSONShape(text);return new Response(options.body??text,{status:options.status??200,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(options.shape??shape)}});}
 function fixture(options={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:makeWorkspace('A',1)},loadRef={current:1},authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},sessionToken={};
- const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken,authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:options.schedule??(()=>Promise.resolve()),workQuantum:options.workQuantum??2048}),scope=workspacePublicationScope(owner);
+ const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken,authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',retainTransportBytes:options.retainTransportBytes===true,schedule:options.schedule??(()=>Promise.resolve()),workQuantum:options.workQuantum??2048}),scope=workspacePublicationScope(owner);
  const begin=(workspaceId='A',isCurrent=()=>true)=>owner.beginRead({workspaceId,isCurrent});
  const accept=value=>{const token=owner.prepareAccept(value);if(workRef.current.id!==value.id)loadRef.current++;workRef.current=value;assert.ok(token);assert.equal(token.commit(),true);};
  return {owner,scope,governor,workRef,loadRef,authRef,statusRef,begin,accept,cleanup(){owner.retire();governor.dispose();}};
@@ -40,6 +41,34 @@ test('native source retirement aborts a queued alias while captured physical sou
   blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes:status.capacity.retainedBytes-reserve.retainedBytes-status.used.retainedBytes}});await blocker.ready;
   const caller=new AbortController();pending=descriptor.acquire({signal:caller.signal});const rejected=assert.rejects(pending,{name:'AbortError'}).then(()=>{settled=true;});await tick();assert.equal(f.scope.ledger.diagnostics().waiting,1);f.owner.forgetCurrent();await tick();assert.equal(caller.signal.aborted,false);assert.equal(held.retirementSignal.aborted,true);assert.equal(settled,true,'queued aliases must observe original source retirement before unrelated capacity is released');await rejected;assert.equal(f.scope.ledger.diagnostics().waiting,0);
  }finally{if(cap)f.owner.finishRead(cap);blocker?.release();blocker?.finish();await pending?.catch(()=>{});held?.release();f.cleanup();globalThis.fetch=original;}
+});
+
+test('a byte-identical admitted native notification GET preserves the original owned source, never an arbitrary clone',async()=>{
+ const f=fixture({retainTransportBytes:true}),original=globalThis.fetch,raw=makeWorkspace();let cap,held;
+ try{globalThis.fetch=async()=>response(raw);cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;held=await readOwnedWorkspacePublication(first,f.scope).acquire();const before=f.governor.diagnostics().used;
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});const duplicate=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.equal(duplicate,first);assert.equal(isWorkspacePublicationCandidate(duplicate,cap),true);assert.equal(isWorkspacePublicationCandidate({...first},cap),false);assert.equal(f.owner.prepareAccept({...first}),null);assert.equal(f.owner.prepareAccept(duplicate),null,'a reused committed source does not mint a second acceptance token');f.owner.forgetCurrent(duplicate);assert.equal(held.isCurrent(),true);f.owner.finishRead(cap);assert.equal(isWorkspacePublicationCandidate(duplicate,cap),false);cap=null;assert.deepEqual(f.governor.diagnostics().used,before);
+  cap=await f.owner.beginRead({workspaceId:'B',isCurrent:()=>true,retainIdenticalCurrent:true});await assert.rejects(api('/workspaces/B',undefined,{workspacePublication:cap}),{name:'UnpreparableInputError'});f.owner.finishRead(cap);cap=null;assert.equal(held.isCurrent(),true);assert.deepEqual(f.governor.diagnostics().used,before);
+  raw.state.name='same revision, actually changed metadata';cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});const changed=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.notEqual(changed,first);assert.equal(changed.revision,first.revision);f.accept(changed);f.owner.finishRead(cap);cap=null;assert.equal(held.isCurrent(),false);assert.equal(changed.state.name,raw.state.name);assert.ok(readOwnedWorkspacePublication(changed,f.scope));held.release();held=null;f.owner.forgetCurrent();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);held?.release();f.cleanup();globalThis.fetch=original;}
+});
+
+test('native source reuse is opt-in and requires the complete original serialized representation',async()=>{
+ const f=fixture({retainTransportBytes:true}),original=globalThis.fetch,raw=makeWorkspace();let cap;
+ try{globalThis.fetch=async()=>response(raw);cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;
+  cap=await f.begin();const ordinary=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.notEqual(ordinary,first);f.owner.finishRead(cap);cap=null;
+  const pretty=JSON.stringify(raw,null,2);globalThis.fetch=async()=>response(raw,{body:pretty,shape:workspaceJSONShape(pretty)});cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});const encodedDifferently=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.deepEqual(encodedDifferently,first);assert.notEqual(encodedDifferently,first);assert.ok(f.owner.prepareAccept(encodedDifferently));
+ }finally{if(cap)f.owner.finishRead(cap);f.cleanup();globalThis.fetch=original;}
+});
+
+test('transport-byte caching pays its own full debit and cannot block an otherwise fitting native source',async()=>{
+ const raw=makeWorkspace(),shape=workspaceJSONShape(JSON.stringify(raw)),cost=workspaceSourceReservation(shape),metadata=estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost,original=globalThis.fetch;
+ for(const blocked of [false,true]){const f=fixture({retainTransportBytes:true});let cap,blocker,pending,settled=false;
+  try{globalThis.fetch=async()=>response(raw);cap=await f.begin();if(blocked){const status=f.scope.ledger.diagnostics(),reserve=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.structureReserve;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes:status.capacity.retainedBytes-reserve.retainedBytes-status.used.retainedBytes-cost.retained.retainedBytes}});await blocker.ready;}
+   pending=api('/workspaces/A',undefined,{workspacePublication:cap});pending.then(()=>{settled=true;},()=>{settled=true;});await tick();assert.equal(settled,true,'optional caching must not await unrelated capacity');const value=await pending;f.accept(value);f.owner.finishRead(cap);cap=null;
+   const actual=f.governor.diagnostics().used.retainedBytes,blockCost=blocker?f.scope.ledger.diagnostics().capacity.retainedBytes-evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.structureReserve.retainedBytes-metadata.retainedBytes-cost.retained.retainedBytes:0;assert.equal(actual-blockCost,cost.retained.retainedBytes+metadata.retainedBytes+(blocked?0:shape.bytes));
+   blocker?.release();blocker?.finish();blocker=null;f.owner.forgetCurrent();assert.deepEqual(f.governor.diagnostics().used,zero);
+  }finally{blocker?.release();blocker?.finish();if(cap)f.owner.finishRead(cap);await pending?.catch(()=>{});f.cleanup();globalThis.fetch=original;}
+ }
 });
 
 test('clones, arbitrary objects, another scope and uncommitted responses cannot mint source support',async()=>{

@@ -30,7 +30,9 @@ export function installWorkspaceSocket(server,{isStopping=()=>false,wss,session,
      if(!auth||auth.token!==peer.token||auth.userId!==peer.userId||!live?.members.includes(peer.userId)||!descriptor?.memberIds.includes(peer.userId)){ws.terminate();return;}
      const message=JSON.parse(raw);if(message.type==='cursor'&&Date.now()-lastCursor>50){lastCursor=Date.now();const position=Number(message.position);if(Number.isFinite(position)&&position>=0&&position<=descriptor.sequenceLength){peer.cursor=position;broadcast(id,{type:'presence',peers:presence(id)});}}
     }catch{}});
-    ws.send(JSON.stringify({type:'sync',workspace:result.workspace}));broadcast(id,{type:'presence',peers:presence(id)});
+    // Opted-in clients obtain the full original snapshot through their admitted
+    // GET producer. Existing clients retain the original complete sync packet.
+    ws.send(JSON.stringify(url.searchParams.get('source')==='owned-get'?{type:'sync',workspaceId:id}:{type:'sync',workspace:result.workspace}));broadcast(id,{type:'presence',peers:presence(id)});
    });
   }catch{if(!handedOff)reject(503,SAVED_WORKSPACE_UNAVAILABLE);else socket.destroy();}
   finally{

@@ -22,12 +22,12 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   const auth=authRef.current,actor=auth?.userId,opening=epoch;
   const current=()=>epoch===opening&&sessionCurrent(auth,actor)&&isCurrent()===true&&epoch===opening&&sessionCurrent(auth,actor);
   if(!current())throw abort();const parent=await wait(gate.promise,signal);if(!current()||binding!==parent)throw abort();
-  if(currentOwner?.auth!==auth){retireSession();if(!current())throw abort();currentOwner={auth,owner:createWorkspacePublicationOwner({actorId:actor,sessionToken:{},authRef,statusRef,workRef,loadRef,governor:parent.governor,policy,priority:'foreground',...(schedule?{schedule}:{}),...(workQuantum?{workQuantum}:{})})};}
+  if(currentOwner?.auth!==auth){retireSession();if(!current())throw abort();currentOwner={auth,owner:createWorkspacePublicationOwner({actorId:actor,sessionToken:{},authRef,statusRef,workRef,loadRef,governor:parent.governor,policy,priority:'foreground',retainTransportBytes:true,...(schedule?{schedule}:{}),...(workQuantum?{workQuantum}:{})})};}
   return {owner:currentOwner.owner,current};
  }
- async function beginRead({workspaceId,isCurrent,signal}={}){
+ async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false}={}){
   if(typeof isCurrent!=='function')throw TypeError('Actual captured workspace read scope required.');
-  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal});
+  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent});
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
  const api=Object.freeze({

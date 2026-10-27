@@ -18,7 +18,7 @@ export function useWorkspaceBootstrap({authController,retireAuthWorkspace,finish
   }, []);
 }
 
-export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration}){
+export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration,publicationOwner}){
   useEffect(() => {
     if (!work?.id || !user) return;
     let stopped = false,
@@ -29,7 +29,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
     function connect() {
       if(!ownsSession()||effectSocket&&socket.current!==effectSocket)return;
       const ws = new WebSocket(
-        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}`,
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}`,
       );
       socket.current = ws;
       effectSocket=ws;
@@ -39,7 +39,16 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
         if (!ownsSocket(ws)) return;
         try {
           const m = JSON.parse(e.data);
-          if (m.type === "sync") {if(m.workspace?.id!==workspaceId)throw new Error('Socket workspace does not match its connection.');accept(m.workspace);}
+          if (m.type === "sync") {
+            if((m.workspaceId??m.workspace?.id)!==workspaceId)throw new Error('Socket workspace does not match its connection.');
+            if(publicationOwner){
+              if(typeof readSavedWorkspace!=='function')throw new Error('The owned saved workspace reader is unavailable.');
+              // The socket is an invalidation notice, never a registrar for its
+              // arbitrary parsed workspace graph. Actual bytes use the original
+              // admitted GET and its unchanged deadline/actor/socket guards.
+              void Promise.resolve(readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-sync'})).catch(error=>{if(ownsSocket(ws))fail(error.message);});
+            }else accept(m.workspace);
+          }
           if (m.type === "presence") setPeers(m.peers);
           if (m.type === "members")
             setWork((w) => ownsSocket(ws)&&w?.id===workspaceId?({ ...w, members: m.members }):w);

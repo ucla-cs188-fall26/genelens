@@ -32,7 +32,7 @@ function recordCurrent(record){
 }
 /** Actor/session physical source ledger. Workspace/load/READ are independently
  * captured at actual accept; work-bound R/A ledgers are never weakened/reused. */
-export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,statusRef,workRef,loadRef,governor,policy,priority,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,statusRef,workRef,loadRef,governor,policy,priority,retainTransportBytes=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(!['foreground','evidence'].includes(priority)||!policy||!governor||typeof actorId!=='string'||!actorId||!sessionToken)throw TypeError('Explicit actor publication governor/policy required.');
  if(typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Bounded workspace publication scheduler required.');
  for(const ref of [authRef,statusRef,workRef,loadRef])if(!ref||!own(ref,'current')||!Object.hasOwn(own(ref,'current'),'value'))throw TypeError('Actual publication refs required.');
@@ -41,9 +41,9 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  if(!authCurrent())throw unavailable();
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
- const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,schedule,workQuantum,current:null};
- function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);record.pin.release();record.metadata.release();record.workspace=null;record.data=null;}
- async function beginRead({workspaceId,isCurrent,signal}={}){
+ const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null};
+ function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);record.pin.release();record.metadata.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;}
+ async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false}={}){
   if(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace read signal required.');
   const controller=new AbortController(),stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
@@ -51,12 +51,12 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:{...estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).reservation,readers:1}});let metadata,handedOut=false;
   try{
    await wait(ticket.ready,controller.signal);if(!current())throw abort();metadata=ticket.retain({token:freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost});
-   const context={owner:state,workspaceId,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,closed:false,signal,stop};
+   const context={owner:state,workspaceId,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,reusedRecord:null,retainIdenticalCurrent:retainIdenticalCurrent===true,closed:false,signal,stop};
    const cap=freeze({});context.cap=cap;contexts.set(cap,context);pending.add(context);
    handedOut=true;return cap;
   }catch(error){metadata?.release();signal?.removeEventListener('abort',stop);throw error;}finally{if(!handedOut)finish(ticket);}
  }
- const api=freeze({beginRead,finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
+ const api=freeze({beginRead,finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();if(context.reusedRecord){drop(context.reusedRecord);context.reusedRecord=null;}if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
   const record=sources.get(workspace);if(!record||record.owner!==state||record.committed||!record.context.current()||!workspaceHasMember(workspace,actorId))return null;
   const previous=workRef.current,generation=loadRef.current+(previous?.id===workspace.id?0:1),context=record.context;let used=false;
   return freeze({commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
@@ -74,20 +74,34 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  const owner=context.owner,scope=owner.scope,controller=new AbortController();
  const stop=()=>controller.abort();context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
  const current=()=>!controller.signal.aborted&&context.current();
- let ticket,reader,stream,buffer,body,used=0,confirmed=false,pin;
+ let ticket,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin;
  try{
   stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response),cost=workspaceSourceReservation(shape);
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
   await wait(ticket.ready,controller.signal);if(!current())throw abort();buffer=new Uint8Array(shape.bytes);
   reader=apply(getReader,stream,[]);
   for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
-  if(used!==shape.bytes)throw unavailable();body=new TextDecoder('utf-8').decode(buffer);buffer=null;
+  if(used!==shape.bytes)throw unavailable();let validUTF8=true;try{body=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{validUTF8=false;body=new TextDecoder('utf-8').decode(buffer);}transportBytes=buffer;buffer=null;
+  // Preserve a notification refresh's source epoch only after comparing the
+  // ENTIRE actual valid-UTF8 native response with already-owned transport bytes.
+  // No IDs/revisions or caller-supplied hashes can qualify an arbitrary clone.
+  const previous=owner.current;
+  if(response.ok&&context.retainIdenticalCurrent&&validUTF8&&previous?.validUTF8&&previous.rawBytes&&previous.shape.bytes===shape.bytes&&previous.workspace?.id===context.workspaceId&&previous.data===previous.workspace&&recordCurrent(previous)){
+   let identical=true;for(let offset=0;offset<transportBytes.length;){const end=Math.min(offset+owner.workQuantum,transportBytes.length);for(;offset<end;offset++)if(transportBytes[offset]!==previous.rawBytes[offset]){identical=false;break;}if(!identical)break;if(offset<transportBytes.length){await owner.schedule();if(!current()||!recordCurrent(previous))throw abort();}}
+   if(identical&&current()&&recordCurrent(previous)){previous.references++;context.reusedRecord=previous;return previous.workspace;}
+  }
+  // Transport-byte retention is a separately funded, best-effort cache. It may
+  // never wait on capacity or turn an otherwise fitting native read into error.
+  const cacheCost={readers:0,transientBytes:0,retainedBytes:shape.bytes,rowSlots:16,keySlots:0};
+  if(response.ok&&validUTF8&&owner.retainTransportBytes){cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal);if(!current())throw abort();}else{finish(cacheTicket);cacheTicket=null;}}
+  if(!cacheTicket)transportBytes=null;
   if(!current())throw abort();const data=parse(body);body=null;if(!current())throw abort();
   // Original HTTP errors without a workspace retain their exact server message;
   // they never become source candidates or trigger an unbudgeted r.json fallback.
   if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
   const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(!workspace||own(workspace,'id')?.value!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
+  if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
   const nativeTracks=new WeakSet(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
   while(frames.length){
    if(!current())throw abort();
@@ -95,9 +109,10 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
    const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);frames.push({value,keys:ownKeys(value),index:0});}
   }
   if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
-  const record={owner,context,data,workspace,shape,pin,metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
+  if(cacheTicket)cachePin=cacheTicket.retain({token:freeze({}),cost:cacheCost});
+  const record={owner,context,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
  }finally{
-  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;body=null;pin?.release();ticket?.release();
+  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;transportBytes=null;body=null;pin?.release();cachePin?.release();finish(cacheTicket);ticket?.release();
   if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
   if(reader)try{apply(unlock,reader,[]);}catch{confirmed=false;}
   if(confirmed||!stream){ticket?.finish();finishTransport(context);}
@@ -113,7 +128,7 @@ export function readOwnedWorkspacePublication(workspace,scope){
  }});
 }
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
-export function isWorkspacePublicationCandidate(workspace,cap){const context=contexts.get(cap),record=sources.get(workspace);return !!context&&!context.closed&&record?.context===context&&context.current();}
+export function isWorkspacePublicationCandidate(workspace,cap){const context=contexts.get(cap),record=sources.get(workspace);return !!context&&!context.closed&&!!record&&((record.context===context&&context.current())||(context.reusedRecord===record&&recordCurrent(record)&&context.current()&&recordCurrent(record)));}
 
 /** Exact working track occurrence from the actual native saved-workspace tree.
  * Clones, local projections, ACK graphs, and caller-owned metadata cannot enter.

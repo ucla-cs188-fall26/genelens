@@ -6,6 +6,11 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useWorkspaceBootstrap,useWorkspaceSocket} from '../src/use-workspace-session-lifecycle.js';
 import {initialState,applyAction} from '../shared/model.js';
+import {api} from '../src/api.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication} from '../src/owned-workspace-publication.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 
 const workspace=(id='A')=>({id,revision:0,events:[],state:initialState()});
 async function fixture({bootstrap=false,fetcher}={}){
@@ -32,6 +37,18 @@ test('actual bootstrap cleanup suppresses late organism publication without canc
 
 test('actual socket retains one canonical connection on same IDs and cleans/reconnects only original dependencies',async()=>{
  const f=await fixture();try{await f.render();const first=f.sockets[0];assert.equal(f.socket.current,first);assert.equal(first.url,'wss://example.test/socket?workspace=A');await f.render({work:{...f.props.work,revision:9},user:{id:'u',name:'renamed'},accept(){throw Error('new callback must not replace capture');}});assert.equal(f.sockets.length,1);const captured={...workspace(),name:'captured'};first.message({type:'sync',workspace:captured});assert.deepEqual(f.calls.at(-1),['accept',captured]);first.onopen();assert.deepEqual(f.calls.at(-1),['online',true]);first.onclose();assert.equal(f.timers.size,1);const retry=[...f.timers.values()][0];f.timers.clear();retry();assert.equal(f.sockets.length,2);await f.render({user:{id:'other'}});assert.equal(f.sockets[1].closed,1);assert.equal(f.sockets.length,3);assert.equal(f.timers.size,0);assert.ok(f.calls.some(call=>call[0]==='peers'&&call[1].length===0));assert.deepEqual(f.calls.at(-1),['online',false]);}finally{await f.close();assert.equal(f.sockets.at(-1).closed,1);assert.equal(f.timers.size,0);}
+});
+
+test('actual owned socket sync uses admitted GET bytes and keeps identical native source identity while refreshing changed metadata',async()=>{
+ const f=await fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},loadGeneration={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef:f.statusIdentity,workRef:f.workRef,loadRef:loadGeneration,governor,policy:policy.evidence,priority:'foreground',retainTransportBytes:true,schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),raw={...workspace(),members:[{id:'u'}]},reads=[],statuses=[];let cap,held,requests=0;
+ const accept=value=>{const token=owner.prepareAccept(value);f.workRef.current=value;if(token)assert.equal(token.commit(),true);else owner.forgetCurrent(value);f.calls.push(['accept',value]);};
+ try{globalThis.fetch=async()=>{requests++;assert.equal(governor.diagnostics().used.readers,1,'the original native reader is admitted before refresh fetch');const text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const first=await api('/workspaces/A',undefined,{workspacePublication:cap});accept(first);owner.finishRead(cap);cap=null;held=await readOwnedWorkspacePublication(first,scope).acquire();const before=governor.diagnostics().used;
+  const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:f.workRef,statusIdentity:f.statusIdentity,authIdentity:authRef,loadGeneration,readAccept:()=>accept,setStatus:value=>statuses.push(value),publicationOwner:owner}),readSavedWorkspace=options=>{reads.push(options);return reader.readSavedWorkspace(options);};await f.render({work:first,accept,publicationOwner:owner,readSavedWorkspace,loadGeneration});const ws=f.sockets[0];await act(async()=>ws.message({type:'sync',workspace:raw}));assert.equal(f.workRef.current===first,true,'an unowned socket graph must not replace the actual native source');assert.equal(held.isCurrent(),true);assert.equal(ws.url,'wss://example.test/socket?workspace=A&source=owned-get');
+  await act(async()=>ws.message({type:'sync',workspaceId:'A'}));assert.equal(reads.at(-1).reason,'socket-sync');assert.equal(reads.at(-1).isCurrent(),true);assert.equal(f.workRef.current,first);assert.equal(held.isCurrent(),true);assert.deepEqual(governor.diagnostics().used,before);assert.equal(statuses.at(-1),null);
+  await act(async()=>ws.message({type:'sync',workspace:{...raw,state:{...raw.state,name:'unowned socket clone'}}}));assert.equal(f.workRef.current,first);assert.notEqual(f.workRef.current.state.name,'unowned socket clone');assert.equal(held.isCurrent(),true);
+  raw.state.name='Actual changed server metadata';await act(async()=>ws.message({type:'sync',workspaceId:'A'}));assert.notEqual(f.workRef.current,first);assert.equal(f.workRef.current.revision,first.revision);assert.equal(f.workRef.current.state.name,raw.state.name);assert.ok(readOwnedWorkspacePublication(f.workRef.current,scope));assert.equal(held.isCurrent(),false);
+  const count=requests;ws.message({type:'sync',workspaceId:'wrong'});assert.equal(requests,count);assert.match(f.calls.at(-1)[1],/does not match/);f.statusIdentity.current={userId:'other'};ws.message({type:'sync',workspaceId:'A'});assert.equal(requests,count);assert.equal(reads.at(-1).isCurrent(),false);
+ }finally{if(cap)owner.finishRead(cap);held?.release();owner.retire();governor.dispose();await f.close();}
 });
 
 test('actual socket handles sync, presence, member updater and sequential follow view before revision gap fetch',async()=>{
