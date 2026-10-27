@@ -1,6 +1,7 @@
 Owned custom overview source checkpoint — 2026-10-27
 
-Producer/App chain: ec0c71db -> 776c1e64 -> 6e5db08b.
+Producer/App chain: ec0c71db -> 776c1e64 -> 6e5db08b -> f9d33d7a -> 3ca286e3.
+Additional presentation-only test: 6ebc59ae.
 Prerequisites already in root: 376194e0 and 918bba2c (pure cooperative helpers).
 Private cherry aliases 61110b7e/dca4d615 must not be replayed into root.
 
@@ -37,6 +38,12 @@ becomes empty, matching the original constructor without modifying the source.
 Strict existing native track certificates remain unchanged. Eight-file final
 source cohort: 49 pass, 0 fail, 1120.6788 ms; evidence under the same archive root
 in audits/v5-owned-custom-overview-source-20261027-f.log.
+Follow-up normalization copies wide original metadata in bounded work slices,
+with a real retirement test during that phase (201 unknown original keys).
+Owned overview plus original import cohort: 17 pass, 0 fail, 961.0932 ms;
+audits/v5-custom-overview-cooperative-normalization-20261027-b.log.
+Actual main has data-working-overview-source and preparation milestones for
+integrated native observation; these contain status only, no scientific payload.
 Draft/history/ACK/socket event/member origins remain separate unfinished work.
 Integrated native browser checks remain required.
 No build, server, browser, Python or full suite was launched by this agent.
