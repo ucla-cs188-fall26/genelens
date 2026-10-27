@@ -1,3 +1,4 @@
+import CodonPreparationFields from './CodonPreparationFields.jsx';
 import {useOptimizerFragmentBuffer} from './use-optimizer-fragment-buffer.js';
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect,useInsertionEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
@@ -398,6 +399,7 @@ export default function OptimizationPanel({
             sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
             onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
           {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
+          {kind==='codon'&&<CodonPreparationFields input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>

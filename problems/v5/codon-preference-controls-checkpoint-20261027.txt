@@ -1,0 +1,33 @@
+Original S14 supplied codon preferences and exact forbidden strings,2026-10-27
+
+New actual CodonPreparationFields adds explicit selected standard-code codon
+preference updates/removal and original forbidden-string occurrence append/edit/
+remove. No inferred organism, normalized population frequency, biological motif
+significance or ambiguity expansion is claimed. Actual source score is sum
+log(max(1e-9,supplied finite coefficient)); unspecified codons use1. Actual source
+matches forbidden strings with literal includes, up to12bases. Labels state this.
+Signed finite coefficients retain original engine semantics, including its floor.
+Existing geneticCode/translationTable/codecontext eligibility remains unchanged.
+No arbitrary genomic DNA translation, code selector, solver action or DNA mutation.
+
+Exact selected dictionary key/array occurrence editing preserves original unknown
+keys, duplicate unknown keys, large integer bytes and all nonselected literals.
+Selected duplicate preference maps/keys/forbidden arrays fail closed. Explicit
+append alone may replace omitted/null forbidden list; explicit selected preference
+alone creates missing/null map. It never materializes64codon defaults. Removing a
+preference restores original implicit1 without guessing a measured coefficient.
+Forbidden arrays page20display only; all original rows remain available. Pending
+forbidden occurrence drafts block indexshift until explicit discard; unrelated
+per-codon raw drafts survive. Original private toolbuffer/actor/source/inputscope/
+before-afterintent guard and marked useredit producer retain mutation authority.
+
+Pure5+actualprivate-store mounted2 tests7PASS397.1275ms. Final15files80PASS
+1186.7997ms,0fail/cancel/skip/todo; original alternative-code admission, original
+linkedrawcodon, parent/generic/primer/assembly/haplotype controls and ownACK tests
+included. git diff --check PASS. Log D:/BioLens-Verification-Archive/audits/
+v5-codon-preference-agent-green-20261027-c.log. No heavy/native/build/server/Python.
+Dependency01a97ac0 extracts exactrootarray splicing used here (19focusedPASS).
+
+Scope is actual supplied local objective data; external reference codon usage/QC,
+real biological evidence and all original18/26 acceptance remain separate. Full
+source/geneticcode gates unchanged. Native real-run author follows separately.
