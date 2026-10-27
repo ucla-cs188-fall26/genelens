@@ -1,0 +1,15 @@
+Research input recovery root integration 2026-10-27
+866dbf7c->eeeebde7, V5.42->516ffa18. Original3 Research input writers, confirmed
+optimizer examples and exact candidate receipts classify explicituserintent.
+Exact21 declared input registry shares original storedwrappers; no foreignscan.
+Reader-local metadata/token cache avoids parse/hash/getItem for unchanged exact
+live receipts; cross-tab exactkey invalidation preserved. Controlled operation
+counts are not native latency measurements. AF3/Models schemas still separate.
+Root9files60PASS1562.0047ms,3disclosure/permission/canvasfiles22PASS2063.6863ms.
+Reviewed original Research writercalls/one Confirmexample marker only, result/
+solvermodel/exportJSX unchanged; reviewedApp one-line familycommand mapping,
+Canvas/contextcallbacks unchanged. PinsResearch357cc9973e24dcab441ff30259e4fd062e4737fd,
+Optimization7cb405b211d044845062c27ad38c25ca21acc6ad,
+App125778f3e466dc7b92f7d774b26aedbca7da2819.
+Initialbuild33.03s exit0; overviewretirement fix followed, freshbuild/nativepending.
+Original broad26 science/privacy/source/device/AT/human gates remain open.

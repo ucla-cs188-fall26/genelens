@@ -38,7 +38,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // original result disclosure, solver model and export builders unchanged.
 // Reviewed opaque structured-fragment hook/props, with original valid Run and
 // result disclosure/export unchanged; fragments grant no submission authority.
-const pins={ResearchPanel:'a61bf0b47ab35b4338b21e94f5be1adcad0f20e4',OptimizationPanel:'c2b21cd5e3c686820b3ae18ef25d05ed9f84f950'};
+// Reviewed Research original-writer intent markers and optimizer Confirm-example
+// marker only; original result disclosure, solver models and exports unchanged.
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'7cb405b211d044845062c27ad38c25ca21acc6ad'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
