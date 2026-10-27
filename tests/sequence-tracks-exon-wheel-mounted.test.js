@@ -103,3 +103,8 @@ test('nonoverflowing, unrelated and foreign lists do not acquire exon wheel owne
  disclosure.parent=priorParent;assert.deepEqual(f.selected,[]);
 }));
 
+
+test('zero-motion and pure horizontal 2D wheel do not publish factor-one genomic zooms',()=>fixture(async f=>{
+ const container=f.nodes().find(node=>node.props.className==='track-scroll'),svg=f.nodes().find(node=>node.tagName==='SVG');
+ for(const deltaX of [0,40]){const event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:svg},shiftKey:{value:false},deltaY:{value:0},deltaX:{value:deltaX},deltaMode:{value:0},clientX:{value:400}});container.dispatchEvent(event);assert.equal(event.defaultPrevented,false);assert.deepEqual(f.zoomed,[],'Unsupported horizontal motion must not manufacture a factor-one zoom.');}
+}));
