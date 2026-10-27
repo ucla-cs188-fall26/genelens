@@ -38,3 +38,16 @@ Separate genuine duplicate-result reporting packet0244d68f?f4772383 corrects onl
 the displayed strongest requirement; LP assertions and nonduplicate results stay
 unchanged. Native control journey will verify duplicate effective bound against
 actual HiGHS. Whole dataset rows/relatedness remain original Advanced JSON.
+
+Additive e2e/v5-sequencing-preparation-controls.spec.js authored2layouts. Actual
+probability/weight, inactive fallback and distinct duplicate array assertion edits,
+explicit additive known-variant minimum, pending per-alias/budget preservation,
+exact raw export, explicit actual HiGHS Run. Independent singleoption oracle:
+presence0.8?quality(1?exp(?1)) gives expectedobservations; objective2?thatquantity,
+one sample at depth1/cost2. Active requiredCoverage0.4 must dominate weaker0.1/0.3
+duplicate targets; inactive coverage8 must NOT constrain the model. Check reported
+strongest0.4 (fails original worker), actual expected sum, zero additive wcoverage,
+exact scientific POST/workspace/requestID, full actor-owned ledger input/output,
+saved event and complete result export,0priorPOST/unchangedDNA. No fabricated
+measurements, mocks/prewarm/force/deadline/retry changes. Actual layout save helper;
+syntaxPASS, nativeUNRUN, root owns runtime lease and numerical acceptance.
