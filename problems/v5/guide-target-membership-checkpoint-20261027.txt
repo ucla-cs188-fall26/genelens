@@ -1,0 +1,34 @@
+Original S14 guide candidate-target membership across4modes,2026-10-27
+
+Existing GuideDatasetFields now links/unlinks its selected exact original candidate
+and target rows in crispr/minimal-guides/multiplex-crispr/population-crispr. No new
+identity, guide sequence, PAM, genomic placement, score or cohort assertion is
+inferred. Labels identify supplied optimization coverage links, not measured
+alignment/cleavage/genome specificity/biological efficacy. Existing target-coverage
+and candidate-score fields retain source semantics, including no unused minimal-
+guide efficiency control. Existing manual-input ownership policy pins edited data.
+
+Exact candidate.targets nested array mutation preserves nonselected geometry,
+position1e2, score0.20, targetcoverage2.00, unknown large integer/duplicate metadata.
+Unique string identities, single selected id key, exact original row occurrences
+and unambiguous selected arrays are required. Already-linked single membership is
+idempotent; repeated selected original links refuse silent dedup. Explicit link
+alone may create missing/null array with only the selected known target. All
+unselected data/source scientific gates/caps remain unchanged.
+
+Actual private-store mounted composition includes original GuidePreparationFields
+and GuideDatasetFields for all4modes. Incomplete maxGuides/targetcoverage/offTarget
+'-' survive link/unlink updates; stale source callback rejects. Population uses
+ONLY original binding.edit(false), editedPopulationReview and readiness/review UI.
+Target-only links do not change original guide/individual identity canonicalization;
+existing review remains valid if already exact. No review is created by editing:
+actual tests prove unreviewed maps stay unready, only original explicit review
+makes them ready. No new cohort compatibility validation is claimed.
+
+Initial12files64PASS1FAIL1218.7831ms: original readonly test caught the new nested
+fieldset missing disabled state. Production fieldset now uses original readOnly/
+actor availability; original assertion unchanged. Final12files65PASS1004.9601ms,
+0fail/cancel/skip/todo, including original population readiness and parent/guide/
+ownACK checks. Log D:/BioLens-Verification-Archive/audits/v5-guide-membership-agent-
+green-20261027-c.log. No heavy/server/build/native/Python. Guidance/matrix updated
+without declaring all18/26 accepted. Native author follows separately.

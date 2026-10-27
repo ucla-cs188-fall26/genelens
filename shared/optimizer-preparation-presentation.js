@@ -4,10 +4,10 @@ const definitions={
  primer:['targets','candidates'], 'multiplex-pcr':['targets','candidates'],codon:['protein','sequence'],assembly:['reads'],haplotype:['reads'],breeding:['parents','target'],knockout:['genes','pathways'],metabolic:['metabolites','reactions','product'],sequencing:['individuals','depths'],'variant-panel':['samples','snps'],regulatory:['nodes','edges','target'],motif:['sequence','pattern'],'ancestry-classifier':['sample','genotypes','assembly'],ancestry:['variants','populations'],
 };
 const guidance={
- 'population-crispr':'Supply the actual cohort compatibility dataset and explicitly review it for these exact guides. Use structured coverage and guide controls; cohort assertions remain in Advanced JSON.',
- crispr:'Use structured guide constraints, target coverage and supplied candidate scores. Review conflicts and candidate memberships in Advanced JSON.',
- 'minimal-guides':'Use structured target coverage, maximum guide count and spacing. Review candidate memberships and conflicts in Advanced JSON.',
- 'multiplex-crispr':'Use structured guide constraints, coverage and supplied scores. Review conflicts and shared off-target identities in Advanced JSON.',
+ 'population-crispr':'Supply the actual cohort compatibility dataset and explicitly review it for these exact guides. Use structured coverage, guide controls and supplied candidate-target links; cohort assertions remain in Advanced JSON under original explicit compatibility review.',
+ crispr:'Use structured guide constraints, target coverage, supplied candidate scores and original candidate-target links. Review conflicts and new dataset rows in Advanced JSON.',
+ 'minimal-guides':'Use structured target coverage, maximum guide count, spacing and original candidate-target links. Review conflicts and new dataset rows in Advanced JSON.',
+ 'multiplex-crispr':'Use structured guide constraints, coverage, supplied scores and original candidate-target links. Review conflicts and shared off-target identities in Advanced JSON.',
  primer:'Use the selected-target primer search form or supply candidates. Search parameters and candidate costs/coverage are separate.',
  'multiplex-pcr':'Use the selected-target primer search form or supply candidates. Pools, melting tolerance and requireAll have structured controls; supplied candidate conflicts/costs remain in Advanced JSON.',
  codon:'Supply a standard protein or an explicit coding DNA interpretation. Use protein/GC, supplied codon preference and exact literal forbidden-string controls. Original standard-code eligibility remains required.',

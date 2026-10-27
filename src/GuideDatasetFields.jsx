@@ -1,4 +1,5 @@
 import React,{useId,useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {editGuideTargetMembership} from '../shared/guide-target-membership.js';
 import {readGuideDatasetFields,patchGuideDatasetField} from '../shared/guide-dataset-fields.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 const pageSize=20;
@@ -22,6 +23,11 @@ export default function GuideDatasetFields({fragmentBuffer,input,kind,userId,own
   if(!result.ok){setStored({...local,error:result.error});return;}
   if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
  }
+ function membership(){
+  const targetIndex=local.indices.targets??0,candidateIndex=local.indices.candidates??0,target=targets.rows[targetIndex],candidate=candidates.rows[candidateIndex],targetId=typeof target==='string'?target:target?.id,candidateId=candidate?.id,ready=targets.ok&&candidates.ok&&typeof targetId==='string'&&!!targetId&&typeof candidateId==='string'&&!!candidateId,links=Array.isArray(candidate?.targets)?candidate.targets:[],count=ready?links.filter(value=>value===targetId).length:0;
+  function updateLink(operation){if(!current())return;const result=editGuideTargetMembership(input,kind,operation,{candidateIndex,targetIndex});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});}
+  return <fieldset disabled={readOnly||!available}><legend>Supplied candidate target coverage links</legend><p>Uses the original target and candidate rows selected above. A link is a supplied optimization coverage assertion, not demonstrated alignment, cleavage, genome-wide specificity or biological efficacy. Editing retains original geometry and scores under the existing manual-input ownership policy.</p><p>Selected target: {typeof targetId==='string'?targetId:'unrecognized original identity'}. Selected candidate: {typeof candidateId==='string'?candidateId:'unrecognized original identity'}.</p><p>{!ready?'Choose original structured rows above; no target or candidate is invented.':count>1?'Multiple original selected links are ambiguous; review Advanced JSON.':count===1?'The original candidate is linked to this target.':'The original candidate is not linked to this target.'}</p>{kind==='population-crispr'&&<p>Original cohort compatibility readiness and explicit review remain authoritative. Target links do not create or revalidate compatibility data.</p>}<button type="button" disabled={!ready} onClick={()=>updateLink('link')}>Link selected candidate to selected target</button><button type="button" disabled={!ready} onClick={()=>updateLink('unlink')}>Unlink selected candidate from selected target</button></fieldset>;
+ }
  function section(key,data){
   const index=local.indices[key],row=data.rows[index],id=key==='targets'&&typeof row==='string'?row:row?.id,start=Math.floor(index/pageSize)*pageSize,stop=Math.min(data.rows.length,start+pageSize),fields=key==='targets'?['coverage']:kind==='minimal-guides'?['offTarget']:['efficiency','offTarget'];
   return <fieldset disabled={readOnly||!available}><legend>{key==='targets'?'Target coverage':'Supplied candidate scores'}</legend>
@@ -40,6 +46,6 @@ export default function GuideDatasetFields({fragmentBuffer,input,kind,userId,own
  }
  return <details className="guide-dataset-fields"><summary>Guide targets and candidate scores</summary>
   <p>Updates change only the explicit original row field. They never run optimization or change DNA. All other input fields, cohort evidence, coordinates and target memberships are retained. Uniqueness and supplied score accuracy still require independent evidence.</p>
-  {section('targets',targets)}{section('candidates',candidates)}{local.error&&<p role="alert">{local.error} No input was changed.</p>}
+  {section('targets',targets)}{section('candidates',candidates)}{membership()}{local.error&&<p role="alert">{local.error} No input was changed.</p>}
  </details>;
 }
