@@ -1,0 +1,54 @@
+﻿BioLens experience followthrough V5.46 proposal - 2026-10-27
+
+Original S01-S26 acceptance in V5.38 remains unchanged. V5.39-V5.45 retain their
+historical evidence; this version updates scoped current evidence and next work.
+No all-source, device, AT, human, science, privacy or performance gate is waived.
+
+Ordinary transcript wheel repair now has real responsive evidence
+Root normal run58964 finished8PASS26.2s: all6 original responsive owned transcript
+journeys (Studio/Immersive at1440/760/390) plus2 original raw-fragment journeys.
+Both390 physical inner-wheel scroll-return checks now pass, with unchanged live
+caption/genomic window and saved camera/view, then original tail129-part/505
+inspection. This verifies the narrow missing input-ownership marker repair; it
+does not establish all genomic origins or all-source LOAD performance acceptance.
+Previous normal24=22PASS2FAIL and full119=6289PASS13FAIL109307ms remain recorded.
+Targeted fixture passes do not convert that full run into a completed green run.
+
+S06 genomic presets: source correction and actual native authors
+Actual mounted footer red exposed2 failures:500bp Helix stays coarse from a
+coarse prior state, and600bp manual window falsely marks Helix active. Original
+semanticDetail hysteresis is unchanged. Existing Helix destination becomes450,
+which is a helix from both close and coarse. Visible Window presets copy and
+accessible Genomic window and context presets identify exact preset highlights;
+manual intermediate spans carry no false continuous rendered-mode claim. Gene
+is active only in sequence sceneLevel. Tooltips distinguish genomic bp window
+from separate camera distance and retain schematic geometry truth.
+Actual mounted footer3 plus original semantic tests10:13PASS229.3758ms.
+Six actual native authors now exercise both origin states at both layouts and
+1440/760/390 widths, physical target hits, named caption and unchanged camera/DNA.
+They are authored UNRUN here; no native preset/layout acceptance is inferred.
+
+S16 narrow mode selector: screenshot concern becomes an explicit test
+The successful Models390 screenshot shows pretrained mode's select extending
+rightward despite the now full-width prompt. Original6 native responsive tests
+measured prompt containment only. A separate additive author now measures actual
+mode select containment, right-edge physical hit and original section horizontal
+scroll width, preserving original prompt/task/no-job assertions. No bounded CSS
+repair is applied before that original-path native red is established.
+
+S14 pending versus current model clarity: actual screenshot review
+Reviewed exact decoded original report attachments pending-run-0.png (Studio)
+and pending-run-1.png (Immersive) from v5-root-transcript-wheel-native-20261027-c.
+The actual Run button is visible below original JSON while raw Maximum7 and
+coverage'-' fields are offscreen; current JSON still uses96 and1. No adjacent cue
+explains unapplied structured edits or which model Run submits. The generic
+retained-draft banner does not establish that distinction. Preserve authorized
+explicit Update and Run semantics. Next coherent slice should derive only scoped
+metadata/count from actual existing private buffers, show near Run that pending
+structured edits are not in current JSON until Update, and offer navigation back
+to the real pending control. Do not silently apply raw text, duplicate inputs,
+manufacture ownership/currentness, or impose an invented blanket approval gate.
+
+All original18 optimizer, provider/model capability, exact private draft/role/
+history/reload matrices, AT/device/human and all-origin performance gates remain
+open wherever they lack their own direct current acceptance evidence.
