@@ -1,0 +1,75 @@
+﻿BioLens experience followthrough V5.50 proposal - 2026-10-27
+
+Original S01-S26 acceptance in V5.38 and original menu audit remain unchanged.
+V5.39-V5.49 are historical checkpoints. This version adds actual ordinary append
+evidence and concrete remaining interaction reviews, not full completion or a
+reduction in science, source/privacy, resource, timing, device/AT/human gates.
+
+Latest ordinary18 browser result retains one failure
+Root current-h run72137 finished17PASS1FAIL1.1min: all10 SAME original real append
+journeys pass, original raw-fragments2 pass, owned transcript5of6 pass. Accepted
+append cases verify submitted draft fields clear only after actual original writer
+ACK, pending counts assembly1to0/haplotype2to0/breeding5to2/codon2to1/sequencing2to1,
+and unrelated incomplete drafts stay. All original real solver/artifact/scientific
+assertions remain; no extra scientific job was added. This is direct scoped
+ordinary evidence for those producer journeys, not all18 optimizers or all roles.
+The remaining Studio390 failure is the initial chooser's instantaneous physical
+hit check. Owned source/preparation/readiness and original chooser availability
+pass; it is not an Inspector delivery or Return-focus failure in this run.
+
+Actual failure screenshot and readiness-aware author
+Reviewed current-h e2fb7 test-failed-1.png. External transcript context is visible
+at y155-344; original select occupies x21-368/y247-280 without a final occluder.
+Actual useTranscriptContextLayout performs initial measurement followed by
+requestAnimationFrame/ResizeObserver/font-driven remeasurement and fallback
+publication. Scientific source readiness is not identical to final chrome layout.
+No first-instant occluder was captured, so neither permanent source occlusion nor
+fixture-only cause is declared proven. The additive author retains the EXACT
+bounds+center-point-hit condition and waits with the existing default assertion
+budget; no explicit deadline extension, force, programmatic unhide or scroll is
+introduced. Bounded first/last rect/surface/occluder metadata distinguish future
+layout settlement from genuine persistent occlusion. This author is UNRUN here.
+
+S12 original explanation acceptance, beyond convenience fields
+Actual AdvancedRangeEditor already implements owner-scoped invalid Enter/blur
+explanations, aria-invalid/describedby and focusable bounded status. No missing
+production implementation is inferred from a stale receipt. The SAME original
+4 numeric-draft editing journeys are additively authored to assert incomplete
+start/end messages, each describedby relation, physical Tab/blur reaching the
+actual status in viewport, retained raw text and zero premature DNA edits. Their
+original close/reopen/Escape/exact Insert and source/strand assertions remain;
+no extra editing job is added. This ordinary browser evidence is UNRUN here.
+
+S15 concrete isolated-snapshot navigation gap to verify first
+RunSnapshotInspection owns a separate modal scene outside main sceneElement and
+has no wheel navigation listener. Shared GenomeScene disables OrbitControls
+zoom, while the snapshot exposes explicit zoom buttons. Thus main viewer wheel
+behavior is not wired to this canvas; ordinary wheel may scroll the dialog.
+This is source-backed but its physical browser consequence is not yet accepted.
+The SAME original4 real saved-run snapshot journeys now have a RED author: physical
+canvas wheel must change only the snapshot caption; actual main camera pose and
+saved view, original failed-save drafts/selection, DNA, annotations and original
+no-provider/genome-fetch/document-write assertions remain unchanged. Original
+Frame restores the snapshot target before its remaining original steps. No source
+wheel change is made until the actual native result establishes the gap. Never
+reuse main dialog-ownership exemptions blindly for the modal's own canvas.
+
+Touch target review
+The reviewed pending Return action is approximately32px high, compared with the
+existing V5 touch-sized44px convention. A separate two-layout390px author measures
+actual44x44 dimensions, containment and center-point hit, then physically returns
+to pending Maximum7 without applying JSON or executing science. It is UNRUN;
+no scoped CSS repair is made before real measured red evidence. This does not
+claim general touch/pen, real-device, assistive technology or human acceptance.
+
+Full-suite/performance boundary and broader remaining scope
+At this checkpoint full122 is live; it has no terminal or green result here.
+Prior full121 IMPORT diagnostic6315PASS3FAIL97.677s/classifier28.087s remains
+observed diagnostic evidence, not normal cold-import resolution. Mocked observer
+cleanup corrections were focused passes rather than a rewritten full result.
+Actual HTTP performance authors/readiness producer work are owned by root and
+parallel reviewer; no latency claim is inferred from browser interaction passes.
+S19 source already has idle discovery; actual remote-idle/provider/cancel matrices
+remain evidence gates, not an unimplemented-source claim. All-origin LOAD,
+original editing/native input, full scientific18, role/history/reload/privacy/
+resource, device/AT/platform and human acceptance remain on the all26 scope map.
