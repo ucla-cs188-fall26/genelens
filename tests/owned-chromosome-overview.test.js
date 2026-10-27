@@ -4,6 +4,9 @@ import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} fro
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,OVERVIEW_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {loadOwnedChromosomeOverview,readOwnedChromosomeOverview} from '../src/owned-chromosome-overview.js';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useChromosomeOverview} from '../src/use-chromosome-overview.js';
 function fixture(){const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),sessionToken={};let live=true;const ledger=createGovernedEvidenceResourceLedger({actorId:'u',sessionToken,isCurrent:()=>live,governor,...policy.evidence}),scope={ledger,actorId:'u',sessionToken};return {scope,governor,close(){live=false;ledger.dispose();governor.dispose();}};}
 function response(value,shape){const text=JSON.stringify(value);return new Response(text,{headers:{[OVERVIEW_SHAPE_HEADER]:JSON.stringify(shape??workspaceJSONShape(text))}});}
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
@@ -39,4 +42,18 @@ test('published source abort is immediate and cancels a queued alias without wai
   const result=await Promise.race([pending.then(()=>false,error=>error.name==='AbortError'),new Promise(resolve=>setTimeout(()=>resolve('still-waiting'),100))]);
   assert.equal(result,true);assert.equal(released,1);assert.equal(readOwnedChromosomeOverview(source.overview,scope),null);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{source?.retire();globalThis.fetch=prior;f.close();}
+});
+test('actual owned overview hook keeps ready source current and retires aliases on unmount',async()=>{
+ const f=fixture(),prior=globalThis.fetch,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,canvas={width:20,height:20},root=createRoot(canvas);let latest,lease,unmounted=false;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ function Harness(){latest=useChromosomeOverview({genome:'hg38',chrom:'chr11',size:100,enabled:true,ownerKey:'original',publicationScope:f.scope});return null;}
+ try{
+  globalThis.fetch=async()=>response({genome:'hg38',chrom:'chr11',size:100,genes:[{start:10,end:20}]});
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>{root.render(React.createElement(Harness));});
+  for(let step=0;step<20&&latest.status!=='ready';step++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1));});
+  assert.equal(latest.status,'ready');const descriptor=readOwnedChromosomeOverview(latest.overview,f.scope);assert.ok(descriptor);lease=await descriptor.acquire();assert.equal(lease.isCurrent(),true,'ready status must not invalidate its own source');
+  await act(async()=>root.unmount());unmounted=true;assert.equal(lease.isCurrent(),false);assert.equal(lease.retirementSignal.aborted,true);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+  lease.release();lease=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(!unmounted)await act(async()=>root.unmount());lease?.release();globalThis.fetch=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;f.close();}
 });

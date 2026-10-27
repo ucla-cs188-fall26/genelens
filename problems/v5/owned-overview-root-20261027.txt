@@ -27,3 +27,7 @@ externalabort immediately retires source/ownerpin while liveconsumer aliases
 retain physicaldebit untilrelease. Fourfiles24PASS604.097ms afterfix.
 No invented overviewtimeout added: reviewer verified plain originaloverviewapi
 has no savedworkspace20s wrapper. Scope/source guards and originals unchanged.
+Actual owned overview hook mounted independently: ready status retains exact
+source provenance; realconsumer alias stayscurrent untilactualunmount, then
+stickyretirement and finalphysicalrefund. Threefiles12PASS518.2494ms including
+existing source/retry/status contexts. No browser/coldlatency claim.
