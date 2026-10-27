@@ -85,3 +85,12 @@ DNA/records/callbacks/errors retained. Guardorder/callbackcounts unchanged.
 Nativeauthor now attaches sameboundedtrace plus native input/change boolean
 observations, resetbeforeoriginalsinglechoice. Originalassertions/deadlines/
 0retries remain. Root3files15PASS2310.6795ms; diagnosticbuild/nativerunpending.
+Diagnostic native20261027-a terminal6PASS12.0s. Parsed all6boundedattachments:
+13stageevents0rejected2deliveries4DOMevents percase. No failuretrace captured.
+Explicit repetitionDIAGNOSTIC20261027-a --repeat-each3 (18independent cases,
+workers1,retries0,originaldeadlines):18PASS32.9s,18attachments0rejected36deliveries.
+This is diagnostic repetition evidence, not a silent retry or explanation of
+previousfailures. Existingfailures remain record; no universalstability claim.
+Nativeauthor tracing now explicitly opt-in BIOLENS_TRANSCRIPT_DIAGNOSTIC=1;
+normalbrowserverification defaults off, assertions/paths/defaultlimits unchanged.
+Next broadintegration will recheck normal sixresponsivecases withouttracing.
