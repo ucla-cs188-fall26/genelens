@@ -1,0 +1,16 @@
+V5 S25 root integration checkpoint 2026-10-27
+Integrated coherent original candidate9f011b07..7047d946, root318df0cc..000cda35.
+Includes actor/epoch-owned shared read provider, five distinct overlapping groups,
+private journal key filtering before byte reads, archive exact-byte paging/export,
+original controls/handoffs and persistent recovery attention in both layouts.
+Root ten focused source/mounted files71PASS974.2702ms; zero skip/cancel.
+Canvas lifecycle6PASS15135.4141ms. Reviewed App source-only delta: provider,
+owned read scope/modal handoffs/status props; original Canvas/context/dock
+expressions unchanged. App pin nowa81a2b97ee881615a8e12eb2e951b19b315ace5a.
+Fresh build exit0,43.86s; >1200kB chunk warning retained.
+Native eight-case run v5-root-recovery-native-20261027-a is in progress.
+Observed Studio retained numeric badge case failed at expected retained badge;
+Studio actual rejected-original archive/export case passed. UI reviewer assigned
+actual failure investigation. No native completion or S25 acceptance claim.
+Original26 gates, generic persisted tool-draft classification, all-source loading,
+permissions/device/AT/human matrices remain open. Runtime held fixed during run.
