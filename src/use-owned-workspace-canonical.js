@@ -11,13 +11,14 @@ const partHandles=new WeakMap();
  * This hook does not certify mixed/reference/history projections by resemblance.
  */
 export function useOwnedWorkspaceCanonical({workspace,publicationOwner,referenceSources=empty,referenceTrackGroups=empty,overviewSource,projectionTracks,includeWorking=true,enabled=true,min,max,scheduler,workQuantum=2048}){
- const source=useMemo(()=>Object.freeze({workspace,publicationOwner,referenceSources,referenceTrackGroups,overviewSource,projectionTracks,includeWorking,enabled}),[workspace,publicationOwner,referenceSources,referenceTrackGroups,overviewSource,projectionTracks,includeWorking,enabled]);
+ const source=useMemo(()=>enabled?Object.freeze({workspace,publicationOwner,referenceSources,referenceTrackGroups,overviewSource,projectionTracks,includeWorking,enabled}):Object.freeze({enabled:false}),[enabled,enabled?workspace:null,enabled?publicationOwner:null,enabled?referenceSources:null,enabled?referenceTrackGroups:null,enabled?overviewSource:null,enabled?projectionTracks:null,enabled?includeWorking:null]);
  const view=useMemo(()=>Object.freeze({source,min,max}),[source,min,max]);
  const committedSource=useRef(null),committedView=useRef(null),sourceRuntime=useRef(null),viewRuntime=useRef(null);
  const [sourceResult,setSourceResult]=useState(null),[viewResult,setViewResult]=useState(null);
  useInsertionEffect(()=>{committedSource.current=source;return()=>{if(committedSource.current===source)committedSource.current=null;};},[source]);
  useInsertionEffect(()=>{committedView.current=view;return()=>{if(committedView.current===view)committedView.current=null;};},[view]);
  useLayoutEffect(()=>{
+  if(!enabled){sourceRuntime.current=null;return;}
   const controller=new AbortController(),captured={source,controller,catalogue:null,parts:new Set(),scope:null};sourceRuntime.current=captured;
   const current=()=>committedSource.current===source&&sourceRuntime.current===captured&&!controller.signal.aborted;
   const support=enabled?publicationOwner?.readSupport(workspace):null;

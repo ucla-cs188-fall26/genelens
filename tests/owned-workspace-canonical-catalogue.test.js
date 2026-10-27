@@ -149,6 +149,7 @@ test('full part constructor waits for original derived capacity and cancellation
 },{count:1}));
 
 test('committed native hook preserves full source across pan and retires every captured demand on replacement',()=>fixture(async f=>{
+ const baseline=f.governor.diagnostics().used;
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const root=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let value;
  function Probe(props){value=useOwnedWorkspaceCanonical(props);return null;}
@@ -156,7 +157,9 @@ test('committed native hook preserves full source across pan and retires every c
  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});assert.equal(value.status,'ready');const catalogue=value.catalogue,models=value.sourceModels,old=value,model=models.at(-1);let parts;
   let geometry;await act(async()=>{parts=await value.prepareParts(model);geometry=await value.prepareGeometry(parts);});assert.deepEqual(parts.parts,transcriptContextParts(model));assert.equal(geometry.isCurrent(),true);
   await render({min:32,max:42});assert.equal(value.status,'ready');assert.equal(value.catalogue,catalogue);assert.equal(value.sourceModels,models);assert.equal(old.isCurrent(),false);assert.equal(parts.isCurrent(),true,'pan does not retire complete source parts');assert.equal(geometry.isCurrent(),false,'pan retires separately owned geometry');geometry.release();
-  await render({workspace:{...f.workspace}});assert.equal(value.status,'unavailable');assert.equal(parts.isCurrent(),false);await assert.rejects(old.prepareParts(model),{name:'AbortError'});assert.equal(catalogue.isCurrent(),false);parts.release();
+  await render({enabled:false});assert.equal(value.status,'unavailable');assert.equal(value.sourceAdmitted,false);assert.equal(catalogue.isCurrent(),false);assert.equal(parts.isCurrent(),false);assert.deepEqual(f.governor.diagnostics().used,baseline,'disabling the real source retires all child authority and refunds its own allocations');
+  await render({});assert.equal(value.status,'ready');const replacement=value.catalogue;assert.notEqual(replacement,catalogue);assert.equal(catalogue.isCurrent(),false);assert.equal(parts.isCurrent(),false);assert.equal(value.isCurrent(),true);
+  await render({workspace:{...f.workspace}});assert.equal(value.status,'unavailable');assert.equal(parts.isCurrent(),false);await assert.rejects(old.prepareParts(model),{name:'AbortError'});assert.equal(replacement.isCurrent(),false);assert.deepEqual(f.governor.diagnostics().used,baseline);parts.release();
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:2}));
 
