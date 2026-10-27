@@ -66,3 +66,13 @@ unrelated evidence refresh may retire it while owned source/menu remainsready.
 Loadingreviewer assigned genuine independentgate regression before any new
 acceptanceclaim. No retries/forceclicks/deadlines/assertionschanged. Existing
 failedlogs/screenshotsretained. Allsource/performance/device/AT/humangatesopen.
+Independent ownedMolecule gate correction2026-10-27
+842cf3fe->f51d7b58. Owned gene chooser uses separate committed model owner and
+exact prepared membership/permission/source/view guards; unrelated non-gene
+stagedEvidence.viewportGate no longer owns it. Legacy staged evidence behavior
+unchanged. Original Inspector callbacks and nativeassertions retained.
+Author actualMolecule declarations+real fundednative React regression retires
+ONLY unrelatedstagedgate: originalred0P1F401.8595ms; fixgreen5P410.4056ms.
+Realpermission/source retirement stilldenied. Root6files44PASS2162.189ms.
+Freshbuild/native6responsivelayoutcasespending; doNOT infer allfailureclosure
+from isolatedsourceproof. Priorfailedbrowserlogs remainfailed records.
