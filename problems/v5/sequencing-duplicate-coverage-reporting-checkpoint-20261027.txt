@@ -1,0 +1,24 @@
+Actual sequencing duplicate-assertion reporting correction,2026-10-27
+
+Original source adds every requiredCoverage/coverage plus additive targets assertion
+as independent >= row. Its result Object.fromEntries(requested.map(...)) overwrote
+a stronger earlier requirement with a weaker later one under the same variant ID.
+Example requiredCoverage.v0.3 plus additive targets.v0.2 enforces >=0.3 but reported
+required0.2. Input aliases/duplicate assertions must remain unchanged; reporting
+must describe the actual strongest mathematical bound.
+
+Genuine source-body regression0244d68f executes actual original sequencing,
+list/number/ids/selected functions. Only Model.solve returns an explicitly
+SIMULATED recorded choice to isolate result reporting; this is NOT LP/numerical
+correctness or native proof. Rows confirm BOTH original >=0.3/>=0.2 assertions.
+Initial1PASS2FAIL121.4303ms (normal and __proto__ variant keys report0.2).
+Correction folds result summaries through Map and uses maximum original minimum
+for duplicates, reusing the original selected expected-coverage sum. Object output
+retains original safe Object.fromEntries handling. No LP rows, source input,
+validation/default/cap, selected choices, solver or nonduplicate output changed.
+
+Source3 reporting +5 preparation-input tests8PASS129.0035ms. Logs D:/BioLens-
+Verification-Archive/audits/v5-sequencing-coverage-reporting-agent-{red,green}-
+20261027-a.log. No HiGHS/server/build/browser/Python/heavy execution. Actual new
+native sequencing control journey will independently exercise duplicate required
+minima against the real solver under root lease. Original all18/26 gates remain.
