@@ -1,0 +1,38 @@
+Original S14 existing metabolic coefficients and constraints,2026-10-27
+
+Actual existing metabolic form exposed reaction bounds/objective and product,
+but not the stoichiometry or extra linear constraints that determine its model.
+New MetabolicPreparationFields selects actual unique original reaction/metabolite
+identities, edits their exact stoichiometry coefficient, and edits an original
+linear constraint's operator, right-hand side and selected reaction coefficient.
+The editor never invents reactions/metabolites/units, scientific evidence or rows.
+Signed finite coefficients and <=/>=/= match the original engine. Existing flux
+bounds/product objective/steady-state and solver/source gates remain unchanged.
+
+Selected maps may be created only for an explicit chosen original pair; no zeros,
+default bounds or other coefficients are materialized. Exact raw unknown/duplicate
+unknown/large integer metadata and all other original literal coefficients remain.
+Duplicate selected arrays/IDs/maps/keys and inexact occurrences fail closed.
+Nonempty unique IDs are offered, paged20display only; all other original data stay
+in Advanced JSON. Identity counting is linear, not repeated whole-array scans.
+Partial unsupported original collection shapes remain renderable, no method call
+on user-supplied findIndex property. No solver acceptance or scientific cap changed.
+
+Original private inputscope/actor/source/buffer/guardedcallback govern every update.
+Unfinished stoichiometry is keyed by original reaction/metabolite pair; unfinished
+constraint coefficients are keyed by original occurrence/reaction; op/rhs by original
+occurrence. Switching choices or valid edits elsewhere retains those raw fragments.
+Stale source callback rejects, original marked useredit producer unchanged.
+
+New pure4+actual-store mounted3 tests7PASS488.8449ms. Seventeen adjacent files cover
+original codon/code-admission/rawbinding, all new membership/fields, parent, primer
+and ownACK. Final results/log recorded below. No heavy/server/build/native/Python.
+
+Scope is existing supplied coefficients/constraints. Reaction/metabolite/constraint
+membership additions/removals, external reference units/QC/model provenance and
+other original18/26 acceptance remain separate. No claim of validated biological
+flux or complete experiment design; original model inputs stay supplied data.
+
+Final17files87PASS1439.5285ms,0fail/cancel/skip/todo. Log:
+D:/BioLens-Verification-Archive/audits/v5-metabolic-preparation-agent-green-20261027-e.log.
+git diff --check PASS. Native real-run author follows separately.
