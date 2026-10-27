@@ -1,0 +1,79 @@
+﻿BioLens experience followthrough V5.48 proposal - 2026-10-27
+
+All original S01-S26 acceptance in V5.38 remains in force. V5.39-V5.47 preserve
+historical source and evidence. No original science, privacy, resource, deadline,
+performance, AT/device/platform or human gate is reduced. Scoped passes do not
+establish full V5 completion.
+
+Latest full result is diagnostic, not ordinary cold-import acceptance
+Root full121 IMPORT diagnostic finished6318 tests/6315PASS3FAIL97.677s. The actual
+classifier passed in28.087s under that diagnostic; observation perturbs the
+execution, so this does not establish that the prior ordinary cold/full-run
+classifier timeout is resolved. Three new cleanup-fixture failures were separately
+corrected and targeted11PASS107ms. No new normal all-green full result is claimed.
+Prior full1206307PASS3FAIL107314ms and full1196289PASS13FAIL109307ms remain recorded.
+
+S14 pending cue ordinary browser behavior is now verified narrowly
+First pending-f native cases BOTH failed Return focus despite correct cue2,
+adjacent Run/current-JSON copy and hit testing. Root cause: Map insertion order
+followed edit arrival. Coverage'-' was typed before Maximum7, so Return selected
+the lower dataset section instead of the first form in the actual UI.
+A genuine mounted red repeated that edit ordering; explicit original form-order
+metadata corrects navigation without changing original input or scientific guards.
+SAME original enhanced two-layout journeys pending-g then passed2cases11.3s:
+cue2 adjacent to Run, physical hit and Return focus on Maximum7, unchanged JSON,
+Update reducing2to1, invalid coverage retained and original mode/tool-unmount
+retention/no-scientific-run assertions. Neither test was weakened.
+Reviewed original report PNG attachment bytes decoded to ui-reviewed-pending-0.png
+and ui-reviewed-pending-1.png in v5-root-pending-order-native-20261027-g. Both show
+the count/current-JSON explanation and Return action immediately above Run while
+the source fields are offscreen. This addresses the observed ambiguity without
+blocking Run. It is not AT, human or narrow-device acceptance.
+
+Original producer coverage expands through direct source comparisons
+Registered original existing-field producers now include Guide scalar/dataset,
+generic optimizer scalar/original-row, Primer, codon preference/forbidden rows,
+metabolic coefficients/constraints, sequencing probabilities/weights/coverage,
+and breeding uniform-map drafts. Comparators use each original parsed display
+model and existing private raw field; no duplicate inputs, default materialization
+or scientific validity/Run decision is introduced. Primer valid edits already
+apply automatically, so guidance says apply in structured controls and use Update
+where shown, rather than inventing a Primer Update button.
+Knockout membership and guide target-link controls select original identities
+then apply their action immediately; identity selections alone are not pending
+edits. AncestryInputReview has no staged raw field inputs. These are producer
+inventory findings, not proof of every optimizer's scientific/native acceptance.
+
+Signed-zero correction and bounded regression reporting
+Actual supplied zero with raw'-0' initially warned forever under Object.is.
+Display-only numeric=== matches the original parsed numeric meaning, without
+changing validation or science. The genuine regression's first failing assertion
+attempted to print a complete cyclic React host object and consumed6.2GB in the
+isolated test process; only that agent's own processes were stopped. This was
+failure formatting, not a demonstrated production render loop. New regression
+harness caps its own render count and reports boolean notice presence, avoiding
+React/dataURL tree dumps. Bounded old-helper reproduction:0PASS1FAIL355ms; corrected
+helper11PASS791ms, including a stable-owner signed-zero render-count assertion.
+No production budget or original test deadline was changed.
+
+Append lifecycle source candidate, not yet browser acceptance
+New read, paired read/weight, parent identity/haplotypes, forbidden-string and
+additive-coverage text must count while staged, then stop counting only when an
+explicit original append is actually acknowledged. The candidate clears only
+submitted keys in the exact original private form record after original writer
+ACK: current actor/source capture, exact input AND ownership receipts, stored
+expected input, private edit token and unchanged form-record identity are all
+required. Async notification is supported; rejected/readonly submissions retain
+text, and newer drafts including same-value raw ABA survive older acknowledgments.
+Nothing clears before commitment, changes input/ownership, submits science or
+silently applies defaults. Unrelated fields and unknown original bytes remain.
+Actual mounted append/metadata/receipt tests plus original adjacent producer files:
+9files46PASS1658.0749ms. This candidate still needs direct current ordinary browser
+append/focus coverage and full lifecycle/role/source matrices before broader claims.
+
+Remaining original acceptance
+All18 optimizer scientific gates, provider/model efficacy, all-origin LOAD and
+responsiveness, complete field/role/history/reload/privacy/resource matrices,
+AT/device/platform and human workflows remain open wherever direct original
+current acceptance evidence is absent. The parallel all26 review remains the
+scope map; none of the scoped UI improvements replaces its original gates.
