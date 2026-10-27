@@ -1,0 +1,166 @@
+﻿ORIGINAL V5 REMAINING WORK: S01-S26, 2026-10-27
+
+This continuation preserves specs/v5/biolens-experience-spec-v5.txt and the
+ORIGINAL specs/v5/biolens-menu-audit-v5.txt. It does not replace their acceptance
+matrix, reduce the goal to optimizer forms, or certify missing tests by inference.
+Source review was against root fb1d281c and subsequent parent reports. Runtime
+ownership remains with root. Current per-family receipts under problems/v5 and
+original26 map biolens-experience-followthrough-v5.38-proposal.txt remain inputs;
+this document updates stale candidate/run statements rather than rewriting scope.
+
+CURRENT EVIDENCE AND PRIORITY
+Full119 source97ac4efd: 6302 tests,6289 PASS,13 FAIL,109307.6261ms. Its classifier
+23770-variant pipeline timeout is still a real unresolved full-suite gate. Root
+subsequently fixed AF3/profile fixtures; our three fixture-only corrections are
+2cedad88,10 PASS335.671ms against actual current production via read-only junctions.
+Neither focused correction nor an isolated classifier pass makes full119 green.
+Latest controls/Models/transcript native24:22 PASS,2 FAIL; all12 breeding/guide/
+sequencing actual solver cases and Models6 passed. Both transcript390 wheel
+failures were REAL input-ownership bugs (span600->383), not fixture mistakes.
+Parent reports corrected native8:8 PASS26.2s (responsive transcript6 +rawfragment2)
+on runtime8d647cc3. This is narrow correction evidence, not a full native release.
+Reserved dictionary corrections now have real HiGHS numerical proof e00f8a38:
+3 numerical +5 row checks PASS225ms. No longer describe those as row mocks only.
+
+Highest remaining release work: (1) full original suite after fixture corrections,
+resolve recurring classifier timeout without changing deadlines/assertions;
+(2) finish all-origin canonical source activation and independently scoped source/
+geometry/count/native tests; (3) current-source full family/state integration;
+(4) original editing/native input, performance, device/AT and moderated human
+acceptance. New structured convenience controls remain useful but cannot substitute
+for those gates. Pending structured edits versus current JSON now has actual visual
+evidence: Run is visible while staged fields are offscreen. UI reviewer owns
+metadata-only scoped pending cue/return action; no blanket Run gate or raw-input
+persistence is authorized by this finding. Do not duplicate that work.
+
+FAMILY | IMPLEMENTED / CONCRETE EVIDENCE | STILL REQUIRED
+S01 Header/layout/modes/shelf/context | Shared commands and availability, compact
+Immersive access, Close tools naming | Every duplicate entry's current predicate,
+focus/escape/hit parity; all resting profiles' original minimal-chrome area budget.
+S02 Search/location | Assembly/domain labels, separate Browse/Open, query identity,
+IME/search handling | Current-source stale/query/source/empty/error transitions,
+physical input and response timings; browsing must never replace working DNA.
+S03 Collection | Workspace/assembly/evidence grouping and enabled-vs-loaded states |
+Complete source/role/replay/partial-load matrix; remaining all-origin activation.
+S04 Reference picker | Categories/scaffolds/paging50, disabled reasons/retry |
+Large/alternate metadata failures and role/replay/current-assembly native matrix.
+S05 Inspector | Inspect/Frame/Browse/separate-construct actions, source disclosures;
+owned catalogue13/tail129/last505 scoped evidence; saved-region realserver4 PASS |
+All hierarchy/source transitions, source admission races and separate provenance;
+latest wheel fix8 PASS covers responsive correction only, not every source origin.
+S06 Scales/context/features | Locus continuity, source/coverage, paged hidden/stale
+features and explicit Frame | UI reviewer identified actual Helix preset500 fails
+coarse-entry hysteresis<=460; active Helix through3000 misstates actual skeleton
+above~540. Fix representation truth, then native continuity/device band transitions.
+S07 Arrangement | Staged widths, per-layout shelf pin/visibility/reorder/reset;
+focused width2 and shelf4 native PASS | Real connected backend/actor transitions,
+all narrow/short/coarse pointer44px, measured union area, reset/Undo/focus matrix.
+S08 Recovery/status/graphics | Subsystem-specific retry, sync pause semantics,
+2D fallback preserving DNA; disabled-source React185 correction now exercised |
+Current dense/cold fault/resource/timing matrix; evidence-only retries no reload;
+startup8/24 scoped passes do not certify all failure/recovery combinations.
+S09 Exact annotation | Tool-specific drag/optional precision, true disjoint preview;
+focused6 mode/recovery +2 viewer native PASS | Pointer cancellation, touch/pen,
+second pointer, reverse/mapped edits, unloaded/history and cross-actor transitions.
+S10 Manager | Compact roster/filter/expanded row, explicit Frame, distinct actions;
+actual-child83 source PASS | Remote conflict/deleted target/reanchor native matrix,
+Undo/hide/resolve semantics and retained errors across focus/actor changes.
+S11 Notes/ink | Autosave Close wording, DNA/view distinction, numeric fallback,
+1024point saved ink; realserver owner/viewer4 PASS | History/domain/camera mapping,
+long saved lists, touch/AT, unavailable Frame and all safe removal/undo paths.
+S12 Editors | Ownership chip, one editor, exact Replace/Insert/Delete previews;
+advanced4 +numeric8 scoped native PASS | Invalid Enter/blur explanation still needs
+actual review; physical IME/word deletion/select-all200bp, all source mappings,
+undo/queue/cancel lifecycle and no competing editor under every route.
+S13 Automatic context | Compact layer disclosures preserving all scientific
+settings, source/freshness, no autoapply; transcript wheel correction8 native PASS |
+Every layer/pause/run-once/current/stale/error/source transition, full LOAD origins,
+JASPAR/ORF/genetic-code/primer/template/guide controls and independent source output.
+Motif prediction is not binding proof; ancestry recognition is not percentages.
+S14 All18 optimizers | Exact actor/source/receipt-preserving local forms, explicit
+Update not Run, lossless unknown JSON, fragment same-session persistence; latest
+12 actual breeding/guide/sequencing runs PASS, prior codon2 and metabolic/knockout4
+PASS; reserved IDs now real numerical tested | All18 current input/result/export/
+apply and science matrices. Full JSON remains supported and complete, not a failed
+input path. Remaining convenience gaps: primer candidate/conflict memberships,
+variant genotype cells, regulatory node/edge/target membership, whole reaction/
+constraint rows. Classifier full23770/QC/dataset/calibration timeout remains open.
+Ancestry percentages require real validated mixture/calibration, never UI invention.
+S15 Proposals/snapshots | Bounded output pages, Last/Frame, revision/source context,
+immutable comparison and explicit separate construct | Every real output type,
+stale/current original input and role/replay/export/Cancel mapping; shape validity
+is not biological validity, view changes must preserve camera/drafts as specified.
+S16 Models | Three real routes, dataset/config paths; task-aware actual model header
+and full-width prompt integrated8d587450, latest6 responsive native PASS | Actual
+provider/model availability, training/inference/cancel and dataset/source large
+cases; recovery0job cases are not real training proof or biological generation.
+S17 Protein | Lookup/BLAST/AF3 separated, exact source/destination/consent and linked
+seed/provider recovery; earlier10 new+12 original Recovery native PASS | Real
+provider transport/results, accession/isoform/HSP/coordinate mapping, all roles/
+replay/unsupported inputs; no fabricated DNA mapping or implicit cloud submission.
+S18 Research | Three original forms/raw JSON, Rare21fields source51 PASS; Tissue6
+controlled native; ResearchRecovery12 native PASS original exports/0jobs | Actual
+per-mode output/science/benchmark/version/timeline and large workload source states;
+synthetic output remains named separate workspace, not inferred tissue biology.
+S19 Policies/Activity | Original invocation identity, job monitoring and unknown
+outcome reconciliation; scoped source/native | Every supported cancel vs monitoring,
+provider timeout/remote completion, policy wake-up/revision/permission transition;
+never infer external execution from frontend recovery tests with0scientific POST.
+S20 New/Rename | Multirecord/blank/raw staging, saved/newer text; rename4 controlled
+native PASS | Real authenticated durable transport/reload, all supersession/failure/
+unknown outcomes; close/context changes cannot pretend already-issued work stopped.
+S21 Import | Staging/destination/source/format, original download, realserver4 PASS |
+All formats/samples/VCF-without-DNA/partial creates/large data/native OS drop and
+clipboard, cancel/context replacement; no implicit commit from merely dropping.
+S22 Export | Integrated five-group center and scoped archive/BED/VCF native proofs |
+Every actual file bridge/provider result/role/replay/unmapped/error case, archive
+roundtrip and omission/provenance checks; always original run input, not latest JSON.
+S23 Account/Share | Signed-in summary/switch/signout, read-only share opening,
+server role confirmation/private actor drafts; account2 controlled native PASS |
+Real login/logout/cross-browser/offline/token/copy/role races and actual follow;
+local draft read/export permission cannot grant mutation or cross-actor disclosure.
+S24 History | Revision badge/Return live distinct from Close, action labels/filters,
+restore preview; filters2 controlled native PASS | Real restore consequences across
+sources/roles/remote events/long lists, draft scope/camera preservation; never rerun
+historical jobs. Bookmarks retain stable identity and target revision.
+S25 Recovery | Five overlapping attention/saving/retained/conflict/archive groups
+and actual App badge implemented (oldv5.38 gap superseded);35 declared fields,
+earlier22 Recovery native PASS; genuine lostreply4 +reload4 PASS | Every field/
+storage failure/offline/actor/viewer/replay/archive/cancel/action combination. Unknown
+unclassified fields stay explicit memory-only; archive is not server cancellation;
+committed GET reconciliation is legitimate, no stale mock to force unknown state.
+S26 Tutorial/hints | Goal/experience/Resume/skipped/completed, local preview/apply,
+actual command handoff and platform/tool hints, source ownership tests | Current
+native platform/input/AT and moderated newcomer+expert task acceptance; replay guide
+must not reset scientific defaults or submit work. No source-only usability claim.
+
+CROSS-CUTTING ORIGINAL GATES (NOT OPTIONAL NEW SCOPE)
+LOAD activation is real for native saved/custom full catalogue->independent viewport
+->funded complete geometry/parts/count->App/Scene/Inspector and E opt-in reference
+composition. ACK, compact socket, local derived draft, history and custom-overview
+actual owned wrapper remain separate integration work. Socket duplicate-GET proof
+was still unactivated at agent's last report; same ID is not equivalent source.
+Every family retains original empty/valid/no/disjoint/custom/browsed/pending/partial/
+failed/stale/live/viewer/replay/offline/paused/conflict/remote/account/workspace
+matrix plus text/IME/native keys, focus/Escape/outside close, exact original operation,
+no duplicate, private retained drafts/reload, source/simulation/prediction honesty.
+Performance: feedback p95<=50ms; warm base-ready p95<=150ms; next eligible paced
+foreground DNA slot; after-bytes publication p95<=100ms; no app longtask>50ms core
+navigation; zero obsolete locus publication or optional evidence gating DNA.
+Keep original queued20 foreground promotion, actor fairness, contained100kb zero new
+visible DNA fetch, ten-locus release preserving second consumer, wrong-source/
+short/gap/genuineN checks, all deadlines/assertions/provider/resource limits intact.
+Controlled Chrome/SwiftShader/source tests do not certify Mac Safari, real Chrome
+trackpad/mouse natural scroll/pinch/momentum/modifiers, touch/pen, IME/browser zoom,
+VoiceOver/AT or moderated newcomer/experienced completion. Measure rather than
+assume. Original AC01-25 and edit/native requirement gates remain authoritative.
+
+PARALLEL OWNERSHIP / NEXT SAFE PACKETS
+Root: integration, original full120, actual runtime/build/native/performance lease.
+Workspace-loading: remaining canonical producer origins and refund/source barriers.
+UI-review: pending structured cue lifecycle+UI, Helix representation fix, actual
+visual/device/human scope and source-backed next proposals.
+Parallel-review: this all26 source review and source-light coherent control/science
+fixes. Tests may parallelize only independent light/source cohorts; provider/large
+classifier/browser lease conflicts and resource accounting remain explicit. No
+agent may convert unrun/failed evidence to completion or expand retries/deadlines.
