@@ -13,3 +13,17 @@ job/event. Running v5-root-draft-origin-native-20261027-a; pending not passed.
 Generic recovery-row enumeration/handoff remains separate UI agent work.
 Cross-form/unmount packet0e023e75 reviewed but not yet integrated at checkpoint.
 Original all26/loading/performance/device/AT/human gates remain active.
+Terminal provenance native20261027-a:2PASS9.6s, actual local user-edit origin,
+exact incomplete raw bytes including duplicate keys/large integer after reload,
+no optimizerPOST/analysis/edit/annotation, DNA unchanged, both layouts.
+Root next integrationa4cdae4e (original0e023e75) preserves structured fragments
+across scalar/dataset own updates, mode return and actual hook unmount/remount.
+Original private nonpersisted field holds opaque token, WeakMap raw presentation;
+no restart persistence/submission authority is invented. Exact receipts retire
+external ABA/source/actor changes. Existing branded user-edit wrapper retained.
+Merge kept root useId/accessibility labels. Ninefiles46PASS1037.9328ms;
+disclosure/viewer2files16PASS493.0411ms. Reviewed panel hook/prop changes only,
+original result/export unchanged, sourcepinc2b21cd5e3c686820b3ae18ef25d05ed9f84f950.
+Native author3c48ef9e adds actual Models family unmount, not merely hidden drawer.
+Fresh build and native confirmation pending. Remaining all18 forms and source/
+permissions/performance/device/AT/human original gates not closed by this slice.
