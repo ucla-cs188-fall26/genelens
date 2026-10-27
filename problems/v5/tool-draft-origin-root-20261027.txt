@@ -27,3 +27,13 @@ original result/export unchanged, sourcepinc2b21cd5e3c686820b3ae18ef25d05ed9f84f
 Native author3c48ef9e adds actual Models family unmount, not merely hidden drawer.
 Fresh build and native confirmation pending. Remaining all18 forms and source/
 permissions/performance/device/AT/human original gates not closed by this slice.
+Structured fragment native20261027-a terminal2PASS2FAIL56.5s.
+Both exact-origin/reload cases pass at integrated fragment source. Both fragment
+journeys passed cross-form updates and mode return, then failed genericModels
+expected actual optimizer unmount(count0), stillcount1. Do not call fulljourney
+passing. Reviewer found actual routing defect: generic activatePanel('training')
+is masked by existing scientificTaskPanel analysis override. Dedicated task path
+sets new override but simply using it would leave real generic command broken.
+Assigned actual routing fix plus regression; original nativeModels count0 gate
+retained. No force clicks/assertion removal/retry/deadline changes.
+Fresh fragment build29.14s exit0; large chunk warning retained.
