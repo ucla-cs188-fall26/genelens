@@ -1,0 +1,38 @@
+Initial socket native source checkpoint — 2026-10-27
+
+Implementation: 48bc15e1. This is initial sync only, not all-origin completion.
+
+Actual mounted socket/native API regression against original client:
+  node --test --test-name-pattern '^actual owned socket sync' tests/workspace-session-lifecycle.test.js
+  RED: 0 pass, 1 fail, 247.515 ms.
+  Actual original client accepted the parsed socket clone and replaced the real
+  privately owned native workspace, retiring its source authority.
+  Evidence: D:/BioLens-Verification-Archive/audits/v5-socket-source-retirement-red-20261027.log
+
+Fixed source/light cohort:
+  node --test tests/workspace-session-lifecycle.test.js tests/workspace-socket-handoff.test.js tests/owned-workspace-publication.test.js tests/workspace-publication-controller.test.js
+  GREEN: 47 pass, 0 fail, 300.8113 ms.
+  Evidence: D:/BioLens-Verification-Archive/audits/v5-socket-source-retirement-green-20261027.log
+
+Opted-in authorized socket clients receive an invalidation notice, then use
+the original admitted GET producer and original saved-read deadline. Legacy
+clients retain the full sync protocol. Old full sync packets are ignored as
+source graphs by owned clients and cause an admitted GET instead.
+
+Exact identity reuse requires every original native response byte to match the
+private current source bytes, with bounded comparison and actor/source checks.
+IDs, revisions and hashes cannot confer ownership. Changed metadata at the same
+revision creates a new native source. The original source grant precedes body
+allocation. Optional private transport-byte retention has its own exact byte
+and row ticket before retention and stays physically charged through aliases.
+Capacity denial skips that optimization without refusing the original read.
+
+Tests cover actual native identity, admission before fetch, physical resource
+accounting, changed metadata, ignored forged socket graph, workspace/actor
+changes, legacy protocol and server no-serialization notice. No native browser,
+server process, build, Python or full suite was run in this checkpoint.
+
+Remaining: socket event/member transitions, action ACK, draft/history and custom
+overview producers, plus actual integrated browser release validation. Existing
+mixed-origin functionality remains required; this checkpoint does not replace
+those origins with blanket unavailable or claim them complete.
