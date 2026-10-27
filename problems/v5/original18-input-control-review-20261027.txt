@@ -23,7 +23,7 @@ Haplotype assembly | Loci/ploidy, read fields, existing mismatch weights; paired
 Genetic cross planner | Target; existing phased haplotypes; explicit initial-parent append/removal; recombination rows and deliberate uniform map replacement; horizon/cross/beam/draw/seed/objective weights | Bulk parental/genetic-map data remain JSON; no genotypes are inferred | Original1?20biallelicloci/30parents and sampled search semantics unchanged; no global-optimality claim. Baseline groupB native existed; new2layout membership real-run author exists, parent owns outcome.
 Gene knockout selection | Original gene costs; pathway AND/OR/activity; explicit selected original pathway/gene membership | Whole gene/pathway creation/removal remains JSON | Supplied Boolean viability is not biological validation; duplicate membership refuses silent dedup. New2layout real-run author queued; no native outcome claimed.
 Metabolic engineering | Product/bounds/objectives; exact original stoichiometry; existing constraint op/rhs/reaction coefficient | New metabolite/reaction/constraint membership remains JSON | Original steady-state/caps/solver unchanged; no measured-flux or unit inference. New2layout real-run author queued; parent owns outcome.
-Sequencing strategy | Budget/count/quality/relatedness threshold; original sample cost/quality and depth choices | Sample/depth addition, coverage dictionaries, sample weights and relatedness data remain JSON | Supplied observations do not become measured data. Existing real groupC2layout run author; parent evidence authoritative.
+Sequencing strategy | Budget/count/quality/relatedness threshold; original sample cost/quality/depth; supplied variant probability/weight; alias-specific expected coverage and additive assertions | Whole sample/depth rows and relatedness data remain JSON | Supplied observations do not become measured data. Existing real groupC2layout run author; parent evidence authoritative.
 Variant panel selection | Existing marker cost controls | Sample/marker additions; original genotype table and linkage controls remain JSON | Working DNA does not establish sample genotypes or ancestry. Existing real groupC2layout run author; parent evidence authoritative.
 Regulatory intervention | Steps, original node states/threshold/cost/intervenable, edge weights, original target dictionary | Node/edge membership and new targets remain JSON | Synchronous threshold network is supplied model, not inferred regulatory causality. Existing real groupC2layout run author; parent owns outcome.
 Motif detection | Explicit search sequence and IUPAC pattern | Current common solver inputs have structured fields; full raw JSON retained | Scan matches do not establish function/statistical significance. Existing real groupC2layout author plus malformed-result-retention author; parent owns current native evidence.
@@ -38,9 +38,12 @@ Next source slice:
 Guide candidate-target membership across original4modes is now implemented through
 original binding ownership/review. Target-only links do not alter guide identity
 or cohort assertions, so original review semantics remain unchanged; no new review
-is granted. Next larger groupC input gap is explicit original sequencing variant
-probability/weight/coverage data controls, preserving all existing alias semantics
-and distinguishing supplied expected coverage from realized or measured outcomes.
+is granted. Sequencing probability/weight/alias-specific coverage controls now exist in source,
+preserving fallback precedence and duplicate array assertions. Its duplicate result
+summary was corrected to the strongest actual bound without changing LP rows.
+Remaining larger groupC task gaps include explicit original variant-panel genotype
+cells and regulatory edge/target membership, with original schema/science semantics
+reviewed before new editing controls. None imply inferred measurements or biology.
 
 This review identifies remaining structured convenience controls separately from
 valid existing JSON workflows and science/provider/device/AT/human acceptance.

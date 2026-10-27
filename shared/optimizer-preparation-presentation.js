@@ -16,7 +16,7 @@ const guidance={
  breeding:'Use explicit parental haplotypes, initial-parent append/removal, deliberate recombination-map replacement and search controls. Bulk imports remain in Advanced JSON; phased genotypes and recombination are not inferred.',
  knockout:'Use gene-cost, pathway-logic/activity and original pathway/gene membership controls. Add whole genes/pathways in Advanced JSON; supplied Boolean relationships are not experimental validation.',
  metabolic:'Use product, reaction-bound/objective, original stoichiometry and existing linear-constraint controls. Define new metabolites/reactions/constraints in Advanced JSON; supplied coefficients are not measured biological fluxes.',
- sequencing:'Use sample-cost, depth, budget and quality controls. Coverage constraints, weights and relatedness remain supplied Advanced JSON data.',
+ sequencing:'Use sample/depth/budget/quality, supplied variant-probability/objective-weight and alias-specific expected-coverage controls. Relatedness and whole dataset rows remain supplied Advanced JSON data; expected observations are not guaranteed outcomes.',
  'variant-panel':'Use marker-cost controls. Supply actual sample genotypes and linkage conflicts in Advanced JSON; working DNA does not establish sample genotypes.',
  regulatory:'Use node, edge-weight, time-step and final-target controls. Define network membership and new target nodes in Advanced JSON.',
  motif:'Use explicit sequence and IUPAC-pattern fields. Pattern matching does not establish biological activity or statistical significance.',

@@ -1,0 +1,40 @@
+Original S14 supplied sequencing probabilities/weights/coverage,2026-10-27
+
+New SequencingPreparationFields uses shared useStructuredOptimizerDraft private
+actor/source/input/presentation guards. It selects originally declared individual/
+variant identities, edits supplied per-person variant presence probabilities0?1
+and finite global variant objective weights. No genotype call, normalized allele
+frequency, measured probability, identity or new biological observation is inferred.
+Unknown/nonselected original probability/weight/dataset metadata remain raw exact.
+Omitted/null/default fields stay unmaterialized until an explicit update.
+
+Coverage controls preserve actual original precedence: requiredCoverage ?? coverage
+is the fallback source; targets is additive. Existing dictionary and array assertions
+are edited exactly at original key/occurrence, including distinct duplicate variant
+array rows and their variant/id, minCoverage/coverage aliases. Active/inactive
+fallback labels are explicit. Selected duplicate known keys/aliases fail closed,
+not array assertion dedup. Explicit new additive targets assertion alone may create
+that field, with selected existing variant and entered nonnegative minimum, without
+creating an overriding fallback or merging other declarations. Fractions are valid
+expected observations, not guaranteed realized coverage.
+
+Raw probability drafts are keyed by individual/variant; weights by variant;
+coverage by exact field/occurrence. Identity/alias/duplicate-row selection and other
+valid updates preserve every pending fragment and original generic budget'-'.
+All declared identities/assertions page20display only, no new source limit.
+Readonly and stale source callbacks reject. The shared hook's original current
+predicate goes through unchanged parent before/after intent and marked actual
+writer; no new source/solver/QC/cap/permission gate is introduced.
+
+New6pure+3actualstoremounted tests plus3actual source reporting tests. The latter
+explicitly use SIMULATED recorded Model only for report aggregation, not LP proof.
+Final14files61PASS2091.3594ms,0fail/cancel/skip/todo, including original private
+actor/receipt, guide/population, parent/primer and other actual control checks.
+Log D:/BioLens-Verification-Archive/audits/v5-sequencing-preparation-agent-green-
+20261027-e.log. No heavy/server/build/browser/Python execution. Advisory guidance/
+original18 matrix updated without claiming full biological or original26 acceptance.
+
+Separate genuine duplicate-result reporting packet0244d68f?f4772383 corrects only
+the displayed strongest requirement; LP assertions and nonduplicate results stay
+unchanged. Native control journey will verify duplicate effective bound against
+actual HiGHS. Whole dataset rows/relatedness remain original Advanced JSON.
