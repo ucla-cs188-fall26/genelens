@@ -29,7 +29,11 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // input change bridge as rare; original result builders/export unchanged.
 // Reviewed guide preparation forms and initial codon eligibility delta only;
 // result disclosure builders, flux disclosure and original export are unchanged.
-const pins={ResearchPanel:'a61bf0b47ab35b4338b21e94f5be1adcad0f20e4',OptimizationPanel:'a3e2fc3d272a1c0ab5749193e6b45f38a8ac3979'};
+// Reviewed six-mode preparation/shared input scope delta; the exercised result
+// disclosure JSX/builders, flux disclosure and raw export remain unchanged.
+// Reviewed four additional preparation modes/current ancestry declarations;
+// exercised result builders, flux disclosure and original raw export unchanged.
+const pins={ResearchPanel:'a61bf0b47ab35b4338b21e94f5be1adcad0f20e4',OptimizationPanel:'fd1e666540515a3e11a3f7ac2b44be4d8aea2c08'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');

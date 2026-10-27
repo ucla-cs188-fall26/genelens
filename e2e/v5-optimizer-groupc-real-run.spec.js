@@ -57,7 +57,15 @@ for(const layout of ['studio','immersive'])for(const mode of cases)test(`${layou
   const preparation=panel.getByRole('group',{name:'Structured optimizer preparation',exact:true});await preparation.getByRole('textbox',{name:mode.field,exact:true}).fill(mode.value);await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(original);await preparation.getByRole('button',{name:mode.update,exact:true}).click();
   const input=structuredClone(original);mode.change(input);await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(input);expect(submissions).toEqual([]);
   const preparedText=await editor.inputValue();expect(await downloadText(page,panel.getByRole('button',{name:'Export input',exact:true}))).toBe(preparedText);
-  await expect(page.locator('.save-state')).toContainText('all changes saved');
+  if(layout==='immersive'){
+   // Immersive hides the quiet footer. Inspect the same live save subscription
+   // through its visible command, rather than treating absence as an ACK.
+   await invokeWorkspaceCommand(page,'Workspace save and synchronization status');
+   const status=page.getByRole('dialog',{name:'Workspace save and synchronization status',exact:true});
+   await expect(status.getByLabel('Workspace save status',{exact:true})).toContainText('all changes saved');
+   await status.getByRole('button',{name:'Close dialog',exact:true}).click();
+   await expect(status).toHaveCount(0);
+  }else await expect(page.locator('.save-state')).toContainText('all changes saved');
   const responsePromise=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname===`/api/optimize/${mode.kind}`),run=panel.getByRole('button',{name:'Run optimization',exact:true});await expect(run).toBeEnabled();await run.focus();await expect(run).toBeFocused();await run.press('Enter');
   const response=await responsePromise,actual=await json(response);verifyScientificOutput(mode.kind,input,actual);await expect(panel.locator('.solver-status')).toContainText(actual.status);expect(submissions).toHaveLength(1);const {computation,...submitted}=submissions[0].body;expect(submitted).toEqual(input);expect(computation.workspaceId).toBe(work.id);expect(computation.trigger).not.toBe('policy');expect(computation.requestId).toBeTruthy();manifestId=computation.requestId;
   const read=()=>page.request.get(`/api/workspaces/${work.id}`).then(json);await expect.poll(async()=>(await read()).events.filter(event=>event.type==='analysis'&&event.payload.manifest?.id===manifestId).length).toBe(1);

@@ -1,0 +1,21 @@
+V5 optimizer preparation and atlas verification checkpoint, 2026-10-27
+Source: GroupB54ec301f, GroupCab5a638c, atlas c7e59b20; native author4817f571.
+GroupB integration90PASS1431.8187ms; GroupC94PASS1478.9032ms.
+GroupB native preparation12PASS across six tools and both layouts in
+v5-root-atlas-groupb-browser-20261025-a (combined run had6 atlas failures).
+These prove preparation/raw preservation/no submission, not solver acceptance.
+Fresh build for final atlas/real-run cohort exited0 in13.48s; chunk warning retained.
+v5-root-atlas-real-optimizer-browser-20261025-a:10PASS4FAIL,2.0min.
+All six atlas cases passed: both layouts and1440/760/390 widths, physical
+chromosome click, keyboard reset, help geometry/scroll/resize/draft/source gates.
+Four Studio real optimizer journeys passed (sequencing, variant-panel,
+regulatory, motif), including scientific checks, actual ledger and immutable export.
+Four Immersive cases stopped at absent Studio-only .save-state before Run.
+Fixture correction opens the actual shared status dialog through command palette,
+waits for same live save subscription ACK text, then closes via visible button.
+No assertion, retry, deadline, scientific oracle or production code was weakened.
+Rerun evidence: v5-root-groupc-status-native-20261027-a; pending at this checkpoint.
+Reviewed OptimizationPanel disclosure pin fd1e666540515a3e11a3f7ac2b44be4d8aea2c08
+covers preparation/current declaration changes; result/export builders unchanged.
+Full original26, all-origin loading, recovery grouping and device/AT/human gates
+remain open. No full-regression or broad completion claim.
