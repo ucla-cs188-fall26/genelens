@@ -107,7 +107,7 @@ export function readOwnedWorkspacePublication(workspace,scope){
  const record=sources.get(workspace);if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!recordCurrent(record))return null;
  return freeze({counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),async acquire({signal}={}){
   if(!recordCurrent(record))throw abort();const owner=record.owner,estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});let wrapper;
-  try{await wait(ticket.ready,signal??new AbortController().signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retain({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
+  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retain({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
    return freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:record.retirement.signal,isCurrent:()=>!released&&recordCurrent(record)&&!released,release(){if(released)return;released=true;wrapper.release();owner.drop(record);}});
   }finally{finish(ticket);}
  }});

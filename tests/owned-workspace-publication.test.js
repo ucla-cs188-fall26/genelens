@@ -34,6 +34,14 @@ test('native API workspace response is funded before fetch, retained only after 
  }finally{if(cap)f.owner.finishRead(cap);lease?.release();f.cleanup();globalThis.fetch=original;}
 });
 
+test('native source retirement aborts a queued alias while captured physical source remains funded',async()=>{
+ const f=fixture(),original=globalThis.fetch;let cap,held,blocker,pending,settled=false;
+ try{cap=await f.begin();globalThis.fetch=async()=>response(makeWorkspace());const value=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(value);f.owner.finishRead(cap);cap=null;const descriptor=readOwnedWorkspacePublication(value,f.scope);held=await descriptor.acquire();const status=f.scope.ledger.diagnostics(),reserve=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.structureReserve;
+  blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes:status.capacity.retainedBytes-reserve.retainedBytes-status.used.retainedBytes}});await blocker.ready;
+  const caller=new AbortController();pending=descriptor.acquire({signal:caller.signal});const rejected=assert.rejects(pending,{name:'AbortError'}).then(()=>{settled=true;});await tick();assert.equal(f.scope.ledger.diagnostics().waiting,1);f.owner.forgetCurrent();await tick();assert.equal(caller.signal.aborted,false);assert.equal(held.retirementSignal.aborted,true);assert.equal(settled,true,'queued aliases must observe original source retirement before unrelated capacity is released');await rejected;assert.equal(f.scope.ledger.diagnostics().waiting,0);
+ }finally{if(cap)f.owner.finishRead(cap);blocker?.release();blocker?.finish();await pending?.catch(()=>{});held?.release();f.cleanup();globalThis.fetch=original;}
+});
+
 test('clones, arbitrary objects, another scope and uncommitted responses cannot mint source support',async()=>{
  const f=fixture(),other=fixture(),original=globalThis.fetch;let cap;
  try{

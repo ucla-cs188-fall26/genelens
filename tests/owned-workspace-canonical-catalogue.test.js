@@ -78,6 +78,12 @@ test('retired catalogue loses authority immediately while its captured viewport 
  catalogue.release();f.owner.forgetCurrent();assert.equal(view.isCurrent(),false);assert.equal(catalogue.retirementSignal.aborted,true);assert.ok(f.governor.diagnostics().used.retainedBytes>0);view.release();assert.deepEqual(f.governor.diagnostics().used,zero);
 },{count:2}));
 
+test('catalogue retirement aborts a queued child even when its caller and captured physical alias remain live',()=>fixture(async f=>{
+ const before=f.governor.diagnostics().used,catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),descriptor=readOwnedCanonicalCatalogue(catalogue,f.scope),held=await descriptor.acquire();let blocker,pending,settled=false;
+ try{const status=f.scope.ledger.diagnostics(),retainedBytes=status.capacity.retainedBytes-f.policy.evidence.structureReserve.retainedBytes-status.used.retainedBytes;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes}});await blocker.ready;const caller=new AbortController();pending=descriptor.acquire({signal:caller.signal});const rejected=assert.rejects(pending,{name:'AbortError'}).then(()=>{settled=true;});for(let index=0;index<40;index++)await Promise.resolve();assert.equal(f.scope.ledger.diagnostics().waiting,1);catalogue.release();for(let index=0;index<40;index++)await Promise.resolve();assert.equal(caller.signal.aborted,false);assert.equal(held.retirementSignal.aborted,true);assert.equal(settled,true,'queued consumer must not await unrelated capacity after original catalogue retirement');await rejected;assert.equal(f.scope.ledger.diagnostics().waiting,0);}
+ finally{catalogue.release();blocker?.release();blocker?.finish();await pending?.catch(()=>{});held.release();}assert.deepEqual(f.governor.diagnostics().used,before);
+},{count:2}));
+
 test('full-catalogue tail model keeps complete original parts independently of viewport',()=>fixture(async f=>{
  const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let view,parts;
  try{view=await prepareOwnedCanonicalViewport(catalogue,{...options(f),min:0,max:10});const model=catalogue.models.at(-1);assert.equal(view.models.includes(model),false);
