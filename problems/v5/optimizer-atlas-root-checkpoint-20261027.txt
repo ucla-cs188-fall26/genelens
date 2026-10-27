@@ -19,3 +19,7 @@ Reviewed OptimizationPanel disclosure pin fd1e666540515a3e11a3f7ac2b44be4d8aea2c
 covers preparation/current declaration changes; result/export builders unchanged.
 Full original26, all-origin loading, recovery grouping and device/AT/human gates
 remain open. No full-regression or broad completion claim.
+Terminal follow-up: v5-root-groupc-status-native-20261027-a exited0,
+8PASS51.1s, both layouts x four real solver journeys. Same scientific,
+ledger/input hash, full output and immutable original export assertions passed.
+This closes the specific missing Immersive save-status fixture issue only.
