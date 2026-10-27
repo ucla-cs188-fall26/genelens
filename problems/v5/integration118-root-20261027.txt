@@ -1,0 +1,19 @@
+V5 full integration118 root checkpoint 2026-10-27
+Source99599db7, original node --test tests/*.test.js, explicit .venv Python.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-eighteenth-integration-units-20261027-a/
+Terminal result exit1:6118tests,6111PASS7FAIL,0cancel/skip/todo,110285.4169ms.
+This full run is NOT green. Classifier/startup diagnostics enabled; preload0.
+One actual classifier23,770-marker inference timeout: array-load-begin+321.5574ms,
+observed Python stack SciPy docscrape/special import. Original30s budget unchanged.
+No claim that science or intermittent latency is resolved. Root investigating.
+Six fixture failures after new UI junctions:
+- live-tool-permissions OptimizationPanel injected old binding stub missing
+  readPrimerPresentationReceipt. Added null receipt/currentfalse read-only seam;
+  original directly-invoked viewer callbacks/write/no-submit assertions unchanged.
+  Root file7PASS453.5415ms. Actual owned publication tested separately.
+- preserved-conflict-app-wiring-mounted five cases missing new closeRecoveryDialog
+  literal App prop binding. UI reviewer repairing original fixture dependencies;
+  not claimed passing yet. Original native lost-response reload4PASS on S25source.
+Separate corrected recovery/invalidJSON native6PASS26.5s remains scoped evidence.
+Full original26 requirements, all-origin loading, all draft/device/AT/human gates
+remain open. No failure or acceptance threshold removed or raised.
