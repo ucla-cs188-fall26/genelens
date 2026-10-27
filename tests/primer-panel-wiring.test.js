@@ -20,7 +20,7 @@ test('actual panel exposes primer-only owned leaf without replacing advanced edi
 test('actual primer bridge opts into exact tool writer and forwards opaque display token without scientific authority',()=>{
  const binding=nodes.find(node=>node.type==='VariableDeclarator'&&node.id.name==='binding'),call=binding.init;assert.equal(call.callee.name,'useAnalysisBinding');
  const presentation=call.arguments[0].properties.find(property=>property.key.name==='primerPresentation').value;
- assert.deepEqual(presentation.properties.map(property=>[property.key.name,property.value.name]),[['writer','setInput'],['owner','primerFieldOwner'],['sourceContext','primerSourceContext']]);
+ assert.deepEqual(presentation.properties.map(property=>[property.key.name,property.value.name]),[['writer','setInput'],['owner','primerFieldOwner'],['sourceContext','primerSourceContext'],['fragments','fragmentBuffer']]);
  const leaf=nodes.find(node=>node.type==='JSXElement'&&node.openingElement.name.name==='PrimerPreparationFields'),attribute=leaf.openingElement.attributes.find(item=>item.name?.name==='onChange').value.expression;
  const received=[],token={primerEditToken:{}},callback=Function('onInputIntent','classifierChoice','importJson','binding','return ('+source.slice(attribute.start,attribute.end)+')')(()=>{}, {current:0},{invalidate(){}},{edit:(...args)=>received.push(args)});
  callback('SIMULATED exact text',token);assert.deepEqual(received,[['SIMULATED exact text',false,token]]);

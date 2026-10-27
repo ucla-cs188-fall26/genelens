@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {writeWorkspaceToolUserDraft} from '../src/use-workspace-field.js';
 const research=await readFile(new URL('../src/ResearchPanel.jsx',import.meta.url),'utf8'),optimization=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8'),proposal=await readFile(new URL('../src/SequenceProposal.jsx',import.meta.url),'utf8');
 function attribute(source,marker,name){const anchor=source.indexOf(marker),start=source.indexOf(name+'={',anchor);assert.ok(anchor>=0&&start>anchor);let depth=1,quote=null,i=start+name.length+2;const first=i;for(;i<source.length;i++){const c=source[i];if(quote){if(c==='\\'){i++;continue;}if(c===quote)quote=null;continue;}if(['"',"'",'`'].includes(c)){quote=c;continue;}if(c==='{')depth++;if(c==='}'&&!--depth)break;}assert.equal(depth,0);return source.slice(first,i);}
 function callback(expression,env){return Function(...Object.keys(env),`return (${expression});`)(...Object.values(env));}
 
 test('actual proposal/simulation source JSON input handlers consume user intent before changing controlled draft',()=>{
  for(const [source,marker] of [[research,'id="research-input"'],[optimization,'id="solver-input"']]){
-  const calls=[],env={onInputIntent:()=>calls.push(['intent']),importJson:{invalidate:()=>calls.push(['invalidate'])},classifierChoice:{current:0},setInput:value=>calls.push(['input',value]),binding:{edit:value=>calls.push(['input',value])}};
+  const calls=[],env={writeWorkspaceToolUserDraft,onInputIntent:()=>calls.push(['intent']),importJson:{invalidate:()=>calls.push(['invalidate'])},classifierChoice:{current:0},setInput:value=>calls.push(['input',value]),binding:{edit:value=>calls.push(['input',value])}};
   const edit=callback(attribute(source,marker,'onChange'),env);edit({target:{value:'new deliberate JSON'}});assert.deepEqual(calls,[['intent'],['invalidate'],['input','new deliberate JSON']]);
   assert.ok(!/onInputIntent/.test(source.slice(source.indexOf('  async function run()'),source.indexOf('  async function run()')+100)),'Async solver completion is not a human-input callback');
  }
