@@ -1,5 +1,24 @@
 import {projectImportedTracks,isImportedTrack,importedRecordIdentity} from './import-source-context.js';
-import {transcriptSpanSegments} from './transcript-presentation.js';
+import {transcriptSpanSegments,sortSegmentsWork} from './transcript-presentation.js';
+import {projectionWorkControl} from './projection-work.js';
+
+/** Cooperative counterpart for the owned custom-overview producer. The caller
+ * funds the complete input, sort scratch, and bin work before consuming it.
+ * Individual display limits never change the coverage denominator. */
+export function* aggregateWorkingGeneBinsWork(genes,origin,size,binCount=128,options={}){
+ const work=projectionWorkControl(options),values=[];
+ for(const gene of genes){const receipt=work.step('working-gene-bin-source');if(receipt){yield receipt;work.check();}values.push(gene);}
+ const sorted=yield* sortSegmentsWork(values,options),count=Math.min(binCount,size),bins=[];
+ for(let index=0;index<count;index++){
+  const start=origin+Math.floor(index*size/count),end=origin+Math.floor((index+1)*size/count),sources=new Set();let covered=0,coveredEnd=start;
+  for(const gene of sorted){
+   const receipt=work.step('working-gene-bin-overlap');if(receipt){yield receipt;work.check();}
+   if(gene.start>=end)break;if(gene.end<=start)continue;sources.add(gene.sourceIdentity);const left=Math.max(start,gene.start),right=Math.min(end,gene.end);covered+=Math.max(0,right-Math.max(left,coveredEnd));coveredEnd=Math.max(coveredEnd,right);
+  }
+  if(sources.size)bins.push({start,end,geneCount:sources.size,coverage:covered/(end-start)});
+ }
+ work.check();return bins;
+}
 
 /** Exact full-evidence bins without allocating per-bin scientific member records. */
 export function aggregateWorkingGeneBins(genes,origin,size,binCount=128){

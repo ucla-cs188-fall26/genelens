@@ -26,7 +26,7 @@ export function mergeTranscriptDisplayRecords(records){
   }
   return [...groups.values()];
 }
-function* sortSegmentsWork(values,options){
+export function* sortSegmentsWork(values,options){
   const work=projectionWorkControl(options),compare=(a,b)=>a.start-b.start||a.end-b.end;let ordinary=true;
   for(const value of values){
     const receipt=work.step('gene-merge-sort');if(receipt){yield receipt;work.check();}
