@@ -31,3 +31,12 @@ Dependency01a97ac0 extracts exactrootarray splicing used here (19focusedPASS).
 Scope is actual supplied local objective data; external reference codon usage/QC,
 real biological evidence and all original18/26 acceptance remain separate. Full
 source/geneticcode gates unchanged. Native real-run author follows separately.
+
+Additive e2e/v5-codon-preference-controls.spec.js authored2layouts: visible supplied
+preference invalid?valid exact update, independent per-codon unfinished '-' retained,
+forbidden literal append/edit/remove/append, exact raw unknownbytes input export,
+actual original standard-code Run. Independent single-Leu oracle: suppliedCTG4
+beats all remaining default1 codons, exactTTA excluded; expect CTG, log4objective,
+GC2/3 and originalproteinL. Real ledger/event/fullartifact,0priorPOST,unchangedDNA.
+Uses actual root expectWorkspaceSaved(page,layout) helper, no hiddenfooterACK.
+No routes/mocks/prewarm/force or deadline/retry changes. SyntaxPASS; nativeUNRUN.
