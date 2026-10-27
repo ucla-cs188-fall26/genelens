@@ -1,0 +1,9 @@
+Separately instrumented full121 ? 27 October 2026
+
+Source3c295cd3; original full node --test tests/*.test.js, explicit .venv Python, unchanged test selection/concurrency/retries/deadlines. Stage/startup/import diagnostics enabled. -X importtime is observational and may perturb workload; this is not ordinary cold acceptance. Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-first-integration-units-20261027-a.
+
+Terminal:6,318 tests;6,315 passed;3failed;zero skipped/cancelled/todo;97677.3759ms;launcherexit1/environmentrestored. Actual original23,770-marker pipeline passed28087.0562ms. Previous normal full-suite timeouts remain unresolved: there is no inference/dependency/science fix, and a diagnostic pass does not explain their cause. Import costs are currently emitted on timeout only, so this success yielded no published successful-import summary.
+
+Three failures were extracted classifier-owned-cleanup adapter missing the new real createClassifierImportCapture lexical dependency when the explicit import diagnostic flag is enabled. Root added actual import/injection only. Original30s timeout,5s cleanup, observed-owned-exit/error/late-close/overflow assertions remain unchanged. Cleanup+import observer2files11PASS107.1744ms with IMPORT_DIAGNOSTIC=1 aftercorrection. Full121 is not retroactively green.
+
+Next normal full run must retain original command/deadlines and explicitly leave import diagnostics off. No prewarm, fake package initialization, dependency-version change, timeout increase or scheduling reduction is an inference fix. Remaining original26/state/source/performance/device/AT/human gates stay open.

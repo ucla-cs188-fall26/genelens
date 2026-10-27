@@ -4,6 +4,7 @@ import {EventEmitter} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import * as shutdown from '../server/python-shutdown.js';
 import {createClassifierStageCapture} from '../server/classifier-stage-diagnostic.js';
+import {createClassifierImportCapture} from '../server/classifier-import-diagnostic.js';
 
 const tick=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 function fixture(){
@@ -44,8 +45,8 @@ function adapter(f,stop){
  const start=source.indexOf(' return new Promise((resolve,reject)=>{',source.indexOf('const operation=execute||'));
  const end=source.indexOf('\n });});',start);assert.ok(start>0&&end>start);
  const body=source.slice(start,end)+'\n });';
- const run=new Function('spawn','trackPython','stopPython','stopOwnedPythonWithDeadline','setTimeout','clearTimeout','runtime','script','directory','body','createClassifierStageCapture',body);
- return run(()=>f.child,child=>child,stop,shutdown.stopOwnedPythonWithDeadline,f.schedule,f.unschedule,{exe:'injected',args:[]},'script','directory',{},createClassifierStageCapture);
+ const run=new Function('spawn','trackPython','stopPython','stopOwnedPythonWithDeadline','setTimeout','clearTimeout','runtime','script','directory','body','createClassifierStageCapture','createClassifierImportCapture',body);
+ return run(()=>f.child,child=>child,stop,shutdown.stopOwnedPythonWithDeadline,f.schedule,f.unschedule,{exe:'injected',args:[]},'script','directory',{},createClassifierStageCapture,createClassifierImportCapture);
 }
 test('actual classifier timeout retains original cause but cannot settle before owned exit',async()=>{
  const f=fixture();let settled=false;const task=adapter(f,async()=>{});const rejected=assert.rejects(task,/Classifier inference timeout\./).then(()=>{settled=true;});
