@@ -1,3 +1,4 @@
+import {useOptimizerPendingSection} from './optimizer-pending-edits.js';
 import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {editHaplotypeReadMembership} from '../shared/haplotype-read-membership.js';
 import {editAssemblyReadMembership} from '../shared/assembly-read-membership.js';
@@ -12,10 +13,12 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  const model=useMemo(()=>readOptimizerInputFields(input,kind),[input,kind]),[localStored,setLocalStored]=useState(null),stored=fragmentBuffer?fragmentBuffer.read('OptimizerPreparationFields'):localStored,setStored=value=>fragmentBuffer?fragmentBuffer.write('OptimizerPreparationFields',value):setLocalStored(value),carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored&&(fragmentBuffer||stored.owner===lifetime||carried)?stored:{owner:lifetime,drafts:{},indices:{},error:null};
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
+ const pendingRoot=useRef(null),pendingFields=Object.entries(local.drafts).filter(([token,raw])=>{try{const[key,index,field]=JSON.parse(token),group=model.collections.find(group=>group.key===key),row=group?.rows?.[index],value=index===null?model.fields.find(item=>item.key===key)?.value:field==='$value'?group?.dictionary?row?.value:row:field==='firstHaplotype'?row?.haplotypes?.[0]:field==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field];return raw!==(['string','number','boolean'].includes(typeof value)?String(value):'');}catch{return false;}});
+ useOptimizerPendingSection({count:pendingFields.length,current,rootRef:pendingRoot});
  function change(token,value){if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[token]:value},error:null});}
  function update(key,field,index=null){
   if(!current())return;const token=JSON.stringify([key,index,field.key]);if(!Object.hasOwn(local.drafts,token))return;const raw=local.drafts[token],value=field.type==='boolean'?(raw==='true'?true:raw==='false'?false:raw):raw;
-  const result=patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
+  const result=patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});else if(result.text===input){const drafts={...local.drafts};delete drafts[token];setStored({...local,drafts,error:null});}
  }
  function control(key,field,value,index=null,unavailable=false){
   const token=JSON.stringify([key,index,field.key]),raw=local.drafts[token]??(['string','number','boolean'].includes(typeof value)?String(value):'');
@@ -52,7 +55,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    {group.fields.map(field=>control(group.key,field,field.key==='$value'?group.dictionary?row?.value:row:field.key==='firstHaplotype'?row?.haplotypes?.[0]:field.key==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field.key],index,kind==='metabolic'&&field.key==='objective'&&row?.id===model.fields.find(value=>value.key==='product')?.value))}
   </>}</fieldset>;
  }
- return <fieldset className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
+ return <fieldset ref={pendingRoot} tabIndex={-1} className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
   <p>Update an explicit field or original row, then run separately. No update submits a solver job or changes DNA. Unknown input fields, original metadata and complete Advanced JSON exports are retained.</p>
   {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{['assembly','haplotype'].includes(kind)&&readMembership()}</>}
   {local.error&&<p role="alert">{local.error} No input was changed.</p>}

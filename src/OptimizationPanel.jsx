@@ -1,3 +1,5 @@
+import OptimizerPendingEditsNotice from './OptimizerPendingEditsNotice.jsx';
+import {OptimizerPendingEditsContext,useOptimizerPendingEdits} from './optimizer-pending-edits.js';
 import SequencingPreparationFields from './SequencingPreparationFields.jsx';
 import BreedingPreparationFields from './BreedingPreparationFields.jsx';
 import KnockoutPathwayFields from './KnockoutPathwayFields.jsx';
@@ -162,6 +164,7 @@ export default function OptimizationPanel({
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext,fragments:fragmentBuffer}});
   const preparationInputOwner=useMemo(()=>({}),[primerFieldOwner,state.sequence,state.genome,state.chrom,state.start,state.source,state.sequenceRevision,selection?.start,selection?.end]);
   const optimizerInputScope=useOptimizerInputScope({workspaceId,panelScope,kind,input,userId:annotationUserId,enabled:!mutationBlocked&&!busy&&!binding.preparing&&!inspecting,owner:preparationInputOwner,epoch:actorEpoch});
+  const pendingEdits=useOptimizerPendingEdits(optimizerInputScope.owner,optimizerInputScope.isCurrent);
   async function updatePreparationInputs(text,isCurrent,metadata){
     if(!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
     try{const notified=onInputIntent?.();if(notified&&typeof notified.then==='function')await notified;}
@@ -395,6 +398,7 @@ export default function OptimizationPanel({
               />
             </label>
           </div>
+          <OptimizerPendingEditsContext.Provider value={pendingEdits.registry}>
           {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)&&<>
             <GuidePreparationFields fragmentBuffer={fragmentBuffer} kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
             <GuideDatasetFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
@@ -411,6 +415,7 @@ export default function OptimizationPanel({
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>
+          </OptimizerPendingEditsContext.Provider>
           <textarea
             readOnly={readOnly}
             id="solver-input"
@@ -423,6 +428,7 @@ export default function OptimizationPanel({
           {kind==='codon'&&<p role="status" aria-label="Codon optimizer eligibility">{codonEligibility.reason}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
+          <OptimizerPendingEditsNotice count={pendingEdits.count} onReturn={()=>pendingEdits.registry.returnToFirst()}/>
           <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='population-crispr'&&!binding.populationReadiness?.ready || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared' || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}

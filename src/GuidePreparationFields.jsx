@@ -1,3 +1,4 @@
+import {useOptimizerPendingSection} from './optimizer-pending-edits.js';
 import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {readGuideInputFields,patchGuideInputFields} from '../shared/guide-input-fields.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
@@ -11,6 +12,8 @@ export default function GuidePreparationFields({fragmentBuffer,input,kind,owner,
  useInsertionEffect(()=>{const record={owner:lifetime,onChange};delegate.current=record;return()=>{if(delegate.current===record)delegate.current=null;};},[lifetime,onChange]);
  function current(){const {workingSequence:nowSequence,...nowSource}=sourceContext??{};return committed.current===lifetime&&!readOnly&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&nowSequence===workingSequence&&JSON.stringify(nowSource)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&committed.current===lifetime;}
  const model=useMemo(()=>readGuideInputFields(input,kind),[input,kind]),local=draft&&(fragmentBuffer||draft.owner===lifetime)?draft:null,available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
+ const pendingRoot=useRef(null),pendingFields=model.ok?model.fields.filter(field=>Object.hasOwn(local?.values??{},field.key)&&local.values[field.key]!==String(field.provided&&field.value!==null&&['number','boolean'].includes(typeof field.value)?field.value:'')):[];
+ useOptimizerPendingSection({count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>[...root.querySelectorAll('[data-guide-field]')].find(node=>node.getAttribute('data-guide-field')===pendingFields[0]?.key)});
  function change(key,raw){if(!current())return;setDraft({owner:lifetime,values:{...local?.values,[key]:raw},error:null});}
  function update(){
   if(!current()||!local||!Object.keys(local.values).length)return;
@@ -20,7 +23,7 @@ export default function GuidePreparationFields({fragmentBuffer,input,kind,owner,
   if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken});
   else setDraft(null);
  }
- return <fieldset className="guide-preparation-fields" disabled={readOnly||!available}>
+ return <fieldset ref={pendingRoot} tabIndex={-1} className="guide-preparation-fields" disabled={readOnly||!available}>
   <legend>Structured guide constraints</legend>
   <p>Edit constraints, then update the input model. Updating never runs optimization or changes DNA. Targets, supplied candidates, conflicts and cohort evidence remain in Advanced JSON and the existing source binding.</p>
   {!model.ok?<p role="alert">{model.error} Repair Advanced JSON; the original input is retained.</p>:<>

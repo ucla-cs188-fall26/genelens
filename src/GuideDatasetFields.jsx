@@ -1,3 +1,4 @@
+import {useOptimizerPendingSection} from './optimizer-pending-edits.js';
 import React,{useId,useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {editGuideTargetMembership} from '../shared/guide-target-membership.js';
 import {readGuideDatasetFields,patchGuideDatasetField} from '../shared/guide-dataset-fields.js';
@@ -15,13 +16,15 @@ export default function GuideDatasetFields({fragmentBuffer,input,kind,userId,own
  const [localStored,setLocalStored]=useState(null),stored=fragmentBuffer?fragmentBuffer.read('GuideDatasetFields'):localStored,setStored=value=>fragmentBuffer?fragmentBuffer.write('GuideDatasetFields',value):setLocalStored(value),carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored&&(fragmentBuffer||stored.owner===lifetime||carried)?stored:{owner:lifetime,indices:{targets:0,candidates:0},drafts:{},error:null};
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
+ const pendingRoot=useRef(null),pendingFields=Object.entries(local.drafts).filter(([token,raw])=>{try{const[key,index,field]=JSON.parse(token),data=key==='targets'?targets:candidates,row=data.rows?.[index];return raw!==String(row&&typeof row==='object'&&typeof row[field]==='number'?row[field]:'');}catch{return false;}});
+ useOptimizerPendingSection({count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>root.querySelector(':scope > summary')});
  function select(key,index,total){if(!current()||!Number.isSafeInteger(index)||index<0||index>=total)return;setStored({...local,indices:{...local.indices,[key]:index},error:null});}
  function change(key,index,field,raw){if(!current())return;setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[JSON.stringify([key,index,field])]:raw},error:null});}
  function update(key,index,field){
   if(!current())return;const token=JSON.stringify([key,index,field]);if(!Object.hasOwn(local.drafts,token))return;
   const result=patchGuideDatasetField(input,kind,key,index,field,local.drafts[token]);if(!current())return;
   if(!result.ok){setStored({...local,error:result.error});return;}
-  if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
+  if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});else if(result.text===input){const drafts={...local.drafts};delete drafts[token];setStored({...local,drafts,error:null});}
  }
  function membership(){
   const targetIndex=local.indices.targets??0,candidateIndex=local.indices.candidates??0,target=targets.rows[targetIndex],candidate=candidates.rows[candidateIndex],targetId=typeof target==='string'?target:target?.id,candidateId=candidate?.id,ready=targets.ok&&candidates.ok&&typeof targetId==='string'&&!!targetId&&typeof candidateId==='string'&&!!candidateId,links=Array.isArray(candidate?.targets)?candidate.targets:[],count=ready?links.filter(value=>value===targetId).length:0;
@@ -44,7 +47,7 @@ export default function GuideDatasetFields({fragmentBuffer,input,kind,userId,own
    </>}
   </fieldset>;
  }
- return <details className="guide-dataset-fields"><summary>Guide targets and candidate scores</summary>
+ return <details ref={pendingRoot} className="guide-dataset-fields"><summary>Guide targets and candidate scores</summary>
   <p>Updates change only the explicit original row field. They never run optimization or change DNA. All other input fields, cohort evidence, coordinates and target memberships are retained. Uniqueness and supplied score accuracy still require independent evidence.</p>
   {section('targets',targets)}{section('candidates',candidates)}{membership()}{local.error&&<p role="alert">{local.error} No input was changed.</p>}
  </details>;
