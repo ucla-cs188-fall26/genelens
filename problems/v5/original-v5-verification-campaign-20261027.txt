@@ -1,0 +1,181 @@
+﻿ORIGINAL V5 CURRENT-SOURCE VERIFICATION CAMPAIGN,2026-10-27
+
+Planning/evidence artifact only; no tests run for this packet. Preserve original
+specs/v5/biolens-experience-spec-v5.txt AC01-25,LOAD01-17,EDIT01-12,MENU01-13
+and original menu-audit S01-26. This campaign orders existing tests and identifies
+missing evidence; it does not grant completion from a filename or reduce scope.
+Root owns immutable runtime source/build pins, fixtures, server/transport leases,
+original deadlines/assertions/workers and terminal receipts. No retry escalation,
+prewarm, dependency/version mutation or speculative scientific backend change.
+
+CURRENT ORDER AND DISTINCT RELEASE BLOCKERS
+1. Root full121 with opt-in import diagnostics after pending-cue native2 terminal:
+original node --test tests/*.test.js selection/concurrency and pinned explicit
+Python, original30s classifier inference/cleanup limits. Full120 was6307P3F/6310;
+root owns two stale-footer fixture corrections, classifier remained actual timeout.
+-X importtime observationally perturbs imports: separately record environment and
+qualify its result; no scientific acceptance fix inferred from observer success.
+2. Integrate remaining all-origin canonical producer work, then current-source
+loading/stream ownership native batches. Do not run a blanket old browser list
+before its exact fixture source identity is inspected.
+3. Reverify actual current user workflows/state transitions, including pending
+structured cue and real solver/result/export flows, followed by evidence collection
+for original quantitative performance and physical input/usability gates.
+
+P0: SOURCE/LOADING CAMPAIGN (AC16-18,LOAD01-17)
+Source-only independent cohort A, actual files:
+tests/provider-start-broker.test.js;tests/reference-cache-delivery.test.js;
+tests/reference-store-governed-deliveries.test.js;
+tests/reference-route-broker-deliveries.test.js;
+tests/reference-required-timing.test.js;tests/reference-timing-boundaries.test.js.
+Need verify actual test assertions for original queued20-next-eligible foreground,
+multi-account fair budget, compatible100kb containment zero new visibleDNAfetch,
+ten-locus release preserving second consumer, wrongsource/short/gap/genuineN.
+Presence of these filenames alone is not that proof. Existing requests/limits,
+source scope and upstream backoff remain authoritative.
+Source-only cohort B, producer lineage/activation:
+tests/owned-workspace-canonical-catalogue.test.js;
+tests/disabled-canonical-startup-mounted.test.js;
+tests/evidence-construction-producer.test.js;
+tests/canonical-transcript-work.test.js;tests/gene-structure-model-work.test.js;
+tests/custom-gene-overview-work.test.js;tests/reference-paired-app-junction-mounted.test.js;
+tests/reference-selected-native-composition.test.js;
+tests/reference-store-native-body-composition.test.js.
+Separate actual-source origins: native workspace GET already activated; ACK,
+compact socket, local derived draft, history and custom-overview owned wrapper
+remain individual producer/activation receipts. Exact full original catalogue,
+geometry/count/last-tail completeness, provenance/version and obsolete refund must
+be proved for each. Never bless same ID or copied unbranded source as equivalent.
+
+Native batch L1 (App/canvas+controlled transport, both layouts):
+e2e/v5-reference-pipeline.spec.js;
+e2e/v5-reference-prefetch.spec.js;
+e2e/v5-selected-evidence-browser-stream.spec.js;
+e2e/v5-paired-selected-reference-browser-stream.spec.js;
+e2e/v5-paired-selected-reference-stable-inputs.spec.js.
+These are NOT live-provider/network-broker/latency proofs. Preserve ordinary vs
+selected reader ownership, original fetch cancellation/ACK, exact input/source,
+no viewer mutations, simultaneous ordinary reader survival and zero unknown calls.
+Native batch L2 (integrated producer consumers):
+e2e/v5-owned-custom-transcripts.spec.js;
+e2e/v5-overlay-long-source-arrival.spec.js;
+e2e/v5-staged-sequence-projection.spec.js;
+e2e/v5-original-metadata-feature-frame.spec.js.
+Require original tail model/complete parts, independently selected viewport,
+source/overlay identities and unchanged working DNA. Existing responsive transcript6
+PASS after actual wheel-owner fix is scoped, not every producer origin acceptance.
+
+P1: CURRENT EDIT/NAVIGATION AND PRIVATE STATE (AC03-12,14-15,20-24)
+Batch E, native actual editor + camera/selection ownership:
+e2e/v5-native-full-context.spec.js;
+e2e/v5-native-idle-viewport-follow.spec.js;
+e2e/v5-native-modal-viewport-follow.spec.js;
+e2e/v5-native-queued-working-context.spec.js;
+e2e/v5-advanced-coordinate-draft.spec.js;
+e2e/v5-advanced-edit-selection-owner.spec.js;
+e2e/v5-edit-feedback.spec.js;
+e2e/v4-gesture-cancellation.spec.js;
+e2e/v4-native-selection-sync.spec.js.
+Each original strand/layout variant must preserve exact beforeinput/input type,
+trusted native edit intent, logical whole-construct scope, target/camera ownership,
+explicit Review/Confirm, one canonical edit, queued/issued/failed/unknown undo and
+no hidden annotation save. Native Chromium Control+Backspace does not certify
+Mac Option/Command behavior, IME or physical touch/trackpad.
+Batch R, private actor/durable/unknown outcomes:
+e2e/v5-tool-draft-origin.spec.js;
+e2e/v5-optimizer-raw-fragments.spec.js;
+e2e/v5-optimizer-invalid-draft.spec.js;
+e2e/v5-preserved-conflict-uncertainty.spec.js;
+e2e/v5-preserved-conflict-reload.spec.js;
+e2e/v5-owned-recovery-center.spec.js;
+e2e/v5-account-summary-owned.spec.js;
+e2e/v5-workspace-rename-owned.spec.js.
+Preserve exact original request ID/body/actor/destination and event count; no blind
+resubmit; legitimate committed GET reconciliation allowed. Raw-fragment same-session
+full unmount differs from restart durability; do not silently claim the latter.
+Generic Models full unmount proof uses actual Models heading +solver-input count0:
+TrainingPanel also uses section.optimization, so old class-count0 was fixture error.
+Pending cue metadata must count actual unequal raw fields, not all retained records,
+keep original private receipts and explicit Update/no Run side effect.
+
+P2: SCIENTIFIC AND ALL26 FAMILY ROUTES (AC02,13,19,25)
+Execute actual selected-target->explicit local Update->Run->record/result/export
+for original18 modes with existing independent solver oracles. Recent breeding2,
+guide8,sequencing2 passed; prior codon2/metabolic+knockout4 passed. Those do not
+certify all18 or ancestry classifier/full validated mixture. Use actual original
+per-mode source/compatibility/calibration/QC gates, not result mocks. Existing
+Advanced JSON/import remains full input support; unknown raw fields stay lossless.
+Existing authors include v5-assembly-read-membership,v5-haplotype-read-membership,
+v5-codon-preference-controls,v5-breeding-preparation-controls,
+v5-guide-target-membership,v5-sequencing-preparation-controls,
+v5-metabolic-preparation-controls,v5-knockout-pathway-membership,
+v5-optimizer-groupc-real-run.spec.js. Each needs exact current runtime receipt.
+Run Models/protein/research task choosers and actual original source/provider jobs
+separately from recovery0job tests. Recovery22 earlier passes preserve fields/exports
+but cannot prove AF3 execution, model training, classifier validation or research
+biological outputs. Never present categorical confidence as admixture percentages.
+Batch H actual history/activity/export state:
+e2e/v5-history-comparison-totals.spec.js;
+e2e/v5-history-toolbar-truth.spec.js;
+e2e/v5-activity-original.spec.js;
+e2e/v5-activity-cancellation.spec.js;
+e2e/v5-export-center-owned.spec.js.
+Need supported remote job discovery after idle, original cancellation outcome and
+provider unknown reconciliation. Inspect-only route proves no scientific submission,
+not backend job cancellation. Original run export must remain original input.
+For S01-26 every actual nested control still needs Studio route,Immersive route,
+focus owner,enabled reason,pointer+key behavior,input scope,persistence effect;
+opening the parent dialog cannot pass AC25. Combine current role/replay/offline/
+paused/partial/failed/stale/conflict/actor-switch matrix, not only happy-path names.
+
+P3: QUANTITATIVE PERFORMANCE (AC16-18) AND PRESENTATION (AC01)
+The ORIGINAL numerical gates remain feedbackp95<=50ms,warm ready p95<=150ms,
+publication-after-bytesp95<=100ms,next eligible paced foreground DNA start,
+no app longtask>50ms core navigation,zero obsolete publication/evidence gatingDNA.
+Record hardware/GPU/browser/build,network state,source/cache identity,request IDs,
+queue/network/decode/geometry/analysis stage attribution,sample count/distribution
+and all failures. Actual input->paint differs from request duration/rAF interval.
+e2e/v5-navigation-long-tasks.spec.js intentionally creates80ms blocking probes on
+blank routed pages: it verifies observer plumbing only, NOT app responsiveness.
+e2e/performance.spec.js is an older live request/rAF measurement author. It assumes
+paired region tracks=false/true enrichment and save-state/zoom selectors. Current
+LOAD14 sequence-only DNA +independent evidence ownership must be audited before
+using it; do not restore obsolete combined enrichment merely to make test green,
+and do not delete its original data-correctness/latency purpose. A current actual
+App stage recorder must connect bytes->exact representation/picking readiness.
+Native loopback/controlled Responses prove transport/body behavior, not live UCSC
+latency/fairness. External latency is reported separately; slow network does not
+excuse local responsiveness or truthful readiness. Do not prewarm acceptance runs.
+e2e/v5-immersive-resting-geometry.spec.js measures actual chrome rectangle UNION
+and44px hits at1280x800/390x844; desktop<=5percent and exact persistent controls,
+controlled API/socket only. It does not certify every viewport/panel/tutorial state
+or real touch. Extend original profiles only as needed, preserve union not summed
+rectangles, first-visit/default state versus retained custom arrangement separately.
+
+P4: PHYSICAL DEVICES,ACCESSIBILITY,MODERATED ACCEPTANCE
+Original AC05/09/20 and native Mac section require supported Safari+Chrome on
+MacBook trackpad and external mouse,natural-scroll variants,pinch/momentum,
+secondary click/modifiers/function keys,reverse complement,IME,browser zoom,
+VoiceOver,reduced motion and nondrag annotation. Controlled mounted tests and
+SwiftShader screenshots cannot satisfy those. Record available/unsupported hardware
+honestly; author runnable cases/checklist without fabricating execution evidence.
+Original moderated newcomer+experienced tasks: navigate locus->bases->explain
+coordinates->replace1->insert3->undo delayed save->interbase annotation->provenance
+->2D->advanced setting->switch layout. Ask changed/where/saved BEFORE hints.
+Record sample size,experience,device,failure causes; target>=90percent unassisted
+core navigation/single edit,no false saved belief,no wrong-scope analysis,full
+route parity. Do not claim universal intuition from source inspection or tiny sample.
+
+SAFE INDEPENDENT SOURCE PACKETS / OWNERSHIP
+Workspace-loading owns remaining source-origin producer/barrier work and exact
+source/count/refund native authors. UI reviewer owns pending cue lifecycle+UI,
+visual/input-owner corrections and next source-backed experience proposal.
+Parallel reviewer can independently audit current scheduler fixture assertions
+against mandatory20/100kb/tenlocus/fairness cases and author source-backed missing
+fixtures; also inspect actual stale performance recorder assumptions before any
+runtime campaign. This is independent of classifier/Python science and pending
+forms. Root owns heavy runtime/import profiling and original full suite.
+All tests retain original deadlines/assertions/retries/workers/resource bounds.
+Avoid simultaneous Python/build/browser/performance batches; source-only independent
+cohorts may parallelize. Every run records exact selected files,source/build pins,
+terminal exit/counts,evidence scope and unresolved failures. No pass-by-filename.
