@@ -1,0 +1,42 @@
+﻿CLASSIFIER COLD-START SOURCE/IMPORT REVIEW,2026-10-27
+
+Full120 actual original selection:6310tests6307PASS3FAIL107314ms. Classifier
+23,770marker normal VCF pipeline timed out at ORIGINAL30s, last verified stage
+array-load-begin+60.9368ms;25s stack get_data/get_code, scipy/stats/__init__.py:663.
+Two other failures are old footer expectations root owns. Prior full119 same
+classifier failed during sklearn/SciPy imports. No successful full inference proof.
+
+Actual numeric-predictor.load_numeric_model imports numpy,sklearn,sklearn.svm
+_libsvm before NPZ load, validates exact report dependency versions and artifact
+hash/size/array shapes. Predictor uses original PCA arrays + _libsvm predict_proba
+and predict, class confidence mapping unchanged. predict-classifier.py independently
+checks immutable manifest/validation/parity/marker chain; no changes made.
+
+One parent-authorized isolated import diagnostic executed exact root .venv Python
+with -X importtime -B, standard numpy/sklearn/sklearn.svm imports. Evidence directory:
+D:/BioLens-Verification-Archive/audits/v5-classifier-import-diagnostic-20261027-a
+NumPy2.4.3 import102.6ms;sklearn1.9.1 cumulative5468.6ms;sklearn.svm additional
+3105.7ms;leaf _libsvm53.8ms,_cython_blas52.3ms. Imports completed; final diagnostic
+print failed NameError after PowerShell stripped a literal label. Importtime logs
+are intact; this is not a green scientific inference or cold-concurrent acceptance.
+Venv includes system-site-packages; NumPy actual path is user-site,sklearn local.
+Do not silently change versions/path selection or claim isolated timing fixes full.
+
+Root .venv sklearn package initialization imports base.clone/utils.show_versions;
+utils.fixes imports scipy.stats and optional pandas;svm package imports all estimator
+classes,_bounds,preprocessing,metrics/linear-model dependency trees. Diagnostic
+shows pandas/pyarrow unrelated to our numeric prediction also imported. However
+_libsvm Cython-imports sklearn.utils._cython_blas, which Cython-imports scipy.linalg
+cython_blas; Windows _distributor_init loads wheel DLLs. Direct extension loading
+that fabricates parent packages, skips original version checks or hooks is NOT a
+justified fix. Existing pycache present: removing -B is not demonstrated useful.
+No backend/scientific/dependency/deadline/concurrency change has been made.
+
+Next justified evidence: optional CPython importtime during SAME original full
+selection with bounded package-name/timing-only capture. This can identify actual
+contended import cost without source/data/permission bypass. Isolated~8.7s imports
+cannot establish why full contention exceeds30s, or justify extending the deadline,
+prewarming, changing workers or replacing validated numerical inference.
+
+Parallel work remains safe: UI pending-currentJSON cue, canonical source origins,
+source-light original family-state audits. Parent owns runtime/diagnostic lease.
