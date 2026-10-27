@@ -32,3 +32,13 @@ v5-breeding-preparation-agent-green-20261027-c.log. No heavy/server/build/browse
 Python. Guidance and original18 matrix updated to actual current controls; next
 largest shared slice is guide candidate-target membership with original population
 compatibility invalidation, not fabricated specificity/cohort data.
+
+Additive e2e/v5-breeding-preparation-controls.spec.js authored2layouts: actual
+explicit parent append, pending positional haplotype removal refusal/discard, exact
+parent removal, pending recombination replacement refusal/discard, deliberate map
+replacement retaining unrelated generation'-', raw input export, actual seeded
+cross-planner Run. Independent zero-cross oracle: newly supplied C already has
+[target,target], so objective0/probability1/generations0/emptyroute are expected;
+original optimal:false remains asserted, not relabeled globally proven search.
+Real ledger/event/fullartifact and unchangedDNA,0priorPOST. Actual layout save
+helper used; no mocks/prewarm/force/deadline/retry changes. SyntaxPASS; nativeUNRUN.
