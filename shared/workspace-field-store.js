@@ -1,6 +1,10 @@
 const persisted=new Set(['kind','input','config','sequence','partners','accession','name','type','seed','protein','email','sequenceLinked','accessionLinked','functionText','temperature','pretrainedMode','pretrainedPrompt','pretrainedMessages','ancestrySample','ancestryPanel']);
 const emptyStatus=Object.freeze({state:'ready',message:'Tool drafts are retained on this device; scientific runs use the durable server ledger.'});
 const weight=value=>{try{return new TextEncoder().encode(JSON.stringify(value)??'').length;}catch{return 262145;}};
+import {readToolDraftIntent,updateToolDraftWrapper} from './tool-draft-wrapper.js';
+import {sha256} from '@noble/hashes/sha2.js';
+import {bytesToHex} from '@noble/hashes/utils.js';
+const wrapperDigest=text=>text===null?null:bytesToHex(sha256(new TextEncoder().encode(text)));
 /** Bounds dormant recoverable entries; active subscribers and unsaved drafts are
  * protected exceptions. A late setter resolves the current entry by owner key. */
 export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,maxEntries=512,maxBytes=8_000_000,now=()=>Date.now(),requireActor=false}={}){
@@ -19,6 +23,8 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     if(!entries.length&&!statusListeners.get(id)?.size){statuses.delete(id);return;}
     const state=error?'memory-only':entries.some(entry=>entry.legacyQuarantined)?'legacy-quarantined':pressure?'memory-pressure':entries.some(entry=>entry.saved)?'saved':'ready';
     let message=error?'Tool draft is in memory only: '+error.storageError:state==='saved'?'Tool draft saved locally on this device (not shared with collaborators).':emptyStatus.message;
+    const detectedUserInputs=entries.filter(entry=>entry.field==='input'&&entry.draftIntent==='user-edit').length;
+    if(detectedUserInputs)message+=` Detected ${detectedUserInputs} user-edited tool input${detectedUserInputs===1?'':'s'} retained in this session's field inventory; this is not a complete inventory of all stored tools.`;
     if(state==='legacy-quarantined')message='Unowned legacy tool drafts remain preserved on this device. They have not been assigned to this account; deliberate recovery is required.';
     if(pressure)message+=' Recovery cache exceeds its target because active work or unsaved drafts are protected. Export unsaved drafts before closing; this is not an absolute memory guarantee.';
     const previous=status(id);if(previous.state===state&&previous.message===message)return;
@@ -45,7 +51,8 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     entry={key,workspaceId,panel,field,actor,epoch,group:JSON.stringify([actor,workspaceId,panel]),value:typeof initial==='function'?initial():initial,listeners:new Set(),storageKey:`biolens:tool-draft:v${requireActor?2:1}:`+key,persist:(!requireActor||actor!==null)&&!panel.includes(':replay')&&(panel==='submissions'||persisted.has(field)||field.startsWith('ownership:')),touched:++serial,saved:false,storageError:null,legacyQuarantined:false};
     if(entry.persist)try{
       if(requireActor)entry.legacyQuarantined=storage().getItem('biolens:tool-draft:v1:'+JSON.stringify([workspaceId||'unscoped',panel,field]))!==null;
-      const text=storage().getItem(entry.storageKey);if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&typeof saved.value===typeof entry.value){entry.value=saved.value;entry.saved=true;}}
+      const text=storage().getItem(entry.storageKey);entry.wrapperDigest=wrapperDigest(text);
+      if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&Object.hasOwn(saved,'value')&&typeof saved.value===typeof entry.value){entry.draftIntent=readToolDraftIntent(saved);entry.value=saved.value;entry.saved=true;}else entry.draftIntent='unknown';}
     }catch(error){entry.storageError=error.message;}
     rotateReceipt(entry);entry.bytes=weight(entry.value);fields.set(key,entry);sweep(entry);
     if(entry.legacyQuarantined)refreshStatus(workspaceId);
@@ -55,7 +62,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   function canonical(entry){return fields.get(entry.key)||acquire(entry.workspaceId,entry.panel,entry.field,entry.value);}
   function persist(entry){
     if(!entry.persist)return;
-    try{const text=JSON.stringify({version:requireActor?2:1,value:entry.value,updatedAt:now()});if(text.length>262144)throw new Error('This draft exceeds the 256 KB local field limit. Export it before closing the browser.');storage().setItem(entry.storageKey,text);entry.storageError=null;entry.saved=true;}
+    try{const currentText=storage().getItem(entry.storageKey);if(wrapperDigest(currentText)!==(entry.wrapperDigest??null))throw Error('Original local field changed outside its current writer; retained bytes remain unchanged.');const text=updateToolDraftWrapper(currentText,{version:requireActor?2:1,value:entry.value,updatedAt:now(),intent:entry.draftIntent});if(text.length>262144)throw new Error('This draft exceeds the 256 KB local field limit. Export it before closing the browser.');storage().setItem(entry.storageKey,text);entry.wrapperDigest=wrapperDigest(text);entry.storageError=null;entry.saved=true;}
     catch(error){entry.storageError=error.message;}
     refreshStatus(entry.workspaceId);
   }
@@ -102,11 +109,13 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     catch{return {status:'unavailable'};}
     return {status:'ready',unowned:true,storageVersion:1,workspaceId:owner.workspaceId,panel:capture.entries[index].panel,field:capture.entries[index].field,originalText:original.raw};
   }
-  function writeWithReceipt(entry,next){
+  function writeWithReceipt(entry,next,userEdit=false){
     if(!current(entry)||requireActor&&actor===null)return null;
     entry=canonical(entry);rotateReceipt(entry);
     const token=receiptStates.get(entry).token;
-    entry.value=typeof next==='function'?next(entry.value):next;
+    const previous=entry.value;entry.value=typeof next==='function'?next(entry.value):next;
+    if(userEdit)entry.draftIntent='user-edit';
+    else if(!Object.is(previous,entry.value)&&entry.draftIntent==='user-edit')entry.draftIntent='automatic';
     entry.bytes=weight(entry.value);entry.touched=++serial;
     persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
     return token;
@@ -131,7 +140,9 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     receipt:entry=>current(entry)?receiptStates.get(canonical(entry))?.token:null,
     receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
     set(entry,next){writeWithReceipt(entry,next);},
-    setWithReceipt:writeWithReceipt,
+    setWithReceipt:(entry,next)=>writeWithReceipt(entry,next),
+    setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,true),
+    draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
     subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},

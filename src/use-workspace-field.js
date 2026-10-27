@@ -7,6 +7,14 @@ const toolFieldWriterEntries=new WeakMap();
 export function workspaceToolFieldWriterMatches(writer,entry){
   return !!entry&&toolFieldWriterEntries.get(writer)===entry&&store.actorAvailable(entry.actor)&&store.actorVersion()===entry.epoch;
 }
+// Only an actual tool-field writer can classify its own original value. Generic
+// React setters retain their existing behavior and acquire no store authority.
+export function writeWorkspaceToolUserDraft(writer,next){
+ const entry=toolFieldWriterEntries.get(writer);
+ if(!entry)return writer(next);
+ if(!workspaceToolFieldWriterMatches(writer,entry))return null;
+ return store.setUserWithReceipt(entry,next);
+}
 function useFieldActor(){return useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);}
 export const workspaceFieldDiagnostics=()=>store.diagnostics();
 export const readWorkspaceToolDraftStatus=owner=>store.status(owner);

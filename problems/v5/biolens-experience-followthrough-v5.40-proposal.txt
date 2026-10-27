@@ -1,0 +1,60 @@
+BioLens experience followthrough V5.40 proposal - 2026-10-27
+
+This updates source and evidence in V5.39. The complete original S01-S26 map
+and all remaining requirements in V5.38 remain in force. No scope, retry,
+deadline, science, performance, device, accessibility or human gate is relaxed.
+
+S25 actual native correction
+Root's first actual-server recovery run finished 6 passed / 2 failed. Both
+archive/exact-export cases and all four original lost-response/reload cases
+passed. Both retained numeric-preparation cases exposed a genuine schema bug:
+the server omits conflicts until the first conflict, but the collector treated
+omission as unavailable. Thus pristine workspaces always showed attention.
+13322265 fixes only that omission. Explicit null/object/string collections
+remain unavailable; actual current actor/workspace/source guards still apply.
+The mounted omitted/malformed controls and adjacent snapshot/provider files
+passed20 in563.6892ms. Root subsequently reports a fresh six-case native run
+passed6 in26.5s: retained numeric2, archive2, invalid-input Run2. Original failed
+evidence remains failed. Four earlier original conflict/reload passes remain
+separate evidence; no unexecuted combined matrix is inferred.
+
+S14 invalid-input result preservation
+Root integrated a guard preserving an existing result when malformed JSON is
+submitted instead of clearing it before validation. Two real native cases in
+the six-case rerun above passed. This does not establish every optimizer's
+eligibility, scientific efficacy, export, ownership or lifecycle acceptance.
+
+S25 producer-owned tool-input classification
+New held source annotates the original versioned tool-field wrapper only when
+the actual useAnalysisBinding.edit producer writes through its exact branded
+tool-field writer. Defaults/migration do not prove a user draft. A same-value
+ordinary write preserves known user intent; a different automatic/history
+replacement retires it. Actor retirement retains original receipt refusal.
+The optional metadata contains origin/version only, never a second scientific
+payload. Existing per-actor key, field receipt and current source remain the
+authority for actions; metadata grants no permission or submission authority.
+Unknown wrapper extensions retain literal bytes, including large integers and
+duplicate unrelated keys. Unsupported metadata/wrapper versions, duplicate
+selected keys or externally replaced storage preserve original stored bytes
+and report memory-only rather than silently rewriting an unknown original.
+The store retains a fixed SHA256 wrapper fingerprint, not another raw payload.
+Existing tool status explicitly calls the classification a detected session
+field inventory rather than claiming complete stored-tool coverage.
+
+Final fourteen-file source/mounted cohort passed71 in2947.5587ms. A subsequent
+strict unknown nested-metadata control and actual-producer cohort passed5 in
+794.4617ms. This is source/controlled mounted evidence, not native acceptance.
+Exact source files and remaining work are documented in
+tool-draft-intent-source-checkpoint-20261027.txt.
+
+Remaining original work
+The classified input fields are not yet enumerated into Recovery center rows.
+That requires current-actor declared-tool inventory, explicit unclassified/
+unsupported records, exact original export, original tool handoff, storage and
+source retirement proofs. Research/AF3/Models and other producer pathways still
+need their own truthful classification; loading defaults or stored historical
+results cannot stand in for user intent. Classification is not scientific
+result currentness and does not imply a run was issued or saved to the server.
+LOAD complete all-source canonical construction and cold/dense responsiveness,
+all18 optimizer forms and science, and all original per-surface/device/AT/human
+acceptance remain. Root full118 is in progress at this checkpoint, not passed.

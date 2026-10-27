@@ -1,0 +1,42 @@
+Held S25 tool-input intent SOURCE candidate, 2026-10-27
+
+Scope: actual useAnalysisBinding.edit -> exact original branded tool writer ->
+original actor field persistence. Not a replacement input store or transport.
+shared/tool-draft-wrapper.js edits owned JSON wrapper spans, preserving unknown
+literal data. shared/workspace-field-store.js holds optional intent, exact
+wrapper digest, existing receipts and visible detected-only status wording.
+src/use-workspace-field.js maps only its original writer through its existing
+private WeakMap; unbranded React setters retain their original behavior.
+src/use-analysis-binding.js marks explicit edits/imports, not background bind.
+
+Classification states: user-edit, automatic replacement, unclassified legacy/
+default, unsupported unknown, and unavailable actor. New metadata cannot adopt
+unowned legacy records or renew actor/source authority. Persistence failure
+keeps the newly edited in-memory value and original stored bytes independently
+visible as memory-only. Same-value persistence is not a new scientific edit.
+
+Evidence:
+- tests/tool-draft-intent.test.js: original same-wrapper persistence/reload;
+  unknown large integer and duplicate extension bytes; actor retirement;
+  external storage replacement; ambiguous selected fields; unsupported wrapper
+  and nested metadata. Defaults never become user-edit through mount effects.
+- tests/tool-draft-intent-mounted.test.js: real useWorkspaceToolField plus real
+  useAnalysisBinding.edit and visible ToolDraftStatus; malformed unfinished input
+  retained literally; automatic replacement retires classification; old actor
+  callback cannot modify stored bytes. Background preparation disabled in this
+  narrow test; existing actual primer preparation tests remain in the cohort.
+- tests/population-binding-mounted.test.js fixture imports actual new writer
+  helper while retaining its deliberate generic React useWorkspaceField seam.
+  Original population readiness and lifecycle assertions remain unchanged.
+- Final 14 files71PASS2947.5587ms, audit log
+  D:/BioLens-Verification-Archive/audits/v5-ui-tool-draft-intent-final-20261027-a.log.
+- Strict final unknown-metadata and actual-producer2files5PASS794.4617ms,
+  audits/v5-ui-tool-draft-intent-strict-20261027-a.log.
+No build/native heavy job ran during root's test lease.
+
+Integration warning: parallel reviewer is editing the same final binding edit
+publication junction for original writer acknowledgment/fragment retention.
+Preserve both exact-write receipt/ownership proof and this original-wrapper
+intent write; do not replace original writer identity with an unbranded setter.
+Root must review merge, run focused original tests and native evidence before
+calling this active. Recovery inventory integration and other tools remain open.

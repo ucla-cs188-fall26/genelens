@@ -1,7 +1,7 @@
 import { useEffect, useRef,useMemo,useSyncExternalStore,useLayoutEffect } from 'react';
 import { api } from './api.js';
 import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields,guidePreparationScope,guidesForPreparationTarget } from '../shared/analysis-binding.js';
-import { useWorkspaceField,workspaceToolFieldWriterMatches } from './use-workspace-field.js';
+import { useWorkspaceField,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
 import {editedPopulationReview,populationCompatibilityReview,populationCompatibilityReadiness,isSyntheticPopulation} from '../shared/population-readiness.js';
 import {populationGuideContext} from '../shared/population-source.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
@@ -77,7 +77,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       if(imported)setStatus(importedStatus);
     } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
     if(!presentationPrepared)invalidatePrimerPresentation();
-    publish(setInput,presentationEntries?.input,text);
+    publish(next=>writeWorkspaceToolUserDraft(setInput,next),presentationEntries?.input,text);
   }
   function link() { invalidatePrimerPresentation();const next=contextRelinkOwnership(ownerRef.current,analysisContextFields(kind),{unpinDataset:true});ownerRef.current=next;setOwnership(next);if(kind==='population-crispr')setInput(current=>{try{const data=JSON.parse(current);if(isSyntheticPopulation(data)){delete data.provenance;return JSON.stringify(data,null,2);}}catch{}return current;});setRelink(n=>n+1); }
   function linkFields(fields) { invalidatePrimerPresentation();const next=contextRelinkOwnership(ownerRef.current,fields);ownerRef.current=next;setOwnership(next);setRelink(n=>n+1); }
