@@ -56,3 +56,6 @@ Two source files with new exact observer tests plus original stage tests:
 rejection,default and opt-in spawn args,exact stdout/input,original30s and5s cleanup,
 no early rejection before exit,late cleanup import records excluded from snapshot.
 No additional Python/browser/server/build launched; root owns diagnostic full121.
+
+Root import observer review
+087580da/32005ad8 integrated e55d414c/226abb79. Default interpreter/args/input/stdout/model/parity/deadline and original owned cleanup remain unchanged. Only BIOLENS_CLASSIFIER_IMPORT_DIAGNOSTIC=1 adds CPython -X importtime; parser retains16 module-only records with bounded lines/input validation, freezes on timeout before cleanup and appends summary after cleanup. No inference/backend fix claimed. Two root observer/stage files11PASS194.9601ms. Separately recorded full121 planned with original test selection and deadlines after pending browser terminal; timing instrumentation may perturb workload and is not normal cold acceptance.
