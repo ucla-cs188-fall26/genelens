@@ -27,7 +27,9 @@ const pins={
  // Molecule/BasePairs effects are still unchanged.
  // Root reviewed owned selected-part/source-membership scheduling and raw
  // geometry delivery; original BasePairs geometry/color/glyph effects unchanged.
- '../src/SceneMolecularRenderers.jsx':'59872ddc613738035b31a1e48682464b718fb2b5',
+ // Reviewed owned transcript preparation/gate/callback routing only; actual
+ // BasePairs geometry, resource effects and lifecycle assertions remain intact.
+ '../src/SceneMolecularRenderers.jsx':'34b56ed03cc3e2a2588f4c502afdc867e6221514',
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  '../shared/model.js':'c6410ed771c9c585e06f6059b9f157fde71ecdee',
