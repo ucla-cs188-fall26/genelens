@@ -14,3 +14,13 @@ Freshbuild31.64s exit0 withchunkwarning retained. Native6cases currentlyrunning
 v5-root-metabolic-knockout-native-20261027-a includes savedcustom129partsgate.
 Original18 per-mode inputs/science and complete26/device/AT/human/performance
 requirements remain open; sourcecounts alone do not establish completion.
+Terminal native6case20261027-a5PASS1FAIL41.0s. Both metabolic andknockout
+actualsolver journeys pass in BOTHlayouts with independentflux/Booleanoracles,
+realledger/event/fullartifact and DNAunchanged. Immersive ownedtail129partsgate
+passes; Studio ownedtail fails absentInspector after13modelchoice. Previous
+isolatedownednative-c2PASS remains scoped, not stabilityacceptance.
+Loadingreviewer found source count-only snapshot membership object reallocated
+on eachprogresspublication, retiring projection/chooser gates midinteraction;
+Molecule projectiongate also depends on whole preparation snapshot. Fix+held
+chooser regression inprogress, originalnativeoneclick/deadlines/retries unchanged.
+Retain exactfailed browser artifacts; no flakeblessing/retry acceptance claim.
