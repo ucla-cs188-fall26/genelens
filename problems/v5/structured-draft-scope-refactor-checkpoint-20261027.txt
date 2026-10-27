@@ -1,0 +1,29 @@
+Periodic structured draft scope refactor,2026-10-27
+
+Extracted the repeated committed lifetime/delegate, exact actor epoch, immutable
+source metadata plus direct working-sequence check, original inputScope receipt,
+current presentation context, local/private-buffer raw draft and private edit-token
+callback mechanics of Codon/Metabolic/Knockout/BreedingPreparationFields into
+useStructuredOptimizerDraft. Component-specific input validation/data paths and
+scientific labels remain in their components/helpers. Parent before/after async
+intent guards, marked actual user writer and all solver/science gates are unchanged.
+The hook publishes only through the original current delegate and passes its
+captured current predicate; it never acquires a fresh permission or retries a job.
+Same existing component keys keep original private data buffers intact. No DOM,
+focus targets, source caps, scientific outputs or lifecycle subscription counts
+are intentionally changed.
+
+First6 actual mounted files18PASS732.4883ms. Broadened15files63PASS1FAIL1293.6371ms:
+isolated live-tool-permissions fake binding omitted readPrimerPresentationReceipt,
+which parent root already supplies with isPrimerPresentationCurrent at line68.
+Read-only root inspection confirmed exact existing mock fix. No production fallback
+or assertion weakening introduced, and this child does not duplicate that root fix.
+Final14files57PASS1229.027ms across actual new components, parent, ownACK, guide,
+private actor/receipt/write/scope and original primer lineage checks,0fail/cancel/
+skip/todo. Log D:/BioLens-Verification-Archive/audits/v5-structured-draft-hook-refactor-
+agent-green-20261027-c.log. No heavy/server/build/native/Python execution. Parent
+can include its existing faithful live viewer fixture in root integration checks.
+
+This extraction supplies the same reviewed guards for upcoming original sequencing
+probability/weight/coverage controls instead of copying another lifecycle block.
+Original18/26 acceptance and native checks remain separate, no completion claim.
