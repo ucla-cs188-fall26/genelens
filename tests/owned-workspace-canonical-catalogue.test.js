@@ -10,20 +10,29 @@ import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport,re
 import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
-import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import React,{act} from 'react';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,OVERVIEW_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import React,{act,useMemo} from 'react';
+import {readFile} from 'node:fs/promises';
+import {browsingState} from '../shared/browsing.js';
+import {readOwnedWorkspacePublication} from '../src/owned-workspace-publication.js';
 import {createRoot} from '@react-three/fiber';
 import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.js';
 import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-transcript-geometry.js';
 import {prepareOwnedCanonicalTranscriptPresentation} from '../src/owned-canonical-transcript-presentation.js';
 import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
-import {projectEvidenceData} from '../shared/automatic-presentation.js';
+import {projectEvidenceData,projectOverviewTracks} from '../shared/automatic-presentation.js';
+import {loadOwnedChromosomeOverview} from '../src/owned-chromosome-overview.js';
+import {useChromosomeOverview,readOwnedChromosomeOverview} from '../src/use-chromosome-overview.js';
+
+const appSource=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),sourceStart=appSource.indexOf('  const sourceData=useMemo('),sourceEnd=appSource.indexOf('  const transcriptSource =',sourceStart),canonicalStart=appSource.indexOf('  const fundedOverviewSource='),canonicalEnd=appSource.indexOf('  const transcriptPresentation=',canonicalStart);
+assert.ok(sourceStart>=0&&sourceEnd>sourceStart&&canonicalStart>=0&&canonicalEnd>canonicalStart);
+const actualAppBody=appSource.slice(sourceStart,sourceEnd)+appSource.slice(canonicalStart,canonicalEnd)+';return {fundedTranscriptOrigin,canonicalTranscripts,transcriptModels,transcriptPreparation};';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
-async function fixture(run,{count=12,configure=()=>{},tracks:configureTracks=tracks=>tracks,edit=false}={}){
+async function fixture(run,{count=12,configure=()=>{},tracks:configureTracks=tracks=>tracks,edit=false,genome='custom',chrom='seq'}={}){
  const track={id:'test-genes',kind:'genes',source:'Synthetic fixture, not biological annotation',sourceVersion:'test/v1',features:Array.from({length:count},(_,index)=>gene(index)),overflow:[gene(count)]};configure(track);
- const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'seq',start:0,sequence:'ACGT'.repeat(8*(count+1)),source:'Custom sequence',tracks:configureTracks([track])}}),state=edit?applyAction(initial,{id:'insert',type:'edit',payload:{start:4,end:4,sequence:'AA'}}):initial;
+ const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome,chrom,start:0,sequence:'ACGT'.repeat(8*(count+1)),source:'Custom sequence',tracks:configureTracks([track])}}),state=edit?applyAction(initial,{id:'insert',type:'edit',payload:{start:4,end:4,sequence:'AA'}}):initial;
  const raw={id:'A',owner:'u',members:[{id:'u'}],revision:1,initial,state,events:[]},policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),originalFetch=globalThis.fetch;let cap;
  try{cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const workspace=await api('/workspaces/A',undefined,{workspacePublication:cap}),token=owner.prepareAccept(workspace);workRef.current=workspace;assert.equal(token.commit(),true);owner.finishRead(cap);cap=null;await run({workspace,owner,scope,governor,policy});}
  finally{if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=originalFetch;}
@@ -115,6 +124,17 @@ test('actual automatic non-gene replacement suppresses the original native gene 
  await assert.rejects(prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),projectionTracks:[{id:'unowned-gene-origin',kind:'genes'}]}),{name:'UnpreparableInputError'});
 },{count:1,configure(track){track.id='automatic-motifs';}}));
 
+test('actual native overview composition preserves replacement and additional gene-view occurrences independently',()=>fixture(async f=>{
+ const originalFetch=globalThis.fetch,original={genome:'hg38',chrom:'chr11',size:1000,genes:[{...gene(10),details:{...gene(10).details,genome:'hg38',chrom:'chr11'}},{...gene(11),geometry:'summary',details:{...gene(11).details,genome:'hg38',chrom:'chr11'}}],track:{id:'overview-source',source:'SIMULATED overview annotation',label:'Original overview'},sourceVersion:'overview/v1'},text=JSON.stringify(original);let source;
+ try{globalThis.fetch=async()=>new Response(text,{headers:{[OVERVIEW_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});source=await loadOwnedChromosomeOverview({scope:f.scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true,schedule:()=>Promise.resolve(),workQuantum:8});const overview=source.overview;
+  for(const [replaceGenes,appendGenes]of [[false,true],[true,false],[true,true]]){const projected=projectOverviewTracks(f.workspace.state,{wideTrackView:replaceGenes,matchingOverview:overview,state:f.workspace.state}),expected=transcriptContextModels(projected.tracks,{min:-1e9,max:1e9,overlays:f.workspace.state.overlays,overview:appendGenes?overview:null}),catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),projectionTracks:projected.tracks,overviewSource:{overview,scope:f.scope,replaceGenes,appendGenes,isCurrent:source.isCurrent}});
+   try{assert.deepEqual(catalogue.models,expected);assert.equal(catalogue.counts.sourceRows,replaceGenes?(appendGenes?3:1):5);if(replaceGenes&&appendGenes){assert.equal(catalogue.models.length,3);assert.ok(catalogue.models.some(model=>model.transcriptSource.track==='overview-source'));assert.ok(catalogue.models.some(model=>model.transcriptSource.track==='chromosome-genes'));}}
+   finally{catalogue.release();}
+  }
+  await assert.rejects(prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),overviewSource:{overview:{...overview},scope:f.scope,appendGenes:true,isCurrent:()=>true}}),{name:'UnpreparableInputError'});
+ }finally{source?.retire();globalThis.fetch=originalFetch;}
+},{count:2,genome:'hg38',chrom:'chr11',configure(track){for(const feature of [...track.features,...track.overflow])Object.assign(feature.details,{genome:'hg38',chrom:'chr11'});}}));
+
 test('full part constructor waits for original derived capacity and cancellation releases only its own reservations',()=>fixture(async f=>{
  const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),before=f.governor.diagnostics().used,caller=new AbortController(),phases=[];let blocker;
  const pending=prepareOwnedCanonicalTranscriptParts(catalogue,catalogue.models[0],{...options(f),workQuantum:1,signal:caller.signal,schedule:async({phase})=>{phases.push(phase);if(phase==='parts-exon-count'&&!blocker){const status=f.scope.ledger.diagnostics(),retainedBytes=status.capacity.retainedBytes-f.policy.evidence.structureReserve.retainedBytes-status.used.retainedBytes;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes}});await blocker.ready;}}}),rejected=assert.rejects(pending,{name:'AbortError'});
@@ -143,4 +163,22 @@ test('actual composed UI hooks publish original prepared Inspector parts and den
   await render({workspace:{...f.workspace}});assert.equal(prepared.status,'unavailable');assert.equal(prepared.currentPart(tail.parts[0]),null);
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:2}));
+
+test('actual native saved custom document enters the actual App funded route and exposes complete tail Inspector parts',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const root=createRoot({width:20,height:20}),state=browsingState(f.workspace.state),publicationOwner={readSupport(workspace){const descriptor=readOwnedWorkspacePublication(workspace,f.scope);return descriptor?{scope:f.scope,descriptor}:null;}},trackData=projectEvidenceData({sourceData:state,state,historyIndex:null,draftPending:false,workspaceId:f.workspace.id,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},null);let value;
+ const bindings={useMemo,useOwnedWorkspaceCanonical,useOwnedTranscriptPresentation,historyIndex:null,draftPending:false,state,stream:null,evidence:{contextTracks:[],contextResolution:'ready'},referenceCatalog:{status:'ready'},work:f.workspace,publicationOwner,sceneLevel:'sequence',matchingOverview:null,overviewPublicationScope:null,wideTrackView:false,referenceAuthority:{isCurrent:()=>true},referenceIntent:{isCurrent:()=>true},trackData,automaticResult:null,sceneState:{analyses:[]},transcriptContextModels(){throw Error('Actual admitted App route must not construct the legacy catalogue.');}};
+ const run=new Function(...Object.keys(bindings),'shownView','selected',actualAppBody);
+ function Probe({selected,center=2}){value=run(...Object.values(bindings),{center,span:8,geneView:false},selected);return null;}
+ const render=async props=>act(async()=>root.render(React.createElement(Probe,props)));
+ try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});assert.equal(value.fundedTranscriptOrigin,true);assert.equal(value.transcriptPreparation.status,'ready');const catalogue=value.canonicalTranscripts.catalogue,selected=value.canonicalTranscripts.sourceModels.at(-1);await render({selected});const full=value.transcriptPreparation.fullPartsFor(selected);assert.equal(full.status,'ready');assert.deepEqual(full.parts,transcriptContextParts(selected));assert.equal(value.transcriptPreparation.currentPart({...full.parts[0]}),full.parts[0]);await render({selected,center:34});assert.equal(value.canonicalTranscripts.catalogue,catalogue);assert.equal(value.transcriptPreparation.status,'ready');}
+ finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:2}));
+
+test('actual publicationScope overview hook keeps ready source current and retires queued owners without legacy requests',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,originalFetch=globalThis.fetch,before=f.governor.diagnostics().used;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const root=createRoot({width:20,height:20}),request=()=>{throw Error('Owned scope must not fall back to the legacy request.');};let value,alias,fetches=0;
+ function Probe(props){value=useChromosomeOverview({genome:'hg38',chrom:'chr11',size:1000,enabled:true,ownerKey:'A',publicationScope:f.scope,request,...props});return null;}
+ const render=async props=>act(async()=>root.render(React.createElement(Probe,props)));
+ try{globalThis.fetch=async()=>{fetches++;const text=JSON.stringify({genome:'hg38',chrom:'chr11',size:1000,genes:[{id:'overview',start:10,end:20}],track:{id:'overview-source'},sourceVersion:'test/v1'});return new Response(text,{headers:{[OVERVIEW_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});assert.equal(value.status,'ready');const first=value.overview,descriptor=readOwnedChromosomeOverview(first,f.scope);assert.ok(descriptor);alias=await descriptor.acquire();assert.equal(alias.isCurrent(),true,'status ready must not revoke original producer');await render({ownerKey:'B',publicationScope:null});assert.equal(value.status,'pending');assert.equal(fetches,1);assert.equal(alias.isCurrent(),false);assert.equal(alias.retirementSignal.aborted,true);alias.release();alias=null;await render({ownerKey:'B'});assert.equal(value.status,'ready');assert.notEqual(value.overview,first);assert.equal(fetches,2);}
+ finally{alias?.release();await act(async()=>root.unmount());globalThis.fetch=originalFetch;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}assert.deepEqual(f.governor.diagnostics().used,before);
+},{count:1}));
 

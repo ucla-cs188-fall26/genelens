@@ -8,7 +8,7 @@ export {validateChromosomeOverview};
 
 // Explicit read-only GET retry. No polling, navigation or scientific mutation.
 export function useChromosomeOverview({genome,chrom,size,enabled,ownerKey,request=api,publicationScope}){
-  const owner=useMemo(()=>({}),[genome,chrom,size,enabled,ownerKey,request,publicationScope?.ledger,publicationScope?.actorId,publicationScope?.sessionToken]),committed=useRef(null),flight=useRef(null);
+  const owner=useMemo(()=>({}),[genome,chrom,size,enabled,ownerKey,request,publicationScope===null,publicationScope?.ledger,publicationScope?.actorId,publicationScope?.sessionToken]),committed=useRef(null),flight=useRef(null);
   const [snapshot,setSnapshot]=useState(null),[epoch,setEpoch]=useState(0);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   useEffect(()=>{
@@ -17,6 +17,7 @@ export function useChromosomeOverview({genome,chrom,size,enabled,ownerKey,reques
     const current=()=>committed.current===owner&&flight.current===token&&token.status==='pending';
     const sourceCurrent=()=>committed.current===owner&&flight.current===token&&token.status!=='retired';
     setSnapshot({owner,status:'pending'});
+    if(publicationScope===null)return()=>{token.status='retired';controller.abort();if(flight.current===token)flight.current=null;};
     Promise.resolve().then(async()=>{if(!current())return;if(publicationScope){const source=await loadOwnedChromosomeOverview({scope:publicationScope,genome,chrom,size,isCurrent:sourceCurrent,signal:controller.signal});if(!sourceCurrent()){source.retire();return;}token.source=source;return source.overview;}return request(`/genome/${encodeURIComponent(genome)}/chromosome-overview?`+new URLSearchParams({chrom}));}).then(value=>{
       if(!current())return;const overview=validateChromosomeOverview(value,{genome,chrom,size});token.status='ready';setSnapshot({owner,status:'ready',overview});
     }).catch(error=>{if(current()){token.status='failed';setSnapshot({owner,status:'failed',error:typeof error?.message==='string'?error.message.slice(0,2000):'Gene annotation read failed.'});}});

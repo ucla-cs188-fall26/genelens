@@ -572,7 +572,8 @@ export default function App() {
   const selectedEvidenceDependency=useSelectedEvidenceDependency({selected,selectionIntent,actorId:referenceAuthority.actorId,sessionToken:referenceAuthority.sessionToken,workspaceId:work?.id,isCurrent:dependencyReadScope?.isCurrent});
   const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,intent:referenceIntent,catalog:referenceCatalog.catalog,resources:runtimeResources.evidence,dependencyScope:dependencyReadScope,dependencySourceOwner,selectedDependency:selectedEvidenceDependency});
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
-  const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api});
+  const overviewPublicationScope=useMemo(()=>runtimeResources.evidence?{ledger:runtimeResources.evidence.ledger,actorId:referenceAuthority.actorId,sessionToken:referenceAuthority.sessionToken}:null,[runtimeResources.evidence,referenceAuthority.actorId,referenceAuthority.sessionToken]);
+  const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api,publicationScope:overviewPublicationScope});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
@@ -715,14 +716,15 @@ export default function App() {
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData=useMemo(()=>projectOverviewTracks(data,{wideTrackView,matchingOverview,state}),[wideTrackView,matchingOverview,data,state.end]);
   const transcriptScope=JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel,!!shownView.geneView]);
-  // Staged activation: exact native custom working sources use the real funded
-  // producer. Other origins keep their current route until their own source
+  // Staged activation: native custom and certified wide overview sources use
+  // the real funded producer. Other origins keep their route until their source
   // constructors are integrated; no graph acquires authority by matching IDs.
-  const fundedTranscriptOrigin=sceneLevel==='sequence'&&historyIndex===null&&!draftPending&&state.genome==='custom'&&!state.browsingReference&&sourceData===state&&state.tracks===work?.state.tracks&&!matchingOverview&&!!publicationOwner?.readSupport(work);
+  const fundedOverviewSource=useMemo(()=>matchingOverview&&overviewPublicationScope?{overview:matchingOverview,scope:overviewPublicationScope,replaceGenes:wideTrackView,appendGenes:!!shownView.geneView,isCurrent:()=>referenceAuthority.isCurrent()&&referenceIntent.isCurrent()}:undefined,[matchingOverview,overviewPublicationScope,wideTrackView,shownView.geneView,referenceAuthority,referenceIntent]);
+  const fundedTranscriptOrigin=sceneLevel==='sequence'&&historyIndex===null&&!draftPending&&!!publicationOwner?.readSupport(work)&&((state.genome==='custom'&&!state.browsingReference&&sourceData===state&&state.tracks===work?.state.tracks&&!matchingOverview)||(!!fundedOverviewSource&&wideTrackView));
   // Custom gene source membership changes with the document or actual analysis
   // publication, independently of viewport-only evidence array replacements.
-  const fundedTranscriptPlan=useMemo(()=>trackData.tracks,[work?.state,automaticResult,sceneState.analyses,draftPending,sourceData===state]);
-  const canonicalTranscripts=useOwnedWorkspaceCanonical({workspace:work,publicationOwner,projectionTracks:fundedTranscriptPlan,enabled:fundedTranscriptOrigin,min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2});
+  const fundedTranscriptPlan=useMemo(()=>trackData.tracks,[work?.state,automaticResult,sceneState.analyses,draftPending,sourceData===state,matchingOverview,wideTrackView]);
+  const canonicalTranscripts=useOwnedWorkspaceCanonical({workspace:work,publicationOwner,overviewSource:fundedOverviewSource,projectionTracks:fundedTranscriptPlan,enabled:fundedTranscriptOrigin,min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2});
   const preparedTranscripts=useOwnedTranscriptPresentation({canonical:canonicalTranscripts,selected,geneView:!!shownView.geneView,enabled:fundedTranscriptOrigin});
   const legacyTranscriptModels=useMemo(()=>!fundedTranscriptOrigin&&sceneLevel==='sequence'?transcriptContextModels(trackData.tracks,{min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2,overlays:state.overlays,overview:shownView.geneView?matchingOverview:null}):[],[fundedTranscriptOrigin,trackData.tracks,state.overlays,shownView.center,shownView.span,shownView.geneView,matchingOverview,sceneLevel]);
   const transcriptModels=fundedTranscriptOrigin?preparedTranscripts.models:legacyTranscriptModels,transcriptPreparation=fundedTranscriptOrigin?preparedTranscripts:undefined;
@@ -1309,7 +1311,7 @@ export default function App() {
           scaleSettingsCatalog={evidenceScaleSettings.catalog} evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
           onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/></SettingsDestinationProvider>
-        <main className="main">
+        <main className="main" data-transcript-source={fundedTranscriptOrigin?'owned':'legacy'} data-transcript-preparation={transcriptPreparation?.status??'legacy'}>
           <WorkspaceHeaderNotices compact={layout==='immersive'} organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>workspaceCommands.invoke('workspace.rename')} renameCommand={workspaceCommands.resolve('workspace.rename')}
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}

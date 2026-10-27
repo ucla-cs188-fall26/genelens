@@ -5,11 +5,11 @@ import {parse} from '@babel/parser';
 
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 parse(source,{sourceType:'module',plugins:['jsx']});
-const start=source.indexOf('  const fundedTranscriptOrigin='),end=source.indexOf('  const transcriptPresentation=',start);assert.ok(start>=0&&end>start);
+const start=source.indexOf('  const fundedOverviewSource='),end=source.indexOf('  const transcriptPresentation=',start);assert.ok(start>=0&&end>start);
 const body=source.slice(start,end);
 function actual(patch={}){
  const tracks=[{id:'native',kind:'genes',features:[]}],document={genome:'custom',tracks,sequence:'ACGT'},work={id:'A',state:document},state={...document,browsingReference:false},prepared={status:'ready',models:[{id:'owned-model'}]},legacy=[{id:'legacy-model'}],calls=[];
- const bindings={selected:null,sceneLevel:'sequence',historyIndex:null,draftPending:false,state,sourceData:state,work,matchingOverview:null,publicationOwner:{readSupport:value=>value===work?{}:null},trackData:{tracks},automaticResult:null,sceneState:{analyses:[]},shownView:{center:2,span:4,geneView:false},useMemo:fn=>fn(),useOwnedWorkspaceCanonical:options=>{calls.push(['canonical',options]);return {status:'ready',models:prepared.models};},useOwnedTranscriptPresentation:options=>{calls.push(['presentation',options]);return prepared;},transcriptContextModels:()=>{calls.push(['legacy']);return legacy;},...patch};
+ const bindings={overviewPublicationScope:null,wideTrackView:false,referenceAuthority:{isCurrent:()=>true},referenceIntent:{isCurrent:()=>true},selected:null,sceneLevel:'sequence',historyIndex:null,draftPending:false,state,sourceData:state,work,matchingOverview:null,publicationOwner:{readSupport:value=>value===work?{}:null},trackData:{tracks},automaticResult:null,sceneState:{analyses:[]},shownView:{center:2,span:4,geneView:false},useMemo:fn=>fn(),useOwnedWorkspaceCanonical:options=>{calls.push(['canonical',options]);return {status:'ready',models:prepared.models};},useOwnedTranscriptPresentation:options=>{calls.push(['presentation',options]);return prepared;},transcriptContextModels:()=>{calls.push(['legacy']);return legacy;},...patch};
  const value=new Function(...Object.keys(bindings),body+';return {fundedTranscriptOrigin,transcriptModels,transcriptPreparation};')(...Object.values(bindings));return {value,calls,prepared,legacy,work,tracks};
 }
 test('actual App native custom route uses complete producer and prepared consumer without synchronous canonical construction',()=>{
