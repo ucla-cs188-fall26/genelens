@@ -1,3 +1,4 @@
+import NavigationBaseTiming from './NavigationBaseTiming.jsx';
 import React,{useContext,useMemo,useRef,useState,useLayoutEffect} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -76,7 +77,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     <Html position={[0,Math.min(-5.3,-2.4-tracks.length*.72),0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#9aabb7"}}>Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} transcripts shown; choose alternatives above`:""}<br/>Thick: CDS · thin pale: UTR · outlined: coding unknown / noncoding · connectors: introns · arrows: strand<br/>Reference tracks are not recomputed by DNA edits · not physical folding</Html>
   </group>;
 }
-function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
+function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark", navigationMeasurement }) {
   const readyBases=useMemo(()=>points.map(point=>point.base?(point.isCurrent??true):false),[points]);
   const referenceCurrent=useMemo(()=>points.find(point=>point.isCurrent)?.isCurrent,[points]);
   const phaseRender=beginPhaseRender(globalThis.window,'BasePairs');
@@ -244,9 +245,10 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       <sphereGeometry args={[.13,10,8]}/><meshStandardMaterial roughness={.4}/>
     </instancedMesh>
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}/>
+    <NavigationBaseTiming measurement={navigationMeasurement} points={points} detailed={detailed} letters={letters} pickTargets={pickTargets} bonds={bonds}/>
   </group>);
 }
-function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
+function Molecule({ navigationMeasurement, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
@@ -422,7 +424,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
               </group>
             );
           })}
-      <BasePairs points={points} geometryPoints={geometryPoints} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
+      <BasePairs navigationMeasurement={navigationMeasurement} points={points} geometryPoints={geometryPoints} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
         displayedStrand={strand}
         theme={view.theme}
         selectedIntervals={state.selection?.kind==="interval-set"?state.selection.intervals:undefined}

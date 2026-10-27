@@ -11,6 +11,8 @@ import {BASE_COLORS,complement} from '../shared/model.js';
 // WebGL or prove shader compilation, GPU uploads, browser cost or latency.
 const templateURL=new URL('./static-scene-caption-mounted.test.js',import.meta.url);
 const pins={
+ // Reviewed additive diagnostic child and original measurement forwarding only;
+ // no original geometry/color/glyph effect or lifecycle oracle changed.
  // Reviewed tagged readiness and unknown-scaffold range-color priority only;
  // scientific source, geometry effects and lifetime assertions remain actual.
  // Reviewed private current-reference lookup/pick/frame guards and actor input;
@@ -29,11 +31,13 @@ const pins={
  // geometry delivery; original BasePairs geometry/color/glyph effects unchanged.
  // Reviewed owned transcript preparation/gate/callback routing only; actual
  // BasePairs geometry, resource effects and lifecycle assertions remain intact.
- '../src/SceneMolecularRenderers.jsx':'34b56ed03cc3e2a2588f4c502afdc867e6221514',
+ // Reviewed additive actual-render readiness child/prop; existing onInspectTranscript
+ // and prepared-source gates retained; geometry/effect computations unchanged.
+ '../src/SceneMolecularRenderers.jsx':'e5db69ef08358f8fc53141609724f9defc02fa46',
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  '../shared/model.js':'c6410ed771c9c585e06f6059b9f157fde71ecdee',
- './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
+ './static-scene-caption-mounted.test.js':'f3687e29ab7a5e8df39a9145aa2e2a127f37d4f8',
 };
 for(const [path,expected] of Object.entries(pins)){
  const raw=await readFile(new URL(path,import.meta.url)),body=Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n'));

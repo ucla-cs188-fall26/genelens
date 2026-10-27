@@ -1,0 +1,39 @@
+﻿ACTUAL MOLECULAR NAVIGATION READINESS BRIDGE,2026-10-27
+
+Source audit found exact-bases/base-picking-ready/enabled-layers-complete only
+declared in navigation recorder, with no source producers. Existing scene frame
+observer truthfully did not conflate frame completion with data/picking readiness.
+New source forwards original App navigationMeasurement through actual Molecule
+and BasePairs into NavigationBaseTiming, a diagnostic-only child. After an actual
+successful scene render it requires detailed contiguous current single-IUPAC base
+points, actual completed glyph instance count and original camera>=12px readable
+glyph visibility. Exact stage is not emitted for missing/sparse/stale/hidden models.
+Picking additionally requires visible actual genomic sequence pick meshes and
+readyBases, committed counts, native interactionReady and unobstructed canvas-center
+hit. No reference lookup/request, geometry, budgets, camera, permissions, source
+wrapping, biological settings, or scientific output changed. Broad/gene/helix
+representations and enabled-layer completion remain unavailable, not fabricated.
+
+One private scene-after-render subscription coordinates base+frame observers,
+preserves original callback receiver/arguments/return/throw, suppresses diagnostic
+exceptions, supports either cleanup order and does not overwrite external callback
+replacement. Avoids accumulating disposed callback wrapper chains per navigation.
+
+Actual mounted/component/source tests across11files43 PASS1735.5255ms. Original
+BasePairs/Molecule matrix/glyph/color resource/effect oracles unchanged. Extraction
+fixtures import actual new JSX child rather than stub. Isolated source pins reviewed
+against additive forwarding/child delta; parent root has newer transcript source
+34b56... vs isolated previous59872..., so reviewer must preserve current root source
+and compute/review final root blob pin rather than copy isolated hash blindly.
+No browser/GPU/performance pass claimed. No child heavy run during rootfull121.
+
+Timing audit correction: exact tilePlan keys include requested start/end, so
+contained pan/zoom re-enters existing coverage/acquisition effect and reuses cached
+100kb without fetch. Measurement-only same-interval changes correctly do not
+reacquire data; no extra metadata/scientific acquisition fix needed for warm pans.
+Real HTTP browser author should measure first adjacent cold tile crossing after
+initial readable view, then contained warm pans, using actual requiredReference
+network EOF times and exact rendered/pick milestones. Initial ready adjacent view
+is a necessary boundary traversal precondition, not prewarming requested cold tile.
+Do not invent absent physical times or claim external network latency is local app
+latency. Original50/150/100ms gates and physical-device qualifications remain.
