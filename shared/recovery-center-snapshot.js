@@ -9,7 +9,7 @@ function target(value){
  const start=value?.start,end=value?.end;
  return Number.isSafeInteger(start)&&Number.isSafeInteger(end)?{recorded:true,start,end,valid:start>=0&&end>=start,genome:text(value.genome),chrom:text(value.chrom)}:{recorded:false};
 }
-export function recoveryCenterSnapshot({identity,journal,preparations,unknownPreparations,resolutionReferences,savedCopy,serverConflicts,archives,syncPaused=false}={}){
+export function recoveryCenterSnapshot({identity,journal,preparations,toolDrafts={status:'absent'},unknownPreparations,resolutionReferences,savedCopy,serverConflicts,archives,syncPaused=false}={}){
  const groups=Object.fromEntries(groupNames.map(name=>[name,{items:[],complete:false,count:null}])),issues=[];
  const validIdentity=text(identity?.userId)&&text(identity?.workspaceId);
  const sourceStates={journal:knownList(journal,'entries'),preparations:knownList(preparations,'records'),unknownPreparations:knownList(unknownPreparations,'references'),resolutionReferences:knownList(resolutionReferences,'originals'),savedCopy:known(savedCopy),serverConflicts:knownList(serverConflicts,'records'),archives:knownList(archives,'records')};
@@ -56,8 +56,14 @@ export function recoveryCenterSnapshot({identity,journal,preparations,unknownPre
   if(!belongs(archive?.entry?.request))continue;
   const entry=archive.entry,request=entry.request;add(item('archive:'+entry.key,'archived-original',archive,{actorId:request.userId,originalAction:request.type,originalId:request.id,target:target(request.payload),status:'archived-locally',archivedAt:archive.archivedAt,recommendedAction:'export-archive'}),['archived']);
  }
+ sourceStates.toolDrafts=knownList(toolDrafts,'records');
+ for(const original of rows(toolDrafts,'records')){
+  if(!belongs(original))continue;
+  const record=item('tool-input:'+original.tool,'tool-input',original,{actorId:identity.userId,originalAction:original.label,originalId:original.tool,status:original.status,recommendedAction:original.canOpen?'open-tool-input':'export-tool-input'});
+  add(record,original.status==='user-edit'?['retainedDrafts']:['retainedDrafts','needsAttention']);
+ }
  groups.saving.complete=sourceStates.journal;
- groups.retainedDrafts.complete=sourceStates.preparations;
+ groups.retainedDrafts.complete=sourceStates.preparations&&sourceStates.toolDrafts;
  groups.conflicts.complete=sourceStates.journal&&sourceStates.serverConflicts;
  groups.archived.complete=sourceStates.archives;
  groups.needsAttention.complete=Object.values(sourceStates).every(Boolean);

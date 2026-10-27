@@ -3,7 +3,7 @@ const intentKey='_biolensDraftIntent';
 export function readToolDraftIntent(wrapper){
  const value=wrapper?.[intentKey];
  if(value===undefined)return 'unclassified';
- return value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['version','origin'].includes(key))&&value.version===1&&['user-edit','automatic'].includes(value.origin)?value.origin:'unknown';
+ return value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['version','origin'].includes(key))&&value.version===1&&['user-edit','automatic','unclassified'].includes(value.origin)?value.origin:'unknown';
 }
 function patch(text,key,value){
  const object=readLosslessJSONObject(text),matches=object.entries.filter(entry=>entry.key===key);
@@ -18,6 +18,6 @@ export function updateToolDraftWrapper(original,{version,value,updatedAt,intent}
  let text=original??'{}';const wrapper=readLosslessJSONObject(text).model;
  if((wrapper.version!==undefined&&wrapper.version!==version)||readToolDraftIntent(wrapper)==='unknown')throw Error('Original local draft wrapper or intent is unsupported; stored bytes remain unchanged.');
  for(const [key,next]of Object.entries({version,value,updatedAt}))text=patch(text,key,next);
- if(['user-edit','automatic'].includes(intent))text=patch(text,intentKey,{version:1,origin:intent});
+ if(['user-edit','automatic','unclassified'].includes(intent))text=patch(text,intentKey,{version:1,origin:intent});
  return text;
 }

@@ -11,7 +11,7 @@ import {examples} from '../shared/examples.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 const require=createRequire(import.meta.url),url=new URL('../src/use-analysis-binding.js',import.meta.url);
 let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
- if(path==='./api.js')return 'const api=(...args)=>globalThis.__populationBinding.api(...args);';if(path==='./use-workspace-field.js')return `import {workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft} from ${JSON.stringify(new URL(path,url).href)}; const useWorkspaceField=(...args)=>globalThis.__populationBinding.useWorkspaceField(...args);`;
+ if(path==='./api.js')return 'const api=(...args)=>globalThis.__populationBinding.api(...args);';if(path==='./use-workspace-field.js')return `import {workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft} from ${JSON.stringify(new URL(path,url).href)}; const useWorkspaceField=(...args)=>globalThis.__populationBinding.useWorkspaceField(...args);`;
  return `import ${binding} from ${JSON.stringify(path==='react'?pathToFileURL(require.resolve('react')).href:new URL(path,url).href)};`;
 });
 const {code}=await transform(source,{loader:'js',format:'esm'}),production=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));

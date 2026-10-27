@@ -1087,16 +1087,18 @@ export default function App() {
   const recoveryReadScope={owner:recoveryReadOwner,isCurrent:expected=>expected===recoveryReadOwner&&committedRecoveryReadOwner.current===recoveryReadOwner&&!!recoveryReadActor&&!!recoveryReadWorkspace&&authPhase==='verified'&&authIdentity.current===recoveryReadSession&&recoveryReadSession.phase==='verified'&&recoveryReadSession.userId===recoveryReadActor&&statusIdentity.current?.userId===recoveryReadActor&&workRef.current?.id===recoveryReadWorkspace&&workspaceHasMember(workRef.current,recoveryReadActor)&&loadGeneration.current===recoveryReadGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&recoveryReadSourceGuard(workRef.current)&&committedRecoveryReadOwner.current===recoveryReadOwner};
   const recoveryDialogOpening=modal==='conflicts'?captureModalSession():null;
   function recoveryItemHandoffCurrent(item,overview){return !!recoveryDialogOpening&&isCurrentModalSession(recoveryDialogOpening)&&recoveryReadScope.isCurrent(recoveryReadOwner)&&overview?.snapshot.identity?.userId===recoveryReadActor&&overview?.snapshot.identity?.workspaceId===recoveryReadWorkspace&&overview.isItemCurrent(item)===true&&isCurrentModalSession(recoveryDialogOpening);}
-  function recoveryPreparationCommand(item){return {'numeric-points':'annotate.draw','viewport-note':'annotate.view-sketch','inline-highlight':'annotate.highlight'}[item?.original?.kind]||null;}
+  function recoveryPreparationCommand(item){if(item?.kind==='tool-input'&&tools.some(([id])=>id===item.original.tool))return 'design.'+item.original.tool;return {'numeric-points':'annotate.draw','viewport-note':'annotate.view-sketch','inline-highlight':'annotate.highlight'}[item?.original?.kind]||null;}
   function readRecoveryItemAction(item){
-    if(item.recommendedAction!=='open-preparation')return {enabled:true};
+    if(item.kind==='tool-input'&&item.recommendedAction==='export-tool-input'&&!item.original.exportable)return {enabled:false,reason:'The original stored wrapper is unavailable. Its bytes remain retained; inspect the original tool for any memory-only input.'};
+    if(!['open-preparation','open-tool-input'].includes(item.recommendedAction))return {enabled:true};
+    if(item.kind==='tool-input'&&(readOnlyProject||historyIndex!==null))return {enabled:false,reason:'This retained input belongs to the live editable tool. Return to live editing or create an editable copy; original input export remains available.'};
     const id=recoveryPreparationCommand(item),command=id?workspaceCommands.readCommand(id):null;
     return command?{enabled:command.enabled,reason:command.disabledReason}:{enabled:false,reason:'Inspect or export the retained original; no matching preparation command is available.'};
   }
   function openRecoveryPreparation(item,overview){
     if(!recoveryItemHandoffCurrent(item,overview))return;
     const id=recoveryPreparationCommand(item),command=id?workspaceCommands.readCommand(id):null;
-    if(!command?.enabled||!recoveryItemHandoffCurrent(item,overview))return;
+    if(!readRecoveryItemAction(item).enabled||!command?.enabled||!recoveryItemHandoffCurrent(item,overview))return;
     setModal(null);return workspaceCommands.invoke(id);
   }
   function inspectRecoveryCopy(item,overview){

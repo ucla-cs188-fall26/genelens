@@ -1,7 +1,7 @@
 import { useEffect, useRef,useMemo,useSyncExternalStore,useLayoutEffect } from 'react';
 import { api } from './api.js';
 import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields,guidePreparationScope,guidesForPreparationTarget } from '../shared/analysis-binding.js';
-import { useWorkspaceField,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
+import { useWorkspaceField,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft } from './use-workspace-field.js';
 import {editedPopulationReview,populationCompatibilityReview,populationCompatibilityReadiness,isSyntheticPopulation} from '../shared/population-readiness.js';
 import {populationGuideContext} from '../shared/population-source.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
@@ -90,7 +90,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       if (!owns()) return;
       const fragmentToken=primerPresentation?.fragments?.currentEditToken();
       if(presentationCurrent()&&fragmentToken&&!presentationLineage.current)presentationLineage.current={context:presentationContext,token:fragmentToken,rows:[{text:input,ownership:ownershipKey(ownerRef.current)}]};
-      publish(setInput,presentationEntries?.input,current => {
+      publish(next=>writeWorkspaceToolDerivedDraft(setInput,next),presentationEntries?.input,current => {
         if(!owns())return current;
         if(ownerRef.current.$dataset==='user-supplied')return current;
         let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current,{preservePrimerRaw:primer,preserveCodonRaw:kind==='codon',preserveMotifRaw:kind==='motif'}); } catch(error) { if(kind==='codon'||kind==='motif')queueMicrotask(()=>{if(owns())setStatus((kind==='codon'?'Codon':'Motif')+' preparation unavailable: '+error.message+' Original input retained.');});return current; }

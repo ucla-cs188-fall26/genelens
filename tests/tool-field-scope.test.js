@@ -4,6 +4,10 @@ import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
 import {acquireToolField,writeToolFields,toolFieldScope,createToolOwnerGuard} from '../shared/tool-field-scope.js';
 function fixture(){const saved=new Map();const storage=()=>({getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)});return {saved,storage,store:createWorkspaceFieldStore({storage})};}
 function field(store,workspace,panel,kind,name,initial){const {entry,migration}=acquireToolField(store,workspace,panel,kind,name,initial);for(const item of [migration,entry])if(item.persist&&!item.saved)store.set(item,store.value(item));return entry;}
+test('actual initializer provenance distinguishes a constructed default from a retained legacy input without comparing their text',()=>{
+ const fresh=fixture(),defaultField=acquireToolField(fresh.store,'A','optimization','motif','input','same text');assert.equal(defaultField.initialOrigin,'default');assert.equal(acquireToolField(fresh.store,'A','optimization','motif','input','same text').initialOrigin,'default');
+ const legacy=fixture(),old=legacy.store.acquire('A','optimization','input','same text');legacy.store.set(old,'same text');const migrated=acquireToolField(legacy.store,'A','optimization','motif','input','same text');assert.equal(migrated.initialOrigin,'unclassified');assert.equal(legacy.store.value(migrated.entry),'same text');
+});
 test('late inspection cannot reclaim unmounted or switched tool, including StrictMode setup replay',()=>{
   const guard=createToolOwnerGuard('A:motif');assert.equal(guard.matches('A:motif'),false);guard.mount();assert.equal(guard.matches('A:motif'),true);guard.unmount();assert.equal(guard.matches('A:motif'),false);guard.mount();assert.equal(guard.matches('A:motif'),true);guard.owner='B:motif';assert.equal(guard.matches('A:motif'),false);guard.owner='A:codon';assert.equal(guard.matches('A:motif'),false);guard.unmount();assert.equal(guard.matches('A:codon'),false);
 });

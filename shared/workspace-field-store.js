@@ -10,7 +10,8 @@ const wrapperDigest=text=>text===null?null:bytesToHex(sha256(new TextEncoder().e
 export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,maxEntries=512,maxBytes=8_000_000,now=()=>Date.now(),requireActor=false}={}){
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
   let actor=null,epoch=0;
-  const actorListeners=new Set();
+  const actorListeners=new Set(),inputObservers=new Map();
+  function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(entry.field!=='input'||!group)return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
   const legacyCaptures=new WeakMap();
   const receiptStates=new WeakMap(),receipts=new WeakMap();
   function rotateReceipt(entry){const state=receiptStates.get(entry)||{};state.token=Object.freeze({});receiptStates.set(entry,state);receipts.set(state.token,{entry,state,actor,epoch});}
@@ -109,15 +110,16 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     catch{return {status:'unavailable'};}
     return {status:'ready',unowned:true,storageVersion:1,workspaceId:owner.workspaceId,panel:capture.entries[index].panel,field:capture.entries[index].field,originalText:original.raw};
   }
-  function writeWithReceipt(entry,next,userEdit=false){
+  function writeWithReceipt(entry,next,origin=null){
     if(!current(entry)||requireActor&&actor===null)return null;
     entry=canonical(entry);rotateReceipt(entry);
     const token=receiptStates.get(entry).token;
     const previous=entry.value;entry.value=typeof next==='function'?next(entry.value):next;
-    if(userEdit)entry.draftIntent='user-edit';
-    else if(!Object.is(previous,entry.value)&&entry.draftIntent==='user-edit')entry.draftIntent='automatic';
+    if(origin==='user-edit')entry.draftIntent='user-edit';
+    else if(origin==='derived')entry.draftIntent=entry.draftIntent==='user-edit'?'user-edit':'automatic';
+    else if(!Object.is(previous,entry.value)&&['user-edit','automatic'].includes(entry.draftIntent))entry.draftIntent='unclassified';
     entry.bytes=weight(entry.value);entry.touched=++serial;
-    persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
+    persist(entry);publishInput(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
     return token;
   }
   return {
@@ -128,7 +130,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       if(actor===next)return;
       actor=next;epoch++;
       for(const entry of fields.values())entry.listeners.clear();
-      statuses.clear();statusListeners.clear();
+      statuses.clear();statusListeners.clear();inputObservers.clear();
       for(const listener of [...actorListeners])listener();
     },
     actorVersion:()=>epoch,
@@ -141,8 +143,13 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
     set(entry,next){writeWithReceipt(entry,next);},
     setWithReceipt:(entry,next)=>writeWithReceipt(entry,next),
-    setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,true),
+    setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'user-edit'),
+    setDerivedWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'derived'),
     draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
+    // Inspection does not construct a default, migrate data or claim an entry.
+    inspectToolInput(workspaceId,panel){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,'input'));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
+    subscribeToolInputs(workspaceId,listener){let group=inputObservers.get(workspaceId);if(!group){group={token:Object.freeze({}),listeners:new Set(),pending:false};inputObservers.set(workspaceId,group);}group.listeners.add(listener);return()=>{group.listeners.delete(listener);if(!group.listeners.size&&inputObservers.get(workspaceId)===group)inputObservers.delete(workspaceId);};},
+    toolInputsSnapshot:workspaceId=>inputObservers.get(workspaceId)?.token??null,
     subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},

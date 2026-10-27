@@ -8,7 +8,7 @@ test('default persistence remains unclassified; only explicit user writer classi
  assert.equal(JSON.parse(values.get(entry.storageKey)).value,'unfinished {');assert.equal(values.size,1);
  store.set(entry,store.value(entry));assert.equal(store.draftIntent(entry),'user-edit');
  const restored=createWorkspaceFieldStore({storage:()=>storage,requireActor:true});restored.activateActor('actor');const same=restored.acquire('workspace','optimization:tool:motif','input','default');assert.equal(restored.draftIntent(same),'user-edit');assert.equal(restored.value(same),'unfinished {');
- store.set(entry,'historical replacement');assert.equal(store.draftIntent(entry),'automatic');
+ store.set(entry,'historical replacement');assert.equal(store.draftIntent(entry),'unclassified');
 });
 test('unclassified old wrapper remains distinct and unknown bytes survive exact user edit',()=>{
  const {store,entry,values,storage}=setup(),original='{ "version":2, "value":"old", "updatedAt":0, "extension":9007199254740993,"other":1,"other":2 }';values.set(entry.storageKey,original);

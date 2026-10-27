@@ -15,6 +15,11 @@ export function writeWorkspaceToolUserDraft(writer,next){
  if(!workspaceToolFieldWriterMatches(writer,entry))return null;
  return store.setUserWithReceipt(entry,next);
 }
+export function writeWorkspaceToolDerivedDraft(writer,next){
+ const entry=toolFieldWriterEntries.get(writer);if(!entry)return writer(next);
+ if(!workspaceToolFieldWriterMatches(writer,entry))return null;
+ return store.setDerivedWithReceipt(entry,next);
+}
 function useFieldActor(){return useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);}
 export const workspaceFieldDiagnostics=()=>store.diagnostics();
 export const readWorkspaceToolDraftStatus=owner=>store.status(owner);
@@ -38,9 +43,9 @@ export function useToolDraftStatus(workspaceId){
 }
 export function useWorkspaceToolField(workspaceId,panel,kind,field,initial){
   useFieldActor();
-  const {entry,migration}=acquireToolField(store,workspaceId,panel,kind,field,initial);
+  const {entry,migration,initialOrigin}=acquireToolField(store,workspaceId,panel,kind,field,initial);
   const value=useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.value(entry),[entry]));
-  useEffect(()=>{for(const item of [migration,entry])if(item.persist&&!item.saved&&!item.storageError)store.set(item,store.value(item));},[migration,entry]);
+  useEffect(()=>{for(const item of [migration,entry])if(item.persist&&!item.saved&&!item.storageError){if(item===entry&&field==='input'&&initialOrigin==='default')store.setDerivedWithReceipt(item,store.value(item));else store.set(item,store.value(item));}},[migration,entry]);
   const writer=useMemo(()=>{const write=next=>store.set(entry,next);toolFieldWriterEntries.set(write,entry);return write;},[entry]);
   return [value,writer];
 }

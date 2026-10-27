@@ -12,10 +12,10 @@ test('actual binding edit classifies its exact original input; default effects, 
  const actor=createVerifiedToolActor('draft-intent-actor'),workspaceId='draft-intent-workspace';let current;
  try{await mountedChrome('ToolDraftStatus',{},async f=>{
   const entry=acquireToolField(store,workspaceId,'optimization','motif','input','').entry;
-  assert.equal(store.draftIntent(entry),'unclassified');assert.doesNotMatch(f.env.nativeNodes().filter(node=>node.tag==='p').map(chromeText).join(' '),/Detected 1 user-edited/);
+  assert.equal(store.draftIntent(entry),'automatic');assert.doesNotMatch(f.env.nativeNodes().filter(node=>node.tag==='p').map(chromeText).join(' '),/Detected 1 user-edited/);
   const raw='{"sequence":"ACGT","future":9007199254740993,"duplicate":1,"duplicate":2';
   await act(async()=>current.binding.edit(raw));assert.equal(current.input,raw);assert.equal(store.draftIntent(entry),'user-edit');assert.equal(JSON.parse(values.get(entry.storageKey)).value,raw);assert.match(f.env.nativeNodes().filter(node=>node.tag==='p').map(chromeText).join(' '),/Detected 1 user-edited tool input/);
-  await act(async()=>current.setInput('historical input'));assert.equal(store.draftIntent(entry),'automatic');assert.doesNotMatch(f.env.nativeNodes().filter(node=>node.tag==='p').map(chromeText).join(' '),/Detected 1 user-edited/);
+  await act(async()=>current.setInput('historical input'));assert.equal(store.draftIntent(entry),'unclassified');assert.doesNotMatch(f.env.nativeNodes().filter(node=>node.tag==='p').map(chromeText).join(' '),/Detected 1 user-edited/);
   const old=current.binding.edit,text=values.get(entry.storageKey);await act(async()=>actor.retire());await act(async()=>old('retired edit'));assert.equal(values.get(entry.storageKey),text);
  },{useProps:()=>{const [input,setInput]=useWorkspaceToolField(workspaceId,'optimization','motif','input','default');const binding=useAnalysisBinding({workspaceId,kind:'motif',input,setInput,state:{},enabled:false});current={input,setInput,binding};return {workspaceId};}});}finally{actor.retire();if(prior===undefined)delete globalThis.localStorage;else globalThis.localStorage=prior;}
 });

@@ -20,15 +20,17 @@ export default function RecoveryConflictDialog({store,identity,readLocalEntries,
     const row=id?[...controls.current.querySelectorAll('[data-recovery-operation-id]')].find(node=>node.dataset.recoveryOperationId===id):null;
     (row||controls.current).focus({preventScroll:true});row?.scrollIntoView({block:'nearest'});
   },[reveal]);
-  async function itemAction(item,source){
+  async function itemAction(item,source,explicitAction){
     const token=lifetime.current;if(!current()||source!==overview||overview.isItemCurrent(item)!==true)return;
     try{
+      if(item.kind==='tool-input'&&explicitAction==='export-memory-tool-input'){const result=overview.exportMemoryToolInput(item.original.token);if(current()&&lifetime.current===token&&result.status==='ready')download('biolens-in-memory-tool-input.txt',result.text,'text/plain');else throw Error('The original in-memory tool input changed or is unavailable.');return;}
+      if(item.kind==='tool-input'&&(item.recommendedAction==='export-tool-input'||explicitAction==='export-tool-input')){const result=overview.exportToolInput(item.original.token);if(current()&&lifetime.current===token&&result.status==='ready')download('biolens-original-tool-input-wrapper.json',result.text,'application/json');else throw Error('The original stored tool input changed or is unavailable. Its bytes remain retained.');return;}
       if(item.recommendedAction==='export-archive'){const result=overview.exportArchive(item.original.token);if(current()&&lifetime.current===token&&result.status==='ready')download('biolens-archived-original.json',result.text,'application/json');else throw Error('The original archive changed or is unavailable. Inspect it again.');}
       else if(item.recommendedAction==='export-original'&&['preparation','unrecognized-preparation'].includes(item.kind)){const result=overview.exportPreparation(item.original.exportToken);if(current()&&lifetime.current===token&&result.status==='ready')download('biolens-retained-preparation.json',result.text,'application/json');else throw Error('The original preparation cannot be exported from this view. It remains retained.');}
       else if(item.recommendedAction==='export-original'&&item.kind==='journal')onExportEntry?.(item.original);
       else if(item.recommendedAction==='read-saved-status'&&onReadConflictStatus)await onReadConflictStatus();
       else if(item.recommendedAction==='inspect-original-copy'&&onInspectCopy)onInspectCopy(item,overview);
-      else if(item.recommendedAction==='open-preparation'&&onOpenPreparation)onOpenPreparation(item,overview);
+      else if(['open-preparation','open-tool-input'].includes(item.recommendedAction)&&onOpenPreparation)onOpenPreparation(item,overview);
       else showControls(item);
     }catch(error){if(current()&&lifetime.current===token)setNotice({owner:overview.owner,text:error.message});}
   }

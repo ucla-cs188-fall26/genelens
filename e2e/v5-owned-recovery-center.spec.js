@@ -26,6 +26,21 @@ async function numericForm(page){
  return details.getByRole('form',{name:'Numeric locus sketch',exact:true});
 }
 for(const layout of ['studio','immersive']){
+ test(`${layout}: original user-edited optimizer input is inventoried, exported and reopened through the exact tool`,async({page},testInfo)=>{
+  const f=await fixture(page,layout),raw='{"sequence":"ACGT","pattern":"ACGT","extension":9007199254740993,';
+  const optimizerRequests=[];let optimizerOverflow=false;page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/')){if(optimizerRequests.length===8)optimizerOverflow=true;else optimizerRequests.push(new URL(request.url()).pathname);}});
+  const key='biolens:tool-draft:v2:'+JSON.stringify([f.user.id,f.work.id,'optimization:tool:motif','input']);
+  try{
+   await f.open();await invokeWorkspaceCommand(page,'Motif detection');const editor=page.locator('#solver-input');await expect(editor).toBeVisible();await editor.fill(raw);
+   const badge=page.locator('.recovery-attention-badge').getByRole('button',{name:'Retained recovery data',exact:true});await expect(badge).toBeVisible();await badge.click();
+   let dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true}),groups=dialog.getByRole('region',{name:'Recovery center groups',exact:true});await groups.getByRole('button',{name:'Retained drafts: 1',exact:true}).click();await expect(groups).toContainText('Motif detection');await expect(groups).toContainText('does not mean a scientific run was submitted');
+   const original=await page.evaluate(key=>localStorage.getItem(key),key);expect(JSON.parse(original).value).toBe(raw);const pending=page.waitForEvent('download');await groups.getByRole('button',{name:'Export original tool input wrapper',exact:true}).click();expect(await readFile(await(await pending).path(),'utf8')).toBe(original);
+   await groups.getByRole('button',{name:'Open retained tool input',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(editor).toHaveValue(raw);
+   await page.reload();await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await page.locator('.recovery-attention-badge').getByRole('button',{name:'Retained recovery data',exact:true}).click();
+   dialog=page.getByRole('dialog',{name:'Recovery & conflicts',exact:true});groups=dialog.getByRole('region',{name:'Recovery center groups',exact:true});await groups.getByRole('button',{name:'Retained drafts: 1',exact:true}).click();await groups.getByRole('button',{name:'Open retained tool input',exact:true}).click();await expect(page.locator('#solver-input')).toHaveValue(raw);
+   const saved=await f.read();expect(saved.state.sequence).toBe(f.work.state.sequence);expect(saved.state.reference).toEqual(f.work.state.reference);expect(saved.events.filter(event=>['annotation','edit','analysis'].includes(event.type))).toEqual([]);expect(f.writes.filter(row=>['annotation','edit','analysis'].includes(row.body.type))).toEqual([]);expect(optimizerRequests).toEqual([]);expect(optimizerOverflow).toBe(false);expect(f.errors).toEqual([]);expect(f.overflow()).toBe(false);
+  }finally{await testInfo.attach('owned-tool-input-recovery-observations',{body:JSON.stringify({layout,workspace:f.work.id,writes:f.writes,errors:f.errors,overflow:f.overflow()}),contentType:'application/json'});}
+ });
  test(`${layout}: owned recovery badge opens the actual retained numeric preparation without submitting`,async({page},testInfo)=>{
   const f=await fixture(page,layout),raw='-0.4, 0.2;\n 0.6, 0.4';
   try{

@@ -1,9 +1,10 @@
-import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {useEffect,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 import * as journal from './recovery-journal.js';
 import {subscribeRecoveryJournal,recoveryJournalSnapshot,recoveryArchiveSnapshot} from './recovery-journal-observation.js';
 import {createOwnedConflictReferences} from './owned-conflict-references.js';
 import {createOwnedRecoveryArchives} from './owned-recovery-archives.js';
+import {createOwnedToolDraftInventory} from './owned-tool-draft-inventory.js';
 import {readSketchPreparation} from '../shared/sketch-preparation-draft.js';
 import {MOTIF_BATCH_PANEL,readMotifPreparation} from '../shared/motif-annotation-preparation.js';
 import {originalOperationInventory} from '../shared/original-operation-inventory.js';
@@ -48,6 +49,13 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
  const inline=useExpectedPreparation({kind:'inline-highlight',panel:'sketch-preparation:inline-highlight',fieldOwner,actor,epoch,context,ready,current});
  const motif=useExpectedPreparation({kind:'motif-match-batch',panel:MOTIF_BATCH_PANEL,fieldOwner,actor,epoch,context,ready,current});
  const records=useMemo(()=>[numeric,viewport,inline,motif],[numeric,viewport,inline,motif]);
+ const toolSubscribe=useMemo(()=>listener=>store.subscribeToolInputs(workspace,listener),[workspace,context]);
+ const toolSnapshot=useMemo(()=>()=>store.toolInputsSnapshot(workspace),[workspace,context]);
+ const toolVersion=useSyncExternalStore(toolSubscribe,toolSnapshot,toolSnapshot);
+ const toolReader=useMemo(()=>current()?createOwnedToolDraftInventory({identity:{userId:actor,workspaceId:workspace},isCurrent:current}):null,[context,ready]);
+ const [toolStorageVersion,setToolStorageVersion]=useState(null);
+ useEffect(()=>{if(!toolReader||typeof window==='undefined')return;const change=event=>{if(toolReader.observesStorageKey(event.key))setToolStorageVersion({});};window.addEventListener('storage',change);return()=>window.removeEventListener('storage',change);},[toolReader]);
+ const toolDrafts=useMemo(()=>toolReader?.read()??{status:'unavailable',records:[]},[context,ready,toolReader,toolVersion,toolStorageVersion]);
  const subscribe=useMemo(()=>listener=>subscribeRecoveryJournal({userId:actor,workspaceId:workspace},listener),[actor,workspace]);
  const journalVersion=useSyncExternalStore(subscribe,recoveryJournalSnapshot,recoveryJournalSnapshot);
  const archiveVersion=useSyncExternalStore(subscribe,recoveryArchiveSnapshot,recoveryArchiveSnapshot);
@@ -69,7 +77,7 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
  },[context,ready,records,local,events]);
  // The original server workspace schema omits conflicts until the first one is
  // recorded. Only omission means absent; explicit malformed data stays unknown.
- const snapshot=useMemo(()=>current()?recoveryCenterSnapshot({identity:{userId:actor,workspaceId:workspace},journal:local,preparations:{status:records.every(record=>['known','absent','unknown'].includes(record.parsed.status))?'known':'unavailable',records},unknownPreparations:{status:inventory.status,references:inventory.unknown},resolutionReferences:resolutions,savedCopy:copy,serverConflicts:conflicts===undefined?{status:'absent'}:Array.isArray(conflicts)?{status:'known',records:conflicts}:{status:'unavailable'},archives,syncPaused}):recoveryCenterSnapshot(),[context,ready,local,records,inventory,resolutions,copy,conflicts,archives,syncPaused]);
+ const snapshot=useMemo(()=>current()?recoveryCenterSnapshot({identity:{userId:actor,workspaceId:workspace},journal:local,preparations:{status:records.every(record=>['known','absent','unknown'].includes(record.parsed.status))?'known':'unavailable',records},toolDrafts,unknownPreparations:{status:inventory.status,references:inventory.unknown},resolutionReferences:resolutions,savedCopy:copy,serverConflicts:conflicts===undefined?{status:'absent'}:Array.isArray(conflicts)?{status:'known',records:conflicts}:{status:'unavailable'},archives,syncPaused}):recoveryCenterSnapshot(),[context,ready,local,records,toolDrafts,inventory,resolutions,copy,conflicts,archives,syncPaused]);
  function isItemCurrent(item){
   if(!current()||!Object.values(snapshot.groups).some(group=>group.items.includes(item)))return false;
   try{
@@ -77,6 +85,7 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
     const matches=journal.list({userId:actor,workspaceId:workspace}).filter(entry=>entry.key===item.original.key);
     return current()&&matches.length===1&&JSON.stringify(matches[0])===JSON.stringify(item.original);
    }
+   if(item.kind==='tool-input')return toolReader?.isCurrent(item.original.token)===true&&current();
    if(item.kind==='preparation'||item.kind==='unrecognized-preparation'){
     const record=item.original;if(!store.receiptCurrent(record.receipt))return false;const capture=record.exportToken&&preparationExports.get(record.exportToken);
     if(capture&&localStorage.getItem(capture.entry.storageKey)!==capture.originalText)return false;
@@ -97,6 +106,8 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
   nextArchivePage(){if(current()&&archives.nextIndex!==null)setPage({owner:context,index:archives.nextIndex});},
   firstArchivePage(){if(current())setPage({owner:context,index:0});},
   exportArchive(token){if(!current()||!archiveReader)return {status:'unavailable'};const result=archiveReader.exportOriginal(token);return current()?result:{status:'stale'};},
+  exportToolInput(token){if(!current()||!toolReader)return {status:'unavailable'};const result=toolReader.exportOriginal(token);return current()?result:{status:'stale'};},
+  exportMemoryToolInput(token){if(!current()||!toolReader)return {status:'unavailable'};const result=toolReader.exportMemoryInput(token);return current()?result:{status:'stale'};},
   exportResolutionReferences(){if(!current()||!references)return {status:'unavailable'};const result=references.exportOriginal();return current()?result:{status:'stale'};},
   exportPreparation(token){
    const capture=token&&preparationExports.get(token);if(!capture||!current()||!store.receiptCurrent(capture.receipt)||store.value(capture.entry)!==capture.raw)return {status:'unavailable'};

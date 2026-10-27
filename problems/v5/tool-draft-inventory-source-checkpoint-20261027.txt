@@ -1,0 +1,67 @@
+S25 declared optimizer input inventory SOURCE packet - 2026-10-27
+
+Depends on9fc9f08e original-wrapper producer metadata (root1e9a2f7b).
+Not full generic tool/draft acceptance. Root source review/build/native pending.
+
+Actual chain: useWorkspaceToolField original initialization + useAnalysisBinding
+original explicit edit / background derive producers -> SAME actor input wrapper
+-> scoped metadata notification -> SAME RecoveryOverviewProvider snapshot ->
+original Recovery rows -> actual App design.<declared kind> resolver/invocation.
+No input copy is created when reopening. No Run/Apply/Retry handler is added.
+Download of stored data is the literal original wrapper, including unknown bytes;
+storage-failure input has a separately labeled exact in-memory text download.
+
+The inventory reads the18 declared optimizer input keys only. No foreign key
+enumeration, default acquisition or arbitrary registration can claim a source.
+It captures fixed fingerprints and existing cached receipts, never a duplicate
+scientific input. Every export and handoff rechecks source scope/actor/epoch and
+the original bytes or explicitly memory-only original receipt. Unsupported or
+unclassified input remains partial, not falsely absent or a known user draft.
+An old callback cannot borrow a changed actor, source, raw wrapper or receipt.
+
+Default provenance is explicit construction, not equality with an example:
+acquireToolField remembers whether its initializer constructed a default or read
+a persisted legacy input. Only the actual default effect marks automatic.
+Verified background binding is a separate marked writer. It retains existing
+user intent when deriving additional context fields; a generic differing writer
+becomes unclassified instead of inheriting a user-edit/default label. Thus new
+defaults and normal preparation do not create false recovery alerts, while old
+legacy values are not guessed to be defaults merely because their text matches.
+The meaning of ordinary replacement is refined from V5.40's broad 'automatic'
+wording: absent producer proof it is UNCLASSIFIED. The scientific field value,
+ownership, original writer identity and receipt mechanisms remain authority.
+
+Actual App handoff prevents readonly/history from opening a historical panel
+while claiming to show a live retained draft. Exact original export remains
+available. Disabled reasons use the original command and current read context.
+Existing numeric preparation and original conflict controls remain intact.
+
+Evidence:
+- Final21 source/mounted files122PASS1725.6396ms, no skips/cancellations.
+  D:/BioLens-Verification-Archive/audits/v5-ui-tool-inventory-final-20261027-b.log.
+- Actual default constructor+background binding+shared snapshot test proves0
+  attention initially and1 user draft only after actual binding.edit.
+- Actual App callbacks/command registry test exact tool handoff, viewer/history
+  refusal, original field ABA, no submission and unchanged DNA.
+- Direct tests preserve unknown numeric/duplicate bytes, foreign-key exclusion,
+  no acquired defaults, malformed/oversized/unclassified records, quota failure,
+  separate stored/memory exports, inaccessible storage and actor/source retirement.
+- Original actor/receipt/reentrant notification, saved-region copy, conflict
+  references, primer display lineage and population ownership tests are retained.
+- Two real-server cases added to e2e/v5-owned-recovery-center.spec.js, both layouts:
+  actual raw edit -> badge -> inventory -> literal download -> exact tool handoff
+  -> reload -> original input; zero optimizer requests or DNA/annotation/analysis
+  events. Authored and syntax checked ONLY; not executed by this child.
+
+Integration:
+Preserve root parallel reviewer's own-writer ACK/fragment logic in publish.
+This packet additionally uses original marked derived writer at background
+bind, while leaving presentation candidate identity as the original setInput.
+Root must review App source pin changes and run real browser cases after build.
+No heavy/native/build jobs ran here during root test leases.
+
+Remaining original scope:
+Other tool producers/fields (Research/AF3/Models etc.), deliberate example and
+special dataset pathways not passing through binding.edit need their own proven
+user-intent markers; unknown inputs remain honest partial rows meanwhile.
+Every original source/storage/device/AT/human criterion and original26 gate stays.
