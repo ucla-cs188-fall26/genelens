@@ -8,13 +8,18 @@ import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {createSavedRegionCopyOriginal} from '../src/saved-region-copy-original.js';
 import * as journal from '../src/recovery-journal.js';
 const identity={userId:'recovery-center-actor',workspaceId:'recovery-center-workspace'};
-async function fixture(run,{seed}={}){
+async function fixture(run,{seed,conflicts=[]}={}){
  const actor=createVerifiedToolActor(identity.userId),previous=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index]??null,getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
  seed?.(values);let live=true,overview;const scope={owner:{},isCurrent:()=>live},copy=createSavedRegionCopyOriginal({store:workspaceFieldStore,actor:identity.userId,workspaceId:identity.workspaceId}),actions=[];
- try{return await mountedChrome('RecoveryGroupNavigation',{},async f=>{await run({...f,values,copy,actions,scope,get overview(){return overview;},retire:()=>{live=false;}});},{useProps:()=>{overview=useRecoveryCenterSnapshot({identity,scope,events:[],conflicts:[],savedCopy:copy});return {overview,onAction:item=>actions.push(item)};}});}finally{actor.retire();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+ try{return await mountedChrome('RecoveryGroupNavigation',{},async f=>{await run({...f,values,copy,actions,scope,get overview(){return overview;},retire:()=>{live=false;}});},{useProps:()=>{overview=useRecoveryCenterSnapshot({identity,scope,events:[],conflicts:conflicts==='omitted'?undefined:conflicts,savedCopy:copy});return {overview,onAction:item=>actions.push(item)};}});}finally{actor.retire();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 }
 const request={...identity,id:'original',revision:0,type:'annotation',payload:{start:1,end:3,label:'Original draft'}};
 const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)===label);
+
+test('original server schema with omitted conflict collection is absent, while explicit malformed collections remain unknown',async()=>{
+ await fixture(async f=>{assert.equal(f.overview.snapshot.status,'ready');assert.equal(f.overview.snapshot.groups.conflicts.count,0);assert.equal(f.overview.snapshot.attention,false);},{conflicts:'omitted'});
+ for(const conflicts of [null,{},'unsupported'])await fixture(async f=>{assert.equal(f.overview.snapshot.status,'partial');assert.equal(f.overview.snapshot.groups.conflicts.count,null);assert.equal(f.overview.snapshot.attention,true);},{conflicts});
+});
 test('actual collector reads known sources and same-count journal transitions update attention',()=>fixture(async f=>{
  assert.equal(f.overview.snapshot.status,'ready');assert.equal(f.overview.snapshot.attention,false);
  await act(async()=>{journal.enqueue(request);});assert.equal(f.overview.snapshot.groups.saving.count,1);assert.equal(f.overview.snapshot.groups.needsAttention.count,0);

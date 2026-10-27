@@ -67,7 +67,9 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
   const result=originalOperationInventory({userId:actor,workspaceId:workspace},records.map(record=>[record.kind,record.raw]),local.entries,events);
   return current()?{...result,status:'known'}:{queued:[],unknown:[],status:'unavailable'};
  },[context,ready,records,local,events]);
- const snapshot=useMemo(()=>current()?recoveryCenterSnapshot({identity:{userId:actor,workspaceId:workspace},journal:local,preparations:{status:records.every(record=>['known','absent','unknown'].includes(record.parsed.status))?'known':'unavailable',records},unknownPreparations:{status:inventory.status,references:inventory.unknown},resolutionReferences:resolutions,savedCopy:copy,serverConflicts:Array.isArray(conflicts)?{status:'known',records:conflicts}:{status:'unavailable'},archives,syncPaused}):recoveryCenterSnapshot(),[context,ready,local,records,inventory,resolutions,copy,conflicts,archives,syncPaused]);
+ // The original server workspace schema omits conflicts until the first one is
+ // recorded. Only omission means absent; explicit malformed data stays unknown.
+ const snapshot=useMemo(()=>current()?recoveryCenterSnapshot({identity:{userId:actor,workspaceId:workspace},journal:local,preparations:{status:records.every(record=>['known','absent','unknown'].includes(record.parsed.status))?'known':'unavailable',records},unknownPreparations:{status:inventory.status,references:inventory.unknown},resolutionReferences:resolutions,savedCopy:copy,serverConflicts:conflicts===undefined?{status:'absent'}:Array.isArray(conflicts)?{status:'known',records:conflicts}:{status:'unavailable'},archives,syncPaused}):recoveryCenterSnapshot(),[context,ready,local,records,inventory,resolutions,copy,conflicts,archives,syncPaused]);
  function isItemCurrent(item){
   if(!current()||!Object.values(snapshot.groups).some(group=>group.items.includes(item)))return false;
   try{
