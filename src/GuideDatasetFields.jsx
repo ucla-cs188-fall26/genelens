@@ -17,7 +17,7 @@ export default function GuideDatasetFields({fragmentBuffer,input,kind,userId,own
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
  const pendingRoot=useRef(null),pendingFields=Object.entries(local.drafts).filter(([token,raw])=>{try{const[key,index,field]=JSON.parse(token),data=key==='targets'?targets:candidates,row=data.rows?.[index];return raw!==String(row&&typeof row==='object'&&typeof row[field]==='number'?row[field]:'');}catch{return false;}});
- useOptimizerPendingSection({count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>root.querySelector(':scope > summary')});
+ useOptimizerPendingSection({order:20,count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>root.querySelector(':scope > summary')});
  function select(key,index,total){if(!current()||!Number.isSafeInteger(index)||index<0||index>=total)return;setStored({...local,indices:{...local.indices,[key]:index},error:null});}
  function change(key,index,field,raw){if(!current())return;setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[JSON.stringify([key,index,field])]:raw},error:null});}
  function update(key,index,field){

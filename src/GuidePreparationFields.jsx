@@ -13,7 +13,7 @@ export default function GuidePreparationFields({fragmentBuffer,input,kind,owner,
  function current(){const {workingSequence:nowSequence,...nowSource}=sourceContext??{};return committed.current===lifetime&&!readOnly&&typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&nowSequence===workingSequence&&JSON.stringify(nowSource)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&committed.current===lifetime;}
  const model=useMemo(()=>readGuideInputFields(input,kind),[input,kind]),local=draft&&(fragmentBuffer||draft.owner===lifetime)?draft:null,available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  const pendingRoot=useRef(null),pendingFields=model.ok?model.fields.filter(field=>Object.hasOwn(local?.values??{},field.key)&&local.values[field.key]!==String(field.provided&&field.value!==null&&['number','boolean'].includes(typeof field.value)?field.value:'')):[];
- useOptimizerPendingSection({count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>[...root.querySelectorAll('[data-guide-field]')].find(node=>node.getAttribute('data-guide-field')===pendingFields[0]?.key)});
+ useOptimizerPendingSection({order:10,count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>[...root.querySelectorAll('[data-guide-field]')].find(node=>node.getAttribute('data-guide-field')===pendingFields[0]?.key)});
  function change(key,raw){if(!current())return;setDraft({owner:lifetime,values:{...local?.values,[key]:raw},error:null});}
  function update(){
   if(!current()||!local||!Object.keys(local.values).length)return;
