@@ -1,3 +1,5 @@
+// Reviewed two input-only additions: sequencing and breeding fields receive same
+// original guarded update delegate. Result/model/export JSX unchanged.
 import test from 'node:test';
 
 import assert from 'node:assert/strict';
@@ -44,7 +46,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // callback only; result/solver model/export expressions remain unchanged.
 // Reviewed metabolic/knockout input component imports and guarded callback
 // insertions only; result disclosure, solver models and exports unchanged.
-const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'baba42304a9748a72accd8726e81398758337bbc'};
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'bc19c6a167b324fe7ab33e7aca07fa3370af3670'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
