@@ -17,3 +17,8 @@ Six fixture failures after new UI junctions:
 Separate corrected recovery/invalidJSON native6PASS26.5s remains scoped evidence.
 Full original26 requirements, all-origin loading, all draft/device/AT/human gates
 remain open. No failure or acceptance threshold removed or raised.
+Post118 classifier isolation: original tests/ancestry-full-vcf-pipeline.test.js,
+explicit same Python and diagnostic1,1PASS32755.2406ms (whole test process).
+No assertion/deadline/retry/model/science changes, no prewarm. This differs from
+full concurrent suite and does NOT resolve its reproduced timeout. Original full
+failure retained. Delays during SciPy import remain under investigation.
