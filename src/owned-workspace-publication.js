@@ -149,6 +149,16 @@ export function readOwnedWorkspaceTrack(track,workspace,scope){
 export function readOwnedWorkspaceOverviewTrack(track,workspace,scope){
  return readNativeWorkspaceTrack(track,workspace,scope,true);
 }
+export function readOwnedWorkspaceOverviewTrackAt(workspace,index,scope){
+ const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);if(!source||!Number.isSafeInteger(index)||index<0)return null;
+ const state=own(workspace,'state')?.value,tracks=state&&own(state,'tracks')?.value;if(!arrayIsArray(tracks)||index>=tracks.length)return null;
+ const occurrence=own(tracks,String(index));if(!occurrence||!Object.hasOwn(occurrence,'value'))return null;const track=occurrence.value,features=track==null?undefined:own(Object(track),'features')?.value;
+ const current=()=>source&&own(tracks,String(index))?.value===track&&own(state,'tracks')?.value===tracks;
+ const counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes,normalizationKeys:typeof track==='string'?track.length:record.shape.maxOwnStringKeys});
+ return freeze({counts,async acquire({signal}={}){const support=await source.acquire({signal});if(!support.isCurrent()||!current()){support.release();throw abort();}
+  return freeze({features,track,canonicalState:state,counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),ownsConstructionField(key,value){const field=track==null?null:own(Object(track),key);return ['importDataset','vcfDataset','overflow'].includes(key)&&!!field&&Object.hasOwn(field,'value')&&field.value===value;},release:()=>support.release()});
+ }});
+}
 function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
  const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);
  if(!source||!apply(weakSetHas,record.nativeTracks,[track]))return null;

@@ -1,5 +1,5 @@
-import {readOwnedWorkspacePublication,readOwnedWorkspaceOverviewTrack} from './owned-workspace-publication.js';
-import {prepareOwnedWorkspaceOverviewImportProjection} from './owned-reference-import-projection.js';
+import {readOwnedWorkspacePublication,readOwnedWorkspaceOverviewTrackAt} from './owned-workspace-publication.js';
+import {prepareOwnedWorkspaceOverviewOccurrenceProjection} from './owned-reference-import-projection.js';
 import {assertCanonicalConstructionEnvironment} from './owned-workspace-canonical-catalogue.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {estimateTranscriptEnumeration} from './owned-transcript-catalogue-preparation.js';
@@ -37,10 +37,10 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
   const original=own(state,'tracks')?.value??[];if(!Array.isArray(original))throw unavailable();
   control=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(input.counts.maxDepth,original.length,8)}).reservation);
   // Qualify every original occurrence before any producer admission marker.
-  for(const track of original){await step('working-overview-source-proof');if(!readOwnedWorkspaceOverviewTrack(track,workspace,scope))throw unavailable();}
+  for(let index=0;index<original.length;index++){await step('working-overview-source-proof');if(!readOwnedWorkspaceOverviewTrackAt(workspace,index,scope))throw unavailable();}
   check();onSourceAdmitted();check();
-  const tracks=[];
-  for(const track of original){const projected=await prepareOwnedWorkspaceOverviewImportProjection(track,workspace,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum});imports.push(projected);for(const value of projected.tracks)tracks.push(value);await step('working-overview-projected-source');}
+  const tracks=[],canonical=[];
+  for(let index=0;index<original.length;index++){const projected=await prepareOwnedWorkspaceOverviewOccurrenceProjection(workspace,index,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum});imports.push(projected);canonical.push(projected.canonicalTrack);for(const value of projected.tracks)tracks.push(value);await step('working-overview-projected-source');}
   const bounds={maxOwnStringKeys:sum(input.counts.maxOwnStringKeys,64),maxOwnKeyUnits:sum(input.counts.maxOwnKeyUnits,2048),maxOwnSymbols:0};
   enumeration=await reserve(estimateTranscriptEnumeration(bounds));
   // Census scratch precedes Reflect.ownKeys, JSON coercion bounds and metadata
@@ -56,7 +56,7 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
   }
   const retainedRows=sum(integer(16*rows),keys,integer(16*tracks.length),2048),retainedBytes=sum(integer(1024*rows),integer(64*keys),integer(4*identityUnits),integer(4*warningUnits),integer(512*tracks.length),65536);
   derived=await reserve({readers:0,transientBytes:sum(retainedBytes,integer(16*D*H),integer(8*identityUnits),integer(64*keys)),retainedBytes,rowSlots:sum(retainedRows,integer(16*rows),integer(4*sourceRows)),keySlots:sum(integer(2*keys),integer(16*rows),128)});
-  check();const work=prepareCustomGeneOverviewWork(state,original,tracks,{},createProjectionWorkScope({workQuantum,isCurrent:current}));let output;
+  check();const work=prepareCustomGeneOverviewWork(state,canonical,tracks,{},createProjectionWorkScope({workQuantum,isCurrent:current}));let output;
   try{for(;;){check();const next=work.next();check();if(next.done){output=next.value;break;}await wait(schedule(next.value),controller.signal);}}finally{work.return();}
   for(const gene of output.completeGenes){await step('working-overview-freeze');Object.freeze(gene);}Object.freeze(output.completeGenes);
   for(const item of output.overview.bins)Object.freeze(item);for(const item of output.overview.sources)Object.freeze(item);Object.freeze(output.overview.genes);Object.freeze(output.overview.bins);Object.freeze(output.overview.sources);Object.freeze(output.overview.warnings);Object.freeze(output.overview.counts);Object.freeze(output.overview.track);Object.freeze(output.overview);Object.freeze(output);check();
