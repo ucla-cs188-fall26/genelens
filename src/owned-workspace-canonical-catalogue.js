@@ -1,5 +1,6 @@
 import {readOwnedWorkspacePublication} from './owned-workspace-publication.js';
-import {prepareOwnedWorkspaceImportProjection} from './owned-reference-import-projection.js';
+import {prepareOwnedWorkspaceImportProjection,prepareOwnedReferenceImportProjection} from './owned-reference-import-projection.js';
+import {readOwnedEvidencePreparationInput} from './use-owned-evidence-tracks.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {estimateTranscriptEnumeration} from './owned-transcript-catalogue-preparation.js';
 import {assertTranscriptCoercionEnvironment} from '../shared/transcript-catalogue-work.js';
@@ -22,31 +23,45 @@ async function run(work,{check,signal,schedule}){try{for(;;){check();const next=
 
 // Full original working source only. No viewport selection, nearest-model cap,
 // history/draft substitution, overview guess, or caller-owned track registrar.
-export async function prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope:providedScope,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+export async function prepareOwnedWorkspaceCanonicalCatalogue(workspace,options={}){return prepareCanonicalCatalogue(workspace,options,true);}
+export async function prepareOwnedReferenceCanonicalCatalogue(features,options={}){return prepareCanonicalCatalogue(features,options,false);}
+async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,referenceSources=[],includeWorking=true,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},nativeWorkspace){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical source and bounded scheduler required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native canonical cancellation signal required.');
- const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=readOwnedWorkspacePublication(workspace,scope);if(!input)throw unavailable();
- const controller=new AbortController(),imports=[];let support,controlTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
- const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
- const current=()=>{environment();if(controller.signal.aborted||!support?.isCurrent())return false;const ready=isCurrent()===true;environment();return ready&&!controller.signal.aborted&&support.isCurrent();};
+ if(!nativeWorkspace&&typeof readState!=='function')throw TypeError('Captured reference mapping required.');
+ const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=nativeWorkspace?readOwnedWorkspacePublication(source,scope):readOwnedEvidencePreparationInput(source,scope);if(!input)throw unavailable();
+ if(!Array.isArray(referenceSources)||!nativeWorkspace&&referenceSources.length)throw TypeError('Positional native reference-source inputs required.');
+ const controller=new AbortController(),imports=[],references=[];let support,mappingState,controlTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
+ const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted||references.some(item=>item.support.retirementSignal.aborted))controller.abort();};signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
+ const referencesCurrent=()=>references.every(item=>item.support.isCurrent()&&item.readState()===item.state&&item.isCurrent()===true);
+ const current=()=>{environment();if(controller.signal.aborted||!support?.isCurrent()||!referencesCurrent())return false;const mapping=nativeWorkspace||!mappingState||readState()===mappingState,ready=isCurrent()===true;environment();return mapping&&ready&&!controller.signal.aborted&&support.isCurrent()&&referencesCurrent()&&(nativeWorkspace||!mappingState||readState()===mappingState);};
  const check=()=>{if(!current()){controller.abort();throw abort();}};
  const step=async phase=>{if(controller.signal.aborted)throw abort();if(++steps>=workQuantum){steps=0;check();await wait(schedule(Object.freeze({phase})),controller.signal);check();}};
  const reserve=async reservation=>{check();const ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation});try{await wait(ticket.ready,controller.signal);check();return ticket;}catch(error){finish(ticket);throw error;}};
  try{
   support=await input.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);if(support.retirementSignal.aborted)stop();check();
-  const state=own(workspace,'state')?.value;if(!state||typeof state!=='object')throw unavailable();const original=own(state,'tracks')?.value??[];if(!Array.isArray(original))throw TypeError('Working tracks must be an array.');
-  controlTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(input.counts.maxDepth,original.length,8)}).reservation);
+  const depth=nativeWorkspace?input.counts.maxDepth:64,nativeState=nativeWorkspace?own(source,'state')?.value:null;if(nativeWorkspace&&(!nativeState||typeof nativeState!=='object'))throw unavailable();
+  controlTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(depth,nativeWorkspace?own(nativeState,'tracks')?.value?.length??0:1,referenceSources.length,8)}).reservation);
+  const state=nativeWorkspace?own(source,'state')?.value:readState();if(!state||typeof state!=='object')throw unavailable();
+  mappingState=state;check();
+  const original=nativeWorkspace?own(state,'tracks')?.value??[]:[support.track];if(!Array.isArray(original))throw TypeError('Working tracks must be an array.');
+  if(!nativeWorkspace&&!support.enumerationBounds)throw unavailable();
   const tracks=[],overlays=state.overlays===undefined?{}:state.overlays,ordered=new Map();
   // Match the actual evidence projection: later duplicate IDs replace values
   // while preserving their first insertion position, including non-gene rows.
-  for(const track of original){await step('canonical-source-track-index');ordered.set(track.id,track);}
-  for(const track of ordered.values()){await step('canonical-source-track');if(track.kind!=='genes'||overlays[track.id]===false||overlays[track.kind]===false)continue;
-   const prepared=await prepareOwnedWorkspaceImportProjection(track,workspace,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum});check();if(!prepared.isCurrent()){prepared.release();throw abort();}imports.push(prepared);for(const projected of prepared.tracks)tracks.push(projected);
+  if(includeWorking||!nativeWorkspace)for(const track of original){await step('canonical-source-track-index');ordered.set(track.id,{track,reference:null});}
+  for(const entry of referenceSources){await step('canonical-reference-source');if(typeof entry?.readState!=='function'||typeof entry?.isCurrent!=='function')throw TypeError('Captured reference source mapping and currentness required.');const descriptor=readOwnedEvidencePreparationInput(entry.features,entry.scope);if(!descriptor||entry.scope?.actorId!==scope.actorId)throw unavailable();
+   const held=await descriptor.acquire({signal:controller.signal});const reference={features:entry.features,scope:entry.scope,readState:entry.readState,isCurrent:entry.isCurrent,support:held,state:entry.readState(),descriptor};references.push(reference);held.retirementSignal.addEventListener('abort',stop);stop();check();if(!held.enumerationBounds)throw unavailable();ordered.set(held.track.id,{track:held.track,reference});
+  }
+  for(const {track,reference} of ordered.values()){await step('canonical-source-track');if(track.kind!=='genes'||overlays[track.id]===false||overlays[track.kind]===false)continue;
+   const prepared=await (reference?prepareOwnedReferenceImportProjection(reference.features,{scope:reference.scope,readState:reference.readState,isCurrent:current,signal:controller.signal,schedule,workQuantum}):nativeWorkspace?prepareOwnedWorkspaceImportProjection(track,source,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum}):prepareOwnedReferenceImportProjection(source,{scope,readState:()=>{if(readState()!==state)throw abort();return state;},isCurrent:current,signal:controller.signal,schedule,workQuantum}));check();if(!prepared.isCurrent()){prepared.release();throw abort();}imports.push(prepared);for(const projected of prepared.tracks)tracks.push(projected);
   }
   let rows=0,primitiveWidth=0;for(const track of tracks)for(const group of [track.features||[],track.overflow||[]])for(const feature of group){await step('canonical-source-census');if(feature.geometry==='summary')continue;rows++;if(typeof feature==='string')primitiveWidth=Math.max(primitiveWidth,feature.length);}
-  const bounds=Object.freeze({maxOwnStringKeys:Math.max(sum(input.counts.maxOwnStringKeys,32),sum(primitiveWidth,1)),maxOwnKeyUnits:Math.max(sum(input.counts.maxOwnKeyUnits,2048),sum(integer(16*primitiveWidth),6)),maxOwnSymbols:0});
+  let sourceBounds=nativeWorkspace?input.counts:support.enumerationBounds;
+  for(const reference of references){await step('canonical-reference-bound');sourceBounds={maxOwnStringKeys:Math.max(sourceBounds.maxOwnStringKeys,reference.support.enumerationBounds.maxOwnStringKeys),maxOwnKeyUnits:Math.max(sourceBounds.maxOwnKeyUnits,reference.support.enumerationBounds.maxOwnKeyUnits)};}
+  const bounds=Object.freeze({maxOwnStringKeys:Math.max(sum(sourceBounds.maxOwnStringKeys,32),sum(primitiveWidth,1)),maxOwnKeyUnits:Math.max(sum(sourceBounds.maxOwnKeyUnits,2048),sum(integer(16*primitiveWidth),6)),maxOwnSymbols:0});
   enumerationTicket=await reserve(estimateTranscriptEnumeration(bounds));
-  const D=input.counts.bytes,H=input.counts.maxDepth;let keys=0,identityUnits=0,coercionUnits=0,listEntries=0,maxLists=0,mapped=0;
+  let D=nativeWorkspace?input.counts.bytes:input.counts.frameBytes,H=depth;for(const reference of references){D=sum(D,reference.descriptor.counts.frameBytes);H=Math.max(H,64);}let keys=0,identityUnits=0,coercionUnits=0,listEntries=0,maxLists=0,mapped=0;
   const units=value=>typeof value==='string'?value.length:value!==null&&typeof value==='object'?integer(16*D*H):32;
   const list=async value=>{if(value==null)return 0;if(Array.isArray(value)){for(const item of value){await step('canonical-coercion-census');if(item!==null&&typeof item==='object')coercionUnits=sum(coercionUnits,integer(16*D*H));else if(typeof item==='string')coercionUnits=sum(coercionUnits,item.length);}return value.length;}
    if(typeof value==='string'){let count=0,start=0;for(let n=0;n<value.length;n++){await step('canonical-list-census');if(value[n]===','){if(n>start)count++;start=n+1;}}return count+(start<value.length?1:0);}
@@ -62,22 +77,23 @@ export async function prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope:p
    if(Array.isArray(feature.mappedSegments)){mapped=sum(mapped,feature.mappedSegments.length);for(const segment of feature.mappedSegments){await step('canonical-map-census');for(const value of [segment?.start,segment?.end,segment?.referenceStart,segment?.referenceEnd])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));}}
    else for(const value of [details.txStart??details.chromStart??feature.start,details.txEnd??details.chromEnd??feature.end])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));
   }
-  const retainedRows=sum(integer(8*rows),keys,integer(2*mapped),integer(8*tracks.length),16),retainedBytes=sum(integer(1024*rows),integer(64*keys),integer(96*mapped),integer(512*tracks.length),2048);
+  const retainedRows=sum(integer(8*rows),keys,integer(2*mapped),integer(8*sum(tracks.length,references.length)),16),retainedBytes=sum(integer(1024*rows),integer(64*keys),integer(96*mapped),integer(512*sum(tracks.length,references.length)),2048);
   const reservation={readers:0,transientBytes:sum(retainedBytes,integer(16*D),integer(8*identityUnits),integer(8*coercionUnits),integer(64*keys),integer(128*sum(listEntries,maxLists))),retainedBytes,rowSlots:sum(retainedRows,integer(4*rows),integer(8*maxLists),integer(8*mapped),32),keySlots:sum(integer(2*keys),integer(4*mapped),integer(16*rows),64)};
   derivedTicket=await reserve(reservation);await step('canonical-constructor-admitted');check();
   const options=createProjectionWorkScope({workQuantum,isCurrent:()=>!controller.signal.aborted}),models=await run(collectTranscriptContextModelsWork(tracks,{overlays:{}},options),{check,signal:controller.signal,schedule});
   for(const model of models){await step('canonical-output-freeze');if(model.transcriptSource)Object.freeze(model.transcriptSource);if(Array.isArray(model.mappedSegments))Object.freeze(model.mappedSegments);Object.freeze(model);}Object.freeze(models);check();
   const counts=Object.freeze({sourceRows:rows,models:models.length,properties:keys,identityUnits,coercionUnits,listEntries,maxLists,mapSegments:mapped,sourceBytes:D,sourceDepth:H}),output=Object.freeze({models,counts});pin=derivedTicket.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(derivedTicket);derivedTicket=null;
   finish(enumerationTicket);enumerationTicket=null;finish(controlTicket);controlTicket=null;
-  let live=true,references=1,closed=false;const retainedSupport=support,retainedImports=imports,retainedOwnership=ownership;
-  const release=()=>{if(--references||closed)return;closed=true;signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();retainedSupport.release();};
+  let live=true,consumers=1,closed=false;const retainedSupport=support,retainedImports=imports,retainedOwnership=ownership;
+  const retainedReferences=references;
+  const release=()=>{if(--consumers||closed)return;closed=true;signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();for(const reference of retainedReferences){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}retainedSupport.release();};
   const available=()=>{let ready=false;try{ready=live&&current()&&isEvidencePayloadOwnership(retainedOwnership,scope);}catch{}if(!ready)controller.abort();return ready;};
   const record={scope,models,counts,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
    if(!available())throw abort();const ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).reservation});let wrapper;
-   try{await wait(ticket.ready,childSignal??controller.signal);if(!available()||childSignal?.aborted)throw abort();wrapper=ticket.retain({token:Object.freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).retainedCost});references++;let released=false;return Object.freeze({models,counts,enumerationBounds:bounds,retirementSignal:controller.signal,isCurrent:()=>!released&&available()&&!childSignal?.aborted,release(){if(released)return;released=true;wrapper.release();release();}});}finally{finish(ticket);}
+   try{await wait(ticket.ready,childSignal??controller.signal);if(!available()||childSignal?.aborted)throw abort();wrapper=ticket.retain({token:Object.freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).retainedCost});consumers++;let released=false;return Object.freeze({models,counts,enumerationBounds:bounds,retirementSignal:controller.signal,isCurrent:()=>!released&&available()&&!childSignal?.aborted,release(){if(released)return;released=true;wrapper.release();release();}});}finally{finish(ticket);}
   }};
   const result=Object.freeze({models,counts,isCurrent:available,retirementSignal:controller.signal,release(){if(!live)return;live=false;controller.abort();release();}});publications.set(result,record);if(!available()){result.release();throw abort();}transferred=true;return result;
- }finally{pin?.release();finish(derivedTicket);finish(enumerationTicket);finish(controlTicket);if(!transferred){signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);ownership?.release();for(const imported of imports)imported.release();support?.release();}}
+ }finally{pin?.release();finish(derivedTicket);finish(enumerationTicket);finish(controlTicket);if(!transferred){signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);ownership?.release();for(const imported of imports)imported.release();for(const reference of references){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}support?.release();}}
 }
 
 export function readOwnedCanonicalCatalogue(catalogue,scope){const record=publications.get(catalogue);return record&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current()?Object.freeze({models:record.models,counts:record.counts,enumerationBounds:record.enumerationBounds,acquire:record.acquire}):null;}
@@ -94,3 +110,4 @@ export async function prepareOwnedCanonicalViewport(catalogue,{scope,min,max,isC
   let released=false;const heldSupport=support,heldOwnership=ownership;const result=Object.freeze({models,sourceModels:input.models,sourceReady:true,isCurrent(){let ready=false;try{ready=!released&&current()&&isEvidencePayloadOwnership(heldOwnership,scope);}catch{}if(!ready)controller.abort();return ready;},release(){if(released)return;released=true;controller.abort();heldOwnership.release();heldSupport.release();}});if(!result.isCurrent()){result.release();throw abort();}transferred=true;return result;
  }finally{signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);pin?.release();finish(ticket);if(!transferred){ownership?.release();support?.release();}}
 }
+

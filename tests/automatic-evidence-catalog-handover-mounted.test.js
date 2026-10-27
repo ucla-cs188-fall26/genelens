@@ -16,6 +16,12 @@ import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
 import * as ownedEvidence from '../src/use-owned-evidence-tracks.js';
 import {prepareOwnedTranscriptCatalogue,estimateTranscriptEnumeration} from '../src/owned-transcript-catalogue-preparation.js';
 import {prepareOwnedReferenceImportProjection} from '../src/owned-reference-import-projection.js';
+import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedReferenceCanonicalCatalogue,prepareOwnedCanonicalViewport} from '../src/owned-workspace-canonical-catalogue.js';
+import {api} from '../src/api.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {prepareOwnedCanonicalTranscriptParts} from '../src/owned-canonical-transcript-parts.js';
+import {transcriptContextModels,transcriptContextParts} from '../shared/transcript-context.js';
 import {projectImportedTracks} from '../shared/import-source-context.js';
 import { createTranscriptCatalogReader, selectTranscriptCatalog, selectTranscriptPrioritySource } from '../shared/transcript-catalog.js';
 import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
@@ -864,6 +870,23 @@ test('owned reference/import constructor preserves actual source track overflow 
  result.release();result.release();assert.equal(result.isCurrent(),false);assert.deepEqual(f.usage(),before);
 },{twoModels:true,coldSupport:true}));
 
+test('owned reference canonical source preserves complete actual E catalogue viewport and full parts',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,before=f.usage(),state=f.current.canonicalState,options={scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:8,schedule:()=>Promise.resolve()};
+ const source=await ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope).acquire({});const expected=transcriptContextModels(projectImportedTracks([source.track],state),{min:-1e9,max:1e9,overlays:state.overlays});source.release();
+ const catalogue=await prepareOwnedReferenceCanonicalCatalogue(features,options);let viewport,parts;
+ try{assert.deepEqual(catalogue.models,expected);assert.equal(catalogue.models.length,2);viewport=await prepareOwnedCanonicalViewport(catalogue,{...options,min:20,max:30});assert.equal(viewport.sourceModels,catalogue.models);parts=await prepareOwnedCanonicalTranscriptParts(catalogue,catalogue.models.at(-1),options);assert.deepEqual(parts.parts,transcriptContextParts(catalogue.models.at(-1)));assert.equal(parts.isCurrent(),true);}
+ finally{parts?.release();viewport?.release();catalogue.release();}assert.deepEqual(f.usage(),before);
+},{twoModels:true,coldSupport:true}));
+
+test('owned mixed canonical composition keeps actual native and E sources with independent physical leases',()=>fixture(async f=>{
+ const features=f.current.evidence.tracks.find(track=>track.id==='a').features,state={...f.current.canonicalState,tracks:[{id:'native-genes',kind:'genes',source:'SIMULATED native',features:[{id:'native',start:1,end:9,details:{genome:'hg38',chrom:'chr1',exonStarts:[1],exonEnds:[9],cdsStart:1,cdsEnd:9}}]}]},raw={id:'native-work',owner:'actor',members:[{id:'actor'}],initial:state,state,events:[]},policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:raw.id}},owner=createWorkspacePublicationOwner({actorId:'actor',sessionToken:{},authRef:{current:{phase:'verified',userId:'actor'}},statusRef:{current:{userId:'actor'}},workRef,loadRef:{current:0},governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),originalFetch=globalThis.fetch;let cap,catalogue;
+ state.tracks.push({...state.tracks[0],id:'a',features:[{...state.tracks[0].features[0],id:'suppressed-native'}]});
+ const before=f.usage();try{cap=await owner.beginRead({workspaceId:raw.id,isCurrent:()=>true});const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const workspace=await api('/workspaces/'+raw.id,undefined,{workspacePublication:cap}),token=owner.prepareAccept(workspace);workRef.current=workspace;assert.equal(token.commit(),true);owner.finishRead(cap);cap=null;globalThis.fetch=originalFetch;
+  const support=await ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope).acquire({}),ordered=[...new Map([...workspace.state.tracks,support.track].map(track=>[track.id,track])).values()],expected=transcriptContextModels(projectImportedTracks(ordered,workspace.state),{min:-1e9,max:1e9,overlays:workspace.state.overlays});support.release();
+  catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve(),workQuantum:8,referenceSources:[{features,scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent}]});assert.deepEqual(catalogue.models,expected);assert.equal(catalogue.models.length,3);assert.ok(f.usage().retainedBytes>before.retainedBytes);assert.equal(catalogue.isCurrent(),true);catalogue.release();catalogue=null;assert.deepEqual(f.usage(),before);
+ }finally{catalogue?.release();if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=originalFetch;}
+},{twoModels:true,coldSupport:true}));
+
 test('owned reference/import constructor preserves exact mapped fragments from actual canonical edit',()=>fixture(async f=>{
  f.setWireMetadata({importDataset:{id:'SIMULATED-owned-import',context:{assembly:'hg38',coordinatePolicy:'declared-assembly'}},overflow:[{id:'SIMULATED-overflow',start:20,end:40}]});
  f.setWireFeatures([{id:'SIMULATED-import-record',name:'SIMULATED-import-record',start:20,end:40,strand:'+',details:{genome:'hg38',chrom:'chr1',exonStarts:[20],exonEnds:[40],cdsStart:20,cdsEnd:40}}]);
@@ -1136,3 +1159,4 @@ for(const reason of ['hide','remove-readd','version','locus-ABA'])test('captured
   await assert.rejects(descriptor.acquire({}),{name:'AbortError'});
   support.release();await f.render();
 },{coldSupport:true}));
+
