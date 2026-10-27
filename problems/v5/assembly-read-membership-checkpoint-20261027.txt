@@ -38,3 +38,13 @@ knockout memberships, metabolic stoichiometry/constraints, dataset row addition,
 and genotype/source/scientific evidence acceptance remain Advanced JSON or earlier
 original workflows. This slice does not claim all18 complete. No heavy/server/
 build/Python/browser run. Native real-run membership author follows separately.
+
+Additive real native author e2e/v5-assembly-read-membership.spec.js,2layouts:
+visible supplied reads, unfinished-row removal refusal/explicit discard, invalid
+append retains raw, explicit valid append, selected original occurrence removal
+retaining unrelated scalar '-', exact raw input export, explicit real Run. Actual
+assembly output independently checked for two oriented3bp reads with one shared
+base: optimal5bp superstring, original paths/containment, actual saved ledger/event
+and full solution export,0prior scientificPOST, unchanged workspaceDNA. No solver
+response mock/provider bypass/prewarm/force or deadline/retry change. Syntax PASS;
+native UNRUN, root owns serialized real runtime/build lease.
