@@ -15,7 +15,7 @@ async function fixture(run){
  // Cleanup uses a browser RAF boundary; retain its owner without scheduling work.
  const priorCancel=globalThis.cancelAnimationFrame;globalThis.cancelAnimationFrame=()=>{};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Host)));
-  const send=(kind='canvas',patch={})=>{const target={closest:selector=>kind==='canvas'?null:selector.includes(kind)?target:null};const event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:target},deltaY:{value:patch.deltaY??40},deltaX:{value:0},deltaMode:{value:0}});element.dispatchEvent(event);return event;};
+  const send=(kind='canvas',patch={})=>{const target=patch.target??{closest:selector=>kind==='canvas'?null:selector.includes(kind)?target:null};const event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:target},deltaY:{value:patch.deltaY??40},deltaX:{value:0},deltaMode:{value:0}});element.dispatchEvent(event);return event;};
   await run({send,zoomed});
  }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(priorCancel===undefined)delete globalThis.cancelAnimationFrame;else globalThis.cancelAnimationFrame=priorCancel;}
 }
@@ -40,3 +40,16 @@ test('composed embedded surfaces and already-owned wheel events do not leak into
  assert.equal(genomeControlOwnsInput({target:{},composedPath:()=>[surface]}),true);
  assert.equal(genomeControlOwnsInput({target:{closest:()=>null},composedPath:()=>[]}),false);
 });
+test('actual transcript scene and fallback markup own paragraph wheel input in both directions',()=>fixture(async f=>{
+ const {parse}=createRequire(import.meta.url)('@babel/parser');
+ for(const [file,name]of [['TranscriptContextPresentation.jsx','scene-transcript-context'],['TranscriptContextFallback.jsx','transcript-context-fallback']]){
+  const source=await readFile(new URL('../src/'+file,import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']});let opening;
+  function visit(node){if(!node||typeof node!=='object')return;if(node.type==='JSXOpeningElement'&&node.attributes.some(attribute=>attribute.name?.name==='className'&&attribute.value?.value===name))opening=node;for(const [key,value]of Object.entries(node))if(!['loc','start','end'].includes(key)){if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}}
+  visit(ast);assert.ok(opening);const marker=opening.attributes.find(attribute=>attribute.name?.name==='data-genome-input-owner');
+  // Native paragraph descendants have no keyboard-control shortcut. Their real
+  // ancestor declaration, not a CSS class added to routing, owns the wheel.
+  const surface={closest:selector=>marker&&selector.includes('[data-genome-input-owner]')?surface:null},paragraph={closest:selector=>surface.closest(selector)};
+  for(const deltaY of [600,-2000])assert.equal(f.send('canvas',{target:paragraph,deltaY}).defaultPrevented,false,file+' '+deltaY);
+ }
+ assert.deepEqual(f.zoomed,[],'inner scroll must not also change genomic span/camera');
+}));
