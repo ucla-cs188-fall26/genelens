@@ -59,3 +59,6 @@
  .studio-app.spec2-app.layout-studio .topbar > .search-form { order:0; flex:1; flex-basis:0; min-width:0; max-width:none; height:44px; margin:0; }
  .studio-app.spec2-app.layout-studio .topbar .search-query input { height:44px; min-height:44px; }
 }
+
+/* Native pretrained selects may size to their longest option at narrow widths. */
+.pretrained-playground #pretrained-mode { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
