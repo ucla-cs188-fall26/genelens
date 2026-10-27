@@ -8,6 +8,10 @@ import {selectHistoricalStructure} from '../shared/structure-observation.js';
 import {transform} from 'esbuild';
 import {useScientificDestination,useScientificDestinationContext} from '../src/scientific-destination-context.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
+import {isAF3SeedDraftValue,validAF3SeedDraft} from '../shared/af3-seed-draft.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {useOwnedNumericDraft} from '../src/use-owned-numeric-draft.js';
+import {writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft} from '../src/use-workspace-field.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
 // Mount the production component's complete hook/effect body. Its visual tree
@@ -28,7 +32,7 @@ async function mounted(run,{manual=false,historical=false,savedEvidence=[],saved
  const requests=[],lookups=[],errors=[],seed=new Map([['accession',manual?'MANUAL':''],['accessionLinked',!manual],['records',manual?[{entryId:'manual-record'}]:null],['selectedAlignment',manual?{jobId:'manual-alignment'}:null]]);
  const downloads=[],SavedView=Function('React','useState','selectHistoricalStructure','download',savedCode+';return SavedStructureEvidence;')(React,useState,selectHistoricalStructure,(...args)=>downloads.push(args));
  let current,savedView,props={work:{id:'w',state:{name:'Document',sequence:'ACGT'},structureEvidence:savedEvidence,structureCorrespondences:savedCorrespondences},readOnly:historical,replaySnapshot:historical?{key:'past',revision:1,at:1}:null,structureEnabled,proteinContext:{verifiedAccession:true,accession:'P12345',status:'unresolved'},onError:error=>errors.push(error)};
- const env={React,useEffect,useLayoutEffect,useRef,useState,prepareAnnotatedProtein,capture:value=>{current=value;},useToolMutationPermission:()=>()=>()=>true,useScopedFileImport:()=>()=>{},useWorkspaceField:(_owner,_panel,key,initial)=>useState(()=>seed.has(key)?seed.get(key):initial),useSubmissionIdentity:()=>({}),useWorkspaceJobs:()=>({jobs:[],similarity:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}},api:(url,payload)=>{requests.push({url,payload});if(url.startsWith('/alphafold/database/')){const gate=deferred();lookups.push({url,...gate});return gate.promise;}return Promise.resolve(url.endsWith('/structure-evidence')?savedEvidence:{});},historicalStructureEvidence:items=>items,historicalStructureCorrespondences:items=>items,archiveSupplement:()=>[],historicalProviderJobs:items=>items,validReplayCutoff:()=>true};
+ const env={isAF3SeedDraftValue,validAF3SeedDraft,declaredSourceVersion,useOwnedNumericDraft,writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft,React,useEffect,useLayoutEffect,useRef,useState,prepareAnnotatedProtein,capture:value=>{current=value;},useToolMutationPermission:()=>()=>()=>true,useScopedFileImport:()=>()=>{},useWorkspaceField:(_owner,_panel,key,initial)=>useState(()=>seed.has(key)?seed.get(key):initial),useSubmissionIdentity:()=>({}),useWorkspaceJobs:()=>({jobs:[],similarity:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}},api:(url,payload)=>{requests.push({url,payload});if(url.startsWith('/alphafold/database/')){const gate=deferred();lookups.push({url,...gate});return gate.promise;}return Promise.resolve(url.endsWith('/structure-evidence')?savedEvidence:{});},historicalStructureEvidence:items=>items,historicalStructureCorrespondences:items=>items,archiveSupplement:()=>[],historicalProviderJobs:items=>items,validReplayCutoff:()=>true};
  env.useMemo=useMemo;
  env.useInsertionEffect=useInsertionEffect;env.useSyncExternalStore=useSyncExternalStore;env.workspaceFieldStore=workspaceFieldStore;
  // Execute the real default-no-provider focus hook in the extracted hook body;

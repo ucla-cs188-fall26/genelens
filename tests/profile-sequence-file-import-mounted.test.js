@@ -19,7 +19,7 @@ async function mountedAlpha(run){
   if(path==='react')return 'const {React,useState,useRef,useEffect,useLayoutEffect,useMemo,useInsertionEffect,useSyncExternalStore}=globalThis.__filePanel;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__filePanel;';
-  if(path==='./use-workspace-field.js')return 'const useWorkspaceField=globalThis.__filePanel.field;';
+  if(path==='./use-workspace-field.js')return `import {writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft} from ${JSON.stringify(new URL(path,url).href)}; const useWorkspaceField=globalThis.__filePanel.field;`;
   if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__filePanel;';
   if(path==='./use-submission-identity.js')return 'const useSubmissionIdentity=()=>({});';
   return `import ${binding} from ${JSON.stringify(new URL(path,url).href)};`;
