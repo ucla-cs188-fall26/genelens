@@ -1,0 +1,35 @@
+Original S14 haplotype paired membership, 2026-10-27
+
+Actual original solver indexes weights by original read position; blindly removing
+reads would apply old weights to different observations. New explicit paired
+membership appends an observed 0/1/- read and its explicit supplied coefficient,
+or removes the exact read occurrence and matching weight occurrence together.
+Original nonselected read escapes/weight literals/unknown bytes remain exact.
+Existing loci1?300/readcount1?1000 and server scientific/ownership gates unchanged.
+No solver, model, source derivation, default fallback or scientific cap changed.
+
+For an omitted or explicit null root weights field, membership leaves it omitted/
+null, retaining original implicit coefficient1. No numerical array is inferred.
+For a supplied complete positional weight array, append requires an explicit finite
+new coefficient (signed finite values match original engine number semantics).
+Existing explicit null coefficients remain null and retain original default1.
+Sparse arrays, extra trailing weights and index-keyed object weights remain usable
+through original Advanced JSON/server contracts; this paired UI deliberately
+requires a complete numeric/null array instead of inventing missing associations
+or altering unused data. This is editor applicability, not a new scientific gate.
+
+Original existing mismatch weights also have direct explicit numeric field controls,
+with their original row selected independently; they are objective coefficients,
+not probabilities. Removing read/weight positions refuses unfinished drafts in
+EITHER collection until explicit discard. Already committed same-value fragments
+can clear before index shifts; unrelated ploidy/loci drafts remain retained.
+Stale source/input callbacks retain original private guards and own ACK buffers.
+
+Five pure + three actual-store mounted new tests: paired append/removal exactbytes,
+omitted/null retention, missingarray explicit creation, source malformed/duplicates,
+weight/observed validity, misaligned editor applicability, pending weight removal
+refusal/discard, explicit originalweight update, incomplete ploidy retained.
+Final16files92PASS1386.9935ms,0fail/cancel/skip/todo. Log D:/BioLens-Verification-Archive/
+audits/v5-haplotype-membership-agent-green-20261027-f.log. No heavy/server/build/
+Python/browser run. Further original18 inputs/source/QC/provenance acceptance
+remain separate; no claim all18 or all original26 complete.

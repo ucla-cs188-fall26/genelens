@@ -1,4 +1,5 @@
 import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {editHaplotypeReadMembership} from '../shared/haplotype-read-membership.js';
 import {editAssemblyReadMembership} from '../shared/assembly-read-membership.js';
 import {readOptimizerInputFields,patchOptimizerInputField} from '../shared/optimizer-input-fields.js';import {workspaceFieldStore} from './workspace-field-owner.js';
 const pageSize=20;
@@ -24,21 +25,23 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    <button type="button" disabled={unavailable||!Object.hasOwn(local.drafts,token)} onClick={()=>update(key,field,index)}>Update {field.label.toLowerCase()}</button>
   </label>;
  }
- function assemblyMembership(){
+ function readMembership(){
+  const phased=kind==='haplotype',readDraft=phased?'newHaplotypeRead':'newAssemblyRead';
   const rows=model.collections.find(group=>group.key==='reads')?.rows,index=local.indices.reads??0;
-  const isReadToken=token=>{try{return JSON.parse(token)[0]==='reads';}catch{return false;}};
-  const unfinished=Object.entries(local.drafts).some(([token,raw])=>{if(!isReadToken(token))return false;const row=JSON.parse(token)[1];return raw!==String(rows?.[row]??'');});
+  const isReadToken=token=>{try{return ['reads',...(phased?['weights']:[])].includes(JSON.parse(token)[0]);}catch{return false;}};
+  const unfinished=Object.entries(local.drafts).some(([token,raw])=>{if(!isReadToken(token))return false;const [key,row]=JSON.parse(token),original=model.collections.find(group=>group.key===key)?.rows;return raw!==String(original?.[row]??'');});
   function clearReads(){return Object.fromEntries(Object.entries(local.drafts).filter(([token])=>!isReadToken(token)));}
   function membership(operation){
-   if(!current())return;if(operation==='remove'&&unfinished){setStored({...local,error:'Update or explicitly discard unfinished read edits before removing an occurrence. Other raw fields are retained.'});return;}
-   const result=editAssemblyReadMembership(input,operation,{sequence:local.newAssemblyRead??'',index});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}
-   if(operation==='remove')setStored({...local,drafts:clearReads(),indices:{...local.indices,reads:Math.min(index,rows.length-2)},error:null});
+   if(!current())return;if(operation==='remove'&&unfinished){setStored({...local,error:'Update or explicitly discard unfinished '+(phased?'read and weight':'read')+' edits before removing an occurrence. Other raw fields are retained.'});return;}
+   const result=(phased?editHaplotypeReadMembership:editAssemblyReadMembership)(input,operation,{sequence:local[readDraft]??'',weight:local.newHaplotypeWeight??'',index});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}
+   if(operation==='remove')setStored({...local,drafts:clearReads(),indices:{...local.indices,reads:Math.min(index,rows.length-2),...(phased?{weights:Math.min(local.indices.weights??0,rows.length-2)}:{})},error:null});
    if(delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
   }
-  return <fieldset><legend>Assembly read membership</legend><p>Append an explicit oriented IUPAC read or remove the selected original occurrence. Existing solver limits are 1 to 16 reads and 100,000 bases per read. No orientation, error correction, solver run or DNA edit is inferred.</p>
-   <label>New oriented read<input type="text" aria-label="New oriented read" value={local.newAssemblyRead??''} onChange={event=>{if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},newAssemblyRead:event.target.value,error:null});}}/></label>
-   <button type="button" onClick={()=>membership('append')}>Append oriented read</button><button type="button" disabled={!rows?.length} onClick={()=>membership('remove')}>Remove selected read occurrence</button>
-   {unfinished&&<><p>Unfinished read edits are retained. Update or discard them explicitly before changing row positions.</p><button type="button" onClick={()=>{if(current())setStored({...local,drafts:clearReads(),error:null});}}>Discard unfinished read edits</button></>}
+  return <fieldset><legend>{phased?'Observed read and weight membership':'Assembly read membership'}</legend><p>{phased?'Append an explicit 0/1/- read at every declared locus or remove its exact original occurrence. A supplied weight array must have one finite numeric or explicit null weight per read; removal keeps the paired original weights aligned. Omitted/null weights remain omitted/null. Existing solver limit: 1000 observed reads.':'Append an explicit oriented IUPAC read or remove the selected original occurrence. Existing solver limits are 1 to 16 reads and 100,000 bases per read. No orientation or error correction is inferred.'} No membership update runs optimization or changes DNA.</p>
+   <label>{phased?'New observed read':'New oriented read'}<input type="text" aria-label={phased?'New observed read':'New oriented read'} value={local[readDraft]??''} onChange={event=>{if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},[readDraft]:event.target.value,error:null});}}/></label>
+   {phased&&<label>Weight for appended observed read<input type="text" inputMode="decimal" aria-label="Weight for appended observed read" value={local.newHaplotypeWeight??''} onChange={event=>{if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},newHaplotypeWeight:event.target.value,error:null});}}/><small>Enter an explicit finite coefficient when the original weight array is supplied. Leave empty for omitted/null weights; original mismatch coefficient default 1 stays implicit.</small></label>}
+   <button type="button" onClick={()=>membership('append')}>{phased?'Append observed read and weight':'Append oriented read'}</button><button type="button" disabled={!rows?.length} onClick={()=>membership('remove')}>Remove selected read occurrence</button>
+   {unfinished&&<><p>Unfinished {phased?'read and weight':'read'} edits are retained. Update or discard them explicitly before changing row positions.</p><button type="button" onClick={()=>{if(current())setStored({...local,drafts:clearReads(),error:null});}}>{phased?'Discard unfinished read and weight edits':'Discard unfinished read edits'}</button></>}
   </fieldset>;
  }
  function section(group){const index=local.indices[group.key]??0,rows=group.rows,start=Math.floor(index/pageSize)*pageSize,stop=rows?Math.min(rows.length,start+pageSize):0,row=rows?.[index];
@@ -51,7 +54,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  }
  return <fieldset className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
   <p>Update an explicit field or original row, then run separately. No update submits a solver job or changes DNA. Unknown input fields, original metadata and complete Advanced JSON exports are retained.</p>
-  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{kind==='assembly'&&assemblyMembership()}</>}
+  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{['assembly','haplotype'].includes(kind)&&readMembership()}</>}
   {local.error&&<p role="alert">{local.error} No input was changed.</p>}
  </fieldset>;
 }
