@@ -5,7 +5,7 @@ import {assertTranscriptCoercionEnvironment} from '../shared/transcript-catalogu
 import {projectImportedTracks,isImportedTrack,importedRecordIdentity} from '../shared/import-source-context.js';
 import {projectSourceBoundary} from '../shared/source-boundary-projection.js';
 import {createEvidencePayloadOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
-import {readOwnedWorkspaceTrack} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceTrack,readOwnedWorkspaceOverviewTrack} from './owned-workspace-publication.js';
 
 const abort=()=>new DOMException('Reference/import projection retired.','AbortError');
 const unsupported=()=>Object.assign(Error('Original source construction or canonical mapping is unavailable.'),{name:'UnpreparableInputError'});
@@ -29,13 +29,14 @@ export async function prepareOwnedReferenceImportProjection(features,options={})
 /** Native saved working-track origin; exact captured mapping only. Derived
  * history/draft/overview inputs do not borrow the working source certificate. */
 export async function prepareOwnedWorkspaceImportProjection(track,workspace,options={}){return prepareImportProjection(track,options,workspace,true);}
-async function prepareImportProjection(inputValue,{scope:providedScope,readState,isCurrent,signal,schedule=()=>Promise.resolve(),workQuantum=256}={},workspace,workspaceInput){
+export async function prepareOwnedWorkspaceOverviewImportProjection(track,workspace,options={}){return prepareImportProjection(track,options,workspace,true,true);}
+async function prepareImportProjection(inputValue,{scope:providedScope,readState,isCurrent,signal,schedule=()=>Promise.resolve(),workQuantum=256}={},workspace,workspaceInput,normalizeOverview=false){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native projection cancellation signal required.');
  if(typeof readState!=='function'||typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1)throw TypeError('Captured canonical mapping/currentness and scheduler required.');
- const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=workspaceInput?readOwnedWorkspaceTrack(inputValue,workspace,scope):readOwnedEvidencePreparationInput(inputValue,scope);
+ const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=workspaceInput?(normalizeOverview?readOwnedWorkspaceOverviewTrack:readOwnedWorkspaceTrack)(inputValue,workspace,scope):readOwnedEvidencePreparationInput(inputValue,scope);
  if(!input)throw unsupported();
  let features=workspaceInput?null:inputValue;
- const controller=new AbortController();let support,state,controllerTicket,censusTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
+ const controller=new AbortController();let support,state,controllerTicket,normalizationTicket,censusTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};
  signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
  const current=()=>{
@@ -53,11 +54,12 @@ async function prepareImportProjection(inputValue,{scope:providedScope,readState
   const constructionDepth=workspaceInput?integer(support.counts.constructionDepth):64;
   controllerTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(constructionDepth,2)}).reservation);
   state=readState();check();if(!state||!support.track||workspaceInput&&state!==support.canonicalState)throw unsupported();
-  const track=support.track,segments=state.sequenceRevision?.segments||[],M=Array.isArray(segments)?segments.length:0,F=features.length;
+  let track=support.track;const segments=state.sequenceRevision?.segments||[],M=Array.isArray(segments)?segments.length:0,F=normalizeOverview?(Array.isArray(features)?features.length:features&&typeof features==='object'?1:0):features.length;
   for(const key of ['importDataset','vcfDataset','overflow'])if(track[key]!==undefined&&!support.ownsConstructionField(key,track[key]))throw unsupported();
   const bounds=support.enumerationBounds;if(!bounds)throw unsupported();
   const I=integer(support.counts.intentUnits||0),headerBounds={maxOwnStringKeys:add(bounds.maxOwnStringKeys,I,64),maxOwnKeyUnits:add(bounds.maxOwnKeyUnits,I,1024),maxOwnSymbols:0};
   enumerationTicket=await reserve(estimateTranscriptEnumeration(headerBounds));
+  if(normalizeOverview){normalizationTicket=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(bounds.maxOwnStringKeys,4)}).reservation);features=Array.isArray(features)?features:features&&typeof features==='object'?[features]:[];track={...track,features};Object.freeze(features);Object.freeze(track);}
   let complexSource=false;
   if(workspaceInput&&!track.importDataset){complexSource=!!track.source&&typeof track.source==='object';for(const feature of features){await step('import-source-label-count');const label=feature?.provenance?.source;if(label&&typeof label==='object')complexSource=true;}}
   const censusReservation=estimateEvidenceEnvelope({intentUnits:0,aliasCount:add(F,M,bounds.maxOwnStringKeys,8)}).reservation;
@@ -90,8 +92,8 @@ async function prepareImportProjection(inputValue,{scope:providedScope,readState
   }
   // Full source/raw metadata is ALIASED under support. Charge new shallow
   // wrappers, map pieces, indices, arrays and generated IDs, not D per row.
-  const retainedRows=imported?add(32,integer(16*outputRows),headerKeys,outputKeys):16;
-  const retainedBytes=imported?add(2048,integer(2048*outputRows),integer(32*(headerKeys+outputKeys)),integer(2*generatedUnits)):1024;
+  const retainedRows=add(imported?add(32,integer(16*outputRows),headerKeys,outputKeys):16,normalizeOverview?add(headerKeys,8):0);
+  const retainedBytes=add(imported?add(2048,integer(2048*outputRows),integer(32*(headerKeys+outputKeys)),integer(2*generatedUnits)):1024,normalizeOverview?add(integer(64*headerKeys),1024):0);
   const transientBytes=add(4096,integer(4096*(F+M+1)),integer(64*(sourceKeys+outputKeys+headerKeys)),integer(4*generatedUnits),integer(4*coercionUnits));
   const rowSlots=add(retainedRows,integer(32*(F+M+1)),integer(2*(sourceKeys+outputKeys+headerKeys))),keySlots=add(sourceKeys,outputKeys,headerKeys,integer(8*(F+M+1)));
   const counts=Object.freeze({sourceRows:F,mapSegments:M,scopedRows,outputRows:imported?outputRows:F,sourceKeys,outputKeys,generatedUnits,...(workspaceInput?{coercionUnits}: {})});
@@ -109,12 +111,12 @@ async function prepareImportProjection(inputValue,{scope:providedScope,readState
   Object.freeze(tracks);check();
   const output=Object.freeze({tracks,counts});pin=derivedTicket.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
   ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(derivedTicket);derivedTicket=null;
-  finish(censusTicket);censusTicket=null;finish(enumerationTicket);enumerationTicket=null;finish(controllerTicket);controllerTicket=null;
+  finish(censusTicket);censusTicket=null;finish(enumerationTicket);enumerationTicket=null;finish(controllerTicket);controllerTicket=null;finish(normalizationTicket);normalizationTicket=null;
   let released=false;const heldSupport=support,heldOwnership=ownership;
   const result=Object.freeze({tracks,counts,isCurrent(){try{return !released&&current()&&isEvidencePayloadOwnership(heldOwnership,scope)&&!released;}catch{return false;}},release(){if(released)return;released=true;heldOwnership.release();heldSupport.release();}});
   if(!result.isCurrent()){result.release();throw abort();}transferred=true;return result;
  }finally{
-  signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);pin?.release();finish(derivedTicket);finish(censusTicket);finish(enumerationTicket);finish(controllerTicket);
+  signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);pin?.release();finish(derivedTicket);finish(censusTicket);finish(enumerationTicket);finish(controllerTicket);finish(normalizationTicket);
   if(!transferred){ownership?.release();support?.release();}
  }
 }

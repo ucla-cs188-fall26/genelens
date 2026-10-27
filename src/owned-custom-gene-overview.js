@@ -1,5 +1,5 @@
-import {readOwnedWorkspacePublication,readOwnedWorkspaceTrack} from './owned-workspace-publication.js';
-import {prepareOwnedWorkspaceImportProjection} from './owned-reference-import-projection.js';
+import {readOwnedWorkspacePublication,readOwnedWorkspaceOverviewTrack} from './owned-workspace-publication.js';
+import {prepareOwnedWorkspaceOverviewImportProjection} from './owned-reference-import-projection.js';
 import {assertCanonicalConstructionEnvironment} from './owned-workspace-canonical-catalogue.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {estimateTranscriptEnumeration} from './owned-transcript-catalogue-preparation.js';
@@ -37,10 +37,10 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
   const original=own(state,'tracks')?.value??[];if(!Array.isArray(original))throw unavailable();
   control=await reserve(estimateEvidenceEnvelope({intentUnits:0,aliasCount:sum(input.counts.maxDepth,original.length,8)}).reservation);
   // Qualify every original occurrence before any producer admission marker.
-  for(const track of original){await step('working-overview-source-proof');if(!readOwnedWorkspaceTrack(track,workspace,scope))throw unavailable();}
+  for(const track of original){await step('working-overview-source-proof');if(!readOwnedWorkspaceOverviewTrack(track,workspace,scope))throw unavailable();}
   check();onSourceAdmitted();check();
   const tracks=[];
-  for(const track of original){const projected=await prepareOwnedWorkspaceImportProjection(track,workspace,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum});imports.push(projected);for(const value of projected.tracks)tracks.push(value);await step('working-overview-projected-source');}
+  for(const track of original){const projected=await prepareOwnedWorkspaceOverviewImportProjection(track,workspace,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum});imports.push(projected);for(const value of projected.tracks)tracks.push(value);await step('working-overview-projected-source');}
   const bounds={maxOwnStringKeys:sum(input.counts.maxOwnStringKeys,64),maxOwnKeyUnits:sum(input.counts.maxOwnKeyUnits,2048),maxOwnSymbols:0};
   enumeration=await reserve(estimateTranscriptEnumeration(bounds));
   // Census scratch precedes Reflect.ownKeys, JSON coercion bounds and metadata

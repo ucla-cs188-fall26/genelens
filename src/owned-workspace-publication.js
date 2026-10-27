@@ -141,9 +141,18 @@ export function isWorkspacePublicationCandidate(workspace,cap){const context=con
  * Clones, local projections, ACK graphs, and caller-owned metadata cannot enter.
  * Full native workspace counts conservatively bound this captured source alias. */
 export function readOwnedWorkspaceTrack(track,workspace,scope){
+ return readNativeWorkspaceTrack(track,workspace,scope,false);
+}
+// The original custom overview normalizes an object feature to one record and
+// absent/scalar features to no records. This proof still names only an exact
+// original native track; normalization allocation belongs to its funded producer.
+export function readOwnedWorkspaceOverviewTrack(track,workspace,scope){
+ return readNativeWorkspaceTrack(track,workspace,scope,true);
+}
+function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
  const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);
  if(!source||!apply(weakSetHas,record.nativeTracks,[track]))return null;
- const features=own(track,'features')?.value;if(!arrayIsArray(features))return null;
+ const features=own(track,'features')?.value;if(!normalizeOverview&&!arrayIsArray(features))return null;
  const counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes});
  return freeze({counts,async acquire({signal}={}){
   const support=await source.acquire({signal});
