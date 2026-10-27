@@ -60,3 +60,9 @@ require update or explicit discard before removal. Haplotype indexed weights
 are not silently re-associated by this assembly-only control. UI text fixed to
 plain 1 to16 wording. Actual solver/ledger/export native author pending.
 V5.41 source-backed spec independently integrated9118f921, original26 unchanged.
+Assembly freshbuild33.93s exit0, warning retained. Native20261027-a terminal
+2PASS10.1s bothlayouts: unfinished read removal refuses, explicitdiscard,
+invalidappend retains input, validappend and exact selectedremove retain unknown
+rawbytes/unrelated '-', real5bp assembly oracle, actual durable ledger/event and
+complete export, DNAunchanged. Used real sharedstatusdialog in Immersive through
+existing expectWorkspaceSaved helper, preserving ACK gate. No mocked solver.
