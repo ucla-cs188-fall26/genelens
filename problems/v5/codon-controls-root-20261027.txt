@@ -1,0 +1,15 @@
+Codon controls root integration2026-10-27
+01a97ac0->22505d51 exactarray occurrence helper periodicrefactor; original
+assembly/haplotype domain checks preserved.6e7811ea->4f140733 adds supplied
+codon coefficient set/remove and literalforbiddenstrings append/edit/remove.
+Labels explicitly no organismfrequency/probability validation, original implicit1
+and logfloor objective, literal IUPAC no ambiguityexpansion. Original code1
+eligibility/solver/scientific source path unchanged. Original unknownrawbytes,
+per-codonunfinishedfragments, privateinputscope and guardedparentcallback retained.
+Root10files32PASS711.089ms; disclosure/viewer2files16PASS467.0988ms.
+Reviewed OptimizationPanel import+singleinputcomponent only; originalresult/
+solvermodel/export unchanged. Pin3c47f632d63a88d9faf4050e0ba0f662b85f358d.
+Freshbuild/nativepending; actual2layoutnativeauthor87c283a3 uses independent
+LeuCTG/log4/GC2/3 oracle, actualledger/fullartifact, no mocks or thresholdschange.
+Remaining all18 forms/science and original26/device/AT/human/performance gates
+stay open. No fullcompletion inferred from this structuredinputslice.

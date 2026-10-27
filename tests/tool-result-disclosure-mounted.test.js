@@ -40,7 +40,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // result disclosure/export unchanged; fragments grant no submission authority.
 // Reviewed Research original-writer intent markers and optimizer Confirm-example
 // marker only; original result disclosure, solver models and exports unchanged.
-const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'7cb405b211d044845062c27ad38c25ca21acc6ad'};
+// Reviewed additional codon input component and original guarded preparation
+// callback only; result/solver model/export expressions remain unchanged.
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'3c47f632d63a88d9faf4050e0ba0f662b85f358d'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
