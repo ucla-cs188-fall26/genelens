@@ -1,0 +1,66 @@
+BioLens experience followthrough V5.41 proposal - 2026-10-27
+
+Original S01-S26 scope remains unchanged. V5.38 contains the complete original
+surface map; V5.39/V5.40 and this version update evidence and remaining work,
+not acceptance criteria. There is no percent or full completion claim.
+
+Latest original full regression evidence
+Root full118 is terminal: 6111 passed / 7 failed, duration110285ms. Six failures
+were extracted-fixture composition errors after actual callback changes. Root
+reports all six corrected with targeted passing checks; this does not turn the
+original full run green. The preserved-conflict fixture now mounts the actual
+recovery read scope and actual guarded Close callback, with original five cases
+unchanged and a new current/stale Close case. Three adjacent files19 passed in
+1509.8918ms. No unconditional true owner stub substitutes for original guards.
+The remaining full-run classifier timeout is unresolved. Its isolated case
+passed in32.7s; isolation does not explain or fix the full-run SciPy import delay.
+
+Structured-input continuity: S14 and original IMM05/IMM06/LAY01
+Root reports corrected native four-case proof passing in18.2s across both
+layouts. It covers scalar-to-row and row-to-scalar fragment retention, mode
+switching, actual Models surface/unmount-return, exact scientific input bytes,
+and no Run. The first failure used a shared CSS class as proof of tool identity;
+actual Models heading plus absence of the unique optimizer input corrects that
+fixture premise. No Models routing bug was established by that failure.
+The source preserves unapplied raw fragments under original input/ownership
+receipts, actor and source guards. These fragments are not scientific input,
+submission authority, retries or silently accepted defaults. Opaque fragment
+tokens are intentionally not restart-persisted. Native same-session continuity
+does not prove restart restoration, every focus/device state, or all26 families.
+
+S25 actual recovery progress
+Root integrated the shared owned recovery inventory, five distinct overlapping
+groups, persistent badge and original action handoffs. Original schema omission
+of conflicts is correctly absent; explicit malformed collections remain unknown.
+The corrected six-case native run passed in26.5s: retained numeric2, original
+archive/exact export2, and invalid-JSON Run preserves previous result2. Separate
+four original lost-response/reload cases also passed in the earlier run. These
+are scoped results, not complete offline/storage/actor/source/AT acceptance.
+
+Root integrated the original-wrapper tool-input provenance foundation and
+reports thirteen focused files40 passed in563ms. Classification never changes
+scientific output currency or grants permissions. A stored default alone is not
+a user draft, and a historical input is not a newly edited live input.
+
+Next S25 source packet is being verified, not active or accepted on root:
+- Reads only original declared optimizer input keys for the current actor and
+  workspace, without acquiring defaults or scanning another actor's values.
+- Supplies exact original-wrapper download, current original-tool handoff and
+  separate in-memory input export when storage failed. No duplicate input store.
+- Unknown/unclassified records remain explicit partial inventory, not zero.
+  Persisted legacy defaults cannot be retrospectively labeled user edits.
+- Initial construction and verified background-derived writes have distinct
+  producer metadata; unclassified ordinary replacements cannot inherit a prior
+  user-edit label. User-owned draft fields retained through derived preparation
+  keep their user intent, with original scientific ownership still authoritative.
+- Rechecks original receipts/bytes and source lifetime at every handoff/export;
+  readonly/history cannot open a historical panel while claiming a live draft.
+  Current tool notifications update the shared provider without rebuilding scene.
+This generic inventory packet still requires source integration review, build
+and actual-server browser execution. Two optimizer-recovery native cases are
+authored only. Other tool producers/fields and full original S25 coverage remain.
+
+Highest remaining work remains complete LOAD producer-to-consumer canonical
+construction for every source origin and measured cold/dense responsiveness,
+all18 optimizer preparation/scientific/export acceptance, honest all-tool draft
+coverage, and original26 responsive/input/device/accessibility/human gates.
