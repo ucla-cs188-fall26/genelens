@@ -1,0 +1,13 @@
+Bounded pending-vs-committed UI evidence proposal,2026-10-27
+
+UI reviewer requested actual visual evidence before classifying pending structured
+raw fields alongside valid committed JSON/Run as an intuition defect. Root agreed
+to two viewport screenshots total in the EXISTING raw-fragment native journey:
+one per original layout, after explicit scalar7/coverage'-' typing while exact
+committed raw JSON is still the original96/coverage1. Existing Run is only scrolled
+into view (never clicked at this pending stage); attach viewport-only PNG and exact
+raw field/JSON + Run visible/enabled observations, then continue original tests.
+No new scenario/job, full-page oversized capture, mock, pause, force, deadline,
+retry or scope/solver behavior change. This source author does NOT claim a blanket
+pending-input gate is required or current interface is intuitive. SyntaxPASS;
+nativeUNRUN, root owns runtime/evidence; UI reviewer will inspect resulting PNGs.
