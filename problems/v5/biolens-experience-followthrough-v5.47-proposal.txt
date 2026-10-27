@@ -1,0 +1,72 @@
+﻿BioLens experience followthrough V5.47 proposal - 2026-10-27
+
+Original S01-S26 acceptance in V5.38 remains unchanged. V5.39-V5.46 preserve
+historical results, including failures. This is scoped evidence and next work,
+not full completion or a reduction in scientific, privacy, source, resource,
+performance, device, AT or human requirements.
+
+Latest ordinary full selection remains non-green
+Root full120 completed6310 tests/6307PASS3FAIL107314ms. Two failures were old
+footer500/broad-active expectations after exact window presets replaced that
+claim. Root retained boundary cases180/181/500/3000/3001 and corrected the expected
+preset highlights; targeted9PASS1090ms. This does not change the recorded full
+result. Remaining ancestry-classifier cold/full-run timeout is under separate
+controlled diagnosis and still an original performance acceptance gap. No new
+full green result or all-family completion is inferred from targeted fixes.
+
+Preset and Models narrow repairs now have actual ordinary browser proof
+First new12-case run80708 finished7PASS5FAIL1.4min: Models1440/760 passed, BOTH390
+mode selects failed actual containment; Studio preset3 passed, Immersive3 author
+incorrectly searched intentionally hidden navigation controls. Native author was
+corrected through the original visible Scene controls command, preserving all
+preset assertions. Only the existing mode select gets bounded width/max-width,
+min-width0 and border-box CSS, after the genuine native red.
+The SAME12-case rerun97820 finished12PASS31.3s: both layouts at1440/760/390 pass
+actual mode-select containment/right-edge hit/original prompt/no-job checks and
+preset journeys from coarse and close states with live450bp idealized caption,
+physical hits and unchanged saved camera/scientific data. Original renderer
+hysteresis is unchanged. These scoped cases do not establish all-origin LOAD,
+all navigation interactions, provider capability or real-device/AT acceptance.
+Prior verified normal8PASS26.2s transcript-wheel/raw-fragment evidence remains as
+V5.46 records, including original tail129/505 and genomic/camera invariance.
+
+S14 pending structured fields: coherent source/UI candidate, native pending
+Actual Studio/Immersive pending-run screenshots showed enabled Run beside JSON
+while raw Maximum7 and coverage'-' were offscreen, with committed96 and1. The
+candidate adds an adjacent cue and Return to pending edit section action. It
+explicitly says Run uses current JSON and Update includes pending edits. Original
+Run/policy/science guards, inputs, solver submission and explicit Update remain.
+No automatic application, new approval gate, duplicate scientific store or new
+persisted provenance is introduced.
+Each registered original form compares its own raw field against its current
+rendered model, instead of counting retained private-buffer entries. Ephemeral
+metadata holds counts/currentness/focus callbacks only; exact original input-scope
+owner/receipt checks retire held callbacks on ABA, readonly and owner changes.
+Unmount removes metadata without deleting private fragments. Return opens and
+focuses the actual owning control/section; Guide scalar targets the first current
+pending input, dataset uses its original section summary. No coordinate or
+scientific action is attached. Explicit equal-value Update clears only that
+field's display token, so an applied spelling cannot remain permanently pending.
+Actual original forms/ownACK/ABA/readonly/unmount/remount/equal-value tests plus
+adjacent existing files:6files30PASS812.2473ms. Focus here uses controlled native
+hosts, not browser focus or assistive-technology acceptance.
+
+Candidate coverage is deliberately bounded
+Registered: GuidePreparationFields, GuideDatasetFields and scalar/original-row
+OptimizerPreparationFields. Dedicated sequencing, breeding, knockout, metabolic,
+codon and primer controls, and staged membership-addition text are not yet
+registered. Do not call the count a complete inventory of every unapplied draft
+across all18 optimizers. Extend with each actual producer's display comparator
+and exact owning return action; do not infer from opaque buffer entries.
+The two original browser raw-fragment journeys are additively authored to check
+cue2 adjacent to Run, current-JSON wording, real button hit and physical Return
+focusing Maximum7 without changing input; original Update then reduces count to1
+while invalid coverage stays. Original cross-form, mode, full unmount, unknown
+bytes and no-Run assertions remain. This author is UNRUN at this checkpoint.
+
+Other remaining scope
+The all26 review remains authoritative for unresolved original family acceptance.
+All-source performance, complete private draft/role/history/reload matrices,
+all18 scientific optimizer gates, real provider/model efficacy, annotation and
+ancestry/motif provenance, AT/platform/device/human workflows and lifecycle/
+privacy/resource gates require their own original direct current evidence.
