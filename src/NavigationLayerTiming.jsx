@@ -32,7 +32,7 @@ export default function NavigationLayerTiming({measurement,readers,evidence,tran
   value.freeform=(state.freeformAnnotations||[]).some(row=>!row.hidden&&row.status!=='resolved');return value;
  },[state.annotations,state.freeformAnnotations]);
  useLayoutEffect(()=>{
-  const entry={readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,configuration:Object.freeze([readers?.acquisition?.planIdentity,readers?.automatic?.planIdentity,annotationTiming?.reader.planIdentity??annotationPlanIdentity])};committed.current=entry;
+  const entry={readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,configuration:Object.freeze([readers?.acquisition?.planIdentity,readers?.automatic?.planIdentity,annotationPlanIdentity])};committed.current=entry;
   return()=>{if(committed.current===entry)committed.current=null;};
  },[readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,annotationTiming,annotationPlanIdentity]);
  useLayoutEffect(()=>{
