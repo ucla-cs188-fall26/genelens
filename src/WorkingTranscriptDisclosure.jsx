@@ -1,3 +1,4 @@
+import {humanSequenceTarget} from '../shared/human-sequence-target.js';
 import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {transcriptChangePresentation} from '../shared/transcript-change-presentation.js';
 
@@ -18,7 +19,8 @@ function Controls({inventory,total,label}){
 }
 export function ResidueMappings({result}){
   const rows=result.transcript.residues,inventory=useInventoryPage(result,result.transcript,rows);
-  return <><Controls inventory={inventory} total={rows.length} label="residue mappings"/><ol start={inventory.start+1}>{inventory.shown.map(residue=><li key={residue.index}>{residue.index}: {residue.codon} → {residue.aminoAcid} · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol></>;
+  const baseLabel=(value,missing)=>value===null?missing:value===undefined?'not recorded':humanSequenceTarget(value,value+1)?.firstBase??'unavailable';
+  return <><Controls inventory={inventory} total={rows.length} label="residue mappings"/><ol start={inventory.start+1}>{inventory.shown.map(residue=><li key={residue.index}>{residue.index}: {residue.codon} → {residue.aminoAcid} · working sequence-local bases [{residue.bases.map(base=>baseLabel(base.working,'no working coordinate')).join(', ')}] · original source bases [{residue.bases.map(base=>baseLabel(base.source,'no source coordinate')).join(', ')}]<details><summary>Native zero-based residue mapping</summary><p>Working [{residue.bases.map(base=>base.working===null?'null':String(base.working)).join(', ')}] · source [{residue.bases.map(base=>base.source===null?'null':String(base.source)).join(', ')}]</p></details></li>)}</ol></>;
 }
 export function DraftCodonChanges({result}){
   const rows=result.consequences.changes,inventory=useInventoryPage(result,result.consequences,rows);

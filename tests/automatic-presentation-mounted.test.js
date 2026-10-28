@@ -7,7 +7,7 @@ let source=await readFile(url,'utf8');
 // Load the real named JSX child through the same canonical React instance.
 // This controller harness captures child elements; the dedicated working-
 // transcript mounted suite separately executes their hooks and native rows.
-const workingSource=(await readFile(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href)).replace("from '../shared/transcript-change-presentation.js'",'from '+JSON.stringify(new URL('../shared/transcript-change-presentation.js',import.meta.url).href));
+const workingSource=(await readFile(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href)).replace("from '../shared/human-sequence-target.js'",'from '+JSON.stringify(new URL('../shared/human-sequence-target.js',import.meta.url).href)).replace("from '../shared/transcript-change-presentation.js'",'from '+JSON.stringify(new URL('../shared/transcript-change-presentation.js',import.meta.url).href));
 const workingCode=(await transform(workingSource+'\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}',{loader:'jsx',format:'esm',jsxFactory:'capture'})).code;
 const workingUrl='data:text/javascript;base64,'+Buffer.from(workingCode).toString('base64');
 const jasparSource=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');

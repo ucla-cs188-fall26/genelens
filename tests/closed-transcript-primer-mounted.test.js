@@ -30,7 +30,7 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // Root reviewed qualified ordinary physical lease handover; this extracted
 // primer presentation and its scientific/action oracles remain unchanged.
 // Reviewed human-first presentation and exact native disclosures only; original projection/action guards retained.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'ca23f723ee34751d8c75a6518927ef4da92a87d2');
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'923ecf4435ae997583b8c5e3df1ec173f1c59751');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
