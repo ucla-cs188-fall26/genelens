@@ -1,3 +1,4 @@
+import {coordinateBoundaryDescription} from '../shared/advanced-coordinate-draft.js';
 import {useWorkspaceViewerNavigation} from './use-workspace-viewer-navigation.js';
 import {useViewerWheel} from './use-viewer-wheel.js';
 import {NavigationViewAdmissionContext,useNavigationPreferencesContext} from './navigation-preferences.js';
@@ -51,7 +52,8 @@ export default function RunSnapshotInspection({inspection,onClose}){
   <section ref={dialog} className="modal run-snapshot-inspection" role="dialog" aria-modal="true" aria-label="Original run snapshot" style={{width:'min(1100px,96vw)',maxHeight:'92vh'}}>
    <header className="panel-header"><h2>Original run snapshot — read only</h2><button ref={close} onClick={closeSnapshot} aria-label="Close original run snapshot">Close</button></header>
    <p>Run {inspection.identity.runId} · {inspection.identity.module} · revision {inspection.identity.revision??'unknown legacy revision'}</p>
-   <p>{inspection.state.genome} / {inspection.state.chrom} · original {inspection.identity.coordinateDomain} coordinates {inspection.target.start0}–{inspection.target.end0} (zero-based, half-open).</p>
+   <p>{inspection.state.genome} / {inspection.state.chrom} · original {inspection.identity.coordinateDomain} {inspection.target.end0>inspection.target.start0?`bases ${inspection.target.start0+1}–${inspection.target.end0}`:`boundary ${coordinateBoundaryDescription(inspection.target.start0)}`}.</p>
+   <details><summary>Native snapshot coordinates</summary><p>original {inspection.identity.coordinateDomain} coordinates {inspection.target.start0}–{inspection.target.end0} (zero-based, half-open).</p></details>
    <p role="status">Original recorded sequence and results only. This is not the current working DNA or inferred reference context. Your working construct, draft and history are unchanged.</p>
    <div><button onClick={()=>{localState(setView,inspection.view);localState(setSelected,inspection.selectedFeature);localState(setRange,inspection.selectedRange);}}>Frame original result</button><button onClick={()=>zoom(.7)}>Zoom in snapshot</button><button onClick={()=>zoom(1.4)}>Zoom out snapshot</button><button onClick={()=>localState(setView,previous=>({...previous,camera:null}))}>Reset snapshot view</button><button onClick={()=>localState(setStrand,previous=>previous==='+'?'-':'+')}>Snapshot strand {strand}</button><button aria-expanded={tracksOpen} onClick={()=>localState(setTracksOpen,value=>!value)}>Snapshot 2D tracks</button></div>
    {navigationNotice&&<p role="status">{navigationNotice}</p>}

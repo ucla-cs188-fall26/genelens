@@ -16,7 +16,7 @@ async function fixture(run){const actor=createVerifiedToolActor('snapshot-actor'
  try{return await mountedChrome('RunSnapshotInspection',{inspection,onClose(){}},async({env})=>{
  const tree=()=>env.output,scene=()=>nodes(tree()).find(node=>node.props?.workspaceId==='snapshot:A:original-run'&&node.props?.onSelect),button=label=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)===label),records=()=>env.nativeNodes().filter(node=>node.tag==='button'&&node.props.title==='Inspect original record; Ctrl-click to frame');
  const disclosure=env.nativeNodes().find(node=>node.tag==='details'&&chromeText(node).startsWith('Original result records'));await act(async()=>disclosure.props.onToggle({currentTarget:{open:true}}));
- await run({inspection,tree,scene,button,records});assert.deepEqual(inspection,before);assert.deepEqual(currentDocument,currentBefore);
+ await run({inspection,tree,scene,button,records,native:()=>env.nativeNodes()});assert.deepEqual(inspection,before);assert.deepEqual(currentDocument,currentBefore);
  },{...preferenceWrapper,sourceTransform:(source,url)=>url.pathname.endsWith('/RunSnapshotInspection.jsx')?source.replace("import SequenceTracks from './SequenceTracks.jsx';",'const SequenceTracks=()=>null;').replace("const GenomeScene=lazy(()=>import('./GenomeScene.jsx'));",'const GenomeScene=()=>null;'):source});
  }finally{actor.retire();if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 }
@@ -47,3 +47,12 @@ test('actual snapshot strand change retires held old scene commands without losi
  await act(async()=>f.scene().props.onSelect(feature,{zoom:true}));assert.equal(f.scene().props.view.center,107);assert.equal(f.scene().props.state.sequence,f.inspection.state.sequence);
 }));
 test('actual snapshot full-record orthogonal pan preserves the original explicitly framed edge center',()=>fixture(async f=>{const before=f.scene().props.view,camera={position:[0,2,30],target:[0,2,0]};await act(async()=>f.scene().props.onPinchView({...before,camera}));assert.equal(f.scene().props.view.center,before.center);assert.equal(f.scene().props.view.span,before.span);assert.deepEqual(f.scene().props.view.camera,camera);}));
+
+
+test('snapshot leads with human original bases and retains exact native coordinates in a separate disclosure',()=>fixture(async f=>{
+ const paragraphs=f.native().filter(node=>node.tag==='p').map(chromeText);
+ assert.ok(paragraphs.some(text=>text.includes('original project bases 103\u2013104')));
+ const native=f.native().find(node=>node.tag==='details'&&chromeText(node).startsWith('Native snapshot coordinates'));
+ assert.ok(native);assert.notEqual(native.props.open,true);assert.match(chromeText(native),/original project coordinates 102\u2013104 \(zero-based, half-open\)/);
+ assert.deepEqual([f.inspection.target.start0,f.inspection.target.end0],[102,104]);
+}));
