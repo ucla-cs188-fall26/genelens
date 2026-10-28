@@ -2,20 +2,20 @@ import {useCallback,useInsertionEffect,useMemo,useRef,useState,useSyncExternalSt
 import {workspaceFieldStore} from './workspace-field-owner.js';
 
 // A presentation draft only. Its owner retains scientific value and persistence.
-export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommit,min,max,label,integer=false,operation='Generation'}){
+export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommit,min,max,label,integer=false,allowEmpty=false,commitChangedOnce=false,operation='Generation'}){
   const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
-  const lifetime=useMemo(()=>({}),[epoch,owner,context,value,readOnly,min,max,integer]);
-  const committed=useRef(null),delegate=useRef(null),presentation=useRef(null),pendingIntent=useRef(null),[draft,setDraft]=useState(null);
+  const lifetime=useMemo(()=>({}),[epoch,owner,context,value,readOnly,min,max,integer,allowEmpty,commitChangedOnce]);
+  const committed=useRef(null),delegate=useRef(null),presentation=useRef(null),pendingIntent=useRef(null),published=useRef(null),[draft,setDraft]=useState(null);
   useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
   useInsertionEffect(()=>{const entry={lifetime,onCommit};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onCommit]);
   const readable=()=>committed.current===lifetime&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch;
   const current=()=>!readOnly&&readable();
   const raw=draft?.owner===lifetime?draft.raw:String(value);
   const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-  const parsed=raw.trim()!==''&&decimal.test(raw.trim())?Number(raw):NaN;
-  const valid=Number.isFinite(parsed)&&(!integer||Number.isSafeInteger(parsed))&&parsed>=min&&parsed<=max;
+  const parsed=allowEmpty&&raw===''?'':raw.trim()!==''&&decimal.test(raw.trim())?Number(raw):NaN;
+  const valid=allowEmpty&&parsed===''||Number.isFinite(parsed)&&(!integer||Number.isSafeInteger(parsed))&&parsed>=min&&parsed<=max;
   const dirty=raw!==String(value);
-  const error=valid?null:`${label}: enter ${integer?'a whole number':'a finite value'} from ${min} to ${max}.`;
+  const error=valid?null:`${label}: enter ${integer?'a whole number':'a finite value'} from ${min} to ${max}${allowEmpty?', or leave blank':''}.`;
   useInsertionEffect(()=>{
     const entry={lifetime,parsed,valid,dirty};presentation.current=entry;
     if(pendingIntent.current===draft)pendingIntent.current=null;
@@ -24,6 +24,8 @@ export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommi
   function commit(){
     const entry=presentation.current;
     if(!current()||pendingIntent.current?.owner===lifetime||entry?.lifetime!==lifetime||!entry.valid||delegate.current?.lifetime!==lifetime)return;
+    if(commitChangedOnce&&(!entry.dirty||published.current===entry))return;
+    if(commitChangedOnce)published.current=entry;
     setDraft(null);delegate.current.onCommit(entry.parsed);
   }
   function onChange(event){

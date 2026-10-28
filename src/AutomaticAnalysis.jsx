@@ -1,3 +1,4 @@
+import MotifThresholdField from './MotifThresholdField.jsx';
 import MotifBackgroundFields from './MotifBackgroundFields.jsx';
 import AutomaticLengthField from './AutomaticLengthField.jsx';
 import {automaticLayerPlan} from '../shared/navigation-layer-producers.js';
@@ -401,7 +402,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
       <label>Motif background <SettingsControl id="settings.motifs.background"><select ref={backgroundDestination.fieldRef} value={settings.backgroundMode} onChange={event=>update({backgroundMode:event.target.value})}><option value="uniform">Fixed uniform A/C/G/T = 0.25</option><option value="custom">Custom fixed probabilities</option></select></SettingsControl></label>
       <SettingsUnavailableTargets ids={settingsPrerequisiteIds('custom-background')} controlRef={backgroundDestination.fieldRef} available={settings.backgroundMode==='custom'} reason="Choose Custom fixed probabilities in Motif background to edit individual probabilities. This request did not change the background mode."/>
       {settings.backgroundMode==='custom'&&<MotifBackgroundFields value={settings.background} draftOwner={guideDraftOwner??taskOwner} context={settings} isCurrent={isGuideDraftCurrent} onCommit={background=>update({background})}/>}
-      <label>Global profile log2-odds threshold <SettingsControl id="settings.motifs.threshold"><input aria-label="Global profile log2-odds threshold" type="number" min="-1000" max="1000" step="0.1" placeholder="Use collection thresholds" value={settings.profileThreshold} onChange={event=>update({profileThreshold:event.target.value})}/></SettingsControl></label>
+      <MotifThresholdField value={settings.profileThreshold} draftOwner={guideDraftOwner??taskOwner} context={settings} isCurrent={isGuideDraftCurrent} onCommit={profileThreshold=>update({profileThreshold})}/>
       <small>Blank preserves each profile's declared threshold. Exact/IUPAC patterns do not use scores. {domain==='reference'?'Changing fixed background rescans the loaded reference sequence and available boundary halo.':'Changing fixed background rescans both baseline and current sequence.'} Profile p-values are conservative discretized zero-order null estimates; no q-values are calculated.</small>
       <SettingsUnavailableTargets ids={settingsPrerequisiteIds('jaspar')} available={effective.collection===JASPAR_LIBRARY.id} controlRef={collectionDestination.fieldRef} reason="Choose the JASPAR collection to access its catalog controls. This request did not change the selected collection."/>
       {effective.collection===JASPAR_LIBRARY.id&&<JasparCollection value={settings.profileIds} onChange={changeProfiles} sequenceLength={state.sequence.length}/>}
