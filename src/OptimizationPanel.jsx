@@ -531,8 +531,8 @@ export default function OptimizationPanel({
               {result.selected && (
                 <div className="result-table">
                   <div className="table-row header">
-                    <span>Selected candidate</span>
-                    <span>{isGuideResultKind(kind)?'Supplied site / pool':'Position / pool'}</span>
+                    <span>{kind==='sequencing'?'Selected individual':'Selected candidate'}</span>
+                    <span>{kind==='sequencing'?'Sequencing depth (×)':isGuideResultKind(kind)?'Supplied site / pool':'Position / pool'}</span>
                   </div>
                   {result.selected.map((s, i) => {const position=guideResultPosition(kind,s);return (
                     <div key={i} className="table-row">
