@@ -1,0 +1,33 @@
+Original full123 root verification — 2026-10-27
+
+Sourcef8faaf41, original node --test tests/*.test.js, explicit existing .venv
+Python via original launcher, STAGE_DIAGNOSTIC1/SERVER_STARTUP_DIAGNOSTIC1,
+IMPORT_DIAGNOSTIC0, original concurrency/assertions/retries/deadlines retained.
+No simultaneous explicit build/browser/Python/full suite. Root runtime source
+freeze held through terminal completion.
+
+Terminal6388tests6381PASS7FAIL,0skip/cancel/todo,95972.2563ms,exit1.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-third-integration-units-20261027-a/result.json
+and original test.log. This remains a failed complete run.
+
+Four app-action-permission failures: actual extracted queue lacked the newly
+declared optional publicationOwner dependency. One transport-replay-error-
+ownership failure had the same missing boundary before its real request could
+be observed. Rootf45b9600/673ef80c add explicit null publication boundary only to
+the original legacy fixtures; all permission/rebase/replay/journal/error/queue
+assertions retained. Separate native typed controller/transport/socket tests
+continue exercising the real owner. Root2files13PASS212.2043ms:
+D:/BioLens-Verification-Archive/audits/v5-root-transport-fixtures-20261027.txt
+
+Other2failures: immersive-search-identity-mounted actual extracted App header
+lacks new legacyMigration dependency; workspace-utility-dialog-boundaries actual
+Layoutdialog compiler does not compile its new LegacyLayoutReview JSX child.
+Reviewer has both exact fixture repairs assigned; no weakened UI assertions or
+blank substituted child accepted. Completion pending their verified integration.
+
+No classifier pipeline failure occurred in this run; prior intermittent original
+timeouts remain unresolved rather than being inferred fixed by this pass.
+Native-k8PASS predates typed ACK source integration. Further actual browser
+verification is required for typed ACK, HTTP readiness and gene contrast.
+Original NAV/selection/resize/loading/coordinate-surface/device/human gates remain
+open; neither scoped followup nor full123 supports whole V5 completion.
