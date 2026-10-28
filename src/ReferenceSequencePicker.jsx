@@ -7,6 +7,8 @@ export default function ReferenceSequencePicker({assembly, sequences, disabled, 
   const [limit, setLimit] = useState(50);
   const intent=useRef({}),latest=useRef({query:'',category:'all',limit:50}),[navigationIntent,setNavigationIntent]=useState(intent.current);
   const matching = useMemo(() => filterReferenceSequences(sequences, query, category), [sequences, query, category]);
+  // Labels depend on immutable catalogue/page inputs, not camera or callback churn.
+  const visible = useMemo(()=>matching.slice(0,limit).map(sequence=>({sequence,sizeLabel:sequence.size.toLocaleString()})),[matching,limit]);
   const owner=useMemo(()=>({}),[assembly,sequences,disabled,onOpen,onRetry,unavailableReason,query,category,limit,navigationIntent]),committed=useRef(null);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   const current=()=>committed.current===owner&&intent.current===navigationIntent;
@@ -30,9 +32,9 @@ export default function ReferenceSequencePicker({assembly, sequences, disabled, 
         <option value="other">Other / scaffolds / unknown</option>
       </select></label>
       <p>{matching.length} matching sequences; showing {Math.min(limit, matching.length)}.</p>
-      {matching.slice(0, limit).map(sequence => <button key={sequence.name} disabled={disabled} onClick={() => {if(current()&&!disabled)onOpen(sequence);}}
+      {visible.map(({sequence,sizeLabel}) => <button key={sequence.name} disabled={disabled} onClick={() => {if(current()&&!disabled)onOpen(sequence);}}
         aria-label={`Open reference sequence ${sequence.name}`}>
-        {sequence.name} · {sequence.size.toLocaleString()} bp
+        {sequence.name} · {sizeLabel} bp
       </button>)}
       {matching.length > limit && <button onClick={showNext}>Show next 50 sequences</button>}
     </section>
