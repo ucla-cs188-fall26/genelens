@@ -15,10 +15,10 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createWorkspaceScience} from '../src/workspace-science.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const url=new URL('../src/SequenceProposal.jsx',import.meta.url),source=await readFile(url,'utf8');
-// Root reviewed only effective-version memo invalidation; command/science and
+// Display-only original-input human target and native-envelope disclosure reviewed; command/science and
 // declared-release precedence are unchanged and independently remain pinned.
 // Reviewed localLayerEnabled extraction: the original layerPlan enabled expression is identical; proposal/apply/source precedence and every release oracle remain unchanged.
-for(const [file,pin]of[['../src/SequenceProposal.jsx','55a80a3e926c0578674113af0fe0a6ee8cd65fc8'],['../src/workspace-science.js','048a94f51ad0f036aebf557d718d033cdbcd3824'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','e2c96c079c65ed97c4e5a3ccb128b47684e6dc34']]){
+for(const [file,pin]of[['../src/SequenceProposal.jsx','839201a7522e32cdf98e3db5296dcb0a56f1c041'],['../src/workspace-science.js','048a94f51ad0f036aebf557d718d033cdbcd3824'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','e2c96c079c65ed97c4e5a3ccb128b47684e6dc34']]){
  const bytes=Buffer.from((await readFile(new URL(file,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review real component/apply/source contract before changing pin');
 }
 const declarations={
