@@ -116,7 +116,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed committed layer readers, annotation timing and macro geometry wrappers;
 // original Canvas registration, callback lifetime and source authority retained.
 // Reviewed missing React useCallback import correction; Canvas body unchanged.
-for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'f351347d078755a793a46ecb473a7c230845ba8d'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed shared selection receipt writer and graphical session/prop routes;
+// original Canvas registration, callbacks and recovery remain unchanged.
+for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'63666531b7f39cd931bd8d219d4dedf80792e882'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
