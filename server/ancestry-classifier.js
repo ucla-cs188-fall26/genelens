@@ -51,7 +51,7 @@ export async function runAncestryClassifier(input,{directory=defaultDirectory,py
   child.on('error',error=>{if(stopping)return;clearTimeout(timer);reject(error);});
   child.stdout.on('data',chunk=>{if(stopping)return;stdout+=chunk;if(stdout.length>100000)void stop('Classifier output exceeds bound.');});
   child.stderr.on('data',chunk=>{if(importCapture)importCapture.feed(chunk);if(stageCapture)stageCapture.feed(chunk);else stderr=(stderr+chunk).slice(-2000);});
-  child.on('close',code=>{clearTimeout(timer);if(stopping)return;if(stageCapture){stageCapture.finish();stderr=stageCapture.status().stderr;}if(code!==0)reject(new Error('Classifier inference failed: '+stderr));else try{resolve(JSON.parse(stdout));}catch{reject(new Error('Invalid classifier inference output.'));}});
+  child.on('close',code=>{clearTimeout(timer);if(stopping)return;if(stageCapture){stageCapture.finish();stderr=stageCapture.status().stderr;}if(importCapture){importCapture.finish();try{console.error('BIOLENS_CLASSIFIER_IMPORT_OBSERVATION '+JSON.stringify(importCapture.status()));}catch{}}if(stageCapture&&code===0){try{console.error('BIOLENS_CLASSIFIER_STAGE_OBSERVATION '+JSON.stringify(stageCapture.status().last));}catch{}}if(code!==0)reject(new Error('Classifier inference failed: '+stderr));else try{resolve(JSON.parse(stdout));}catch{reject(new Error('Invalid classifier inference output.'));}});
   child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(body));
  });});
  const result=await operation(payload);
