@@ -1,0 +1,10 @@
+Original classifier negative and HTTP navigation native regression, 2026-10-27
+
+Same fresh production source0d579772/build28.88s as public2+settings8 passing batch, no source/runtime changes. Real production server/native GPU, original explicit .venv Python and all classifier diagnostics0, original cases/assertions/deadlines/performance limits,1worker0retry. Evidence D:/BioLens-Verification-Archive/audits/v5-compact-negative-and-navigation-native-20261027-a/report.json and sibling .log. Terminal6/6PASS, about1.5min.
+
+Four original classifier negatives PASS: wrong-build/variant-only calls remain UNKNOWN and submit0classifierjobs, and newer manual classifier draft supersedes pending real genotype packing, independently in Studio and Immersive. Combined with preceding original public positives, all6 original classifier browser cases pass on this build; this does not prove universal ancestry calibration or resolve prior intermittent full-suite30s timeout.
+
+Original real HTTP navigation2PASS: mandatory100kb initial containment,18actualwheel zooms, native RMB pan beyond all requested coverage, real provider required request/EOF/decode boundary,12warm keyboard pans and actual physical half-bond pick. No mock/synthetic source/transport, prewarm, CPU diagnostic profiling or threshold/readiness changes. Local diagnostics export retains original native stages and omits private actor/workspace identifiers.
+Studio: cold exact bases after winning network EOF39.599999994039536ms<=100; warm pickingP95 104.40000000596046ms<=150; warm critical-frame-endP95 34.900000005960464ms<=50.
+Immersive: cold exact bases after winning network EOF28.700000017881393ms<=100; warm pickingP95 54.80000001192093ms<=150; warm critical-frame-endP95 24.80000001192093ms<=50.
+Both12warm samples; pageerrors0, scientificPOSTs0. Current hardware IntelIrisXe ANGLE/D3D11 WindowsHeadlessChrome156 viewport1440x1000. Exact desktop scenarios only, not allLOD/dataset/device, physicalMac/trackpad/IME/AT or moderated-user certification. All prior failed timing/browser/full runs remain failed. Original26-family/18-mode goal remains active.
