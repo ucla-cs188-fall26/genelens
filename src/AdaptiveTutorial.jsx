@@ -1,24 +1,34 @@
 import React,{useRef,useState,useMemo,useLayoutEffect} from 'react';
 import {TUTORIAL_GOALS,TUTORIAL_LEVELS,normalizeTutorialProfile,tutorialSetup,tutorialSteps,readTutorialProfile,saveTutorialProfile} from '../shared/adaptive-tutorial.js';
+import {tutorialTaskCommands,tutorialSearchMatches,tutorialNavigationText} from '../shared/tutorial-task-handoffs.js';
+import WorkspaceCommandButton from './WorkspaceCommandButton.jsx';
 
 // Embed in the application's existing keyboard-accessible dialog shell, or as a
 // normal section. This component does not autofocus or issue document commands.
 // onApply receives ONLY tutorialSetup's local presentation contract. Root owns
 // gesture/composition barriers and must not route the contract through action().
-export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,onClose,currentLayout='immersive'}) {
+export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,onClose,commands,navigationPreferences,platform,currentLayout='immersive'}) {
   const [restored]=useState(()=>initialProfile?{profile:initialProfile,error:null}:readTutorialProfile(storage,userId));
   const [profile,setProfile]=useState(()=>normalizeTutorialProfile(restored.profile||{}));
   const [phase,setPhase]=useState('configure'),[step,setStep]=useState(0),[error,setError]=useState(restored.error||''),[pending,setPending]=useState(false);
   const inFlight=useRef(false);
+  const [taskQuery,setTaskQuery]=useState('');
   const owner=useMemo(()=>({}),[userId,storage]),committed=useRef(null);
   const initializedOwner=useRef(owner);
   useLayoutEffect(()=>{if(initializedOwner.current===owner)return;initializedOwner.current=owner;
     const result=readTutorialProfile(storage,userId);setProfile(normalizeTutorialProfile(result.profile||{}));
-    setError(result.error||'');setStep(0);setPhase('configure');setPending(false);
+    setError(result.error||'');setStep(0);setPhase('configure');setPending(false);setTaskQuery('');
   },[owner,userId,storage]);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   const current=()=>committed.current===owner;
   const steps=tutorialSteps(profile),setup=tutorialSetup(profile),currentStep=steps[step];
+  const describe=value=>tutorialNavigationText(value,navigationPreferences,platform);
+  const matchingGoals=TUTORIAL_GOALS.filter(goal=>tutorialSearchMatches(taskQuery,goal.label,...tutorialSteps({level:profile.level,goals:[goal.id]}).flatMap(item=>[item.title,item.body])));
+  const matchingSteps=steps.filter(item=>tutorialSearchMatches(taskQuery,item.title,item.body,item.guidance?.lead||''));
+  // A held action from another reading location cannot launch a destination.
+  const taskOwner=useMemo(()=>({}),[owner,phase,currentStep?.id,profile.level,profile.goals.join('|')]),taskCommitted=useRef(null);
+  useLayoutEffect(()=>{taskCommitted.current=taskOwner;return()=>{if(taskCommitted.current===taskOwner)taskCommitted.current=null;};},[taskOwner]);
+  const taskCommands=commands?{resolve:id=>commands.resolve(id),invoke:id=>current()&&phase==='guide'&&taskCommitted.current===taskOwner&&tutorialTaskCommands(currentStep).includes(id)?commands.invoke(id):{executed:false}}:null;
   function change(patch){if(!current())return;setProfile(previous=>normalizeTutorialProfile({...previous,...patch,progress:undefined}));setPhase('configure');setStep(0);}
   function remember(status,index=step,completed=profile.progress?.completedStepIds||[]){if(!current())return;const next=normalizeTutorialProfile({...profile,status,progress:steps[index]?{stepId:steps[index].id,completedStepIds:completed}:undefined});const result=saveTutorialProfile(storage,userId,next);setProfile(next);setError(result.error||'');return result;}
   function start(){if(!current())return;remember('started',0,[]);setStep(0);setPhase('guide');}
@@ -37,7 +47,10 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
     {phase==='configure'&&<>
       {profile.progress&&<><p>Saved reading state: {profile.status}.</p><button disabled={pending} onClick={()=>{if(!current())return;setStep(steps.findIndex(item=>item.id===profile.progress.stepId));setPhase('guide');}}>Resume guide</button></>}
       <fieldset disabled={pending}><legend>Your experience</legend>{TUTORIAL_LEVELS.map(level=><label key={level}><input type="radio" name="tutorial-level" checked={profile.level===level} onChange={()=>change({level})}/>{level[0].toUpperCase()+level.slice(1)}</label>)}</fieldset>
-      <fieldset disabled={pending}><legend>What are you trying to accomplish?</legend>{TUTORIAL_GOALS.map(goal=><label key={goal.id}><input type="checkbox" checked={profile.goals.includes(goal.id)} onChange={event=>change({goals:event.target.checked?[...profile.goals,goal.id]:profile.goals.filter(id=>id!==goal.id)})}/>{goal.label}</label>)}</fieldset>
+      <label>Search tutorial tasks <input type="search" value={taskQuery} onChange={event=>setTaskQuery(event.target.value)}/></label>
+      <fieldset disabled={pending}><legend>What are you trying to accomplish?</legend>{matchingGoals.map(goal=><label key={goal.id}><input type="checkbox" checked={profile.goals.includes(goal.id)} onChange={event=>change({goals:event.target.checked?[...profile.goals,goal.id]:profile.goals.filter(id=>id!==goal.id)})}/>{goal.label}</label>)}</fieldset>
+      {!matchingGoals.length&&<p>No tutorial tasks match this search.</p>}
+      {taskQuery&&<p>{profile.goals.filter(id=>!matchingGoals.some(goal=>goal.id===id)).length} selected goals outside this search remain selected.</p>}
       <label>Workspace layout <select disabled={pending} value={profile.layout} onChange={event=>change({layout:event.target.value})}><option value="keep">Keep current layout ({currentLayout==='studio'?'Studio':'Immersive'})</option><option value="studio">Studio</option><option value="immersive">Immersive</option></select></label>
       <p>Apply setup and start guide, Read guide without applying setup, or Skip tutorial saves your choices for your account on this device when browser storage is available. Choice edits and Reset tutorial choices are temporary until one of those actions; closing alone does not save them.</p>
       <button disabled={pending||!profile.goals.length} onClick={()=>{if(current())setPhase('preview');}}>Preview setup</button>
@@ -52,8 +65,11 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
       <button disabled={pending} onClick={start}>Read guide without applying setup</button>
     </>}
     {phase==='guide'&&<>
-      <div role="status" aria-live="polite"><p>Step {step+1} of {steps.length}</p><h3>{currentStep?.title}</h3><p>{currentStep?.guidance?.lead??currentStep?.body}</p></div>
-      {currentStep?.guidance&&<details key={`${profile.level}:${currentStep.id}`} open={currentStep.guidance.detailsOpen}><summary>Detailed explanation and safeguards (optional)</summary><p>{currentStep.body}</p></details>}
+      <label>Search selected guide steps <input type="search" value={taskQuery} onChange={event=>setTaskQuery(event.target.value)}/></label>
+      {taskQuery&&<nav aria-label="Matching guide steps">{matchingSteps.map(item=><button key={item.id} onClick={()=>{if(!current())return;remember('started',steps.indexOf(item));setStep(steps.indexOf(item));}}>Read step: {item.title}</button>)}{!matchingSteps.length&&<p>No selected guide steps match this search.</p>}</nav>}
+      <div role="status" aria-live="polite"><p>Step {step+1} of {steps.length}</p><h3>{currentStep?.title}</h3><p>{describe(currentStep?.guidance?.lead??currentStep?.body)}</p></div>
+      {currentStep?.guidance&&<details key={`${profile.level}:${currentStep.id}`} open={currentStep.guidance.detailsOpen}><summary>Detailed explanation and safeguards (optional)</summary><p>{describe(currentStep.body)}</p></details>}
+      {taskCommands&&<nav aria-label="Open this task in the workspace"><p>Open a task to minimize this guide and use its existing controls. Opening does not run an analysis or apply scientific settings.</p>{tutorialTaskCommands(currentStep).map(commandId=><WorkspaceCommandButton key={commandId} commandId={commandId} commands={taskCommands}/>)}</nav>}
       <p>You perform each task in the workspace. Advancing this guide marks reading progress only.</p>
       <button disabled={pending||step===0} onClick={()=>move(Math.max(0,step-1))}>Previous step</button>
       {step<steps.length-1?<button onClick={()=>move(step+1)}>Next step</button>:<button onClick={()=>{if(!current())return;remember('completed',step,steps.map(item=>item.id));setPhase('complete');}}>Finish guide</button>}

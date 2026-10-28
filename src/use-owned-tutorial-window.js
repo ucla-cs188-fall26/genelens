@@ -6,9 +6,10 @@ import {createOrdinarySurfaceFocus} from './ordinary-surface-focus.js';
 export function useOwnedTutorialWindow({owner,isCurrent,modalOpen=false,rootRef}){
  const incarnation=useMemo(()=>({}),[owner]),committed=useRef(null),intent=useRef(null);
  const focusRef=useRef(null),surfaceRef=useRef(null),returnFocus=useRef(null),[state,setState]=useState(null);
+ const usedHandoff=useRef(null);
  const owns=()=>{try{return owner!=null&&committed.current?.incarnation===incarnation&&committed.current.isCurrent?.()===true;}catch{return false;}};
  useLayoutEffect(()=>{
-  const value={incarnation,isCurrent,modalOpen};committed.current=value;
+  const value={incarnation,isCurrent,modalOpen,state};committed.current=value;
   const token=intent.current;
   if(state?.incarnation===incarnation&&state.token===token&&!token.consumed){
    // Another dialog owns focus now. Do not save a surprise delayed focus request.
@@ -39,12 +40,25 @@ export function useOwnedTutorialWindow({owner,isCurrent,modalOpen=false,rootRef}
   if(returnFocus.current?.incarnation===incarnation)returnFocus.current.controller.restore('tutorial');
   intent.current=null;setState(null);
  }
+ function handoff(action){
+  const expected=state?.token;
+  if(!owns()||committed.current?.modalOpen||committed.current?.state!==state||usedHandoff.current===state||!expected||intent.current!==expected||state.collapsed||typeof action!=='function')return {executed:false,reason:'Expand the current tutorial before opening a task.'};
+  usedHandoff.current=state;
+  let result;try{result=action();}catch(error){usedHandoff.current=null;throw error;}
+  const accepted=result?.executed===true&&result.value!==false;
+  if(!accepted)usedHandoff.current=null;
+  if(accepted&&owns()&&intent.current===expected){
+   // Yield to the destination's existing focus route, without restoring the opener.
+   setState(value=>value?.token===expected?{...value,collapsed:true}:value);
+  }
+  return result;
+ }
  function toggle(){
   const expected=state?.token;if(!owns()||!expected||intent.current!==expected)return;
   setState(value=>value?.token===expected?{...value,collapsed:!value.collapsed}:value);
  }
  let visible=false;try{visible=owner!=null&&state?.incarnation===incarnation&&intent.current===state.token&&isCurrent?.()===true;}catch{}
- return {visible,collapsed:visible&&state.collapsed===true,open,close,toggle,focusRef,surfaceRef};
+ return {visible,collapsed:visible&&state.collapsed===true,open,close,toggle,handoff,focusRef,surfaceRef};
 }
 function focusable(node){
  try{

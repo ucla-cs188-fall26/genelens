@@ -83,9 +83,9 @@ test('actual integration preserves bodies and puts optional details outside the 
  const component=await readFile(new URL('../src/AdaptiveTutorial.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../shared/adaptive-tutorial.js',import.meta.url),'utf8'),module=await readFile(new URL('../shared/tutorial-skill-guidance.js',import.meta.url),'utf8');
  assert.match(source,/id,goal,title,body,\.\.\.\(guidance\?\{guidance\}:\{\}\)/);
  assert.match(component,/currentStep\?\.guidance\?\.lead\?\?currentStep\?\.body/);
- assert.match(component,/<p>\{currentStep\?\.guidance\?\.lead\?\?currentStep\?\.body\}<\/p><\/div>\r?\n\s*\{currentStep\?\.guidance&&<details/,'The live announcement closes before the optional details in both LF and CRLF checkouts');
+ assert.match(component,/<p>\{describe\(currentStep\?\.guidance\?\.lead\?\?currentStep\?\.body\)\}<\/p><\/div>\r?\n\s*\{currentStep\?\.guidance&&<details/,'The live announcement closes before the optional details in both LF and CRLF checkouts');
  assert.ok(component.includes('key={`${profile.level}:${currentStep.id}`}'));
  assert.ok(component.includes('open={currentStep.guidance.detailsOpen}'));
- assert.ok(component.includes('<summary>Detailed explanation and safeguards (optional)</summary><p>{currentStep.body}</p>'));
+ assert.ok(component.includes('<summary>Detailed explanation and safeguards (optional)</summary><p>{describe(currentStep.body)}</p>'));
  assert.doesNotMatch(module,/\b(?:fetch|Worker|setTimeout|setInterval|localStorage|sessionStorage|document|window)\s*(?:\(|\.)/);assert.doesNotMatch(module,/^import\s/m);
 });

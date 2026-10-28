@@ -38,6 +38,8 @@
 .tutorial-window p { margin: 10px 0; }
 .tutorial-window fieldset { display: grid; gap: 8px; margin: 12px 0; border: 1px solid #64707e; padding: 10px; }
 .tutorial-window label { display: flex; align-items: center; gap: 8px; }
+.tutorial-window label:has(input[type='search']) { flex-wrap: wrap; }
+.tutorial-window input[type='search'] { width: 100%; min-width: 0; box-sizing: border-box; }
 .tutorial-window input[type='checkbox'], .tutorial-window input[type='radio'] { width: 18px; height: 18px; flex-shrink: 0; }
 .tutorial-window button { min-height: 32px; padding: 6px 9px; margin: 3px; white-space: normal; }
 .tutorial-window select { max-width: 100%; padding: 6px; }
