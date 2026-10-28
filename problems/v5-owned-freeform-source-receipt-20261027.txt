@@ -1,0 +1,40 @@
+V5 original viewport sketch source checkpoint, 2026-10-27
+
+Source commit 439a2b80 follows the remote notice chain ec1fb7fe.
+Original freeformAnnotation and removeFreeformAnnotation now use the actual typed
+native POST ACK and authenticated causal event GET constructors, controller,
+transport, same-actor echo barrier, and bounded socket notice protocol.
+This is source verification; no browser/server/build/native run was performed.
+
+All original schemas, 2-1024 normalized points, 200-stroke limit, full raw ACK
+unknown metadata and inverse fields remain unchanged. The shared immutable reducer
+preserves unrelated scientific aliases for these two original action types.
+Complete roster, generated point-array/anchor/header row, enumeration and scratch
+grants precede the original applyAction. No source object registrar is introduced.
+Per-generated-row physical leases survive inherited VIEW heads and retire on actual
+removal only after the final acquired old reader releases. Current roster metadata
+is separately funded; obsolete roster heads are not accumulated.
+
+Genuine old source RED: v5-owned-freeform-genuine-red-20261027-b.log,
+0 PASS / 2 FAIL, 139.4143 ms. Local producer missing and actual remote native event
+unsupported. Earlier harness-only failures were corrected before this evidence.
+
+Final source verification: 16 files, 210 PASS, 1074.2966 ms.
+Audit: D:/BioLens-Verification-Archive/audits/v5-owned-freeform-final-source-20261027.log
+Command:
+node --test tests/owned-event-notice.test.js tests/owned-event-notice-control.test.js tests/workspace-owned-event-controller.test.js tests/workspace-owned-event-read.test.js tests/owned-workspace-view-action.test.js tests/owned-workspace-publication.test.js tests/workspace-publication-controller.test.js tests/workspace-session-lifecycle.test.js tests/workspace-transport-factory.test.js tests/workspace-socket-handoff.test.js tests/workspace-document-routes.test.js tests/workspace-durable-final-send.test.js tests/workspace-request-access.test.js tests/evidence-resource-governor.test.js tests/evidence-resource-ledger.test.js tests/workspace-mutation-routes.test.js
+
+Proof includes actual local/peer native controller create/remove with all1024
+points, every serialized output shape field bounded, clone rejection, original
+server ACK header and idempotent durable save, own pending echo/lost HTTP semantics,
+and held old-reader removal releasing more than50000 bytes only on final release.
+An actual output-capacity waiter proves no derived publication or original reducer
+result appears before the complete output grant; abort refunds all derived debits.
+The real server/socket/native/controller/transport composition additionally covers
+100 mixed sketch-create/remove and original four supported types: two notices,
+100 consecutive event GETs and zero replacement saved GET after initial sync.
+
+Remaining origins: ordinary annotation update/remove/restore, member updates,
+other scientific mutation families, draft/history source producers. Original
+all-origin/native/performance release gates are still required; this checkpoint
+does not claim V5 completion or browser acceptance.
