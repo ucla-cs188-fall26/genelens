@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test';
+const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+// Actual App/search/keyboard and real workspace API. Only suggestion metadata is
+// declared SIMULATED; this is not provider coverage or latency certification.
+for(const layout of ['studio','immersive'])for(const width of [1440,390])test(`${layout} ${width}: keyboard-active genome search result stays visible without navigating until Enter`,async({page},testInfo)=>{
+ await page.setViewportSize({width,height:900});
+ const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED search reveal'}}));
+ work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:'custom',chrom:'search-target',start:0,sequence:'ACGT'.repeat(40),source:'SIMULATED',tracks:[]}}}))).workspace;
+ await page.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));},{actor:user.id,id:work.id,layout});
+ const searches=[],browse=[],errors=[];
+ await page.route('**/api/genome/custom/search?**',route=>{const query=new URL(route.request().url()).searchParams.get('q');searches.push(query);return route.fulfill({json:Array.from({length:16},(_,index)=>({name:`SIMULATED ${query} ${index}`,chrom:'search-target',start:index*4,end:index*4+3,source:'SIMULATED controlled search metadata',description:'Declared search identity with a long description to exercise the bounded suggestions list without replacing the working construct.'}))});});
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname===`/api/workspaces/${work.id}/events`){const body=request.postDataJSON();if(body.type==='browse')browse.push(body.payload);}});
+ const read=()=>page.request.get(`/api/workspaces/${work.id}`).then(json);
+ await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');
+ const input=page.getByRole('combobox',{name:'Search genome',exact:true}),list=page.getByRole('listbox',{name:'',exact:true}),options=page.locator('#genome-suggestions [role="option"]');await input.fill('target');await expect(options).toHaveCount(16);
+ const originalView=(await read()).state.view,documentScroll=await page.evaluate(()=>({x:scrollX,y:scrollY}));expect(await list.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);
+ const visible=()=>list.evaluate(element=>{const row=element.querySelector('[aria-selected="true"]');if(!row)return false;const bounds=element.getBoundingClientRect(),box=row.getBoundingClientRect(),top=bounds.top+element.clientTop;return box.top>=top-.5&&box.bottom<=top+element.clientHeight+.5;});
+ await input.press('ArrowUp');await expect(input).toHaveAttribute('aria-activedescendant','genome-suggestion-15');await expect.poll(visible).toBe(true);await expect(input).toBeFocused();expect(await page.evaluate(()=>({x:scrollX,y:scrollY}))).toEqual(documentScroll);expect((await read()).state.view).toEqual(originalView);expect(browse).toEqual([]);
+ await testInfo.attach('keyboard-active-final-search-row',{body:await page.screenshot(),contentType:'image/png'});
+ await input.press('ArrowDown');await expect(input).toHaveAttribute('aria-activedescendant','genome-suggestion-0');await expect.poll(visible).toBe(true);
+ await input.dispatchEvent('compositionstart');await input.press('ArrowUp');await expect(input).toHaveAttribute('aria-activedescendant','genome-suggestion-0');await input.dispatchEvent('compositionend',{data:'target'});expect(browse).toEqual([]);
+ await input.press('Escape');await expect(options).toHaveCount(0);await expect(input).toHaveValue('target');await expect(input).toBeFocused();
+ await input.fill('target2');await expect(options).toHaveCount(16);await input.press('ArrowUp');await expect.poll(visible).toBe(true);expect(browse).toEqual([]);await input.press('Enter');await expect.poll(()=>browse.length).toBe(1);await expect.poll(async()=>(await read()).state.browseLocation?.start).toBe(60);await expect(input).toHaveValue('');
+ const final=await read();for(const key of ['sequence','reference','sequenceRevision','annotations','tracks'])expect(final.state[key]).toEqual(work.state[key]);expect(searches).toEqual(['target','target2']);expect(errors).toEqual([]);
+ await testInfo.attach('search-reveal-scope',{body:JSON.stringify({layout,width,declaredSuggestionMetadata:true,browseCount:browse.length,unchangedScience:true,errors}),contentType:'application/json'});
+});
