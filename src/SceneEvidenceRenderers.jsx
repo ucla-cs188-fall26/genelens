@@ -1,3 +1,4 @@
+import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {useEvidencePins} from './evidence-pin-context.js';
 import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from 'react';
 import {SceneOrdinarySurfaceContext} from './scene-ordinary-surface-context.js';
@@ -143,11 +144,11 @@ function TrackInstancesContent({ track,projectionGate, row, min, max, center, sp
       event.stopPropagation();const feature=track.features[event.instanceId];
       if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,trackLabel:track.label||track.id,source:track.source,units:track.units,signal:track.signal,minimumSignalMarker:track.signal?2:undefined,description:feature.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})});
     }} onPointerOut={()=>{if(automaticGateCurrent(gate))onHover(null);}}
-    onClick={event=>{
+    onClick={event=>{if(secondaryPointerActivation(event))return;
       if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
       const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>bindSelectedEvidenceRecord({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},track));
-      if(feature&&automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},track),{world:event.point.toArray(),candidates:eligible,zoom:event.ctrlKey===true});
+      if(feature&&automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},track),{world:event.point.toArray(),candidates:eligible,zoom:framingActivation(event)});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
     <meshStandardMaterial color={primerPresentationColor(track,colors[track.kind]||colors.custom)} transparent opacity={.88}/>

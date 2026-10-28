@@ -37,7 +37,8 @@ const pins={
  // matrices, edit buffers and canonical contexts unchanged.
  // Reviewed additive committed enabled-layer observers and their props only;
  // original staged gates, transcript callbacks and all base effects retained.
- '../src/SceneMolecularRenderers.jsx':'21c8b8ba5a2c6c05acd872b84d1d2e03fa2b1f70',
+ '../src/SceneMolecularRenderers.jsx':'60ea7eebd09d9691cda9f0bb12e8ddbeddcd7e5b',
+ // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.

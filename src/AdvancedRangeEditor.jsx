@@ -1,3 +1,4 @@
+import {secondaryPointerActivation} from '../shared/platform-shortcuts.js';
 import {keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {selectionEdgeVector} from '../shared/selection-edge-pan.js';
 import {useSelectionEdgePan} from './use-selection-edge-pan.js';
@@ -141,7 +142,7 @@ export default function AdvancedRangeEditor({graphicalSelection,selectionSourceS
                                   ? "selected"
                                   : ""
                               }
-                              onClick={event=>{if(previewClick.current){previewClick.current=false;event.preventDefault();return;}if(!graphicalSelection||previewCurrent())onSelectRange({start:index,end:index+1});}}
+                              onClick={event=>{if(secondaryPointerActivation(event))return;if(previewClick.current){previewClick.current=false;event.preventDefault();return;}if(!graphicalSelection||previewCurrent())onSelectRange({start:index,end:index+1});}}
                             >
                               {b}
                             </button>

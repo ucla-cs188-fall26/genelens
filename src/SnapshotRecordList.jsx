@@ -1,3 +1,4 @@
+import {secondaryPointerActivation,framingActivation,framingGestureLabel} from '../shared/platform-shortcuts.js';
 ﻿import React,{useId,useInsertionEffect,useMemo,useRef,useState} from 'react';
 import {snapshotRecordIndex,snapshotRecordPage} from './snapshot-record-pages.js';
 
@@ -19,7 +20,7 @@ export default function SnapshotRecordList({inspection,onSelect,presentationOwne
    <p>Page {page+1} of {last+1} · {index.count?`${page*100+1}–${Math.min(index.count,(page+1)*100)} of ${index.count}`:'0 retained occurrences'}</p>
    <div><button disabled={page===0} onClick={()=>change({page:0})}>First result page</button><button disabled={page===0} onClick={()=>{if(page>0)change({page:page-1});}}>Previous result page</button><button disabled={page===last} onClick={()=>{if(page<last)change({page:page+1});}}>Next result page</button><button disabled={page===last} onClick={()=>change({page:last})}>Last result page</button></div>
    <ol start={page*100+1}>{rows.map(row=>{const feature=row.feature,canFrame=Number.isFinite(feature.start)&&Number.isFinite(feature.end)&&feature.end>=feature.start;return <li key={row.position}>
-    <button aria-describedby={`${description} ${description}-${row.position}`} title="Inspect original record; Ctrl-click to frame" onClick={event=>inspect(row,event?.ctrlKey===true)}>{feature.name} · {feature.start}–{feature.end} · {feature.strand}</button>
+    <button aria-describedby={`${description} ${description}-${row.position}`} title={"Inspect original record; "+framingGestureLabel()+" to frame"} onClick={event=>!secondaryPointerActivation(event)&&inspect(row,framingActivation(event))}>{feature.name} · {feature.start}–{feature.end} · {feature.strand}</button>
     <span id={`${description}-${row.position}`}>Source track {row.entry.track.name||row.entry.track.id||'identity unavailable'} · original occurrence {row.position+1}.</span>
     <button aria-label={`Frame original record ${row.position+1}`} aria-describedby={`${description} ${description}-${row.position}`} disabled={!canFrame} onClick={()=>{if(canFrame)inspect(row,true);}}>Frame</button>
     {!canFrame&&<span>Framing unavailable: no finite original interval.</span>}

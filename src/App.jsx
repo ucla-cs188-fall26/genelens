@@ -1,3 +1,4 @@
+import {secondaryPointerActivation,isAppleKeyboardPlatform,framingGestureLabel} from '../shared/platform-shortcuts.js';
 import {resolveSceneLevel} from '../shared/scene-level.js';
 import {useGenomicSelectionGesture} from './use-genomic-selection-gesture.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
@@ -1282,7 +1283,7 @@ export default function App() {
     })} onRotationChange={e=>{if(referenceIntent.isCurrent())updateView({rotation:Number(e.target.value)});}}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:state.syntheticReference?.unknownSequence,genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
-  const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>{navigationWheelHint(navigationPreferences)} · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
+  const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>{navigationWheelHint(navigationPreferences)} · {framingGestureLabel()}: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
   const workspaceMenubar=<WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
     resolveCommand={workspaceCommands.resolve} readCommand={workspaceCommands.readCommand}
     activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
@@ -1389,11 +1390,11 @@ export default function App() {
                     aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
                     onPointerMoveCapture={event => { scenePointer.current = { x: event.clientX, y: event.clientY };viewerPointer.current=genomeControlOwnsInput(event)?null:{x:event.clientX,y:event.clientY,owner:viewerNavigationOwner}; }}
                     onPointerLeave={()=>{viewerPointer.current=null;}}
-                    onContextMenu={event => {if(!genomeControlOwnsInput(event))event.preventDefault();}}
-                    onPointerDown={event => { if(genomeControlOwnsInput(event))return;if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY,ticket:contextMenuActions.capture() }; }}
+                    onContextMenu={event => {if(genomeControlOwnsInput(event))return;if(isAppleKeyboardPlatform(globalThis.navigator?.platform)&&event.ctrlKey){const start=contextGesture.current;contextGesture.current=null;if(!start||Math.hypot(event.clientX-start.x,event.clientY-start.y)<5)contextMenuActions.open({x:event.clientX,y:event.clientY,invoker:event.currentTarget,event,...(start?{ticket:start.ticket}:{})});}event.preventDefault();}}
+                    onPointerDown={event => { if(genomeControlOwnsInput(event))return;if (secondaryPointerActivation(event)) contextGesture.current = { x: event.clientX, y: event.clientY,ticket:contextMenuActions.capture() }; }}
                     onPointerUp={event => {
                       const start = contextGesture.current;
-                      if (!genomeControlOwnsInput(event)&&event.button === 2 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5)
+                      if (!genomeControlOwnsInput(event)&&event.button === 2 && !(isAppleKeyboardPlatform(globalThis.navigator?.platform)&&event.ctrlKey) && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5)
                         contextMenuActions.open({x:event.clientX,y:event.clientY,invoker:event.currentTarget,event,ticket:start.ticket});
                       contextGesture.current = null;
                     }}

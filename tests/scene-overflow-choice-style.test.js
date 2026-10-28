@@ -9,7 +9,7 @@ import {transform} from 'esbuild';
 
 const require=createRequire(import.meta.url);
 const source=await readFile(new URL('../src/SceneOverflowChoice.jsx',import.meta.url),'utf8');
-const isolated=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
+const isolated=source.replace("from '../shared/platform-shortcuts.js'",`from ${JSON.stringify(new URL('../shared/platform-shortcuts.js',import.meta.url).href)}`).replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
 const {code}=await transform(isolated,{loader:'jsx',format:'esm'});
 const {default:OverflowChoice}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 const records=Array.from({length:129},(_,index)=>({name:`Part ${index}`,start:index*4,end:index*4+2}));

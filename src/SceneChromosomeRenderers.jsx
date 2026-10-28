@@ -1,4 +1,5 @@
 import {useWorkingMacroRod,useWorkingMacroInstances} from './WorkingMacroLayerTiming.js';
+import {secondaryPointerActivation,framingActivation,framingGestureLabel} from '../shared/platform-shortcuts.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import React,{useRef,useState,useLayoutEffect,useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
@@ -23,7 +24,7 @@ function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,positio
     const start=Math.max(0,Math.min(size,from)),end=Math.max(start,Math.min(size,to));
     if(end<=start)return null;
     const center=((start+end)/2/size-.5)*length,width=Math.max(.025,(end-start)/size*length);
-    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...markAnnotationInspection(annotation,workspaceId),name:annotation.label||'Highlight',genome:state.genome,chrom,start:absoluteStart,end:absoluteEnd,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record,{resolveSaved:true});else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
+    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();const record={...markAnnotationInspection(annotation,workspaceId),name:annotation.label||'Highlight',genome:state.genome,chrom,start:absoluteStart,end:absoluteEnd,kind:"Annotation"};if(framingActivation(event))onFocusRecord?.(record,{resolveSaved:true});else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
   })}</group>;
 }
 function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,vertical=false,position=[0,0,.9],metadataAssembly=genome,onReferenceHighlight}) {
@@ -63,7 +64,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
         const origin=state.genome==='custom'?state.start:0;
         const geneStatus=atlasGenes[c.name]?.status==='ready'?`${atlasGenes[c.name].overview.truncated?'Partial · ':''}${atlasGenes[c.name].overview.genes.length} gene regions`:atlasGenes[c.name]?.status==='unavailable'?'Genes unavailable':state.genome==='custom'?'No reference genes':'Loading genes';
         const labelDescription=`${c.size.toLocaleString()} base pairs · ${geneStatus}`;
-        const choose=event=>{event.stopPropagation();onHover(null);if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:origin,end:origin+c.size,description:state.genome==='custom'?`Working construct · local project extent, not a reference chromosome · ${labelDescription}`:`${state.genome} · ${labelDescription} · Length-scaled schematic, not measured folding.`},{world:event.point?.toArray()||[x,y-2.05,0]});};
+        const choose=event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();onHover(null);if(framingActivation(event))onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:origin,end:origin+c.size,description:state.genome==='custom'?`Working construct · local project extent, not a reference chromosome · ${labelDescription}`:`${state.genome} · ${labelDescription} · Length-scaled schematic, not measured folding.`},{world:event.point?.toArray()||[x,y-2.05,0]});};
         return (
           <group
             key={c.name}
@@ -100,8 +101,8 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
             <ReferenceHighlightMarks workspaceId={workspaceId} state={state} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,.85]} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
             {interactionMode==="highlight"&&c.size>0&&<ReferenceHighlightSurface state={state} workspaceId={workspaceId} genome={state.genome} metadataAssembly={highlightChromosomeAssembly} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
             <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center" }}>
-              <button className="atlas-chromosome-label" aria-label={`Select ${c.name}`} aria-description={labelDescription} title={`${labelDescription}. Click to inspect; Ctrl-click to open chromosome. ${wheelHint}. Zoom in at this chromosome to open it`} onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer"}}><strong>{c.name.replace("chr", "")}</strong><span className="atlas-chromosome-size" style={{opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><span className="atlas-chromosome-status" style={{fontSize:10,opacity:.8}}>{geneStatus}</span></button>
-              {atlasGenes[c.name]?.status==='unavailable'&&<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();atlasGenes[c.name].retry?.();}}>Retry genes for {c.name}</button>}
+              <button className="atlas-chromosome-label" aria-label={`Select ${c.name}`} aria-description={labelDescription} title={`${labelDescription}. Click to inspect; ${framingGestureLabel()} to open chromosome. ${wheelHint}. Zoom in at this chromosome to open it`} onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer"}}><strong>{c.name.replace("chr", "")}</strong><span className="atlas-chromosome-size" style={{opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><span className="atlas-chromosome-status" style={{fontSize:10,opacity:.8}}>{geneStatus}</span></button>
+              {atlasGenes[c.name]?.status==='unavailable'&&<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();atlasGenes[c.name].retry?.();}}>Retry genes for {c.name}</button>}
             </Html>
           </group>
         );
@@ -139,7 +140,7 @@ export function ChromosomeGeneBands({ overview,onNavigate,onHover,onSelect }){
     onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:"Gene region",name:gene.name,start:gene.start,end:gene.end,
       description:`Annotated gene span · ${overview.track?.label||overview.track?.id||"UCSC annotation"}. Color encodes gene identity, not expression/activity. ${overview.identityColorPolicy?.meaning||''} Overlapping gene spans may occlude each other. ${overview.truncated?"Partial upstream annotation; missing observations are unknown.":""}`});}}
     onPointerOut={()=>onHover(null)}
-    onClick={event=>{event.stopPropagation();onHover(null);const gene=overview.genes[event.instanceId];if(gene){onSelect?.({...gene,kind:"genes"},{world:event.point.toArray()});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.max(1000,Math.round((gene.end-gene.start)*1.2)));}}}>
+    onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();onHover(null);const gene=overview.genes[event.instanceId];if(gene){onSelect?.({...gene,kind:"genes"},{world:event.point.toArray()});if(framingActivation(event))onNavigate?.(Math.round((gene.start+gene.end)/2),Math.max(1000,Math.round((gene.end-gene.start)*1.2)));}}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={.45}/>
   </instancedMesh>{overview.regionColors?.length>0&&<instancedMesh ref={border} args={[undefined,undefined,4000]} raycast={()=>null} userData={{diagnosticRole:'gene-identity-border'}}><boxGeometry args={[1,1,1]}/><meshBasicMaterial/></instancedMesh>}</>;
 }
@@ -159,7 +160,7 @@ export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
   return <instancedMesh ref={mesh} args={[undefined,undefined,summaries.length]} userData={{diagnosticRole:'working-gene-density-summary'}}
     onPointerOver={event=>{event.stopPropagation();const summary=summaries[event.instanceId];if(summary)onHover?.(summary);}}
     onPointerOut={()=>onHover?.(null)}
-    onClick={event=>{event.stopPropagation();const summary=summaries[event.instanceId];if(!summary)return;onHover?.(null);if(event.ctrlKey)onNavigate?.((summary.start+summary.end)/2,Math.max(12,(summary.end-summary.start)*2));else onSelect?.(summary,{world:event.point.toArray()});}}>
+    onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();const summary=summaries[event.instanceId];if(!summary)return;onHover?.(null);if(framingActivation(event))onNavigate?.((summary.start+summary.end)/2,Math.max(12,(summary.end-summary.start)*2));else onSelect?.(summary,{world:event.point.toArray()});}}>
     <boxGeometry args={[1,1,1]}/><meshBasicMaterial/>
   </instancedMesh>;
 }
@@ -178,15 +179,15 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
   const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;
   const overview=workingOverview||(chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom?chromosomeOverview:null);
   return <group>
-    <mesh ref={macroRod} rotation={[0,0,-Math.PI/2]} onClick={event=>{
+    <mesh ref={macroRod} rotation={[0,0,-Math.PI/2]} onClick={event=>{if(secondaryPointerActivation(event))return;
       event.stopPropagation();
       onHover(null);
       const local=event.object.worldToLocal(event.point.clone());
       const center=(project?state.start:0)+THREE.MathUtils.clamp((local.y+11)/22,0,1)*size;
-      if(event.ctrlKey)onNavigate?.(Math.round(center),Math.min(size,100000));
+      if(framingActivation(event))onNavigate?.(Math.round(center),Math.min(size,100000));
       else {const base=Math.max(origin,Math.min(origin+size-1,Math.floor(center)));onSelect?.({kind:"Chromosome region",name:state.chrom,start:base,end:base+1},{world:event.point.toArray()});}
     }} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: project?state.start:0, end: (project?state.start:0)+size,
-      description: project?`${size.toLocaleString()} base pairs · Working construct [${state.start}, ${state.start+size}) · local project extent, not a reference chromosome or measured folding.`:`${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Ctrl-click to explore a region.` })}
+      description: project?`${size.toLocaleString()} base pairs · Working construct [${state.start}, ${state.start+size}) · local project extent, not a reference chromosome or measured folding.`:`${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. ${framingGestureLabel()} to explore a region.` })}
       onPointerOut={() => onHover(null)}>
       <capsuleGeometry args={[.44,21.12,8,20]} />
       <meshStandardMaterial color="#8bbeb3" roughness={.35} metalness={.18} />
@@ -199,7 +200,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       const x=((gene.start+gene.end)/2-(overview.coordinateOrigin||0))/size*22-11;
       return <group key={project?gene.id:gene.name+gene.start} position={[x,0,0]}>
         <Line points={[[0,.5,.5],[0,1.15,.5]]} color="#8addbc" lineWidth={1}/>
-        <Html position={[0,1.35,.5]} center><button onClick={event=>{onSelect?.({...gene,kind:"genes"},{world:[x,1.35,.5]});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.min(100000,Math.max(1000,gene.end-gene.start+2000)));}} style={{fontSize:12,color:"#b8ead4",background:"#253d33",border:"1px solid #507764",padding:"2px 5px",borderRadius:3,cursor:"pointer"}}>{gene.name}</button></Html>
+        <Html position={[0,1.35,.5]} center><button onClick={event=>{if(secondaryPointerActivation(event))return;onSelect?.({...gene,kind:"genes"},{world:[x,1.35,.5]});if(framingActivation(event))onNavigate?.(Math.round((gene.start+gene.end)/2),Math.min(100000,Math.max(1000,gene.end-gene.start+2000)));}} style={{fontSize:12,color:"#b8ead4",background:"#253d33",border:"1px solid #507764",padding:"2px 5px",borderRadius:3,cursor:"pointer"}}>{gene.name}</button></Html>
       </group>;
     })}
     {project?<Line points={[[-11,-.85,.2],[-11,-1.02,.2],[11,-1.02,.2],[11,-.85,.2]]} color="#f3b776" lineWidth={2}/>:<mesh position={[marker, 0, .5]}>
@@ -219,8 +220,8 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       </group>;
     })}
     <Html position={[0, -3, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>
-      {!project&&chromosomeOverviewStatus==='failed'&&<span role="status">Gene annotation read failed; evidence unavailable. {chromosomeOverviewError}<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();onRetryChromosomeOverview?.();}}>Retry chromosome genes</button></span>}
-      Ctrl-click chromosome to explore · {project?'orange bracket: opened working DNA':'orange marker: opened DNA locus'} · schematic, not physical folding
+      {!project&&chromosomeOverviewStatus==='failed'&&<span role="status">Gene annotation read failed; evidence unavailable. {chromosomeOverviewError}<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();onRetryChromosomeOverview?.();}}>Retry chromosome genes</button></span>}
+      {framingGestureLabel()} chromosome to explore · {project?'orange bracket: opened working DNA':'orange marker: opened DNA locus'} · schematic, not physical folding
       <br/><span style={{display:"block",textAlign:"center",marginTop:8,color:"#8acfb6"}}>
         {overview?.genes?.length?`${overview.truncated?"PARTIAL · ":""}Colored regions: annotated gene spans · color = gene identity, not expression · neutral = no displayed annotation`:project?"No displayed working gene annotation; neutral does not imply absent genes":overview?`${overview.truncated?'PARTIAL · ':''}0 returned gene regions; neutral rod does not imply absent genes`:chromosomeOverviewStatus==='failed'?"Gene annotation unavailable; neutral rod does not imply absent genes":chromosomeOverviewStatus==='pending'?"Loading chromosome gene annotation; neutral rod does not imply absent genes":"Gene annotation overview unavailable; neutral rod does not imply absent genes"}
         {overview?.warnings?.map((warning,index)=><span key={index} style={{display:'block'}}>{warning}</span>)}

@@ -1,4 +1,5 @@
 import {useWorkingMacroInstances} from './WorkingMacroLayerTiming.js';
+import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import React,{useLayoutEffect,useRef,useMemo,useCallback} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -47,14 +48,14 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
   return <group><instancedMesh ref={mesh} args={[undefined,undefined,overview.genes.length]} userData={{diagnosticRole:'atlas-gene-region',trackId:overview.track?.id,recordIds:overview.genes.map(gene=>gene.name),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
     onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:'Gene region',chrom:overview.chrom,genome:overview.genome,description:`${overview.track?.label||'Gene annotation'} · gene identity colors, not expression. ${overview.identityColorPolicy?.meaning||''} ${overview.truncated?'Partial annotation; unobserved regions are unknown.':''}`});}}
     onPointerOut={()=>onHover(null)}
-    onClick={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];onHover(null);if(event.ctrlKey)onChromosome(chromosome);else if(gene)onSelect?.({...gene,kind:'genes',chrom:overview.chrom,genome:overview.genome},{world:event.point.toArray()});}}>
+    onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();const gene=overview.genes[event.instanceId];onHover(null);if(framingActivation(event))onChromosome(chromosome);else if(gene)onSelect?.({...gene,kind:'genes',chrom:overview.chrom,genome:overview.genome},{world:event.point.toArray()});}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={.45}/>
   </instancedMesh>
   {overview.regionColors?.length>0&&<instancedMesh ref={border} args={[undefined,undefined,overview.genes.length]} raycast={()=>null} userData={{diagnosticRole:'gene-identity-border'}}><boxGeometry args={[1,1,1]}/><meshBasicMaterial/></instancedMesh>}
   {summaries.length>0&&<instancedMesh ref={density} args={[undefined,undefined,summaries.length]} userData={{diagnosticRole:'atlas-gene-density-summary',trackId:overview.track?.id,recordIds:summaries.map(summary=>summary.id),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
     onPointerOver={event=>{event.stopPropagation();const summary=summaries[event.instanceId];if(summary)onHover(summary);}}
     onPointerOut={()=>onHover(null)}
-    onClick={event=>{event.stopPropagation();onHover(null);const summary=summaries[event.instanceId];if(event.ctrlKey)onChromosome(chromosome);else if(summary)onSelect?.(summary,{world:event.point.toArray(),candidates:[...new Set(event.intersections.filter(hit=>hit.object===event.object).map(hit=>hit.instanceId))].map(index=>summaries[index]).filter(Boolean)});}}>
+    onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();onHover(null);const summary=summaries[event.instanceId];if(framingActivation(event))onChromosome(chromosome);else if(summary)onSelect?.(summary,{world:event.point.toArray(),candidates:[...new Set(event.intersections.filter(hit=>hit.object===event.object).map(hit=>hit.instanceId))].map(index=>summaries[index]).filter(Boolean)});}}>
     <boxGeometry args={[1,1,1]}/><meshBasicMaterial/>
   </instancedMesh>}</group>;
 }

@@ -1,3 +1,4 @@
+import {framingGestureLabel} from '../shared/platform-shortcuts.js';
 import React from 'react';
 
 // Display facts only. Counts, source ownership and inspection stay with callers.
@@ -8,7 +9,7 @@ export default function TranscriptContextHelp({models,displayedModels,parts,geom
   <p>{models} transcript annotations overlap the current locus; {displayedModels} are selected for 3D.</p>
   <p>Loaded annotations are not recalculated from DNA edits. A limit on 3D boxes does not mean source parts are absent.</p>
   {pending?<p>Full transcript part counts: {state}. Missing counts do not establish absent annotation.</p>:<p>{geometryParts} of {parts} intersecting parts selected as 3D boxes.</p>}
-  <p>Ordinary inspection keeps the camera in place. Ctrl-click or use the Inspector's Focus button to frame verified source coordinates when framing is available.</p>
+  <p>Ordinary inspection keeps the camera in place. {framingGestureLabel()} or use the Inspector's Focus button to frame verified source coordinates when framing is available.</p>
   {external&&<p>These controls are shown outside the 3D viewport because it has no clear space for them.</p>}
  </details>;
 }

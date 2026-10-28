@@ -1,4 +1,5 @@
 import NavigationLayerTiming from './NavigationLayerTiming.jsx';
+import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import NavigationBaseTiming from './NavigationBaseTiming.jsx';
 import React,{useContext,useMemo,useRef,useState,useLayoutEffect} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
@@ -71,7 +72,7 @@ function GeneStructure({navigationMeasurement,navigationLayerReaders,state,view,
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
       return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
-        <mesh onClick={event=>{event?.stopPropagation?.();onSelect({...markAnnotationInspection(annotation,workspaceId),start:annotation.start+state.start,end:annotation.end+state.start,kind:"Annotation"},{zoom:event?.ctrlKey===true});}}><boxGeometry args={[Math.max(.05,x(end)-x(start)),.14,.4]}/><meshStandardMaterial color={annotation.color||"#f3b776"}/></mesh>
+        <mesh onClick={event=>{if(secondaryPointerActivation(event))return;event?.stopPropagation?.();onSelect({...markAnnotationInspection(annotation,workspaceId),start:annotation.start+state.start,end:annotation.end+state.start,kind:"Annotation"},{zoom:framingActivation(event)});}}><boxGeometry args={[Math.max(.05,x(end)-x(start)),.14,.4]}/><meshStandardMaterial color={annotation.color||"#f3b776"}/></mesh>
         <Html position={[0,.3,.5]} center style={{pointerEvents:"none",fontSize:11,color:annotation.color||"#f3b776",whiteSpace:"nowrap"}}>{annotation.label||annotation.name||"Annotation"}</Html>
       </group>;
     })}
@@ -211,7 +212,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   const interaction={onPointerOver:(event)=>{event.stopPropagation();const selected=feature(event);if(selected)onHover(selected);},
     onPointerOut:()=>onHover(null),
     onPointerDown:event=>{
-      if(interactionMode!=="select"||!detailed||event.button!==0)return;
+      if(secondaryPointerActivation(event)||interactionMode!=="select"||!detailed||event.button!==0)return;
       event?.stopPropagation?.();
       const point=points[Math.floor(event.instanceId/2)];
       const offset=point?Math.floor(point.coord)-editableStart:-1;
@@ -372,7 +373,7 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
                   });
                 }}
                 onPointerOut={() => onHover(null)}
-                onClick={(e) => {
+                onClick={(e) => {if(secondaryPointerActivation(e))return;
                   e.stopPropagation();
                   onSelect({
                     kind: "CRISPR guide",
@@ -381,7 +382,7 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
                     end: geometry.site.end,
                     description: binding,
                     details: g,
-                  },{zoom:e.ctrlKey===true});
+                  },{zoom:framingActivation(e)});
                 }}
               >
                 <mesh
@@ -451,14 +452,14 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
               2.8,
               0,
             ]}
-            onClick={event => {
+            onClick={event => {if(secondaryPointerActivation(event))return;
               event?.stopPropagation?.();
               onSelect({
                 ...markAnnotationInspection(a,workspaceId),
                 start: a.start + state.start,
                 end: a.end + state.start,
                 kind: "Annotation",
-              },{zoom:event?.ctrlKey===true});
+              },{zoom:framingActivation(event)});
             }}
           >
             <boxGeometry

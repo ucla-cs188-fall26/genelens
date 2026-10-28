@@ -1,3 +1,4 @@
+import {secondaryPointerActivation,isAppleKeyboardPlatform} from '../shared/platform-shortcuts.js';
 import {useInsertionEffect,useLayoutEffect,useRef,useState} from 'react';
 
 /** App-owned popup admission and field handoff; scientific callbacks stay owned
@@ -18,7 +19,7 @@ export function useWorkspaceContextMenu({position,setPosition,owner,rootRef,read
  useInsertionEffect(()=>()=>{active.current=null;returnTicket.current=null;pending.current=null;epoch.current++;},[]);
  function capture(){try{const entry=committed.current,root=entry?.rootRef.current;if(!entry||entry.owner!==owner||!root||root.isConnected===false||entry.isCurrent()!==true)return null;const context=entry.readContext();if(!context)return null;const ticket={owner,root,context,intent:entry.captureIntent()};return baseCurrent(ticket)?ticket:null;}catch{return null;}}
  function open({x,y,invoker,event,ticket=capture()}){
-  if(event?.defaultPrevented||event?.isComposing||event?.nativeEvent?.isComposing||event?.keyCode===229||event?.ctrlKey||event?.metaKey||event?.altKey||!Number.isFinite(x)||!Number.isFinite(y)||!ticket||!baseCurrent(ticket)||!ticket.root.contains(invoker)||invoker?.isConnected===false)return false;
+  if(event?.defaultPrevented||event?.isComposing||event?.nativeEvent?.isComposing||event?.keyCode===229||event?.ctrlKey&&!(isAppleKeyboardPlatform(globalThis.navigator?.platform)&&secondaryPointerActivation(event))||event?.metaKey||event?.altKey||!Number.isFinite(x)||!Number.isFinite(y)||!ticket||!baseCurrent(ticket)||!ticket.root.contains(invoker)||invoker?.isConnected===false)return false;
   cancelPreparation();returnTicket.current=null;const next={...ticket,position:{x,y},invoker};active.current=next;committed.current.setPosition(next.position);return true;
  }
  function close(metadata){const expected=metadata?.expectedPosition;if(!expected)return false;const ticket=active.current;if(ticket?.position===expected){returnTicket.current=['escape','close'].includes(metadata.reason)?ticket:null;active.current=null;}committed.current?.setPosition(current=>current===expected?null:current);return true;}

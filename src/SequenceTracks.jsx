@@ -1,3 +1,4 @@
+import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {selectionEdgeVector,boundedSelectionPan} from '../shared/selection-edge-pan.js';
 import {useSelectionEdgePan} from './use-selection-edge-pan.js';
 import {useGenomicGesturePreview} from './use-genomic-selection-gesture.js';
@@ -36,7 +37,7 @@ function ExonOmissionDetails({track,items,onSelect}){
     <p>Source track {track.id} · {track.source||'source not supplied'} · version {declaredSourceVersion(track)??'not supplied'}</p>
     <p>Display budget only, not absent exons. Inspect an original gene for all source intervals.</p>
     <ul style={{maxHeight:220,overflowY:'auto',overflowWrap:'anywhere'}}>{items.map(({feature,count})=>{const anchor=recordReferenceAnchor(feature);return <li key={transcriptSourceIdentity(feature)}>
-      <button type="button" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();if(automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:track.kind,track:track.id,url:track.url},track),{zoom:event.ctrlKey===true});}} onKeyDown={event=>event.stopPropagation()}>
+      <button type="button" onPointerDown={event=>event.stopPropagation()} onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();if(automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:track.kind,track:track.id,url:track.url},track),{zoom:framingActivation(event)});}} onKeyDown={event=>event.stopPropagation()}>
         {transcriptDisplayLabel({...feature,track:feature.track||track.id})} · {anchor?`${anchor.assembly} ${anchor.contig}:${anchor.start+1}–${anchor.end} (source interval)`:`${feature.start+1}–${feature.end} (display interval)`}: {count} in-view exons · 128 displayed · {count-128} omitted
       </button>
     </li>;})}</ul>
@@ -262,7 +263,7 @@ function SequenceTracks({
                     ...(strand==='-'?{description:`Reverse-complement display of canonical source base ${b}. Canonical interval is unchanged.`}:{}),
                     domain:sourceAt(p)||'unresolved',genome:workingAt(p)?state.genome:data.genome,chrom:workingAt(p)?state.chrom:data.chrom,
                     ...(sourceAt(p)==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:data.genome,contig:data.chrom,start:p,end:p+1}}:{})
-                  },{zoom:event.ctrlKey===true})
+                  },{zoom:framingActivation(event)})
                 }
               >
                 {displayBase??'·'}
@@ -285,8 +286,8 @@ function SequenceTracks({
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
               title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
-              select:event=>projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({...f,kind:t.kind,track:t.id,url:t.url,description},t),{zoom:event?.ctrlKey===true}),
-              keyboardSelect:event=>projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({...f,kind:t.kind,track:t.id,url:t.url},t),{zoom:event?.ctrlKey===true}),
+              select:event=>!secondaryPointerActivation(event)&&projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({...f,kind:t.kind,track:t.id,url:t.url,description},t),{zoom:framingActivation(event)}),
+              keyboardSelect:event=>!secondaryPointerActivation(event)&&projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({...f,kind:t.kind,track:t.id,url:t.url},t),{zoom:framingActivation(event)}),
               hover:()=>projection.isCurrent()&&onHover({...f,kind:t.kind,track:t.id,description}),
               unhover:()=>projection.isCurrent()&&onHover(null)};
           });
@@ -330,7 +331,7 @@ function SequenceTracks({
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
                         const feature={...f,kind:"Exon",name:`${f.name} · exon ${exon.start+1}–${exon.end}`,start:exon.start,end:exon.end,track:t.id,description:"Reference exon interval; representative annotated transcript. DNA edits do not recompute this model."};
                         return <rect key={exon.start} data-exon="true" x={interval(start,end).x} y={y+4} width={Math.max(.8,interval(start,end).width)} height="10" fill={TRACK_COLORS.genes}
-                          onPointerOver={event=>{event.stopPropagation();if(projection.isCurrent())onHover(feature);}} onClick={event=>{event.stopPropagation();if(projection.isCurrent())onSelect(bindSelectedEvidenceRecord({...feature,url:t.url},t),{zoom:event.ctrlKey});}}/>;
+                          onPointerOver={event=>{event.stopPropagation();if(projection.isCurrent())onHover(feature);}} onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();if(projection.isCurrent())onSelect(bindSelectedEvidenceRecord({...feature,url:t.url},t),{zoom:framingActivation(event)});}}/>;
                       })}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{axis.arrow(f.strand)}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
@@ -384,14 +385,14 @@ function SequenceTracks({
             <g
               key={`${a.id}:${a.fragmentIndex}`}
               onClick={event =>
-                onSelect({
+                !secondaryPointerActivation(event)&&onSelect({
                   ...markAnnotationInspection(a,workspaceId),
                   name: a.label,
                   kind: "Annotation",
                   start: a.start + state.start,
                   end: a.end + state.start,
                   ...(a.anchor?.domain === 'reference' ? { referenceStart:a.anchor.start,referenceEnd:a.anchor.end,assembly:a.anchor.assembly,chrom:a.anchor.contig } : {}),
-                },{zoom:event.ctrlKey===true})
+                },{zoom:framingActivation(event)})
               }
             >
               <rect

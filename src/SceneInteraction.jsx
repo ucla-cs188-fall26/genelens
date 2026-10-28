@@ -1,3 +1,4 @@
+import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {selectionEdgeVector,boundedSelectionPan} from '../shared/selection-edge-pan.js';
 import {readScenePan} from '../shared/viewer-navigation.js';
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -225,7 +226,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       setHighlightUI(reason?{status:'cancelled',reason}:null);
     }
     function beginHighlight(event){
-      const data=latest.current;if(data.interactionMode!=='highlight'||event.ctrlKey||event.button!==0||event.target!==canvas)return false;
+      const data=latest.current;if(data.interactionMode!=='highlight'||framingActivation(event)||secondaryPointerActivation(event)||event.button!==0||event.target!==canvas)return false;
       if(data.readOnly)return true;
       const owner=highlightOwner();if(!owner?.isLive||!owner.canEdit)return true;
       let pick=surfacePick(event),referenceFallback=null,sourceStart=data.state.start;
@@ -354,17 +355,18 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }
     }
     function down(event) {
+      if(secondaryPointerActivation(event)&&event.button!==2)return;
       if(touchDown(event))return;
       const data = latest.current;
       if(beginHighlight(event))return;
-      if(data.interactionMode==='highlight'&&!event.ctrlKey)return;
+      if(data.interactionMode==='highlight'&&!framingActivation(event))return;
       // Broad Ctrl picks belong to the actual chromosome/evidence renderer.
       // Highlight is enabled at every LOD, but sequence-plane mathematics is not.
-      if(event.ctrlKey&&data.sceneLevel!=='sequence')return;
+      if(framingActivation(event)&&data.sceneLevel!=='sequence')return;
       if(event.target!==canvas)return;
       if(event.button!==0){if(!gesture.current)delegateControl(event);return;}
       if (gesture.current) { release(undefined,true); return; }
-      if(event.ctrlKey){
+      if(framingActivation(event)){
         // Exact framing is navigation, including readonly/history inspection.
         // The production sequence layer disables authoring in those contexts.
         if(!data.enabled&&!data.readOnly)return;

@@ -56,3 +56,7 @@ test('scientific gate reentry into a meaningful filter intent cannot dispatch ol
   const current=await render({});await act(async()=>current.find(frameName).props.onClick({}));assert.equal(calls.length,1);
  },{componentExport:'FeatureList'});
 });
+
+test('actual Mac feature Control-click remains secondary while Command and visible Frame retain original callback',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');Object.defineProperty(globalThis,'navigator',{configurable:true,value:{platform:'MacIntel'}});try{const f=fixture(),calls=[];await mountedChrome('FeatureList',{...f,onSelect:(...args)=>calls.push(args)},async({all})=>{const inspect=all.find(node=>node.type==='button'&&chromeText(node).startsWith('Original row')),frame=all.find(node=>node.type==='button'&&frameName(node));await act(async()=>inspect.props.onClick({button:0,ctrlKey:true}));assert.equal(calls.length,0);await act(async()=>inspect.props.onClick({button:0,metaKey:true}));await act(async()=>frame.props.onClick());assert.deepEqual(calls.map(row=>row[1]),[{zoom:true},{zoom:true}]);assert.ok(calls.every(row=>row[0].details===f.data.tracks[0].features[0].details));},{componentExport:'FeatureList'});}finally{if(original)Object.defineProperty(globalThis,'navigator',original);else delete globalThis.navigator;}
+});
