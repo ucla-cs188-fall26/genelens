@@ -1,0 +1,40 @@
+﻿LAY01 WORKSPACE-PRIVATE ARRANGEMENTS CHECKPOINT,2026-10-27
+
+Original LAY01 requires independent actor/workspace/layout arrangements. Genuine
+actual-hook RED2 proved workspace B borrowing A and actor-only legacy arrangement
+being applied without a workspace binding. ba4f36fb records that regression.
+
+Source now uses biolens:layout:v2:<encoded actor>:<encoded workspace> and a versioned
+record with exact actor/workspace identity. Same-workspace setters stay stable across
+layout/unrelated renders; actor/workspace/ABA and actual pre-React workRef/session
+retirement deny old writers. Existing physical-pointer/IME/deferred-switch and
+focus ownership barriers remain. Focus restoration is current-workspace scoped;
+window resize context/reset owner includes actor/workspace so an old gesture cannot
+continue onto the next workspace's panel. Scientific/model/view/camera state is not
+part of local arrangement storage or migration.
+
+Legacy actor-only bytes remain EXACT in their original key. Only the previous
+actor's global layout choice is retained automatically; dimensions/windows/shelf/
+focus are not silently blessed across workspaces. Layout settings visibly offers
+Copy previous arrangement into this workspace or Keep this workspace's arrangement.
+The header has Review previous arrangement using the SAME existing layout command.
+Each current workspace explicitly records its own decision. Candidate bytes must
+still match before copy; a changed/retired candidate fails closed. Actor B cannot
+read/copy actor A legacy preference. Unknown/mismatched v2 identity is left intact;
+current adjustments remain memory-only with an explicit storage-identity message.
+No raw legacy unknown/large integer fields are rewritten by normalized UI copying.
+
+Original mounted fixtures now explicitly seed versioned actor/workspace records
+where their test intends an already-saved arrangement. Original assertions remain;
+legacy migration itself has separate actual-hook RED/GREEN, not automatic product
+legacy adoption for fixture convenience. Actual App draft predicate includes exact
+workspace and canonical hook currentness. Original ordinary surface fixture now
+provides its actual verified actor ID to original App's current session predicate.
+
+Current source/light8file cohort46 PASS631.5221ms: new workspace isolation/migration,
+blank workspace denial,mismatch retention,legacy gesture/IME barriers, original
+reset/focus/width/track/tutorial/actual App ordinary surfaces. Native A/B journey
+being authored, no browser/GPU/latency/human pass claimed. Root must review minimal
+App hunks against its newer source, preserving all unrelated source/ownership code.
+Original NAV profiles/shift gesture UIagent-owned; rotation/coordinate convention
+root-owned. No shared/layout-preferences.js schema/default changes in this packet.

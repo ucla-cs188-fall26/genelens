@@ -344,15 +344,15 @@ export default function App() {
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
-  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,resetArrangement,readLocalPresentationIdentity,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
-  const layoutDraftSession=authIdentity.current,layoutDraftActor=user?.id,layoutDraftOpening=captureModalSession();
-  const layoutDraftOwner=useMemo(()=>({}),[layoutDraftSession,layoutDraftActor,layout]);
+  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,resetArrangement,readLocalPresentationIdentity,pending:pendingLayout,storageError:layoutError,legacyMigration,importLegacyArrangement,keepWorkspaceArrangement} = useLayoutPreferences(user,work?.state.view,work?.id,()=>statusIdentity.current?.userId===user?.id&&workRef.current?.id===work?.id&&authIdentity.current.phase==='verified'&&authIdentity.current.userId===user?.id);
+  const layoutDraftSession=authIdentity.current,layoutDraftActor=user?.id,layoutDraftWorkspace=work?.id,layoutDraftOpening=captureModalSession();
+  const layoutDraftOwner=useMemo(()=>({}),[layoutDraftSession,layoutDraftActor,layoutDraftWorkspace,layout]);
   function isCurrentLayoutDraft(expected,opening){
-    const current=()=>expected===layoutDraftOwner&&layoutDraftActor!==undefined&&layoutDraftActor!==null&&authIdentity.current===layoutDraftSession&&layoutDraftSession.phase==='verified'&&layoutDraftSession.userId===layoutDraftActor&&statusIdentity.current?.userId===layoutDraftActor&&isCurrentModalSession(opening);
-    const admits=value=>value?.actorKey===`biolens:layout:${layoutDraftActor}`&&value.layout===layout&&value.pending===false;
+    const current=()=>expected===layoutDraftOwner&&layoutDraftActor!==undefined&&layoutDraftActor!==null&&authIdentity.current===layoutDraftSession&&layoutDraftSession.phase==='verified'&&layoutDraftSession.userId===layoutDraftActor&&statusIdentity.current?.userId===layoutDraftActor&&workRef.current?.id===layoutDraftWorkspace&&isCurrentModalSession(opening);
+    const admits=value=>value?.actorKey===`biolens:layout:${layoutDraftActor}`&&value.workspaceId===layoutDraftWorkspace&&value.layout===layout&&value.pending===false;
     try{if(!current())return false;const before=readLocalPresentationIdentity();if(!admits(before)||!current())return false;const after=readLocalPresentationIdentity();return admits(after)&&current();}catch{return false;}
   }
-  const windowArrangement=useMemo(()=>({layout,presentation,setPresentationForLayout,modal}),[layout,presentation,setPresentationForLayout,modal]);
+  const windowArrangement=useMemo(()=>({layout,presentation,setPresentationForLayout,modal,workspaceId:work?.id,userId:user?.id}),[layout,presentation,setPresentationForLayout,modal,work?.id,user?.id]);
   const followingRef=useRef(null);followingRef.current=following;
   const {editorOpen:editorDockOpen,tracksVisible,containerOpen:dockOpen}=dockVisibility(presentation,{graphicsLost,keepDraftDock});
   const propertiesOpen = !!presentation.propertiesOpen;
@@ -1291,7 +1291,7 @@ export default function App() {
           <span className="brand-sub">STUDIO</span>
         </div>
         {layout==='studio'&&workspaceMenubar}
-        <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
+        <WorkspaceLayoutSwitch migrationAvailable={legacyMigration.available} onReviewLegacyLayout={()=>workspaceCommands.invoke('layout.arrange')} layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
         </>}
         <GenomeSearch inputRef={contextMenuActions.searchRef} key="workspace-search" location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
@@ -1712,7 +1712,7 @@ export default function App() {
           returnFocusBeforeClose={true} inspectionScope={inkInspectionScope} readRestoreAvailability={readInkRestoreAvailability} onRestoreSavedView={restoreInkView}
           onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');if(!currentInkConnection())return;return action('removeFreeformAnnotation',{id});}} onError={fail}/>
       </AnnotationManagerDialog>}
-      {modal === 'layout-arrangement' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="layout-arrangement" open={true}><LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} draftOwner={layoutDraftOwner} draftOpening={layoutDraftOpening} isCurrentDraft={isCurrentLayoutDraft} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
+      {modal === 'layout-arrangement' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="layout-arrangement" open={true}><LayoutArrangementDialog legacyMigration={legacyMigration} onImportLegacy={importLegacyArrangement} onKeepWorkspace={keepWorkspaceArrangement} layout={layout} presentation={presentation} onChange={setPresentation} draftOwner={layoutDraftOwner} draftOpening={layoutDraftOpening} isCurrentDraft={isCurrentLayoutDraft} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={(feature,options) => { if(evidenceRecordCommands.select(feature,options)!==false)setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
         events={work.events} syncPaused={syncPause.paused} recoveryRetryStatus={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus:null}

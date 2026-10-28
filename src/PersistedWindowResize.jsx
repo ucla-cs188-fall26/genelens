@@ -18,7 +18,7 @@ export default function PersistedWindowResize({windowKey,onResize,...props}){
   if(!arrangement||!key)return <WindowResize {...props} onResize={onResize}/>;
   const {layout,presentation,setPresentationForLayout}=arrangement;
   const size=presentation.windowSizes?.[key];
-  return <WindowResize {...props} resetKey={`${layout}:${key}`} persistedSize={size} onResize={next=>{
+  return <WindowResize {...props} resetKey={JSON.stringify([arrangement.userId??null,arrangement.workspaceId??null,layout,key])} persistedSize={size} onResize={next=>{
     setPresentationForLayout(layout,old=>({
       windowSizes:{...old.windowSizes,[key]:next},
       ...(['tools','properties'].includes(key)?{panelWidths:{...old.panelWidths,[key==='tools'?'tools':'inspector']:next.width}}:{}),

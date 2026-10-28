@@ -1,3 +1,4 @@
+import {workspaceLayoutKey,workspaceLayoutRecord} from '../shared/workspace-layout-preferences.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -16,10 +17,10 @@ async function mounted(run){
  const emit=(name,event)=>{for(const listener of listeners.get(name)||[])listener(event);};
  const node=(id='',label=null,layout=false)=>{const value={id,label,tagName:'BUTTON',disabled:false,isContentEditable:false,getAttribute:key=>key==='aria-label'?label:null,closest:selector=>selector==='[aria-label="Workspace layout"]'&&layout?{}:null,getClientRects:()=>[{}],focus(){document.activeElement=value;emit('focusin',{target:value});}};nodes.push(value);return value;};
  const saved=node('saved-design'),toggle=node('',null,true),action=node();
- storage.set('biolens:layout:owner',JSON.stringify({layout:'studio',arrangements:{studio:{lastFocus:{kind:'id',value:'saved-design'}},immersive:{lastFocus:{kind:'id',value:'saved-design'}}}}));
+ storage.set(workspaceLayoutKey('owner','layout-fixture'),JSON.stringify(workspaceLayoutRecord('owner','layout-fixture',{layout:'studio',arrangements:{studio:{lastFocus:{kind:'id',value:'saved-design'}},immersive:{lastFocus:{kind:'id',value:'saved-design'}}}})));
  Object.assign(globalThis,{window,document,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},requestAnimationFrame:fn=>{const id=++counter;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
  const canvas={width:20,height:20},root=createRoot(canvas),legacy={};let user={id:'owner'};
- function Harness(){renders++;current=useLayoutPreferences(user,legacy);return null;}
+ function Harness(){renders++;current=useLayoutPreferences(user,legacy,'layout-fixture');return null;}
  const flush=async()=>{const pending=[...frames.values()];frames.clear();await act(async()=>{for(const callback of pending)callback(0);});};
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
@@ -67,9 +68,9 @@ test('unmount cancels a queued gesture-release layout frame',()=>mounted(async f
 test('focus history persists without presentation render and survives unrelated renders and layout roundtrip',()=>mounted(async f=>{
  const target=f.node('new-focus'),before=f.renders;
  await act(async()=>target.focus());assert.equal(f.renders,before,'focus metadata alone cannot render the App owner');
- assert.deepEqual(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus,{kind:'id',value:'new-focus'});
+ assert.deepEqual(JSON.parse(f.storage.get(workspaceLayoutKey("owner",'layout-fixture'))).arrangements.studio.lastFocus,{kind:'id',value:'new-focus'});
  await f.rerender();await act(async()=>f.current.setPresentation({dockHeight:40}));
- assert.deepEqual(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus,{kind:'id',value:'new-focus'});
+ assert.deepEqual(JSON.parse(f.storage.get(workspaceLayoutKey("owner",'layout-fixture'))).arrangements.studio.lastFocus,{kind:'id',value:'new-focus'});
  await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');});await f.flush();
  await act(async()=>{f.toggle.focus();f.current.requestLayout('studio');});await f.flush();assert.equal(f.document.activeElement,target);
 }));
@@ -78,7 +79,7 @@ test('focus persistence still reports storage failure and clears it on a success
  const write=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota');};
  await act(async()=>f.node('failed-focus').focus());assert.match(f.current.storageError,/cannot be saved/);
  localStorage.setItem=write;await act(async()=>f.node('recovered-focus').focus());assert.equal(f.current.storageError,'');
- assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus.value,'recovered-focus');
+ assert.equal(JSON.parse(f.storage.get(workspaceLayoutKey("owner",'layout-fixture'))).arrangements.studio.lastFocus.value,'recovered-focus');
 }));
 
 for(const barrier of ['pointer','composition'])test(`retired account's ${barrier}-deferred layout cannot replace incoming saved preference`,()=>mounted(async f=>{
@@ -89,8 +90,8 @@ for(const barrier of ['pointer','composition'])test(`retired account's ${barrier
  await act(async()=>{if(barrier==='pointer')f.emit('pointerup',{pointerId:9,buttons:0});else f.emit('compositionend',{});});
  await f.flush();await f.flush();
  assert.equal(f.current.layout,'studio');assert.equal(f.current.pending,null);
- assert.equal(JSON.parse(f.storage.get('biolens:layout:other')).layout,'studio');
- assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).layout,'studio');
+ assert.equal(JSON.parse(f.storage.get(workspaceLayoutKey("other",'layout-fixture'))).layout,'studio');
+ assert.equal(JSON.parse(f.storage.get(workspaceLayoutKey("owner",'layout-fixture'))).layout,'studio');
 }));
 
 test('incoming account requests still wait for the real outstanding gesture release',()=>mounted(async f=>{
@@ -102,8 +103,8 @@ test('incoming account requests still wait for the real outstanding gesture rele
  await act(async()=>f.current.requestLayout('immersive'));
  assert.equal(f.current.layout,'studio');assert.equal(f.current.pending,'immersive');
  await act(async()=>f.emit('pointerup',{pointerId:10,buttons:0}));await f.flush();
- assert.equal(f.current.layout,'immersive');assert.equal(JSON.parse(f.storage.get('biolens:layout:other')).layout,'immersive');
- assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).layout,'studio');
+ assert.equal(f.current.layout,'immersive');assert.equal(JSON.parse(f.storage.get(workspaceLayoutKey("other",'layout-fixture'))).layout,'immersive');
+ assert.equal(JSON.parse(f.storage.get(workspaceLayoutKey("owner",'layout-fixture'))).layout,'studio');
 }));
 
 test('logout retires pending requests and already queued layout focus restoration',()=>mounted(async f=>{

@@ -1,3 +1,4 @@
+import {workspaceLayoutKey,workspaceLayoutRecord} from '../shared/workspace-layout-preferences.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -15,10 +16,10 @@ test('tutorial local setup reads actual pointer/composition barriers before any 
   globalThis.requestAnimationFrame=callback=>{frames.set(++serial,callback);return serial;};
   globalThis.cancelAnimationFrame=id=>frames.delete(id);
   const canvas={width:10,height:10},root=createRoot(canvas),user={id:'tutorial-barrier',newSession:false},legacy={dockOpen:false};
-  function Harness(){current=useLayoutPreferences(user,legacy);return null;}
+  function Harness(){current=useLayoutPreferences(user,legacy,'layout-fixture');return null;}
   let applied=0;
   const setup=()=>current.runLocalPresentation(()=>{applied++;current.setPresentationForLayout('studio',{dockOpen:true,menuOpen:true});});
-  const saved=()=>values.get('biolens:layout:tutorial-barrier');
+  const saved=()=>values.get(workspaceLayoutKey("tutorial-barrier",'layout-fixture'));
   const event=(type,detail={})=>listeners.get(type)({type,...detail});
   try{
     await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
