@@ -128,7 +128,7 @@ export const initialState = () => ({
 export function applyAction(state, action) {
   // Edit replaces its changed branches; annotation appends to a copied roster.
   // Preserve immutable evidence and unrelated saved results across both actions.
-  const s = ['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation'].includes(action.type)
+  const s = ['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation'].includes(action.type)
     ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}), ...(action.type === 'annotation' ? { annotations: [...state.annotations] } : {}) }
     : structuredClone(state),
     p = action.payload || {};
