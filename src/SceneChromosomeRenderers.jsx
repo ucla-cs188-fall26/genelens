@@ -1,4 +1,3 @@
-import {useNavigationPreferencesContext} from './navigation-preferences.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import React,{useRef,useState,useLayoutEffect,useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
@@ -36,8 +35,8 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation }) {
-  const navigationPreferences=useNavigationPreferencesContext(),wheelHint=navigationWheelHint(navigationPreferences);
+export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,navigationPreferences }) {
+  const wheelHint=navigationWheelHint(navigationPreferences);
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
     if(native.biolensChromosomeZoom)return;const intent=wheelNavigation?.classify(native,{atlas:true});if(intent?.kind!=='zoom'||!(intent.factor<1))return;

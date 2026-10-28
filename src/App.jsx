@@ -1426,7 +1426,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene wheelNavigation={viewportWheel}
+                        <GenomeScene wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           intendedEdit={intendedEdit}
                           evidenceOrdinarySurface={{ref:ordinarySurfaces.refs.evidence,visible:evidenceVisible}}
