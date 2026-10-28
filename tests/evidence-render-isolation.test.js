@@ -29,6 +29,7 @@ import {useAutomaticDOMGate} from ${JSON.stringify(new URL('../src/use-automatic
 import {combinedPresentationGate} from ${JSON.stringify(new URL('../shared/combined-presentation-gate.js',import.meta.url).href)};
 import {bindSelectedEvidenceRecord} from ${JSON.stringify(new URL('../shared/evidence-selected-source.js',import.meta.url).href)};
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from ${JSON.stringify(new URL('../shared/automatic-scene-gate.js',import.meta.url).href)};
+import {secondaryPointerActivation,framingActivation} from ${JSON.stringify(new URL('../shared/platform-shortcuts.js',import.meta.url).href)};
 const colors={custom:'#64cbb7',signal:'#64cbb7'};
 const counts={track:0,gene:0};function Line(){return null;}function Html(){return null;}function TranscriptParts(){return null;}
 const transcriptDisplayIdentity=g=>g.id;const geneWindowContext=()=>'';

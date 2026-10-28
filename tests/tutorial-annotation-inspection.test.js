@@ -25,7 +25,7 @@ for(const level of ['beginner','intermediate','advanced'])test(`${level} annotat
 
 test('guidance names actual controls without changing setup profiles or goal ordering',async()=>{
  const [app,manager,card,chooser]=await Promise.all(['App.jsx','AnnotationManager.jsx','SceneAnnotations.jsx','SceneOverflowChoice.jsx'].map(name=>readFile(new URL(`../src/${name}`,import.meta.url),'utf8')));
- assert.ok(app.includes('Open all locus annotations'));assert.ok(manager.includes('aria-label="Project annotations"'));assert.ok(card.includes("?'Open chromosome':'Focus'"));assert.ok(chooser.includes('Hold Ctrl while choosing to frame its verified source.'));
+ assert.ok(app.includes('Open all locus annotations'));assert.ok(manager.includes('aria-label="Project annotations"'));assert.ok(card.includes("?'Open chromosome':'Focus'"));assert.ok(chooser.includes('framingGestureLabel()'));assert.ok(chooser.includes('frames its verified source; explicit Frame is also available in the Inspector.'));
  const profile=Object.freeze(normalizeTutorialProfile({version:1,level:'advanced',goals:['annotate','explore'],layout:'keep',status:'completed'})),before=structuredClone(profile),setup=tutorialSetup(profile);
  tutorialSteps(profile);assert.deepEqual(profile,before);assert.equal(TUTORIAL_VERSION,1);
  assert.deepEqual(setup,{layout:null,panel:'explore',dockOpen:true,menuOpen:true,automationOpen:false,hintOpen:false});
