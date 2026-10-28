@@ -1,0 +1,47 @@
+Working gene contrast, evidence pins and navigation source checkpoint
+
+Production build-m27.02s PASS, source01e4b3f1; original chunk warning retained.
+Native-m6cases4PASS2FAIL2.6minutes. PASS: Studio retainedpin/repr/page journey,
+Studio workinggenecontrast originalIDs/>16 +postselectionGenome owned gate,
+both corrected resize drag/capture/keyboard/numeric/44px journeys. FAIL: Immersive
+pin controls intentionally hidden until explicitexistingcommand; Immersive gene
+author tried a Studio-only View menubar. These are retained original failed runs.
+Evidence D:/BioLens-Verification-Archive/audits/v5-root-gene-contrast-native-20261027-m/report.json
+
+Only native authors changed afterward; productiondist/runtime source unchanged.
+Native-m2 targeted2Immersive cases:1PASS1FAIL2.1minutes. ActualsharedScenecontrols
+command fixes gene author: all original RGB>16/owned-source/scientific-equality
+assertions PASS. Pin author nowgets4pins but nexttries hiddenGenefooterbutton.
+Root207395af uses actualScenecontrolsGene/Basesactivation+activeclass+Close,
+preserving the original4pin/repr/Reveal/Unpin/zero-write assertions.
+Native-m3 targetedImmersive1PASS4.9s (case2.6s), same build-m. No forcedclick,
+source-privilege bypass, threshold/deadline change or stalehiddenDOM oracle.
+Evidence .../v5-root-gene-contrast-native-20261027-m2/report.json and
+.../v5-root-evidence-immersive-native-20261027-m3/report.json.
+These separate observations prove each of the original6cases on the same frozen
+runtime; they do not rewrite native-m into a green complete batch.
+
+Subsequent NAV source integrated root1df60318 through37646e01:
+actor-local explicitMouse/Trackpad/Legacyprofiles and direction, normalizedunits,
+stablegesture ownership, originalview/anchor/RAF/sourceguards, protectednative
+panel input, platformkeyboard primarymodifier, snapshotlocalwheeladapter,
+reverse2Dsharedtransform for geometry/glyph/picking/pan/preview.
+Root15file96PASS2268.0951ms; later6file40PASS2070.2124ms (overlapping cohorts,
+not136distinct). ActualCanvas/App sourcepin reviewed against complete provider/
+viewproducer/atlas/profile delta. Rootactualatlasdeclaredprotocol3PASS808.1626ms.
+Evidence v5-root-navigation-integration-20261027.txt,
+v5-root-navigation-followups-20261027.txt,
+v5-root-atlas-declared-protocol-20261027.txt under the same audits directory.
+
+Review found actual remaining NAV02 defect in current candidate: onlyprojectionX
+is used forpan, so visibleverticalDNA is falselyunavailable and obliqueYwheel can
+oppose originalrightdrag. Peer9553da7e is a genuine RED; not integrated red-only.
+Chosen correction is literal screen-vector/ray-plane pan shared with original
+rightdrag, preserving orthogonalcamera movement;2Dy remainsnative lane scroll.
+Newunrunprofile author's genomic-positive inputs will use actualhorizontalpan.
+Do not claim fullNAV02/NAV07, Macsecondary behavior or physicaltrackpad/AT proof.
+
+Source full125 is separately running with original command/interpreter/deadlines.
+Latest joined all-LOD/annotation/ink preparation diagnostics, canonical source
+completeness and anchored ACK packets are pendingreview/integration. Source-only
+candidate completion does not prove native timing or wholeV5 implementation.
