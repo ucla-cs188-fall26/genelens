@@ -19,7 +19,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     const span=Math.max(12,Math.min(4e9,view.span)),padding=Math.min(span,state.sequence.length)/2;
     return {span,center:Math.max(state.start+padding,Math.min(state.start+state.sequence.length-padding,view.center))};
   };
-  function updateView(p) {
+  function updateView(p,{frameCoalesced=false}={}) {
     if (historyIndex !== null||!owns()) return;
     const [local,shared] = splitPresentation(p);
     if (Object.keys(local).length) setPresentation(local);
@@ -49,7 +49,12 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     if(!gestureSamples.current.length)gestureSamples.current.push({time:sampleTime-1,center:viewRef.current.center,span:viewRef.current.span,rotation:viewRef.current.rotation});
     observeView(v,viewRef.current);viewRef.current = v;
     viewDirty.current = true;
-    if (!viewFrame.current) viewFrame.current = requestAnimationFrame(() => { viewFrame.current = null; setView(viewRef.current); });
+    // Keyboard repeats have already been combined by the owned keyboard RAF.
+    // Publish that frame directly instead of adding a second frame of latency.
+    if(frameCoalesced){
+      if(viewFrame.current){cancelAnimationFrame(viewFrame.current);viewFrame.current=null;}
+      setView(v);
+    }else if (!viewFrame.current) viewFrame.current = requestAnimationFrame(() => { viewFrame.current = null; setView(viewRef.current); });
     gestureSamples.current.push({ time: sampleTime, center: v.center, span: v.span, rotation: v.rotation });
     clearTimeout(viewTimer.current);
     const serial=++flushGeneration;
@@ -90,7 +95,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
                             const size=state.genome==='custom'?state.sequence.length:chromosomes.find(c=>c.name===state.chrom)?.size;
                             const bounded=state.genome==='custom'?([span,center].every(Number.isFinite)?customBounds({span,center}):null):boundGenomicPinchView({span,center},{start:0,end:size||1e12});if(!bounded)return;
                             const next={...bounded,...(camera!==undefined?{camera}:{}),sceneLevel:options.preserveSceneLevel?resolveSceneLevel(shownView):bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
-                            if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
+                            if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next,{frameCoalesced:options.frameCoalesced===true});
                           }
   async function pinchChromosome(c,center){
                             if(!owns())return;

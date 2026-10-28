@@ -18,7 +18,7 @@ export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurr
   return owns()&&record?.owner===owner&&record.display?.center===current.view.center&&record.display?.span===current.view.span&&record.display?.level===current.level?record:null;
  },[owner,owns]);
  const invoke=useCallback((callback)=>{if(!owns())return;const current=committed.current;if(!current.enabled||current.blocked)return;try{return current.runLocalPresentation(()=>{if(owns())return callback(current);});}catch{/* A real pointer/composition/layout gesture retains ownership. */}},[owns]);
- const apply=useCallback(next=>invoke(current=>current.applyView(next)),[invoke]);
+ const apply=useCallback(next=>invoke(current=>current.applyView(next,{frameCoalesced:true})),[invoke]);
  const unavailable=useCallback(reason=>{if(owns())committed.current.onUnavailable?.(reason);},[owns]);
  const context=useMemo(()=>({owner,view:{center:view.center,span:view.span},
   get enabled(){return owns()&&committed.current.enabled===true;},
