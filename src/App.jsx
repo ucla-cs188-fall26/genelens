@@ -550,6 +550,8 @@ export default function App() {
   const ownedWorkingOverview=useOwnedCustomGeneOverview({workspace:work,publicationOwner,enabled:ownedWorkingOverviewCandidate});
   const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?ownedWorkingOverviewCandidate?ownedWorkingOverview.overview:customGeneOverview(sceneState):null,[sceneLevel,ownedWorkingOverviewCandidate,ownedWorkingOverview.overview,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
   const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
+  const workingOverviewPlanOwner=useMemo(()=>({}),[user?.id,work?.id,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.tracks,state.overlays]);
+  const workingGeneOverviewSource=useMemo(()=>{const support=ownedWorkingOverviewCandidate?publicationOwner?.readSupport(work):null;return support?Object.freeze({overview:workingGeneOverview,scope:support.scope,isCurrent:ownedWorkingOverview.isCurrent,planIdentity:workingOverviewPlanOwner}):null;},[ownedWorkingOverviewCandidate,workingGeneOverview,ownedWorkingOverview.isCurrent,publicationOwner,work,workingOverviewPlanOwner]);
   const inkSourceOwner=useMemo(()=>({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,session:captureModalSession()}),[referenceAuthority,loadGeneration.current,historyIndex,modal]);
   const currentInkConnection=()=>referenceAuthority.isCurrent()&&modal==='annotations'&&isCurrentModalSession(inkSourceOwner.session)&&loadGeneration.current===inkSourceOwner.generation&&committedDraftAcceptance.current?.historyIndex===inkSourceOwner.historyIndex&&workspaceHasMember(workRef.current,referenceAuthority.actorId);
   const inkInspectionScope=useViewportInkScope({owner:inkSourceOwner,work,historyIndex,annotations:inspectionDocument.freeformAnnotations,readWork:()=>workRef.current,isCurrent:currentInkConnection});
@@ -1462,7 +1464,7 @@ export default function App() {
                           chromosomeOverviewStatus={chromosomeOverviewRead.status}
                           chromosomeOverviewError={chromosomeOverviewRead.error}
                           onRetryChromosomeOverview={chromosomeOverviewRead.retry}
-                          workingGeneOverview={workingGeneOverview}
+                          workingGeneOverviewSource={workingGeneOverviewSource} workingGeneOverview={workingGeneOverview}
                           geneView={!!shownView.geneView}
                           chromosomes={chromosomes}
                           highlightChromosomeAssembly={chromosomeAssembly}

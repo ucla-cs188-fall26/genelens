@@ -1,3 +1,4 @@
+import WorkingMacroLayerTiming from './WorkingMacroLayerTiming.js';
 import {SceneAnnotationTimingProvider} from './scene-annotation-timing-context.js';
 import {EvidencePinProvider} from './evidence-pin-context.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
@@ -248,7 +249,7 @@ export default function GenomeScene(props) {
       <directionalLight position={[8, 10, 12]} intensity={2.2} />
       <directionalLight position={[-10,-3,5]} color="#b0c9ed" intensity={.65}/>
       <group scale={[props.strand==="-"&&level==="sequence"?-1:1,1,1]}>
-      {level === "genome" ? (
+      <WorkingMacroLayerTiming source={props.workingGeneOverviewSource} readers={props.navigationLayerReaders} measurement={props.navigationMeasurement} level={level} state={props.state}>{level === "genome" ? (
         <Chromosomes {...props} onSelect={selectFeature}/>
       ) : props.sceneLevel === "chromosome" ? (
         <ChromosomeOverview {...props} onSelect={selectFeature}/>
@@ -257,6 +258,7 @@ export default function GenomeScene(props) {
       ) : (
         <Molecule {...props} onHover={delayedHover} onSelect={selectFeature} />
       )}
+      </WorkingMacroLayerTiming>
       {props.intendedEdit&&<SceneEditPreview intendedEdit={props.intendedEdit} view={props.view} state={props.state} chromosomes={props.chromosomes} level={level} strand={props.strand}/>}
       </group>
       <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly||props.interactionMode==='highlight'}/>

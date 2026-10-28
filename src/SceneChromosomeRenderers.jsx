@@ -1,3 +1,4 @@
+import {useWorkingMacroRod,useWorkingMacroInstances} from './WorkingMacroLayerTiming.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import React,{useRef,useState,useLayoutEffect,useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
@@ -47,6 +48,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
   const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
   const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,currentChromosomes),columns=8;
   const providerAtlasGenes=useAtlasGenes(state.genome,cs),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
+  const macroRod=useWorkingMacroRod(workingOverview);
   const atlasGenes=workingOverview?{[state.chrom]:{overview:workingOverview,status:'ready'}}:providerAtlasGenes;
   const caption=atlasCaption(state,{candidates,primary,displayed:cs});
   return (
@@ -80,7 +82,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
             onPointerOut={() => onHover(null)}
             onClick={choose}
           >
-            <mesh position={[0,(3-height)/2,0]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2,anchorDepth:ATLAS_PINCH_DEPTH}}}>
+            <mesh ref={macroRod} position={[0,(3-height)/2,0]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2,anchorDepth:ATLAS_PINCH_DEPTH}}}>
               <capsuleGeometry args={[radius,Math.max(0,height-2*radius),6,12]} />
               <meshStandardMaterial
                 color={selected ? "#76e0c0" : "#8497a8"}
@@ -118,6 +120,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
 }
 export function ChromosomeGeneBands({ overview,onNavigate,onHover,onSelect }){
   const mesh=useRef(),border=useRef();
+  useWorkingMacroInstances(overview,'genes',mesh,border);
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D();
     overview.genes.forEach((gene,index)=>{
@@ -142,6 +145,7 @@ export function ChromosomeGeneBands({ overview,onNavigate,onHover,onSelect }){
 }
 export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
   const mesh=useRef(),summaries=useMemo(()=>atlasGeneDensity(overview),[overview]);
+  useWorkingMacroInstances(overview,'density',mesh,null,null,summaries.length);
   useLayoutEffect(()=>{
     if(!mesh.current)return;
     const transform=new THREE.Object3D(),color=new THREE.Color();
@@ -162,6 +166,7 @@ export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
 
 export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,chromosomeOverviewStatus,chromosomeOverviewError,onRetryChromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
   const workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
+  const macroRod=useWorkingMacroRod(workingOverview);
   const project=state.genome==='custom';
   if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
   const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
@@ -173,7 +178,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
   const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;
   const overview=workingOverview||(chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom?chromosomeOverview:null);
   return <group>
-    <mesh rotation={[0,0,-Math.PI/2]} onClick={event=>{
+    <mesh ref={macroRod} rotation={[0,0,-Math.PI/2]} onClick={event=>{
       event.stopPropagation();
       onHover(null);
       const local=event.object.worldToLocal(event.point.clone());

@@ -1,3 +1,4 @@
+import {useWorkingMacroInstances} from './WorkingMacroLayerTiming.js';
 import React,{useLayoutEffect,useRef,useMemo,useCallback} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -9,6 +10,7 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
   const mesh=useRef(),border=useRef();
   const density=useRef(),densitySignature=useRef(null),{camera,size}=useThree();
   const summaries=useMemo(()=>atlasGeneDensity(overview),[overview]);
+  useWorkingMacroInstances(overview,'atlas',mesh,border,density,summaries.length);
   const updateDensity=useCallback(()=>{
     if(!density.current)return;
     const signature=[size.height,...camera.matrixWorldInverse.elements,height,radius].join(',');
