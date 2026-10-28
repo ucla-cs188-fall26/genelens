@@ -150,7 +150,14 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     } else if(!bundledDemo) {
       if (p.genome !== "custom") throw new Error("Imported or simulated DNA must use a custom sequence identity.");
       const simulationTracks = p.source === "SIMULATED" && Array.isArray(p.tracks) ? p.tracks.slice(0, 12).map(track => {
-        if (!Array.isArray(track.features) || track.features.length > 20000 || !track.features.every(f => Number.isSafeInteger(f.start) && Number.isSafeInteger(f.end) && f.start >= p.start && f.end > f.start && f.end <= p.start + p.sequence.length)) throw new Error("Simulated evidence is outside the supplied sequence window.");
+        if (!Array.isArray(track.features) || track.features.length > 20000 || !track.features.every(f => {
+          if(!f||!Number.isSafeInteger(f.start)||!Number.isSafeInteger(f.end)||f.start<p.start||f.end<f.start||f.end>p.start+p.sequence.length)return false;
+          if(f.end>f.start)return true;
+          const anchor=f.anchor;
+          // A declared native boundary has zero coverage; never widen it into DNA.
+          // SIMULATED remains the original load namespace, not provider authority.
+          return anchor?.kind==='boundary'&&anchor.coordinateDomain==='reference'&&anchor.assembly===p.genome&&anchor.contig===p.chrom&&anchor.start0===f.start&&anchor.end0===f.end&&f.provenance?.coordinateConvention==='0-based-half-open';
+        })) throw new Error("Simulated evidence is outside the supplied sequence window.");
         return { ...track, source: "SIMULATED", provenance: { ...track.provenance, source: "SIMULATED" } };
       }) : [];
       p = { ...p, source: p.source === "SIMULATED" ? "SIMULATED" : "Custom sequence", tracks: simulationTracks };

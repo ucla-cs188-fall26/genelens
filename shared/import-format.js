@@ -21,8 +21,8 @@ function safeJson(value,depth=0,budget={nodes:0}){
   if(typeof value!=='object'||(!Array.isArray(value)&&![Object.prototype,null].includes(Object.getPrototypeOf(value))))fail('Project contains a non-JSON value.');
   for(const [key,item] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(key))fail('Unsafe project object key.');safeJson(item,depth+1,budget);}
 }
-function bounds(contig,start,end,options,line){
-  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)fail('Invalid interval.',line);
+function bounds(contig,start,end,options,line,allowBoundary=false){
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||!allowBoundary&&end===start)fail('Invalid interval.',line);
   if(options.minimums&&start<options.minimums[contig])fail('Interval precedes original baseline.',line);
   if(options.contigs){const size=options.contigs[contig];if(!Number.isSafeInteger(size))fail(`Unknown reference contig ${contig}.`,line);if(end>size)fail('Interval exceeds reference length.',line);}
 }
@@ -128,7 +128,7 @@ export function parseImport(text, options={}){
     if(!['+','-','.','?'].includes(row.strand))fail('Invalid strand.',index+1);
     if(!row.chrom||/\s/.test(row.chrom))fail('Invalid contig identifier.',index+1);
     if(row.score!==null&&!Number.isFinite(row.score))fail('Invalid numeric score.',index+1);
-    bounds(row.chrom,row.chromStart,row.chromEnd,options,index+1);
+    bounds(row.chrom,row.chromStart,row.chromEnd,options,index+1,format==='bed');
     if(row.blockCount!==undefined){
       const starts=row.blockStarts.split(',').filter(Boolean).map(Number),sizes=row.blockSizes.split(',').filter(Boolean).map(Number);
       if(!Number.isSafeInteger(row.blockCount)||row.blockCount<1||starts.length!==row.blockCount||sizes.length!==row.blockCount||starts.some((start,i)=>!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(sizes[i])||sizes[i]<1||start+sizes[i]>row.chromEnd-row.chromStart))fail('Invalid BED blocks.',index+1);
@@ -145,4 +145,4 @@ export function exportFasta(sequence,id='working-sequence'){
   if(!/^[ACGTRYSWKMBDHVN]*$/i.test(sequence))fail('Invalid DNA sequence.');
   return `>${String(id).replace(/[\r\n]/g,' ')}\n${sequence.toUpperCase().match(/.{1,80}/g)?.join('\n')||''}\n`;
 }
-export function exportBed(records){return records.map(record=>{const a=record.anchor||record;const chrom=a.contig||record.chrom,start=a.start0??record.start,end=a.end0??record.end;if(!chrom)fail('BED export requires a contig.');bounds(chrom,start,end,{},0);return [chrom,start,end,String(record.label||record.name||record.id||'.').replace(/[\t\r\n]/g,' '),0,a.strand||'.'].join('\t');}).join('\n')+'\n';}
+export function exportBed(records){return records.map(record=>{const a=record.anchor||record;const chrom=a.contig||record.chrom,start=a.start0??record.start,end=a.end0??record.end;if(!chrom)fail('BED export requires a contig.');bounds(chrom,start,end,{},0,true);return [chrom,start,end,String(record.label||record.name||record.id||'.').replace(/[\t\r\n]/g,' '),0,a.strand||'.'].join('\t');}).join('\n')+'\n';}
