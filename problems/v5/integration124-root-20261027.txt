@@ -1,0 +1,34 @@
+Original full124 root verification — 2026-10-27
+
+Sourcee0bc7d85, original node --test tests/*.test.js via existing explicit .venv
+Python launcher. STAGE_DIAGNOSTIC1/SERVER_STARTUP_DIAGNOSTIC1,
+IMPORT_DIAGNOSTIC0; original selection/concurrency/assertions/retries/deadlines.
+No simultaneous explicit heavy build/browser/Python/full test process. Root
+runtime source frozen until the original launcher was terminal.
+
+6391tests6391PASS0FAIL/skip/cancel/todo,111368.7631ms,exit0,
+caller environment restored. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-fourth-integration-units-20261027-a/result.json
+and original test.log. Prior failed123 is not retroactively green.
+Repaired original123fixture cohort4files18PASS588.9316ms separately:
+D:/BioLens-Verification-Archive/audits/v5-root-full123-fixtures-20261027.txt
+
+This full run includes integrated layout isolation, human default/expert editor
+and typed VIEW/plain SELECTION ACK source changes. It predates subsequent actual
+bond readiness diagnostics, annotation boundary labels and numeric resize source.
+No universal cold classifier timing, actual HTTP readiness, contrast, trackpad,
+touch/pen/Mac/AT/moderated human acceptance or whole V5 claim follows from it.
+
+Subsequent reviewed root integrations:
+  dfe3dd13/8b96cc3c: opt-in actual declared current bond-instance diagnostic;
+  e0e1700e/59080bfd: shared human annotation boundary wording and current length;
+  83f13a97 through e0bfcb72: original shared resize handle's staged numeric entry,
+    requested-to-exact-fitted preview, original viewport clamps, gesture/lifetime
+    guards and readable units. Temporary anchor measurement restores exact styles
+    and private anchor state synchronously before yielding; no preApply dimension
+    or persistence write.
+Root annotation/probe9file59PASS2846.1153ms; root final resize3file27PASS650.7689ms.
+New2layout actual-server annotation roster author syntaxchecked, native UNRUN.
+Next fresh production/browser batch must verify these source additions separately.
+Original navigation profile/selection/contrast/pin visibility and loading-origin
+requirements remain open; V5.51 preserves the full normative scope.
