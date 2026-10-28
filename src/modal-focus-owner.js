@@ -38,7 +38,7 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
     keydown(event){
      if(!top(layer))return;
      event.stopPropagation();
-     if(event.defaultPrevented||event.isComposing||event.keyCode===229)return;
+     if(event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229||event.nativeEvent?.keyCode===229)return;
      if(event.key==='Escape'){event.preventDefault();layer.onClose();return;}
      if(event.key==='Tab'){
       const list=items(layer),first=list[0],last=list.at(-1),active=doc.activeElement;
