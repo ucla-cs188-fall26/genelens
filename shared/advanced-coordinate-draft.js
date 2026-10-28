@@ -1,16 +1,28 @@
 // UI parsing only. These values never replace the original producer's target
 // validation, actor/source ownership, or exact selection-write receipt.
 const decimal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-export function coordinateDraftValue(raw,length){
+export function coordinateDraftFields(range,convention='internal'){
+ return {start:String(range.start+(convention==='human'?1:0)),end:String(range.end)};
+}
+export function coordinateDraftValue(raw,length,{convention='internal',field='start',mode}={}){
  if(!Number.isSafeInteger(length)||length<0)return {status:'unavailable'};
  if(typeof raw!=='string'||!decimal.test(raw.trim()))return {status:'incomplete'};
  const value=Number(raw);
- return Number.isSafeInteger(value)&&value>=0&&value<=length?{status:'ready',value}:{status:'invalid'};
+ const minimum=convention==='human'?1:0,maximum=length+(convention==='human'&&field==='start'&&mode==='insert'?1:0);
+ return Number.isSafeInteger(value)&&value>=minimum&&value<=maximum?{status:'ready',value}:{status:'invalid'};
 }
-export function coordinateDraftRange({start,end,length,mode}){
- const first=coordinateDraftValue(start,length);if(first.status!=='ready')return first;
+export function coordinateDraftRange({start,end,length,mode,convention='internal'}){
+ const first=coordinateDraftValue(start,length,{convention,field:'start',mode});if(first.status!=='ready')return first;
+ const offset=first.value-(convention==='human'?1:0);
  // Explicit Insert owns only its boundary; raw End remains untouched.
- if(mode==='insert')return {status:'ready',range:{start:first.value,end:first.value}};
- const last=coordinateDraftValue(end,length);if(last.status!=='ready')return last;
- return last.value<first.value?{status:'invalid'}:{status:'ready',range:{start:first.value,end:last.value}};
+ if(mode==='insert')return {status:'ready',range:{start:offset,end:offset}};
+ const last=coordinateDraftValue(end,length,{convention,field:'end',mode});if(last.status!=='ready')return last;
+ return last.value<first.value?{status:'invalid'}:{status:'ready',range:{start:offset,end:last.value}};
+}
+export function coordinateInsertionLabel(offset,length){
+ if(!Number.isSafeInteger(offset)||offset<0||offset>length)return null;
+ if(length===0)return 'Insert into the empty sequence.';
+ if(offset===0)return 'Insert before the first base (base 1).';
+ if(offset===length)return `Insert after the last base (base ${length}).`;
+ return `Insert between bases ${offset} and ${offset+1}.`;
 }

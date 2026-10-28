@@ -5,9 +5,9 @@ import {BASE_COLORS} from '../shared/model.js';
 import EditFeedback from './EditFeedback.js';
 import {useAdvancedEditReview} from './use-advanced-edit-review.js';
 import AdvancedEditComparison from './AdvancedEditComparison.jsx';
-import {coordinateDraftValue,coordinateDraftRange} from '../shared/advanced-coordinate-draft.js';
+import {coordinateDraftValue,coordinateDraftRange,coordinateInsertionLabel} from '../shared/advanced-coordinate-draft.js';
 
-export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
+export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onCoordinateConventionChange,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   const composing=useRef(new Set()),pendingCoordinates=useRef(null),[coordinateNotice,setCoordinateNotice]=useState(null);
   const coordinateErrorId=useId(),[coordinateErrors,setCoordinateErrors]=useState(null);
@@ -25,10 +25,14 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
   useLayoutEffect(()=>{consume();});
   const coordinatesCurrent=()=>{try{return !!coordinateDraft&&committedEvent.current===eventOwner&&coordinateDraft.reviewScope.isCurrent(coordinateDraft.reviewScope.owner)===true&&committedEvent.current===eventOwner;}catch{return false;}};
   const clearCoordinateFeedback=()=>{setCoordinateErrors(null);setCoordinateNotice(null);};
+  const convention=coordinateDraft?.convention==='human'?'human':'internal',human=convention==='human';
+  const parsedTarget=coordinateDraft?coordinateDraftRange({...coordinateDraft,length:sequence.length,convention}):null;
+  const target=parsedTarget?.status==='ready'?parsedTarget.range:range;
+  const insertion=coordinateDraft?coordinateDraftRange({...coordinateDraft,length:sequence.length,convention,mode:'insert'}):null;
   const validateCoordinates=(mode='range')=>{
-    const errors={},check=(field,label)=>{const value=coordinateDraftValue(coordinateDraft[field],sequence.length);if(value.status==='incomplete')errors[field]=`Enter a complete ${label} coordinate.`;else if(value.status==='invalid')errors[field]=`${label} must be a whole number from 0 to ${sequence.length}.`;return value;};
+    const errors={},check=(field,label)=>{const value=coordinateDraftValue(coordinateDraft[field],sequence.length,{convention,field,mode});if(value.status==='incomplete')errors[field]=`Enter a complete ${label} coordinate.`;else if(value.status==='invalid')errors[field]=`${label} must be a whole number from ${human?1:0} to ${sequence.length+(human&&field==='start'&&mode==='insert'?1:0)}.`;return value;};
     const first=check('start','start'),last=mode==='insert'?null:check('end','end');
-    const parsed=coordinateDraftRange({start:coordinateDraft.start,end:coordinateDraft.end,length:sequence.length,mode});
+    const parsed=coordinateDraftRange({start:coordinateDraft.start,end:coordinateDraft.end,length:sequence.length,mode,convention});
     if(parsed.status==='invalid'&&first.status==='ready'&&last?.status==='ready')errors.end='End must be at or after Start.';
     if(parsed.status!=='ready'){if(coordinatesCurrent())setCoordinateErrors({owner:coordinateFeedbackOwner,...errors});return false;}
     return true;
@@ -124,9 +128,20 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                     </div>
                     <div className="editor-grid">
                       <div>
+                        {coordinateDraft&&<section aria-label="Coordinate convention">
+                          {onCoordinateConventionChange&&<label>Coordinate display
+                            <select aria-label="Coordinate display" value={convention} disabled={!review.fieldsReady||coordinateDraft.dirty} onChange={event=>{if(!coordinatesCurrent()||coordinateDraft.dirty||composing.current.size||!['human','internal'].includes(event.target.value))return;disposePending();onCoordinateConventionChange(event.target.value);coordinateDraft.retireReview();}}>
+                              <option value="human">First / last base (one-based inclusive)</option>
+                              <option value="internal">Expert: local offsets (zero-based, end exclusive)</option>
+                            </select>
+                          </label>}
+                          {coordinateDraft.dirty&&onCoordinateConventionChange&&<p>Commit or restore coordinate drafts before changing the display convention.</p>}
+                          <p>{target.start===target.end?coordinateInsertionLabel(target.start,sequence.length):`Working bases ${target.start+1} to ${target.end} · ${target.end-target.start} bases · ${strand} strand.`}</p>
+                          <details><summary>Machine coordinates</summary><p>Working sequence offsets [{target.start}, {target.end}); zero-based, end exclusive. Source/export coordinate schemas are unchanged.</p></details>
+                        </section>}
                         <div className="range-fields">
                           <label>
-                            Start (local, 0-based)
+                            {human?'First base (working, one-based)':'Start (local, 0-based)'}
                             <input
                               aria-label="Edit start"
                               type="number"
@@ -139,7 +154,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                             />
                           </label>
                           <label>
-                            End (exclusive)
+                            {human?'Last base (inclusive)':'End (exclusive)'}
                             <input
                               aria-label="Edit end"
                               type="number"
@@ -190,6 +205,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                             Delete
                           </button>
                         </div>
+                        {coordinateDraft&&<p aria-label="Insertion target">{insertion?.status==='ready'?coordinateInsertionLabel(insertion.range.start,sequence.length):'Enter a valid insertion position.'}{human&&' Insert uses the position before First base; use sequence length + 1 to insert after the last base.'}</p>}
                         {review.unavailable&&<p>{mutationUnavailableReason||review.unavailable}</p>}
                         {coordinateNotice&&coordinateNotice.owner===reviewScope?.owner&&<p role="status">{coordinateNotice.text}</p>}
                         {review.review?<AdvancedEditComparison comparisonRef={review.comparisonRef} headingRef={review.headingRef} review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}

@@ -1,22 +1,22 @@
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
-import {coordinateDraftRange} from '../shared/advanced-coordinate-draft.js';
+import {coordinateDraftFields,coordinateDraftRange} from '../shared/advanced-coordinate-draft.js';
 
 // Always mounted by the owning parent. Only raw UI text is retained here; the
 // original numeric range and original producer remain scientific authority.
-export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity,actorId,range,length,selectionIntent,scope,sourceScope,onCommitRange,onDraftIntent}){
+export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity,actorId,range,length,selectionIntent,scope,sourceScope,onCommitRange,onDraftIntent,convention='internal'}){
  const epoch=useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);
  const expectedActor=typeof actorId==='string'&&actorId.length>0;
  // Never acquire under whichever actor happens to be current while stale A
  // props are awaiting replacement by B. Source scope itself commits later;
  // this initial seed is actor-local UI data, never an eligibility grant.
- const entry=expectedActor&&store.actorAvailable(actorId)?store.acquire(workspaceId,'advanced-coordinate-ui:'+sourceKey,'input',()=>({start:String(range.start),end:String(range.end)})):null;
+ const entry=expectedActor&&store.actorAvailable(actorId)?store.acquire(workspaceId,'advanced-coordinate-ui:'+sourceKey+(convention==='human'?':human':''),'input',()=>coordinateDraftFields(range,convention)):null;
  const fieldReceipt=useSyncExternalStore(listener=>entry?store.subscribe(entry,listener):()=>{},()=>entry?store.receipt(entry):null);
  const record=entry?store.value(entry):null;
  const committed=useRef(null),intent=useRef({}),pending=useRef(null),admission=useRef(null),previous=useRef(null),request=useRef(null),[,publish]=useState(null);
  const target=selectionIntent.capture();
  const numericTarget=selectionIntent.captureTarget();
- const initial=()=>({start:String(range.start),end:String(range.end)});
+ const initial=()=>coordinateDraftFields(range,convention);
  const currentSource=()=>expectedActor&&!!sourceIdentity&&typeof sourceIdentity==='object'&&store.actorAvailable(actorId)&&store.actorVersion()===epoch&&sourceScope?.isCurrent(sourceScope.owner)===true;
  const live=()=>{
   const owner=committed.current;
@@ -56,7 +56,7 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
   store.set(entry,{...raw,[field]:text});return true;
  };
  const commit=(mode='range',review=null)=>{
-  if(!live())return false;const raw=store.value(entry)??initial(),value=coordinateDraftRange({...raw,length,mode});
+  if(!live())return false;const raw=store.value(entry)??initial(),value=coordinateDraftRange({...raw,length,mode,convention});
   if(value.status!=='ready')return false;
   if(value.range.start===range.start&&value.range.end===range.end)return true;
   const accepted={owner:committed.current,entry,fieldReceipt:store.receipt(entry),review:review===request.current?review:null};admission.current=accepted;
@@ -65,14 +65,14 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
  };
  const revert=field=>{
   if(!['start','end'].includes(field)||!live())return false;
-  return change(field,String(range[field]));
+  return change(field,initial()[field]);
  };
  const reviewIntent=intent.current;
  const reviewOwner=useMemo(()=>({}),[reviewIntent,scope?.owner,sourceScope?.owner,fieldReceipt]);
  const reviewScope={owner:reviewOwner,isCurrent:owner=>owner===reviewOwner&&intent.current===reviewIntent&&store.receiptCurrent(fieldReceipt)&&live()&&store.receiptCurrent(fieldReceipt)};
  const requestReview=mode=>{
   if(!['replace','insert','delete'].includes(mode)||!live())return null;
-  const raw=store.value(entry),value=coordinateDraftRange({...raw,length,mode});if(value.status!=='ready')return null;
+  const raw=store.value(entry),value=coordinateDraftRange({...raw,length,mode,convention});if(value.status!=='ready')return null;
   const ticket=Object.freeze({}),captured={ticket,mode,entry,fieldReceipt:store.receipt(entry),intent:intent.current,sourceOwner:sourceScope.owner,target,range:value.range,writeReceipt:null};request.current=captured;
   if(!commit(mode,captured)){if(request.current===captured)request.current=null;return null;}
   publish(ticket);return ticket;
@@ -91,5 +91,6 @@ export function useAdvancedCoordinateDraft({workspaceId,sourceKey,sourceIdentity
   if(owner?.entry!==entry||owner.sourceOwner!==sourceScope?.owner||!targetCurrent()||!currentSource()||committed.current!==owner||store.actorVersion()!==epoch||!targetCurrent())return false;
   invalidate();return true;
  };
- return {start:displayed.start,end:displayed.end,change,commit,revert,reviewScope,requestReview,consumeReview,retireReview,reviewRequest:request.current?.ticket??null,targetOwner:scope?.owner,sourceOwner:sourceScope?.owner};
+ const canonical=initial();
+ return {convention,dirty:displayed.start!==canonical.start||displayed.end!==canonical.end,start:displayed.start,end:displayed.end,change,commit,revert,reviewScope,requestReview,consumeReview,retireReview,reviewRequest:request.current?.ticket??null,targetOwner:scope?.owner,sourceOwner:sourceScope?.owner};
 }

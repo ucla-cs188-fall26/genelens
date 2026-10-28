@@ -461,7 +461,7 @@ export default function App() {
     // Never serialize sequence bytes or an arbitrary source metadata object.
     return JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,declaredSourceVersion(state),sourceEvent].map(value=>typeof value==='string'||typeof value==='number'||value===null?value:null));
   },[advancedScope.sourceIdentity]);
-  const advancedCoordinateDraft=useAdvancedCoordinateDraft({workspaceId:work?.id,sourceKey:advancedCoordinateSourceKey,sourceIdentity:advancedScope.sourceIdentity,actorId:user?.id,range,length:state.sequence.length,selectionIntent,scope:advancedScope.scope,sourceScope:advancedScope.sourceScope,onCommitRange:next=>rawSetRange(next)});
+  const advancedCoordinateDraft=useAdvancedCoordinateDraft({convention:presentation.coordinateConvention==='internal'?'internal':'human',workspaceId:work?.id,sourceKey:advancedCoordinateSourceKey,sourceIdentity:advancedScope.sourceIdentity,actorId:user?.id,range,length:state.sequence.length,selectionIntent,scope:advancedScope.scope,sourceScope:advancedScope.sourceScope,onCommitRange:next=>rawSetRange(next)});
   useLayoutEffect(()=>{const scope={assembly:state.genome,records:chromosomes,epoch:chromosomeMetadataRetry,token:chromosomeMetadataToken,pending:currentChromosomeMetadataStatus.status==='pending'};chromosomeMetadataScope.current=scope;return()=>{if(chromosomeMetadataScope.current===scope)chromosomeMetadataScope.current=null;};},[state.genome,chromosomes,chromosomeMetadataRetry,chromosomeMetadataToken,currentChromosomeMetadataStatus.status]);
   async function openReferenceChromosome(sequence){
     if(!ownsChromosomeDescriptor(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
@@ -1618,7 +1618,7 @@ export default function App() {
                       }} onDiffFromChange={(e) => setDiffFrom(Number(e.target.value))}/>
                 </SettingsDestinationProvider>
                 {shownPanel === "edit" && advancedEditing ? (
-                  <AdvancedRangeEditor layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
+                  <AdvancedRangeEditor onCoordinateConventionChange={value=>{if(!advancedCoordinateDraft.dirty&&advancedCoordinateDraft.reviewScope.isCurrent(advancedCoordinateDraft.reviewScope.owner))setPresentation({coordinateConvention:value});}} layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
                     onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit} reviewScope={advancedCoordinateDraft.reviewScope} coordinateDraft={advancedCoordinateDraft} strand={activeStrand}
                     editFeedback={editFeedback.descriptor} onDismissEditFeedback={editFeedback.dismiss}
                     replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject||state.browsingReference===true} mutationUnavailableReason={state.browsingReference?'Return to the working project before editing reference DNA.':null}

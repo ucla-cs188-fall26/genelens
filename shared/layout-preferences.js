@@ -12,9 +12,10 @@ export function normalizeWindowSizes(sizes={}){
   return width===undefined&&height===undefined?[]:[[key,{...(width!==undefined?{width}:{}),...(height!==undefined?{height}:{})}]];
  }));
 }
-export const presentationKeys = ['dockOpen', 'tracksOpen', 'dockHeight', 'pinnedCards', 'theme', 'reducedMotion', 'propertiesOpen', 'menuOpen','panelWidths','windowSizes','cardPositions','shelfOrder','shelfPins','shelfDensity','lastFocus'];
+export const presentationKeys = ['dockOpen', 'tracksOpen', 'dockHeight', 'pinnedCards', 'theme', 'reducedMotion', 'propertiesOpen', 'menuOpen','panelWidths','windowSizes','cardPositions','shelfOrder','shelfPins','shelfDensity','lastFocus','coordinateConvention'];
 export function normalizeArrangement(patch={}){
   const result={...patch};
+  if('coordinateConvention'in patch)result.coordinateConvention=patch.coordinateConvention==='internal'?'internal':'human';
   if('tracksOpen'in patch)result.tracksOpen=patch.tracksOpen===true;
   if('panelWidths'in patch)result.panelWidths=Object.fromEntries(Object.entries(patch.panelWidths||{}).filter(([key,value])=>['inspector','tools'].includes(key)&&Number.isFinite(value)).map(([key,value])=>[key,Math.max(key==='inspector'?240:320,Math.min(key==='inspector'?600:1000,value))]));
   if('windowSizes'in patch){
@@ -60,7 +61,7 @@ export function dockVisibility(presentation={}, {graphicsLost=false,keepDraftDoc
 export function initialLayoutPreferences(saved, existingUser = true, legacyView = {}, {hasSavedPreferences=saved!=null}={}) {
   const layout = layoutNames.includes(saved?.layout) ? saved.layout : existingUser ? 'studio' : 'immersive';
   return { layout, arrangements: Object.fromEntries(layoutNames.map(name => [name, {
-    dockOpen: false, tracksOpen: false, dockHeight: 28, pinnedCards: [], propertiesOpen: false, menuOpen: false,panelWidths:{},windowSizes:{},cardPositions:{},shelfOrder:[],shelfDensity:'comfortable',lastFocus:null,
+    dockOpen: false, tracksOpen: false, dockHeight: 28, pinnedCards: [], propertiesOpen: false, menuOpen: false,panelWidths:{},windowSizes:{},cardPositions:{},shelfOrder:[],shelfDensity:'comfortable',lastFocus:null,coordinateConvention:'human',
     ...migrateArrangement(saved?.arrangements?.[name] || {},legacyView),
     shelfPins:hasSavedPreferences
       ? Object.hasOwn(saved?.arrangements?.[name]||{},'shelfPins')

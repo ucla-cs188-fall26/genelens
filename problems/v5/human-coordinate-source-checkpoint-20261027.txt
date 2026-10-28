@@ -1,0 +1,36 @@
+Human coordinate conventions — original MENU11 implementation checkpoint
+
+Actual mounted advanced editor RED before adapter: human first base expected3,
+received2 for original internal range[2,5); 0 PASS1 FAIL3717.7741ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-human-coordinate-red-20261027.txt
+
+Actual App now explicitly selects human coordinates by default, with a visible
+expert internal-offset choice stored in actor/workspace/layout presentation.
+Core native-coordinate callers retain their explicit internal adapter contract.
+Shared draft boundary functions convert human first/last once; original selection,
+edit producer, revision, source mapping and export schemas remain canonical.
+Insertion explains before-first/between/after-last/empty-sequence boundaries;
+human after-last entry is length+1. Explicit Insert only validates its own First
+field and preserves unused raw Last text. The original prepared-edit review
+still displays the origin-adjusted boundary before scientific mutation.
+
+Raw partial/invalid text is retained. Convention changes are disabled and guarded
+while raw coordinates differ from the committed target. A switch does not commit
+or discard DNA. The parent verifies the actual current review scope, and old
+source/selection/actor callbacks retain the original hook guards.
+
+Isolated12file cohort:108 PASS0FAIL/skip/cancel/todo,6947.9283ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-human-coordinate-source-20261027-d.txt
+Covers actual mounted human-to-native target commit, convention switching/raw
+preservation, actual after-last prepared insertion issued exactly once, native
+legacy raw/feedback/review/scope behavior, presentation defaults/serialization
+and actual Canvas/App/layout source review. Original failed intermediateb retained:
+new fixture reused intentionally retained raw text; it now explicitly restores
+its fixture inputs with the real Escape action before testing a fresh convention.
+
+New real-server2layout human/default/boundary/preference-reload author is syntax
+checked but UNRUN. Original4internal-offset raw-draft journeys now explicitly
+choose the visible expert mode; their original targets/assertions remain intact.
+No browser/device/all-coordinate-surface completion is inferred. Result-list,
+annotation, source-specific notation and native campaigns still require review
+against the original full MENU11/G5 scope.
