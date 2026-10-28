@@ -1,0 +1,50 @@
+V5 owned remote event source publication checkpoint, 2026-10-27
+
+Ordered source chain: ba020cb9 -> dd4edd95 -> ec1fb7fe.
+Native browser author only: 7bf1cc1a. It has passed node --check only;
+it has NOT been run and is not browser acceptance evidence.
+
+The real socket sender coalesces supported event invalidations to one outstanding
+bounded metadata notice per admitted peer. It never queues scientific bodies.
+The client consumes every actual consecutive durable event using the authenticated
+native GET and original private parent. Only view, selection, annotation creation,
+and overlay mutations are currently typed. ID/revision metadata never registers
+an arbitrary scientific object. Original unsupported/member/presence paths remain.
+
+The actual metadata envelope grant precedes WebSocket construction and is held
+until the physical socket close callback. Optional capacity eviction relinquishes
+that envelope at close; reconnect waits active foreground demand then uses the
+original 1500 ms delay. Logical foreground demand is not physical transport EOF.
+No scientific limits, original deadlines, assertions or quota capacities changed.
+
+Source verification: 184 PASS, 1040.6479 ms.
+Audit: D:/BioLens-Verification-Archive/audits/v5-owned-notice-coherent-final-source-20261027.log
+Command:
+node --test tests/owned-event-notice.test.js tests/owned-event-notice-control.test.js tests/workspace-owned-event-controller.test.js tests/workspace-owned-event-read.test.js tests/owned-workspace-view-action.test.js tests/owned-workspace-publication.test.js tests/workspace-publication-controller.test.js tests/workspace-session-lifecycle.test.js tests/workspace-transport-factory.test.js tests/workspace-socket-handoff.test.js tests/workspace-document-routes.test.js tests/workspace-durable-final-send.test.js tests/workspace-request-access.test.js tests/evidence-resource-governor.test.js tests/evidence-resource-ledger.test.js
+
+Real module composition includes the extracted original server broadcast body,
+actual socket/auth installer, committed durable route/header, native reader,
+controller, transport and mounted session hook. A 100-event mixed burst produced
+two notices [1,100], exactly 100 consecutive native event GETs, no replacement
+workspace GET after initial sync, complete original raw scientific fields and
+current private ownership. Own normal/lost reply cases retain one POST, no event
+GET, and the original lost-reply saved GET convergence before acknowledging echo.
+
+Genuine original RED: v5-owned-notice-original-source-red-20261027.log,
+0 PASS/1 FAIL, 441.7483 ms: an unfunded socket clone replaced the native parent
+while the actual admitted event read waited. Tight quota and active foreground
+reconnect regressions also passed; no forced grant or capacity increase.
+
+Pending browser command, root owns serialized build/server/native execution:
+npx playwright test e2e/v5-owned-remote-event-sources.spec.js --workers=1 --retries=0
+The authored journey uses separate actual guest actors, a real editor invitation,
+two visible overlay actions, actual native event responses and owned-ready gates
+after each event. It asserts no replacement workspace GET or scientific POST by
+the observer and preserves DNA, reference, tracks, source and annotation data.
+
+Remaining source-origin work is not complete: member updates, unsupported ACK and
+remote mutation families (annotation updates/removals/restores, freeform, sequence
+edits, browse, track/import, undo and others), draft/history producers, full normal
+path native and responsiveness acceptance. The original classifier concurrent
+30 s failure remains an independent unresolved release gate despite a later pass.
+Reference atlas/completeness work belongs to the parallel source reviewer.
