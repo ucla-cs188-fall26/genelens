@@ -4,7 +4,7 @@ export const OWNED_EVENT_NOTICE_ACK='owned-event-notice-ack';
 // Bounded wire metadata from the original 128-character workspace and
 // 80-character event identities; scientific event bodies never enter this frame.
 export const OWNED_EVENT_NOTICE_UNITS=1040;
-const types=Object.freeze(['view','selection','annotation','overlay']);
+const types=Object.freeze(['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation']);
 function sendPending(peer){
  const latest=peer.latestOwnedEventNotice;if(peer.pendingOwnedEventNotice!==null||!latest||latest.revision<=(peer.acknowledgedOwnedEventRevision||0))return;
  peer.pendingOwnedEventNotice=latest.revision;
