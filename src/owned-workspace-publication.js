@@ -1,3 +1,4 @@
+import {ownedWorkspaceActionProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {prepareOwnedEventNoticeControl} from './owned-event-notice-control.js';
 import {createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
@@ -73,7 +74,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true};context.parentSignal=parent.retirement.signal;context.parentRetire=()=>{if(context.record?.committed!==true)context.controller.abort();};context.parentSignal.addEventListener('abort',context.parentRetire,{once:true});if(context.parentSignal.aborted)context.parentRetire();return cap;
  }
  async function beginEventAction({workspace,eventId,type,revision,isCurrent,signal}={}){
-  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||!['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'].includes(type)||revision!==workspace.revision+1||typeof eventId!=='string'||!eventId||eventId.length>80||!Number.isSafeInteger(workspace.revision)||workspace.revision<0||workspace.revision>=Number.MAX_SAFE_INTEGER||typeof isCurrent!=='function')throw unavailable();
+  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||!ownedWorkspaceActionProtocol(type)||revision!==workspace.revision+1||typeof eventId!=='string'||!eventId||eventId.length>80||!Number.isSafeInteger(workspace.revision)||workspace.revision<0||workspace.revision>=Number.MAX_SAFE_INTEGER||typeof isCurrent!=='function')throw unavailable();
   const current=()=>recordCurrent(parent)&&isCurrent()===true&&recordCurrent(parent),cap=await beginRead({workspaceId:workspace.id,isCurrent:current,signal}),context=contexts.get(cap);if(!current()){api.finishRead(cap);throw abort();}
   const path=ownedEventReadPath(workspace.id,eventId,workspace.revision);parent.references++;context.action={parent,id:eventId,type,path,nativeOrigin:'committed-event-get',parentHeld:true};context.parentSignal=parent.retirement.signal;context.parentRetire=()=>{if(context.record?.committed!==true)context.controller.abort();};context.parentSignal.addEventListener('abort',context.parentRetire,{once:true});if(context.parentSignal.aborted)context.parentRetire();return cap;
  }
@@ -111,12 +112,12 @@ function anchoredActionShape(base,parent,M,focusUnits,segmentCount,copiedObjects
 }
 async function prepareCommittedEventAction(cap,data){
  const context=contexts.get(cap),action=context?.action;if(!eventReadAction(action))throw unavailable();if(context.closed||!context.current())throw abort();if(context.ack?.data!==data)throw unavailable();
- if(action.nativeOrigin==='committed-next-event-get'){const event=own(data,'event')?.value;if(!event)throw unavailable();const type=own(event,'type')?.value,id=own(event,'id')?.value;if(typeof id!=='string'||!id||id.length>80)throw unavailable();if(!['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'].includes(type))throw Object.assign(unavailable(),{unsupportedSourceEvent:true});action.type=type;action.id=id;}
+ if(action.nativeOrigin==='committed-next-event-get'){const event=own(data,'event')?.value;if(!event)throw unavailable();const type=own(event,'type')?.value,id=own(event,'id')?.value;if(typeof id!=='string'||!id||id.length>80)throw unavailable();if(!ownedWorkspaceActionProtocol(type))throw Object.assign(unavailable(),{unsupportedSourceEvent:true});action.type=type;action.id=id;}
  return prepareWorkspaceTypedAction(cap,data,action.type);
 }
 async function prepareWorkspaceTypedAction(cap,data,type){
  const context=contexts.get(cap),action=context?.action,ack=context?.ack,owner=context?.owner,parent=action?.parent;
- if(!context||context.closed||!action||action.type!==type||!['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'].includes(type)||ack?.data!==data||!context.current()||!recordCurrent(parent))throw unavailable();
+ if(!context||context.closed||!action||action.type!==type||!ownedWorkspaceActionProtocol(type)||ack?.data!==data||!context.current()||!recordCurrent(parent))throw unavailable();
  actionEnvironment();
  const event=own(data,'event')?.value,revision=own(data,'revision')?.value;
  if(!event||own(event,'id')?.value!==action.id||own(event,'type')?.value!==type||!eventReadAction(action)&&type==='selection'&&own(event,'payload')?.value?.kind!==action.request.payload?.kind||(eventReadAction(action)?typeof own(event,'userId')?.value!=='string':own(event,'userId')?.value!==owner.actorId)||!Number.isSafeInteger(revision)||revision!==parent.workspace.revision+1||own(event,'revision')?.value!==revision)throw unavailable();

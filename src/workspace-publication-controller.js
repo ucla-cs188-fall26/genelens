@@ -1,3 +1,4 @@
+import {ownedWorkspaceActionProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
@@ -33,12 +34,13 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent});
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
- function hasPendingSourceAction(id,actor,type){if(!['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'].includes(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if(entry.kind===type&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
- function finishSourceAction(workspace){const saved=staged.get(workspace);if(['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation','committed-event-read'].includes(saved?.entry.kind))closeCap(saved.cap);}
+ function hasPendingSourceAction(id,actor,type){if(!ownedWorkspaceActionProtocol(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if(entry.kind===type&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
+ function finishSourceAction(workspace){const saved=staged.get(workspace);if((saved?.entry.kind==='committed-event-read'||ownedWorkspaceActionProtocol(saved?.entry.kind)))closeCap(saved.cap);}
  async function readTypedAction(workspace,request,{isCurrent,signal}={},type){
+  const protocol=ownedWorkspaceActionProtocol(type);if(!protocol)throw Object.assign(Error('Owned workspace action protocol is unavailable.'),{name:'UnpreparableInputError'});
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
-  try{cap=await (type==='view'?original.owner.beginViewAction:type==='selection'?original.owner.beginSelectionAction:type==='annotation'?original.owner.beginAnnotationAction:type==='overlay'?original.owner.beginOverlayAction:type==='removeAnnotation'?original.owner.beginRemoveAnnotationAction:['updateAnnotation','restoreAnnotation'].includes(type)?original.owner.beginAnnotationMutationAction:original.owner.beginFreeformAction)({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
-   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await (type==='view'?original.owner.prepareViewActionWorkspace:type==='selection'?original.owner.prepareSelectionActionWorkspace:type==='annotation'?original.owner.prepareAnnotationActionWorkspace:type==='overlay'?original.owner.prepareOverlayActionWorkspace:type==='removeAnnotation'?original.owner.prepareRemoveAnnotationActionWorkspace:['updateAnnotation','restoreAnnotation'].includes(type)?original.owner.prepareAnnotationMutationWorkspace:original.owner.prepareFreeformActionWorkspace)(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+  try{cap=await original.owner[protocol.begin]({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }finally{if(cap&&!retained)closeCap(cap);}
  }
  async function readCommittedEvent(workspace,notice,{isCurrent,signal}={},nextEvent=false){

@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {OWNED_WORKSPACE_ACTION_TYPES,ownedWorkspaceActionProtocol,ownedWorkspaceActionHeader} from '../shared/owned-workspace-action-protocol.js';
+import {createWorkspacePublicationOwner} from '../src/owned-workspace-publication.js';
+import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+
+test('every advertised original wire type names real private constructors and a controller without becoming source authority',async()=>{
+ const expected=['view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'];
+ assert.deepEqual(OWNED_WORKSPACE_ACTION_TYPES,expected);assert.equal(Object.isFrozen(OWNED_WORKSPACE_ACTION_TYPES),true);
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground'}),controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence});
+ try{for(const type of expected){const entry=ownedWorkspaceActionProtocol(type);assert.equal(Object.isFrozen(entry),true);assert.equal(entry.type,type);assert.equal(entry.header,type+'-v1');assert.equal(ownedWorkspaceActionHeader(entry.header),entry);assert.equal(typeof owner[entry.begin],'function');assert.equal(typeof owner[entry.prepare],'function');assert.equal(typeof controller[entry.read],'function');assert.equal(Reflect.set(entry,'type','edit'),false);await assert.rejects(owner[entry.begin]({workspace:{id:'A'},request:{id:'unowned',type,compact:true,payload:{}},isCurrent:()=>true}),{name:'UnpreparableInputError'});await assert.rejects(owner[entry.prepare](entry,{event:{id:'unowned',type}}),{name:'UnpreparableInputError'});}}
+ finally{controller.retire();owner.retire();assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});governor.dispose();}
+});
+
+test('unknown/legacy types and inherited names cannot opt into a native protocol or execute conversion hooks',()=>{
+ let conversions=0;const input={toString(){conversions++;return'view';}};
+ for(const value of ['edit','browse','undo','__proto__','constructor','toString','view-v2',null,undefined,42,input]){assert.equal(ownedWorkspaceActionProtocol(value),null);assert.equal(ownedWorkspaceActionHeader(value),null);}
+ assert.equal(conversions,0);
+});

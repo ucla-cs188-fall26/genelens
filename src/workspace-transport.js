@@ -1,4 +1,5 @@
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {ownedWorkspaceActionProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {api} from './api.js';
 import * as recoveryJournal from './recovery-journal.js';
 import {applyAction,mapSelectionAfterEdit,transformEdit} from '../shared/model.js';
@@ -199,8 +200,9 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           if(admission.status!=='ready')throw Object.assign(new Error(admission.reason),{waitingUndo:true});
           dispatched=true;
           markOperationDispatch(issueTicket,issueIdentity);
-          const nativeActionParent=(type==='view'||type==='annotation'||type==='overlay'||type==='freeformAnnotation'||type==='removeFreeformAnnotation'||type==='removeAnnotation'||type==='updateAnnotation'||type==='restoreAnnotation'||type==='selection'&&(!request.payload?.kind||['interval','boundary','interval-set'].includes(request.payload.kind)))&&publicationOwner?.readSupport?.(workRef.current)?workRef.current:null;
-          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return (type==='view'?publicationOwner.readViewAction:type==='selection'?publicationOwner.readSelectionAction:type==='annotation'?publicationOwner.readAnnotationAction:type==='overlay'?publicationOwner.readOverlayAction:type==='removeAnnotation'?publicationOwner.readRemoveAnnotationAction:['updateAnnotation','restoreAnnotation'].includes(type)?publicationOwner.readAnnotationMutationAction:publicationOwner.readFreeformAction)(nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;});};
+          const nativeActionProtocol=publicationOwner?.readSupport?.(workRef.current)?ownedWorkspaceActionProtocol(type):null;
+          const nativeActionParent=nativeActionProtocol&&(type!=='selection'||!request.payload?.kind||['interval','boundary','interval-set'].includes(request.payload.kind))?workRef.current:null;
+          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return publicationOwner[nativeActionProtocol.read](nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;});};
           const r = await (recoveryRequest?dispatchRecoveryOperation(recoveryRequest,send):send());
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
