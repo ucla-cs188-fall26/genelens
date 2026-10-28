@@ -20,6 +20,7 @@ const overflowPath=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
 const overflowSource=(await readFile(overflowPath,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowPath).href:pathToFileURL(require.resolve(specifier)).href)}`);
 const actualOverflowURL='data:text/javascript;base64,'+Buffer.from((await transform(overflowSource,{loader:'jsx',format:'esm'})).code).toString('base64');
 const actualTranscriptPresentationURL=await actualJsxCompiler({aliases:new Map([[contextPath.href,canonicalContextURL]])})(new URL('../src/TranscriptContextPresentation.jsx',import.meta.url));
+const actualNavigationLayerURL=await actualJsxCompiler()(new URL('../src/NavigationLayerTiming.jsx',import.meta.url));
 const actualNavigationBaseURL=await actualJsxCompiler()(new URL('../src/NavigationBaseTiming.jsx',import.meta.url));
 async function load(name,{capture=false,tail=''}={}){
  const url=new URL('../src/'+name+'.jsx',import.meta.url);let source=await readFile(url,'utf8');
@@ -29,6 +30,7 @@ async function load(name,{capture=false,tail=''}={}){
  if(name==='SceneTranscriptRenderers')source=source.replace("import {Html} from './ScenePresentationContext.jsx';",'const Html="test-html";').replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import OverflowChoice from './SceneOverflowChoice.jsx';",'const OverflowChoice=()=>null;');
  if(name==='SceneMolecularRenderers')source=source.replace("import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentationContext.jsx';",`import {HtmlPortalContext,PresentationBudgetContext} from ${JSON.stringify(canonicalContextURL)}; const Html='test-html';`).replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import {TranscriptParts,GeneSpanMarker} from './SceneTranscriptRenderers.jsx';",'const TranscriptParts=()=>null,GeneSpanMarker=()=>null;').replace("import {EvidenceLanes} from './SceneEvidenceRenderers.jsx';",'const EvidenceLanes=()=>null;').replace("import OverflowChoice from './SceneOverflowChoice.jsx';",'const OverflowChoice=()=>null;').replace("import {useReducedMotion} from './use-reduced-motion.js';",'const useReducedMotion=()=>true;');
  source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('data:')?specifier:specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`);
+ source=source.replace(JSON.stringify(new URL('../src/NavigationLayerTiming.jsx',import.meta.url).href),JSON.stringify(actualNavigationLayerURL));
  source=source.replace(JSON.stringify(new URL('../src/NavigationBaseTiming.jsx',import.meta.url).href),JSON.stringify(actualNavigationBaseURL));
  if(capture)source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}';source+=tail;
  const {code}=await transform(source,{loader:'jsx',format:'esm',...(capture?{jsxFactory:'capture'}:{})});return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));

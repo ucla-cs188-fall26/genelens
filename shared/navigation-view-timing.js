@@ -16,6 +16,7 @@ export function createNavigationViewTiming({isCurrent,now,onRecord,source='unava
   latest=entry;const observers=recorder.referenceObservers(handle);
   const capability=Object.freeze({isCurrent:active,reference:observers,
    mark:stage=>active()&&recorder.mark(handle,stage),
+   markEnabledLayers:value=>active()&&recorder.markEnabledLayers(handle,value),
    finalize:()=>active()&&recorder.finalize(handle),
    obsoleteCompletion:()=>recorder.obsoleteCompletion(handle)});
   views.set(view,capability);return capability;

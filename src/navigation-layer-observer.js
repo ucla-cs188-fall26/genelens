@@ -1,0 +1,6 @@
+import {observeSceneAfterRender} from './scene-after-render-observer.js';
+export function observeNavigationLayers({scene,measurement,read}){
+ if(typeof measurement?.isCurrent!=='function'||typeof read!=='function')throw TypeError('Exact current navigation and committed layer readers required.');let live=true,done=false;
+ const stop=observeSceneAfterRender(scene,()=>{if(!live||done||!measurement.isCurrent())return;const state=read();if(!state||state.isCurrent?.()!==true||state.representation?.isCurrent?.()!==true||state.representation.ready!==true)return;if(state.acquisition?.isCurrent?.()!==true||state.automatic?.isCurrent?.()!==true)return;const plans=[state.acquisition.read(),state.automatic.read(),state.annotations];if(plans.some(plan=>!plan||plan.known!==true||plan.complete!==true||!Array.isArray(plan.layers)))return;const enabledCount=plans.reduce((count,plan)=>count+plan.layers.length,0);if(!state.isCurrent()||!state.representation.isCurrent()||!measurement.isCurrent()||!state.acquisition.isCurrent()||!state.automatic.isCurrent())return;if(measurement.markEnabledLayers?.({enabledCount,empty:enabledCount===0})===true)done=true;});
+ return Object.freeze({dispose(){if(!live)return;live=false;stop();}});
+}

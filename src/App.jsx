@@ -1,6 +1,7 @@
 import {resolveSceneLevel} from '../shared/scene-level.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import {useNavigationPreferences,NavigationPreferencesContext,NavigationViewAdmissionContext} from './navigation-preferences.js';
+import {useNavigationLayerRegistration} from './use-navigation-layer-registration.js';
 import React, {
   useState,
   useEffect,
@@ -722,6 +723,10 @@ export default function App() {
   const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData=useMemo(()=>projectOverviewTracks(data,{wideTrackView,matchingOverview,state}),[wideTrackView,matchingOverview,data,state.end]);
+  const navigationLayerScope=useMemo(()=>({actor:user?.id,workspace:work?.id,session:authIdentity.current,generation:loadGeneration.current,history:historyIndex,head:work?.state}),[user?.id,work?.id,authIdentity.current,loadGeneration.current,historyIndex,work?.state]);
+  const navigationLayerCurrent=useCallback(()=>authIdentity.current===navigationLayerScope.session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===navigationLayerScope.actor&&workRef.current?.id===navigationLayerScope.workspace&&workRef.current?.state===navigationLayerScope.head&&loadGeneration.current===navigationLayerScope.generation&&committedDraftAcceptance.current?.historyIndex===navigationLayerScope.history,[navigationLayerScope]);
+  const automaticNavigationLayers=useNavigationLayerRegistration({owner:navigationLayerScope,isCurrent:navigationLayerCurrent});
+  const navigationLayerReaders=useMemo(()=>({acquisition:evidence.navigationLayers,automatic:automaticNavigationLayers.reader,isCurrent:navigationLayerCurrent}),[evidence.navigationLayers,automaticNavigationLayers.reader,navigationLayerCurrent]);
   const transcriptScope=JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel,!!shownView.geneView]);
   // Staged activation: native custom and certified wide overview sources use
   // the real funded producer. Other origins keep their route until their source
@@ -1323,7 +1328,7 @@ export default function App() {
         <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automaticVisible}><section className="automation-panel" hidden={!automaticVisible} ref={ordinarySurfaces.refs.automatic} data-ordinary-surface="automatic" aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
-          <ProfileSettingsCatalogContext.Provider value={profileCatalog.channel}><AutomaticAnalysis taskOwner={scientificTaskOwner} actorId={referenceAuthority.actorId} referenceLocation={state} referenceAccess={referenceAccess} referenceReadAccess={referenceReadAccess} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectionIntent={selectionIntent} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <ProfileSettingsCatalogContext.Provider value={profileCatalog.channel}><AutomaticAnalysis onNavigationLayers={automaticNavigationLayers.publish} taskOwner={scientificTaskOwner} actorId={referenceAuthority.actorId} referenceLocation={state} referenceAccess={referenceAccess} referenceReadAccess={referenceReadAccess} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectionIntent={selectionIntent} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/></ProfileSettingsCatalogContext.Provider>
         </section></SettingsDestinationProvider>
@@ -1429,6 +1434,7 @@ export default function App() {
                       >
                         <GenomeScene wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
+                          navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
                           evidenceOrdinarySurface={{ref:ordinarySurfaces.refs.evidence,visible:evidenceVisible}}
                           registerViewerProjection={viewerNavigation.registerProjection}

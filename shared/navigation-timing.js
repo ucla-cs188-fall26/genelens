@@ -46,7 +46,7 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
   const difference=(entry,end,start='intent')=>entry.stages[end]===null||entry.stages[start]===null?null:entry.stages[end]-entry.stages[start];
   function sample(entry){
     return frozen({segments:entry.segments,status:entry.status,endedAtMs:entry.endedAtMs,
-      stages:frozen({...entry.stages}),obsoleteCompletions:entry.obsoleteCompletions,requiredReference:entry.requiredReference??null,
+      stages:frozen({...entry.stages}),obsoleteCompletions:entry.obsoleteCompletions,enabledLayerCompletion:entry.enabledLayerCompletion??null,requiredReference:entry.requiredReference??null,
       longTasks:entry.longTasks?frozen({...entry.longTasks,countsAreLowerBounds:true,scope:'Time overlap with observed navigation windows; no causal or app-origin attribution'}):null,
       durations:frozen({cacheLookup:difference(entry,'cache-lookup-end','cache-lookup-start'),
         queue:difference(entry,'network-start','request-queued'),network:difference(entry,'network-end','network-start'),
@@ -94,6 +94,11 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
     const observed=time();if(observed===null||!Number.isFinite(observed-entry.started))return false;
     const elapsed=observed-entry.started;entry.stages[stage]=elapsed;
     notify(entry,stage,elapsed);return true;
+  }
+  function markEnabledLayers(handle,value){
+    const entry=active(handle);if(!entry||entry.status!=='active'||entry.stages['enabled-layers-complete']!==null||!value||!Number.isSafeInteger(value.enabledCount)||value.enabledCount<0||value.empty!==(value.enabledCount===0))return false;
+    entry.enabledLayerCompletion=frozen({enabledCount:value.enabledCount,empty:value.empty});
+    if(mark(handle,'enabled-layers-complete'))return true;entry.enabledLayerCompletion=null;return false;
   }
   // These observers carry one opaque consumer generation. Only the actual store
   // can brand a matching same-clock plan; copied snapshots cannot supply times.
@@ -184,5 +189,5 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
       longTasks:frozen({status:'unavailable',count:null}),scope:'Local diagnostic stage records; no paint, device, network or acceptance guarantee'});
   }
   function dispose(){disposed=true;if(longTaskWindow)longTaskWindow.live=false;longTaskWindow=null;for(const entry of records.values())entry.requiredCollector?.dispose();records.clear();owner=null;}
-  return {activate,begin,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,longTaskObserver,snapshot,dispose};
+  return {activate,begin,markEnabledLayers,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,longTaskObserver,snapshot,dispose};
 }
