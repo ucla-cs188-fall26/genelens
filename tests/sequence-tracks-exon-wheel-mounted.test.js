@@ -46,12 +46,12 @@ async function fixture(run){
   const track={id:'gene-source',label:'Declared source',kind:'genes',features:[gene]},state={genome:'hg38',chrom:'chrFixture',start:0,sequence:'A'.repeat(800),annotations:[],overlays:{}},data={genome:state.genome,chrom:state.chrom,start:0,sequence:state.sequence,tracks:[track]},selected=[],zoomed=[];
   let props={projectionScheduler,workspaceId:'working',userId:'actor',state,data,view:{center:400,span:800},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){},onZoom:(...args)=>zoomed.push(args)};
   const original=structuredClone({state,data});
-  const storage={getItem:()=>null,setItem(){}};function Bound(){const navigation=useNavigationPreferences('actor',{storage});return React.createElement(NavigationPreferencesContext.Provider,{value:navigation},React.createElement(Component,props));}
+  let currentNavigation;const storage={getItem:()=>null,setItem(){}};function Bound(){const navigation=useNavigationPreferences('actor',{storage});currentNavigation=navigation;return React.createElement(NavigationPreferencesContext.Provider,{value:navigation},React.createElement(Component,props));}
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Bound)));await projectionScheduler.drain();};
   const nodes=()=>[...mounted];
   const text=value=>Array.isArray(value)?value.map(text).join(''):typeof value==='string'||typeof value==='number'?String(value):React.isValidElement(value)?text(value.props.children):'';
   const readable=()=>nodes().filter(node=>['TEXT','TITLE','SPAN','P','SMALL','BUTTON','SUMMARY'].includes(node.tagName)).map(node=>text(node.props.children)).join('\n');
-  await render({});await run({render,nodes,readable,selected,zoomed,flushWheel:async()=>act(async()=>{const callbacks=[...wheelFrames.values()];wheelFrames.clear();for(const callback of callbacks)callback();}),gene,track,exons,state,data,get props(){return props;}});
+  await render({});await run({render,nodes,readable,selected,zoomed,setProfile:value=>act(async()=>currentNavigation.setProfile(value)),flushWheel:async()=>act(async()=>{const callbacks=[...wheelFrames.values()];wheelFrames.clear();for(const callback of callbacks)callback();}),gene,track,exons,state,data,get props(){return props;}});
   assert.deepEqual({state,data},original,'Presentation must not change scientific annotations or DNA');
  }finally{try{if(root)await act(async()=>root.unmount());}finally{actor.retire();for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
 }
@@ -131,3 +131,6 @@ for(const strand of ['+','-'])test(strand+': actual oriented base, exon, arrow, 
  await act(async()=>{svg.props.onPointerDown(pointer(100.5));svg.props.onPointerMove(pointer(104.5));svg.props.onPointerUp(pointer(104.5));});assert.deepEqual(ranges.at(-1),[{start:100,end:105},true]);
  const container=f.nodes().find(node=>node.props.className==='track-scroll'),event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:svg},deltaX:{value:40},deltaY:{value:0},deltaMode:{value:0},clientX:{value:400}});await act(async()=>container.dispatchEvent(event));await f.flushWheel();assert.equal(navigated.length,1);assert.equal(navigated[0].span,80);assert.ok(strand==='-'?navigated[0].center<140:navigated[0].center>140);
 }));
+
+
+test('actual Trackpad vertical 2D wheel remains native lane input with a provided absolute genomic producer',()=>fixture(async f=>{const navigated=[];await f.render({onNavigateView:next=>navigated.push(next)});await f.setProfile('trackpad');const container=f.nodes().find(node=>node.props.className==='track-scroll'),svg=f.nodes().find(node=>node.tagName==='SVG');const event=wheelAt(container,svg,{deltaY:40});assert.equal(event.defaultPrevented,false);await f.flushWheel();assert.deepEqual(navigated,[]);assert.deepEqual(f.zoomed,[]);}));

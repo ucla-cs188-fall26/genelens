@@ -79,3 +79,10 @@ test('graphics failure/pending operation has truthful disabled reset rather than
  await f.render({work:f.work,graphicsLost:true});const reset=[...f.nodes].find(node=>node.tag==='button');assert.equal(reset.props.disabled,true);f.elementRef.current.focus();assert.equal(f.keyEvent().prevented,undefined);assert.equal(f.frames.size,0);
  await f.render({graphicsLost:false,busy:'Loading source'});assert.equal([...f.nodes].find(node=>node.tag==='button').props.disabled,true);assert.equal(f.keyEvent().prevented,undefined);assert.equal(f.frames.size,0);
 }));
+test('actual App geometric pan carries camera through original bounded producer while preserving coarse context and immediate replay locality',()=>mounted(async f=>{
+ await f.render({work:f.work});const camera={position:[0,3,30],target:[0,3,0]};await act(async()=>f.current.navigation.wheelContext.applyPanView({center:500,span:1000,camera}));await f.flush();assert.deepEqual(f.current.shownView.camera,camera);assert.equal(f.current.shownView.sceneLevel,'chromosome');assert.equal(f.events.length,0);
+ await f.render({historyIndex:0});const replayCamera={position:[0,5,30],target:[0,5,0]};await act(async()=>f.current.navigation.wheelContext.applyPanView({center:500,span:1000,camera:replayCamera}));await f.flush();assert.deepEqual(f.current.shownView.camera,replayCamera);assert.equal(f.current.shownView.sceneLevel,'chromosome');assert.equal(f.events.length,0);
+},{initialView:{center:500,span:1000,sceneLevel:'chromosome'}}));
+
+
+test('actual App atlas distinguishes a wheel camera-plane reason from its keyboard genomic-axis explanation',()=>mounted(async f=>{await f.render({work:f.work});const reason='The visible camera pan plane is unavailable. Reset the view to continue.';f.current.navigation.wheelContext.onUnavailable(reason);assert.equal(f.notices.at(-1),reason);},{initialView:{center:500,span:1000,sceneLevel:'genome'}}));

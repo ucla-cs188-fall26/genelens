@@ -84,11 +84,11 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
                               : current.center + delta;
                             updateView({ center, camera });
                           }
-  function pinchView({span,center}){
+  function pinchView({span,center,camera},options={}){
                             if(!owns())return;
                             const size=state.genome==='custom'?state.sequence.length:chromosomes.find(c=>c.name===state.chrom)?.size;
                             const bounded=state.genome==='custom'?([span,center].every(Number.isFinite)?customBounds({span,center}):null):boundGenomicPinchView({span,center},{start:0,end:size||1e12});if(!bounded)return;
-                            const next={...bounded,sceneLevel:bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
+                            const next={...bounded,...(camera!==undefined?{camera}:{}),sceneLevel:options.preserveSceneLevel?(shownView.sceneLevel||'sequence'):bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
                             if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
                           }
   async function pinchChromosome(c,center){

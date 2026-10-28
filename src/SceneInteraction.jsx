@@ -1,3 +1,4 @@
+import {readScenePan} from '../shared/viewer-navigation.js';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import Line from './StableLine.jsx';
@@ -434,14 +435,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(active.owner==='highlight'){
         if(!(event.buttons&1)){focusHighlight(active,event);release(event);return;}
         if((event.buttons&2)&&active.lastPointer){
-          const normal=sequenceDragPlaneNormal(camera.getWorldDirection(new THREE.Vector3()).toArray()),plane=normal&&new THREE.Plane(new THREE.Vector3(...normal),0);
-          const before=plane&&ray(active.lastPointer).intersectPlane(plane,new THREE.Vector3()),after=plane&&ray(event).intersectPlane(plane,new THREE.Vector3());
-          if(before&&after){const delta=before.sub(after),horizontal=delta.x;
-            if(data.sceneLevel==='sequence')delta.x=0;
-            camera.position.add(delta);controls.current?.target.add(delta);controls.current?.update?.();camera.updateMatrixWorld();
-            const saved={position:camera.position.toArray(),target:controls.current?.target.toArray()||[0,0,0]};
-            if(data.sceneLevel==='sequence'&&Math.abs(horizontal)>1e-9)data.onGenomicPan?.(horizontal*data.view.span/22*direction(),saved);
-            else data.onCameraChange?.(saved);
+          const pan=readScenePan(camera,canvas.getBoundingClientRect(),{x:active.lastPointer.clientX,y:active.lastPointer.clientY},{x:event.clientX,y:event.clientY},{view:data.view,strand:data.strand,level:data.sceneLevel,target:controls.current?.target.toArray()||[0,0,0]});
+          if(pan){
+            if(pan.camera){camera.position.fromArray(pan.camera.position);controls.current?.target.fromArray(pan.camera.target);controls.current?.update?.();camera.updateMatrixWorld();}
+            if(data.sceneLevel==='sequence'&&Math.abs(pan.genomicDelta)>1e-9)data.onGenomicPan?.(pan.genomicDelta,pan.camera);else if(pan.camera)data.onCameraChange?.(pan.camera);
           }
         }
         active.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};

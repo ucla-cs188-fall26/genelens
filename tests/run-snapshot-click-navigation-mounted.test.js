@@ -46,3 +46,4 @@ test('actual snapshot strand change retires held old scene commands without losi
  await act(async()=>{old.onSelect(feature,{zoom:true});old.onRequestExact(106.5);old.onCameraChange({position:[9,9,9]});});assert.equal(f.scene().props.view,view);
  await act(async()=>f.scene().props.onSelect(feature,{zoom:true}));assert.equal(f.scene().props.view.center,107);assert.equal(f.scene().props.state.sequence,f.inspection.state.sequence);
 }));
+test('actual snapshot full-record orthogonal pan preserves the original explicitly framed edge center',()=>fixture(async f=>{const before=f.scene().props.view,camera={position:[0,2,30],target:[0,2,0]};await act(async()=>f.scene().props.onPinchView({...before,camera}));assert.equal(f.scene().props.view.center,before.center);assert.equal(f.scene().props.view.span,before.span);assert.deepEqual(f.scene().props.view.camera,camera);}));
