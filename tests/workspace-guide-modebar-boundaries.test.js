@@ -8,7 +8,7 @@ import {transform} from 'esbuild';
 const require=createRequire(import.meta.url);
 async function loadProduction(name,substitution){
   const source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
-  const {code}=await transform(source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(...substitution),{loader:'jsx',format:'esm'});
+  const {code}=await transform(source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(...substitution).replace(/from (['"])(\.\.?\/[^'"]+)\1/g,(_match,_quote,path)=>`from ${JSON.stringify(new URL(path,new URL(`../src/${name}.jsx`,import.meta.url)).href)}`),{loader:'jsx',format:'esm'});
   return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
 const TutorialWindow=await loadProduction('TutorialWindow',["import AdaptiveTutorial from './AdaptiveTutorial.jsx';",'const AdaptiveTutorial="test-adaptive-tutorial";']);
@@ -28,7 +28,7 @@ test('production tutorial retains content identity and mounting while minimized 
     assert.equal(closeButton.props['aria-label'],'Close tutorial window');assert.equal(closeButton.props.onClick,close);
     const guide=content.props.children;
     assert.equal(guide.type,'test-adaptive-tutorial');assert.equal(guide.key,'u');
-    assert.deepEqual(guide.props,{userId:'u',currentLayout:'immersive',onApply:apply,onClose:close});
+    assert.deepEqual(guide.props,{userId:'u',currentLayout:'immersive',onApply:apply,onClose:close,commands:null,navigationPreferences:undefined});
   }
 });
 
