@@ -1,3 +1,4 @@
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -9,7 +10,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual resize releas
  page.on('pageerror',error=>keep(errors,error.message.slice(0,2000)));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;if(request.method()!=='GET'){const body=request.postData()||'';if(Buffer.byteLength(body)>8192)overflow=true;keep(writes,{method:request.method(),path,body:body.slice(0,8192)});return route.fulfill({status:400,json:{error:'Resize authorizes no scientific or shared writes'}});}
-  let value;if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};else{keep(unknown,path);return route.fulfill({status:404,json:{error:'Undeclared resize read'}});}return route.fulfill({json:value});
+  let value;if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};else{keep(unknown,path);return route.fulfill({status:404,json:{error:'Undeclared resize read'}});}if(path===`/api/workspaces/${work.id}`){const body=JSON.stringify(value);return route.fulfill({contentType:'application/json',body,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(body))}});}return route.fulfill({json:value});
  });
  const geometry=handle=>handle.evaluate(node=>{const panel=node.parentElement,box=panel.getBoundingClientRect();return {styles:Object.fromEntries(['width','height','max-height','left','top','bottom'].map(key=>[key,{value:panel.style.getPropertyValue(key),priority:panel.style.getPropertyPriority(key)}])),width:box.width,height:box.height};});
  const saved=()=>page.evaluate(({actor,id,layout})=>JSON.parse(localStorage.getItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id))||'null')?.arrangements?.[layout]?.windowSizes?.['scene-collection']??null,{actor:user.id,id:work.id,layout});
