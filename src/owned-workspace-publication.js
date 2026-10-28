@@ -64,7 +64,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   }catch(error){metadata?.release();signal?.removeEventListener('abort',stop);throw error;}finally{if(!handedOut)finish(ticket);}
  }
  async function beginTypedAction({workspace,request,isCurrent,signal}={},type){
-  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!==type||type==='selection'&&!!request.payload?.kind||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
+  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!==type||type==='selection'&&!!request.payload?.kind&&!['interval','boundary','interval-set'].includes(request.payload.kind)||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
   const current=()=>recordCurrent(parent)&&isCurrent()===true&&recordCurrent(parent);
   const cap=await beginRead({workspaceId:workspace.id,isCurrent:current,signal}),context=contexts.get(cap);if(!current()){api.finishRead(cap);throw abort();}
   parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true};return cap;
@@ -84,19 +84,23 @@ export function workspacePublicationActionTransport(cap){const context=contexts.
 export function beginWorkspacePublicationTransport(cap,{url,body}={}){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();if(context.action?(url!=='/workspaces/'+context.workspaceId+'/events'||body!==context.action.request):(url!=='/workspaces/'+context.workspaceId||body!==undefined))throw TypeError(context.action?'Owned action publication requires its exact original VIEW POST.':'Owned source publication requires its exact original workspace GET.');context.transportStarted=true;}
 export function finishWorkspacePublicationFetchFailure(cap){const context=contexts.get(cap);if(context?.transportStarted)finishTransport(context);}
 
-const actionFields=['view','payload','pinnedCards','record','position','key','theme','layout','dockHeight','samples','time','center','span','rotation','camera','target','sceneLevel','strand','geneView','reducedMotion','sequence2d','panel','dockOpen','selection','tracks','events','updatedAt','sourceContext','inspectionOnly','domain','sourceVersion','start','end','name','kind'];
-const actionMethods=[[Object,['entries','fromEntries','keys','isFrozen']],[Math,['min']],[Array.prototype,['filter','every','map','some']],[globalThis,['structuredClone']],...[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].map(proto=>[proto,actionFields])].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
+const actionFields=['view','payload','pinnedCards','record','position','key','theme','layout','dockHeight','samples','time','center','span','rotation','camera','target','sceneLevel','strand','geneView','reducedMotion','sequence2d','panel','dockOpen','selection','tracks','events','updatedAt','sourceContext','inspectionOnly','domain','sourceVersion','start','end','name','kind','intervals','focusOwner','segments','length','id','offset','referenceStart','boundary','affinity','assembly','contig'];
+const actionMethods=[[Object,['entries','fromEntries','keys','isFrozen']],[Math,['min','max']],[Array.prototype,['filter','every','map','some','sort','flatMap']],[globalThis,['structuredClone']],...[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].map(proto=>[proto,actionFields])].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
 function actionEnvironment(){assertTranscriptCoercionEnvironment();for(const {object,key,before}of actionMethods){const after=own(object,key);if(!after&&!before)continue;if(!after||!before||after.value!==before.value||after.get!==before.get||after.set!==before.set||after.writable!==before.writable||after.enumerable!==before.enumerable||after.configurable!==before.configurable)throw unavailable();}}
 function arrayKeyUnits(count){let result=6,start=0,end=10,width=1;while(start<count){const finish=Math.min(count,end);result=sum(result,integer((finish-start)*width));start=finish;end=integer(end*10);width++;}return result;}
 function viewActionShape(parent,ack,eventCount,headers){const twice=key=>integer(2*ack[key]),keyUnits=keys=>keys.reduce((total,key)=>sum(total,key.length),0);return freeze({bytes:sum(parent.bytes,twice('bytes'),128),objects:sum(parent.objects,twice('objects'),8),arrays:sum(parent.arrays,twice('arrays'),8),scalars:sum(parent.scalars,twice('scalars'),8),stringUnits:sum(parent.stringUnits,twice('stringUnits'),64),totalOwnKeys:sum(parent.totalOwnKeys,twice('totalOwnKeys'),32),totalOwnKeyUnits:sum(parent.totalOwnKeyUnits,twice('totalOwnKeyUnits'),128),maxOwnStringKeys:Math.max(parent.maxOwnStringKeys,ack.maxOwnStringKeys,eventCount+1,...headers.map(keys=>keys.length)),maxOwnKeyUnits:Math.max(parent.maxOwnKeyUnits,ack.maxOwnKeyUnits,arrayKeyUnits(eventCount),...headers.map(keyUnits)),maxDepth:Math.max(parent.maxDepth,sum(ack.maxDepth,4))});}
+function anchoredActionShape(base,parent,M,focusUnits,segmentCount){
+ const extra=integer(M*8192),scaled=key=>integer(M*parent[key]);
+ return freeze({bytes:sum(base.bytes,scaled('bytes'),extra,integer(2*focusUnits)),objects:sum(base.objects,scaled('objects'),integer(8*M)),arrays:sum(base.arrays,scaled('arrays'),integer(4*M)),scalars:sum(base.scalars,scaled('scalars'),integer(64*M)),stringUnits:sum(base.stringUnits,scaled('stringUnits'),extra,focusUnits),totalOwnKeys:sum(base.totalOwnKeys,scaled('totalOwnKeys'),integer(64*M)),totalOwnKeyUnits:sum(base.totalOwnKeyUnits,scaled('totalOwnKeyUnits'),extra),maxOwnStringKeys:Math.max(base.maxOwnStringKeys,segmentCount+1,M+1,32),maxOwnKeyUnits:Math.max(base.maxOwnKeyUnits,arrayKeyUnits(segmentCount),arrayKeyUnits(M),1024),maxDepth:Math.max(base.maxDepth,sum(parent.maxDepth,8))});
+}
 async function prepareWorkspaceTypedAction(cap,data,type){
  const context=contexts.get(cap),action=context?.action,ack=context?.ack,owner=context?.owner,parent=action?.parent;
  if(!context||context.closed||!action||action.type!==type||!['view','selection'].includes(type)||ack?.data!==data||!context.current()||!recordCurrent(parent))throw unavailable();
  actionEnvironment();
  const event=own(data,'event')?.value,revision=own(data,'revision')?.value;
- if(!event||own(event,'id')?.value!==action.id||own(event,'type')?.value!==type||type==='selection'&&!!own(event,'payload')?.value?.kind||own(event,'userId')?.value!==owner.actorId||!Number.isSafeInteger(revision)||revision!==parent.workspace.revision+1||own(event,'revision')?.value!==revision)throw unavailable();
+ if(!event||own(event,'id')?.value!==action.id||own(event,'type')?.value!==type||type==='selection'&&own(event,'payload')?.value?.kind!==action.request.payload?.kind||own(event,'userId')?.value!==owner.actorId||!Number.isSafeInteger(revision)||revision!==parent.workspace.revision+1||own(event,'revision')?.value!==revision)throw unavailable();
  const scope=owner.scope,controller=context.controller,check=()=>{actionEnvironment();if(context.closed||!context.current()||ack!==context.ack||!recordCurrent(parent))throw abort();};
- let enumeration,ticket,pin,branches;
+ let enumeration,ticket,pin,branches,steps=0;
  try{
   check();const bound=sum(parent.shape.maxOwnStringKeys,ack.shape.maxOwnStringKeys,64),units=sum(parent.shape.maxOwnKeyUnits,ack.shape.maxOwnKeyUnits,1024);
   enumeration=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(64*bound),integer(2*units),1024),retainedBytes:0,rowSlots:sum(integer(2*bound),16),keySlots:sum(bound,16)}});evictCachesForCapacity(enumeration,owner);await wait(enumeration.ready,controller.signal);check();
@@ -106,9 +110,23 @@ async function prepareWorkspaceTypedAction(cap,data,type){
   // Only its temporary coercion is unbounded (funded below from native D*H).
   // Its retained output is <=200 UTF16 units + 4 selection own fields and an
   // optional 7-field inspection context; the full raw name stays in native ACK.
-  const selectionNameUnits=200,selectionObjects=2,selectionProperties=11;
-  const cost=(bytes,rows)=>({readers:0,transientBytes:0,retainedBytes:bytes,rowSlots:rows,keySlots:0}),wrapperCost=cost(sum(integer(128*sum(rootKeys,stateKeys,2)),integer(16*N),2048),sum(integer(4*sum(rootKeys,stateKeys,2)),integer(2*N),32)),viewCost=cost(sum(integer(128*sum(viewKeys,ack.shape.totalOwnKeys,1)),1024),sum(integer(4*sum(viewKeys,ack.shape.totalOwnKeys,1)),16)),selectionCost=cost(sum(integer(128*selectionObjects),integer(64*selectionProperties),integer(2*selectionNameUnits),2048),sum(integer(8*selectionObjects),integer(2*selectionProperties),16)),hasPinned=type==='view'&&event.payload?.pinnedCards!==undefined;
-  const retainedBytes=sum(wrapperCost.retainedBytes,type==='view'?viewCost.retainedBytes:selectionCost.retainedBytes,hasPinned?ackCost.retained.retainedBytes:0),retainedRows=sum(wrapperCost.rowSlots,type==='view'?viewCost.rowSlots:selectionCost.rowSlots,hasPinned?ackCost.retained.rowSlots:0),reservation={readers:0,transientBytes:sum(ackCost.reservation.transientBytes,integer(256*K),integer(32*N),type==='selection'?integer(16*ack.shape.bytes*ack.shape.maxDepth):0),retainedBytes,rowSlots:sum(retainedRows,integer(4*K),integer(2*N)),keySlots:sum(integer(4*K),64)};
+  const selectionNameUnits=200;let selectionObjects=2,selectionProperties=11,selectionFocusUnits=0,anchorCount=0,segmentCount=0;
+  if(type==='selection'&&event.payload?.kind){
+   const payload=event.payload;anchorCount=payload.kind==='interval-set'&&Array.isArray(payload.intervals)&&payload.intervals.length>=1&&payload.intervals.length<=100?payload.intervals.length:1;
+   const segments=state.sequenceRevision?.segments;
+   let segmentProperties=0;
+   if(Array.isArray(segments)){segmentCount=segments.length;for(const segment of segments){check();if(segment!=null)segmentProperties=sum(segmentProperties,ownKeys(Object(segment)).length,4);if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-selection-anchor-census'})),controller.signal);check();}}}
+   else if(!state.sequenceRevision&&state.sequence.length){segmentCount=1;segmentProperties=9;}
+   // Every original interval can copy every segment header. Nested metadata is
+   // the unchanged native alias; all copied keys and neighbor/anchor wrappers
+   // are nevertheless retained independently and charged before applyAction.
+   selectionObjects=sum(4,integer(anchorCount*sum(segmentCount,4)));
+   selectionProperties=sum(32,integer(anchorCount*sum(segmentProperties,24)));
+   selectionFocusUnits=payload.kind==='interval-set'?80:integer(16*ack.shape.bytes*ack.shape.maxDepth);
+  }
+  const cost=(bytes,rows)=>({readers:0,transientBytes:0,retainedBytes:bytes,rowSlots:rows,keySlots:0}),wrapperCost=cost(sum(integer(128*sum(rootKeys,stateKeys,2)),integer(16*N),2048),sum(integer(4*sum(rootKeys,stateKeys,2)),integer(2*N),32)),viewCost=cost(sum(integer(128*sum(viewKeys,ack.shape.totalOwnKeys,1)),1024),sum(integer(4*sum(viewKeys,ack.shape.totalOwnKeys,1)),16)),selectionCost=cost(sum(integer(128*selectionObjects),integer(64*selectionProperties),integer(2*sum(selectionNameUnits,selectionFocusUnits)),2048),sum(integer(8*selectionObjects),integer(2*selectionProperties),16)),hasPinned=type==='view'&&event.payload?.pinnedCards!==undefined;
+  const anchoredShape=anchorCount?anchoredActionShape(viewActionShape(parent.shape,ack.shape,N,[ownKeys(workspace),ownKeys(state),ownKeys(state.view??{})]),parent.anchorSourceShape??parent.shape,anchorCount,selectionFocusUnits,segmentCount):null;
+  const retainedBytes=sum(wrapperCost.retainedBytes,type==='view'?viewCost.retainedBytes:selectionCost.retainedBytes,hasPinned?ackCost.retained.retainedBytes:0),retainedRows=sum(wrapperCost.rowSlots,type==='view'?viewCost.rowSlots:selectionCost.rowSlots,hasPinned?ackCost.retained.rowSlots:0),reservation={readers:0,transientBytes:sum(ackCost.reservation.transientBytes,integer(256*K),integer(32*N),type==='selection'?integer(16*ack.shape.bytes*ack.shape.maxDepth):0,anchorCount?selectionCost.retainedBytes:0),retainedBytes,rowSlots:sum(retainedRows,integer(4*K),integer(2*N),anchorCount?selectionCost.rowSlots:0),keySlots:sum(integer(4*K),anchorCount?integer(2*selectionProperties):0,64)};
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);check();
   // The unchanged supported typed reducer runs only after its whole native input,
   // metadata enumeration and complete output/scratch have been admitted.
@@ -116,13 +134,13 @@ async function prepareWorkspaceTypedAction(cap,data,type){
   const nextEvents=[...events,event],next={...workspace,state:nextState,events:nextEvents,revision,updatedAt:event.time};
   // Freeze only newly constructed branches. Existing scientific branches remain
   // the original frozen native aliases under the shared payload backing pins.
-  const frames=[{value:nextState,keys:ownKeys(nextState),index:0}];let steps=0;
+  const frames=[{value:nextState,keys:ownKeys(nextState),index:0}];steps=0;
   while(frames.length){check();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-'+action.type+'-action-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'&&!Object.isFrozen(value))frames.push({value,keys:ownKeys(value),index:0});}
-  freeze(nextEvents);freeze(next);check();const shape=viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{}),ownKeys(nextState.selection??{})]);check();pin=ticket.retain({token:freeze({}),cost:wrapperCost});branches={};
+  freeze(nextEvents);freeze(next);check();const shape=anchoredShape??viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{}),ownKeys(nextState.selection??{})]);check();pin=ticket.retain({token:freeze({}),cost:wrapperCost});branches={};
   const retainBranch=(field,root,created,amount)=>{const previous=parent.branchBackings?.[field];if(previous&&previous.root===root){previous.references++;branches[field]=previous;}else if(created){branches[field]={root,references:1,pin:ticket.retain({token:freeze({}),cost:amount})};}else branches[field]=null;};
   retainBranch('view',nextState.view,type==='view',viewCost);retainBranch('selection',nextState.selection,type==='selection',selectionCost);retainBranch('pinned',nextState.view?.pinnedCards,hasPinned,ackCost.retained);
   const backing={pin:ack.pin,previous:parent.backing,references:1};parent.backing.references++;
-  const record={owner,context,data:next,workspace:next,shape,wrapperPin:pin,branchBackings:branches,backing,metadata:context.metadata,nativeTracks:parent.nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
+  const record={owner,context,data:next,workspace:next,shape,anchorSourceShape:parent.anchorSourceShape??parent.shape,wrapperPin:pin,branchBackings:branches,backing,metadata:context.metadata,nativeTracks:parent.nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
   pin=null;branches=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
  }finally{pin?.release();if(branches)for(const field of branchFields)releaseBranch(branches[field]);finish(ticket);finish(enumeration);}
 }

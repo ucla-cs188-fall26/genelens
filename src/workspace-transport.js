@@ -191,7 +191,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           if(admission.status!=='ready')throw Object.assign(new Error(admission.reason),{waitingUndo:true});
           dispatched=true;
           markOperationDispatch(issueTicket,issueIdentity);
-          const nativeActionParent=(type==='view'||type==='selection'&&!request.payload?.kind)&&publicationOwner?.readSupport?.(workRef.current)?workRef.current:null;
+          const nativeActionParent=(type==='view'||type==='selection'&&(!request.payload?.kind||['interval','boundary','interval-set'].includes(request.payload.kind)))&&publicationOwner?.readSupport?.(workRef.current)?workRef.current:null;
           const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return (type==='view'?publicationOwner.readViewAction:publicationOwner.readSelectionAction)(nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;});};
           const r = await (recoveryRequest?dispatchRecoveryOperation(recoveryRequest,send):send());
           if (recoveryRequest) {
