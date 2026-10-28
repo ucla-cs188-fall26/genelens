@@ -1,0 +1,111 @@
+﻿ORIGINAL V5 CLAUSE-LEVEL SOURCE GAP REVIEW,2026-10-27
+
+This report supplements the full original S01-S26 map and verification campaign;
+it does not replace or reduce normative specs/v5/biolens-experience-spec-v5.txt.
+Source omissions below were checked against actual handlers/controls, not inferred
+from a missing test. Candidate fixes, integration, native proof and device/human
+acceptance are separate. New numbered experience proposals remain UI-review-owned.
+
+PRIORITY1 NAV02/NAV05/NAV06: actual unimplemented input profiles/shared axis.
+Original requires Trackpad/Mouse wheel and direction preference, scroll-pan vs
+pinch zoom, normalized relevant axes, stable diagonal gesture owner, shared screen
+and genomic transform. useViewportWheel currently deltaY-only alwayszoom;2D
+SequenceTracks separately verticalzooms (Shift gives lane scroll); atlas capture
+can select hovered chromosome before downstream wheel classification. Existing
+viewer keyboard10percent/1.15, actor/source/modal/RAF guards and pinch functions
+ARE implemented; preserve them. UI agent owns next coherent profile/kernel/adapters.
+Acceptance must include main3D/atlas/2D,zero/clamped no-op,secondary input during
+highlight,IME/panel edge ownership,reverse orientation and real device qualification.
+Older TrackEditPreview canonical-x comment/test cannot override latest NAV02:
+2D strand/orientation must be deliberately transformed across ruler/base/track/
+preview/inverse selection, not just invert one wheel sign.
+
+PRIORITY2 MENU05/AC22 + ANN02: actual shared graphical selection omissions.
+AdvancedRangeEditor .sequence-preview only has per-base button onClick(singlebase);
+no primary drag/capture. SceneInteraction/BasePairs/SequenceTracks have primary
+range drag but do not read/forward Shift/additive modifiers or retain a shared
+cross-click anchor. Their frame/move paths have no bounded edge autoscroll;
+SceneInteraction onGenomicPan calls are explicit control/touch moves. Numeric
+disjoint controls and existing source/cancel/precision guards are implemented, not
+substitutes for specified gesture behavior. Explicit click-start/click-end range
+workflow also not found; inspect it as ANN02 acceptance alongside shared selection.
+UI agent owns later gesture stage, root owns coordinate convention. Preserve native
+text selection, exact actor/workspace/source/revision/strand anchor lifetime,
+acknowledged/pending/unconfirmed selection authority,normal selection0annotation/
+0DNA writes, dedicated Highlight exactlyonce release and cancellation/Undo states.
+
+PRIORITY3 LAY01: per-workspace arrangements missing in prior source, now candidate.
+App previously passed only user+legacyView; hook key biolens:layout:actor was global
+across workspaces and sameactor effect returned early. Actual-hook RED2 proved B
+borrowed A. Candidate chain ba4f36fb/fb1ef894/bde21b37/3b924a85/83005421 now provides
+versioned actor+workspace records, explicit current legacy Copy/Keep,unchanged old
+rawbytes,workspace-current delayed writers/focus/resize lifetime and mismatchmemory-
+only retention. Original LAY02 pointer/IME/deferredswitch guards ARE implemented.
+Source8files48 PASS677.6167ms;nativeA/B2layout author UNRUN. Parent integration/
+review of newer App is pending at report time. Existing actor-only native fixture
+seeds must become explicit knownworkspace records or actual visible migration,
+not product autoblessing to satisfy tests.5 currentV5 authors updated; olderV4
+hardcoded storage paths still require scoped fixture audit before their campaign.
+
+PRIORITY4 MENU11: advanced coordinate convention missing in prior source.
+Original defaults human onebased inclusive +explicit insertion boundaries; expert
+internal convention must be explicitly selected,persisted,and preview SAME human
+canonical target. Actual AdvancedRangeEditor129-145 permanently Start(local0based)/
+Endexclusive with no convention selector/preference. ExactTools ranges already
+human-inclusive; AdvancedEditComparison already has human target text. Root owns
+coherent boundary conversion/preference. Do not doubleconvert canonical coordinates
+or rewrite exports/source schema; preserve raw invalid drafts,Insert/Delete intents,
+reverse strand,exact owner/review/confirmation and existing unfinished Enter/blur
+feedback (that feedback IS implemented, not a missing source fix).
+
+PRIORITY5 MENU10: rotation numeric precision missing in prior source.
+WorkspaceViewFooter had Rotation range[-3.14,3.14]/step.01 only,no explicit displayed
+number/units or numeric precision draft. Root owns next slice. Preserve original
+range/native keyboard and local view/source ownership; typed partial values must
+not turn into0 or silently commit,paired source/role/context guards still apply.
+
+PRIORITY6 MENU15: generic click/tap resize alternative absent.
+WindowResize has visible draghandle,guarded keyboard arrows,Shiftstep,pointer capture,
+owned cancellation and restoration. But onClick only stops propagation; no generic
+click/tap presets/numeric dimensions for lens/context/dialog resizers. Layout
+numeric widths cover only inspector/tools,not these surfaces. A coherent generic
+alternative must retain original resize owner/clamps/reset semantics and profile/
+workspace transitions,not introduce another scientific modal or move entire text
+panels on drag. No implementation ownership assigned at report time.
+
+PRIORITY7 LOAD10: final enabled-layer milestone still missing source producer.
+Before the reviewed readiness bridge,exact-bases/base-picking-ready likewise existed
+only as stage declarations. Root now integrated actual readable BasePairs render/
+picking producer,private shared scene observer and original JSX fixtures. Enabled-
+layers-complete still has no producer. It must use independently current complete
+selected source +automatic layer scopes,not DNA ready,first frame,Promise.all or a
+false whole-genome completeness claim. Device/network segmentation remains largely
+unavailable unless genuinely observed; do not fabricate it from a fixture label.
+RealHTTP2 author initially failed server load validation BEFORE APP;95f4357c fixes
+that author through actual UCSC emptyoverview metadata-validated path,without
+prewarming measured target. Original50/150/100ms assertions unchanged;no native
+performance pass so far and no all-plane/layer-complete claim.
+
+RELATED NAV07/IMM08 SOURCE CONFLICT TO INCLUDE IN PROFILE REVIEW
+useWorkspaceKeyboard accepts Ctrl OR Meta+K before native text ownership,without
+platform/Alt discipline. MacCtrlK native text meaning is therefore intercepted by
+current source instead of only CmdK palette;help strings advertise genericCtrl
+navigation without platform/profile. UI agent informed. Browser Cmd+/-/0 is not
+otherwise intercepted there. Current mesh ctrlKey zoom callbacks need Macsecondary-
+click adapter review. Native-popup Escape remains investigate-only: browser may
+consume it before DOM; do not claim actual failure merely from a generic close
+branch. NAV01 visible focus/hint and scene-local arrow owner ARE implemented in
+v4.css,useWorkspaceViewerNavigation/useViewerKeyboard and should be retained.
+
+PARALLEL OWNERSHIP / EVIDENCE GUARDS
+UI-review:NAV profile/transform/hints then sharedselection;root:rotation/coordinates,
+integration/runtime;parallel-review:LAY source/fixtures and clause-level audit;
+workspace-loading:remaining original producer origins. Scope producer/task native
+proof separately; customoverview current source integration does not complete
+sequential event/member/ACK/localdraft/history origins by inference.
+Root full1226327PASS2FAIL/6329,normalIMPORT0;actual classifier TOTALpipeline31.756s
+is not child inference over30s and not an intermittent cold-start fix. Root fixed
+both JSX loaders with actual child/originalassertions,19focusedPASS. Native-i20:
+10PASS10FAIL;HTTP2 beforeApp was authoridentity failure,other failures remain in
+root evidence. Source or isolated probes cannot certify quantitative native,
+Mac/Safari/trackpad/touch/IME/AT or moderated newcomer/expert original acceptance.
