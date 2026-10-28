@@ -51,7 +51,7 @@ export async function mountedProviderUI(file,props,services,run){
   const render=async patch=>{props={...props,...patch};const child=React.createElement(module.Mounted,props);await act(async()=>root.render(services.strictMode?React.createElement(React.StrictMode,null,child):child));};
   const renderSync=patch=>{props={...props,...patch};const child=React.createElement(module.Mounted,props);flushSync(()=>root.render(services.strictMode?React.createElement(React.StrictMode,null,child):child));};
   const all=predicate=>nodes(state.tree,predicate),find=predicate=>all(predicate)[0];
-  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,renderSync,state,props:()=>props,act});
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,renderSync,state,props:()=>props,act,unmount:async()=>{if(!root)return;const retired=root;root=null;await act(async()=>retired.unmount());}});
  }finally{
   try{if(root)await act(async()=>root.unmount());}
   finally{activateWorkspaceFieldActor(null);if(priorUI===undefined)delete globalThis.__providerUI;else globalThis.__providerUI=priorUI;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}

@@ -423,7 +423,7 @@ export default function OptimizationPanel({
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => {onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(e.target.value);}}
+            onChange={(e) => {if(!ownsDispatch()||readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(e.target.value);}}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           {kind==='codon'&&<p role="status" aria-label="Codon optimizer eligibility">{codonEligibility.reason}</p>}
