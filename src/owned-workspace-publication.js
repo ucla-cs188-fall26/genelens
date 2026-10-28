@@ -27,6 +27,8 @@ export function workspaceSourceReservation(shape){
 }
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
 function releaseBacking(backing){while(backing&&!--backing.references){backing.pin.release();backing=backing.previous;}}
+const branchFields=freeze(['view','selection','pinned']);
+function releaseBranch(branch){if(branch&&!--branch.references)branch.pin.release();}
 function evictCachesForCapacity(ticket,owner){const state=ticket.snapshot();if(state.status!=='waiting'||!['local-capacity','aggregate-capacity'].includes(state.waitingFor))return;for(const record of owner.records??[])if(record.cachePin){record.rawBytes=null;record.cachePin.release();record.cachePin=null;}}
 function recordCurrent(record){
  if(!record.committed||record.retired)return false;
@@ -46,7 +48,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
  const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null};
- function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);if(record.backing)releaseBacking(record.backing);else record.pin.release();record.wrapperPin?.release();record.metadata.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;}
+ function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);if(record.backing)releaseBacking(record.backing);else record.pin.release();for(const field of branchFields)releaseBranch(record.branchBackings?.[field]);record.wrapperPin?.release();record.metadata.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;}
  async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false}={}){
   if(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace read signal required.');
@@ -61,13 +63,13 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
    handedOut=true;return cap;
   }catch(error){metadata?.release();signal?.removeEventListener('abort',stop);throw error;}finally{if(!handedOut)finish(ticket);}
  }
- async function beginViewAction({workspace,request,isCurrent,signal}={}){
-  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!=='view'||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
+ async function beginTypedAction({workspace,request,isCurrent,signal}={},type){
+  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!==type||type==='selection'&&!!request.payload?.kind||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
   const current=()=>recordCurrent(parent)&&isCurrent()===true&&recordCurrent(parent);
   const cap=await beginRead({workspaceId:workspace.id,isCurrent:current,signal}),context=contexts.get(cap);if(!current()){api.finishRead(cap);throw abort();}
-  parent.references++;context.action={parent,request,id:request.id,type:'view',parentHeld:true};return cap;
+  parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true};return cap;
  }
- const api=freeze({beginRead,beginViewAction,prepareViewActionWorkspace:prepareWorkspaceViewAction,finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished||context.action)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();context.ack?.pin.release();context.ack=null;if(context.action?.parentHeld){context.action.parentHeld=false;drop(context.action.parent);}if(context.reusedRecord){drop(context.reusedRecord);context.reusedRecord=null;}if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
+ const api=freeze({beginRead,beginViewAction:options=>beginTypedAction(options,'view'),beginSelectionAction:options=>beginTypedAction(options,'selection'),hasPendingAction(cap){const context=contexts.get(cap);return !!context&&context.owner===state&&!context.closed&&!!context.action&&context.current();},prepareViewActionWorkspace:(cap,data)=>prepareWorkspaceTypedAction(cap,data,'view'),prepareSelectionActionWorkspace:(cap,data)=>prepareWorkspaceTypedAction(cap,data,'selection'),finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished||context.action)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();context.ack?.pin.release();context.ack=null;if(context.action?.parentHeld){context.action.parentHeld=false;drop(context.action.parent);}if(context.reusedRecord){drop(context.reusedRecord);context.reusedRecord=null;}if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
   const record=sources.get(workspace);if(!record||record.owner!==state||record.committed||!record.context.current()||!workspaceHasMember(workspace,actorId))return null;
   const previous=workRef.current,generation=loadRef.current+(previous?.id===workspace.id?0:1),context=record.context;let used=false;
   return freeze({commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
@@ -77,42 +79,47 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  owners.set(api,state);state.drop=drop;state.records=records;return api;
 }
 export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
+export function workspacePublicationActionType(cap){const context=contexts.get(cap);return context&&!context.closed?context.action?.type??null:null;}
 export function workspacePublicationActionTransport(cap){const context=contexts.get(cap);return !!context&&!context.closed&&!!context.action;}
 export function beginWorkspacePublicationTransport(cap,{url,body}={}){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();if(context.action?(url!=='/workspaces/'+context.workspaceId+'/events'||body!==context.action.request):(url!=='/workspaces/'+context.workspaceId||body!==undefined))throw TypeError(context.action?'Owned action publication requires its exact original VIEW POST.':'Owned source publication requires its exact original workspace GET.');context.transportStarted=true;}
 export function finishWorkspacePublicationFetchFailure(cap){const context=contexts.get(cap);if(context?.transportStarted)finishTransport(context);}
 
-const actionFields=['view','payload','pinnedCards','record','position','key','theme','layout','dockHeight','samples','time','center','span','rotation','camera','target','sceneLevel','strand','geneView','reducedMotion','sequence2d','panel','dockOpen','selection','tracks','events','updatedAt'];
-const actionMethods=[[Object,['entries','fromEntries','keys','isFrozen']],[Array.prototype,['filter','every','map']],[globalThis,['structuredClone']],...[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].map(proto=>[proto,actionFields])].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
+const actionFields=['view','payload','pinnedCards','record','position','key','theme','layout','dockHeight','samples','time','center','span','rotation','camera','target','sceneLevel','strand','geneView','reducedMotion','sequence2d','panel','dockOpen','selection','tracks','events','updatedAt','sourceContext','inspectionOnly','domain','sourceVersion','start','end','name','kind'];
+const actionMethods=[[Object,['entries','fromEntries','keys','isFrozen']],[Array.prototype,['filter','every','map','some']],[globalThis,['structuredClone']],...[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].map(proto=>[proto,actionFields])].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
 function actionEnvironment(){assertTranscriptCoercionEnvironment();for(const {object,key,before}of actionMethods){const after=own(object,key);if(!after&&!before)continue;if(!after||!before||after.value!==before.value||after.get!==before.get||after.set!==before.set||after.writable!==before.writable||after.enumerable!==before.enumerable||after.configurable!==before.configurable)throw unavailable();}}
 function arrayKeyUnits(count){let result=6,start=0,end=10,width=1;while(start<count){const finish=Math.min(count,end);result=sum(result,integer((finish-start)*width));start=finish;end=integer(end*10);width++;}return result;}
 function viewActionShape(parent,ack,eventCount,headers){const twice=key=>integer(2*ack[key]),keyUnits=keys=>keys.reduce((total,key)=>sum(total,key.length),0);return freeze({bytes:sum(parent.bytes,twice('bytes'),128),objects:sum(parent.objects,twice('objects'),8),arrays:sum(parent.arrays,twice('arrays'),8),scalars:sum(parent.scalars,twice('scalars'),8),stringUnits:sum(parent.stringUnits,twice('stringUnits'),64),totalOwnKeys:sum(parent.totalOwnKeys,twice('totalOwnKeys'),32),totalOwnKeyUnits:sum(parent.totalOwnKeyUnits,twice('totalOwnKeyUnits'),128),maxOwnStringKeys:Math.max(parent.maxOwnStringKeys,ack.maxOwnStringKeys,eventCount+1,...headers.map(keys=>keys.length)),maxOwnKeyUnits:Math.max(parent.maxOwnKeyUnits,ack.maxOwnKeyUnits,arrayKeyUnits(eventCount),...headers.map(keyUnits)),maxDepth:Math.max(parent.maxDepth,sum(ack.maxDepth,4))});}
-async function prepareWorkspaceViewAction(cap,data){
+async function prepareWorkspaceTypedAction(cap,data,type){
  const context=contexts.get(cap),action=context?.action,ack=context?.ack,owner=context?.owner,parent=action?.parent;
- if(!context||context.closed||!action||action.type!=='view'||ack?.data!==data||!context.current()||!recordCurrent(parent))throw unavailable();
+ if(!context||context.closed||!action||action.type!==type||!['view','selection'].includes(type)||ack?.data!==data||!context.current()||!recordCurrent(parent))throw unavailable();
+ actionEnvironment();
  const event=own(data,'event')?.value,revision=own(data,'revision')?.value;
- if(!event||own(event,'id')?.value!==action.id||own(event,'type')?.value!=='view'||own(event,'userId')?.value!==owner.actorId||!Number.isSafeInteger(revision)||revision!==parent.workspace.revision+1||own(event,'revision')?.value!==revision)throw unavailable();
+ if(!event||own(event,'id')?.value!==action.id||own(event,'type')?.value!==type||type==='selection'&&!!own(event,'payload')?.value?.kind||own(event,'userId')?.value!==owner.actorId||!Number.isSafeInteger(revision)||revision!==parent.workspace.revision+1||own(event,'revision')?.value!==revision)throw unavailable();
  const scope=owner.scope,controller=context.controller,check=()=>{actionEnvironment();if(context.closed||!context.current()||ack!==context.ack||!recordCurrent(parent))throw abort();};
- let enumeration,ticket,pin;
+ let enumeration,ticket,pin,branches;
  try{
   check();const bound=sum(parent.shape.maxOwnStringKeys,ack.shape.maxOwnStringKeys,64),units=sum(parent.shape.maxOwnKeyUnits,ack.shape.maxOwnKeyUnits,1024);
   enumeration=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(64*bound),integer(2*units),1024),retainedBytes:0,rowSlots:sum(integer(2*bound),16),keySlots:sum(bound,16)}});evictCachesForCapacity(enumeration,owner);await wait(enumeration.ready,controller.signal);check();
   const workspace=parent.workspace,state=own(workspace,'state')?.value,events=own(workspace,'events')?.value;if(!state||!Array.isArray(events))throw unavailable();
-  const K=sum(ownKeys(workspace).length,ownKeys(state).length,ownKeys(state.view??{}).length,ack.shape.totalOwnKeys,64),N=sum(events.length,1),ackCost=workspaceSourceReservation(ack.shape);
-  const retainedBytes=sum(integer(128*K),integer(16*N),ackCost.retained.retainedBytes,4096),retainedRows=sum(integer(4*K),integer(2*N),ackCost.retained.rowSlots,64),reservation={readers:0,transientBytes:sum(ackCost.reservation.transientBytes,integer(256*K),integer(32*N)),retainedBytes,rowSlots:sum(retainedRows,integer(4*K),integer(2*N)),keySlots:sum(integer(4*K),64)};
+  const rootKeys=ownKeys(workspace).length,stateKeys=ownKeys(state).length,viewKeys=ownKeys(state.view??{}).length,K=sum(rootKeys,stateKeys,viewKeys,ack.shape.totalOwnKeys,64),N=sum(events.length,1),ackCost=workspaceSourceReservation(ack.shape);
+  const cost=(bytes,rows)=>({readers:0,transientBytes:0,retainedBytes:bytes,rowSlots:rows,keySlots:0}),wrapperCost=cost(sum(integer(128*sum(rootKeys,stateKeys,2)),integer(16*N),2048),sum(integer(4*sum(rootKeys,stateKeys,2)),integer(2*N),32)),viewCost=cost(sum(integer(128*sum(viewKeys,ack.shape.totalOwnKeys,1)),1024),sum(integer(4*sum(viewKeys,ack.shape.totalOwnKeys,1)),16)),selectionCost=cost(8192,128),hasPinned=type==='view'&&event.payload?.pinnedCards!==undefined;
+  const retainedBytes=sum(wrapperCost.retainedBytes,type==='view'?viewCost.retainedBytes:selectionCost.retainedBytes,hasPinned?ackCost.retained.retainedBytes:0),retainedRows=sum(wrapperCost.rowSlots,type==='view'?viewCost.rowSlots:selectionCost.rowSlots,hasPinned?ackCost.retained.rowSlots:0),reservation={readers:0,transientBytes:sum(ackCost.reservation.transientBytes,integer(256*K),integer(32*N),type==='selection'?integer(16*ack.shape.bytes*ack.shape.maxDepth):0),retainedBytes,rowSlots:sum(retainedRows,integer(4*K),integer(2*N)),keySlots:sum(integer(4*K),64)};
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);check();
-  // The unchanged typed VIEW reducer runs only after its whole native input,
+  // The unchanged supported typed reducer runs only after its whole native input,
   // metadata enumeration and complete output/scratch have been admitted.
   const nextState=applyAction(state,event);check();if(nextState.tracks!==state.tracks)throw unavailable();
   const nextEvents=[...events,event],next={...workspace,state:nextState,events:nextEvents,revision,updatedAt:event.time};
   // Freeze only newly constructed branches. Existing scientific branches remain
   // the original frozen native aliases under the shared payload backing pins.
   const frames=[{value:nextState,keys:ownKeys(nextState),index:0}];let steps=0;
-  while(frames.length){check();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-view-action-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'&&!Object.isFrozen(value))frames.push({value,keys:ownKeys(value),index:0});}
-  freeze(nextEvents);freeze(next);check();pin=ticket.retain({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
+  while(frames.length){check();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-'+action.type+'-action-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'&&!Object.isFrozen(value))frames.push({value,keys:ownKeys(value),index:0});}
+  freeze(nextEvents);freeze(next);check();pin=ticket.retain({token:freeze({}),cost:wrapperCost});branches={};
+  const retainBranch=(field,root,created,amount)=>{const previous=parent.branchBackings?.[field];if(previous&&previous.root===root){previous.references++;branches[field]=previous;}else if(created){branches[field]={root,references:1,pin:ticket.retain({token:freeze({}),cost:amount})};}else branches[field]=null;};
+  retainBranch('view',nextState.view,type==='view',viewCost);retainBranch('selection',nextState.selection,type==='selection',selectionCost);retainBranch('pinned',nextState.view?.pinnedCards,hasPinned,ackCost.retained);
   const backing={pin:ack.pin,previous:parent.backing,references:1};parent.backing.references++;
-  const record={owner,context,data:next,workspace:next,shape:viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view)]),wrapperPin:pin,backing,metadata:context.metadata,nativeTracks:parent.nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
-  pin=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
- }finally{pin?.release();finish(ticket);finish(enumeration);}
+  const record={owner,context,data:next,workspace:next,shape:viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{}),ownKeys(nextState.selection??{})]),wrapperPin:pin,branchBackings:branches,backing,metadata:context.metadata,nativeTracks:parent.nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
+  pin=null;branches=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
+ }finally{pin?.release();if(branches)for(const field of branchFields)releaseBranch(branches[field]);finish(ticket);finish(enumeration);}
 }
 
 export async function readWorkspacePublicationResponse(response,cap,{signal,onCancelledCleanup}={}){

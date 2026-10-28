@@ -139,7 +139,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         if (!workRef.current || workspaceId !== workRef.current.id)
           throw localFailure("Workspace switched. Retry the action.");
         if(user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')return action(type,capturedPayload,allowHistorical,navigationGeneration,id,issueTicket);
-        let recoveryRequest,dispatched=false,ownedViewWorkspace=null,ownedViewAttempt=false;
+        let recoveryRequest,dispatched=false,ownedSourceWorkspace=null,ownedSourceAttempt=false;
         try {
           const later = workRef.current.events.slice(originatingRevision);
           // Coordinate edits retain their original revision: the server transforms
@@ -191,8 +191,8 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           if(admission.status!=='ready')throw Object.assign(new Error(admission.reason),{waitingUndo:true});
           dispatched=true;
           markOperationDispatch(issueTicket,issueIdentity);
-          const nativeViewParent=type==='view'&&publicationOwner?.readSupport?.(workRef.current)?workRef.current:null;
-          const send=()=>{if(!nativeViewParent)return api("/workspaces/" + workspaceId + "/events", request);ownedViewAttempt=true;return publicationOwner.readViewAction(nativeViewParent,request,{isCurrent:()=>workRef.current===nativeViewParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedViewWorkspace=response.workspace;return response;});};
+          const nativeActionParent=(type==='view'||type==='selection'&&!request.payload?.kind)&&publicationOwner?.readSupport?.(workRef.current)?workRef.current:null;
+          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return (type==='view'?publicationOwner.readViewAction:publicationOwner.readSelectionAction)(nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;});};
           const r = await (recoveryRequest?dispatchRecoveryOperation(recoveryRequest,send):send());
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
@@ -232,13 +232,13 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           const currentHistory=typeof readCommittedHistory==='function'?readCommittedHistory():historyIndex;
           const currentPresentation=(!['view','browse'].includes(type)||currentHistory===historyIndex)&&(type!=='view'||presentationGeneration===loadGeneration.current)&&(type!=='browse'||navigationGeneration===null||navigationGeneration===loadGeneration.current);
           if (e.workspace && currentOwner) accept(e.workspace);
-          if(ownedViewAttempt&&currentOwner&&readSavedWorkspace)void readSavedWorkspace({workspaceId,userId:originatingActor,generation:loadGeneration.current,reason:'view-ack-unavailable'});
+          if(ownedSourceAttempt&&currentOwner&&loadGeneration.current===readGeneration&&readSavedWorkspace)void readSavedWorkspace({workspaceId,userId:originatingActor,generation:readGeneration,reason:type+'-ack-unavailable'});
           if (e.conflict && currentOwner && currentPresentation) setModal("conflicts");
           const retryOwner=recoveryRetry.current;
           if(dispatched&&recoveryRequest&&retryOwner?.workspaceId===workspaceId&&retryOwner.userId===user?.id)retryOwner.controller.notifyFailure(e);
           if(currentOwner&&currentPresentation)fail(e.message);
           throw e;
-        }finally{if(ownedViewWorkspace)publicationOwner?.finishViewAction(ownedViewWorkspace);}
+        }finally{if(ownedSourceWorkspace)publicationOwner?.finishSourceAction(ownedSourceWorkspace);}
       }).finally(() => {releaseSubmittedAction();if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-decrement');setPendingActions(count => Math.max(0, count - 1));});
     queue.current = promise;
     return promise;

@@ -31,6 +31,14 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent});
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
+ function hasPendingSourceAction(id,actor,type){if(!['view','selection'].includes(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if(entry.kind===type&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
+ function finishSourceAction(workspace){const saved=staged.get(workspace);if(['view','selection'].includes(saved?.entry.kind))closeCap(saved.cap);}
+ async function readTypedAction(workspace,request,{isCurrent,signal}={},type){
+  const original=await ownerFor({isCurrent,signal});let cap,retained=false;
+  try{cap=await (type==='view'?original.owner.beginViewAction:original.owner.beginSelectionAction)({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await (type==='view'?original.owner.prepareViewActionWorkspace:original.owner.prepareSelectionActionWorkspace)(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+  }finally{if(cap&&!retained)closeCap(cap);}
+ }
  const api=Object.freeze({
   bindGovernor(governor){
    if(!governor)throw TypeError('Actual aggregate governor required.');
@@ -39,14 +47,10 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    return ()=>{if(binding===captured)retire();};
   },
   retire,retireSession,beginRead,finishRead:closeCap,
-  hasPendingViewAction(id,actor){return sessionCurrent(currentOwner?.auth,actor)&&[...caps.values()].some(entry=>entry.kind==='view'&&entry.actionId===id&&entry.actor===actor);},
-  finishViewAction(workspace){const saved=staged.get(workspace);if(saved?.entry.kind==='view')closeCap(saved.cap);},
-  async readViewAction(workspace,request,{isCurrent,signal}={}){
-   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
-   try{cap=await original.owner.beginViewAction({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:'view',actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
-    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareViewActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
-   }finally{if(cap&&!retained)closeCap(cap);}
-  },
+  hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
+  finishSourceAction,finishViewAction:finishSourceAction,
+  readViewAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'view'),
+  readSelectionAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'selection'),
   async read(path,{isCurrent}={}){
    if(typeof isCurrent!=='function')throw TypeError('Actual authenticated read scope required.');
    const match=/^\/workspaces\/([A-Za-z0-9_-]{1,128})$/.exec(path);if(!match)throw TypeError('Exact saved workspace detail path required.');
