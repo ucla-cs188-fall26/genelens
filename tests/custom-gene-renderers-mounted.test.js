@@ -6,9 +6,26 @@ import {pathToFileURL} from 'node:url';
 import React,{act} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
+import {customGeneOverview} from '../shared/custom-gene-overview.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 async function load(file){let source=await readFile(new URL('../src/'+file,import.meta.url),'utf8');source=source.replace("import {Html} from './ScenePresentationContext.jsx';",'const Html=()=>null;').replace("import Line from './StableLine.jsx';",'const Line=()=>null;').replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands=()=>null;').replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});').replace(/from '([^']+)'/g,(_,path)=>`from ${JSON.stringify(path.startsWith('.')?new URL('../src/'+path,import.meta.url).href:pathToFileURL(require.resolve(path)).href)}`);const {code}=await transform(source,{loader:'jsx',format:'esm'});return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}
 const {ChromosomeGeneBands,WorkingGeneDensityBands,ChromosomeOverview}=await load('SceneChromosomeRenderers.jsx'),{default:AtlasGeneBands}=await load('AtlasGeneBands.jsx');
+
+test('actual chromosome and atlas buffers share the complete-source contrast palette and passive identity borders',async()=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const state={genome:'custom',chrom:'SIMULATED-colors',start:0,sequence:'A'.repeat(1000),annotations:[],overlays:{},tracks:[{id:'original-genes',kind:'genes',features:[{id:'first',name:'First',start:100,end:260},{id:'second',name:'Second',start:650,end:900}]}]},overview=customGeneOverview(state),before=JSON.stringify(state);
+ const canvas={width:100,height:100},root=createRoot(canvas);let scene;
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1,onCreated:value=>{scene=value.scene;}});
+  await act(async()=>root.render(React.createElement('group',{},React.createElement(ChromosomeGeneBands,{overview}),React.createElement(AtlasGeneBands,{overview,height:3,radius:.2,chromosome:{name:state.chrom,size:1000}}))));
+  const meshes=[];scene.traverse(node=>{if(node.isInstancedMesh)meshes.push(node);});
+  const fills=[meshes.find(mesh=>!mesh.userData.diagnosticRole),meshes.find(mesh=>mesh.userData.diagnosticRole==='atlas-gene-region')],color=new THREE.Color();
+  for(const mesh of fills){assert.ok(Boolean(mesh));for(let index=0;index<2;index++){mesh.getColorAt(index,color);assert.equal(color.getHexString(),overview.regionColors[index].color.slice(1));}}
+  const borders=meshes.filter(mesh=>mesh.userData.diagnosticRole==='gene-identity-border');assert.equal(borders.length,2);
+  for(const mesh of borders){assert.equal(mesh.count,2);for(let index=0;index<2;index++){mesh.getColorAt(index,color);assert.equal(color.getHexString(),overview.regionColors[index].border.slice(1));}const hits=[];mesh.raycast(new THREE.Raycaster(),hits);assert.deepEqual(hits,[],'identity outlines cannot steal biological picking');}
+  assert.equal(JSON.stringify(state),before);
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});
 
 test('mounted custom overview has no opaque locus face and raycasts reach exact gene and density geometry',async()=>{
  const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:100,height:100},root=createRoot(canvas),state={genome:'custom',chrom:'local',start:100,sequence:'A'.repeat(20),tracks:[{id:'observed',kind:'genes',features:[{id:'gene',name:'Observed',start:104,end:108}]}],annotations:[]};let scene;
