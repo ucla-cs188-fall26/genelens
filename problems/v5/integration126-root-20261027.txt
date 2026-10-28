@@ -1,0 +1,36 @@
+Original full126 root verification - 2026-10-27
+
+Source5ce43754, original explicitPython launcher and node --test tests/*.test.js.
+Original concurrency/deadlines/assertions, STAGE1/STARTUP1/IMPORT0; no simultaneous
+heavy job or root runtime edits during freeze. Terminal6502tests6422PASS80FAIL,
+96147.7564ms,0skip/cancel/todo,exit1, environment restored. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-sixth-integration-units-20261027-a/result.json
+and original test.log. This failed run is not retroactively green.
+
+Classifier original30s timeout recurred. Lastarray-load-begin+100.6693ms, observed
+Python stack in bytecode import under pandas/core/arrays/arrow. No claim that a
+previous green full124 resolved cold/contended dependency startup.
+68failures in automatic-evidence-catalog-handover missing actual new hookbinding;
+selection-binding and4reference-science fixture cases miss automaticLayerPlan;
+transcripttoolcomponent misses navigationPlanOwner. Three helper/template files
+also fail import/pin checks. Assigned isolated fixture repair; do not markfixed.
+Two retained highlight/sketch cases lacked explicit publicationOwner binding in
+extracted transport. Added null for their genuine legacy-origin route; alloriginal
+lostACK/exactID/no duplicate/original data assertions retained.2files30PASS,
+521.4554ms, separately recorded at:
+D:/BioLens-Verification-Archive/audits/v5-root-full126-retained-fixtures-20261027.txt
+
+Earlier12chromosome hook-context fixture failures now repaired in5ce43754; actual
+originaladjacent5files27PASS2009.2159ms beforefull126. Originalfailedrun retained:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-adjacent-20261027-b.txt
+
+Subsequent e72d14ff separates annotation membership identity from viewport/camera
+preparation reader identity. All original currentness/readiness and deliberate
+configured-layer-change retirement remain. Independent mounted genuineRED then
+6PASS; root combined navigationprefs/recovery/join3files12PASS503.1309ms.
+
+bb5af09f preserves malformed stored navigation bytes during session choices,
+adds original-text export and deliberate replacement, and allows explicitatomic
+acceptance of displayedfallback for validunsupported choices while retaining all
+foreign losslessJSON. Original actor/ABA/stale callback protections retained.
+Freshbuild-q/nativeworker verification pending. FullV5 andfullsuite remain open.
