@@ -23,3 +23,21 @@ Targeted native-n2 uses same frozen production build and original deadlines,
 rerunning these four failed cases. Its outcome is separate and must be recorded
 from terminal report; no retroactive green claim for native-n. Physical device,
 Mac/Safari/AT, all loading origins, performance budgets and fullV5 remain open.
+
+Native-n2 terminal: 4 PASS, 0 FAIL/skip/flaky, 37.9s, exit0.
+Evidence D:/BioLens-Verification-Archive/audits/v5-root-navigation-native-20261027-n2/report.json
+Original same build-n/runtime, test-only visible-route changes. Both failed-save
+draft cases retain exact4retry IDs, source/draft bytes and snapshot isolation;
+both complete profile cases retain actual3D/2D pan/zoom/reverse,72basecomplements,
+native lane-wheel default behavior and unchanged scientific data/no scientificPOST.
+Each of original10cases is now separately proven across n+n2, not one green10run.
+
+Subsequent runtime source is different: canonical supplied-gene completeness
+81b4670c/52dfad7e/b7df7fc2 distinguishes unavailable/partial/suppliedcomplete from
+4000-fragment geometry cap. Actual native receipt requires same overview object,
+exact original publication scope and current owner; clones and retired sources
+cannot certify readiness. Duplicate/idless source ambiguity remains explicit
+without changing original geometry/scientific count behavior. Root2files19PASS,
+1213.6966ms, zero failures/skip/cancel/todo. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-gene-source-completeness-20261027.txt
+These source changes have no new native/full-suite claim yet.
