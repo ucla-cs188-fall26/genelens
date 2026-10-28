@@ -50,3 +50,7 @@ test('actual2D Ctrl/meta picks remain navigation-owned and captured cancel retir
  for(const modifier of ['ctrlKey','metaKey']){await act(async()=>svg().props.onPointerDown(event(1,{[modifier]:true})));assert.equal(svg().hasPointerCapture(8),false);assert.equal(f.graphical.getSnapshot().active,false);}
  await act(async()=>svg().props.onPointerDown(event(1)));await act(async()=>svg().props.onPointerMove(event(11)));assert.equal(frames.size,1);assert.equal(f.graphical.getSnapshot().active,true);await act(async()=>svg().props.onPointerCancel(event(11)));assert.equal(frames.size,0);assert.equal(svg().hasPointerCapture(8),false);assert.equal(f.graphical.getSnapshot().active,false);assert.equal(f.selectionEvents.length,0);
 },{withTracks:true,withTrackNavigation:true,controlledFrames:true,sequence:'A'.repeat(500)}));
+
+test('actual Advanced window blur and non-text Escape retire captured preview before a held release',()=>fixture(async({env,f})=>{
+ for(const type of ['blur','keydown']){await act(async()=>root(env).props.onPointerDown(pointer(env,1)));await act(async()=>root(env).props.onPointerMove(pointer(env,6)));assert.equal(f.graphical.getSnapshot().active,true);const held=root(env).props.onPointerUp;await act(async()=>window.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),type==='keydown'?{key:'Escape'}:{})));assert.equal(f.graphical.getSnapshot().active,false);assert.equal(root(env).hasPointerCapture(1),false);await act(async()=>held(pointer(env,6)));assert.equal(f.selectionEvents.length,0);assert.equal(f.issued.length,0);}
+}));
