@@ -1,3 +1,4 @@
+import {SceneAnnotationTimingProvider,SceneAnnotationTimingContext} from '../src/scene-annotation-timing-context.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,forwardRef,useLayoutEffect,useRef,useState} from 'react';
@@ -15,7 +16,7 @@ extend(THREE);const require=createRequire(import.meta.url);let serial=0;
 // Native host dimensions are controlled120x28, not browser layout/overlap proof.
 async function fixture({count=30,tier='full',sketch=false,lateMeasurements=false,crowded=false,chrome=false},run){
  const prior={act:globalThis.IS_REACT_ACT_ENVIRONMENT,host:globalThis.__annotationDensityHost};
- const mounted=new Set(),compiled=new Map(),metrics={widthReads:0,heightReads:0,mounts:0,unmounts:0},reveal=[],reports=[],obstacles=[];let root,scene,fiber;
+ const mounted=new Set(),compiled=new Map(),metrics={widthReads:0,heightReads:0,mounts:0,unmounts:0},reveal=[],reports=[],obstacles=[];let root,scene,fiber,timingReader,timingCurrent=true;const timingIsCurrent=()=>timingCurrent;
  const content=value=>Array.isArray(value)?value.map(content).join(''):React.isValidElement(value)?content(value.props.children):value==null?'':String(value);
  const Host=forwardRef(function Host({tag,...props},ref){
   const stable=useRef(null);if(!stable.current){stable.current={measureWidth:120,measureHeight:28,style:{},getBoundingClientRect:()=>({left:0,top:0,right:120,bottom:28,width:120,height:28})};Object.defineProperties(stable.current,{offsetWidth:{get(){metrics.widthReads++;return this.measureWidth;}},offsetHeight:{get(){metrics.heightReads++;return this.measureHeight;}}});}
@@ -46,10 +47,12 @@ async function fixture({count=30,tier='full',sketch=false,lateMeasurements=false
   if(crowded||chrome){if(crowded)obstacles.push({getClientRects:()=>[{}],getBoundingClientRect:()=>canvas.getBoundingClientRect()});const popupRoot={querySelector:()=>null,querySelectorAll:()=>obstacles};canvas.ownerDocument=popupRoot;canvas.closest=()=>popupRoot;}
   root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:900,height:700,top:0,left:0},camera:{position:[0,0,30],fov:45},frameloop:'never',dpr:1,onCreated:value=>{fiber=value;scene=value.scene;}});
   let props={state,view,Html,workspaceId,onSelect:(...args)=>selected.push(args),onAnnotationDensityReport:report=>reports.push(report),readOnly:false};
-  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(PresentationBudgetContext.Provider,{value:presentationBudgets[tier]},React.createElement(SceneAnnotations,props))));};
+  function TimingScope({value,children}){const owner=React.useMemo(()=>({}),[value.workspaceId,value.state.annotations,value.view]);return React.createElement(SceneAnnotationTimingProvider,{owner,isCurrent:timingIsCurrent},React.createElement(TimingProbe),children);}
+  function TimingProbe(){timingReader=React.useContext(SceneAnnotationTimingContext).reader;return null;}
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(PresentationBudgetContext.Provider,{value:presentationBudgets[tier]},React.createElement(TimingScope,{value:props},React.createElement(SceneAnnotations,props)))));};
   await render({});
   const nodes=()=>[...mounted],labels=()=>nodes().filter(node=>node.props.className==='scene-annotation-label'),spheres=()=>{const out=[];scene.traverse(node=>{if(node.geometry?.type==='SphereGeometry')out.push(node);});return out;};
-  await run({nodes,labels,spheres,selected,state,original,count,workspaceId,content,metrics,render,fiber,reports,obstacles,revealMeasurements:async()=>act(async()=>{for(const show of reveal)show();}),unmount:async()=>{await act(async()=>root.unmount());root=null;}});
+  await run({preparation:()=>timingReader.read(),retireTiming:()=>{timingCurrent=false;},nodes,labels,spheres,selected,state,original,count,workspaceId,content,metrics,render,fiber,reports,obstacles,revealMeasurements:async()=>act(async()=>{for(const show of reveal)show();}),unmount:async()=>{await act(async()=>root.unmount());root=null;}});
   assert.deepEqual(state,original,'presentation never changes saved records, DNA or source');
  }finally{if(root)await act(async()=>root.unmount());if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;if(prior.host===undefined)delete globalThis.__annotationDensityHost;else globalThis.__annotationDensityHost=prior.host;}
 }
@@ -156,3 +159,5 @@ test('opening-height resize switches to external fallback without mount/measure 
   const mounts=f.metrics.mounts,reads=f.metrics.widthReads;await act(async()=>{for(let index=0;index<10;index++)f.fiber.advance(100+index);});assert.equal(f.metrics.mounts,mounts);assert.equal(f.metrics.widthReads,reads);assert.equal(f.selected.length,0);
  });}finally{if(previous===undefined)delete globalThis.ResizeObserver;else globalThis.ResizeObserver=previous;}
 });
+
+test('actual annotation readiness waits for real measured caption commit and rejects external source retirement',()=>fixture({count:4,lateMeasurements:true},async f=>{assert.equal(f.preparation(),null,'caption presence without intrinsic measurements is not prepared');await f.revealMeasurements();assert.equal(f.preparation()?.complete,true,'actual measured current caption plan can supply completion');f.retireTiming();assert.equal(f.preparation(),null,'external source retirement refuses without another React commit');}));

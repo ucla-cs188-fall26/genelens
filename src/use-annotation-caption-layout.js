@@ -8,6 +8,7 @@ import {scenePopupBounds,scenePopupObstacles} from './scene-popup.js';
 // Dimensions/obstacles are read on actual layout invalidation, never per frame.
 export function useAnnotationCaptionLayout({ownerKey,specs,limit,root}){
  const {camera,size,gl,invalidate}=useThree(),[plan,setPlan]=useState({owner:null,ids:[],panel:{left:60,top:40}});
+ const committedPlan=useRef(null),measurementPending=useRef(false);
  const authority=useRef(null),cache=useRef(null),scheduler=useRef(null),panelSize=useRef(null);
  const owner=useMemo(()=>({}),[ownerKey,specs,limit]);
  const nodes=useMemo(()=>new Map(),[owner]),callbacks=useMemo(()=>new Map(),[owner]),panelNode=useMemo(()=>({current:null}),[owner]);
@@ -41,6 +42,7 @@ export function useAnnotationCaptionLayout({ownerKey,specs,limit,root}){
   let retired=false,queued=null,forcePending=false;const canvas=gl.domElement,popupRoot=canvas.closest?.('[data-scene-popup-root]')||canvas.ownerDocument;
   const observed=new Set(),observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>schedule(true)):null;
   function measure(force=false){
+   measurementPending.current=false;
    if(retired||authority.current!==owner)return;
    observeCurrent();
    for(const spec of specs){const node=nodes.get(spec.id),previous=dimensions.current.get(spec.id),key=JSON.stringify([spec.text,spec.changed,spec.sketch,spec.face,spec.erase]);if(force||previous?.node!==node||previous?.key!==key)dimensions.current.set(spec.id,{node,key,width:node?.offsetWidth||0,height:node?.offsetHeight||0});}
@@ -49,7 +51,7 @@ export function useAnnotationCaptionLayout({ownerKey,specs,limit,root}){
    if(!panelSize.current)panelSize.current={node:null,height:180};
    cache.current={bounds,obstacles:canvas.ownerDocument?scenePopupObstacles(canvas,bounds):[],panelHeight:panelSize.current.height,refresh:cache.current?.refresh};version.current++;update();invalidate();
   }
-  function schedule(force=false){if(retired)return;forcePending=forcePending||force;if(queued!==null)return;const token={id:null};queued=token;const run=()=>{if(retired||queued!==token)return;queued=null;const force=forcePending;forcePending=false;measure(force);};if(typeof globalThis.requestAnimationFrame==='function')token.id=globalThis.requestAnimationFrame(run);else queueMicrotask(run);}
+  function schedule(force=false){if(retired)return;measurementPending.current=true;forcePending=forcePending||force;if(queued!==null)return;const token={id:null};queued=token;const run=()=>{if(retired||queued!==token)return;queued=null;const force=forcePending;forcePending=false;measure(force);};if(typeof globalThis.requestAnimationFrame==='function')token.id=globalThis.requestAnimationFrame(run);else queueMicrotask(run);}
   function observeCurrent(){
    const wanted=new Set([canvas,...nodes.values(),...(panelNode.current?[panelNode.current]:[]),...(popupRoot?.querySelectorAll?.('.studio-bottom-dock,.inspector,.viewer-toolbar,.view-footer,.viewport-title,.genome-context,.scene-heading,.studio-toolrail,.annotation-help,.first-use-hints,.scene-evidence-browser,.automation-panel,.exact-tools,.scene-sequence-lens,.tool-drawer')||[])]);
    for(const node of observed)if(!wanted.has(node)){observer?.unobserve(node);observed.delete(node);}
@@ -65,5 +67,16 @@ export function useAnnotationCaptionLayout({ownerKey,specs,limit,root}){
  },[owner,gl,size.width,size.height,camera,invalidate]);
  useLayoutEffect(()=>{cache.current?.refresh?.();});
  useFrame(update);
- return {ready:!specs.length||plan.owner===owner,ids:plan.owner===owner?plan.ids:[],panel:specs.length&&plan.owner===owner?plan.panel:{left:60,top:40},refFor,panelRef};
+ useLayoutEffect(()=>{const entry={owner,plan};committedPlan.current=entry;return()=>{if(committedPlan.current===entry)committedPlan.current=null;};},[owner,plan]);
+ const isPrepared=()=>{
+  if(authority.current!==owner||committedPlan.current?.owner!==owner||committedPlan.current.plan!==plan||measurementPending.current)return false;
+  if(!specs.length)return true;
+  if(gl.domElement.ownerDocument?.fonts?.status==='loading')return false;
+  if(specs.some(spec=>{const measured=dimensions.current.get(spec.id);return !measured||measured.node!==nodes.get(spec.id)||!(measured.width>0)||!(measured.height>0);}))return false;
+  if(plan!==last.current||!frameValid.current||plannedVersion.current!==version.current||!root.current)return false;
+  const matrices=[camera.matrixWorld.elements,camera.projectionMatrix.elements,root.current.matrixWorld.elements];let index=0;
+  for(const matrix of matrices)for(const value of matrix)if(frame.current[index++]!==value)return false;
+  return true;
+ };
+ return {isPrepared,ready:!specs.length||plan.owner===owner,ids:plan.owner===owner?plan.ids:[],panel:specs.length&&plan.owner===owner?plan.panel:{left:60,top:40},refFor,panelRef};
 }

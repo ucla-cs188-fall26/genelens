@@ -1,3 +1,4 @@
+import {SceneAnnotationTimingContext} from './scene-annotation-timing-context.js';
 import React, { useRef, useCallback, useLayoutEffect, useEffect,useMemo,useContext,useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import Line from './StableLine.jsx';
@@ -32,6 +33,8 @@ export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+
     return {...input,position:position.toArray()};
   }),[descriptorKey]);
   const captionLayout=useAnnotationCaptionLayout({ownerKey,specs,limit:budget.labelCount,root}),captionIds=new Set(captionLayout.ids),collapsed=annotations.length-captionIds.size;
+  const annotationTiming=useContext(SceneAnnotationTimingContext);
+  useLayoutEffect(()=>annotationTiming?.publish({ready:captionLayout.ready,isCurrent:captionLayout.isPrepared}),[annotationTiming,captionLayout.ready,captionLayout.isPrepared]);
   const reportKey=JSON.stringify([captionLayout.ready,captionLayout.panel.external,annotations.length,markerRecords.length,captionIds.size,collapsed]),lastReport=useRef(null);
   useLayoutEffect(()=>{
     if(!captionLayout.ready||!onAnnotationDensityReport)return;
