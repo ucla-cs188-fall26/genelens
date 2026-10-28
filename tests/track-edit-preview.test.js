@@ -8,9 +8,9 @@ import {intendedEditFixture,queuedShiftedEditFixture} from './helpers/intended-e
 import {TrackEditPreview,trackEditPreviewGeometry,editPreviewLabel} from '../src/TrackEditPreview.js';
 
 for(const strand of ['+','-'])test(`${strand}: SVG change outline uses existing ruler transform, not strand double-flip or evidence mutation`,()=>{
- const f=intendedEditFixture(undefined,strand),projection=projectIntendedEdit(f.intendedEdit),before=JSON.stringify(f),shapes=trackEditPreviewGeometry({projection,view:f.view});
- assert.equal(shapes.length,1);assert.equal(shapes[0].kind,'substitution');assert.equal(shapes[0].x,353);assert.equal(shapes[0].width,209);
- const html=renderToStaticMarkup(React.createElement('svg',null,React.createElement(TrackEditPreview,{projection,view:f.view})));
+ const f=intendedEditFixture(undefined,strand),projection=projectIntendedEdit(f.intendedEdit),before=JSON.stringify(f),shapes=trackEditPreviewGeometry({projection,view:f.view,strand});
+ assert.equal(shapes.length,1);assert.equal(shapes[0].kind,'substitution');assert.equal(shapes[0].x,strand==='-'?562:353);assert.equal(shapes[0].width,209);
+ const html=renderToStaticMarkup(React.createElement('svg',null,React.createElement(TrackEditPreview,{projection,view:f.view,strand})));
  assert.match(html,/pointer-events="none"/);assert.match(html,/stroke-dasharray/);assert.match(html,/Intended DNA edit preview/);assert.ok(!html.includes('data-base='));assert.equal(JSON.stringify(f),before);
 });
 test('all edit kinds have bounded distinct SVG marks; no offscreen or unmapped range guessed',()=>{

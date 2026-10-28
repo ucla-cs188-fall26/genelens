@@ -1,3 +1,4 @@
+import {genomicScreenTransform} from '../shared/genomic-screen-transform.js';
 import React from 'react';
 import {projectIntendedEditOnAcknowledgedScene} from '../shared/edit-presentation-projection.js';
 
@@ -7,23 +8,22 @@ export function editPreviewLabel(projection){
  return `Intended ${projection.kind}: ${projection.counts.removed} removed / ${projection.counts.inserted} inserted · ${projection.persistence} · preview only; source measurements unchanged.`;
 }
 
-/** Same fixed SVG ruler as SequenceTracks. Display strand does not reverse its
- * canonical x axis; this overlay never becomes a base selection target. */
-export function trackEditPreviewGeometry({projection,intendedEdit,state,view,left=144,right=980}){
+/** Same strand-aware SVG ruler as SequenceTracks; this overlay is never a selection target. */
+export function trackEditPreviewGeometry({projection,intendedEdit,state,view,strand='+',left=144,right=980}){
  if(projection?.status==='ready'&&intendedEdit)projection=projectIntendedEditOnAcknowledgedScene(intendedEdit,state);
  if(projection?.status!=='ready'||!Number.isFinite(view?.center)||!Number.isFinite(view?.span)||view.span<=0)return [];
- const min=view.center-view.span/2,max=view.center+view.span/2,x=coordinate=>left+(coordinate-min)/view.span*(right-left),shapes=[];
+ const {min,max,x,interval}=genomicScreenTransform({view,strand,left,right}),shapes=[];
  for(const mark of projection.marks){
   if(mark.kind==='substitution'){
    const low=Math.max(min,mark.interval.start),high=Math.min(max,mark.interval.end);
-   if(high>low)shapes.push({kind:mark.kind,x:x(low),width:x(high)-x(low)});
+   if(high>low)shapes.push({kind:mark.kind,...interval(low,high)});
   }else if(mark.boundary>=min&&mark.boundary<=max)shapes.push({kind:mark.kind,x:x(mark.boundary)});
  }
  return shapes;
 }
 
-export function TrackEditPreview({projection,view}){
- const shapes=trackEditPreviewGeometry({projection,view});
+export function TrackEditPreview({projection,view,strand}){
+ const shapes=trackEditPreviewGeometry({projection,view,strand});
  if(!shapes.length)return null;
  return React.createElement('g',{'aria-label':'Intended DNA edit preview',pointerEvents:'none'},
   React.createElement('title',null,editPreviewLabel(projection)),

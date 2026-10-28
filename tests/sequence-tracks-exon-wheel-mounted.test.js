@@ -121,3 +121,13 @@ test('actual provided 2D absolute-view producer receives horizontal genomic pan 
  container.dispatchEvent(event);assert.equal(event.defaultPrevented,true);await f.flushWheel();
  assert.equal(navigated.length,1);assert.equal(navigated[0].span,800);assert.ok(navigated[0].center>400);assert.deepEqual(f.zoomed,[]);assert.deepEqual(f.selected,[]);
 }));
+for(const strand of ['+','-'])test(strand+': actual oriented base, exon, arrow, inverse drag and wheel retain canonical coordinates',()=>fixture(async f=>{
+ const ranges=[],navigated=[];await f.render({strand,view:{center:140,span:80},onRange:(...args)=>ranges.push(args),onNavigateView:next=>navigated.push(next)});
+ const bases=f.nodes().filter(node=>node.props['data-base']==='true'),first=bases.find(node=>Math.abs(node.props.x-(strand==='-'?974.775:149.225))<.001);assert.ok(first,'canonical base100 has oriented position');assert.equal(first.props.children,strand==='-'?'T':'A');first.props.onClick({ctrlKey:false});assert.equal(f.selected.at(-1).record.start,100);assert.equal(f.selected.at(-1).record.end,101);
+ const exon=f.nodes().find(node=>node.props['data-exon']==='true');assert.ok(exon);assert.ok(exon.props.width>0);assert.ok(Math.abs(exon.props.x-(strand==='-'?959.1:144))<.001);
+ const arrow=f.nodes().find(node=>node.tagName==='TEXT'&&node.props.children===(strand==='-'?'\u2190':'\u2192'));assert.ok(arrow,'source gene arrow follows displayed orientation');
+ const svg=f.nodes().find(node=>node.tagName==='SVG');svg.setPointerCapture=()=>{};svg.hasPointerCapture=()=>false;
+ const px=coordinate=>144+(strand==='-'?180-coordinate:coordinate-100)/80*836,pointer=coordinate=>({pointerId:1,button:0,target:{dataset:{base:true}},currentTarget:svg,clientX:px(coordinate),preventDefault(){}});
+ await act(async()=>{svg.props.onPointerDown(pointer(100.5));svg.props.onPointerMove(pointer(104.5));svg.props.onPointerUp(pointer(104.5));});assert.deepEqual(ranges.at(-1),[{start:100,end:105},true]);
+ const container=f.nodes().find(node=>node.props.className==='track-scroll'),event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:svg},deltaX:{value:40},deltaY:{value:0},deltaMode:{value:0},clientX:{value:400}});await act(async()=>container.dispatchEvent(event));await f.flushWheel();assert.equal(navigated.length,1);assert.equal(navigated[0].span,80);assert.ok(strand==='-'?navigated[0].center<140:navigated[0].center>140);
+}));

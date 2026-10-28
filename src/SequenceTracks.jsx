@@ -1,3 +1,4 @@
+import {genomicScreenTransform} from '../shared/genomic-screen-transform.js';
 import {useTrackNavigation} from './use-track-navigation.js';
 import React, { useRef, useMemo,useEffect,useLayoutEffect,useInsertionEffect,useState } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
@@ -76,7 +77,7 @@ function SequenceTracks({
     left = 144,
     right = 980,
     w = right - left,
-    x = (p) => left + ((p - min) / view.span) * w;
+    axis=genomicScreenTransform({view,strand,left,right}),x=axis.x,interval=axis.interval;
   // A drag is owned by the biological source, not by its screen coordinates.
   // Replace the token synchronously on render so retained callbacks and ABA
   // transitions cannot revive an offset captured from another document/revision.
@@ -89,7 +90,7 @@ function SequenceTracks({
   // graphical range ownership below retains its separate original admission.
   const navigationOwner=useMemo(()=>({}),[workspaceId,userId,historyIndex,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),!!state.browsingReference,strand]),committedNavigation=useRef(null);
   useInsertionEffect(()=>{committedNavigation.current=navigationOwner;return()=>{if(committedNavigation.current===navigationOwner)committedNavigation.current=null;};},[navigationOwner]);
-  const navigation=useTrackNavigation({elementRef:scroll,owner:navigationOwner,isCurrent:()=>committedNavigation.current===navigationOwner,view,state,range:selectedRange,onNavigateView,onZoom});
+  const navigation=useTrackNavigation({elementRef:scroll,owner:navigationOwner,isCurrent:()=>committedNavigation.current===navigationOwner,view,state,range:selectedRange,strand,onNavigateView,onZoom});
   const retire=(pointerId,expectedOwner)=>{
     const drag=anchor.current;
     if(!drag||pointerId!==undefined&&drag.pointerId!==pointerId||expectedOwner&&drag.owner!==expectedOwner)return;
@@ -127,11 +128,7 @@ function SequenceTracks({
     height = top + (rows.length + 2) * rowHeight;
   const point = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return Math.floor(
-          min +
-            ((((e.clientX - rect.left) / rect.width) * width - left) / w) *
-              view.span,
-        );
+    return Math.floor(axis.coordinateAt((e.clientX-rect.left)/rect.width*width));
   };
   const workingAt=p=>!state.browsingReference&&p>=state.start&&p<state.start+state.sequence.length;
   const referenceAt=p=>referenceCoordinateAvailable(p,state,data,{actorId:userId});
@@ -214,13 +211,13 @@ function SequenceTracks({
           {sequenceLabel || (baseVisible ? (workingVisible?(referenceFlanks?'Working DNA + reference flanks (inspection only outside)':'Working DNA'):(referenceFlanks?'Reference DNA (inspection only)':'Sequence not loaded — coordinate scaffold')) : "Sequence interval")}
         </text>
         {(state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
-          <rect key={index} x={Math.max(left, x(r.start + state.start))} y="32"
-            width={Math.max(0, Math.min(right, x(r.end + state.start)) - Math.max(left, x(r.start + state.start)))}
+          <rect key={index} x={interval(r.start+state.start,r.end+state.start).x} y="32"
+            width={interval(r.start+state.start,r.end+state.start).width}
             height="19" fill="#f6bd60" fillOpacity=".28" stroke="#f6bd60" strokeWidth=".7" pointerEvents="none" />)}
         {baseVisible ? (
           Array.from({ length: Math.ceil(view.span) }, (_, i) => {
             const p = Math.ceil(min) + i,
-              readiness=lookupBase(p),b=readiness.base;
+              readiness=lookupBase(p),b=readiness.base,displayBase=b&&(strand==='-'?complement(b):b);
             return (
               <text
                 data-base="true"
@@ -230,7 +227,7 @@ function SequenceTracks({
                 textAnchor="middle"
                 data-sequence-status={readiness.status}
                 aria-label={!b?`${readiness.status} sequence at base ${p+1}`:undefined}
-                fill={b?BASE_COLORS[b]:'#8596a6'}
+                fill={b?BASE_COLORS[displayBase]:'#8596a6'}
                 fontFamily="monospace"
                 fontSize={view.span < 75 ? 13 : 10}
                 onPointerOver={!b?undefined:() => readiness.isCurrent?.()===false?undefined:
@@ -249,7 +246,7 @@ function SequenceTracks({
                   },{zoom:event.ctrlKey===true})
                 }
               >
-                {b??'·'}
+                {displayBase??'·'}
               </text>
             );
           })
@@ -261,11 +258,11 @@ function SequenceTracks({
             </text>
           </>
         )}
-        <TrackEditPreview projection={editProjection} view={view}/>
+        <TrackEditPreview projection={editProjection} view={view} strand={strand}/>
         {rows.map((t, row) => {
           const { signal, visible, displayed, overflow } = projectionFor(t);
           const featureViews=displayed.map(f=>{
-            const fx=x(Math.max(min,f.start)),fw=Math.max(2,x(Math.min(max,f.end))-fx);
+            const geometry=interval(f.start,f.end),fx=geometry.x,fw=Math.max(2,geometry.width);
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
               title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
@@ -313,10 +310,10 @@ function SequenceTracks({
                       {exons.slice(0,128).map(exon=>{
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
                         const feature={...f,kind:"Exon",name:`${f.name} · exon ${exon.start+1}–${exon.end}`,start:exon.start,end:exon.end,track:t.id,description:"Reference exon interval; representative annotated transcript. DNA edits do not recompute this model."};
-                        return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
+                        return <rect key={exon.start} data-exon="true" x={interval(start,end).x} y={y+4} width={Math.max(.8,interval(start,end).width)} height="10" fill={TRACK_COLORS.genes}
                           onPointerOver={event=>{event.stopPropagation();if(projection.isCurrent())onHover(feature);}} onClick={event=>{event.stopPropagation();if(projection.isCurrent())onSelect(bindSelectedEvidenceRecord({...feature,url:t.url},t),{zoom:event.ctrlKey});}}/>;
                       })}
-                      {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
+                      {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{axis.arrow(f.strand)}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
                     </>:value===null?<path d={`M ${fx} ${y+8} l 4 8 m -4 0 l 4 -8`} stroke="#82929e"><title>Missing value — unavailable</title></path>:<rect
                       x={fx}
@@ -327,7 +324,7 @@ function SequenceTracks({
                       fill={primerPresentationColor(t,TRACK_COLORS[t.kind] || TRACK_COLORS.custom)}
                       opacity=".85"
                     />}
-                    {t.presentation==='primer-pair-selection'&&['+','-'].includes(f.strand)&&<text x={fx+fw/2} y={y+13} textAnchor="middle" fill="#07121a" pointerEvents="none">{f.strand==='+'?'→':'←'}</text>}
+                    {t.presentation==='primer-pair-selection'&&['+','-'].includes(f.strand)&&<text x={fx+fw/2} y={y+13} textAnchor="middle" fill="#07121a" pointerEvents="none">{axis.arrow(f.strand)}</text>}
                   </g>
                 );
               })}
@@ -379,19 +376,15 @@ function SequenceTracks({
               }
             >
               <rect
-                x={Math.max(left, x(a.start + state.start))}
+                x={interval(a.start+state.start,a.end+state.start).x}
                 y={top + rows.length * rowHeight + 2}
-                width={Math.max(
-                  2,
-                  Math.min(right, x(a.end + state.start)) -
-                    Math.max(left, x(a.start + state.start)),
-                )}
+                width={Math.max(2,interval(a.start+state.start,a.end+state.start).width)}
                 height="15"
                 fill={a.color}
                 rx="3"
               />
               <text
-                x={Math.max(left, x(a.start + state.start)) + 4}
+                x={interval(a.start+state.start,a.end+state.start).x+4}
                 y={top + rows.length * rowHeight + 13}
                 fill="#091414"
                 fontSize="10"
@@ -433,7 +426,7 @@ function SequenceTracks({
         return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={(...args)=>projection.isCurrent()&&onSelect(...args)}/>:null;
       })}
       <span className="track-hint">
-        {navigation.hint} · drag base labels to select · UCSC coordinates are 1-based
+        {strand==='-'?'Reverse-complement display; decreasing canonical coordinates left to right. ':'Forward display; increasing canonical coordinates left to right. '}{navigation.hint} · drag base labels to select · UCSC coordinates are 1-based
         in the ruler
       </span>
     </div>
