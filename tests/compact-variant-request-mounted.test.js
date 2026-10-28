@@ -7,7 +7,7 @@ import {prepareVariantRequest} from '../shared/variant-consequences.js';
 test('mounted consequence preparation gates latest sample/owner and does not decode disabled sources',async()=>{
  const url=new URL('../src/use-compact-variant-request.js',import.meta.url);let source=await readFile(url,'utf8');
  globalThis.__compactVariantReact=React;
- source=source.replace("import {useEffect,useState} from 'react';","const {useEffect,useState}=globalThis.__compactVariantReact;").replace("import {vcfSourceWork} from './vcf-source-worker.js';","const vcfSourceWork=(...args)=>globalThis.__compactVariantWork(...args);").replace("'../shared/variant-consequences.js'",JSON.stringify(new URL('../shared/variant-consequences.js',url).href));
+ source=source.replace("import {useEffect,useState,useMemo} from 'react';","const {useEffect,useState,useMemo}=globalThis.__compactVariantReact;").replace("import {vcfSourceWork} from './vcf-source-worker.js';","const vcfSourceWork=(...args)=>globalThis.__compactVariantWork(...args);").replace("'../shared/variant-consequences.js'",JSON.stringify(new URL('../shared/variant-consequences.js',url).href));
  const {useCompactVariantRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const pending=[];globalThis.__compactVariantWork=(_operation,payload)=>new Promise(resolve=>pending.push({payload,resolve}));
  let observed;function Mounted(props){observed=useCompactVariantRequest(props.tracks,{},props.state,props.sample,props.owner);return null;}
