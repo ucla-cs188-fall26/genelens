@@ -1,0 +1,42 @@
+V5 native HTTP error workspace publication checkpoint, 2026-10-27
+
+Source b9301575 follows coherent protocol refactor a1d024f5 ->171d0e97.
+No new scientific action family, server API, schema, source cap, timer, retries,
+or native assertion was introduced. No server/build/Python/browser run performed.
+
+Actual already-admitted native non-2xx response bodies containing a workspace are
+validated against captured work/current actor and nondecreasing parent revision,
+fully frozen and retained as a native source candidate. The controller transfers
+only that exact private candidate through the original transport error acceptance.
+Original authorized workspace/conflict fields, unknown records/hash/sequence and
+error text/status remain complete. Unpreparable/retired contexts cannot deliver
+an unowned workspace/conflict graph into current publication.
+
+The native pin outlives the controller exception and remains owned through actual
+acceptance or exact candidate discard. No arbitrary error object/source registrar
+exists. Saved reconciliation GET is skipped only when the exact actual error
+workspace has become the current private source. Lost replies, legacy errors,
+scope changes and failed/unavailable publications retain original convergence.
+
+Genuine previous-source RED:
+v5-owned-native-error-original-red-20261027.log,0 PASS/1 FAIL2547.2338 ms.
+Original peer annotation/save/broadcast occurs while its admitted causal GET is
+held. Actual original stale remove POST returns409/full saved workspace. The old
+controller closes its native body pin before original transport accepts the graph,
+and the strict private-source assertion fails. Corrected composition keeps source
+owned, original409/error text and complete current state, zero replacement saved
+GET and one original POST; held retired event reader reaches actual EOF normally.
+
+Additional native error case preserves5001 unknown source records and complete
+raw conflict metadata/sequence/hash. A same-content clone cannot publish. Complete
+serialized counters cover output. After source retirement, a genuine100000-byte
+waiter remains blocked until the final acquired reader releases the actual source.
+
+Final same20-file command as protocol-refactor receipt:
+263 PASS1792.2194 ms. Audit:
+D:/BioLens-Verification-Archive/audits/v5-owned-native-error-final-source-20261027.log
+
+This source-only checkpoint is not native browser acceptance. Remaining initial
+command-response allocations, draft/history and unsupported edit/browse/track/
+import/undo/other scientific mutation origins remain open. Native full-workspace
+ACK source construction for such families is a separate unimplemented proposal.
