@@ -20,3 +20,21 @@ nowrecords bounded2000characterpageerrorstack ratherthan messagealone. Diagnosti
 build overwritesdist only after originalproductionrunterminal; no runtime source
 change or fake transport. Originalproductionbuild/native verification mustfollow
 any fix; developmentReact observations are not originaltimingacceptance.
+
+Diagnosticdevelopmentbuild PASS31.03s; diagnostic-a selected0tests due incorrectly
+anchored grep and isnotexecutedcase evidence. Correcteddiagnostic-b selectedone
+originalStudiojourney, terminal0PASS1FAIL122539.341ms, originaldeadline. Actual
+pageerror fullReactstack points dispatchSetState?registrationcleanup parentepoch,
+resolved against unminifiedbundleindex25569. Report:
+D:/BioLens-Verification-Archive/audits/v5-root-react185-native-diagnostic-20261027-b/report.json
+No ownedPython/build/testprocess lingered afterterminal; unrelatedChrome nottouched.
+
+296d0291 stabilizes BOTH actualevidence andsourcecatalog retry producers. Evidence
+callback uses latestcommitted implementation underexactscope/query/intents/source
+ownership; retiredcallbackdoesnothing. Catalogkeeps exactoriginalowner/currentguard.
+No AppsourceData dependency isremoved and oldreader retirement remains authoritative.
+Independent genuinecomposedAppsourceData+actualhooks RED0P2FAIL then8files43PASS.
+Root3files4PASS335.556ms (overlap, not43+4unique):
+D:/BioLens-Verification-Archive/audits/v5-root-reference-retry-loop-20261027.txt
+Productionbuild-u underway; originalHTTP2cases mustverify actualstartup andlatency.
+Developmentdist mustnotbe used asproductionperformanceproof. FullV5 remainsopen.
