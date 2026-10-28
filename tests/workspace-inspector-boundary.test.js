@@ -20,6 +20,7 @@ source=source.replace("import React,{useId} from 'react';","import React from 'r
  .replace("from './TranscriptPartInspection.jsx'",`from ${JSON.stringify(actualPartInspection)}`)
  .replace("from './ObservedOriginalRecords.jsx'",`from ${JSON.stringify(actualOriginalRecords)}`)
  .replace("from './OriginalMetadataInspection.jsx'",`from ${JSON.stringify(actualMetadata)}`)
+ .replace("from '../shared/human-sequence-target.js'",`from '${new URL('../shared/human-sequence-target.js',import.meta.url).href}'`)
  .replace("from '../shared/feature-context.js'",`from '${new URL('../shared/feature-context.js',import.meta.url).href}'`);
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),Inspector=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}

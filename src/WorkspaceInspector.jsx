@@ -1,3 +1,4 @@
+import {humanSequenceTarget} from '../shared/human-sequence-target.js';
 import React,{useId} from 'react';
 import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
@@ -10,6 +11,7 @@ import SavedAnnotationRegions from './SavedAnnotationRegions.jsx';
 
 export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptPreparation,transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope,savedRegionScope,onFrameSavedRegion,onCopySavedRegion}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
+  const featureTarget=featureContext.status==='available'?humanSequenceTarget(featureContext.start,featureContext.end):null;
   const featureActionId=useId();
   const featureAction=inspectorFeatureAction(featureContext,{isLive,assembly,chrom});
   const originals=selected?.details?.aggregation?.originalFeatures,hasOriginals=Array.isArray(originals);
@@ -42,10 +44,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                       <dd>{featureContext.genome||'Unavailable'}</dd>
                       <dt>Chromosome</dt>
                       <dd>{featureContext.chrom||'Unavailable'}</dd>
-                      <dt>Start</dt>
-                      <dd>{featureContext.status==='available'?(featureContext.start+1).toLocaleString():'Unavailable'}</dd>
-                      <dt>End</dt>
-                      <dd>{featureContext.status==='available'?featureContext.end.toLocaleString():'Unavailable'}</dd>
+                      {featureTarget?.kind==='boundary'?<><dt>Inter-base boundary</dt><dd>{featureTarget.label}</dd></>:<><dt>Start</dt><dd>{featureTarget?.firstBase?.toLocaleString()||'Unavailable'}</dd><dt>End</dt><dd>{featureTarget?.lastBase?.toLocaleString()||'Unavailable'}</dd></>}
                       {selected.strand && (
                         <>
                           <dt>Strand</dt>
@@ -53,6 +52,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                         </>
                       )}
                     </dl>
+                    <details><summary>Native feature coordinates</summary><p>Zero-based, end-exclusive [{String(featureContext.start)}, {String(featureContext.end)}).</p></details>
                     {selected.details&&<OriginalMetadataInspection selection={selected} value={metadata} enabled={open} separateAggregationOriginals={hasOriginals}/>}
                     {hasOriginals&&<ObservedOriginalRecords selection={selected} records={originals} declaredCount={selected.details.aggregation.count} scope={originalRecordsScope}/>}
                     <TranscriptPartInspection preparation={transcriptPreparation} selected={selected} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript}/>
