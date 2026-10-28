@@ -277,7 +277,7 @@ export default function OptimizationPanel({
     }catch(error){if(classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
   }
   async function useRegion() {
-    if(!openSequenceCapability.available)return;
+    if(!ownsDispatch()||!openSequenceCapability.available)return;
     onInputIntent?.();
     importJson.invalidate();
     try {
@@ -383,7 +383,7 @@ export default function OptimizationPanel({
           <div className="inline-actions">
             <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(!ownsDispatch()||readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
-            <button disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
+            <button disabled={readOnly} onClick={() => {if(!ownsDispatch()||readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
             <button onClick={useRegion} disabled={!openSequenceCapability.available}>
               <Dna size={14} /> Use open sequence
             </button>
