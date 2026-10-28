@@ -1,3 +1,4 @@
+import AutomaticLengthField from './AutomaticLengthField.jsx';
 import {automaticLayerPlan} from '../shared/navigation-layer-producers.js';
 import {useNavigationLayerProducer} from './use-navigation-layer-producer.js';
 import {analysisCoordinateLabel,NativeAnalysisCoordinates} from './AnalysisCoordinatePresentation.jsx';
@@ -407,14 +408,14 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
       <label><input ref={orfDestination.fieldRef} data-settings-destination="settings.orfs" type="checkbox" checked={settings.orfs} onChange={event=>update({orfs:event.target.checked})}/> ORF candidates</label>
       <SettingsUnavailableTargets ids={settingsPrerequisiteIds('orfs')} available={settings.orfs} controlRef={orfDestination.fieldRef} reason="Enable ORF candidates to access these settings. This request did not enable the layer."/>
       {settings.orfs&&<OrfConfiguration value={settings.orfConfig} onChange={orfConfig=>update({orfConfig})}/>}
-      {settings.orfs&&<label>Minimum ORF bases <SettingsControl id="settings.orfs.minimum"><input type="number" min="3" max="100000" value={settings.orfMinLength} onChange={event=>update({orfMinLength:event.target.value})}/></SettingsControl></label>}
+      {settings.orfs&&<AutomaticLengthField settingId="settings.orfs.minimum" label="Minimum ORF bases" value={settings.orfMinLength} min={3} max={100000} draftOwner={guideDraftOwner??taskOwner} context={settings} isCurrent={isGuideDraftCurrent} onCommit={orfMinLength=>update({orfMinLength})}/>}
       <label><input ref={guideDestination.fieldRef} data-settings-destination="settings.guides" type="checkbox" checked={settings.guides} onChange={event=>update({guides:event.target.checked})}/> Local guide candidates</label>
       <SettingsUnavailableTargets ids={settingsPrerequisiteIds('guides')} available={settings.guides} controlRef={guideDestination.fieldRef} reason="Enable Local guide candidates to access these settings. This request did not enable the layer."/>
       {settings.guides&&<GuideConfiguration draftOwner={guideDraftOwner??taskOwner} isDraftCurrent={isGuideDraftCurrent} value={settings.guideConfig} onChange={guideConfig=>update({guideConfig})}/>}
       <label><input ref={primerDestination.fieldRef} data-settings-destination="settings.primers" type="checkbox" checked={settings.primers} onChange={event=>update({primers:event.target.checked})}/> Primer geometry around exact selection</label>
       <SettingsUnavailableTargets ids={settingsPrerequisiteIds('primers')} available={settings.primers} controlRef={primerDestination.fieldRef} reason="Enable Primer geometry around exact selection to access these settings. This request did not enable the layer."/>
       {settings.primers&&<label>Primer template <SettingsControl id="settings.primers.template"><select value={settings.primerTemplate||'genomic'} onChange={event=>update({primerTemplate:event.target.value})}><option value="genomic">Genomic working sequence</option><option value="transcript">Selected full spliced transcript (including UTRs)</option></select></SettingsControl></label>}
-      {settings.primers&&<label>Primer length <SettingsControl id="settings.primers.length"><input type="number" min="15" max="35" value={settings.primerLength} onChange={event=>update({primerLength:event.target.value})}/></SettingsControl></label>}
+      {settings.primers&&<AutomaticLengthField settingId="settings.primers.length" label="Primer length" value={settings.primerLength} min={15} max={35} draftOwner={guideDraftOwner??taskOwner} context={settings} isCurrent={isGuideDraftCurrent} onCommit={primerLength=>update({primerLength})}/>}
     </fieldset>
     {result&&<>
       {result.source.coverage?.halo&&<small>Motif boundary halo: {typeof result.source.coverage.halo==='string'?result.source.coverage.halo:`${result.source.coverage.halo.left} bases left / ${result.source.coverage.halo.right} right${result.source.coverage.halo.partial?' · incomplete; unloaded windows unknown':''}`}. Statistics retain their loaded-tile scope.</small>}
