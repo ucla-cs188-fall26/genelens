@@ -1,0 +1,44 @@
+Root native-l and IMM12 integration checkpoint — 2026-10-27
+
+Fresh production build29.01s PASS; original chunk-size warning retained.
+Native-l8cases4PASS4FAIL,4.9minutes,oneworker/zeroretries, original120s case and
+20s assertion deadlines unchanged. Real isolated server and nativeGPU enabled;
+the resize journeys use their explicitly declared read-only UI HTTP fixture.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-resize-annotation-native-20261027-l/report.json
+and artifacts. Runtime source frozen throughout; no parallel explicit heavy run.
+
+PASS2actual-server annotation roster cases: saved pins0/3/6 show before-first,
+between3/4 and after-last6; complete original anchors/events/DNA/view unchanged,
+zero postsetup nonGET. PASS2actual-server rotation cases after typed ACK source
+integration: original radians/raw/invalid/one saved view/no scientific edit checks.
+
+FAIL2HTTP cases: declared actual current bond probes now pass, but original120s
+waitForResponse never observes expected adjacent tile after the authored one-step
+pan. Fixed worldwheel contacts did not establish the intended actual boundary
+position. Source owner is inspecting exact saved view/coverage/projection before
+adjusting actual input journey. No timing/coverage/assertion weakening accepted.
+
+FAIL2resize cases before any resize input: declared workspaceGET fixture omitted
+actual source shape header, so constructor correctly refused it. Root0dca669f
+updates ONLY exact workspaceGET body and header from actual server
+workspaceJSONShape of the SAME serialized original fixture. No READ registrar,
+permission bypass, role replacement or new native-green claim. The original
+physical drag/capture/keyboard/numeric/44px assertions and zero-write ledger stay.
+
+IMM12 source root71e9ecf4/74c924cc/a66fce4b integrated, authored native cases
+81de7eea/fd1120b1; source-only acceptance pending native run. No Canvas remount key.
+Presentation pins retain actor/workspace scope across molecule/gene child swaps,
+with source-owner and actual external current-actor/workspace/history guards.
+Unpin/Reset remain pure current-owned presentation actions even when projection
+is unavailable; Reveal independently requires current scientific projection.
+All pins get visible/page/unavailable/stale explanations; selected lane remains
+prioritized, every scientific layer remains reachable, geometry still3rows.
+Root reviewed full GenomeScene provider/current-reader and SceneEvidenceRenderer
+delta before updating actual Canvas/source pin. Seven-file33PASS1954.3503ms:
+D:/BioLens-Verification-Archive/audits/v5-root-evidence-pin-20261027.txt
+
+Original LOAD10 contract proposal integrated separately: missing expected intent
+or automatic plan cannot become ready merely because materialized projection is
+empty. Producer-owned plan/currentness instrumentation is the next source step.
+Full1246391PASS predates these latest scene/annotation/resize additions. No full
+V5, all sources, all representation or physical device/AT acceptance claim.
