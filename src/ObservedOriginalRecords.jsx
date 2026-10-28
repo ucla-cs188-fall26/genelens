@@ -1,3 +1,4 @@
+import {originalRecordCoordinatePresentation} from '../shared/original-record-coordinate-presentation.js';
 import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {download} from './api.js';
 import {serializeRetainedOriginalRecords} from '../shared/original-records-export.js';
@@ -33,7 +34,7 @@ export default function ObservedOriginalRecords({selection,records,declaredCount
      <label>Original records page <input aria-label="Original records page" type="number" min={1} max={pages} value={page+1} onChange={event=>{const next=Number(event.target.value);if(Number.isSafeInteger(next)&&next>=1&&next<=pages)change({page:next-1,record:null});}}/></label>
      <button disabled={page>=pages-1} onClick={()=>change({page:page+1,record:null})}>Next original records</button><button disabled={page>=pages-1} onClick={()=>change({page:pages-1,record:null})}>Last original records</button>
     </div>
-    <ol start={page*ORIGINAL_RECORD_PAGE_SIZE+1}>{Array.from({length:Math.min(ORIGINAL_RECORD_PAGE_SIZE,Math.max(0,length-page*ORIGINAL_RECORD_PAGE_SIZE))},(_,offset)=>{const index=page*ORIGINAL_RECORD_PAGE_SIZE+offset,record=records[index];return <li key={index} data-original-record-ordinal={index+1}><span>{label(record?.name??record?.id)} · ID {label(record?.id)} · supplied interval {label(record?.start)}–{label(record?.end)} · source {label(record?.source)} · version {label(record?.sourceVersion)}</span><button onClick={()=>inspect(index)}>Inspect original occurrence {index+1}</button></li>;})}</ol>
+    <ol start={page*ORIGINAL_RECORD_PAGE_SIZE+1}>{Array.from({length:Math.min(ORIGINAL_RECORD_PAGE_SIZE,Math.max(0,length-page*ORIGINAL_RECORD_PAGE_SIZE))},(_,offset)=>{const index=page*ORIGINAL_RECORD_PAGE_SIZE+offset,record=records[index],coordinates=originalRecordCoordinatePresentation(record);return <li key={index} data-original-record-ordinal={index+1}><span>{label(record?.name??record?.id)} · ID {label(record?.id)} · {coordinates.label} · source {label(record?.source)} · version {label(record?.sourceVersion)}</span><details><summary>Original coordinate values</summary><p>{coordinates.native}</p></details><button onClick={()=>inspect(index)}>Inspect original occurrence {index+1}</button></li>;})}</ol>
     {Number.isSafeInteger(value.record)&&value.record>=0&&value.record<length&&<section aria-label={`Original occurrence ${value.record+1}`}><p>Original occurrence {value.record+1}. Supplied JSON metadata, not inferred working-DNA coordinates or scientific validation.</p><pre tabIndex={0} style={{maxHeight:240,overflow:'auto',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{value.recordText}</pre></section>}
     <button onClick={exportRecords}>Export retained original records (JSON)</button>
    </>}
