@@ -30,7 +30,7 @@ test('hidden/inert opener and unrelated modal refuse retained numeric Apply',asy
 });
 
 test('tiny and oversized requested dimensions show exact original fitted preview before mutation',async()=>{
- for(const [width,height,expected]of [['1','1',{width:240,height:160}],['10000','10000',{width:1112,height:842}]])await mounted(async f=>{const before=f.snapshot();await f.send('onClick',{detail:0});await dimensions(f,width,height);const preview=field(f,'Fitted size preview'),content=preview.props.children.flat().join('');assert.ok(content.includes(String(expected.width)),content);assert.ok(content.includes(String(expected.height)),content);assert.deepEqual(f.snapshot(),before);await act(async()=>applyButton(f).props.onClick());assert.deepEqual(f.commits,[expected]);});
+ for(const [width,height,expected]of [['1','1',{width:240,height:160}],['10000','10000',{width:1112,height:842}]])await mounted(async f=>{const before=f.snapshot();await f.send('onClick',{detail:0});await dimensions(f,width,height);const preview=field(f,'Fitted size preview'),content=preview.props.children.flat().join('');assert.equal(content,`Requested ${width} by ${height} pixels; Apply fits to ${expected.width} by ${expected.height} pixels.`);assert.ok(content.includes(String(expected.width)),content);assert.ok(content.includes(String(expected.height)),content);assert.deepEqual(f.snapshot(),before);await act(async()=>applyButton(f).props.onClick());assert.deepEqual(f.commits,[expected]);});
 });
 
 test('compact viewport lowers original minimums and preview matches the actual applied pixels',()=>mounted(async f=>{
