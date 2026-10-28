@@ -13,6 +13,7 @@ const scene=(await readFile(new URL('../src/SceneInteraction.jsx',import.meta.ur
 const app=(await readFile(new URL('../src/use-workspace-keyboard.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 function bodyBetween(source,start,end){const at=source.indexOf(start);assert.ok(at>=0,start);const stop=source.indexOf(end,at);assert.ok(stop>at,end);return source.slice(at+start.length,stop);}
 const sceneBody=bodyBetween(scene,'    const key=event=>{','    };\n    canvas.addEventListener');
+const pinBody=bodyBetween(scene,'    pinPreviewKey.current=(event,expected)=>{','    };\n    const key=event=>{');
 const gestureHelpers=bodyBetween(scene,'  function highlightOwner(){','  function surfacePick(');
 const appBody=bodyBetween(app,'    const shortcuts = event => {','    };\n    window.addEventListener("pointerdown", closePopups)');
 function harness(modal=null){
@@ -23,9 +24,11 @@ function harness(modal=null){
   const previewRef={current:{offset:3,point:[0,0,0],origin:gestureOrigin()}};
   assert.ok(previewRef.current.origin);assert.equal(ownsGesture(previewRef.current.origin),true);
   const sceneHandler=Function('keyboardControlOwnsEvent','latest','previewRef','direction','localXAtCoordinate','setPreview','cancel','ownsGesture',`return event=>{${sceneBody}}`)(keyboardControlOwnsEvent,latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']),ownsGesture);
+  const previewSurface={closest:()=>null},previewDocument={activeElement:null};
+  const pinHandler=Function('latest','previewRef','direction','localXAtCoordinate','setPreview','cancel','ownsGesture','document',`return (event,expected)=>{${pinBody}}`)(latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']),ownsGesture,previewDocument);
   const noop=()=>{};
   const appHandler=Function('primaryShortcutModifier','platform','dismissTransient','authIdentity','modal','keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','frameSelection','state','range',`return event=>{${appBody}}`)(primaryShortcutModifier,'Win32',()=>undefined,{current:{phase:'verified'}},modal,keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),()=>calls.push(['frame-selection']),{start:100},{start:2,end:5});
-  return {calls,latest,previewRef,dispatchApp:appHandler,dispatch(event){sceneHandler(event);appHandler(event);}};
+  return {calls,latest,previewRef,dispatchPreview(key,extra={},focused=true){previewDocument.activeElement=focused?previewSurface:null;const keyEvent=event(key,previewSurface,{currentTarget:previewSurface,stopPropagation(){},...extra});pinHandler(keyEvent,previewRef.current);return keyEvent;},dispatchApp:appHandler,dispatch(event){sceneHandler(event);appHandler(event);}};
 }
 const neutral={closest:()=>null};
 const owned={closest:selector=>selector===KEYBOARD_CONTROL_SELECTOR?{}:null};
@@ -35,9 +38,9 @@ test('actual global handlers leave tutorial/control Enter, arrows and F/N/Home t
     const handlers=harness(),before=handlers.previewRef.current;handlers.dispatch(event(key,owned));assert.deepEqual(handlers.calls,[],key);assert.equal(handlers.previewRef.current,before,key);
   }
 });
-test('actual handlers retain intended canvas pin placement, pin adjustment, frame/selection and properties shortcuts',()=>{
-  let handlers=harness();handlers.dispatch(event('Enter'));assert.equal(handlers.calls[0][0],'pin');assert.equal(handlers.calls[0][1].offset,3);
-  handlers=harness();handlers.dispatch(event('ArrowRight'));assert.equal(handlers.previewRef.current.offset,4);assert.equal(handlers.calls[0][0],'preview');
+test('actual handlers retain focused-preview pin placement, pin adjustment, frame/selection and properties shortcuts',()=>{
+  let handlers=harness();handlers.dispatchPreview('Enter');assert.equal(handlers.calls[0][0],'pin');assert.equal(handlers.calls[0][1].offset,3);
+  handlers=harness();handlers.dispatchPreview('ArrowRight');assert.equal(handlers.previewRef.current.offset,4);assert.equal(handlers.calls[0][0],'preview');
   handlers=harness();handlers.dispatch(event('Home'));assert.deepEqual(handlers.calls,[['frame']]);
   // Source/interval math is exercised with actual adapters in selection-focus;
   // this extracted event-body check proves semantic dispatch and ownership.
@@ -45,7 +48,7 @@ test('actual handlers retain intended canvas pin placement, pin adjustment, fram
   handlers=harness();handlers.dispatch(event('n'));assert.equal(handlers.calls[0][0],'properties');
   handlers=harness();handlers.dispatch(event('k',owned,{ctrlKey:true}));assert.deepEqual(handlers.calls,[['modal','commands']]);
   handlers=harness();handlers.dispatch(event('z',owned,{ctrlKey:true}));assert.equal(handlers.calls[0][0],'undo','Existing global undo from buttons stays intentional.');
-  handlers=harness();handlers.dispatch(event('Escape',owned));assert.equal(handlers.calls[0][0],'cancel','Escape keeps intentional scene cancellation.');
+  handlers=harness();handlers.dispatchPreview('Escape');assert.equal(handlers.calls[0][0],'cancel','Escape cancels the focused unissued preview.');
 });
 test('text owners retain native undo and contenteditable variants never invoke genomic undo or placement',()=>{
   const textSelector='input,textarea,select,[contenteditable]:not([contenteditable="false"])';
@@ -61,4 +64,9 @@ test('actual App modal guard suspends background undo and scene commands even wh
   const handlers=harness('annotations'),keyEvent=event(key,target,extra);handlers.dispatchApp(keyEvent);assert.deepEqual(handlers.calls,[],key);assert.equal(keyEvent.defaultPrevented,undefined,'Native/default control behavior remains available');
  }
  const handlers=harness('annotations'),escape=event('Escape');handlers.dispatchApp(escape);assert.deepEqual(handlers.calls,[['modal',null]]);assert.equal(escape.defaultPrevented,true);
+});
+
+test('unfocused genomic pin keys and modified focused-preview keys do not author or nudge; focused bounds remain valid',()=>{
+ for(const key of ['Enter','ArrowLeft','ArrowRight','PageUp','PageDown']){const h=harness(),before=h.previewRef.current;h.dispatch(event(key));assert.deepEqual(h.calls,[]);assert.equal(h.previewRef.current,before);h.dispatchPreview(key,{},false);assert.deepEqual(h.calls,[]);for(const modifier of ['ctrlKey','metaKey','altKey','shiftKey']){const e=h.dispatchPreview(key,{[modifier]:true});assert.equal(e.defaultPrevented,undefined);assert.deepEqual(h.calls,[]);}}
+ const h=harness();h.previewRef.current.offset=0;h.dispatchPreview('ArrowLeft');assert.equal(h.previewRef.current.offset,0);for(let i=0;i<20;i++)h.dispatchPreview('ArrowRight');assert.equal(h.previewRef.current.offset,h.latest.current.state.sequence.length);h.dispatchPreview('Enter');assert.equal(h.calls.filter(call=>call[0]==='pin').length,1);assert.equal(h.calls.find(call=>call[0]==='pin')[1].offset,8);
 });
