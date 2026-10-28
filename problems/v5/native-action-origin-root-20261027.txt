@@ -1,0 +1,34 @@
+Native action source integration - root 2026-10-27
+
+Integrated original-source packets5f371805/62fea7f4/5c95c4d4 (anchored/intervalset
+selection),9725377f/2f7a8b6d (ordinary annotation append),4c57967b (overlay),
+a5eeede4 (pending read cancellation on exact native source-parent retirement).
+All original reducer geometry, input limits, unknown metadata and operation IDs
+remain. Annotation append now copies only roster/state headers while unrelated
+scientific source aliases remain unchanged. Generated annotation records and
+current roster have separate retained backing lifetimes; no heap claim inferred
+from ledger balances. Own successful source handoff is not aborted.
+
+Initial13file151case run149PASS2FAIL930.1049ms retained:
+D:/BioLens-Verification-Archive/audits/v5-root-native-action-origins-20261027.txt
+Old edit-vs-deepclone oracle clone-list anchor updated to include new annotation
+branch, still removes ONLY edit from its comparison oracle. Canonical transcript
+fixture extracts exact actual trackData declaration rather than swallowing new
+unrelated navigation hooks. Original source/count/lifetime assertions retained.
+Reviewed model source pin in actual lifecycle fixture: annotation-only copied
+roster does not alter original edit reducer/BasePairs computations.
+Corrected3files25PASS831.1041ms separately; same original13file cohort rerun
+153PASS0FAIL/skip/cancel/todo941.8596ms. Final evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-native-action-origins-20261027-b.txt
+This is source/controller/transport/route verification, not fresh browser/fullsuite.
+Remaining remote socket events, edits, annotation mutation/removal/freeform,
+history/import/drafts and all other origins remain separate genuine work.
+
+Worker native-p2: original2cases0PASS2FAIL45521.121ms. Actual confirmed half-bond
+contact and exact-bases/picking before releasing unchanged realworker asset pass;
+completion marker remains null after release in both layouts. Genuine join gap
+requires source/currentness/configuration investigation, not longer deadline or
+relaxedcount. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-native-20261027-p2/report.json
+Originalmacro2PASS onbuild-p remain narrowlyqualified to that prior runtime;
+subsequent action source changes require new integration/native verification.

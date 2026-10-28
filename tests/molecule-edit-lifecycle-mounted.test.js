@@ -40,7 +40,8 @@ const pins={
  '../src/SceneMolecularRenderers.jsx':'21c8b8ba5a2c6c05acd872b84d1d2e03fa2b1f70',
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
- '../shared/model.js':'c6410ed771c9c585e06f6059b9f157fde71ecdee',
+ // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.
+ '../shared/model.js':'6a67cad7060c346e13191530b96f2612cb187e9a',
  // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
  './static-scene-caption-mounted.test.js':'47b3f05cab68a3debe60a51d82d4134acfef8bb2',
 };
