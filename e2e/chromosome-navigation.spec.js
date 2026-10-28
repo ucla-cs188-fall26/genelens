@@ -1,7 +1,9 @@
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,OVERVIEW_SHAPE_HEADER,ACTION_ACK_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {captureEventAck} from '../server/workspace-ack.js';
 import {chooseNavigationInput} from './helpers/navigation-input-profile.js';
 import { test, expect } from '@playwright/test';
 import { PerspectiveCamera, Vector3, MathUtils } from 'three';
-import { initialState, applyAction, replay } from '../shared/model.js';
+import { initialState, applyAction, replay, inverseAction } from '../shared/model.js';
 
 const sizes = [248956422,242193529,198295559,190214555,181538259,170805979,159345973,145138636,138394717,133797422,135086622,133275309,114364328,107043718,101991189,90338345,83257441,80373285,58617616,64444167,46709983,50818468,156040895,57227415];
 const chromosomes = sizes.map((size,index)=>({name:`chr${index<22?index+1:index===22?'X':'Y'}`,size}));
@@ -40,10 +42,13 @@ async function fixture(page, highlighted=false, options={}) {
         if(fail){await route.fulfill({status:500,json:{error:'Navigation save failed'}});return;}
       }
       const target = works.find(item => path.includes(`/workspaces/${item.id}/`)) || work;
-      const event={...body,revision:++target.revision,time:Date.now(),userId:user.id};
-      target.events.push(event);target.state=applyAction(target.state,event);data={workspace:target,event};
+      const event={id:body.id,type:body.type,payload:body.payload,revision:target.revision+1,time:Date.now(),userId:user.id,userName:user.name,color:user.color};
+      event.inverse=inverseAction(target.state,event);target.events.push(event);target.state=applyAction(target.state,event);target.revision=event.revision;target.updatedAt=event.time;data=captureEventAck(target,event,body.compact===true,value=>value);
     }else if(path.endsWith('/models') || path.endsWith('/alphafold/jobs') || path.endsWith('/alphafold/similarity'))data=[];
     else data=works.find(item => path === `/api/workspaces/${item.id}`) || work;
+    const request=route.request(),ownedAction=['view-v1','selection-v1'].includes(request.headers()['x-biolens-owned-action']);
+    const header=request.method()==='GET'&&works.some(item=>path===`/api/workspaces/${item.id}`)?WORKSPACE_SHAPE_HEADER:request.method()==='GET'&&path.endsWith('/chromosome-overview')?OVERVIEW_SHAPE_HEADER:request.method()==='POST'&&path.endsWith('/events')&&ownedAction?ACTION_ACK_SHAPE_HEADER:null;
+    if(header){const body=JSON.stringify(data);return route.fulfill({body,contentType:'application/json',headers:{[header]:JSON.stringify(workspaceJSONShape(body))}});}
     await route.fulfill({json:data});
   });
   await page.goto('/');
