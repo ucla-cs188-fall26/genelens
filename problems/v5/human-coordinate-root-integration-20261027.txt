@@ -1,0 +1,11 @@
+V5 human coordinate root integration, 2026-10-27
+
+Source integrated: fda91bfc, 76b8295c, a93c11dd.
+The current NAV/LOAD imports and producer code are preserved. Source conflicts were import-only; fixture source hashes were recomputed for the merged producer after review, not copied from the older agent branch. Human display conversion leaves native result objects and action arguments unchanged. Canonical zero-width boundaries get an explicit boundary label; transcript-local coordinates remain transcript-local; exact native values remain disclosed.
+
+Focused verification: seven explicit existing/new test files, 27 tests passed, zero failed/skipped/cancelled, 1355.7228 ms. Covers analysis domain/offset/circular intervals, mounted rows, canonical record boundaries, actual Inspector, residue pages, and original transcript primer/action behavior.
+Production Vite build passed in 27.61 s at source 9e792600. Existing chunk size warning remains.
+
+Browser authors abba6096, c71e7b09, 38d9a228 are integrated. Actual six-case run started using fresh production build, original deadlines, one worker, zero retries, native GPU, real server and isolated storage. Evidence directory D:/BioLens-Verification-Archive/audits/v5-human-coordinate-native-20261027-a. At this checkpoint the run is still live; no native pass is claimed. Observe existing execution session 69602 rather than launching a duplicate.
+
+V5.57, V5.58 and V5.59 review proposals integrated with their evidence qualifications. This receipt does not prove full V5 completion. Original 26-family scope, real navigation frame budget failure, pending native palette/collaboration/annotation work, full regression and physical-device acceptance remain open.
