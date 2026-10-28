@@ -41,3 +41,8 @@ test('snapshot exact-base Ctrl callback accepts only finite coordinates inside t
  for(const coordinate of [NaN,Infinity,-Infinity,99,108,999999]){await act(async()=>f.scene().props.onRequestExact(coordinate));assert.equal(f.scene().props.view,original);}
  await act(async()=>f.scene().props.onRequestExact(106.5));assert.equal(f.scene().props.view.center,106.5);assert.equal(f.scene().props.view.span,36);assert.equal(f.scene().props.view.sceneLevel,'sequence');assert.equal(f.scene().props.view.camera,null);assert.equal(f.scene().props.state.chrom,'original-A');
 }));
+test('actual snapshot strand change retires held old scene commands without losing ordinary current inspection',()=>fixture(async f=>{
+ const old=f.scene().props;await act(async()=>f.button('Snapshot strand +').props.onClick());assert.equal(f.scene().props.strand,'-');const view=f.scene().props.view,feature=f.inspection.data.tracks[0].features[1];
+ await act(async()=>{old.onSelect(feature,{zoom:true});old.onRequestExact(106.5);old.onCameraChange({position:[9,9,9]});});assert.equal(f.scene().props.view,view);
+ await act(async()=>f.scene().props.onSelect(feature,{zoom:true}));assert.equal(f.scene().props.view.center,107);assert.equal(f.scene().props.state.sequence,f.inspection.state.sequence);
+}));
