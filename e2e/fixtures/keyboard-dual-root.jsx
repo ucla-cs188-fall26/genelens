@@ -1,11 +1,13 @@
 import React,{useLayoutEffect,useState} from 'react';
 import {createRoot as createDOMRoot} from 'react-dom/client';
 import {flushSync as flushDOM} from 'react-dom';
-import {createRoot as createSceneRoot,flushSync as flushScene} from '@react-three/fiber';
+import {createRoot as createSceneRoot,flushSync as flushScene,extend} from '@react-three/fiber';
+import * as THREE from 'three';
 import {commitKeyboardFrame} from '../../src/keyboard-frame-commit.js';
 import ViewerProjection from '../../src/ViewerProjection.jsx';
 import NavigationFrameTiming from '../../src/NavigationFrameTiming.jsx';
 import {createNavigationViewTiming} from '../../shared/navigation-view-timing.js';
+extend(THREE);
 const canvas=document.querySelector('canvas'),container=document.querySelector('#dom-root'),sceneRoot=createSceneRoot(canvas),owner={},session=createNavigationViewTiming({isCurrent:()=>true,source:'custom-working'});
 let sceneState,setView,currentView,registeredCommit,retiredCommit,updates=0;
 const state={genome:'custom',chrom:'SIMULATED',start:0,sequence:'A'.repeat(100),reference:'A'.repeat(100)};
