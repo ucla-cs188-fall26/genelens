@@ -1,0 +1,25 @@
+Navigation native-n root checkpoint - 2026-10-27
+
+Fresh production build-n source25453aa4 passed39.33s; original chunk warning
+retained. Source/runtime frozen throughout the native10 real-server browser run.
+Original120s case/20s assertion deadlines, 1worker, 0retries, nativeGPU requested;
+actual visible profile choices, production server3111, fresh evidence/data.
+
+Original native-n terminal: 10 cases, 6 PASS, 4 FAIL, 8.4m, exit1.
+Evidence D:/BioLens-Verification-Archive/audits/v5-root-navigation-native-20261027-n/report.json
+PASS: chromosome body/label/highlight wheel navigation; explicit trackpad atlas
+pan then pinch; Studio and Immersive original snapshot wheel/isolation (no draft).
+
+Draft2 fail before editing: original legacy actor-wide arrangement is quarantined
+and dock stays closed; locator.focus waits for hidden/unmounted original textarea.
+Author d8f13a60 explicitly opens conventional browser through current visible
+command. Original edits, exact four retry identities, draft bytes, source, no
+scientific mutation and snapshot-isolation assertions unchanged.
+Profile2 fail after successful main3D pan/zoom/reverse at obsolete Close-dialog:
+actual2D tracks handoff already closes modal. Author f19d5e66 asserts actual dialog
+count0 instead; footer Bases retains its distinct explicit Close action.
+
+Targeted native-n2 uses same frozen production build and original deadlines,
+rerunning these four failed cases. Its outcome is separate and must be recorded
+from terminal report; no retroactive green claim for native-n. Physical device,
+Mac/Safari/AT, all loading origins, performance budgets and fullV5 remain open.
