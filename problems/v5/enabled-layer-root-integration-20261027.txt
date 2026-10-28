@@ -1,0 +1,34 @@
+Enabled-layer integration root checkpoint - 2026-10-27
+
+Root LOAD source chain f14bbbe1 through2d4e58bb integrated actual acquisition,
+full automatic-worker plan, private committed readers, annotation captions and
+SVG ink preparation with original same-scene successful-render observation.
+Configuration identities remain opaque and stable through readiness progress;
+actual changed configured membership retires the attempt. Unknown/missing/partial/
+failed/unsupported sources cannot become complete from a generic loaded flag.
+
+Root15explicitfiles91PASS0FAIL2104.4128ms; evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-enabled-layer-integration-20261027.txt
+Conflicts preserved root onInspectTranscript, geneStatus and NAV behavior; only
+new diagnostic props/children and actual observer compiler bindings added.
+
+Native working macro bridge a5348b12 uses original exact supplied source scope,
+current private receipt and actual existing capsule/gene/border/density buffers.
+Source completeness and 4000-fragment cap are separate; unsupported reference,
+other-family, replay and unknown annotation representations remain ineligible.
+Actual3files27PASS1284.9455ms; the command also supplied2nonexistent filenames
+which Node22 ignored, so this is explicitly NOT five-file coverage. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-working-macro-integration-20261027.txt
+
+Adjacent original5file27case run14PASS13FAIL2071.6398ms: actual JSX observer not
+compiled in one reused lifecycle fixture;12old direct-function chromosome tests
+invoke new genuine React context hook outside React. Original failed evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-adjacent-20261027.txt
+Root fixed shared actual JSX compiler binding (no stub) and reviewed complete
+App/GenomeScene/Molecular observer-only source changes before source-pin update.
+Original Canvas+Molecule+staticcaption3files9PASS2104.9978ms, evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-lifecycle-fixtures-20261027.txt
+Remaining12chromosome fixture failures are not certified fixed yet.
+
+Fresh build-o and native4 worker/macro journeys pending; no new browser/fullsuite
+or quantitative latency, physical device, allLODs/allorigin/fullV5 claim.
