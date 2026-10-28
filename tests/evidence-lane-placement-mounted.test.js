@@ -43,7 +43,7 @@ async function fixture(run){
   // composed callback cleanup and hidden projection only; placement unchanged.
   // Reviewed complete source-token binding delta, including overflow selection.
   // Original lane placement, scientific gates and selection options unchanged.
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'47730ab8be1a420cb14cdd23034f71d17c8df621','Reviewed actual full source pin');
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'ecd858f5bf8070e4eefebde829efbe8f9f171b05','Reviewed actual full source pin');
   const start=full.indexOf('function CollapsedEvidenceLabel('),end=full.indexOf('export function TrackInstances(',start);assert.ok(start>=0&&end>start);
   const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {useEvidencePins} from ${JSON.stringify(new URL('../src/evidence-pin-context.js',import.meta.url).href)};

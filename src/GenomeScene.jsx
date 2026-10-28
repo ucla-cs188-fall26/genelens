@@ -156,6 +156,7 @@ export default function GenomeScene(props) {
   useLayoutEffect(()=>{hoverOwnerRef.current=hoverOwner;props.onHover?.(null);return()=>{clearTimeout(hoverTimer.current);hoverTimer.current=null;if(hoverOwnerRef.current===hoverOwner)hoverOwnerRef.current=null;};},[hoverOwner]);
   const evidencePinScope=JSON.stringify([props.userId,props.workspaceId]);
   const evidencePinSourceOwner=useMemo(()=>({}),[props.userId,props.workspaceId,props.historyIndex,props.isLive,props.state.genome,props.state.chrom,props.state.start,props.state.sequence,props.state.sequenceRevision?.id,props.state.browsingReference,declaredSourceVersion(props.state),props.data?.genome,props.data?.chrom,declaredSourceVersion(props.data||{}),props.strand]);
+  const isCurrentEvidencePresentation=useCallback(()=>{if(!props.readSceneCardContext)return true;const current=props.readSceneCardContext();return !!current&&current.workspaceId===props.workspaceId&&current.userId===props.userId&&current.historyIndex===props.historyIndex;},[props.readSceneCardContext,props.workspaceId,props.userId,props.historyIndex]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
   const broadFeaturePosition=feature=>broadSceneFeaturePosition(feature,props.state,props.chromosomes,level);
   // World points belong to a particular biological display geometry, not to
@@ -219,7 +220,7 @@ export default function GenomeScene(props) {
       <button onClick={()=>{setLost(false);props.onContextRestored?.();}}>Retry 3D</button>
     </div>
   ) : (
-    <EvidencePinProvider scope={evidencePinScope} sourceOwner={evidencePinSourceOwner}><SceneOrdinarySurfaceContext.Provider value={props.evidenceOrdinarySurface}>
+    <EvidencePinProvider scope={evidencePinScope} sourceOwner={evidencePinSourceOwner} isCurrent={isCurrentEvidencePresentation}><SceneOrdinarySurfaceContext.Provider value={props.evidenceOrdinarySurface}>
     <HtmlPortalContext.Provider value={htmlPortal}>
     <PresentationBudgetContext.Provider value={presentationBudgets[renderTier]}>
     {renderTier!=='full'&&<div role="status" data-render-tier={renderTier} style={{position:'absolute',left:65,bottom:22,zIndex:6,fontSize:11,pointerEvents:'none'}}>Rendering: {renderTier} detail · scheduling load adaptation; scientific data and exact targets unchanged</div>}
