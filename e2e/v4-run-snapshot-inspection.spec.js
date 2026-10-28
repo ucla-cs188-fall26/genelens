@@ -1,3 +1,4 @@
+import {chooseNavigationInput} from './helpers/navigation-input-profile.js';
 import {test,expect} from '@playwright/test';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
@@ -21,7 +22,7 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
  const errors=[],scientific=[],snapshotRequests=[],snapshotWrites=[];let inspecting=false,observingWrites=false;
  page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const path=new URL(request.url()).pathname;if(request.method()==='POST'&&/\/(optimize|train|generate|research|alphafold)\b/.test(path))scientific.push(path);if(inspecting&&(path==='/api/region'||path.startsWith('/api/genome/')))snapshotRequests.push(path);if(observingWrites&&request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`)snapshotWrites.push(request.postDataJSON());});
  await page.addInitScript(({userId,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{userId:user.id,id:work.id,layout});
- await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+ await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await chooseNavigationInput(page,'mouse');
  const editor=page.locator('.studio-bottom-dock').getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),draftKey=`biolens:draft:${work.id}:custom:old-snapshot:0:+`;let retainedDraft,retainedSelection;
  if(draft){
   const failedAttempts=[];

@@ -1,3 +1,4 @@
+import {chooseNavigationInput} from './helpers/navigation-input-profile.js';
 import { test, expect } from '@playwright/test';
 import { PerspectiveCamera, Vector3, MathUtils } from 'three';
 import { initialState, applyAction, replay } from '../shared/model.js';
@@ -70,7 +71,7 @@ for (const target of ['body', 'label', 'highlight']) test(`wheel zoom into atlas
   let release,received=false;
   const gate=new Promise(resolve=>{release=resolve;});
   const {work,errors}=await fixture(page,target==='highlight',{beforeBrowse:async()=>{received=true;await gate;}});
-  await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await chooseNavigationInput(page,'mouse');
   if(target==='label')await page.getByRole('button',{name:'Select chr11',exact:true}).hover();
   else {const point=await screenPoint(page,'genome',chr11Body);await page.mouse.move(point.x,point.y);}
   const scrollBefore=await page.evaluate(()=>window.scrollY);
@@ -232,4 +233,13 @@ test('Ctrl-click highlighted chromosome region still switches the atlas chromoso
   await expect.poll(()=>work.state.browseLocation?.chrom).toBe('chr11');
   await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
   expect(work.state.annotations[0].anchor.contig).toBe('chr11');
+});
+
+
+test('explicit trackpad atlas pan does not select a hovered chromosome, while pinch opens that chromosome',async({page})=>{
+ const {work,errors}=await fixture(page);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await chooseNavigationInput(page,'trackpad');
+ const label=page.getByRole('button',{name:'Select chr11',exact:true});await label.hover();await page.mouse.wheel(0,-60);
+ expect(work.events.filter(event=>event.type==='browse')).toHaveLength(0);expect(work.state.chrom).toBe('chr1');await expect(label).toBeVisible();
+ await page.keyboard.down('Control');try{await page.mouse.wheel(0,-100);}finally{await page.keyboard.up('Control');}
+ await expect.poll(()=>work.state.browseLocation?.chrom).toBe('chr11');expect(work.events.filter(event=>event.type==='browse')).toHaveLength(1);expect(errors).toEqual([]);
 });
