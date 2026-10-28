@@ -1,3 +1,4 @@
+// Reviewed annotation-removal copy-on-write routing; original molecule/edit assertions retained.
 // Reviewed freeform create/remove copy-on-write dispatch; existing edit/base effects and lifecycle assertions retained.
 // Reviewed native exact-record gene palette binding and forwarding; original Canvas/base effects retained.
 import test from 'node:test';
@@ -44,7 +45,7 @@ const pins={
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.
- '../shared/model.js':'456922f56b7c9b96798719f1e17ea931728252b9',
+ '../shared/model.js':'2463b364de9d4dd6b11325cb37835de5a306be83',
  // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
  './static-scene-caption-mounted.test.js':'47b3f05cab68a3debe60a51d82d4134acfef8bb2',
 };
