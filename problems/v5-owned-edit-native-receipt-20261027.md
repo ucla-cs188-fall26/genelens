@@ -1,0 +1,11 @@
+# Full native EDIT source continuity
+
+Source: e43799cb (integrated in the main branch as ad12ff7a). Actual controlled EDIT POST and durable peer-event GET now publish their complete original native workspace through the existing private owner, body census, resource grant, freeze, and currentness lifecycle. The original server model still computes mapping, rebase, inverse, and history. Followed-peer presentation projects the complete admitted prefix without replacing scientific source fields.
+
+The frozen isolated 20-file source cohort passed 276 tests in 1920.5116 ms; log: D:/BioLens-Verification-Archive/audits/v5-owned-edit-frozen-source-20261027.log. The integrated main-branch cohort passed 296 tests across 24 files in 2828.0308 ms, preserving its newer guide properties and three original local VIEW timing regressions.
+
+Browser author: 9662f3df. Its first two native cases failed because the author entered human coordinate 2 while expecting native coordinate 2. The main branch corrected only that author boundary: assert human mode and enter 3..4, retaining the expected native 2..4 interval, exact inverse, full source, and unchanged scientific assertions. Against the same production runtime 7d82 (build 28.49 s), both corrected cases passed in 7.3 s. Evidence: D:/BioLens-Verification-Archive/audits/v5-owned-edit-native-20261027-b. The first failed run remains failed; it is not replaced by this receipt. The same runtime separately passed eight membership, remote-event, and proposal regression cases in 17.9 s.
+
+The browser exercises the visible reviewed local edit, actual peer edit, full ACK and history/inverse payloads, subsequent typed overlays, private owned-ready source, zero replacement saved reads after initial synchronization, and no unrelated scientific jobs. No source-state injection, forced click, assertion relaxation, or deadline increase is part of this result.
+
+Scope remains EDIT plus the previously verified typed compact, membership, and native error paths. Retained undo/batch, other scientific mutations, imports, draft/history producers, and unsupported legacy transports remain separate work. This receipt does not assert all-origin or overall V5 completion.
