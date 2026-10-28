@@ -553,7 +553,7 @@ export default function OptimizationPanel({
                 <>
                   <label className="field-label">Optimized sequence</label>
                   <pre className="sequence-result">{result.sequence}</pre>
-                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} onApply={mutationsAllowed?onApplyProposal:undefined} onCreate={onCreateProposal} onError={onError} />
+                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} isExportCurrent={ownsDispatch} onApply={mutationsAllowed?onApplyProposal:undefined} onCreate={onCreateProposal} onError={onError} />
                 </>
               )}
               {result.hits && (
