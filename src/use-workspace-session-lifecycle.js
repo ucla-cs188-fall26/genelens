@@ -1,4 +1,4 @@
-import {OWNED_EVENT_PROTOCOL,OWNED_EVENT_NOTICE} from '../shared/owned-event-notice.js';
+import {OWNED_EVENT_PROTOCOL,OWNED_EVENT_NOTICE,OWNED_MEMBER_PROTOCOL,OWNED_MEMBER_NOTICE} from '../shared/owned-event-notice.js';
 import {useEffect} from 'react';
 import {api} from './api.js';
 import {applyAction} from '../shared/model.js';
@@ -31,7 +31,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
     function openSocket(control,serial) {
       if(!ownsSession()||serial!==connection||effectSocket&&socket.current!==effectSocket){control?.retire();return;}
       let ws;try{control?.startTransport();ws = new WebSocket(
-        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}${control?'&events='+OWNED_EVENT_PROTOCOL:''}`,
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}${control?'&events='+OWNED_EVENT_PROTOCOL:''}${control?.members?'&members='+OWNED_MEMBER_PROTOCOL:''}`,
       );}catch(error){control?.finishTransport();if(ownsSession()){fail(error.message);clearTimeout(retry);retry=setTimeout(connect,1500);}return;}
       activeControl=control;
       socket.current = ws;
@@ -43,6 +43,13 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
       const acknowledge=()=>{const body=control.acknowledge();if(body&&ownsSocket(ws))ws.send(body);};
       const followEvent=event=>{if(event.userId===followingRef.current){const remote=event.type==='view'?event.payload:null;if(remote){const patch=Object.fromEntries(Object.entries(remote).filter(([key])=>['center','span','camera','rotation','sceneLevel','geneView','strand'].includes(key)));viewRef.current={...viewRef.current,...patch};setView(viewRef.current);}}};
       const recover=reason=>{if(typeof readSavedWorkspace!=='function')throw Error('The owned saved workspace reader is unavailable.');return readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:ownedCurrent,reason});};
+      async function readMembers(){
+       try{while(ownsSocket(ws)){const result=await readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-members',apply:workspace=>accept(workspace,{preservePresentation:true})});if(!ownsSocket(ws))return;
+        if(result?.status!=='available'){if(ownedCurrent())control.retire();return;}
+        const head=workRef.current;if(result.workspace!==head){if(head?.revision>result.workspace?.revision&&publicationOwner.readSupport(head))continue;if(ownedCurrent())control.retire();return;}
+        if(!publicationOwner.readSupport(head)){if(ownedCurrent())control.retire();return;}if(ownedCurrent()){acknowledge();void drain();}return;
+       }}catch(error){if(ownedCurrent()){if(error.name!=='AbortError')fail(error.message);control.retire();}}
+      }
       async function drain(){
        if(!ownedCurrent()||draining||deferredEcho)return;draining=true;
        try{while(ownedCurrent()&&!deferredEcho&&workRef.current.revision<maximumRevision){const parent=workRef.current;let produced;
@@ -58,6 +65,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
       ws.onmessage = (e) => {
         if (!ownsSocket(ws)) return;
         try {
+          if(control?.members&&typeof e.data==='string'&&e.data.startsWith('{"type":"'+OWNED_MEMBER_NOTICE+'"')){control.parse(e.data);void readMembers();return;}
           if(control&&typeof e.data==='string'&&e.data.startsWith('{"type":"'+OWNED_EVENT_NOTICE+'"')){const notice=control.parse(e.data);maximumRevision=Math.max(maximumRevision,notice.revision);if(notice.echo&&publicationOwner.hasPendingSourceAction(notice.eventId,actor,notice.eventType)){deferredEcho=notice;return;}acknowledge();void drain();return;}
           const m = JSON.parse(e.data);
           if (m.type === "sync") {
@@ -106,7 +114,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
             }
           }
         } catch (err) {
-          if(control&&typeof e.data==='string'&&e.data.startsWith('{"type":"'+OWNED_EVENT_NOTICE+'"'))control.retire();
+          if(control&&typeof e.data==='string'&&(e.data.startsWith('{"type":"'+OWNED_EVENT_NOTICE+'"')||e.data.startsWith('{"type":"'+OWNED_MEMBER_NOTICE+'"')))control.retire();
           if(ownsSocket(ws)&&(!control||err.name!=='AbortError'))fail(err.message);
         }
       };

@@ -18,6 +18,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
   function accept(w) {
     const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
     const sameWorkspace = workRef.current?.id === w.id;
+    const preservePresentation=sameWorkspace&&arguments[1]?.preservePresentation===true;
     const livePresentation=!sameWorkspace||(typeof readCommittedHistory==='function'?readCommittedHistory()===null:historyIndex===null);
     if (
       !workRef.current ||
@@ -80,7 +81,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       if (livePresentation && viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (livePresentation && appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
+      if (livePresentation && appliesPresentation && !preservePresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
         // Preserve only the exact locally submitted view object after its own
         // matching ACK; canonical workspace publication above remains unchanged.
         const acceptedView=acknowledgedLocalView?viewRef.current:w.state.view;
