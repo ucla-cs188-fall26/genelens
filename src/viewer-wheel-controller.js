@@ -2,7 +2,7 @@
 const sameView=(a,b)=>!!a&&!!b&&['center','span','camera','rotation','sceneLevel','geneView','strand'].every(key=>a[key]===b[key]);
 const sameProjection=(a,b)=>a==null&&b==null||Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((point,index)=>['x','y','coordinate'].every(key=>point[key]===b[index]?.[key]));
 /** No document state. Only pending local view intent and a wheel transaction. */
-export function createViewerWheelController({element,readContext,ownsEvent,scheduleFrame=requestAnimationFrame,cancelFrame=cancelAnimationFrame}){
+export function createViewerWheelController({element,readContext,ownsEvent,scheduleFrame=callback=>globalThis.requestAnimationFrame(callback),cancelFrame=id=>globalThis.cancelAnimationFrame(id)}){
  let active=true,pending=null,awaiting=null,frame=null,generation=0;
  const eligible=context=>active&&context?.enabled===true&&!context.blocked&&context.current?.()===true&&context.preferences?.current?.()===true;
  function cancel(){generation++;pending=null;awaiting=null;if(frame!==null)cancelFrame(frame);frame=null;}

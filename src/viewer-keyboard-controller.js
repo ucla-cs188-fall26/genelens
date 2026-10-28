@@ -4,7 +4,7 @@ import {keyboardViewIntent} from '../shared/viewer-navigation.js';
 const arrows=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const sameView=(a,b)=>a?.center===b?.center&&a?.span===b?.span;
 /** Scene-local only. readContext MUST expose committed ownership, not render refs. */
-export function createViewerKeyboardController({element,readContext,applyView,onUnavailable=()=>{},scheduleFrame=requestAnimationFrame,cancelFrame=cancelAnimationFrame}) {
+export function createViewerKeyboardController({element,readContext,applyView,onUnavailable=()=>{},scheduleFrame=callback=>globalThis.requestAnimationFrame(callback),cancelFrame=id=>globalThis.cancelAnimationFrame(id)}) {
   let active=true,pending=null,frame=null,generation=0;
   function cancel(){generation++;pending=null;if(frame!==null)cancelFrame(frame);frame=null;}
   function eligible(context){return active&&context?.enabled===true&&!context.modal&&!context.gestureActive;}
