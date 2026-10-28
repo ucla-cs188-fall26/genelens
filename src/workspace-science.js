@@ -1,3 +1,4 @@
+import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
 import {api} from './api.js';
 import {proposalApplicability} from '../shared/analysis-binding.js';
 import {resolveResultNavigation} from '../shared/result-navigation.js';
@@ -53,41 +54,33 @@ export function createWorkspaceScience({work,user,state,historyIndex,readCommitt
     if(historyIndex===null)activatePanel('explore');
   }
   function inspectRun(manifest,result){if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}
+  const guideGeneration=loadGeneration.current;
   async function showGuides(guides) {
-                  const g =
-                    guides.find(
-                      (g) =>
-                        Number.isFinite(g.position) &&
-                        (!g.chrom || g.chrom === state.chrom),
-                    ) || guides[0];
-                  if (!g || !Number.isFinite(g.position))
-                    return fail(
-                      "Selected guides need genomic positions to display them.",
-                    );
-                  if (
-                    (g.chrom && g.chrom !== state.chrom) ||
-                    g.position < state.start ||
-                    g.position + 23 > state.end
-                  ) {
-                    if (state.genome === "custom")
-                      return fail("This guide is outside the custom sequence.");
-                    await loadRegion(
-                      state.genome,
-                      g.chrom || state.chrom,
-                      Math.max(0, g.position - 30),
-                      g.position + 100,
-                      72,
-                    );
-                  }
-                  await action("view", {
-                    center: g.position + 11,
-                    span: 72,
-                    rotation: 0,
-                    sceneLevel: "sequence",
-                    camera: null,
-                  });
-                  await action("overlay", { key: "crispr", enabled: true });
-                  setPanel("explore");
-                }
+    const actor=user?.id;
+    let destination=work,expectedGeneration=guideGeneration,sourceCurrent=null,loadCurrent=null;
+    const owns=()=>{const current=workRef.current;return !!actor&&statusIdentity.current?.userId===actor&&current?.id===destination?.id&&historyIndex===null&&readCommittedHistory()===null&&!readOnlyProject&&!(current.owner!==actor&&current.roles?.[actor]==='viewer')&&loadGeneration.current===expectedGeneration&&(sourceCurrent??=createSettingsSourceGuard(destination))(current)&&(!loadCurrent||loadCurrent()===true);};
+    if(!owns())return;
+    const g=guides.find(g=>Number.isFinite(g.position)&&(!g.chrom||g.chrom===state.chrom))||guides[0];
+    if(!g||!Number.isFinite(g.position))return fail('Selected guides need genomic positions to display them.');
+    const position=g.position,chrom=g.chrom||state.chrom;
+    try{
+      if(chrom!==state.chrom||position<state.start||position+23>state.end){
+        if(state.genome==='custom')return fail('This guide is outside the custom sequence.');
+        let loaded=null;
+        await loadRegion(state.genome,chrom,Math.max(0,position-30),position+100,72,receipt=>{
+          if(receipt?.isCurrent?.()!==true||receipt.workspace?.state.genome!==state.genome||receipt.workspace?.state.chrom!==chrom||position<receipt.workspace.state.start||position+23>receipt.workspace.state.end||statusIdentity.current?.userId!==actor||readCommittedHistory()!==null||workRef.current!==receipt.workspace||loadGeneration.current!==receipt.generation)return;
+          loaded=receipt;
+        });
+        if(!loaded)return;
+        destination=loaded.workspace;expectedGeneration=loaded.generation;sourceCurrent=createSettingsSourceGuard(destination);loadCurrent=loaded.isCurrent;
+        if(!owns())return;
+      }
+      await action('view',{center:position+11,span:72,rotation:0,sceneLevel:'sequence',camera:null});
+      if(!owns())return;
+      await action('overlay',{key:'crispr',enabled:true});
+      if(owns())setPanel('explore');
+    }catch(error){if(owns())fail(error.message);}
+  }
+
   return {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides};
 }

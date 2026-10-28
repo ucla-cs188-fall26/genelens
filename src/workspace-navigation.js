@@ -51,7 +51,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     if(resolved.status!=='available'){setRange({start:0,end:0});setSelected(null);setLensOpen(false);setNotice(resolved.reason);return;}
     setRange(resolved.range);setSelected(resolved.selected);
   }
-  async function loadRegion(genome, chrom, start, end, span = end - start) {
+  async function loadRegion(genome, chrom, start, end, span = end - start, onLoaded) {
     if(historyIndex!==null){setNotice('Return to the current revision before opening a sequence.');return;}
     if(readCommittedDraftAcceptance()?.historyIndex!==null||statusIdentity.current?.userId!==user?.id)return;
     retireDocumentOpenRead(documentOpenRead);
@@ -109,6 +109,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
         }).catch(e => { if (active()) fail(e.message); }).finally(()=>{if(documentOpenRead?.current===read)documentOpenRead.current=null;});}
       if (r.warnings?.length)
         setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
+      if(active()&&typeof onLoaded==='function')onLoaded(Object.freeze({workspace:workRef.current,generation,isCurrent:active}));
       return true;
     } catch (e) {
       if(active()){finishNavigation(generation, true);fail(e.message);}
