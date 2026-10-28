@@ -1,0 +1,56 @@
+V5 connected member invalidation source checkpoint, 2026-10-27
+
+Source daf19a38; native browser author fc45c154 -> f50b691e.
+Author syntax checked only; source agent has run no server/build/browser/native job.
+Root integrated source as7ad77192 while preserving its additional local-view ACK
+identity guard and all original timing regressions.
+
+An explicitly negotiated members=owned-members-v1 capability shares the original
+single outstanding bounded metadata credit with nine typed event families. Older
+event-v1/legacy clients retain their original complete member packet behavior.
+Controlled sockets never carry the full member graph. Original join/save/broadcast
+data remains complete; scalar notices coalesce invalidations and require correct
+kind/counter ACK. A member change queued behind the last event is delivered when
+that event credit returns. No member/body/source record cap was introduced.
+
+The client uses its actual authenticated owned saved-workspace GET, original
+deadline and actor/socket guards before ACK. Source construction remains native
+and complete; no socket member graph is registered or substituted. Nine supported
+typed event families continue causal event GETs without blanket saved GET fallback.
+Member refresh preserves viewer-private presentation. If a captured older member
+body arrives after a concurrent typed event head, the current native source is
+read again before ACK; an ignored old candidate cannot satisfy the invalidation.
+
+Optional metadata capacity eviction closes its exact socket/physical envelope;
+the valid captured member HTTP read remains current until actual socket identity
+replacement, using the original saved-read deadline. No reconnection or reset is
+needed for that read to finish. Original foreground-idle/1500ms reconnect remains.
+
+Original-source genuine RED: v5-owned-members-original-red-20261027.log,
+0 PASS/1 FAIL869.7348 ms: actual original member packet replaces private source.
+Additional genuine negative controls retained:
+v5-owned-members-own-close-guard-red-20261027.log (own EOF incorrectly aborts read),
+v5-owned-members-private-presentation-red-20261027.log (viewer10/20 resets to6/12),
+v5-owned-members-stale-current-red-20261027.log (ignored old native body),
+v5-owned-members-event-credit-red-20261027.log (member behind last event stalls).
+
+Final source cohort same17-file command as annotation-mutations receipt:
+245 PASS1804.0648 ms. Authoritative audit:
+D:/BioLens-Verification-Archive/audits/v5-owned-members-final-source-20261027-b.log
+Actual original101 authenticated joins/save/broadcast/socket/native/controller
+composition produces2 bounded member notices and2 admitted saved reads; all104
+members and scientific records remain. Tight local quota evicts optional metadata
+at actual close EOF and completes the original one member read. Concurrent actual
+typed-event native acceptance exercises stale-body reread and private-view guard.
+
+Native command, root owns serialized execution:
+npx playwright test e2e/v5-owned-membership-source.spec.js --workers=1 --retries=0
+Both layouts use actual separate invited actor/original join, observe native member
+read and private-publication ACK, then visible gene toggles requiring exact typed
+overlay headers from the new native parent. No extra saved GET, source/science
+changes, jobs, forced input, state injection, reload, retries or deadline changes.
+
+Remaining origins include the joining client's initial POST ACK allocation (App
+already performs an owned GET before final activation), draft/history, edit/browse,
+track/import/undo and other scientific mutation bodies. Full native/performance and
+normal-suite gates remain required. This checkpoint is not full V5 completion.
