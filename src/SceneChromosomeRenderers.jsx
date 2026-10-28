@@ -34,10 +34,10 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
+export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation }) {
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
-    if (!(native.deltaY < 0) || native.biolensChromosomeZoom) return;
+    if(native.biolensChromosomeZoom)return;const intent=wheelNavigation?.classify(native,{atlas:true});if(intent?.kind!=='zoom'||!(intent.factor<1))return;
     native.biolensChromosomeZoom = true;
     onHover(null);
     onChromosome(chromosome);

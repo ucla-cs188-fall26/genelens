@@ -13,7 +13,7 @@ const rows=[
  ['primers','automatic','Primer geometry around exact selection',['Primer geometry around exact selection','Primer template','Primer length']],
  ['transcript','automatic','Preferred transcript',['Preferred transcript','Imported variant sample']],
  ['layout','layout-arrangement','Properties width (pixels)',['Properties width (pixels)','Tool panel width (pixels)','Tool shelf density','Each shelf item Earlier / Later','Reset this layout\'s arrangement']],
- ['navigation','scene-controls','Scene navigation controls',['Bases','Helix','Sequence overview','Gene','Chromosome','Genome','Rotate DNA','2D tracks','Pan left/right','Zoom in/out','Head-on view','Retry chromosome metadata','Metadata details']],
+ ['navigation','scene-controls','Scene navigation controls',['Bases','Helix','Sequence overview','Gene','Chromosome','Genome','Rotate DNA','2D tracks','Pan left/right','Zoom in/out','Head-on view','Retry chromosome metadata','Metadata details','Navigation input profile','Scroll direction']],
  ['status','workspace-status','Workspace save status',['Pause/resume syncing','Retry pending saves','Review rejected saves']]
 ];
 const leafRows=[
@@ -23,7 +23,7 @@ const leafRows=[
  ['appearance.theme','Theme control','appearance theme dark light','appearance'],
  ['appearance.motion','Reduced motion control','appearance reduced motion animation','appearance'],
  ...[['bases','Bases'],['helix','Helix'],['sequence','Sequence overview'],['gene','Gene'],['chromosome','Chromosome'],['genome','Genome']].map(([key,label])=>[`navigation.scale.${key}`,`${label} representation control`,`navigation scale detail ${label.toLowerCase()}`,'navigation']),
- ...[['rotation','Rotate DNA'],['tracks','2D tracks visibility'],['pan-left','Pan left'],['pan-right','Pan right'],['zoom-in','Zoom in'],['zoom-out','Zoom out'],['head-on','Head-on view'],['metadata.retry','Retry chromosome metadata'],['metadata.details','Chromosome metadata details']].map(([key,label])=>[`navigation.${key}`,label,`navigation camera tracks chromosome metadata ${key}`,'navigation']),
+ ...[['input-profile','Navigation input profile'],['scroll-direction','Scroll direction'],['rotation','Rotate DNA'],['tracks','2D tracks visibility'],['pan-left','Pan left'],['pan-right','Pan right'],['zoom-in','Zoom in'],['zoom-out','Zoom out'],['head-on','Head-on view'],['metadata.retry','Retry chromosome metadata'],['metadata.details','Chromosome metadata details']].map(([key,label])=>[`navigation.${key}`,label,`navigation camera tracks chromosome metadata ${key}`,'navigation']),
  ...[['sync','Pause/resume syncing control'],['retry','Retry pending saves control'],['review','Review rejected saves control']].map(([key,label])=>[`status.${key}`,label,`status save synchronization recovery ${key}`,'status']),
  ['motifs.profile-file','Profile collection file','motif profile collection import json file','motifs','profile-import'],
  ['automatic.pause','Pause local refresh control','automatic global pause refresh','automatic'],

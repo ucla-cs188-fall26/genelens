@@ -1,3 +1,5 @@
+import {navigationWheelHint} from '../shared/navigation-wheel.js';
+import {useNavigationPreferences,NavigationPreferencesContext,NavigationViewAdmissionContext} from './navigation-preferences.js';
 import React, {
   useState,
   useEffect,
@@ -345,6 +347,7 @@ export default function App() {
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
   const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,resetArrangement,readLocalPresentationIdentity,pending:pendingLayout,storageError:layoutError,legacyMigration,importLegacyArrangement,keepWorkspaceArrangement} = useLayoutPreferences(user,work?.state.view,work?.id,()=>statusIdentity.current?.userId===user?.id&&workRef.current?.id===work?.id&&authIdentity.current.phase==='verified'&&authIdentity.current.userId===user?.id);
+  const navigationPreferences=useNavigationPreferences(user?.id);
   const layoutDraftSession=authIdentity.current,layoutDraftActor=user?.id,layoutDraftWorkspace=work?.id,layoutDraftOpening=captureModalSession();
   const layoutDraftOwner=useMemo(()=>({}),[layoutDraftSession,layoutDraftActor,layoutDraftWorkspace,layout]);
   function isCurrentLayoutDraft(expected,opening){
@@ -376,7 +379,7 @@ export default function App() {
     });
   }
   function stopFollowing(){if(followingRef.current){followingRef.current=null;setFollowing(null);}}
-  function pauseFollow(event){if(followInputTakesControl(event))stopFollowing();}
+  function pauseFollow(event){if(event.type==='wheel'){navigationPreferences.noteNative(event,workspaceRoot.current);return;}/* Classified non-noop wheel commands stop follow at their original semantic boundary. */if(followInputTakesControl(event))stopFollowing();}
   // These are local semantic entry points, including keyboard/AT click-only
   // activation. Remote socket updates and asynchronous result publication use
   // their existing stores directly and deliberately do not cross this boundary.
@@ -670,7 +673,7 @@ export default function App() {
   const speculationPressure=useSpeculationPressure({foregroundDemand:runtimeResources.governor?.foregroundDemand,structureDemand:runtimeResources.governor?.structureDemand,interactionBarriers:tutorialBarriers,actionStatus,busy,navigationPending:!!navigationPreview,draftPending});
   const {scientific:referenceAccess,read:referenceReadAccess}=useReferenceViewport({accessMode:'paired',readOwner:referenceSequenceScope,work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,scientificOwner:referenceScientificScope,timing:navigationMeasurement,referenceSource,evidenceContextOwner:'source-intent',resources:runtimeResources.reference,dependencyScope:dependencyReadScope,prefetch:{enabled:true,foregroundDemand:speculationPressure},setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
   useWorkspacePlayback({playing,work,userId:user?.id,readPlaybackOwner:()=>({workspaceId:workRef.current?.id,userId:statusIdentity.current?.userId,historyIndex:committedDraftAcceptance.current?.historyIndex}),historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
-  useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
+
   const sourceData=useMemo(()=>{
     if(historyIndex!==null)return state;
     const source=stream?.genome===state.genome&&stream?.chrom===state.chrom?stream:state;
@@ -1190,7 +1193,8 @@ export default function App() {
     isCurrent:()=>isCommandOwnerCurrent()&&authIdentity.current===commandSession&&workRef.current?.state===viewerNavigationHead,
     enabled:!!work&&authPhase==='verified'&&!graphicsLost&&!busy&&!navigationPreview,
     blocked:!!modal||!!contextMenu||runSnapshotInspection?.workspaceId===work?.id,
-    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,resetView:menuCallbacks.onResetHeadOn,onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
+    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,resetView:menuCallbacks.onResetHeadOn,preferences:navigationPreferences,takeControl:stopFollowing,onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
+  const viewportWheel=useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame,bridge:viewerNavigation});
   if (!work)
     return endPhaseRender(phaseRender,(
       <div className="boot">
@@ -1258,20 +1262,20 @@ export default function App() {
     onHistory={()=>handoffSceneControl(()=>activatePanel("history"))} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={()=>handoffSceneControl(toggleTracks)} navigationDisabled={historyIndex!==null}
     onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
     metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>;
-  const sceneControlFooter=<WorkspaceViewFooter rotationOwner={referenceIntent.token} isRotationCurrent={referenceIntent.isCurrent} chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
+  const sceneControlFooter=<WorkspaceViewFooter showInputSettings={modal==='scene-controls'} rotationOwner={referenceIntent.token} isRotationCurrent={referenceIntent.isCurrent} chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
     onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,
       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
     })} onRotationChange={e=>{if(referenceIntent.isCurrent())updateView({rotation:Number(e.target.value)});}}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:state.syntheticReference?.unknownSequence,genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
-  const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>Wheel: zoom · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
+  const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>{navigationWheelHint(navigationPreferences)} · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
   const workspaceMenubar=<WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
     resolveCommand={workspaceCommands.resolve} readCommand={workspaceCommands.readCommand}
     activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
     {...boundMenuCommands}/>;
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={windowArrangement}><RecoveryOverviewProvider identity={{userId:recoveryReadActor,workspaceId:recoveryReadWorkspace}} scope={recoveryReadScope} events={work.events} conflicts={work.conflicts} savedCopy={savedRegionOriginal} syncPaused={syncPause.paused} readCurrentWork={()=>workRef.current}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={windowArrangement}><NavigationPreferencesContext.Provider value={navigationPreferences}><NavigationViewAdmissionContext.Provider value={viewerNavigation.wheelContext}><RecoveryOverviewProvider identity={{userId:recoveryReadActor,workspaceId:recoveryReadWorkspace}} scope={recoveryReadScope} events={work.events} conflicts={work.conflicts} savedCopy={savedRegionOriginal} syncPaused={syncPause.paused} readCurrentWork={()=>workRef.current}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className={layout==='immersive'?'topbar immersive-topbar':'topbar'}>
         {layout==='immersive'&&<WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/>}
         {layout==='studio'&&<>
@@ -1422,7 +1426,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene
+                        <GenomeScene wheelNavigation={viewportWheel}
                           navigationMeasurement={navigationMeasurement}
                           intendedEdit={intendedEdit}
                           evidenceOrdinarySurface={{ref:ordinarySurfaces.refs.evidence,visible:evidenceVisible}}
@@ -1579,7 +1583,7 @@ export default function App() {
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
                     trackData={trackData} peers={shownPeers} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
-                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} onZoom={zoom}/>
+                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} onZoom={zoom} onNavigateView={pinchView}/>
                   {stream && !dockOpen && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
@@ -1724,6 +1728,6 @@ export default function App() {
         onArchive={entry=>{try{recoveryJournal.archive(entry.request);setRecoveryCount(recoveryJournal.list({workspaceId:work.id,userId:user.id}).length,{workspaceId:work.id,userId:user.id});window.dispatchEvent(new Event("online"));}catch(error){fail(error.message);}}}
         onResolve={resolvePreservedConflict} onPrepareConflict={preparePreservedConflict} onConfirmConflict={applyPreparedConflict} reviewScope={conflictReviewScope} readConflictAttempt={readConflictAttempt} subscribeConflictAttempts={subscribeConflictAttempts} conflictAttemptsSnapshot={conflictAttemptsSnapshot} conflictReferences={conflictReferences}
         onReadConflictStatus={()=>{if(!conflictReviewScope.isReadCurrent(conflictReviewScope.owner))return Promise.reject(Error("This recovery opening is no longer current."));return readSavedWorkspace({workspaceId:work.id,userId:user.id,generation:surfaceGeneration,reason:"conflict-reconciliation",isCurrent:()=>conflictReviewScope.isReadCurrent(conflictReviewScope.owner)}).then(result=>{if(result.status!=="available")throw Error("Saved conflict status could not be read.");});}}/>}
-    </div></RecoveryOverviewProvider></WindowArrangementContext.Provider>
+    </div></RecoveryOverviewProvider></NavigationViewAdmissionContext.Provider></NavigationPreferencesContext.Provider></WindowArrangementContext.Provider>
   ));
 }

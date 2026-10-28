@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act} from 'react';
+import React,{act,useMemo} from 'react';
+import {useWorkspaceViewerNavigation} from '../src/use-workspace-viewer-navigation.js';
+import {useNavigationPreferences} from '../src/navigation-preferences.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {createRoot} from '@react-three/fiber';
 import {useViewportWheel} from '../src/use-viewport-wheel.js';
 import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
@@ -9,15 +13,15 @@ import {createRequire} from 'node:module';
 
 async function fixture(run){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const element=new EventTarget(),zoomed=[];element.clientHeight=800;
+ const actor=createVerifiedToolActor('wheel-fixture'),element=new EventTarget(),zoomed=[],frames=new Map();let frameId=0;element.clientHeight=800;element.clientWidth=1000;
  const sceneElement={current:element},zoomHandler={current:null},canvas={width:20,height:20},root=createRoot(canvas);
- function Host(){useViewportWheel({workspaceId:'A',sceneElement,zoomHandler,zoom:(...args)=>zoomed.push(args),viewTimer:{current:null},viewFrame:{current:null}});return null;}
+ const storage={getItem:()=>null,setItem(){}};function Host(){const preferences=useNavigationPreferences('wheel-fixture',{storage}),owner=useMemo(()=>({}),[]),view={center:1000,span:1000},bridge=useWorkspaceViewerNavigation({owner,elementRef:sceneElement,pointerRef:{current:null},isCurrent:()=>workspaceFieldStore.actorAvailable('wheel-fixture'),enabled:true,blocked:false,view,state:{genome:'custom',chrom:'fixture',start:0,sequence:'ACGT'.repeat(1000)},range:null,selected:null,chromosomes:[],level:'sequence',preferences,runLocalPresentation:callback=>callback(),applyView:next=>zoomed.push([next.span/view.span]),resetView(){}});useViewportWheel({workspaceId:'A',sceneElement,zoomHandler,zoom:(...args)=>zoomed.push(args),viewTimer:{current:null},viewFrame:{current:null},bridge});return null;}
  // Cleanup uses a browser RAF boundary; retain its owner without scheduling work.
- const priorCancel=globalThis.cancelAnimationFrame;globalThis.cancelAnimationFrame=()=>{};
+ const priorCancel=globalThis.cancelAnimationFrame,priorFrame=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=callback=>{const id=++frameId;frames.set(id,callback);return id;};globalThis.cancelAnimationFrame=id=>frames.delete(id);
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Host)));
   const send=(kind='canvas',patch={})=>{const target=patch.target??{closest:selector=>kind==='canvas'?null:selector.includes(kind)?target:null};const event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:target},deltaY:{value:patch.deltaY??40},deltaX:{value:0},deltaMode:{value:0}});element.dispatchEvent(event);return event;};
-  await run({send,zoomed});
- }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(priorCancel===undefined)delete globalThis.cancelAnimationFrame;else globalThis.cancelAnimationFrame=priorCancel;}
+  await run({send,zoomed,flush:()=>{const pending=[...frames.values()];frames.clear();for(const callback of pending)callback();}});
+ }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(priorCancel===undefined)delete globalThis.cancelAnimationFrame;else globalThis.cancelAnimationFrame=priorCancel;if(priorFrame===undefined)delete globalThis.requestAnimationFrame;else globalThis.requestAnimationFrame=priorFrame;actor.retire();}
 }
 test('scene wheel does not hijack embedded text, lens, dialog or scrollable card surfaces',()=>fixture(async f=>{
  for(const target of ['textarea','input','select','button','.scene-sequence-lens','[role="dialog"]','[data-genome-input-owner]','.molecule-tooltip','[role="tooltip"]'])assert.equal(f.send(target).defaultPrevented,false,target);
@@ -25,7 +29,7 @@ test('scene wheel does not hijack embedded text, lens, dialog or scrollable card
 }));
 test('zero-motion wheel is not a navigation intent; canvas wheel retains zoom',()=>fixture(async f=>{
  assert.equal(f.send('canvas',{deltaY:0}).defaultPrevented,false);assert.deepEqual(f.zoomed,[]);
- assert.equal(f.send('canvas').defaultPrevented,true);assert.equal(f.zoomed.length,1);assert.ok(f.zoomed[0][0]>1);
+ assert.equal(f.send('canvas').defaultPrevented,true);f.flush();assert.equal(f.zoomed.length,1);assert.ok(f.zoomed[0][0]>1);
 }));
 test('actual scene context and keyboard handlers preserve native embedded-control intent',async()=>{
  const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),{parse}=createRequire(import.meta.url)('@babel/parser'),ast=parse(source,{sourceType:'module',plugins:['jsx']});let scene;

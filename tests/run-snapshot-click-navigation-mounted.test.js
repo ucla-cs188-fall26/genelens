@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {act} from 'react';
+import React,{act} from 'react';
+import {NavigationPreferencesContext,useNavigationPreferences} from '../src/navigation-preferences.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+const storage={getItem:()=>null,setItem(){}};
+const preferenceWrapper={useProps:props=>({...props,navigation:useNavigationPreferences('snapshot-actor',{storage})}),wrap:(Component,{navigation,...props})=>React.createElement(NavigationPreferencesContext.Provider,{value:navigation},React.createElement(Component,props))};
 import {createRunSnapshotInspection} from '../shared/run-snapshot-inspection.js';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 const nodes=tree=>tree&&typeof tree==='object'?[tree,...[tree.props?.children].flat(Infinity).flatMap(nodes)]:[];
-async function fixture(run){
+async function fixture(run){const actor=createVerifiedToolActor('snapshot-actor');
  const previous=globalThis.document;globalThis.document={activeElement:null,addEventListener(){},removeEventListener(){}};
  const manifest={id:'original-run',workspaceId:'A',scope:'sequence',status:'completed',module:'motif',inputs:{sequence:'AACCGGCC',pattern:'CC'},source:{assembly:'custom',contig:'original-A',start0:100,end0:108,sequence:'AACCGGCC',revision:'original-revision',coordinateDomain:'project'}},target={runId:manifest.id,assembly:'custom',contig:'original-A',coordinateDomain:'project',revision:'original-revision',start0:102,end0:104},result={pattern:'CC',hits:[{start:2,end:4,strand:'+',sequence:'CC'},{start:6,end:8,strand:'+',sequence:'CC'}]},inspection=createRunSnapshotInspection({manifest,result},target,'A');assert.equal(inspection.status,'available');
 
@@ -13,8 +17,8 @@ async function fixture(run){
  const tree=()=>env.output,scene=()=>nodes(tree()).find(node=>node.props?.workspaceId==='snapshot:A:original-run'&&node.props?.onSelect),button=label=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)===label),records=()=>env.nativeNodes().filter(node=>node.tag==='button'&&node.props.title==='Inspect original record; Ctrl-click to frame');
  const disclosure=env.nativeNodes().find(node=>node.tag==='details'&&chromeText(node).startsWith('Original result records'));await act(async()=>disclosure.props.onToggle({currentTarget:{open:true}}));
  await run({inspection,tree,scene,button,records});assert.deepEqual(inspection,before);assert.deepEqual(currentDocument,currentBefore);
- },{sourceTransform:(source,url)=>url.pathname.endsWith('/RunSnapshotInspection.jsx')?source.replace("import SequenceTracks from './SequenceTracks.jsx';",'const SequenceTracks=()=>null;').replace("const GenomeScene=lazy(()=>import('./GenomeScene.jsx'));",'const GenomeScene=()=>null;'):source});
- }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+ },{...preferenceWrapper,sourceTransform:(source,url)=>url.pathname.endsWith('/RunSnapshotInspection.jsx')?source.replace("import SequenceTracks from './SequenceTracks.jsx';",'const SequenceTracks=()=>null;').replace("const GenomeScene=lazy(()=>import('./GenomeScene.jsx'));",'const GenomeScene=()=>null;'):source});
+ }finally{actor.retire();if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 }
 
 test('actual mounted original-record ordinary click inspects only while Ctrl frames snapshot coordinates',()=>fixture(async f=>{

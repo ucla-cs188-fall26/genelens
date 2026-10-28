@@ -64,3 +64,10 @@
 .pretrained-playground #pretrained-mode { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
 /* Keep the new pending-return action usable in narrow touch layouts. */
 .studio-app.spec2-app .optimizer-pending-edits > button { min-height:44px; min-width:44px; max-width:100%; white-space:normal; }
+.studio-app.spec2-app .navigation-input-controls { flex:1 1 100%; display:grid; gap:8px; width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+.studio-app.spec2-app .navigation-input-controls label { display:grid; gap:4px; min-width:0; }
+.studio-app.spec2-app .navigation-input-controls select { width:100%; max-width:100%; min-width:0; min-height:44px; box-sizing:border-box; }
+.studio-app.spec2-app .navigation-input-controls p { margin:0; font-size:12px; }
+.snapshot-scene .snapshot-navigation-hint { display:none; position:absolute; z-index:8; top:6px; left:8px; right:8px; margin:0; padding:4px 6px; background:var(--panel-surface,#252a30); font-size:12px; pointer-events:none; }
+.snapshot-scene:focus-visible .snapshot-navigation-hint { display:block; }
+.snapshot-scene:focus-visible,.track-scroll:focus-visible { outline:2px solid #f6bd60; outline-offset:-2px; }

@@ -2,8 +2,8 @@
 import {snapshotRecordIndex,snapshotRecordPage} from './snapshot-record-pages.js';
 
 /** Read-only recorded occurrences; navigation remains in the original snapshot. */
-export default function SnapshotRecordList({inspection,onSelect}){
- const tracks=inspection.data.tracks,index=useMemo(()=>snapshotRecordIndex(tracks),[inspection,tracks]),scope=useMemo(()=>({}),[inspection,index]),initial=useMemo(()=>({scope,ticket:{},open:false,page:0}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),description=useId();
+export default function SnapshotRecordList({inspection,onSelect,presentationOwner}){
+ const tracks=inspection.data.tracks,index=useMemo(()=>snapshotRecordIndex(tracks),[inspection,tracks]),scope=useMemo(()=>({}),[inspection,index,presentationOwner]),initial=useMemo(()=>({scope,ticket:{},open:false,page:0}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),description=useId();
  useInsertionEffect(()=>{const captured={scope,choice,inspection,index,onSelect};committed.current=captured;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===captured)committed.current=null;};});
  function current(){const captured=committed.current;return captured&&captured.scope===scope&&captured.inspection===inspection&&captured.index===index&&captured.choice.ticket===choice.ticket&&intent.current?.ticket===choice.ticket&&inspection.data.tracks===tracks;}
  function change(patch){if(!current())return;const next={...choice,...patch,ticket:{}};intent.current=next;setStored(next);}

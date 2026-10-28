@@ -1,4 +1,5 @@
-import React, { useRef, useMemo,useEffect,useLayoutEffect,useState } from "react";
+import {useTrackNavigation} from './use-track-navigation.js';
+import React, { useRef, useMemo,useEffect,useLayoutEffect,useInsertionEffect,useState } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { isSignalTrack, projectSignal, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
@@ -60,36 +61,14 @@ function SequenceTracks({
   selectedRange,
   peers,
   onZoom,
+  onNavigateView,
   sequenceLabel,
   intendedEdit,
   projectionScheduler,
 }) {
   const {scene:editProjection,context:intendedContext}=useMemo(()=>projectIntendedPresentation(intendedEdit||{},state),[intendedEdit,state]);
   const editLabel=editPreviewLabel(editProjection);
-  const scroll=useRef(),zoom=useRef(onZoom),windowView=useRef(view);
-  zoom.current=onZoom;windowView.current=view;
-  useEffect(()=>{
-    const element=scroll.current;
-    if(!element)return;
-    const wheel=event=>{
-      if(event.shiftKey||!zoom.current)return;
-      // The bounded HTML exon list owns its native scrolling, including at
-      // either scroll edge. Wheeling its records must not navigate the genome.
-      const list=event.target?.closest?.('ul');
-      if(list&&list.closest('.exon-omission-details')&&element.contains(list)&&list.scrollHeight>list.clientHeight)return;
-      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?element.clientHeight:1);
-      if(!Number.isFinite(delta)||delta===0)return;
-      event.preventDefault();event.stopPropagation();
-      const svg=element.querySelector("svg"),rect=svg?.getBoundingClientRect();
-      if(!rect?.width)return;
-      const fraction=Math.max(0,Math.min(1,(((event.clientX-rect.left)/rect.width)*1000-144)/836));
-      const current=windowView.current,coordinate=current.center-current.span/2+fraction*current.span;
-
-      zoom.current(Math.exp(Math.max(-250,Math.min(250,delta))*.0018),coordinate);
-    };
-    element.addEventListener("wheel",wheel,{passive:false});
-    return()=>element.removeEventListener("wheel",wheel);
-  },[]);
+  const scroll=useRef();
   const min = view.center - view.span / 2,
     max = view.center + view.span / 2,
     anchor = useRef(null),
@@ -106,6 +85,11 @@ function SequenceTracks({
   const context=[workspaceId,userId,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,declaredSourceVersion(state),historyIndex,readOnly,strand,interactionMode,!!state.browsingReference,data?.genome,data?.chrom,data?.start,data?.sequence,declaredSourceVersion(data||{})];
   if(!ownerRef.current||context.some((value,index)=>!Object.is(value,ownerRef.current.context[index])))ownerRef.current={context};
   const owner=ownerRef.current;
+  // Coordinate navigation survives new tiles from the SAME biological source;
+  // graphical range ownership below retains its separate original admission.
+  const navigationOwner=useMemo(()=>({}),[workspaceId,userId,historyIndex,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),!!state.browsingReference,strand]),committedNavigation=useRef(null);
+  useInsertionEffect(()=>{committedNavigation.current=navigationOwner;return()=>{if(committedNavigation.current===navigationOwner)committedNavigation.current=null;};},[navigationOwner]);
+  const navigation=useTrackNavigation({elementRef:scroll,owner:navigationOwner,isCurrent:()=>committedNavigation.current===navigationOwner,view,state,range:selectedRange,onNavigateView,onZoom});
   const retire=(pointerId,expectedOwner)=>{
     const drag=anchor.current;
     if(!drag||pointerId!==undefined&&drag.pointerId!==pointerId||expectedOwner&&drag.owner!==expectedOwner)return;
@@ -172,7 +156,8 @@ function SequenceTracks({
     onRange({ start: start-state.start, end: end-state.start }, final&&!readOnly&&historyIndex===null&&!state.browsingReference);
   };
   return (
-    <div className="track-scroll" ref={scroll}>
+    <div className="track-scroll" ref={scroll} tabIndex={0} role="region" aria-label="2D genome tracks">
+      {navigation.notice&&<p role="status">{navigation.notice}</p>}
       {dragNotice&&<div role="status" className="track-drag-status">{dragNotice}</div>}
       {editLabel&&<p className="edit-preview-status" aria-live="off" style={{fontSize:12,pointerEvents:'none'}}>{editLabel}</p>}
       <IntendedWorkingContext context={intendedContext}/>
@@ -448,7 +433,7 @@ function SequenceTracks({
         return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={(...args)=>projection.isCurrent()&&onSelect(...args)}/>:null;
       })}
       <span className="track-hint">
-        Wheel to zoom around the pointer · Shift-wheel scrolls track lanes · drag base labels to select · UCSC coordinates are 1-based
+        {navigation.hint} · drag base labels to select · UCSC coordinates are 1-based
         in the ruler
       </span>
     </div>

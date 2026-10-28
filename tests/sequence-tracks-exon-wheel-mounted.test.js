@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,forwardRef,useLayoutEffect,useRef} from 'react';
+import {NavigationPreferencesContext,useNavigationPreferences} from '../src/navigation-preferences.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -14,7 +16,8 @@ const require=createRequire(import.meta.url);let serial=0;
 const HostParent=React.createContext(null);
 async function fixture(run){
  const projectionScheduler=createProjectionTestScheduler();
- const keys=['window','IS_REACT_ACT_ENVIRONMENT','__exonHost'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),mounted=new Set();let root;
+ const actor=createVerifiedToolActor('actor'),wheelFrames=new Map();let wheelFrame=0;
+ const keys=['window','IS_REACT_ACT_ENVIRONMENT','__exonHost','requestAnimationFrame','cancelAnimationFrame'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),mounted=new Set();let root;
  const Native=forwardRef(function Native({tag,...props},ref){
   const stable=useRef(null);if(!stable.current){const attrs=new Map();stable.current=Object.assign(new EventTarget(),{tagName:tag.toUpperCase(),hidden:false,style:{},getAttribute:key=>attrs.get(key)??null,setAttribute:(key,value)=>attrs.set(key,String(value)),removeAttribute:key=>attrs.delete(key)});}
   const node=stable.current;node.props=props;
@@ -24,13 +27,13 @@ async function fixture(run){
   node.contains=other=>{for(let current=other;current;current=current.parent)if(current===node)return true;return false;};
   node.querySelector=selector=>[...mounted].find(other=>node.contains(other)&&other.tagName===selector.toUpperCase())||null;
   node.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:300});
-  node.clientHeight=tag==='ul'?220:300;node.scrollHeight=tag==='ul'?400:300;if(node.scrollTop===undefined)node.scrollTop=0;
+  node.clientWidth=1000;node.clientHeight=tag==='ul'?220:300;node.scrollHeight=tag==='ul'?400:300;if(node.scrollTop===undefined)node.scrollTop=0;
   useLayoutEffect(()=>{mounted.add(node);return()=>mounted.delete(node);},[]);
   useLayoutEffect(()=>{const cleanup=typeof ref==='function'?ref(node):undefined;if(ref&&typeof ref==='object')ref.current=node;return()=>{if(typeof cleanup==='function')cleanup();else if(typeof ref==='function')ref(null);else if(ref)ref.current=null;};},[ref]);
   return React.createElement(HostParent.Provider,{value:node},...React.Children.toArray(props.children).filter(React.isValidElement));
  });
  globalThis.__exonHost=(tag,props,...children)=>React.createElement(typeof tag==='string'?Native:tag,typeof tag==='string'?{...props,tag}:props,...children);
- globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.requestAnimationFrame=callback=>{const id=++wheelFrame;wheelFrames.set(id,callback);return id;};globalThis.cancelAnimationFrame=id=>wheelFrames.delete(id);
  try{
   const url=new URL('../src/SequenceTracks.jsx',import.meta.url);let source=await readFile(url,'utf8');
   source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`);
@@ -43,13 +46,14 @@ async function fixture(run){
   const track={id:'gene-source',label:'Declared source',kind:'genes',features:[gene]},state={genome:'hg38',chrom:'chrFixture',start:0,sequence:'A'.repeat(800),annotations:[],overlays:{}},data={genome:state.genome,chrom:state.chrom,start:0,sequence:state.sequence,tracks:[track]},selected=[],zoomed=[];
   let props={projectionScheduler,workspaceId:'working',userId:'actor',state,data,view:{center:400,span:800},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){},onZoom:(...args)=>zoomed.push(args)};
   const original=structuredClone({state,data});
-  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));await projectionScheduler.drain();};
+  const storage={getItem:()=>null,setItem(){}};function Bound(){const navigation=useNavigationPreferences('actor',{storage});return React.createElement(NavigationPreferencesContext.Provider,{value:navigation},React.createElement(Component,props));}
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Bound)));await projectionScheduler.drain();};
   const nodes=()=>[...mounted];
   const text=value=>Array.isArray(value)?value.map(text).join(''):typeof value==='string'||typeof value==='number'?String(value):React.isValidElement(value)?text(value.props.children):'';
   const readable=()=>nodes().filter(node=>['TEXT','TITLE','SPAN','P','SMALL','BUTTON','SUMMARY'].includes(node.tagName)).map(node=>text(node.props.children)).join('\n');
-  await render({});await run({render,nodes,readable,selected,zoomed,gene,track,exons,state,data,get props(){return props;}});
+  await render({});await run({render,nodes,readable,selected,zoomed,flushWheel:async()=>act(async()=>{const callbacks=[...wheelFrames.values()];wheelFrames.clear();for(const callback of callbacks)callback();}),gene,track,exons,state,data,get props(){return props;}});
   assert.deepEqual({state,data},original,'Presentation must not change scientific annotations or DNA');
- }finally{try{if(root)await act(async()=>root.unmount());}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
+ }finally{try{if(root)await act(async()=>root.unmount());}finally{actor.retire();for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
 }
 
 function wheelAt(container,target,{shiftKey=false,deltaY=40}={}){
@@ -76,7 +80,7 @@ test('actual native track listener leaves overflowing exon list wheel to scrolli
 
 test('outside chart wheel still zooms and Shift retains original non-zoom behavior',()=>fixture(async f=>{
  const container=f.nodes().find(node=>node.props.className==='track-scroll'),svg=f.nodes().find(node=>node.tagName==='SVG');
- const ordinary=wheelAt(container,svg);assert.equal(ordinary.defaultPrevented,true);assert.equal(f.zoomed.length,1);assert.ok(f.zoomed[0][0]>1);
+ const ordinary=wheelAt(container,svg);assert.equal(ordinary.defaultPrevented,true);await f.flushWheel();assert.equal(f.zoomed.length,1);assert.ok(f.zoomed[0][0]>1);
  const shifted=wheelAt(container,svg,{shiftKey:true});assert.equal(shifted.defaultPrevented,false);assert.equal(f.zoomed.length,1);
 }));
 
@@ -90,16 +94,16 @@ test('overflow list retains wheel intent at both edges without changing the geno
  }
 }));
 
-test('nonoverflowing, unrelated and foreign lists do not acquire exon wheel ownership',()=>fixture(async f=>{
+test('HTML list controls retain native wheel without granting foreign genomic navigation',()=>fixture(async f=>{
  const container=f.nodes().find(node=>node.props.className==='track-scroll');
  const list=f.nodes().find(node=>node.tagName==='UL'&&node.parent?.props.className==='exon-omission-details');
  const button=f.nodes().find(node=>node.tagName==='BUTTON'&&node.parent?.parent===list),disclosure=list.parent;
  list.scrollHeight=list.clientHeight;
- assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,1);
+ assert.equal(wheelAt(container,button).defaultPrevented,false);assert.equal(f.zoomed.length,0);
  list.scrollHeight=400;const priorMatches=disclosure.matches;disclosure.matches=()=>false;
- assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,2);
+ assert.equal(wheelAt(container,button).defaultPrevented,false);assert.equal(f.zoomed.length,0);
  disclosure.matches=priorMatches;const priorParent=disclosure.parent;disclosure.parent=null;
- assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,3);
+ assert.equal(wheelAt(container,button).defaultPrevented,false);assert.equal(f.zoomed.length,0);
  disclosure.parent=priorParent;assert.deepEqual(f.selected,[]);
 }));
 
@@ -107,4 +111,13 @@ test('nonoverflowing, unrelated and foreign lists do not acquire exon wheel owne
 test('zero-motion and pure horizontal 2D wheel do not publish factor-one genomic zooms',()=>fixture(async f=>{
  const container=f.nodes().find(node=>node.props.className==='track-scroll'),svg=f.nodes().find(node=>node.tagName==='SVG');
  for(const deltaX of [0,40]){const event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:svg},shiftKey:{value:false},deltaY:{value:0},deltaX:{value:deltaX},deltaMode:{value:0},clientX:{value:400}});container.dispatchEvent(event);assert.equal(event.defaultPrevented,false);assert.deepEqual(f.zoomed,[],'Unsupported horizontal motion must not manufacture a factor-one zoom.');}
+}));
+
+
+test('actual provided 2D absolute-view producer receives horizontal genomic pan without factor-one zoom',()=>fixture(async f=>{
+ const navigated=[];await f.render({onNavigateView:next=>navigated.push(next)});
+ const container=f.nodes().find(node=>node.props.className==='track-scroll'),svg=f.nodes().find(node=>node.tagName==='SVG');
+ const event=new Event('wheel',{cancelable:true});Object.defineProperties(event,{target:{value:svg},deltaX:{value:40},deltaY:{value:0},deltaMode:{value:0},clientX:{value:400}});
+ container.dispatchEvent(event);assert.equal(event.defaultPrevented,true);await f.flushWheel();
+ assert.equal(navigated.length,1);assert.equal(navigated[0].span,800);assert.ok(navigated[0].center>400);assert.deepEqual(f.zoomed,[]);assert.deepEqual(f.selected,[]);
 }));

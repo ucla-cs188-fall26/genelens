@@ -21,7 +21,7 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     applyView(work.view,current);
   }
   function keydown(event){
-    if(!arrows.has(event.key)||event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||genomeControlOwnsInput(event))return;
+    if(!arrows.has(event.key)||event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||genomeControlOwnsInput(event,element))return;
     if(element.ownerDocument.activeElement!==element)return;
     const context=readContext();if(!eligible(context))return;
     if(pending&&(pending.owner!==context.owner||!sameView(pending.initial,context.view)))cancel();
@@ -29,7 +29,7 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     const intent=keyboardViewIntent({key:event.key,view:pending?.view||context.view,projection,anchor:context.anchor,bounds:context.bounds});
     event.preventDefault();
     if(intent.status==='unavailable'){onUnavailable(intent.reason,context);return;}
-    if(intent.status==='noop')return;
+    if(intent.status==='noop')return;context.takeControl?.();
     pending={owner:context.owner,initial:context.view,view:intent.view,projection,repeated:!!pending?.repeated||!!event.repeat,horizontal:!!pending?.horizontal||event.key==='ArrowLeft'||event.key==='ArrowRight'};
     if(frame===null){const ticket=generation;frame=scheduleFrame(()=>{if(ticket===generation)flush();});}
   }
@@ -37,7 +37,7 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     // A physical pointer is already active at window capture. It may focus its
     // own viewer; only navigation, not focus, is blocked until gesture release.
     const context=readContext();
-    if(event.button!==0||genomeControlOwnsInput(event)||!active||context?.enabled!==true||context.modal)return;
+    if(event.button!==0||genomeControlOwnsInput(event,element)||!active||context?.enabled!==true||context.modal)return;
     if(event.target!==element&&event.target?.tagName!=='CANVAS')return;
     element.focus({preventScroll:true});
   }

@@ -16,11 +16,16 @@ export function pinchContacts(points){
   const [a,b]=points,distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   return distance>1?{distance,clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}:null;
 }
+// Shared anchored scale math; wheel and contact adapters retain separate guards.
+export function genomicZoomView(initial,numerator,denominator,localX){
+ if(!initial||![initial.span,initial.anchor,numerator,denominator,localX].every(Number.isFinite)||initial.span<=0||numerator<=0||denominator<=0)return null;
+ const span=Math.max(12,Math.min(4e9,initial.span*numerator/denominator));
+ const center=initial.anchor-localX*(initial.strand==='-'?-1:1)*span/22;
+ return Number.isFinite(span)&&Number.isFinite(center)?{span,center}:null;
+}
 export function genomicPinchView(initial,currentDistance,localX){
   if(!initial||![initial.distance,initial.span,initial.anchor,currentDistance,localX].every(Number.isFinite)||initial.distance<=1||currentDistance<=1||initial.span<=0)return null;
-  const span=Math.max(12,Math.min(4e9,initial.span*initial.distance/currentDistance));
-  const center=initial.anchor-localX*(initial.strand==='-'?-1:1)*span/22;
-  return Number.isFinite(span)&&Number.isFinite(center)?{span,center}:null;
+  return genomicZoomView(initial,initial.distance,currentDistance,localX);
 }
 export function chromosomePinchCoordinate(chromosome,groupY){
   if(!chromosome||![chromosome.size,chromosome.height,chromosome.axisCenter,groupY].every(Number.isFinite)||chromosome.size<=0||chromosome.height<=0)return null;
@@ -35,5 +40,5 @@ export function chromosomePinchRayCoordinate(chromosome,origin,direction){
 export function boundGenomicPinchView(view,{start=0,end=1e12}={}){
   if(!view||![view.span,view.center,start,end].every(Number.isFinite)||end<=start)return null;
   const span=Math.max(12,Math.min(4e9,view.span));
-  return {span,center:Math.max(start+span/2,Math.min(Math.max(start+span/2,end-span/2),view.center))};
+  const padding=Math.min(span,end-start)/2;return {span,center:Math.max(start+padding,Math.min(end-padding,view.center))};
 }

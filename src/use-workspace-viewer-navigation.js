@@ -4,9 +4,9 @@ import {useViewerKeyboard} from './use-viewer-keyboard.js';
 
 /** App-owned semantic adapter. One committed owner, real R3F reader, existing
  * view commands; no document/science state or independent navigation store. */
-export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,runLocalPresentation,applyView,resetView,onUnavailable}){
+export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,runLocalPresentation,applyView,resetView,onUnavailable,preferences,takeControl}){
  const committed=useRef(null),projection=useRef(null);
- useInsertionEffect(()=>{const current={owner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,runLocalPresentation,applyView,resetView,onUnavailable};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
+ useInsertionEffect(()=>{const current={owner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,runLocalPresentation,applyView,resetView,onUnavailable,preferences,takeControl};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
  const owns=useCallback(()=>{try{return committed.current?.owner===owner&&committed.current.isCurrent()===true;}catch{return false;}},[owner]);
  const registerProjection=useCallback((read,registeredOwner,readPointer,display)=>{
   if(!owns()||registeredOwner!==owner||typeof read!=='function')return()=>{};
@@ -24,6 +24,7 @@ export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurr
   get enabled(){return owns()&&committed.current.enabled===true;},
   get modal(){return !owns()||!!committed.current.blocked;},
   get gestureActive(){if(!owns())return true;try{return committed.current.runLocalPresentation(()=>false);}catch{return true;}},
+  takeControl:()=>{if(owns())committed.current.takeControl?.();},
   readProjection:()=>currentProjection()?.read(),
   get bounds(){if(!owns())return undefined;const current=committed.current,project=current.state.genome==='custom',size=project?current.state.sequence.length:current.chromosomes.find(row=>row.name===current.state.chrom)?.size,start=project?current.state.start:0;return Number.isFinite(size)&&size>=0?{start,end:start+size}:undefined;},
   get anchor(){if(!owns())return undefined;const current=committed.current,pointer=pointerRef.current,coordinate=pointer?.owner===owner?currentProjection()?.readPointer?.(pointer):null;
@@ -33,6 +34,17 @@ export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurr
   }
  }),[owner,view.center,view.span,owns,currentProjection,pointerRef]);
  useViewerKeyboard({elementRef,context,applyView:apply,onUnavailable:unavailable});
+ const wheelContext=useMemo(()=>({owner,current:owns,
+  get enabled(){return owns()&&committed.current.enabled===true;},get blocked(){return !owns()||!!committed.current.blocked;},
+  get view(){return committed.current?.view;},get level(){return committed.current?.level;},get strand(){return committed.current?.view?.strand??'+';},get preferences(){return committed.current?.preferences;},get keyboardGestureActive(){return context.gestureActive;},get bounds(){return context.bounds;},
+  readProjection:()=>currentProjection()?.read(),
+  readAnchor:(event,base)=>{if(!owns())return undefined;const current=committed.current,record=currentProjection(),point=record?.readPointer?.({x:event.clientX,y:event.clientY,owner});if(Number.isFinite(point)){const coordinate=current.level==='sequence'?base.center+(point-current.view.center)*base.span/current.view.span:point,bounds=context.bounds;if(Number.isFinite(coordinate)&&(!bounds||coordinate>=bounds.start&&coordinate<=bounds.end))return coordinate;}return localSelectionZoomAnchor(current.state,current.range,current.selected,base);},
+  takeControl:()=>{if(owns()&&committed.current.enabled&&!committed.current.blocked)committed.current.takeControl?.();},
+  // Wheel may accompany an owned range drag. Layout/keyboard pointer barriers
+  // do not replace the original committed view-command/source checks here.
+  applyView:next=>{if(owns()&&committed.current.enabled&&!committed.current.blocked)committed.current.applyView(next);},
+  onUnavailable:reason=>{if(owns())committed.current.onUnavailable?.(reason);},
+ }),[owner,owns,currentProjection,context]);
  const reset=useCallback(()=>invoke(current=>current.resetView()),[invoke]);
- return {owner,registerProjection,reset};
+ return {owner,registerProjection,reset,wheelContext};
 }
