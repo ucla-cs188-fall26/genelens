@@ -35,7 +35,7 @@ export default function ReferenceSequencePicker({assembly, sequences, disabled, 
       <p>{matching.length} matching sequences; showing {Math.min(limit, matching.length)}.</p>
       {visible.map(({sequence,sizeLabel}) => <button key={sequence.name} disabled={disabled} onClick={() => {if(current()&&!disabled)onOpen(sequence);}}
         aria-label={`Open reference sequence ${sequence.name}`}>
-        {sequence.name} Â· {sizeLabel} bp
+        {sequence.name} · {sizeLabel} bp
       </button>)}
       {matching.length > limit && <button onClick={showNext}>Show next 50 sequences</button>}
     </section>}
