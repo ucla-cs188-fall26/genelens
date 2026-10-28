@@ -1,3 +1,4 @@
+// Reviewed zero-width BED-only bounds/export delta; original FASTA parser and inventory assertions retained.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -10,7 +11,7 @@ import {transform} from 'esbuild';
 import {parseImportInWorker} from '../src/parse-import-worker.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url);let serial=0;
-for(const [name,pin]of [['../src/ImportPreview.jsx','7aa09839a6ff602f0d6689140b4ba091d89eb64e'],['../shared/import-format.js','971fdbeb016fdb7e495f1cc5f86cc4c37410a30b']]){const bytes=Buffer.from((await readFile(new URL(name,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual staged component/parser before updating pin');}
+for(const [name,pin]of [['../src/ImportPreview.jsx','7aa09839a6ff602f0d6689140b4ba091d89eb64e'],['../shared/import-format.js','b24220f735ffe04d39c54d40f4b52659aca783a1']]){const bytes=Buffer.from((await readFile(new URL(name,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual staged component/parser before updating pin');}
 const original=Array.from({length:51},(_,index)=>`>SIMULATED-same-prefix-${String(index+1).padStart(3,'0')} original-description-${index+1}\n${'ACGT'.repeat(index+1)}\n`).join('');
 const text=node=>node.children.join('');
 async function mounted(run){
