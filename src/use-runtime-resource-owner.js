@@ -1,4 +1,4 @@
-import {useEffect,useInsertionEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {createWorkspacePublicationController} from './workspace-publication-controller.js';
@@ -9,6 +9,7 @@ import {createWorkspacePublicationController} from './workspace-publication-cont
 export function useRuntimeResourceOwner({authority,policyName,workspaceRefs,preparationSupport=false}){
  const policy=useMemo(()=>evidenceRuntimePolicy(policyName),[policyName]);
  const publication=useMemo(()=>workspaceRefs?createWorkspacePublicationController({...workspaceRefs,policy:policy.evidence}):null,[workspaceRefs?.authRef,workspaceRefs?.statusRef,workspaceRefs?.workRef,workspaceRefs?.loadRef,policy]);
+ useLayoutEffect(()=>{publication?.reconcilePendingActions();});
  const actorId=authority?.actorId,sessionToken=authority?.sessionToken,readCurrent=authority?.isCurrent;
  const prepares=preparationSupport===true,lifetime=useMemo(()=>({}),[authority,actorId,sessionToken,readCurrent,policy,prepares]),committed=useRef(null);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
