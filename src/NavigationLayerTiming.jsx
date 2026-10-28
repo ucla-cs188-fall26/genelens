@@ -25,15 +25,16 @@ function readCommitted(entry,readers,isCommitted,annotationTiming){
 }
 export default function NavigationLayerTiming({measurement,readers,evidence,transcripts,transcriptCount,genes,state}){
  const scene=useThree(value=>value.scene),committed=useRef(null),annotationTiming=useContext(SceneAnnotationTimingContext);
+ const annotationPlanIdentity=useMemo(()=>({}),[state.annotations,state.freeformAnnotations]);
  const annotationMembership=useMemo(()=>{
   const value={known:Array.isArray(state.annotations)&&Array.isArray(state.freeformAnnotations),highlight:false,locus:false,unknown:false,freeform:false};
   for(const row of state.annotations||[])if(!row.hidden&&row.status!=='resolved'){if(!row.kind||row.kind==='highlight')value.highlight=true;else if(['pin','text','locus-sketch'].includes(row.kind))value.locus=true;else value.unknown=true;}
   value.freeform=(state.freeformAnnotations||[]).some(row=>!row.hidden&&row.status!=='resolved');return value;
  },[state.annotations,state.freeformAnnotations]);
  useLayoutEffect(()=>{
-  const entry={readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,configuration:Object.freeze([readers?.acquisition?.planIdentity,readers?.automatic?.planIdentity,state.annotations,state.freeformAnnotations])};committed.current=entry;
+  const entry={readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,configuration:Object.freeze([readers?.acquisition?.planIdentity,readers?.automatic?.planIdentity,annotationTiming?.reader.planIdentity??annotationPlanIdentity])};committed.current=entry;
   return()=>{if(committed.current===entry)committed.current=null;};
- },[readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership]);
+ },[readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,annotationTiming,annotationPlanIdentity]);
  useLayoutEffect(()=>{
   if(!measurement||!readers)return;
   const observer=observeNavigationLayers({scene,measurement,read:()=>{

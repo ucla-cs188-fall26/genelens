@@ -16,7 +16,7 @@ extend(THREE);const require=createRequire(import.meta.url);let serial=0;
 // Native host dimensions are controlled120x28, not browser layout/overlap proof.
 async function fixture({count=30,tier='full',sketch=false,lateMeasurements=false,crowded=false,chrome=false},run){
  const prior={act:globalThis.IS_REACT_ACT_ENVIRONMENT,host:globalThis.__annotationDensityHost};
- const mounted=new Set(),compiled=new Map(),metrics={widthReads:0,heightReads:0,mounts:0,unmounts:0},reveal=[],reports=[],obstacles=[];let root,scene,fiber,timingReader,timingCurrent=true;const timingIsCurrent=()=>timingCurrent;
+ const mounted=new Set(),compiled=new Map(),metrics={widthReads:0,heightReads:0,mounts:0,unmounts:0},reveal=[],reports=[],obstacles=[];let root,scene,fiber,timingReader,timingCurrent=true;let timingIsCurrent=()=>timingCurrent;
  const content=value=>Array.isArray(value)?value.map(content).join(''):React.isValidElement(value)?content(value.props.children):value==null?'':String(value);
  const Host=forwardRef(function Host({tag,...props},ref){
   const stable=useRef(null);if(!stable.current){stable.current={measureWidth:120,measureHeight:28,style:{},getBoundingClientRect:()=>({left:0,top:0,right:120,bottom:28,width:120,height:28})};Object.defineProperties(stable.current,{offsetWidth:{get(){metrics.widthReads++;return this.measureWidth;}},offsetHeight:{get(){metrics.heightReads++;return this.measureHeight;}}});}
@@ -52,7 +52,7 @@ async function fixture({count=30,tier='full',sketch=false,lateMeasurements=false
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(PresentationBudgetContext.Provider,{value:presentationBudgets[tier]},React.createElement(TimingScope,{value:props},React.createElement(SceneAnnotations,props)))));};
   await render({});
   const nodes=()=>[...mounted],labels=()=>nodes().filter(node=>node.props.className==='scene-annotation-label'),spheres=()=>{const out=[];scene.traverse(node=>{if(node.geometry?.type==='SphereGeometry')out.push(node);});return out;};
-  await run({preparation:()=>timingReader.read(),retireTiming:()=>{timingCurrent=false;},nodes,labels,spheres,selected,state,original,count,workspaceId,content,metrics,render,fiber,reports,obstacles,revealMeasurements:async()=>act(async()=>{for(const show of reveal)show();}),unmount:async()=>{await act(async()=>root.unmount());root=null;}});
+  await run({planIdentity:()=>timingReader.planIdentity,renewTimingCallback:()=>{timingIsCurrent=()=>timingCurrent;},preparation:()=>timingReader.read(),retireTiming:()=>{timingCurrent=false;},nodes,labels,spheres,selected,state,original,count,workspaceId,content,metrics,render,fiber,reports,obstacles,revealMeasurements:async()=>act(async()=>{for(const show of reveal)show();}),unmount:async()=>{await act(async()=>root.unmount());root=null;}});
   assert.deepEqual(state,original,'presentation never changes saved records, DNA or source');
  }finally{if(root)await act(async()=>root.unmount());if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;if(prior.host===undefined)delete globalThis.__annotationDensityHost;else globalThis.__annotationDensityHost=prior.host;}
 }
@@ -160,4 +160,4 @@ test('opening-height resize switches to external fallback without mount/measure 
  });}finally{if(previous===undefined)delete globalThis.ResizeObserver;else globalThis.ResizeObserver=previous;}
 });
 
-test('actual annotation readiness waits for real measured caption commit and rejects external source retirement',()=>fixture({count:4,lateMeasurements:true},async f=>{assert.equal(f.preparation(),null,'caption presence without intrinsic measurements is not prepared');await f.revealMeasurements();assert.equal(f.preparation()?.complete,true,'actual measured current caption plan can supply completion');f.retireTiming();assert.equal(f.preparation(),null,'external source retirement refuses without another React commit');}));
+test('actual annotation readiness waits for real measured caption commit and rejects external source retirement',()=>fixture({count:4,lateMeasurements:true},async f=>{assert.equal(f.preparation(),null,'caption presence without intrinsic measurements is not prepared');await f.revealMeasurements();assert.equal(f.preparation()?.complete,true,'actual measured current caption plan can supply completion');const identity=f.planIdentity();f.renewTimingCallback();await f.render({color:'#ffffff'});assert.equal(f.planIdentity(),identity,'current-reader replacement does not invent a new configured annotation plan');f.retireTiming();assert.equal(f.preparation(),null,'external source retirement refuses without another React commit');}));
