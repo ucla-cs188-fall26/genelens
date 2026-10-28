@@ -31,6 +31,7 @@ test('cooperative metadata copying can retire without mutating the original feat
 
 test('source completeness retains empty partial and unavailable gene tracks separately from geometry limits',()=>{
  const cases=[
+  [{id:'empty',kind:'genes',features:[],partial:true},'partial',1,0],
   [{id:'empty',kind:'genes',features:[],completeness:{complete:false}},'partial',1,0],
   [{id:'empty',kind:'genes',features:[],viewportCoverage:{partial:true}},'partial',1,0],
   [{id:'empty',kind:'genes',features:[],status:'unavailable'},'unavailable',0,1],
