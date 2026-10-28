@@ -39,6 +39,10 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual HTTP adjacent
   // so this containment setup cannot warm the later adjacent missing bases.
   for(let i=0;i<18;i++){const point=await inspectSequencePoint(canvas,[11-44/100000,0,0]),screen=await sequenceScreenPoint(canvas,point);await page.mouse.move(screen.x,screen.y);await page.mouse.wheel(0,-250);await frames(page);}
   await readyPick();expect(dna().every(row=>row.end<=boundary)).toBe(true);expect(dna()).toHaveLength(1);
+  // The original18 admitted wheel deltas determine span exactly; wait for their
+  // actual durable VIEW ACK before using server coordinates for the next drag.
+  const expectedSpan=100000*Math.exp(-250*.0018*18);
+  await expect.poll(async()=>(await json(await page.request.get('/api/workspaces/'+work.id))).state.view.span).toBeCloseTo(expectedSpan,6);
   // Pixel-rounded wheel contacts do not preserve an exact two-base edge anchor.
   // Read the real acknowledged view and all actually requested DNA coverage.
   // One captured native right-drag crosses its far edge; ordinary prefetch is
@@ -54,7 +58,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual HTTP adjacent
   boundaryPan={before:{center:view.center,span:view.span,right:view.center+view.span/2},coveredEnd,targetRight,delta,contact,end,requestsBefore:requests.length};
   const before=dna().length;
   const arrived=page.waitForResponse(response=>{const url=new URL(response.url());return url.pathname==='/api/region'&&url.searchParams.get('tracks')==='false'&&url.searchParams.get('purpose')==='visible-sequence'&&Number(url.searchParams.get('end'))>coveredEnd;});
-  await page.mouse.move(contact.x,contact.y);await page.mouse.down({button:'right'});await page.mouse.move(end.x,end.y);await page.mouse.up({button:'right'});await frames(page);const response=await arrived;expect(response.ok()).toBe(true);await response.finished();await readyPick();expect(dna().length).toBeGreaterThan(before);
+  await page.mouse.move(contact.x,contact.y);await page.mouse.down({button:'right'});await page.mouse.move(end.x,end.y);await page.mouse.up({button:'right'});await frames(page);const afterGesture=await json(await page.request.get('/api/workspaces/'+work.id));boundaryPan.afterGestureSavedView={center:afterGesture.state.view.center,span:afterGesture.state.view.span,camera:afterGesture.state.view.camera};const afterCamera=await inspectSequencePoint(canvas,[0,0,0]);boundaryPan.afterGestureCamera={position:afterCamera.position,target:afterCamera.target};const response=await arrived;expect(response.ok()).toBe(true);await response.finished();await readyPick();expect(dna().length).toBeGreaterThan(before);
   const captured=await snapshot();expect(captured.status).toBe('ready');cold=captured.samples.at(-1);expect(cold.segments.cache).toBe('cold');expect(cold.stages['exact-bases']).not.toBeNull();expect(cold.stages['base-picking-ready']).not.toBeNull();expect(cold.requiredReference?.winningRecordingComplete).toBe(true);const network=cold.requiredReference.winningWindows.network;expect(network).not.toBeNull();expect(cold.stages['exact-bases']).toBeGreaterThanOrEqual(network.end);expect(cold.stages['exact-bases']-network.end).toBeLessThanOrEqual(100);
   const warmRequests=dna().length;
   for(let i=0;i<12;i++){await pan(i%2?'ArrowRight':'ArrowLeft');await readyPick();const current=await snapshot(i===11),sample=current.samples.at(-1);expect(sample.segments.cache).toBe('warm');expect(sample.stages['exact-bases']).not.toBeNull();expect(sample.stages['base-picking-ready']).not.toBeNull();expect(sample.stages['critical-frame-end']).not.toBeNull();warm.push(sample);expect(dna().length).toBe(warmRequests);}
