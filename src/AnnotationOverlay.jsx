@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {useNavigationLayerProducer} from './use-navigation-layer-producer.js';
+import React, { useEffect, useLayoutEffect, useRef, useState,useMemo } from "react";
 import {useSketchPreparation} from './use-sketch-preparation.js';
 import {sketchPayloadDigest} from '../shared/sketch-preparation-draft.js';
 import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
@@ -6,7 +7,7 @@ import * as recoveryJournal from './recovery-journal.js';
 import {viewportNoteBottomInset} from './viewport-note-layout.js';
 
 /** Screen-space ink, deliberately distinct from base-coordinate annotations. */
-export default function AnnotationOverlay({ annotations = [], active = false, showPreparation=active,anchor, onCreate, onRemove, onError, color = "#f6bd60",workspaceId,userId,historyIndex=null,sourceRevision,sourceVersion,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function AnnotationOverlay({ annotations = [], active = false, showPreparation=active,anchor, onCreate, onRemove, onError, color = "#f6bd60",workspaceId,userId,historyIndex=null,sourceRevision,sourceVersion,readSubmissionEvidence,submissionVersion,onOpenRecovery,onNavigationLayers }) {
   const surface = useRef(null), gesture = useRef(null), mounted = useRef(false), composing = useRef(false),owner=useRef(null),pending=useRef(null),inputGeneration=useRef(0);
   const [stroke, setStroke] = useState(null),[saving, setSaving] = useState(false),[message,setMessage]=useState(''),[focusNoteId,setFocusNoteId]=useState(null),[,refreshPending]=useState(0);
   const context=[workspaceId,userId,historyIndex,active,sourceRevision,sourceVersion,anchor?.genome,anchor?.chrom];
@@ -126,6 +127,22 @@ export default function AnnotationOverlay({ annotations = [], active = false, sh
       {submissions.length>0&&<div role="status">Viewport save unconfirmed or retained locally. Use Resume syncing or review original requests; do not submit the same preparation again.{submissions.map(item=><small key={item.operationId}>{item.operationId} · {item.status}{item.error?' · '+item.error:''}</small>)}<button type="button" onClick={onOpenRecovery}>Review original sketch requests</button></div>}
   </>;
   const ink = [...visible, ...(stroke ? [stroke] : []),...(preparedStroke&&sameAnchor(preparedStroke.anchor,anchor)&&!stroke?[preparedStroke]:[])];
+  const navigationOwner=useMemo(()=>({}),[workspaceId,userId,historyIndex,sourceRevision,sourceVersion,annotations,anchor?.genome,anchor?.chrom,anchor?.sceneLevel,anchor?.center,anchor?.span]);
+  const committedGeometry=useRef(null);
+  useLayoutEffect(()=>{
+    const svg=surface.current,entry={owner:navigationOwner,svg,known:Array.isArray(annotations),ready:false};
+    // Count the actual committed SVG groups, including any separate local draft.
+    // This is presentation readiness, never a biological evidence assertion.
+    entry.ready=!!svg&&svg.isConnected===true&&svg.getAttribute?.('data-testid')==='freeform-annotation-canvas'&&svg.childElementCount===ink.length&&!!svg.parentElement&&[...svg.parentElement.children].filter(node=>node.classList?.contains('freeform-note')).length===ink.filter(row=>row.label).length;
+    committedGeometry.current=entry;return()=>{if(committedGeometry.current===entry)committedGeometry.current=null;};
+  },[navigationOwner,ink]);
+  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,isCurrent:()=>owns()&&committedGeometry.current?.owner===navigationOwner&&committedGeometry.current.svg===surface.current&&surface.current?.isConnected===true,read:()=>{const entry=committedGeometry.current,fonts=entry.svg.ownerDocument?.fonts,ready=entry.ready&&fonts?.status!=='loading';return {known:entry.known,complete:entry.known&&ready,empty:annotations.length===0,layers:annotations.length?[{id:'viewport-ink',status:ready?'ready':'pending'}]:[]};}});
+  useLayoutEffect(()=>{
+    let release=onNavigationLayers?.(navigationLayers);const fonts=surface.current?.ownerDocument?.fonts;
+    const loaded=()=>{if(!owns()||navigationLayers.isCurrent()!==true)return;if(typeof release==='function')release();release=onNavigationLayers?.(navigationLayers);};
+    fonts?.addEventListener?.('loadingdone',loaded);
+    return()=>{fonts?.removeEventListener?.('loadingdone',loaded);if(typeof release==='function')release();};
+  },[navigationLayers,onNavigationLayers]);
   return <div className={`annotation-overlay${active ? " is-active" : ""}`} style={{ position: "absolute", inset: 0, pointerEvents: active ? "auto" : "none", zIndex: 3 }}>
     <svg ref={surface} aria-label="Freeform viewport annotation canvas" data-testid="freeform-annotation-canvas"
       viewBox="0 0 1000 1000" preserveAspectRatio="none"

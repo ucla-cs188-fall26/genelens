@@ -726,7 +726,8 @@ export default function App() {
   const navigationLayerScope=useMemo(()=>({actor:user?.id,workspace:work?.id,session:authIdentity.current,generation:loadGeneration.current,history:historyIndex,head:work?.state}),[user?.id,work?.id,authIdentity.current,loadGeneration.current,historyIndex,work?.state]);
   const navigationLayerCurrent=useCallback(()=>authIdentity.current===navigationLayerScope.session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===navigationLayerScope.actor&&workRef.current?.id===navigationLayerScope.workspace&&workRef.current?.state===navigationLayerScope.head&&loadGeneration.current===navigationLayerScope.generation&&committedDraftAcceptance.current?.historyIndex===navigationLayerScope.history,[navigationLayerScope]);
   const automaticNavigationLayers=useNavigationLayerRegistration({owner:navigationLayerScope,isCurrent:navigationLayerCurrent});
-  const navigationLayerReaders=useMemo(()=>({acquisition:evidence.navigationLayers,automatic:automaticNavigationLayers.reader,isCurrent:navigationLayerCurrent}),[evidence.navigationLayers,automaticNavigationLayers.reader,navigationLayerCurrent]);
+  const viewportNavigationLayers=useNavigationLayerRegistration({owner:navigationLayerScope,isCurrent:navigationLayerCurrent});
+  const navigationLayerReaders=useMemo(()=>({acquisition:evidence.navigationLayers,automatic:automaticNavigationLayers.reader,viewportInk:viewportNavigationLayers.reader,isCurrent:navigationLayerCurrent}),[evidence.navigationLayers,automaticNavigationLayers.reader,viewportNavigationLayers.reader,navigationLayerCurrent]);
   const transcriptScope=JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel,!!shownView.geneView]);
   // Staged activation: native custom and certified wide overview sources use
   // the real funded producer. Other origins keep their route until their source
@@ -1541,7 +1542,7 @@ export default function App() {
                         />
                       </Suspense>
                     </SceneBoundary>
-                    <AnnotationOverlay key={work.id} workspaceId={work.id} userId={user.id} historyIndex={historyIndex} sourceRevision={state.sequenceRevision?.id} sourceVersion={declaredSourceVersion(state)} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} showPreparation={interactionMode==='view-sketch'} color={color} annotations={state.freeformAnnotations || []}
+                    <AnnotationOverlay onNavigationLayers={viewportNavigationLayers.publish} key={work.id} workspaceId={work.id} userId={user.id} historyIndex={historyIndex} sourceRevision={state.sequenceRevision?.id} sourceVersion={declaredSourceVersion(state)} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} showPreparation={interactionMode==='view-sketch'} color={color} annotations={state.freeformAnnotations || []}
                       active={interactionMode === "view-sketch" && historyIndex === null && !busy && !readOnlyProject} anchor={annotationAnchor}
                       onCreate={(payload,{operationId,issueTicket}={}) => {
                         return submitPreparedAnnotation("freeformAnnotation",payload,operationId,issueTicket);

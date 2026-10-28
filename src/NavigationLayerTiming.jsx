@@ -7,12 +7,15 @@ function readCommitted(entry,readers,isCommitted,annotationTiming){
  const current=()=>isCommitted()&&readers.isCurrent()&&entry.evidence.isCurrent()
    &&(!entry.genes||entry.genes.isCurrent())
    &&(entry.transcriptCount===0||entry.transcripts?.isCurrent?.()===true)
-   &&(!locus||annotationTiming?.reader.isCurrent()===true);
+   &&(!locus||annotationTiming?.reader.isCurrent()===true)
+   &&(!membership.freeform||readers.viewportInk?.isCurrent?.()===true);
  const membership=entry.annotationMembership,annotationsKnown=membership.known,annotationLayers=[];
  const locus=membership.locus,locusPlan=locus?annotationTiming?.reader.read():null;
  if(membership.highlight)annotationLayers.push({status:'ready'});
  if(locus)annotationLayers.push({status:locusPlan?.complete?'ready':'pending'});
- if(membership.unknown||membership.freeform)annotationLayers.push({status:'pending'});
+ if(membership.unknown)annotationLayers.push({status:'pending'});
+ const inkPlan=membership.freeform?readers.viewportInk?.read():null;
+ if(membership.freeform)annotationLayers.push({status:inkPlan?.complete?'ready':'pending'});
  return {...readers,
   representation:{isCurrent:current,ready:entry.evidence.status==='ready'
    &&(!entry.genes||entry.genes.status==='ready')
