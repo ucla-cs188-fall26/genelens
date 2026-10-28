@@ -17,6 +17,7 @@ const start=source.indexOf('export function useAutomaticAnalysis(');
 const end=source.indexOf('export default function AutomaticAnalysis(',start);
 assert.ok(start>=0&&end>start);
 const imports=[
+  ['{automaticLayerPlan}','navigation-layer-producers.js'],
   ['{createOrdinaryReferenceLeaseOwner}','ordinary-reference-lease-owner.js'],
   ['{bindLocalResult,transcriptModel}','automatic-analysis.js'],
   ['{createPrimitiveExecutionKeyReader as originalKeyReader}','primitive-execution-key-reader.js'],
@@ -33,6 +34,7 @@ const hook=source.slice(start,end);
 assert.equal(hook.split(workerURL).length,2);
 const body=`import {useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 ${imports}
+import {useNavigationLayerProducer} from ${JSON.stringify(new URL('../src/use-navigation-layer-producer.js',import.meta.url).href)};
 const EMPTY_MODELS=[],EMPTY_SEGMENTS=[];
 export const measurements={keyCalls:0,readers:[]};
 function createPrimitiveExecutionKeyReader(){const reader=originalKeyReader();measurements.readers.push(reader);return {...reader,read(){throw Error('Mounted execution-only consumer must not build the discarded dependency key');},readExecutionKey(input){measurements.keyCalls++;return reader.readExecutionKey(input);}};}

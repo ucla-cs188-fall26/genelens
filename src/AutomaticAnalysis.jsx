@@ -1,3 +1,5 @@
+import {automaticLayerPlan} from '../shared/navigation-layer-producers.js';
+import {useNavigationLayerProducer} from './use-navigation-layer-producer.js';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {useSettingsDestination,SettingsControl,SettingsUnavailableTargets,useSettingsDisclosure} from './settings-destination-context.js';
 import {settingsPrerequisiteIds} from '../shared/workspace-settings-destinations.js';
@@ -255,10 +257,13 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       fullBaseline.current=null;
   },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed,isSourceCurrent]);
   useLayoutEffect(()=>()=>{fullBaseline.current=null;},[]);
-  return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
+  const analysisStatus=!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready';
+  const navigationOwner=useMemo(()=>({}),[key,input,enabled,analysisStatus,fullResult,isSourceCurrent]);
+  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,isCurrent:()=>sourceIsCurrent(isSourceCurrent),read:()=>automaticLayerPlan({input,result:fullResult,current,status:analysisStatus,enabled})});
+  return {navigationLayers,status:analysisStatus,result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,onNavigationLayers,reference,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -319,6 +324,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
   const priorityCandidate=useMemo(()=>selectTranscriptPrioritySource(readCatalog.sources(),{workspaceId:owner,preferredTranscript,selectedModel,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,owner,preferredTranscript,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const referenceDependency=useTranscriptToolDependency({referenceOwner:dependencyOwner,remoteCurrent:dependencyOwner?.isCurrent??source.isCurrent,workspaceId:owner,actorId,preferredReceipt,selectionIntent,selected,candidate:priorityCandidate});
   const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceReadAccess,referenceReadScope,referenceDependency});
+  useLayoutEffect(()=>onNavigationLayers?.(analysis.navigationLayers),[analysis.navigationLayers,onNavigationLayers]);
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
   useLayoutEffect(()=>{profileImportRef.current=importProfiles;},[importProfiles]);

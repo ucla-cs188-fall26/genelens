@@ -1,3 +1,5 @@
+import {acquisitionLayerPlan} from '../shared/navigation-layer-producers.js';
+import {useNavigationLayerProducer} from './use-navigation-layer-producer.js';
 import { useEffect, useMemo, useRef, useState, useInsertionEffect } from 'react';
 import {resolveEvidenceSourceIntents} from '../shared/evidence-source-intents.js';
 import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
@@ -163,7 +165,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const enabledIdsKey=resolution?JSON.stringify(resolution.enabledIds):null,contextIdsKey=resolution?JSON.stringify(resolution.contextIds):null;
   const resolvedTracks=useMemo(()=>resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,[materializedTracks,enabledIdsKey]);
   const resolvedContextTracks=useMemo(()=>resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],[materializedTracks,contextIdsKey]);
-  return { tracks:resolvedTracks,
+  const navigationOwner=useMemo(()=>({}),[scope,key,intentsKey,materializedTracks,resolution?.status,state.tracks]);
+  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,isCurrent:ownsScope,read:()=>acquisitionLayerPlan({known:acquisitionValid&&(location.genome==='custom'||!acquisition||resolution?.status==='resolved'),intents,tracks:materializedTracks,start,end,residentSources:new Map((state.tracks||[]).map(track=>[track.id,track]))})});
+  return { navigationLayers,tracks:resolvedTracks,
     contextTracks:resolvedContextTracks,contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
     cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;if(budgeted)owned.cancel(target);localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
     retry: id => {if(!ownsScope())return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;if(budgeted)owned.retry(target);retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };

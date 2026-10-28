@@ -1,3 +1,5 @@
+import {useNavigationLayerProducer} from '../src/use-navigation-layer-producer.js';
+import {automaticLayerPlan} from '../shared/navigation-layer-producers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -21,7 +23,7 @@ const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.u
 const declaration=parse(source,{sourceType:'module',plugins:['jsx']}).program.body
  .filter(node=>node.type==='ExportNamedDeclaration'&&node.declaration?.id?.name==='useAutomaticAnalysis');
 assert.equal(declaration.length,1);
-const bindings={createOrdinaryReferenceLeaseOwner,useEffect,useLayoutEffect,useMemo,useRef,useState,bindLocalResult,transcriptModel,
+const bindings={useNavigationLayerProducer,automaticLayerPlan,createOrdinaryReferenceLeaseOwner,useEffect,useLayoutEffect,useMemo,useRef,useState,bindLocalResult,transcriptModel,
  createLatestOnlyController,createPrimitiveExecutionKeyReader,localExecutionDependencies,
  transcriptSelectionKey,transcriptReferenceIntervals,localReferenceRequestIdentities,
  bindSelectionOnlyResult,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication,recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled,
