@@ -180,7 +180,7 @@ export default function OptimizationPanel({
   const classifierReadiness=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?classifierGenotypeQC(policyInput?.input,classifierMetadata):null,[kind,classifierMetadata,policyInput]);
   const verifiedSourceForDisplay=useMemo(()=>verifiedOptimizationSource(kind,policyInput?.input,state),[kind,policyInput,state.sequence,state.reference,state.genome,state.chrom,state.start,state.sequenceRevision,state.draftMappingUnknown,declaredSourceVersion(state)]);
   const change = (k) => {
-    if(k===kind)return;
+    if(!ownsDispatch()||k===kind)return;
     onInputIntent?.();
     importJson.invalidate();importAncestryPanel.invalidate();
     classifierChoice.current++;
