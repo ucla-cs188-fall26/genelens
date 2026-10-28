@@ -1,0 +1,38 @@
+HTTP readiness and real frame-budget failure - 2026-10-27
+
+Productionnative-u source296d0291/build-u29.49s:0PASS2FAIL243544.465ms. Both
+layouts startup/readyDNA/picking/18wheelcontainment nowwork, errors[]; noReact185.
+Testcold-boundaryRMB calculation used stale durableview BEFOREwheelACK (Studio
+savedspan117.08796 vsrendered30.3539; Immersivesaved100000 vsrendered30.3539).
+Originalfailed report retained:
+D:/BioLens-Verification-Archive/audits/v5-root-http-readiness-native-20261027-u/report.json
+
+7609db5e preserves alloriginal18wheel/nativepan/inputevents, provider/transport,
+prefetch andtimingbudgets; waits actualdurableVIEW.span matching known original
+wheel-factor result beforederiving nextnativepan. No cacheclear/provider/source
+injection or threshold relaxation. Adds boundedactual aftergesture pose/view
+observations; immediate savedview isnot claimed alreadyacknowledged.
+
+Native-v StudioONLY samebuild-u:0PASS1FAIL16702.31ms. Nowactualadjacentcoldregion
+GET occurs. Exactbytes published51.9ms after winningnetworkend<=100ms;12warm
+pan pickingp95129ms<=150ms. Originalcriticalframe-end p9587.1ms>50ms: REALFAIL,
+not an authorrouteerror or a passingperformancecampaign. Overlaplongtasks54-77ms
+arelowerbound/noncausal, not app-origin attribution bythemselves. IntelIrisXeD3D11
+1440x1000 recorded; noMac/physicaldevice/ATclaim. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-http-readiness-native-20261027-v/report.json
+
+Separateoptional BIOLENS_NAVIGATION_CPU_DIAGNOSTIC=1 attachesCDPprofile forsame
+originalwarmloop; originalassertions unchanged. FreshdiagnosticStudio run1PASS,
+14796.929ms, profile2225nodes3375samples, warmframeendp9541ms andpickingmax52.5ms.
+THIS IS INSTRUMENTED AND DOESNOTRETROACTIVELYGREENv or establishstability. Profile
+shows ReferenceSequencePicker visible-row formatting callback~90msselftotal,
+App~48msself, idle/program dominate. No sourcecodedata/locals captured. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-http-cpu-diagnostic-20261027-a/report.json
+
+93deb1db memoizes ONLYvisiblepage formatting underimmutablecatalogue/page inputs;
+keeps original exactsequenceobjects and originalcurrentowner/callbackguards. No
+broadReact.memo/stalecallback suppression or scientificsourcechange. Root3files
+4PASS290.9732ms includesactualmounted neutralcallbackrender formattingcount,
+replacementcatalogue invalidation, originalrowidentity/staleclickrefusal andpage50.
+D:/BioLens-Verification-Archive/audits/v5-root-reference-picker-labels-20261027.txt
+Normalfreshproduction verification remainsrequired; no fixclaim for87.1msyet.
