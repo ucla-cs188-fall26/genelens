@@ -2,9 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {tools,examples} from '../shared/examples.js';
+import {workspaceFieldStore,activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
 const source=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8');
 const callback=source.slice(source.indexOf('  async function useClassifierGenotypes()'),source.indexOf('  async function useRegion()'));
-function harness(pack){let input='original',errors=[];const env={readOnly:false,kind:'ancestry-classifier',compactRequestKey:'sample-model-A',classifierPreparationKeyRef:{current:'sample-model-A'},classifierPreparation:{status:'prepared',input:{raw:'declared'}},classifierMetadata:{},classifierScope:{current:'live-owner'},classifierChoice:{current:0},packClassifierInput:pack,importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},setInspecting(){},binding:{edit:value=>{input=value;}},onError:value=>errors.push(value)};return {env,invoke:()=>Function(...Object.keys(env),callback+';return useClassifierGenotypes;')(...Object.values(env))(),get input(){return input;},errors};}
+let serial=0;
+function harness(pack){activateWorkspaceFieldActor('classifier-callback-'+(++serial));const epoch=workspaceFieldStore.actorVersion();let input='original',errors=[];const env={ownsDispatch:()=>workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch,readOnly:false,kind:'ancestry-classifier',compactRequestKey:'sample-model-A',classifierPreparationKeyRef:{current:'sample-model-A'},classifierPreparation:{status:'prepared',input:{raw:'declared'}},classifierMetadata:{},classifierScope:{current:'live-owner'},classifierChoice:{current:0},packClassifierInput:pack,importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},setInspecting(){},binding:{edit:value=>{input=value;}},onError:value=>errors.push(value)};return {env,invoke:()=>Function(...Object.keys(env),callback+';return useClassifierGenotypes;')(...Object.values(env))(),get input(){return input;},errors};}
+test.after(()=>activateWorkspaceFieldActor(null));
+
+for(const phase of ['entry','completion','error'])test(`actual classifier preparation callback respects real actor epoch at ${phase}`,async()=>{
+ let resolve,reject,packs=0,invalidations=0;const pending=new Promise((yes,no)=>{resolve=yes;reject=no;}),h=harness(()=>{packs++;return pending;});h.env.importJson.invalidate=()=>invalidations++;h.env.importAncestryPanel.invalidate=()=>invalidations++;
+ if(phase==='entry'){activateWorkspaceFieldActor('replacement-before-pack');resolve({dosages:[0,1,3]});await h.invoke();assert.equal(packs,0,'Retired actor must not start private genotype packing');}
+ else{const operation=h.invoke();activateWorkspaceFieldActor('replacement-during-pack');if(phase==='error')reject(new Error('Private old actor packing error'));else resolve({dosages:[0,1,3]});await operation;assert.equal(packs,1);}
+ assert.equal(invalidations,0,'Retired completion must not invalidate the replacement actor input choices');assert.deepEqual(h.errors,[],'Private old actor errors must not appear after replacement');
+});
 test('catalog exposes separate classifier without fabricating a genotype sample',()=>{
  assert.ok(tools.some(([kind])=>kind==='ancestry-classifier'));assert.ok(tools.some(([kind])=>kind==='ancestry'));assert.equal(examples['ancestry-classifier'].sample,'');assert.deepEqual(examples['ancestry-classifier'].genotypes,[]);
 });

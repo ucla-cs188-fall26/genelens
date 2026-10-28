@@ -268,13 +268,13 @@ export default function OptimizationPanel({
     }
   }
   async function useClassifierGenotypes(){
-    if(readOnly||kind!=='ancestry-classifier'||classifierPreparation?.status!=='prepared')return;
+    if(!ownsDispatch()||readOnly||kind!=='ancestry-classifier'||classifierPreparation?.status!=='prepared')return;
     const scope=classifierScope.current,choice=++classifierChoice.current,requestKey=compactRequestKey;
     try{
       const compact=classifierPreparation.compactInput||await packClassifierInput(classifierPreparation.input,classifierMetadata);
-      if(classifierScope.current!==scope||choice!==classifierChoice.current||classifierPreparationKeyRef.current!==requestKey)return;
+      if(!ownsDispatch()||classifierScope.current!==scope||choice!==classifierChoice.current||classifierPreparationKeyRef.current!==requestKey)return;
       importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(compact),true);
-    }catch(error){if(classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
+    }catch(error){if(ownsDispatch()&&classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
   }
   async function useRegion() {
     if(!ownsDispatch()||!openSequenceCapability.available)return;
