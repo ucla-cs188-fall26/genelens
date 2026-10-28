@@ -1,0 +1,31 @@
+Graphical selection root integration - 2026-10-27
+
+Integrated MENU05 e8b4ae3e/ac5d037e, native author2899663a and qualifiedV5.55
+deb78abc. Shared App-owned source/actor/strand session retains original exact
+selection producers and ACK reconciliation. Drag preview makes no document
+selection writes untilrelease; Shift extends the stable original writer anchor;
+Alt/Option adds an interval.2D/Advanced edge steps wait for actual committed
+view/page echo,3D uses original literalcamera-plane producer; capture/refusal/
+source replacement remain guarded. Dedicated Highlight is separate and unchanged.
+
+Root3files32PASS1802.7398ms; original adjacent7files71PASS1695.6966ms.
+D:/BioLens-Verification-Archive/audits/v5-root-graphical-selection-20261027.txt
+D:/BioLens-Verification-Archive/audits/v5-root-graphical-selection-adjacent-20261027.txt
+These overlap other receipts; do not aggregate as unique fullsuite acceptance.
+Later isolated1548b6fe Advancedblur/Escape cleanup is not integrated yet.
+
+Full126 missingactualhook fixture repairfb7277fe plus originalCanvas/observer/
+actualTiming10files105PASS5302.7736ms. Original scientific assertions retained,
+actual new dependencies bound; Canvas sourcepin reviewed against complete shared
+selection producer/prop-route diff. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-full126-science-fixtures-20261027.txt
+Classifier full126 timeout remainsreal andfull126 is not green retroactively.
+
+Bounded current-measurement diagnosticsbb06e4f2 onlyobserve fixed rejection enums,
+3familypendingcounts/configslot mask; no science/sourcepayload/currentness grant.
+Native author nowrecords actualworker sanitizedstatus/motifreadiness/sequenceMatch
+and actualobserver rejection. Diagnostic run is not quantitative latency evidence.
+Freshbuild-r source0d0c6341 PASS26.09s, original chunk warningretained.
+Native-r4cases currentlylive: realworkerhold2 and actual3D/2D/Advanced selection2.
+No browsercompletion or fullV5 claim pending terminal evidence. All26 original
+families, physicaldevices/AT/humanstudy and performance/science gates remain.
