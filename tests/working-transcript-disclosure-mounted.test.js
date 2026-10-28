@@ -1,3 +1,4 @@
+// Reviewed owned guide/ORF/primer and joint motif settings only; extracted transcript result branches and scientific/action oracles unchanged.
 import test from 'node:test';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Reviewed selected scheduling guard only; ordinary all-model completion,
 // disclosure JSX, codon/consequence and original action arguments unchanged.
 // Reviewed typed human residue labels and exact native detail only; actual scientific producer pins unchanged.
-const pins={'../src/AutomaticAnalysis.jsx':'923ecf4435ae997583b8c5e3df1ec173f1c59751','../src/WorkingTranscriptDisclosure.jsx':'52873909c1689d3e92979c4c2c59f23cafc3700f','../shared/transcript-consequences.js':'7c4b01ad5b11f0317b237b1a3e4878fb3b9d54ae','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+const pins={'../src/AutomaticAnalysis.jsx':'0f63a7d75ace43015a038c13c392c5d655ddedb6','../src/WorkingTranscriptDisclosure.jsx':'52873909c1689d3e92979c4c2c59f23cafc3700f','../shared/transcript-consequences.js':'7c4b01ad5b11f0317b237b1a3e4878fb3b9d54ae','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,`Review actual exercised source before updating ${path}`);}
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),found=[];
 function visit(node){if(!node||typeof node!=='object')return;if(typeof node.type==='string')found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
