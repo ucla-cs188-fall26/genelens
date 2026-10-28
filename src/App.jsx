@@ -1202,7 +1202,7 @@ export default function App() {
     readAction:key=>resolveWorkspaceContextAction(key,{context:workspaceCommands.readContext(),handlers:workspaceCommands.readHandlers(),onAnnotationPrepare:()=>setDockOpen(true)}),
     onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onHighlightClicks:()=>menuCallbacks.onHighlightClicks(),onProperties:()=>setPropertiesOpen(true)});
   useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
-  const viewerPointer=useRef(null);
+  const viewerPointer=useRef(null),pinToolDragOwner=useRef({});
   const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
   const viewerNavigationHead=work?.state;
   const viewerNavigation=useWorkspaceViewerNavigation({owner:viewerNavigationOwner,elementRef:sceneElement,pointerRef:viewerPointer,
@@ -1274,7 +1274,7 @@ export default function App() {
     if(sceneControlSession&&isCurrentModalSession(sceneControlSession))setModal(null);
     return result;
   }
-  const sceneControlToolbar=<WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
+  const sceneControlToolbar=<WorkspaceViewportToolbar pinToolDragOwner={pinToolDragOwner.current} shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
     onDock={() => handoffSceneControl(()=>setDockOpen(open => !open))} dockOpen={editorDockOpen} onLayers={()=>handoffSceneControl(()=>setMenuOpen(open=>!open))} onProperties={()=>handoffSceneControl(()=>setPropertiesOpen(open=>!open))} propertiesOpen={inspectorVisible}
     onHistory={()=>handoffSceneControl(()=>activatePanel("history"))} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={()=>handoffSceneControl(toggleTracks)} navigationDisabled={historyIndex!==null}
     onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
@@ -1443,7 +1443,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}

@@ -4,9 +4,9 @@ import {StudioToolShelf} from './StudioChrome.jsx';
 import {sceneToolLabel} from '../shared/scene-tool-label.js';
 import {SettingsControl,SettingsUnavailableTargets,SettingsAvailabilityGroup} from './settings-destination-context.js';
 
-export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,visibleToolIds,shelfOnly=false,busy,mode,onMode,onDock,dockOpen,onLayers,onProperties,propertiesOpen,onHistory,onFrame,tracksVisible,graphicsLost,onToggleTracks,navigationDisabled,onPanLeft,onPanRight,onZoom,spanLabel,onResetHeadOn,metadataAssembly,metadataStatus,metadataKnownSizes=false,metadataMessage,onRetryMetadata,onMetadataDetails}) {
+export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,visibleToolIds,shelfOnly=false,busy,pinToolDragOwner,mode,onMode,onDock,dockOpen,onLayers,onProperties,propertiesOpen,onHistory,onFrame,tracksVisible,graphicsLost,onToggleTracks,navigationDisabled,onPanLeft,onPanRight,onZoom,spanLabel,onResetHeadOn,metadataAssembly,metadataStatus,metadataKnownSizes=false,metadataMessage,onRetryMetadata,onMetadataDetails}) {
   return <>
-    <StudioToolShelf order={shelfOrder} density={shelfDensity} {...(visibleToolIds===undefined?{}:{visibleToolIds})} busy={busy} mode={mode} onMode={onMode}
+    <StudioToolShelf order={shelfOrder} density={shelfDensity} {...(visibleToolIds===undefined?{}:{visibleToolIds})} busy={busy} pinToolDragOwner={pinToolDragOwner} mode={mode} onMode={onMode}
       onDock={onDock} dockOpen={dockOpen} onLayers={onLayers} onProperties={onProperties} propertiesOpen={propertiesOpen} onHistory={onHistory} onFrame={onFrame}/>
     {!shelfOnly&&<div className={'viewer-toolbar'+(metadataStatus&&metadataStatus!=='ready'?' has-metadata-status':'')}>
       {metadataStatus&&metadataStatus!=='ready'&&<div className="chromosome-metadata-status" role="status" aria-label="Chromosome metadata">

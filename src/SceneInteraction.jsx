@@ -1,3 +1,4 @@
+import {observePinToolDrag,readPinToolDrag,endPinToolDrag} from './pin-tool-drag.js';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {selectionEdgeVector,boundedSelectionPan} from '../shared/selection-edge-pan.js';
 import {readScenePan} from '../shared/viewer-navigation.js';
@@ -21,7 +22,7 @@ function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3}){
 }
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, highlightPlacement='drag', selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome,wheelNavigation,graphicalSelection, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, highlightPlacement='drag', selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome,wheelNavigation,graphicalSelection, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,pinToolDragOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -521,8 +522,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       release(undefined,true);
     };
     const click=event=>{if(draining||cancelledContacts.has(event.pointerId)||performance.now()<suppressClick.current)event.stopImmediatePropagation();};
-    const dragover=event=>{if(latest.current.interactionMode==="pin"){event.preventDefault();const hit=target(event);setPreview(hit);latest.current.onPinPreview?.(hit);}};
-    const drop=event=>{if(latest.current.interactionMode==="pin"&&event.dataTransfer?.getData("application/x-biolens-tool")==="pin"){event.preventDefault();const hit=target(event);if(hit)latest.current.onPinPlace?.({offset:hit.offset,strand:latest.current.strand,presentation:{worldPoint:hit.point}});setPreview(null);latest.current.onPinPreview?.(null);}};
+    const captureToolDrag=()=>{const origin=gestureOrigin();return origin?{...origin,mode:"pin"}:null;};
+    const stopToolDrag=observePinToolDrag(pinToolDragOwner,captureToolDrag);
+    const dragover=event=>{const origin=readPinToolDrag(pinToolDragOwner,captureToolDrag);if(latest.current.interactionMode==="pin"&&ownsGesture(origin)){event.preventDefault();const hit=target(event);setPreview(hit?{...hit,origin}:null);latest.current.onPinPreview?.(hit);}else{setPreview(null);latest.current.onPinPreview?.(null);}};
+    const drop=event=>{const origin=event.dataTransfer?readPinToolDrag(pinToolDragOwner,captureToolDrag,event.dataTransfer):null;endPinToolDrag();if(latest.current.interactionMode==="pin"&&ownsGesture(origin)){event.preventDefault();const hit=target(event);if(hit&&ownsGesture(origin))latest.current.onPinPlace?.({offset:hit.offset,strand:origin.strand,presentation:{worldPoint:hit.point}});}setPreview(null);latest.current.onPinPreview?.(null);};
     const cancel=()=>{if(cleaning)return;cancelDelegatedControl();const highlighted=gesture.current?.owner==='highlight'||pendingHighlight.current;release(undefined,true);if(highlighted)clearHighlight('Highlight cancelled — nothing saved.');cancelTouches();setReferenceRange(null);setPreview(null);latest.current.onPinPreview?.(null);};
     const cancelledContactEvent=event=>{
       if(event.biolensControlCleanup===true||!cancelledContacts.has(event.pointerId))return;
@@ -593,9 +596,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     };
     const key=event=>{
       if(event.isComposing||event.keyCode===229||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||keyboardControlOwnsEvent(event.target)||event.target?.closest?.('[data-annotation-preview]'))return;
-      if(event.key==='Escape')cancel();
+      if(event.key==='Escape'){endPinToolDrag();cancel();}
     };
     canvas.addEventListener("pointerdown",down,true);canvas.addEventListener("pointermove",move,true);canvas.addEventListener("pointerup",up,true);canvas.addEventListener("pointercancel",cancel,true);
+    window.addEventListener("dragend",endPinToolDrag);window.addEventListener("blur",endPinToolDrag);
     canvas.addEventListener("dragover",dragover);canvas.addEventListener("drop",drop);
     canvas.addEventListener("click",click,true);
     canvas.addEventListener("mouseup",mouseup,true);
@@ -607,8 +611,8 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     window.addEventListener('pointerup',delegatedUp,true);window.addEventListener('pointermove',delegatedMove,true);
     canvas.dataset.interactionReady='true';
     canvas.dispatchEvent(new Event('biolens-interaction-ready'));
-    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};advanceSelectionEdge.current=()=>{};updateHighlight.current=()=>{};commitPendingHighlight.current=()=>{};highlightPreviewKey.current=()=>{};pinPreviewKey.current=()=>{};window.removeEventListener('pointerup',delegatedUp,true);window.removeEventListener('pointermove',delegatedMove,true);window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
-  },[camera,gl,controls]);
+    return()=>{window.removeEventListener("dragend",endPinToolDrag);window.removeEventListener("blur",endPinToolDrag);stopToolDrag();delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};advanceSelectionEdge.current=()=>{};updateHighlight.current=()=>{};commitPendingHighlight.current=()=>{};highlightPreviewKey.current=()=>{};pinPreviewKey.current=()=>{};window.removeEventListener('pointerup',delegatedUp,true);window.removeEventListener('pointermove',delegatedMove,true);window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
+  },[camera,gl,controls,pinToolDragOwner]);
   useEffect(()=>{refreshSelection.current();},[view.center,view.span]);
   useEffect(()=>{const highlight=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;if(highlight){if(interactionMode!=='highlight'||strand!==highlight.strand||(highlight.placement??'drag')!==highlightPlacement)retireHighlight.current('Tool or strand changed — highlight not saved.');else updateHighlight.current();return;}cancelGesture.current();setReferenceRange(null);},[interactionMode,highlightPlacement,enabled,sceneLevel,readOnly,workspaceId,userId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
   useEffect(()=>{

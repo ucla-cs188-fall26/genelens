@@ -1,3 +1,4 @@
+import {beginPinToolDrag,endPinToolDrag} from './pin-tool-drag.js';
 import React,{useId} from "react";
 import {arrangementShelf} from '../shared/arrangement-shelf.js';
 import {useContextMenuPresentation} from './use-context-menu-presentation.js';
@@ -14,7 +15,7 @@ export function StudioMenu({ label, children, elementRef, onToggle }) {
 }
 
 export const shelfLabels=arrangementShelf.map(item=>item.label);
-export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy, order=[], density='comfortable',visibleToolIds }) {
+export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy, pinToolDragOwner, order=[], density='comfortable',visibleToolIds }) {
   const tools = [
     ["Orbit molecule", Move3d, () => onMode("orbit"), mode === "orbit"],
     ["Select DNA in 3D", MousePointer2, () => onMode(mode === "select" ? "orbit" : "select"), mode === "select"],
@@ -33,8 +34,8 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   if(!ordered.length)return null;
   return <div className="studio-toolrail" data-density={density} role="toolbar" aria-label="Viewport tools">
     {ordered.map(([label, Icon, callback, active]) => <button key={label} type="button" title={label}
-      draggable={label === "Pin between bases"} onDragStart={event => { if (label === "Pin between bases") { event.dataTransfer.setData("application/x-biolens-tool", "pin"); onMode("pin"); } }}
-      aria-label={label} aria-pressed={active} disabled={busy && ["Select DNA in 3D", "Free-form annotation", "Pin between bases", "Highlight interval", "Anchored text"].includes(label)} className={active ? "active" : ""} onClick={callback}>
+      draggable={label === "Pin between bases"} onDragStart={event => { if (label === "Pin between bases") { if(beginPinToolDrag(pinToolDragOwner,event.dataTransfer))onMode("pin");else event.preventDefault?.(); } }}
+      onDragEnd={endPinToolDrag} aria-label={label} aria-pressed={active} disabled={busy && ["Select DNA in 3D", "Free-form annotation", "Pin between bases", "Highlight interval", "Anchored text"].includes(label)} className={active ? "active" : ""} onClick={callback}>
       <Icon size={18} />
       {label === "Select DNA in 3D" && <span className="sr-only">{active ? "Selecting DNA" : "Select DNA"}</span>}
     </button>)}
