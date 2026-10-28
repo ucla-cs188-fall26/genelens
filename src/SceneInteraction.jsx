@@ -420,6 +420,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       data.onGestureState?.(gesture.current.owner);
       event.preventDefault();event.stopImmediatePropagation();
     }
+    function panCapturedPointer(from,to,data){
+      const pan=readScenePan(camera,canvas.getBoundingClientRect(),{x:from.clientX,y:from.clientY},{x:to.clientX,y:to.clientY},{view:data.view,strand:data.strand,level:data.sceneLevel,target:controls.current?.target.toArray()||[0,0,0]});
+      if(!pan)return;
+      if(pan.camera){camera.position.fromArray(pan.camera.position);controls.current?.target.fromArray(pan.camera.target);controls.current?.update?.();camera.updateMatrixWorld();}
+      if(data.sceneLevel==='sequence'&&Math.abs(pan.genomicDelta)>1e-9)data.onGenomicPan?.(pan.genomicDelta,pan.camera);else if(pan.camera)data.onCameraChange?.(pan.camera);
+    }
     function move(event) {
       if(touchMove(event))return;
       const data=latest.current,active=gesture.current;
@@ -435,11 +441,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(active.owner==='highlight'){
         if(!(event.buttons&1)){focusHighlight(active,event);release(event);return;}
         if((event.buttons&2)&&active.lastPointer){
-          const pan=readScenePan(camera,canvas.getBoundingClientRect(),{x:active.lastPointer.clientX,y:active.lastPointer.clientY},{x:event.clientX,y:event.clientY},{view:data.view,strand:data.strand,level:data.sceneLevel,target:controls.current?.target.toArray()||[0,0,0]});
-          if(pan){
-            if(pan.camera){camera.position.fromArray(pan.camera.position);controls.current?.target.fromArray(pan.camera.target);controls.current?.update?.();camera.updateMatrixWorld();}
-            if(data.sceneLevel==='sequence'&&Math.abs(pan.genomicDelta)>1e-9)data.onGenomicPan?.(pan.genomicDelta,pan.camera);else if(pan.camera)data.onCameraChange?.(pan.camera);
-          }
+          panCapturedPointer(active.lastPointer,event,data);
         }
         active.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};
         focusHighlight(active,event);return;
@@ -447,9 +449,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(['selection','handle'].includes(active.owner)){
         if(!(event.buttons&1)){release(event);return;}
         if((event.buttons&2)&&active.lastPointer){
-          const previous=ray(active.lastPointer).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
-          const current=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
-          if(previous&&current)data.onGenomicPan?.((previous.x-current.x)*data.view.span/22*direction(),{position:camera.position.toArray(),target:controls.current?.target.toArray()||[0,0,0]});
+          panCapturedPointer(active.lastPointer,event,data);
           active.moved=true;
         }
         active.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};

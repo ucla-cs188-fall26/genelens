@@ -57,3 +57,10 @@ test('actual highlight atlas wheel classifies trackpad pan before requesting sou
 test('actual highlight atlas leaves browser-owned Ctrl-wheel native under Mouse profile',async()=>{
  await mountedHighlight(async f=>{await f.pointer('pointerdown',0,5.05);await f.pointer('pointermove',0,3.05);const before=f.view;await f.wheel(-120,{ctrlKey:true});await f.render();assert.equal(f.view,before);assert.doesNotMatch(f.status(),/Waiting for|Navigation/);assert.equal(f.requests.length,0);await f.escape();},{genome:'hg38',chrom:'chr1',sceneChrom:'chr2',origin:1000,length:20,level:'genome'});
 });
+import {Vector2,Vector3,Plane,Raycaster} from 'three';
+import {sequenceDragPlaneNormal} from '../src/scene-targets.js';
+for(const position of [[-12,10,21],[21,21,0]])test('actual captured ordinary selection right-pan shares literal ray-plane camera compensation at '+position.join(','),async()=>{
+ await mountedHighlight(async f=>{f.camera.position.set(...position);f.camera.lookAt(0,0,0);f.camera.updateMatrixWorld();const original=f.camera.position.clone(),normal=sequenceDragPlaneNormal(f.camera.getWorldDirection(new Vector3()).toArray()),plane=new Plane(new Vector3(...normal),0),ray=new Raycaster(),point=y=>{ray.setFromCamera(new Vector2(0,-y/800*2+1),f.camera);return ray.ray.intersectPlane(plane,new Vector3());},expected=point(400).sub(point(370)),genomic=expected.x*f.view.span/22;expected.x=0;
+ await f.pointerClient('pointerdown',{clientX:500,clientY:400});assert.equal(f.captured,1);await f.pointerClient('pointermove',{clientX:500,clientY:370},{buttons:3});assert.equal(f.panEvents.length,1);assert.ok(Math.abs(f.panEvents[0]-genomic)<1e-10);assert.ok(f.camera.position.distanceTo(original.clone().add(expected))<1e-10);assert.ok(f.controls.current.target.distanceTo(expected)<1e-10);await f.escape();assert.equal(f.captured,0);assert.equal(f.requests.length,0);
+ },{level:'sequence',interactionMode:'inspect',sequenceSurface:true});
+});
