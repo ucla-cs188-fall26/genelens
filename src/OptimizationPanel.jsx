@@ -543,7 +543,7 @@ export default function OptimizationPanel({
                       </span>}
                     </div>
                   );})}
-                  {!result.selected.length && <p>No feasible selection.</p>}
+                  {!result.selected.length && <p>{result.feasible===true?'Feasible solution: no candidates selected.':result.feasible===false?'No feasible selection.':'No candidates selected; feasibility is not declared.'}</p>}
                 </div>
               )}
               {result.sequence && (
