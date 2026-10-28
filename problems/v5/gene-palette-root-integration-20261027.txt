@@ -1,0 +1,9 @@
+V5 native working gene palette root integration, 2026-10-27
+
+Source 25b3c507 integrates the original native custom overview/canonical catalogue identity-bound detailed gene palette. Current platform imports and graphicalSelection prop were preserved in App merge conflicts. Binding retains both native source leases and fails closed on cloned/ambiguous/retired identities. Original scientific models remain complete; pending/unavailable styles have an explicit fallback label.
+Native author 075feb59 is integrated, UNRUN at this checkpoint.
+Reference provider update-time qualification dfafdc0e is integrated: actual UCSC table update time is not an immutable snapshot identifier.
+
+Root verification: owned-working-gene-style-binding, owned-custom-gene-overview and reference-overview-completeness: 22 passed, zero failed/skipped/cancelled, 1374.6777 ms.
+Reviewed current App/SceneMolecular source palette-only changes and refreshed two existing fixture pins against merged source. Canvas/base resource-lifetime checks: 7 passed, zero failed/skipped/cancelled, 2159.6247 ms. No lifecycle oracle was removed.
+Fresh production build started at 6f66cf27; still live at this checkpoint (session4168), no native claim. Original broader V5 acceptance/performance/source requirements remain open.
