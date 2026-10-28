@@ -44,3 +44,16 @@ same four cases underway; startup now reaches actual scene. Worker cases report
 another failure at guessed fixed raycast point, requiring exact actual visible
 half-bond contact, with no reduction in picking/ready-DNA assertions. Macro
 completion outcome still pending; no green claim for either native run.
+
+Native-p terminal2PASS2FAIL48484.101ms, exit1; original assertions/deadlines.
+D:/BioLens-Verification-Archive/audits/v5-root-layer-native-20261027-p/report.json
+Both Studio/Immersive canonical supplied-gene chromosome+genome cases PASS:
+current source and actual successful rendered geometry enabledCount1, emptyfalse;
+exact-base and base-picking metrics correctly remain null at macro scales;
+original scientific fields unchanged/no scientific writes/pageerrors.
+Worker2 fail at guessed [0,0,2.2] raycast predicate. Both captured attachments
+prove actual worker assetRequests1, heldtrue, errors[]: startup and hold work.
+The next author must verify an actual current half-bond target using the existing
+visible-sequence-contact producer, not weaken readiness/picking assertions.
+Root Canvas+actualApp navigation2files17PASS2256.0958ms separately; source check
+alone is not whole-App execution or native worker-completion proof.
