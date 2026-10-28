@@ -2,6 +2,7 @@ import {isImportedTrack,importedRecordIdentity} from './import-source-context.js
 import {transcriptSpanSegments} from './transcript-presentation.js';
 import {aggregateWorkingGeneBinsWork} from './custom-gene-overview.js';
 import {projectionWorkControl} from './projection-work.js';
+import {geneRegionPaletteWork} from './gene-region-palette.js';
 
 const records=track=>Array.isArray(track?.features)?track.features:track?.features&&typeof track.features==='object'?[track.features]:[];
 function* copyOwnWork(target,value,work){
@@ -48,6 +49,6 @@ export function* prepareCustomGeneOverviewWork(state,canonical,tracks,{limit=400
  const groups=new Map();for(const gene of genes){const receipt=work.step('working-gene-group');if(receipt){yield receipt;work.check();}if(!groups.has(gene.sourceIdentity))groups.set(gene.sourceIdentity,[]);groups.get(gene.sourceIdentity).push(gene);}
  for(const fragments of groups.values())for(let index=0;index<fragments.length;index++){const receipt=work.step('working-gene-group-index');if(receipt){yield receipt;work.check();}fragments[index].fragmentIndex=index;fragments[index].fragmentCount=fragments.length;}
  if(foreign||unmapped||invalid)warnings.push(`Undisplayed records: ${foreign} foreign, ${unmapped} unmapped, ${invalid} invalid or outside working extent.`);
- const bins=yield* aggregateWorkingGeneBinsWork(genes,origin,state.sequence.length,128,options),displayed=genes.slice(0,Math.max(0,Math.min(4000,limit)));work.check();
- return {completeGenes:genes,overview:{genome:state.genome,chrom:state.chrom,size:state.sequence.length,coordinateOrigin:origin,coordinateDomain:'project',genes:displayed,source:'Observed working gene annotation',sources,warnings,track:{id:'working-gene-overview',label:'Observed working gene annotation'},bins,truncated:unavailable+foreign+unmapped+invalid>0||partial||displayed.length<genes.length,counts:{observedRecords:observed,mappedSources:groups.size,totalFragments:genes.length,displayedFragments:displayed.length,omittedFragments:genes.length-displayed.length,unavailableRecords:unavailable,foreignRecords:foreign,unmappedRecords:unmapped,invalidOrOutsideRecords:invalid}}};
+ const bins=yield* aggregateWorkingGeneBinsWork(genes,origin,state.sequence.length,128,options),palette=yield* geneRegionPaletteWork(genes,options),displayed=genes.slice(0,Math.max(0,Math.min(4000,limit)));work.check();
+ return {completeGenes:genes,completeGeneColors:palette.colors,overview:{genome:state.genome,chrom:state.chrom,size:state.sequence.length,coordinateOrigin:origin,coordinateDomain:'project',genes:displayed,regionColors:palette.colors.slice(0,displayed.length),identityColorPolicy:palette.policy,source:'Observed working gene annotation',sources,warnings,track:{id:'working-gene-overview',label:'Observed working gene annotation'},bins,truncated:unavailable+foreign+unmapped+invalid>0||partial||displayed.length<genes.length,counts:{observedRecords:observed,mappedSources:groups.size,totalFragments:genes.length,displayedFragments:displayed.length,omittedFragments:genes.length-displayed.length,unavailableRecords:unavailable,foreignRecords:foreign,unmappedRecords:unmapped,invalidOrOutsideRecords:invalid}}};
 }

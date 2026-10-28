@@ -1,6 +1,8 @@
 import {projectImportedTracks,isImportedTrack,importedRecordIdentity} from './import-source-context.js';
 import {transcriptSpanSegments,sortSegmentsWork} from './transcript-presentation.js';
 import {projectionWorkControl} from './projection-work.js';
+import {drainProjectionWork} from './projection-work.js';
+import {geneRegionPaletteWork} from './gene-region-palette.js';
 
 /** Cooperative counterpart for the owned custom-overview producer. The caller
  * funds the complete input, sort scratch, and bin work before consuming it.
@@ -74,5 +76,6 @@ export function customGeneOverview(state,{limit=4000}={}){
  // Aggregate all eligible fragments before applying the individual geometry budget.
  const bins=aggregateWorkingGeneBins(genes,origin,state.sequence.length);
  const displayed=genes.slice(0,Math.max(0,Math.min(4000,limit)));
- return {...full,genes:displayed,bins,truncated:full.truncated||displayed.length<genes.length,counts:{observedRecords:observed,mappedSources:unique,totalFragments:genes.length,displayedFragments:displayed.length,omittedFragments:genes.length-displayed.length,unavailableRecords:unavailable,foreignRecords:foreign,unmappedRecords:unmapped,invalidOrOutsideRecords:invalid}};
+ const palette=drainProjectionWork(geneRegionPaletteWork(genes));
+ return {...full,genes:displayed,regionColors:palette.colors.slice(0,displayed.length),identityColorPolicy:palette.policy,bins,truncated:full.truncated||displayed.length<genes.length,counts:{observedRecords:observed,mappedSources:unique,totalFragments:genes.length,displayedFragments:displayed.length,omittedFragments:genes.length-displayed.length,unavailableRecords:unavailable,foreignRecords:foreign,unmappedRecords:unmapped,invalidOrOutsideRecords:invalid}};
 }
