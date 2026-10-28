@@ -181,3 +181,7 @@ for(const mode of ['burst','own','lost','freeform','own-freeform','lost-freeform
   assert.match(sockets[0].url,/events=owned-next-v1/);assert.ok(controller.readSupport(f.refs.workRef.current));assert.equal(f.refs.workRef.current.state.sequence,parent.state.sequence);assert.equal(f.refs.workRef.current.state.tracks[0].features[0].details.fullOriginalHash,'UNCHANGED_SCIENTIFIC_HASH');assert.equal(f.requests.length,0);
  }finally{holdEvents=false;holdMemberReads=false;eventGate.resolve();if(memberBlocker){memberBlocker.release();memberBlocker.finish();}await act(async()=>root.unmount());controller.retire();assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});governor.dispose();for(const [key,value]of prior)if(value)Object.defineProperty(globalThis,key,value);else delete globalThis[key];}
 });
+
+test('unadvertised and selection-ineligible actions preserve original legacy dispatch without probing private source support',async()=>{
+ for(const [type,payload]of [['__unadvertised_source_action__',{}],['selection',{kind:'unrecognized-original-selection',start:2,end:4}]]){let probes=0,calls=0;const f=fixture({api:async()=>{calls++;throw Error('original legacy transport reached');}}),transport=f.create({publicationOwner:{readSupport(){probes++;throw Error('private source support must not be read for an ineligible action');}}});await assert.rejects(transport.action(type,payload),/original legacy transport reached/);assert.equal(calls,1);assert.equal(probes,0);}
+});
