@@ -63,4 +63,4 @@
 /* Native pretrained selects may size to their longest option at narrow widths. */
 .pretrained-playground #pretrained-mode { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
 /* Keep the new pending-return action usable in narrow touch layouts. */
-.optimizer-pending-edits button { min-height:44px; min-width:44px; max-width:100%; white-space:normal; }
+.studio-app.spec2-app .optimizer-pending-edits > button { min-height:44px; min-width:44px; max-width:100%; white-space:normal; }
