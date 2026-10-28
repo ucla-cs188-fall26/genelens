@@ -19,10 +19,15 @@ export function coordinateDraftRange({start,end,length,mode,convention='internal
  const last=coordinateDraftValue(end,length,{convention,field:'end',mode});if(last.status!=='ready')return last;
  return last.value<first.value?{status:'invalid'}:{status:'ready',range:{start:offset,end:last.value}};
 }
+export function coordinateBoundaryDescription(offset,length){
+ if(!Number.isSafeInteger(offset)||offset<0||length!==undefined&&(!Number.isSafeInteger(length)||length<0||offset>length))return null;
+ if(length===0)return 'the empty sequence';
+ if(offset===0)return 'before the first base (base 1)';
+ if(offset===length)return `after the last base (base ${length})`;
+ return `between bases ${offset} and ${offset+1}`;
+}
 export function coordinateInsertionLabel(offset,length){
- if(!Number.isSafeInteger(offset)||offset<0||offset>length)return null;
- if(length===0)return 'Insert into the empty sequence.';
- if(offset===0)return 'Insert before the first base (base 1).';
- if(offset===length)return `Insert after the last base (base ${length}).`;
- return `Insert between bases ${offset} and ${offset+1}.`;
+ if(!Number.isSafeInteger(length))return null;
+ const description=coordinateBoundaryDescription(offset,length);
+ return description===null?null:length===0?'Insert into the empty sequence.':`Insert ${description}.`;
 }

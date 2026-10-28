@@ -1,0 +1,27 @@
+Annotation boundary wording — MENU11/G5 follow-through,2026-10-27
+
+Genuine source RED: actual saved native model pins at0/3/6 rendered raw
+Project boundary0/3/6 instead of before-first/between/after-last explanations.
+2FAIL0PASS847.5309ms; v5-annotation-coordinate-red-20261027.txt retained in
+D:/BioLens-Verification-Archive/audits.
+
+Shared coordinateBoundaryDescription now serves both advanced insertion preview
+and annotation labels. Native anchor offsets never change. Annotation manager
+roster/search and the actual note header receive exact current working sequence
+length; after-last, empty and out-of-current-bounds positions are explicit.
+Reference intervals retain assembly/contig/one-based-inclusive text. Reference
+pins without a known contig length do not borrow the working construct length.
+Legacy pin kinds receive boundary wording even when no typed anchor is present.
+
+Actual model preservation tests plus actual compiled note/manager mounted output,
+original note raw-draft/compact roster tests, original advanced human conversion
+tests and reviewed App/Canvas source guard:7files47PASS0FAIL/skip/cancel/todo,
+2792.0123ms. Evidence v5-annotation-coordinate-source-20261027-c.txt.
+The first intermediate source run39PASS1FAIL caught shell Unicode replacement in
+the formatter; corrected with exact UTF-8 patch. Original interval labels now have
+exact regression assertions rather than blessing altered separators.
+
+No rendered native browser or complete coordinate-surface claim. Result-list and
+source-specific coordinate notation remain separately auditable under original
+MENU11/G5. This change neither edits annotation anchors nor normalizes source or
+export schemas. Existing note save/draft/removal/inspection lifetimes preserved.

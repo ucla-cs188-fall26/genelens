@@ -1545,7 +1545,7 @@ export default function App() {
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
                     {layout==='studio'&&sceneLegend}
                   </div>
-                  {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
+                  {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor sequenceLength={state.sequence.length} key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                   {layout==='studio'&&modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
