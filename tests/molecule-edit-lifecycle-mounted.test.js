@@ -35,11 +35,14 @@ const pins={
  // and prepared-source gates retained; geometry/effect computations unchanged.
  // Reviewed sole additive current half-bond diagnostic closure/role; original
  // matrices, edit buffers and canonical contexts unchanged.
- '../src/SceneMolecularRenderers.jsx':'415e325c93f5c1a15210fee78b547a0c42d92261',
+ // Reviewed additive committed enabled-layer observers and their props only;
+ // original staged gates, transcript callbacks and all base effects retained.
+ '../src/SceneMolecularRenderers.jsx':'21c8b8ba5a2c6c05acd872b84d1d2e03fa2b1f70',
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  '../shared/model.js':'c6410ed771c9c585e06f6059b9f157fde71ecdee',
- './static-scene-caption-mounted.test.js':'f3687e29ab7a5e8df39a9145aa2e2a127f37d4f8',
+ // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
+ './static-scene-caption-mounted.test.js':'47b3f05cab68a3debe60a51d82d4134acfef8bb2',
 };
 for(const [path,expected] of Object.entries(pins)){
  const raw=await readFile(new URL(path,import.meta.url)),body=Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n'));

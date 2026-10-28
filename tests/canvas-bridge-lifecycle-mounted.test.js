@@ -113,7 +113,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Canvas registration, source authority and original callbacks unchanged.
 // Reviewed literal camera-plane pan adapter, shared unchanged displayed-LOD
 // predicate, reset guidance and projection controls; Canvas ownership unchanged.
-for(const [source,pin]of[[sceneSource,'6f1991ff31cb6c4d0aa7390a7354db784b0010b1'],[appSource,'3114c50247d9238c54b3fcff20123d61e9e4a437'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed committed layer readers, annotation timing and macro geometry wrappers;
+// original Canvas registration, callback lifetime and source authority retained.
+for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'eb31c08a0e16b7b5fbae77884c4a465a24a635b0'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

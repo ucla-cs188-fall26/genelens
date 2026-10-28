@@ -51,9 +51,11 @@ async function fixture(run){
   const lineURL=new URL('../src/StableLine.jsx',import.meta.url),compiledLine=await compile(imports(await readFile(lineURL,'utf8'),lineURL));
   const molecularURL=new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),molecularSource=await readFile(molecularURL,'utf8');
   const compiledNavigationBases=await actualJsxCompiler()(new URL('../src/NavigationBaseTiming.jsx',import.meta.url));
+  const compiledNavigationLayers=await actualJsxCompiler()(new URL('../src/NavigationLayerTiming.jsx',import.meta.url));
   const compiledMolecule=await compile(imports(molecularSource,molecularURL,{
    './ScenePresentationContext.jsx':`import {Html,HtmlPortalContext,PresentationBudgetContext} from ${JSON.stringify(compiledContext)};`,
    './NavigationBaseTiming.jsx':`import NavigationBaseTiming from ${JSON.stringify(compiledNavigationBases)};`,
+   './NavigationLayerTiming.jsx':`import NavigationLayerTiming from ${JSON.stringify(compiledNavigationLayers)};`,
    './StableLine.jsx':`import Line from ${JSON.stringify(compiledLine)};`,
    // No tracks, guides or transcript alternatives exist in this bounded fixture.
    // Their presentation siblings are outside the caption proof, not mocked
