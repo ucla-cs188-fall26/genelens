@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+import {chooseNavigationInput} from './helpers/navigation-input-profile.js';
+const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+for(const layout of ['studio','immersive'])for(const width of [1440,390])test(`${layout} ${width}: searchable guide opens pretrained task without training or scientific writes`,async({page},testInfo)=>{
+ await page.setViewportSize({width,height:900});
+ const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED tutorial task handoff'}}));
+ work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:'custom',chrom:'tutorial-task',start:0,sequence:'ACGT'.repeat(40),source:'SIMULATED',tracks:[]}}}))).workspace;
+ await page.addInitScript(({actor,id,layout})=>{
+  localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));
+  localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
+  localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
+ },{actor:user.id,id:work.id,layout});
+ const errors=[],jobs=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&/\/(?:optimize|research|train|generate|pretrained-generate|jobs|similarity)(?:\/|$)/.test(new URL(request.url()).pathname))jobs.push(new URL(request.url()).pathname);});
+ await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');
+ await chooseNavigationInput(page,'trackpad');await invokeWorkspaceCommand(page,'Personalized tutorial');
+ const guide=page.getByRole('region',{name:'Personalized BioLens tutorial',exact:true});await expect(guide).toBeVisible();
+ await guide.getByRole('checkbox',{name:'Inspect proteins and structures',exact:true}).check();await guide.getByRole('searchbox',{name:'Search tutorial tasks',exact:true}).fill('pretrained');
+ await expect(guide).toContainText('1 selected goals outside this search remain selected.');await guide.getByRole('checkbox',{name:'Use pretrained chat without training',exact:true}).check();
+ await guide.getByRole('button',{name:'Preview setup',exact:true}).click();await guide.getByRole('button',{name:'Read guide without applying setup',exact:true}).click();
+ await expect(guide.getByRole('status')).toContainText('Two-finger scroll pans the view; pinch zooms');
+ await guide.getByRole('searchbox',{name:'Search selected guide steps',exact:true}).fill('pretrained');await guide.getByRole('button',{name:'Read step: Find pretrained chat',exact:true}).click();
+ const task=guide.getByRole('button',{name:'Use pretrained model',exact:true});await task.scrollIntoViewIfNeeded();
+ await expect.poll(()=>task.evaluate(element=>{const box=element.getBoundingClientRect();return element.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));})).toBe(true);
+ await task.click();await expect(page.getByRole('button',{name:'Expand tutorial',exact:true})).toBeVisible();await expect(guide).toBeHidden();
+ const prompt=page.getByRole('textbox',{name:'Pretrained model prompt',exact:true});await expect(prompt).toBeVisible();await expect(prompt).toBeFocused();
+ await page.getByRole('button',{name:'Expand tutorial',exact:true}).click();await expect(guide.getByRole('heading',{name:'Find pretrained chat',exact:true})).toBeVisible();
+ await guide.getByRole('button',{name:'Replay guide',exact:true}).click();await guide.getByRole('searchbox',{name:'Search selected guide steps',exact:true}).fill('identity');await expect(guide.getByRole('button',{name:'Read step: Resolve protein identity',exact:true})).toBeVisible();
+ const final=await json(await page.request.get(`/api/workspaces/${work.id}`));for(const key of ['sequence','reference','sequenceRevision','annotations','tracks'])expect(final.state[key]).toEqual(work.state[key]);expect(jobs).toEqual([]);expect(errors).toEqual([]);
+ await testInfo.attach('tutorial-task-handoff',{body:JSON.stringify({layout,width,scientificJobs:jobs,errors,sourceUnchanged:true}),contentType:'application/json'});
+});
