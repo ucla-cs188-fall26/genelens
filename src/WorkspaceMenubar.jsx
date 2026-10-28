@@ -3,6 +3,7 @@ import {useSettingsDestination,useSettingsDisclosure} from './settings-destinati
 import {FilePlus,Layers,Download,Dna,Scissors,Settings2,History,Maximize2,RotateCcw,MousePointer2,Tag} from 'lucide-react';
 import {StudioMenu} from './StudioChrome.jsx';
 import {workspaceMenuRoutes} from '../shared/workspace-menu-commands.js';
+import {undoShortcutLabel} from '../shared/platform-shortcuts.js';
 
 const AppearanceOpen=createContext(false),appearanceIds=['settings.appearance','settings.appearance.theme','settings.appearance.motion'];
 function AppearanceMenu({children}){
@@ -55,8 +56,8 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
           </StudioMenu>
           <StudioMenu label="Edit">
             <button {...menuRoute('onEditDNA')} onClick={onEditDNA}><Scissors size={14} />Edit DNA directly</button>
-            <button {...menuRoute('onUndo',false)} onClick={()=>onUndo(false)}>Undo my last change <kbd>Ctrl Z</kbd></button>
-            <button {...menuRoute('onUndo',true)} onClick={()=>onUndo(true)}>Redo my change <kbd>Ctrl Shift Z</kbd></button>
+            <button {...menuRoute('onUndo',false)} onClick={()=>onUndo(false)}>Undo my last change <kbd>{undoShortcutLabel()}</kbd></button>
+            <button {...menuRoute('onUndo',true)} onClick={()=>onUndo(true)}>Redo my change <kbd>{undoShortcutLabel(true)}</kbd></button>
             <button {...menuRoute('onConflicts')} onClick={onConflicts}>Recovery & conflicts ({serverConflicts})</button>
             <button {...menuRoute('onAdvancedEditor')} onClick={onAdvancedEditor}><Settings2 size={14} />Advanced range editor</button>
             <button {...menuRoute('onActivatePanel','history')} onClick={()=>onActivatePanel("history")}><History size={14} />History & replay</button>

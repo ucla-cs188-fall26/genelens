@@ -1,3 +1,4 @@
+import {undoShortcutLabel} from '../shared/platform-shortcuts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -71,4 +72,8 @@ test('render metadata and committed click admission remain separate at the actua
 test('same current recovery route names all recovery and labels only the actual server-conflict count',()=>fixture(async f=>{
  for(const [count,label]of [[0,'Recovery & conflicts (0 server conflicts)'],[1,'Recovery & conflicts (1 server conflict)'],[3,'Recovery & conflicts (3 server conflicts)'],[undefined,'Recovery & conflicts (server conflict count unavailable)']]){await f.render({conflictCount:count});assert.equal(f.button('recovery.open').children[0],label);}
  f.setContext({canEdit:false,readOnly:true,replaying:true});await f.render({conflictCount:0});const recovery=f.button('recovery.open');assert.equal(recovery.props['aria-disabled'],false);assert.deepEqual(f.calls,[]);const event={preventDefault(){},stopPropagation(){}};await act(async()=>recovery.props.onClick(event));assert.deepEqual(f.calls,[{prop:'onConflicts',args:[event]}]);f.setContext({commandState:{'recovery.open':{enabled:false,reason:'This workspace interaction retired.'}}});await f.click(recovery);assert.equal(f.calls.length,1);
+}));
+
+test('actual Edit hints use the current platform labels while original undo and redo callbacks stay exact',()=>fixture(async f=>{
+ assert.equal(f.button('edit.undo').children[0],'Undo my last change '+undoShortcutLabel());assert.equal(f.button('edit.redo').children[0],'Redo my change '+undoShortcutLabel(true));await f.click(f.button('edit.undo'));await f.click(f.button('edit.redo'));assert.deepEqual(f.calls,[{prop:'onUndo',args:[false]},{prop:'onUndo',args:[true]}]);
 }));

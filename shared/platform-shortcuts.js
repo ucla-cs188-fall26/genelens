@@ -12,3 +12,4 @@ export function framingActivation(event,platform=globalThis.navigator?.platform?
  return !!event&&!secondaryPointerActivation(event,platform)&&primaryShortcutModifier(event,platform);
 }
 export const framingGestureLabel=(platform=globalThis.navigator?.platform??'')=>isAppleKeyboardPlatform(platform)?'Command-click':'Ctrl-click';
+export const undoShortcutLabel=(redo=false,platform=globalThis.navigator?.platform??'')=>`${isAppleKeyboardPlatform(platform)?'Command':'Ctrl'}${redo?' Shift':''} Z`;
