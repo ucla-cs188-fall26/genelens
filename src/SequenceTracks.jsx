@@ -232,7 +232,7 @@ function SequenceTracks({
                 fontSize={view.span < 75 ? 13 : 10}
                 onPointerOver={!b?undefined:() => readiness.isCurrent?.()===false?undefined:
                   onHover({
-                    name: `${b} · ${complement(b)}`,
+                    name: `${displayBase} · ${complement(displayBase)}`,
                     kind: "Base pair",
                     start: p,
                     end: p + 1,
@@ -240,7 +240,8 @@ function SequenceTracks({
                 }
                 onPointerOut={() => onHover(null)}
                 onClick={!b?undefined:event => readiness.isCurrent?.()===false?undefined:
-                  onSelect({ name: b, kind: "Base pair", start: p, end: p + 1,
+                  onSelect({ name: displayBase, kind: "Base pair", start: p, end: p + 1,
+                    ...(strand==='-'?{description:`Reverse-complement display of canonical source base ${b}. Canonical interval is unchanged.`}:{}),
                     domain:sourceAt(p)||'unresolved',genome:workingAt(p)?state.genome:data.genome,chrom:workingAt(p)?state.chrom:data.chrom,
                     ...(sourceAt(p)==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:data.genome,contig:data.chrom,start:p,end:p+1}}:{})
                   },{zoom:event.ctrlKey===true})

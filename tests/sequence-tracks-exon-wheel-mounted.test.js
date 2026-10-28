@@ -123,7 +123,7 @@ test('actual provided 2D absolute-view producer receives horizontal genomic pan 
 }));
 for(const strand of ['+','-'])test(strand+': actual oriented base, exon, arrow, inverse drag and wheel retain canonical coordinates',()=>fixture(async f=>{
  const ranges=[],navigated=[];await f.render({strand,view:{center:140,span:80},onRange:(...args)=>ranges.push(args),onNavigateView:next=>navigated.push(next)});
- const bases=f.nodes().filter(node=>node.props['data-base']==='true'),first=bases.find(node=>Math.abs(node.props.x-(strand==='-'?974.775:149.225))<.001);assert.ok(first,'canonical base100 has oriented position');assert.equal(first.props.children,strand==='-'?'T':'A');first.props.onClick({ctrlKey:false});assert.equal(f.selected.at(-1).record.start,100);assert.equal(f.selected.at(-1).record.end,101);
+ const bases=f.nodes().filter(node=>node.props['data-base']==='true'),first=bases.find(node=>Math.abs(node.props.x-(strand==='-'?974.775:149.225))<.001);assert.ok(first,'canonical base100 has oriented position');assert.equal(first.props.children,strand==='-'?'T':'A');first.props.onClick({ctrlKey:false});assert.equal(f.selected.at(-1).record.name,strand==='-'?'T':'A');assert.equal(f.selected.at(-1).record.start,100);assert.equal(f.selected.at(-1).record.end,101);
  const exon=f.nodes().find(node=>node.props['data-exon']==='true');assert.ok(exon);assert.ok(exon.props.width>0);assert.ok(Math.abs(exon.props.x-(strand==='-'?959.1:144))<.001);
  const arrow=f.nodes().find(node=>node.tagName==='TEXT'&&node.props.children===(strand==='-'?'\u2190':'\u2192'));assert.ok(arrow,'source gene arrow follows displayed orientation');
  const svg=f.nodes().find(node=>node.tagName==='SVG');svg.setPointerCapture=()=>{};svg.hasPointerCapture=()=>false;
