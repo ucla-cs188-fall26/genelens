@@ -41,6 +41,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
   try{cap=await original.owner[protocol.begin]({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+  }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
  async function readCommittedEvent(workspace,notice,{isCurrent,signal}={},nextEvent=false){

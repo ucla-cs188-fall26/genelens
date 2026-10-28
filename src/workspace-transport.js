@@ -202,7 +202,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           markOperationDispatch(issueTicket,issueIdentity);
           const nativeActionProtocol=publicationOwner?ownedWorkspaceActionProtocol(type):null;
           const nativeActionParent=nativeActionProtocol&&(type!=='selection'||!request.payload?.kind||['interval','boundary','interval-set'].includes(request.payload.kind))&&publicationOwner.readSupport?.(workRef.current)?workRef.current:null;
-          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return publicationOwner[nativeActionProtocol.read](nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;});};
+          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return publicationOwner[nativeActionProtocol.read](nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;},error=>{if(error?.workspace&&publicationOwner.hasCandidate?.(error.workspace))ownedSourceWorkspace=error.workspace;throw error;});};
           const r = await (recoveryRequest?dispatchRecoveryOperation(recoveryRequest,send):send());
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
@@ -242,7 +242,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           const currentHistory=typeof readCommittedHistory==='function'?readCommittedHistory():historyIndex;
           const currentPresentation=(!['view','browse'].includes(type)||currentHistory===historyIndex)&&(type!=='view'||presentationGeneration===loadGeneration.current)&&(type!=='browse'||navigationGeneration===null||navigationGeneration===loadGeneration.current);
           if (e.workspace && currentOwner) accept(e.workspace);
-          if(ownedSourceAttempt&&currentOwner&&loadGeneration.current===readGeneration&&readSavedWorkspace)void readSavedWorkspace({workspaceId,userId:originatingActor,generation:readGeneration,reason:type+'-ack-unavailable'});
+          if(ownedSourceAttempt&&!(ownedSourceWorkspace&&workRef.current===ownedSourceWorkspace&&publicationOwner.readSupport?.(ownedSourceWorkspace))&&currentOwner&&loadGeneration.current===readGeneration&&readSavedWorkspace)void readSavedWorkspace({workspaceId,userId:originatingActor,generation:readGeneration,reason:type+'-ack-unavailable'});
           if (e.conflict && currentOwner && currentPresentation) setModal("conflicts");
           const retryOwner=recoveryRetry.current;
           if(dispatched&&recoveryRequest&&retryOwner?.workspaceId===workspaceId&&retryOwner.userId===user?.id)retryOwner.controller.notifyFailure(e);

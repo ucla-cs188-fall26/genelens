@@ -223,7 +223,8 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   // they never become source candidates or trigger an unbudgeted r.json fallback.
   if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
-  const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(!context.action&&(!workspace||own(workspace,'id')?.value!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId)))throw unavailable();
+  const errorWorkspace=!!context.action&&!response.ok&&!!own(data,'workspace')?.value,workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if((!context.action||errorWorkspace)&&(!workspace||own(workspace,'id')?.value!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId)))throw unavailable();
+  if(errorWorkspace&&(!Number.isSafeInteger(workspace.revision)||workspace.revision<context.action.parent.workspace.revision))throw unavailable();
   if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
   const nativeTracks=new WeakSet(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
   while(frames.length){
@@ -232,7 +233,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
    const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);frames.push({value,keys:ownKeys(value),index:0});}
   }
   if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
-  if(context.action){context.ack={data,shape,pin};pin=null;return data;}
+  if(context.action&&!errorWorkspace){context.ack={data,shape,pin};pin=null;return data;}
   if(cacheTicket)cachePin=cacheTicket.retain({token:freeze({}),cost:cacheCost});
   const record={owner,context,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
  }finally{
