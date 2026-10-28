@@ -52,14 +52,14 @@ for(const layout of ['studio','immersive']){
     expect(pointer.presentation.worldPoint[0]).toBeCloseTo(0,8);
     expect(after.state.sequence).toBe('ACGT'.repeat(60));expect(after.events.filter(event=>event.type==='edit')).toEqual([]);expect(fixture.errors).toEqual([]);
     // Prepared text is local preparation, retained through closing and a new
-    // deliberate canvas-keyboard placement; it is not cleared by earlier ACKs.
+    // deliberate focused-preview keyboard placement; it is not cleared by earlier ACKs.
     await tools.getByRole('textbox',{name:'Genomic annotation text',exact:true}).fill('Next prepared note');
     await tools.getByRole('button',{name:'Close exact tools',exact:true}).click();
     await page.getByRole('button',{name:'Pin between bases',exact:true}).first().click();
     await expect(tools.getByRole('textbox',{name:'Genomic annotation text',exact:true})).toHaveValue('Next prepared note');
     await tools.getByRole('spinbutton',{name:'Pin boundary',exact:true}).fill('106');
     await expect(page.locator('.scene-pin-preview')).toContainText('Between 106 and 107');
-    await page.getByLabel('3D genome viewport',{exact:true}).focus();await page.keyboard.press('Enter');
+    await page.getByLabel('Pin boundary preview',{exact:true}).focus();await page.getByLabel('Pin boundary preview',{exact:true}).press('Enter');
     await expect.poll(async()=>(await fixture.read()).state.annotations.length).toBe(3);
     const keyboard=(await fixture.read()).state.annotations[2];expect(keyboard).toMatchObject({start:106,end:106,label:'Next prepared note'});
     await expect(tools.getByRole('textbox',{name:'Genomic annotation text',exact:true})).toHaveValue('Next prepared note');
