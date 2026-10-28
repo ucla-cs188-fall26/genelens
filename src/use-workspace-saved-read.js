@@ -20,7 +20,7 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
         preparePublication:async signal=>{
           if(!publicationOwner)throw Object.assign(Error('Workspace publication resources are pending.'),{name:'UnpreparableInputError'});
           const stop=()=>sourceController.abort();signal.addEventListener('abort',stop,{once:true});clearDeadlineSignal=()=>signal.removeEventListener('abort',stop);if(signal.aborted)stop();
-          publication=await publicationOwner.beginRead({workspaceId:options.workspaceId,isCurrent:current,signal:sourceController.signal,retainIdenticalCurrent:options.reason==='socket-sync'});return publication;
+          publication=await publicationOwner.beginRead({workspaceId:options.workspaceId,isCurrent:current,signal:sourceController.signal,retainIdenticalCurrent:options.reason==='socket-sync',readFollowing:options.readFollowing,fromRevision:options.fromRevision});return publication;
         },
         ...(request===readSavedWorkspaceRequest?{}:{request:(url,_body,options)=>request(url,options.workspacePublication)}),
       });

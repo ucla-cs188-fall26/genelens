@@ -1,3 +1,4 @@
+import {ownedWorkspaceActionProtocol} from '../shared/owned-workspace-action-protocol.js';
 export const SAVED_WORKSPACE_UNAVAILABLE='Saved workspace is not available yet. Retry reading the saved workspace.';
 /** Request authority is refreshed from the canonical session and both memberships. */
 export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,listDescriptors,readWorkspace,data}){
@@ -45,7 +46,7 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     let identity,parentRevision;
     try{const text=req.query?.identity,parent=req.query?.parentRevision;if(text!==undefined&&typeof text!=='string'||typeof parent!=='string'||! /^(?:0|[1-9]\d*)$/.test(parent))throw Error();identity=text===undefined?undefined:JSON.parse(text);parentRevision=Number(parent);if(identity!==undefined&&(typeof identity!=='string'||!identity||identity.length>80)||!Number.isSafeInteger(parentRevision)||parentRevision<0||parentRevision>=Number.MAX_SAFE_INTEGER)throw Error();}
     catch{return sendActionAckJSON(res.status(400),{error:'A canonical event identity and parent revision are required.'});}
-    const result=await httpObservation(req,res,req.params.id,{project:w=>{const value=Array.isArray(w.events)?w.events.find(item=>identity===undefined?item.revision===parentRevision+1:item.id===identity):null;return value?{event:value,revision:value.revision}:null;}});
+    const result=await httpObservation(req,res,req.params.id,{project:w=>{const value=Array.isArray(w.events)?w.events.find(item=>identity===undefined?item.revision===parentRevision+1:item.id===identity):null;return value?{event:value,revision:value.revision,...(ownedWorkspaceActionProtocol(value.type)?.mode==='workspace'?{workspace:data(w)}:{})}:null;}});
     if(res.destroyed||res.writableEnded)return;
     const status=finalStatus(req,result);
     if(status!==200){if(status===503)res.setHeader?.('Retry-After','1');return sendActionAckJSON(res.status(status),{error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});}

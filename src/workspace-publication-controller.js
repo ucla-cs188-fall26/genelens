@@ -29,24 +29,24 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   if(currentOwner?.auth!==auth){retireSession();if(!current())throw abort();currentOwner={auth,owner:createWorkspacePublicationOwner({actorId:actor,sessionToken:{},authRef,statusRef,workRef,loadRef,governor:parent.governor,policy,priority:'foreground',retainTransportBytes:true,...(schedule?{schedule}:{}),...(workQuantum?{workQuantum}:{})})};}
   return {owner:currentOwner.owner,current};
  }
- async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false}={}){
+ async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision}={}){
   if(typeof isCurrent!=='function')throw TypeError('Actual captured workspace read scope required.');
-  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent});
+  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent,readFollowing,fromRevision});
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
  function hasPendingSourceAction(id,actor,type){if(!ownedWorkspaceActionProtocol(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if(entry.kind===type&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
  function finishSourceAction(workspace){const saved=staged.get(workspace);if((saved?.entry.kind==='committed-event-read'||ownedWorkspaceActionProtocol(saved?.entry.kind)))closeCap(saved.cap);}
- async function readTypedAction(workspace,request,{isCurrent,signal}={},type){
+ async function readTypedAction(workspace,request,{isCurrent,signal,readFollowing}={},type){
   const protocol=ownedWorkspaceActionProtocol(type);if(!protocol)throw Object.assign(Error('Owned workspace action protocol is unavailable.'),{name:'UnpreparableInputError'});
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
-  try{cap=await original.owner[protocol.begin]({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+  try{cap=await original.owner[protocol.begin]({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
- async function readCommittedEvent(workspace,notice,{isCurrent,signal}={},nextEvent=false){
+ async function readCommittedEvent(workspace,notice,{isCurrent,signal,readFollowing}={},nextEvent=false){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
-  try{cap=await (nextEvent?original.owner.beginNextEventAction:original.owner.beginEventAction)({workspace,eventId:notice?.eventId,type:notice?.eventType,revision:notice?.revision,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:'committed-event-read',actor:authRef.current.userId};caps.set(cap,entry);
+  try{cap=await (nextEvent?original.owner.beginNextEventAction:original.owner.beginEventAction)({workspace,eventId:notice?.eventId,type:notice?.eventType,revision:notice?.revision,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:'committed-event-read',actor:authRef.current.userId};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI(nextEvent?ownedNextEventReadPath(workspace.id,workspace.revision):ownedEventReadPath(workspace.id,notice.eventId,workspace.revision),undefined,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareEventActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }finally{if(cap&&!retained)closeCap(cap);}
  }
@@ -60,6 +60,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   retire,retireSession,beginRead,finishRead:closeCap,whenForegroundIdle,async beginEventNoticeControl(options){const original=await ownerFor(options);return original.owner.beginEventNoticeControl({...options,isCurrent:original.current});},subscribePublication(listener){if(typeof listener!=='function')throw TypeError('Publication observer required.');publications.add(listener);return()=>publications.delete(listener);},readEventAction:(workspace,notice,options)=>readCommittedEvent(workspace,notice,options),readNextEventAction:(workspace,options)=>readCommittedEvent(workspace,null,options,true),
   hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
+  readWorkspaceAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
   readViewAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'view'),
   readOverlayAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'overlay'),
   readAnnotationMutationAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
@@ -83,7 +84,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   prepareAccept(workspace){
    const owner=currentOwner?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
    const saved=staged.get(workspace);
-   return Object.freeze({commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved)closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
+   return Object.freeze({following:token.following??null,commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved)closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
   },
   forgetCurrent(workspace){for(const {cap} of [...staged.values()])closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
   readSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspacePublication(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},

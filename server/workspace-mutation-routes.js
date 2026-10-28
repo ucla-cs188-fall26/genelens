@@ -9,6 +9,7 @@ import {sendActionAckJSON} from './workspace-json-publication.js';
 
 export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads}){
 const savedError=(req,res,status,message,options)=>durableReads?durableReads.error(req,res,status,message,options):res.status(status).json({error:message});
+const compactEventAck=req=>req.body.compact===true&&ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?.mode!=='workspace';
 const sendEventAck=(req,res,ack)=>ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?sendActionAckJSON(res,ack):res.json(ack);
 // Ephemeral original-save barriers only; identity and recovery live in events.
 const undoWrites=new Map();
@@ -37,7 +38,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   if (existing) {
     // The original request may have mutated memory but failed its disk write.
     // An idempotent retry acknowledges the event only after durable persistence.
-    const ack=captureEventAck(w,existing,req.body.compact===true,data);
+    const ack=captureEventAck(w,existing,compactEventAck(req),data);
     await save({ workspaceIds: [w.id] });
     return sendEventAck(req,res,ack);
   }
@@ -180,7 +181,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   w.events.push(event);
   w.revision++;
   w.updatedAt = event.time;
-  const ack=captureEventAck(w,event,req.body.compact===true,data),packet={type:'event',event:structuredClone(event),revision:event.revision};
+  const ack=captureEventAck(w,event,compactEventAck(req),data),packet={type:'event',event:structuredClone(event),revision:event.revision};
   await save({ workspaceIds: [w.id] });
   broadcast(w.id,packet);
   sendEventAck(req,res,ack);

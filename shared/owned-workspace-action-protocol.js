@@ -2,6 +2,7 @@
 // every native response still needs its exact private constructor and parent.
 const has=Object.hasOwn,freeze=Object.freeze;
 const declarations=[
+ ['edit','beginWorkspaceAction','prepareWorkspaceActionWorkspace','readWorkspaceAction','workspace'],
  ['view','beginViewAction','prepareViewActionWorkspace','readViewAction'],
  ['selection','beginSelectionAction','prepareSelectionActionWorkspace','readSelectionAction'],
  ['annotation','beginAnnotationAction','prepareAnnotationActionWorkspace','readAnnotationAction'],
@@ -13,7 +14,7 @@ const declarations=[
  ['restoreAnnotation','beginAnnotationMutationAction','prepareAnnotationMutationWorkspace','readAnnotationMutationAction'],
 ];
 const actions=Object.create(null),headers=Object.create(null);
-for(const [type,begin,prepare,read]of declarations){const entry=freeze({type,header:type+'-v1',begin,prepare,read});actions[type]=entry;headers[entry.header]=entry;}
+for(const [type,begin,prepare,read,mode='compact']of declarations){const entry=freeze({type,header:type+'-v1',begin,prepare,read,mode});actions[type]=entry;headers[entry.header]=entry;}
 freeze(actions);freeze(headers);
 export const OWNED_WORKSPACE_ACTION_TYPES=freeze(Object.keys(actions));
 export function ownedWorkspaceActionProtocol(type){return typeof type==='string'&&has(actions,type)?actions[type]:null;}

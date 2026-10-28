@@ -15,9 +15,10 @@ import {createNeverIssuedFailure,markOperationJournalAttempt,markOperationDispat
 import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
-export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner}){
+export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,readFollowing,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner}){
   function accept(w) {
     const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
+    const previousRevision=workRef.current?.revision;
     const sameWorkspace = workRef.current?.id === w.id;
     const preservePresentation=sameWorkspace&&arguments[1]?.preservePresentation===true;
     const livePresentation=!sameWorkspace||(typeof readCommittedHistory==='function'?readCommittedHistory()===null:historyIndex===null);
@@ -89,6 +90,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         viewRef.current = acceptedView;
         setView(acceptedView);
       }
+      const follow=publication?.following;if(livePresentation&&sameWorkspace&&follow&&follow.throughRevision>previousRevision&&typeof readFollowing==='function'&&follow.actor===readFollowing()){if(follow.browse)setLocalBrowse({workspaceId:w.id,location:follow.browse});if(follow.view){viewRef.current={...viewRef.current,...follow.view};setView(viewRef.current);}}
     }
   }
   function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null, issueTicket = null) {
@@ -202,7 +204,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           markOperationDispatch(issueTicket,issueIdentity);
           const nativeActionProtocol=publicationOwner?ownedWorkspaceActionProtocol(type):null;
           const nativeActionParent=nativeActionProtocol&&(type!=='selection'||!request.payload?.kind||['interval','boundary','interval-set'].includes(request.payload.kind))&&publicationOwner.readSupport?.(workRef.current)?workRef.current:null;
-          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return publicationOwner[nativeActionProtocol.read](nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration}).then(response=>{ownedSourceWorkspace=response.workspace;return response;},error=>{if(error?.workspace&&publicationOwner.hasCandidate?.(error.workspace))ownedSourceWorkspace=error.workspace;throw error;});};
+          const send=()=>{if(!nativeActionParent)return api("/workspaces/" + workspaceId + "/events", request);ownedSourceAttempt=true;return publicationOwner[nativeActionProtocol.read](nativeActionParent,request,{isCurrent:()=>workRef.current===nativeActionParent&&statusIdentity.current?.userId===originatingActor&&loadGeneration.current===readGeneration,...(nativeActionProtocol.mode==='workspace'&&typeof readFollowing==='function'?{readFollowing}:{})}).then(response=>{ownedSourceWorkspace=response.workspace;return response;},error=>{if(error?.workspace&&publicationOwner.hasCandidate?.(error.workspace))ownedSourceWorkspace=error.workspace;throw error;});};
           const r = await (recoveryRequest?dispatchRecoveryOperation(recoveryRequest,send):send());
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');

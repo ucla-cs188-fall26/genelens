@@ -44,7 +44,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
       const followEvent=event=>{if(event.userId===followingRef.current){const remote=event.type==='view'?event.payload:null;if(remote){const patch=Object.fromEntries(Object.entries(remote).filter(([key])=>['center','span','camera','rotation','sceneLevel','geneView','strand'].includes(key)));viewRef.current={...viewRef.current,...patch};setView(viewRef.current);}}};
       const recover=reason=>{if(typeof readSavedWorkspace!=='function')throw Error('The owned saved workspace reader is unavailable.');return readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:ownedCurrent,reason});};
       async function readMembers(){
-       try{while(ownsSocket(ws)){const result=await readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-members',apply:workspace=>accept(workspace,{preservePresentation:true})});if(!ownsSocket(ws))return;
+       const fromRevision=workRef.current.revision;try{while(ownsSocket(ws)){const result=await readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-members',readFollowing:()=>followingRef.current,fromRevision,apply:workspace=>accept(workspace,{preservePresentation:true})});if(!ownsSocket(ws))return;
         if(result?.status!=='available'){if(ownedCurrent())control.retire();return;}
         const head=workRef.current;if(result.workspace!==head){if(head?.revision>result.workspace?.revision&&publicationOwner.readSupport(head))continue;if(ownedCurrent())control.retire();return;}
         if(!publicationOwner.readSupport(head)){if(ownedCurrent())control.retire();return;}if(ownedCurrent()){acknowledge();void drain();}return;
@@ -54,7 +54,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
        if(!ownedCurrent()||draining||deferredEcho)return;draining=true;
        try{while(ownedCurrent()&&!deferredEcho&&workRef.current.revision<maximumRevision){const parent=workRef.current;let produced;
         try{if(!publicationOwner.readSupport(parent)){await recover('socket-event-parent');if(workRef.current===parent)break;continue;}
-         const ack=await publicationOwner.readNextEventAction(parent,{isCurrent:()=>ownedCurrent()&&workRef.current===parent,signal:control.signal});produced=ack.workspace;if(!ownedCurrent()||workRef.current!==parent)continue;accept(produced);followEvent(ack.event);
+         const ack=await publicationOwner.readNextEventAction(parent,{isCurrent:()=>ownedCurrent()&&workRef.current===parent,signal:control.signal,readFollowing:()=>followingRef.current});produced=ack.workspace;if(!ownedCurrent()||workRef.current!==parent)continue;accept(produced);followEvent(ack.event);
         }catch(error){if(!ownedCurrent())break;if(workRef.current!==parent)continue;if(error.name!=='AbortError')fail(error.message);await recover(error.unsupportedSourceEvent?'socket-event-unsupported':'socket-event-unavailable');if(workRef.current===parent)break;}
         finally{if(produced)publicationOwner.finishSourceAction(produced);}
        }}catch(error){if(ownedCurrent()&&error.name!=='AbortError')fail(error.message);}finally{draining=false;}
@@ -75,7 +75,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
               // The socket is an invalidation notice, never a registrar for its
               // arbitrary parsed workspace graph. Actual bytes use the original
               // admitted GET and its unchanged deadline/actor/socket guards.
-              void Promise.resolve(readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-sync'})).catch(error=>{if(ownsSocket(ws))fail(error.message);});
+              void Promise.resolve(readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-sync',readFollowing:()=>followingRef.current,fromRevision:workRef.current.revision})).catch(error=>{if(ownsSocket(ws))fail(error.message);});
             }else accept(m.workspace);
           }
           if (m.type === "presence") setPeers(m.peers);
