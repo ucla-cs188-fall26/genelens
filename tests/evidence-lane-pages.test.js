@@ -23,3 +23,7 @@ test('selection and newest pins receive priority without losing source or record
   assert.deepEqual(evidenceLanePage(tracks).visible,tracks.slice(0,3));
   assert.deepEqual(evidenceLanePage([]).visible,[]);
 });
+
+test('every retained pin has explicit visibility or absence status without growing geometry budget',()=>{
+ const tracks=Array.from({length:8},(_,index)=>({id:'layer-'+index,features:[{id:'record-'+index}]})),pinned=['layer-3','layer-4','layer-5','layer-6','absent'];const result=evidenceLanePage(tracks,pinned,'layer-0');assert.ok(Array.isArray(result.pins),'retained pin visibility statuses are absent');assert.equal(result.visible.length,3);assert.deepEqual(result.pins.map(pin=>pin.id),pinned);assert.deepEqual(result.pins.find(pin=>pin.id==='layer-3'),{id:'layer-3',page:1,visible:false,reason:'another-page'});assert.deepEqual(result.pins.find(pin=>pin.id==='layer-6'),{id:'layer-6',page:0,visible:true,reason:'visible'});assert.deepEqual(result.pins.find(pin=>pin.id==='absent'),{id:'absent',page:null,visible:false,reason:'unavailable'});assert.equal(result.visible[0],tracks[0]);
+});
