@@ -30,14 +30,43 @@ export function tutorialStorageKey(userId) {
 export function readTutorialProfile(storage,userId) {
   const key=tutorialStorageKey(userId);
   if(!key)return {profile:null,error:null};
-  try {const raw=(storage??globalThis.localStorage).getItem(key);if(raw===null)return {profile:null,error:null};const value=JSON.parse(raw);if(value?.version!==TUTORIAL_VERSION)throw new Error('Saved tutorial uses an unsupported version.');return {profile:normalizeTutorialProfile(value),error:null};}
+  try {const target=storage??globalThis.localStorage,raw=target.getItem(key);if(raw===null)return {profile:null,error:null};
+    try{return {profile:parseStoredTutorial(raw),error:null};}
+    catch(error){const recovery={};tutorialRecoveries.set(recovery,{target,key,raw});return {profile:null,error:`Tutorial preferences could not be restored: ${error.message} Original stored text is retained.`,recovery};}}
   catch(error){return {profile:null,error:`Tutorial preferences could not be restored: ${error.message}`};}
 }
 export function saveTutorialProfile(storage,userId,value) {
   const key=tutorialStorageKey(userId);
   if(!key)return {saved:false,error:'Sign in to remember this tutorial on this device.'};
-  try {(storage??globalThis.localStorage).setItem(key,JSON.stringify(normalizeTutorialProfile(value)));return {saved:true,error:null};}
+  try {const target=storage??globalThis.localStorage,current=readTutorialProfile(target,userId);
+    if(current.recovery)return {saved:false,error:'Tutorial choices are session only. Review the retained original before explicitly replacing saved preferences.',recovery:current.recovery};
+    if(current.error)throw new Error(current.error);
+    target.setItem(key,JSON.stringify(normalizeTutorialProfile(value)));return {saved:true,error:null};}
   catch(error){return {saved:false,error:`Tutorial preferences are available for this session only: ${error.message}`};}
+}
+const tutorialRecoveries=new WeakMap();
+const tutorialProfileKeys=new Set(['version','level','goals','layout','status','progress']);
+function parseStoredTutorial(raw){
+ const value=JSON.parse(raw),unsupported=()=>{throw new Error('Saved tutorial contains unsupported preferences.');};
+ if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==TUTORIAL_VERSION)unsupported();
+ if(Object.keys(value).some(key=>!tutorialProfileKeys.has(key)))unsupported();
+ for(const [key,allowed]of [['level',TUTORIAL_LEVELS],['layout',['keep','studio','immersive']],['status',['started','completed','skipped']]])if(Object.hasOwn(value,key)&&!allowed.includes(value[key]))unsupported();
+ if(Object.hasOwn(value,'goals')&&(!Array.isArray(value.goals)||value.goals.some(id=>!TUTORIAL_GOALS.some(goal=>goal.id===id))))unsupported();
+ if(Object.hasOwn(value,'progress')){
+  const progress=value.progress,ids=new Set(tutorialSteps({...value,progress:undefined}).map(step=>step.id));
+  if(!progress||typeof progress!=='object'||Array.isArray(progress)||Object.keys(progress).some(key=>!['stepId','completedStepIds'].includes(key))||!ids.has(progress.stepId)||!Array.isArray(progress.completedStepIds)||progress.completedStepIds.some(id=>!ids.has(id)))unsupported();
+ }
+ return normalizeTutorialProfile(value);
+}
+export function tutorialRecoveryText(receipt){return tutorialRecoveries.get(receipt)?.raw??null;}
+export function replaceTutorialProfile(storage,userId,value,receipt){
+ const original=tutorialRecoveries.get(receipt),key=tutorialStorageKey(userId);
+ try{
+  const target=storage??globalThis.localStorage;
+  if(!original||!key||original.target!==target||original.key!==key)return {saved:false,error:'This retained tutorial belongs to another account or storage owner.'};
+  if(target.getItem(key)!==original.raw){const latest=readTutorialProfile(target,userId);return {saved:false,error:'Saved tutorial preferences changed. Review the current original before replacing it.',...(latest.recovery?{recovery:latest.recovery}:{})};}
+  target.setItem(key,JSON.stringify(normalizeTutorialProfile(value)));tutorialRecoveries.delete(receipt);return {saved:true,error:null};
+ }catch(error){return {saved:false,error:`Original tutorial preferences remain retained; replacement failed: ${error.message}`,recovery:receipt};}
 }
 // Callers must apply these local presentation fields directly, not via document commands.
 // No scientific settings, source choices, or submissions are part of this contract.

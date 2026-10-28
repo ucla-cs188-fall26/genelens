@@ -1,5 +1,6 @@
 import React,{useRef,useState,useMemo,useLayoutEffect} from 'react';
-import {TUTORIAL_GOALS,TUTORIAL_LEVELS,normalizeTutorialProfile,tutorialSetup,tutorialSteps,readTutorialProfile,saveTutorialProfile} from '../shared/adaptive-tutorial.js';
+import {TUTORIAL_GOALS,TUTORIAL_LEVELS,normalizeTutorialProfile,tutorialSetup,tutorialSteps,readTutorialProfile,saveTutorialProfile,tutorialRecoveryText,replaceTutorialProfile} from '../shared/adaptive-tutorial.js';
+import {download} from './api.js';
 import {tutorialTaskCommands,tutorialSearchMatches,tutorialNavigationText} from '../shared/tutorial-task-handoffs.js';
 import WorkspaceCommandButton from './WorkspaceCommandButton.jsx';
 
@@ -13,11 +14,12 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
   const [phase,setPhase]=useState('configure'),[step,setStep]=useState(0),[error,setError]=useState(restored.error||''),[pending,setPending]=useState(false);
   const inFlight=useRef(false);
   const [taskQuery,setTaskQuery]=useState('');
+  const [recovery,setRecovery]=useState(restored.recovery||null),[reviewedOriginal,setReviewedOriginal]=useState(false);
   const owner=useMemo(()=>({}),[userId,storage]),committed=useRef(null);
   const initializedOwner=useRef(owner);
   useLayoutEffect(()=>{if(initializedOwner.current===owner)return;initializedOwner.current=owner;
     const result=readTutorialProfile(storage,userId);setProfile(normalizeTutorialProfile(result.profile||{}));
-    setError(result.error||'');setStep(0);setPhase('configure');setPending(false);setTaskQuery('');
+    setError(result.error||'');setStep(0);setPhase('configure');setPending(false);setTaskQuery('');setRecovery(result.recovery||null);setReviewedOriginal(false);
   },[owner,userId,storage]);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   const current=()=>committed.current===owner;
@@ -30,7 +32,7 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
   useLayoutEffect(()=>{taskCommitted.current=taskOwner;return()=>{if(taskCommitted.current===taskOwner)taskCommitted.current=null;};},[taskOwner]);
   const taskCommands=commands?{resolve:id=>commands.resolve(id),invoke:id=>current()&&phase==='guide'&&taskCommitted.current===taskOwner&&tutorialTaskCommands(currentStep).includes(id)?commands.invoke(id):{executed:false}}:null;
   function change(patch){if(!current())return;setProfile(previous=>normalizeTutorialProfile({...previous,...patch,progress:undefined}));setPhase('configure');setStep(0);}
-  function remember(status,index=step,completed=profile.progress?.completedStepIds||[]){if(!current())return;const next=normalizeTutorialProfile({...profile,status,progress:steps[index]?{stepId:steps[index].id,completedStepIds:completed}:undefined});const result=saveTutorialProfile(storage,userId,next);setProfile(next);setError(result.error||'');return result;}
+  function remember(status,index=step,completed=profile.progress?.completedStepIds||[]){if(!current())return;const next=normalizeTutorialProfile({...profile,status,progress:steps[index]?{stepId:steps[index].id,completedStepIds:completed}:undefined});const result=saveTutorialProfile(storage,userId,next);setProfile(next);setError(result.error||'');if(result.recovery){setRecovery(result.recovery);setReviewedOriginal(false);}return result;}
   function start(){if(!current())return;remember('started',0,[]);setStep(0);setPhase('guide');}
   function move(index){if(!current())return;remember('started',index,[...(profile.progress?.completedStepIds||[]),...(index>step?[currentStep.id]:[])]);setStep(index);}
   async function apply(){
@@ -44,6 +46,13 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
     <h2>Make BioLens fit your task</h2>
     <p>Choose your experience and goals for a guided starting arrangement. You can change these choices and replay the tutorial. All tools remain available.</p>
     {error&&<p role="alert">{error}</p>}
+    {recovery&&<section aria-label="Retained tutorial preferences">
+      <p>The saved record cannot be safely updated. Its original text remains unchanged. You can use the guide for this session, or review the original and deliberately replace it with your current choices. Replacement discards the original record; download it first if you want to keep a copy.</p>
+      <label>Original tutorial preferences <textarea readOnly value={tutorialRecoveryText(recovery)??''}/></label>
+      <button onClick={()=>{if(current()&&tutorialRecoveryText(recovery)!==null)download('original-tutorial-preferences.txt',tutorialRecoveryText(recovery),'text/plain;charset=utf-8');}}>Download original tutorial preferences</button>
+      <label><input type="checkbox" checked={reviewedOriginal} onChange={event=>{if(current())setReviewedOriginal(event.target.checked);}}/>I reviewed the original and want to replace it with my current choices</label>
+      <button disabled={pending||!reviewedOriginal} onClick={()=>{if(!current()||!reviewedOriginal)return;const result=replaceTutorialProfile(storage,userId,profile,recovery);setError(result.error||'');setRecovery(result.saved?null:result.recovery||null);setReviewedOriginal(false);}}>Replace saved tutorial preferences</button>
+    </section>}
     {phase==='configure'&&<>
       {profile.progress&&<><p>Saved reading state: {profile.status}.</p><button disabled={pending} onClick={()=>{if(!current())return;setStep(steps.findIndex(item=>item.id===profile.progress.stepId));setPhase('guide');}}>Resume guide</button></>}
       <fieldset disabled={pending}><legend>Your experience</legend>{TUTORIAL_LEVELS.map(level=><label key={level}><input type="radio" name="tutorial-level" checked={profile.level===level} onChange={()=>change({level})}/>{level[0].toUpperCase()+level.slice(1)}</label>)}</fieldset>
