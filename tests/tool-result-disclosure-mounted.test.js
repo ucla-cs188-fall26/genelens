@@ -1,3 +1,5 @@
+// Reviewed sequencing header units and presentation-owned export guards; native result disclosure and original export payload unchanged.
+// Reviewed guide-overlay permission disabled/reason only; native result disclosure and export branches unchanged.
 // Reviewed feasible-empty and codon coefficient explanatory text only; original native result disclosure/export branches unchanged.
 // Reviewed guide selected-row declared site-start display and lazy native record;
 // exercised original full/component disclosures and raw export are unchanged.
@@ -6,6 +8,7 @@
 // Reviewed two input-only additions: sequencing and breeding fields receive same
 // original guarded update delegate. Result/model/export JSX unchanged.
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -51,7 +54,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // callback only; result/solver model/export expressions remain unchanged.
 // Reviewed metabolic/knockout input component imports and guarded callback
 // insertions only; result disclosure, solver models and exports unchanged.
-const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'920c2145b3308d06f0e0d8f0f6e8d37d237cf59e'};
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'97619c50864aa5cadb32eb130302c004f5fb735a'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
@@ -63,22 +66,24 @@ async function fixture(panel,run,{partKey=panel==='ResearchPanel'?'reads':'cover
  const full=details.filter(node=>source.slice(node.start,node.end).includes(panel==='ResearchPanel'?'Full run output':'Full result and solver model'));
  const parts=details.filter(node=>source.slice(node.start,node.end).includes('value={result[k]}'));assert.equal(full.length,1);assert.equal(parts.length,1);
  const exportButton=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='button'&&node.openingElement.attributes.some(attribute=>attribute.name?.name==='aria-label'&&attribute.value?.value===(panel==='ResearchPanel'?'Export research result':'Export solution')));assert.equal(exportButton.length,1);const exportHandler=exportButton[0].openingElement.attributes.find(attribute=>attribute.name?.name==='onClick').value.expression;
+ const dispatchParts=panel==='OptimizationPanel'?nodes.filter(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>['dispatchOwner','ownsDispatch'].includes(item.id?.name))||node.type==='ExpressionStatement'&&node.expression.type==='CallExpression'&&node.expression.callee.name==='useInsertionEffect'&&source.slice(node.start,node.end).includes('committedDispatch.current')):[];if(panel==='OptimizationPanel')assert.equal(dispatchParts.length,3,'Actual dispatch owner/effect/predicate required');const dispatchSource=dispatchParts.map(node=>source.slice(node.start,node.end)).join('\n');
  const key='__toolResultDisclosure'+(++serial),host=createMountedNativeHost(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT,counters=new WeakMap(),exports=[];
  const original={status:'completed',source:{workspaceId:'SIMULATED-A',revision:'r1',strand:'+',domain:'working',genome:'custom',chrom:'SIMULATED'},[partKey]:[{id:'original-row',literal:'ACGT',positions:[0,1,2,3]}],tail:{retained:true}};
  let result=original,root;const mark=value=>{counters.set(value,0);if(value[partKey])counters.set(value[partKey],0);return value;};mark(result);
  // Source-local delegation counts only exact builder identities. Native JSON
  // and renderer serialization are untouched; no toJSON side effects or mocks.
  globalThis[key]={native:host.create,stringify(value,...args){if(counters.has(value))counters.set(value,counters.get(value)+1);return JSON.stringify(value,...args);},download:(name,raw)=>exports.push({name,raw})};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const verifiedActor=createVerifiedToolActor('disclosure-'+key);
  try{
   const childSource=(await readFile(new URL('../src/ToolResultDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href));
   const originalChild=Buffer.from((await readFile(new URL('../src/ToolResultDisclosure.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${originalChild.length}\0`).update(originalChild).digest('hex'),'41a2d466980975bfcc2f9b8c496c6b4efe325431');
   const prefix=`const native=globalThis[${JSON.stringify(key)}].native;const JSON={stringify:(...args)=>globalThis[${JSON.stringify(key)}].stringify(...args)};`;const childCode=(await transform(prefix+childSource,{loader:'jsx',format:'esm',jsxFactory:'native'})).code,childURL='data:text/javascript;base64,'+Buffer.from(childCode).toString('base64');
-  const body=`import ToolResultDisclosure from ${JSON.stringify(childURL)};import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};const native=globalThis[${JSON.stringify(key)}].native;const JSON={stringify:(...args)=>globalThis[${JSON.stringify(key)}].stringify(...args)};const download=(...args)=>globalThis[${JSON.stringify(key)}].download(...args);export default function View({result}){const k=${JSON.stringify(partKey)},kind='SIMULATED-tool',runManifest={module:kind,inputs:{declared:true},id:'original-run'},resultInput={declared:true},readOnly=false,historical={input:{declared:true}};return <>${source.slice(parts[0].start,parts[0].end)}${source.slice(full[0].start,full[0].end)}<button onClick={${source.slice(exportHandler.start,exportHandler.end)}}>Actual export</button></>;}`;
+  const body=`import ToolResultDisclosure from ${JSON.stringify(childURL)};import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {workspaceFieldStore} from ${JSON.stringify(new URL('../src/workspace-field-owner.js',import.meta.url).href)};const {useMemo,useRef,useInsertionEffect}=React;const native=globalThis[${JSON.stringify(key)}].native;const JSON={stringify:(...args)=>globalThis[${JSON.stringify(key)}].stringify(...args)};const download=(...args)=>globalThis[${JSON.stringify(key)}].download(...args);export default function View({result}){const k=${JSON.stringify(partKey)},kind='SIMULATED-tool',runManifest={module:kind,inputs:{declared:true},id:'original-run'},resultInput={declared:true},readOnly=false,historical={input:{declared:true}},actorEpoch=workspaceFieldStore.actorVersion(),workspaceId='SIMULATED-A',panelScope='optimization';${dispatchSource}return <>${source.slice(parts[0].start,parts[0].end)}${source.slice(full[0].start,full[0].end)}<button onClick={${source.slice(exportHandler.start,exportHandler.end)}}>Actual export</button></>;}`;
   const {code}=await transform(body,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default,canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async value=>{result=value;mark(value);await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View,{result}))));};await render(original);
   const current=()=>host.snapshot().children,detail=label=>current().find(node=>node.type==='details'&&text(node).startsWith(label)),toggle=async(label,open)=>{const node=detail(label);assert.ok(node);assert.equal(typeof node.props.onToggle,'function','Actual disclosure must own native toggle state');const target={open};await act(async()=>node.props.onToggle({target,currentTarget:target}));};
   await run({original,partKey,fullLabel:panel==='ResearchPanel'?'Full run output':'Full result and solver model',partLabel:partKey[0].toUpperCase()+partKey.slice(1),current,detail,toggle,render,count:value=>counters.get(value),exports,unmount:async()=>{await act(async()=>root.unmount());root=null;},export:async()=>{await act(async()=>current().find(node=>node.type==='button'&&text(node)==='Actual export').props.onClick());}});
- }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+ }finally{if(root)await act(async()=>root.unmount());verifiedActor.retire();delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 for(const panel of ['ResearchPanel','OptimizationPanel']){
  test(`${panel} closed full and closed component disclosures perform zero JSON builder work`,()=>fixture(panel,async f=>{assert.equal(f.count(f.original),0,'Closed full result must not serialize');assert.equal(f.count(f.original[f.partKey]),0,'Closed component must not serialize');await f.render(f.original);assert.equal(f.count(f.original),0);assert.equal(f.count(f.original[f.partKey]),0);}));
