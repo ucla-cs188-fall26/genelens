@@ -1,0 +1,40 @@
+﻿MENU15 RESIZE CLICK/TAP ALTERNATIVE PROPOSAL,2026-10-27
+
+Original WindowResize already implements handle-only drag,pointer capture,
+preview/cancel restoration,guarded keyboard arrows/Shift steps,viewport/anchor
+clamping and captured onResize persistence. Its onClick only stops propagation;
+there is no generic click/tap alternative for lens/context/dialog dimensions.
+Actual original persisted-resizer/React fixture reused (not a second implementation)
+RED1: click/tap numeric width alternative is absent,288.0153ms total. No production
+edit yet. tests/window-resize-click-alternative-mounted.test.js preserves existing
+geometry/persistence oracle and stages '-' then Cancel once controls exist.
+
+NARROW COHERENT IMPLEMENTATION PROPOSED
+Click/tap/keyboard activation of SAME resize handle opens one small nonmodal size
+entry surface,staged Width(pixels)/Height(pixels),Apply size andCancel. Reuse original
+apply() geometry/clamps and original onResize callback exactly once only onvalid
+explicit Apply;typing/Cancel do not alter panel styles or local persistence. Empty,
+'-',fractional/nonfinite/incomplete values stayraw and show nearby validation.
+No scientific inputs,server writes,new source caps or performance thresholds.
+
+Use original resetKey+actual handle+actual parent panel identity as current owner;
+retain captured onResize callback from opening. Actor/workspace/layout reset,parent
+replacement,unmount or stale/ABA callbacks retire entry without changing new panel.
+A drag release must suppress opening sizeentry from its follow-up click; keyboard
+activation must remain usable. The opener stays the actual Resize handle. Escape
+closes only sizeentry and restores current visible opener;Cancel likewise. No blind
+focus restoration onto replacement/retired workspace or newer user focus intent.
+
+Do NOT use WorkspaceModal recursively: that component itself includes WindowResize.
+Use a measured,viewport-clamped nonmodal popover with its own contained wheel/input
+ownership,internal scrolling and bounded available-size layout. It must work inside
+an existing modal without overwriting modal focus/escape ownership; native text/IME
+and modifier shortcuts remain native. Preserve current pointer and keyboard resize
+semantics/cancellation. Test real click/keyboard then invalid/valid/Cancel/Escape,
+exact once persistence,drag-click suppression,parent/owner ABA,viewport clamping,
+listener cleanup and no camera/DNA effect. Original restoration/resize/source tests
+remain unchanged; native placement/touch/focus requires root lease after source.
+
+No App edits or heavy/browser/server/Python run during root native-j freeze. Parent
+owns integration and native lease; this is a reviewable source design plus genuine
+RED,not a green implementation or fullMENU15 acceptance.
