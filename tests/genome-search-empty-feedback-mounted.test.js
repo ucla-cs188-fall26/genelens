@@ -29,7 +29,7 @@ async function fixture(run){
  try{
   const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const Search=()=>null,Loader2=()=>null;':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
   source=source.replace('export default function GenomeSearch','function GenomeSearch');
-  source+=`\nconst {locationPreview,locationPreviewIssue,workspaceLocationContext,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useRef,useEffect}=React;
+  source+=`\nconst {locationPreview,locationPreviewIssue,workspaceLocationContext,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useEffect}=React;
  export function Mounted({assembly='SIMULATED',metadata=null}){
  const state={genome:assembly,chrom:'chr1',browsingReference:true},shownView={center:50,span:100},activeStrand='+',sceneLevel='sequence',historyIndex=null,chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
  ${names.map(name=>'const '+slice(declarations.get(name))+';').join('\n')}
