@@ -1,0 +1,12 @@
+V5 guide controls integration, 2026-10-27
+
+Integrated owned guide-length drafts (2bd8f064), actual two-layout browser author (5b22e46b), declared guide site-start presentation (67269668), and its native browser author (7dfb36a3). App review: forwards existing settings source owner/currentness only; original Canvas registration, recovery and callbacks unchanged. Reviewed source pin refreshed accordingly.
+
+Root focused guide-length, settings, short-toolbar and bounded classifier observation cohort: 77 tests, 77 PASS, 0 fail/skip/cancel/todo, 1449.2489ms. Evidence D:/BioLens-Verification-Archive/audits/v5-guide-length-observer-root-20261027.txt.
+Root guide-result, provenance, source, disclosure and original Canvas lifecycle cohort: 39 tests, 39 PASS, 0 fail/skip/cancel/todo, 2498.3001ms. Evidence D:/BioLens-Verification-Archive/audits/v5-guide-result-owner-root-20261027.txt.
+
+Guide length remains local until valid explicit Enter (15-35 integer bases); Escape restores. Guide coordinate text interprets only declared site-start coordinates, including zero, without converting a minus-strand site start into a guide start or granting source/3D authority. Native raw records remain lazily disclosed.
+
+The latest original full134 remains FAILED: 6715/6717 PASS, 95935.2804ms. Original 23770-marker classifier exceeded its unchanged deadline; short-scene fixture lacked newly forwarded pin owner. The latter fixture now binds and asserts actual owner identity and passes focused checks. Classifier success import/stage observations are optional bounded diagnostics, not a timeout fix or normal cold acceptance. Earlier diagnostic isolated classifier pass is not proof that full-load recurrence is resolved.
+
+New guide browser authors and repaired original public classifier browser author are integrated but UNRUN at this checkpoint. Original full26-family/18-mode objective and remaining physical/device/science/resource/performance gates remain active.
