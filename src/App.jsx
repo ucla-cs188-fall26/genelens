@@ -1,3 +1,4 @@
+import {resolveSceneLevel} from '../shared/scene-level.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import {useNavigationPreferences,NavigationPreferencesContext,NavigationViewAdmissionContext} from './navigation-preferences.js';
 import React, {
@@ -538,7 +539,7 @@ export default function App() {
   const historyPresentationOwner=useMemo(()=>({}),[authIdentity.current,user?.id,work?.id,loadGeneration.current]);
   const [historyPresentation,setHistoryPresentation]=useState(null);
   const shownPanel = historyPresentation?.owner===historyPresentationOwner&&historyPresentation.isCurrent()?"history":scientificTaskPanel?.owner===scientificTaskOwner&&scientificTaskPanel.isCurrent()?scientificTaskPanel.panel:historyIndex === null ? panel : state.view.panel || "explore";
-  const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
+  const sceneLevel = resolveSceneLevel(shownView);
   const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
   const sceneState = useMemo(()=>{

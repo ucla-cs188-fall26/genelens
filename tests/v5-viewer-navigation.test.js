@@ -1,3 +1,4 @@
+import {resolveSceneLevel} from '../shared/scene-level.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera} from 'three';
@@ -27,3 +28,6 @@ test('zoom anchors and bounds retain explicit 1.15 and 10 percent contracts',()=
  assert.equal(keyboardViewIntent({key:'ArrowUp',view,anchor:Infinity}).view.center,500);
 });
 test('a visible vertical genomic axis reports missing horizontal component and offers vertical pan orbit and head-on reset',()=>{const projection=[{coordinate:400,x:0,y:-1},{coordinate:600,x:0,y:1}],result=keyboardViewIntent({key:'ArrowRight',view,projection});assert.equal(result.status,'unavailable');assert.match(result.reason,/No horizontal genomic component/);assert.match(result.reason,/Pan vertically, orbit, or reset/);assert.doesNotMatch(result.reason,/edge-on/);});
+
+
+test('shared displayed context retains original explicit atlas priority and large-span legacy chromosome fallback',()=>{for(const [input,level]of [[{sceneLevel:'genome',span:72},'genome'],[{sceneLevel:'chromosome',span:72},'chromosome'],[{sceneLevel:'sequence',span:5000000},'chromosome'],[{span:5000000},'chromosome'],[{span:4999999},'sequence']])assert.equal(resolveSceneLevel(input),level);});

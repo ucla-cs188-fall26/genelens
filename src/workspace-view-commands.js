@@ -1,3 +1,4 @@
+import {resolveSceneLevel} from '../shared/scene-level.js';
 import {splitPresentation} from '../shared/layout-preferences.js';
 import {localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
@@ -32,7 +33,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
       if (navigationPreviewRef.current) viewDirty.current = true;
       observeView(v,viewRef.current);viewRef.current = v; setView(v); return;
     }
-    if (p.sceneLevel && p.sceneLevel !== viewRef.current.sceneLevel) v.camera = null;
+    if (p.sceneLevel && resolveSceneLevel(v) !== resolveSceneLevel(viewRef.current)) v.camera = null;
     const chr = chromosomes.find((c) => c.name === state.chrom);
     v.span = Math.max(12, Math.min(4e9, v.span));
     v.center = state.genome==='custom'?customBounds(v).center:Math.max(
@@ -88,7 +89,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
                             if(!owns())return;
                             const size=state.genome==='custom'?state.sequence.length:chromosomes.find(c=>c.name===state.chrom)?.size;
                             const bounded=state.genome==='custom'?([span,center].every(Number.isFinite)?customBounds({span,center}):null):boundGenomicPinchView({span,center},{start:0,end:size||1e12});if(!bounded)return;
-                            const next={...bounded,...(camera!==undefined?{camera}:{}),sceneLevel:options.preserveSceneLevel?(shownView.sceneLevel||'sequence'):bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
+                            const next={...bounded,...(camera!==undefined?{camera}:{}),sceneLevel:options.preserveSceneLevel?resolveSceneLevel(shownView):bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
                             if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
                           }
   async function pinchChromosome(c,center){
