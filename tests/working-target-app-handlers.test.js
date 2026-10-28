@@ -1,3 +1,4 @@
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import test from 'node:test';
 import {retireDocumentOpenRead} from '../src/document-open-read.js';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ const bodies=transport.slice(transport.indexOf('  function accept(w) {'),transpo
 function fixture(chosenRange={start:2,end:4}){
  const initial=initialState(),load={id:'load',type:'load',revision:1,userId:'u',payload:{genome:'hg38',chrom:'chrA',start:1000,sequence:'ACGTACGTACGT',source:'UCSC'}};
  let work={id:'work',owner:'u',initial,state:applyAction(initial,load),events:[load],revision:1},range={...chosenRange},selected={kind:'Selection',start:1000+range.start,end:1000+range.end},notice;const actions=[];
- const env={retireDocumentOpenRead,documentOpenRead:{current:null},work,user:{id:'u'},state:work.state,range,selected,historyIndex:null,draftPending:false,workingTargets:{current:new Map()},workRef:{current:work},committedDraftAcceptance:{current:{historyIndex:null}},statusIdentity:{current:{workspaceId:'work',userId:'u'}},loadGeneration:{current:1},navigationPreviewRef:{current:null},viewRef:{current:work.state.view},viewDirty:{current:false},gestureSamples:{current:[]},viewTimer:{current:null},recoveryJournal:{acknowledgeResolutions:()=>false},viewAcknowledged:()=>false,applyAction,mapSelectionAfterEdit,browsingState,captureWorkingTarget,advanceWorkingTarget,resolveWorkingTarget,resolveResultNavigation:()=>({kind:'local-frame',view:{center:1006,span:36}})};
+ const env={declaredSourceVersion,retireDocumentOpenRead,documentOpenRead:{current:null},work,user:{id:'u'},state:work.state,range,selected,historyIndex:null,draftPending:false,workingTargets:{current:new Map()},workRef:{current:work},committedDraftAcceptance:{current:{historyIndex:null}},statusIdentity:{current:{workspaceId:'work',userId:'u'}},loadGeneration:{current:1},navigationPreviewRef:{current:null},viewRef:{current:work.state.view},viewDirty:{current:false},gestureSamples:{current:[]},viewTimer:{current:null},recoveryJournal:{acknowledgeResolutions:()=>false},viewAcknowledged:()=>false,applyAction,mapSelectionAfterEdit,browsingState,captureWorkingTarget,advanceWorkingTarget,resolveWorkingTarget,resolveResultNavigation:()=>({kind:'local-frame',view:{center:1006,span:36}})};
  // Original target-mapping fixtures model ordinary accepted ACKs, with no native
  // source producer. The real producer/transport composition has its own tests.
  env.publicationOwner=undefined;
