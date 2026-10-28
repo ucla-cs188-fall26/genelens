@@ -7,7 +7,10 @@ import {prepareCustomGeneOverviewWork} from '../shared/custom-gene-overview-work
 import {createProjectionWorkScope} from '../shared/projection-work.js';
 
 const own=Object.getOwnPropertyDescriptor;
-const fields=['label','error','truncated','completeness','mappingStatus','featureType','sourceRecordId','mappedSegments','overlays','features','scope','sourceScope','anchor','reference','sequence','sequenceRevision','start','end','browsingReference'];
+const fields=['label','error','truncated','completeness','complete','viewportCoverage','partial','mappingStatus','featureType','sourceRecordId','mappedSegments','overlays','features','scope','sourceScope','anchor','reference','sequence','sequenceRevision','start','end','browsingReference'];
+const publishedOverviews=new WeakMap();
+/** Only the controlled native producer can publish this currentness receipt. */
+export function readOwnedCustomGeneOverview(overview,scope){const record=publishedOverviews.get(overview);return record?.scope===scope&&record.receipt.isCurrent()?record.receipt:null;}
 const prototypeFields=[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].flatMap(object=>fields.map(key=>({object,key,before:own(object,key)})));
 const methods=[[Object,['assign']],[Math,['floor','imul','abs']],[String.prototype,['toLowerCase','charCodeAt']],[Array.prototype,['slice']],[Map.prototype,['has','size']]].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
 const abort=()=>new DOMException('Working gene overview source retired.','AbortError');
@@ -54,7 +57,7 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
    if(mapped)for(const piece of mapped){await step('working-overview-piece-census');pieceKeys=sum(pieceKeys,Reflect.ownKeys(Object(piece)).length);}
    keys=sum(keys,integer(count*(featureKeys+24)),pieceKeys);identityUnits=sum(identityUnits,integer(count*sum(units(track.id),units(feature.sourceRecordId||feature.id),128)));
   }
-  const retainedRows=sum(integer(32*rows),keys,integer(16*tracks.length),2080),retainedBytes=sum(integer(1536*rows),integer(64*keys),integer(4*identityUnits),integer(4*warningUnits),integer(512*tracks.length),69632);
+  const retainedRows=sum(integer(32*rows),keys,integer(16*tracks.length),2080,64),retainedBytes=sum(integer(1536*rows),integer(64*keys),integer(4*identityUnits),integer(4*warningUnits),integer(512*tracks.length),69632,2048);
   derived=await reserve({readers:0,transientBytes:sum(retainedBytes,integer(16*D*H),integer(8*identityUnits),integer(64*keys),integer(1024*rows)),retainedBytes,rowSlots:sum(retainedRows,integer(48*rows),integer(4*sourceRows)),keySlots:sum(integer(2*keys),integer(24*rows),128)});
   check();const work=prepareCustomGeneOverviewWork(state,canonical,tracks,{},createProjectionWorkScope({workQuantum,isCurrent:current}));let output;
   try{for(;;){check();const next=work.next();check();if(next.done){output=next.value;break;}await wait(schedule(next.value),controller.signal);}}finally{work.return();}
@@ -63,6 +66,7 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
   pin=derived.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});finish(derived);derived=null;finish(census);census=null;finish(enumeration);enumeration=null;finish(control);control=null;
   let live=true;const heldPin=pin;pin=null;
   const result=Object.freeze({...output,isCurrent:()=>live&&current(),release(){if(!live)return;live=false;signal?.removeEventListener('abort',stop);support.retirementSignal.removeEventListener('abort',stop);heldPin.release();for(const item of imports)item.release();support.release();}});
-  if(!result.isCurrent()){result.release();throw abort();}transferred=true;return result;
+  if(!result.isCurrent()){result.release();throw abort();}
+  publishedOverviews.set(output.overview,{scope,receipt:Object.freeze({isCurrent:result.isCurrent,sourceCompleteness:output.overview.sourceCompleteness,counts:output.overview.counts,completeFragments:output.completeGenes.length,displayedFragments:output.overview.genes.length})});transferred=true;return result;
  }finally{pin?.release();finish(derived);finish(census);finish(enumeration);finish(control);if(!transferred){signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);for(const item of imports)item.release();support?.release();}}
 }

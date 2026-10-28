@@ -5,7 +5,7 @@ import {createEvidenceResourceGovernor} from '../shared/evidence-resource-govern
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
-import {prepareOwnedCustomGeneOverview} from '../src/owned-custom-gene-overview.js';
+import {prepareOwnedCustomGeneOverview,readOwnedCustomGeneOverview} from '../src/owned-custom-gene-overview.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import {parseImport} from '../shared/import-format.js';
 import {partitionImportedRecords} from '../shared/import-source-context.js';
@@ -78,4 +78,9 @@ test('actual App overview presentation never falls back for a pending or refused
  const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),token='const workingGeneOverview=',start=source.indexOf(token),end=source.indexOf(';',start);assert.ok(start>=0&&end>start);const evaluate=new Function('useMemo','sceneLevel','ownedWorkingOverviewCandidate','ownedWorkingOverview','sceneState','customGeneOverview','return ('+source.slice(start+token.length,end)+');'),input=state([{id:'one',start:101,end:104}]);
  for(const status of ['pending','unavailable'])for(const sourceAdmitted of [false,true])assert.equal(evaluate(callback=>callback(),'chromosome',true,{status,sourceAdmitted,overview:null},input,()=>assert.fail('native source status must not trigger original construction')),null);
  let called=0;assert.equal(evaluate(callback=>callback(),'chromosome',false,{status:'unavailable',sourceAdmitted:false,overview:null},input,()=>{called++;return 'original unknown origin';}),'original unknown origin');assert.equal(called,1);
+});
+
+
+test('only current native overview exposes immutable source completeness, including empty partial inputs',async()=>{
+ const f=fixture();let result;try{const raw=state([]);raw.tracks[0].completeness={complete:false};const workspace=await native(f,raw);result=await prepareOwnedCustomGeneOverview(workspace,{scope:f.scope,isCurrent:()=>true,schedule:()=>Promise.resolve()});const receipt=readOwnedCustomGeneOverview(result.overview,f.scope);assert.equal(receipt.isCurrent(),true);assert.equal(receipt.sourceCompleteness.status,'partial');assert.equal(receipt.sourceCompleteness.enabledGeneTracks,1);assert.equal(receipt.sourceCompleteness.suppliedRecords,0);assert.equal(receipt.completeFragments,0);assert.equal(Object.isFrozen(receipt),true);assert.equal(Object.isFrozen(receipt.sourceCompleteness),true);assert.equal(readOwnedCustomGeneOverview({...result.overview},f.scope),null);assert.equal(readOwnedCustomGeneOverview(result.overview,{...f.scope}),null);f.owner.forgetCurrent();assert.equal(receipt.isCurrent(),false);assert.equal(readOwnedCustomGeneOverview(result.overview,f.scope),null);result.release();result=null;assert.deepEqual(f.governor.diagnostics().used,zero);}finally{result?.release();f.owner.retire();f.governor.dispose();}
 });

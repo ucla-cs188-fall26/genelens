@@ -28,3 +28,20 @@ test('cooperative metadata copying can retire without mutating the original feat
  let live=true;const feature={id:'wide',start:101,end:110,...Object.fromEntries(Array.from({length:500},(_,i)=>['unknown'+i,i]))},input=state([{id:'wide',kind:'genes',features:[feature]}]),before=structuredClone(input),work=workFor(input,{},createProjectionWorkScope({workQuantum:5,isCurrent:()=>live}));
  let next;do{next=work.next();assert.equal(next.done,false);}while(next.value.phase!=='working-gene-metadata');live=false;assert.throws(()=>work.next(),{name:'AbortError'});assert.deepEqual(input,before);
 });
+
+test('source completeness retains empty partial and unavailable gene tracks separately from geometry limits',()=>{
+ const cases=[
+  [{id:'empty',kind:'genes',features:[],completeness:{complete:false}},'partial',1,0],
+  [{id:'empty',kind:'genes',features:[],viewportCoverage:{partial:true}},'partial',1,0],
+  [{id:'empty',kind:'genes',features:[],status:'unavailable'},'unavailable',0,1],
+  [{id:'empty',kind:'genes',features:[],completeness:{complete:true}},'complete',0,0],
+ ];
+ for(const [track,status,partialTracks,unavailableTracks]of cases){const input=state([track]),before=structuredClone(input),actual=run(workFor(input)).value.overview;assert.deepEqual(actual,customGeneOverview(input));assert.equal(actual.sourceCompleteness?.status,status);assert.equal(actual.sourceCompleteness.complete,status==='complete');assert.equal(actual.sourceCompleteness.enabledGeneTracks,1);assert.equal(actual.sourceCompleteness.partialGeneTracks,partialTracks);assert.equal(actual.sourceCompleteness.unavailableGeneTracks,unavailableTracks);assert.equal(actual.sourceCompleteness.suppliedRecords,0);assert.equal(actual.truncated,status!=='complete');assert.equal(actual.sources.length,1);assert.deepEqual(input,before);}
+ const many=state([{id:'many',kind:'genes',features:Array.from({length:4001},(_,i)=>({id:String(i),start:101,end:102}))}]);const overview=run(workFor(many)).value.overview;assert.equal(overview.truncated,true);assert.equal(overview.sourceCompleteness.complete,true);assert.equal(overview.sourceCompleteness.suppliedRecords,4001);assert.equal(overview.counts.omittedFragments,1);
+ const hidden=state([{id:'hidden',kind:'genes',features:[],status:'unavailable'},{id:'known',kind:'genes',features:[]}]);hidden.overlays.hidden=false;assert.equal(run(workFor(hidden)).value.overview.sourceCompleteness.status,'complete');
+});
+
+
+test('source completeness distinguishes missing sources, mixed failures and scoped undisplayed records',()=>{
+ for(const [input,status,enabled]of [[state([]),'unavailable',0],[state([{id:'bad',kind:'genes',status:'failed',features:[]},{id:'known',kind:'genes',features:[]}]),'partial',2],[state([{id:'foreign',kind:'genes',features:[{id:'x',start:101,end:103,chrom:'other'}]}]),'partial',1]]){const actual=run(workFor(input)).value.overview;assert.deepEqual(actual,customGeneOverview(input));assert.equal(actual.sourceCompleteness.status,status);assert.equal(actual.sourceCompleteness.complete,false);assert.equal(actual.sourceCompleteness.enabledGeneTracks,enabled);assert.equal(actual.sourceCompleteness.scope,'current-supplied-gene-annotations');}
+});
