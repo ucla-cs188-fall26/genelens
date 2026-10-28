@@ -1,3 +1,5 @@
 V5 original-record coordinate root integration, 2026-10-27
 Source a39826aa uses human coordinates only for original records carrying the matching declared canonical source coordinate contract. Unknown conventions retain supplied original values and are explicitly uninterpreted. This display contract does not grant scientific/currentness authority. Original JSON/export and private lifetime checks remain unchanged.
 Four scoped test files passed25 tests, zero failed/skipped/cancelled, 502.6121 ms, including original16384-occurrence pagination/export/private source lifetime proofs. Native author7dce2791 integrated, not yet run. Qualified V5.60 integrated as ed2754d2. Full V5 remains incomplete.
+
+Actual original-record native2layouts subsequentlyPASS in v5-remote-boundary-native-20261027-a; exportJSONdeep equality and unknown coordinate conventions retained.
