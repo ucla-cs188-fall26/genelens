@@ -27,6 +27,7 @@ app.post("/api/workspaces", authorize, async (req, res) => {
 app.get("/api/workspaces/:id", authorize, (req, res) =>
   durableReads.detail(req,res),
 );
+app.get('/api/workspaces/:id/event',authorize,(req,res)=>durableReads.event(req,res));
 app.get("/api/workspaces/:id/invite", authorize, (req,res)=>durableReads.invitation(req,res));
 app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
   const w = workspace(req);

@@ -39,6 +39,20 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     if(status===503)res.setHeader?.('Retry-After','1');
     res.status(status);return sendWorkspaceJSON(res,{error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});
   }
+  async function event(req,res){
+    // JSON string identity preserves every originally accepted UTF16 event ID,
+    // including lone surrogates which a direct URLSearchParams value replaces.
+    let identity,parentRevision;
+    try{const text=req.query?.identity,parent=req.query?.parentRevision;if(typeof text!=='string'||typeof parent!=='string'||! /^(?:0|[1-9]\d*)$/.test(parent))throw Error();identity=JSON.parse(text);parentRevision=Number(parent);if(typeof identity!=='string'||!identity||identity.length>80||!Number.isSafeInteger(parentRevision)||parentRevision<0||parentRevision>=Number.MAX_SAFE_INTEGER)throw Error();}
+    catch{return sendActionAckJSON(res.status(400),{error:'A canonical event identity and parent revision are required.'});}
+    const result=await httpObservation(req,res,req.params.id,{project:w=>{const value=Array.isArray(w.events)?w.events.find(item=>item.id===identity):null;return value?{event:value,revision:value.revision}:null;}});
+    if(res.destroyed||res.writableEnded)return;
+    const status=finalStatus(req,result);
+    if(status!==200){if(status===503)res.setHeader?.('Retry-After','1');return sendActionAckJSON(res.status(status),{error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});}
+    if(!result.workspace)return sendActionAckJSON(res.status(404),{error:'Saved workspace event not found.'});
+    if(result.workspace.revision!==parentRevision+1)return sendActionAckJSON(res.status(409),{error:'Saved event does not follow the requested source parent.'});
+    return sendActionAckJSON(res,result.workspace);
+  }
   async function error(req,res,status,message,{conflictId}={}){
     const result=await httpObservation(req,res,req.params.id);if(res.destroyed||res.writableEnded)return;
     const body={error:message};if(finalStatus(req,result)===200){body.workspace=result.workspace;const conflict=conflictId?result.workspace.conflicts?.find(item=>item.id===conflictId):null;if(conflict)body.conflict=conflict;}
@@ -52,6 +66,6 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     if(result.workspace.owner!==result.owner.userId||getDatabase().workspaces[result.owner.id]?.owner!==result.owner.userId)return res.status(403).json({error:'Only the owner can read invitations.'});
     return res.json({invite:result.workspace.invite,role:result.workspace.role});
   }
-  return {capture,authority,admitted,observe,list,detail,error,invitation};
+  return {capture,authority,admitted,observe,list,detail,event,error,invitation};
 }
-import {sendWorkspaceJSON} from './workspace-json-publication.js';
+import {sendWorkspaceJSON,sendActionAckJSON} from './workspace-json-publication.js';

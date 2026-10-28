@@ -28,7 +28,7 @@ test('installed legacy import retains historical tombstones but rejects malforme
 });
 
 test('collection/import installers retain invitation read route and auth/join limiter identities',()=>{
- const f=fixture();assert.deepEqual(f.routes.map(r=>r.method+' '+r.path),['get /api/workspaces','post /api/workspaces','get /api/workspaces/:id','get /api/workspaces/:id/invite','post /api/workspaces/:id/invite','post /api/join','post /api/workspaces/:id/import-tracks','post /api/workspaces/import','post /api/workspaces/:id/copy']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.equal(f.routes[5].handlers[1],f.limited);assert.deepEqual(f.calls,[]);
+ const f=fixture();assert.deepEqual(f.routes.map(r=>r.method+' '+r.path),['get /api/workspaces','post /api/workspaces','get /api/workspaces/:id','get /api/workspaces/:id/event','get /api/workspaces/:id/invite','post /api/workspaces/:id/invite','post /api/join','post /api/workspaces/:id/import-tracks','post /api/workspaces/import','post /api/workspaces/:id/copy']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.equal(f.routes.find(route=>route.path==='/api/join').handlers[1],f.limited);assert.deepEqual(f.calls,[]);
 });
 
 test('actual list/join routes read live replacement database and preserve membership filtering, sort and public users',async()=>{
