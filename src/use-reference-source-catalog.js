@@ -1,4 +1,4 @@
-import {useEffect,useInsertionEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useCallback,useInsertionEffect,useMemo,useRef,useState} from 'react';
 import {api} from './api.js';
 import {freezeEvidenceDependencyCatalog} from '../shared/evidence-dependency-source-receipt.js';
 const EMPTY=[];
@@ -19,5 +19,6 @@ export function useReferenceSourceCatalog({actorId,sessionToken,isCurrent,source
   return()=>{stopped=true;controller.abort();};
  },[owner,allowed]);
  const active=allowed&&result?.owner===owner?result:{status:allowed?'loading':'unavailable',catalog:EMPTY,error:null};
- return {...active,retry:()=>{if(committed.current===owner&&(!isCurrent||isCurrent()))setRetry(value=>value+1);}};
+ const retryCatalog=useCallback(()=>{if(committed.current===owner&&(!isCurrent||isCurrent()))setRetry(value=>value+1);},[owner,isCurrent]);
+ return {...active,retry:retryCatalog};
 }
