@@ -1,0 +1,34 @@
+Root native-k and typed ACK source integration — 2026-10-27
+
+Source b43caf73, fresh production build34.10s PASS, chunk warning retained.
+Native-k terminal8PASS0FAIL/skip/flaky,17.2s, original deadlines,oneworker,
+zeroretries and actual native GPU/real isolated server. No source edits or
+parallel heavy verification during this native run.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-human-native-20261027-k/report.json
+and artifacts; build log v5-root-human-build-20261027-k.txt.
+
+Actual original4 expert-offset raw-draft journeys (+/- strand in2layouts) PASS
+with all original target/feedback/close/review/one-original-insertion assertions.
+Actual new2 human-default journeys PASS: first/last target conversion, dirty
+mode protection, machine-coordinate disclosure, explicit after-last insertion
+review, expert preference survives reload, no edit/scientific job or DNA change.
+Actual pending Return2cases PASS original44px physical bounds/hit criteria at390px.
+This validates92dcb47d's CSS cascade correction; failednative-i/j remain retained.
+
+After native-k completed, root reviewed/integrated typed ACK source chain:
+6969bef1,6bb07ad4,478d069a,5db4f399.
+Includes exact native VIEW and plain inspection SELECTION source construction,
+same-current-request socket echo ownership, lost HTTP reply savedGET convergence
+without duplicatePOST, persistent payload and generated-branch accounting.
+Root review requested explicit original200-unit String(name) retained-output
+bound and shape validation before ownership transfer;5db4f399 supplies both.
+No new label limit was introduced:200units is the unchanged original reducer.
+
+Root12file typed-source/route/controller/transport/socket/customoverview cohort
+124PASS0FAIL/skip/cancel/todo,1157.979ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-typed-ack-20261027.txt.
+Typed source changes postdate native-k; they require subsequent native acceptance.
+Other ACK kinds, boundary/interval-set selections, remote socket producers,
+draft/history sources, actual HTTP readiness and visible neighboring-gene contrast
+remain open. Broad original full123 is separately running after this integration;
+no completion claim or extrapolation from the scoped passes.
