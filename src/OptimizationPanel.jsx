@@ -496,6 +496,7 @@ export default function OptimizationPanel({
                   <strong>{Number(result.objective).toFixed(4)}</strong>
                 </div>
               )}
+              {kind==='codon'&&<p className="assumption">Codon objective interpretation: supplied coefficients are preferences, not measured organism frequencies or normalized probabilities. The optimizer sums log(max(1e-9, coefficient)); omitted codons use coefficient 1. Native solver wording is retained below and in the export.</p>}
               {result.assumptions && (
                 <p className="assumption">
                   <AlertCircle size={15} />
