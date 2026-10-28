@@ -11,6 +11,7 @@ import React, {
   lazy,
   Suspense,
   useMemo,
+  useCallback,
   useSyncExternalStore,
   startTransition,
 } from "react";
