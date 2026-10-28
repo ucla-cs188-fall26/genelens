@@ -306,6 +306,7 @@ export default function App() {
     [diffFrom, setDiffFrom] = useState(0),
     [loadingTiles, setLoadingTiles] = useState(false),
     [interactionMode, rawSetInteractionMode] = useState("orbit"),
+    [highlightPlacement,setHighlightPlacement] = useState("drag"),
     [advancedEditing, rawSetAdvancedEditing] = useState(false),
     [contextMenu, rawSetContextMenu] = useState(null),
     [lensOpen, setLensOpen] = useState(false),
@@ -1048,7 +1049,7 @@ export default function App() {
     onReverseComplement:()=>{const strand=activeStrand==='+'?'-':'+';if(historyIndex!==null)setReplayView({...shownView,strand});else updateView({strand});},onToggleTheme:()=>setPresentation({theme:shownView.theme==='light'?'dark':'light'}),onToggleMotion:()=>setPresentation({reducedMotion:!shownView.reducedMotion}),
     onConventional:()=>{setDockOpen(true);setPresentation({tracksOpen:true});},
     onImmersive:()=>{try{if(!resetArrangement('immersive'))setNotice('The local arrangement could not be reset in this session.');}catch(error){setNotice(error.message);}},
-    onFeatures:()=>setModal('features'),onSceneControls:()=>setModal('scene-controls'),onWorkspaceStatus:()=>setModal('workspace-status'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,
+    onFeatures:()=>setModal('features'),onSceneControls:()=>setModal('scene-controls'),onWorkspaceStatus:()=>setModal('workspace-status'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,onHighlightClicks:()=>runLocalPresentation(()=>{chooseTool('highlight');setHighlightPlacement('clicks');}),
     onAnnotations:()=>setModal('annotations'),onActivity:()=>setModal('activity'),onTutorial:openTutorial,onHints:()=>{setHintOpen(true);setModal('workspace-hints');},
   };
   const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
@@ -1199,7 +1200,7 @@ export default function App() {
     isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&workRef.current?.owner===work?.owner&&workRef.current?.roles?.[surfaceActor]===work?.roles?.[surfaceActor]&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&!modal&&!tutorialOpen&&!noteEditor,
     captureIntent:()=>({selection:selectionIntent.capture(),modal:captureModalSession()}),isIntentCurrent:ticket=>selectionIntent.isCurrent(ticket.selection)&&isCurrentModalSession(ticket.modal),
     readAction:key=>resolveWorkspaceContextAction(key,{context:workspaceCommands.readContext(),handlers:workspaceCommands.readHandlers(),onAnnotationPrepare:()=>setDockOpen(true)}),
-    onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onProperties:()=>setPropertiesOpen(true)});
+    onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onHighlightClicks:()=>menuCallbacks.onHighlightClicks(),onProperties:()=>setPropertiesOpen(true)});
   useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
   const viewerPointer=useRef(null);
   const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
@@ -1442,7 +1443,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
@@ -1569,7 +1570,7 @@ export default function App() {
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor sequenceLength={state.sequence.length} key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                   {layout==='studio'&&modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
-                  {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
+                  {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools highlightPlacement={highlightPlacement} onHighlightPlacementChange={value=>{if(!['drag','clicks'].includes(value))return;try{runLocalPresentation(()=>setHighlightPlacement(value));}catch(error){setNotice(error.message);}}} state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
                     key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
                     color={color} onColor={setColor}
                     previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}
@@ -1690,7 +1691,7 @@ export default function App() {
           {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps} commands={workspaceCommands}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
       <StudioContextMenu position={contextMenu} rootRef={workspaceRoot} scope={contextMenuActions.scope} readAction={contextMenuActions.readAction} onClose={contextMenuActions.close} onTab={contextMenuActions.prepareTab}
         onFrame={contextMenuActions.frame} onSelect={contextMenuActions.select} onEdit={contextMenuActions.edit}
-        onAnnotate={contextMenuActions.annotate} onProperties={contextMenuActions.properties} onSearch={contextMenuActions.search}/>
+        onHighlightClicks={contextMenuActions.highlightClicks} onAnnotate={contextMenuActions.annotate} onProperties={contextMenuActions.properties} onSearch={contextMenuActions.search}/>
       <FirstVisitTutorialInvitation actorId={user.id} sessionOwner={commandSession} firstVisit={user?.newSession===true}
         dialogOpen={!!modal||tutorialOpen||!!noteEditor||!!contextMenu} inputActive={tutorialBarriers.inputActive} gestureActive={tutorialBarriers.gestureActive} composing={tutorialBarriers.composing}
         isCurrent={()=>{const barriers=tutorialBarriers.readCurrent();return authIdentity.current===commandSession&&isCommandOwnerCurrent()&&settingsSourceGuard(workRef.current)&&!barriers.inputActive&&!barriers.gestureActive&&!barriers.composing;}} onStart={openTutorial}/>

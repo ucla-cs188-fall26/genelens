@@ -9,7 +9,7 @@ function displayAvailability(mutation,range){
   const left=read(mutation),right=read(range);return left&&right?{mutation:left,range:right}:{mutation:unknownAvailability,range:unknownAvailability};
 }
 
-export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPreviewRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor, noteText, onNoteTextChange, onDiscardNote, draftStatus,selectionIntent,selectionScope,selectionToken,onReconcileSelection,mutationAvailability,rangeAvailability }) {
+export function ExactTools({ state, range, strand, mode, highlightPlacement='drag', onHighlightPlacementChange, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPreviewRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor, noteText, onNoteTextChange, onDiscardNote, draftStatus,selectionIntent,selectionScope,selectionToken,onReconcileSelection,mutationAvailability,rangeAvailability }) {
   const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
   const formRef = useRef(null), boundaryInput = useRef(null), numericEditedAt = useRef(-Infinity);
   const [localText, setLocalText] = useState("");
@@ -23,7 +23,7 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
   const separate=disjoint&&Array.isArray(state.selection.intervals)?state.selection.intervals:null;
   const knownSeparate=separate?.length>0&&separate.length<=100&&separate.every((row,index)=>Number.isSafeInteger(row.start)&&Number.isSafeInteger(row.end)&&row.start>=0&&row.end>row.start&&row.end<=state.sequence.length&&(!index||row.start>=separate[index-1].end));
   const covered=knownSeparate?separate.reduce((sum,row)=>sum+row.end-row.start,0):null,envelope=knownSeparate?{start:separate[0].start,end:separate[separate.length-1].end}:null;
-  const localIntent=useRef({}),committed=useRef(null),lifetime=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode,disjoint,availability.mutation.enabled,availability.mutation.reason,availability.range.enabled,availability.range.reason]),target=useMemo(()=>({}),[start,end,boundary,text,color,intervalText]),stamp=localIntent.current;
+  const localIntent=useRef({}),committed=useRef(null),lifetime=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode,highlightPlacement,disjoint,availability.mutation.enabled,availability.mutation.reason,availability.range.enabled,availability.range.reason]),target=useMemo(()=>({}),[start,end,boundary,text,color,intervalText]),stamp=localIntent.current;
   useInsertionEffect(()=>{const entry={lifetime,target,stamp};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
   const current=()=>committed.current?.lifetime===lifetime&&committed.current.target===target&&committed.current.stamp===stamp&&localIntent.current===stamp;
   const edit=(value,callback,convert=input=>input)=>event=>{
@@ -33,8 +33,10 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
     localIntent.current={};callback(next);
   };
   const liveOutstanding=()=>(selectionIntent?.getSelectionSnapshot?.(scope)?.length??0)>0;
+  const clickPlacement=mode==='highlight'&&highlightPlacement==='clicks';
+  function changePlacement(value,precision=false){if(!current()||!onHighlightPlacementChange)return;if(value!==highlightPlacement){localIntent.current={};onHighlightPlacementChange(value);}if(precision)setPrecisionOpen(true);}
   const saveBlocked=mode!=='pin'&&(disjoint||outstanding.length>0);
-  function save(){if(mode==='select'||!current()||!validRange||!availability.mutation.enabled||saveBlocked||liveOutstanding())return;return Promise.resolve(onAnnotation({start:start-1,end,label:text||(mode==='text'?'Note':'Highlight'),kind:mode==='text'?'text':'highlight',color,strand})).catch(onError);}
+  function save(){if(clickPlacement||mode==='select'||!current()||!validRange||!availability.mutation.enabled||saveBlocked||liveOutstanding())return;return Promise.resolve(onAnnotation({start:start-1,end,label:text||(mode==='text'?'Note':'Highlight'),kind:mode==='text'?'text':'highlight',color,strand})).catch(onError);}
   function selectExact(value){if(!current()||!availability.range.enabled||pending)return;return Promise.resolve(onRange(value)).catch(onError);}
   const receiptCurrent=token=>!!token&&readSelectionIntent(token)&&selectionIntent?.isCurrent(token)===true;
   function editCoordinate(first,event){
@@ -95,7 +97,10 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
     {!availability.mutation.enabled&&<p id={mutationReasonId} tabIndex={0}>{availability.mutation.reason}</p>}
     {!availability.range.enabled&&!sharedReason&&<p id={rangeReasonId} tabIndex={0}>{availability.range.reason}</p>}
     {availability.range.notice&&<small id={noticeId}>{availability.range.notice}</small>}
-    <p>{mode==='pin'?'Click a boundary on the DNA, or enter its number below.':mode==='select'?'Drag over the DNA to select bases. Use Precision selection for exact coordinates.':'Drag over the DNA to choose the bases for this annotation.'}</p>
+    {mode==='highlight'&&onHighlightPlacementChange&&<fieldset className="highlight-placement-choice" aria-label="Highlight placement"><legend>Choose endpoints</legend><button type="button" aria-pressed={highlightPlacement==='drag'} onClick={()=>changePlacement('drag')}>Drag to highlight</button><button type="button" aria-pressed={highlightPlacement==='clicks'} onClick={()=>changePlacement('clicks')}>Click start / click end</button></fieldset>}
+    <p>{mode==='pin'?'Click a boundary on the DNA, or enter its number below.':mode==='select'?'Drag over the DNA to select bases. Use Precision selection for exact coordinates.':mode==='highlight'&&highlightPlacement==='clicks'?'Click a start base, click an end base, then review and Save highlight. You can pan or zoom between clicks.':'Drag over the DNA to choose the bases for this annotation.'}</p>
+    {clickPlacement&&<button type="button" onClick={()=>changePlacement('drag',true)}>Enter exact coordinates</button>}
+    {!clickPlacement&&<>
     {mode!=='pin'&&<output aria-label="Selection coverage">{disjoint?(knownSeparate?`Current selection: ${separate.map(interval=>`${interval.start+1}-${interval.end}`).join(', ')}; ${covered} bases in ${separate.length} separate intervals.`:'Current separate interval bounds are unavailable.'):(validRange?`Prepared range: bases ${start}-${end}; ${end-start+1} ${end===start?'base':'bases'}.`:'Enter a valid first and last base to prepare an interval.')}</output>}
     {disjoint&&rangeDraft.current?.source===rangeSource&&validRange&&<small>Prepared range: bases {start}-{end}; {end-start+1} bases. Your current separate intervals remain selected until you confirm a contiguous interval.</small>}
     {mode === "pin" ? <>
@@ -128,6 +133,7 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
     {onDiscardNote&&<><small>Prepared note stays with this workspace, locus and tool after closing or placement. It is not a saved annotation until you place it. Use Discard prepared note to clear it.</small><small role="status">{draftStatus?.message}</small><button disabled={!text} onClick={onDiscardNote}>Discard prepared note</button></>}
     <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={edit(color,onColor)}/></label>
     {mode === "pin" ? <button disabled={!validBoundary||!availability.mutation.enabled} aria-describedby={!availability.mutation.enabled?mutationReasonId:undefined} onClick={place}>Place pin</button> : <button disabled={!validRange||saveBlocked||!availability.mutation.enabled} aria-describedby={!availability.mutation.enabled?mutationReasonId:undefined} onClick={save}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
+    </>}
     </>}
   </section>;
 }

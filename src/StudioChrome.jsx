@@ -41,8 +41,8 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   </div>;
 }
 
-export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch,scope,rootRef,readAction,onTab }) {
-  const reasonPrefix=useId(),keys=['frame','select','edit','annotate','properties','search'];
+export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onHighlightClicks, onProperties, onSearch,scope,rootRef,readAction,onTab }) {
+  const reasonPrefix=useId(),keys=['frame','select','edit','annotate','properties','search',...(typeof onHighlightClicks==='function'?['highlightClicks']:[])];
   const actions=[
     ["Frame opened DNA", Maximize2, onFrame, "Home"],
     ["Select bases", MousePointer2, onSelect, ""],
@@ -50,6 +50,7 @@ export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit
     ["Annotate selection", Tag, onAnnotate, ""],
     ["Properties", Settings2, onProperties, "N"],
     ["Find gene or location", Search, onSearch, "F3"],
+    ...(typeof onHighlightClicks==='function'?[["Highlight by two clicks",Tag,onHighlightClicks,""]]:[]),
   ];
   const availability=keys.map(key=>{if(readAction===undefined)return {enabled:true};try{const value=readAction(key);return value?.enabled===true?value:{enabled:false,disabledReason:value?.disabledReason||'This action is unavailable in the current workspace.'};}catch{return {enabled:false,disabledReason:'This action is unavailable in the current workspace.'};}});
   const menu=useContextMenuPresentation({position,scope,rootRef,onClose,onTab,labels:['Close context menu',...actions.map(([label])=>label)],callbacks:[null,...actions.map(([, ,callback])=>callback)],actionKeys:[null,...keys],readAction});

@@ -181,3 +181,9 @@
 .scene:focus-within:not(:has(:is(button,a[href],summary):focus:not(.viewer-keyboard-hint *)))>.viewer-keyboard-hint,.viewer-keyboard-hint:focus-within{display:block}
 .scene:has(input:focus,textarea:focus,select:focus,[contenteditable]:not([contenteditable="false"]):focus)>.viewer-keyboard-hint{display:none}
 .scene-with-dock>.viewer-keyboard-hint{bottom:calc(var(--sequence-dock-height,28%) + 12px)}
+/* Annotation preparation keys belong to the visibly focused preview only. */
+.highlight-status-tray:focus-visible,.scene-pin-preview:focus-visible { outline:2px solid #66dfb1; outline-offset:3px; }
+.scene-pin-preview:focus-visible::after { content:'Arrows adjust; Enter places; Escape cancels'; display:block; white-space:normal; margin-top:4px; max-width:240px; }
+.exact-tools .highlight-placement-choice { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0; padding:6px; min-width:0; border:1px solid var(--panel-border); }
+.exact-tools .highlight-placement-choice button { flex:1 1 110px; min-height:44px; white-space:normal; }
+.exact-tools .highlight-placement-choice button[aria-pressed="true"] { outline:2px solid #66dfb1; outline-offset:-2px; }

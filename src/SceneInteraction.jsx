@@ -21,7 +21,7 @@ function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3}){
 }
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome,wheelNavigation,graphicalSelection, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, highlightPlacement='drag', selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome,wheelNavigation,graphicalSelection, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -29,12 +29,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const [referenceRange,setReferenceRange]=useState(null);
   const pendingHighlight=useRef(null),highlightVisualKey=useRef(''),highlightProjectionKey=useRef('');
   const [highlightUI,setHighlightUI]=useState(null),[highlightVisual,setHighlightVisual]=useState(null);
-  const updateHighlight=useRef(()=>{}),retireHighlight=useRef(()=>{}),commitPendingHighlight=useRef(()=>{});
+  const updateHighlight=useRef(()=>{}),retireHighlight=useRef(()=>{}),commitPendingHighlight=useRef(()=>{}),highlightPreviewKey=useRef(()=>{}),pinPreviewKey=useRef(()=>{});
   const refreshSelection=useRef(()=>{}),advanceSelectionEdge=useRef(()=>{});
   const previewRef=useRef(null);
   const numericPreviewOrigin=useRef(null);
   const setPreview=value=>{const next=value?{...value,origin:value.origin??gestureOrigin()}:null;previewRef.current=next;setPreviewState(next);};
-  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,wheelNavigation,graphicalSelection,sceneLevel,readOnly,workspaceId,userId,onReferenceHighlight, onReferenceRange,readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange, chromosomes,highlightChromosomeAssembly };
+  latest.current = { state, view, selectedRange, referenceRange, interactionMode, highlightPlacement, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,wheelNavigation,graphicalSelection,sceneLevel,readOnly,workspaceId,userId,onReferenceHighlight, onReferenceRange,readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange, chromosomes,highlightChromosomeAssembly };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
   const projectedPublisher = useRef(null);
@@ -219,6 +219,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       const interval=highlightInterval(snapshot);
       setHighlightUI(previous=>previous?.snapshot===snapshot&&previous.status===status.status&&previous.reason===status.reason&&previous.start===interval.start&&previous.end===interval.end?previous:{snapshot,...status,start:interval.start,end:interval.end});
     }
+    function placementStatus(snapshot,status){return snapshot.awaitingEnd&&status.status==='ready'?{status:'choosing-end',reason:'Start base set. Click an end base, then review and Save highlight. Nothing saved yet.'}:status;}
     function clearHighlight(reason){
       if(reason&&(pendingHighlight.current?.saving||pendingHighlight.current?.submissionUnconfirmed))reason='Preview dismissed; the submitted request may still complete or be retained locally. Check recovery controls.';
       clearTimeout(pendingHighlight.current?.navigationTimer);
@@ -240,9 +241,16 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         pick={context,base:context.domain==='project'?hit.offset:data.state.start+hit.offset};
       }
       if(!pick)return false;
+      const pending=pendingHighlight.current;
+      if(data.highlightPlacement==='clicks'&&pending?.placement==='clicks'&&pending.awaitingEnd&&!pending.saving&&!pending.submissionUnconfirmed){
+        const status=highlightOwnerStatus(pending,owner);if(status.status==='invalid'){clearHighlight(status.reason);block(event);return true;}
+        if(pick.context.genome!==pending.context.genome||pick.context.chrom!==pending.context.chrom){showHighlight(pending,{status:'choosing-end',reason:'Choose an end base on the same chromosome as the start. Nothing saved yet.'});block(event);return true;}
+        if(gesture.current)release(undefined,true);pendingHighlight.current=null;pending.secondClick=true;pending.pointerId=event.pointerId;pending.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};pending.focusPointer=null;gesture.current=pending;
+        if(controls.current)controls.current.enabled=false;canvas.setPointerCapture(event.pointerId);data.onGestureState?.('highlight');focusHighlight(pending,event);block(event);return true;
+      }
       if(gesture.current)release(undefined,true);
       clearHighlight();
-      const snapshot={owner:'highlight',context:pick.context,anchor:pick.base,focus:pick.base,sourceStart,referenceFallback,workspaceId:owner.workspaceId,userId:owner.userId,generation:owner.generation,strand:data.strand,color:data.annotationColor,pointerId:event.pointerId,lastPointer:{clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType},navigationPending:false};
+      const snapshot={owner:'highlight',placement:data.highlightPlacement==='clicks'?'clicks':'drag',awaitingEnd:data.highlightPlacement==='clicks',context:pick.context,anchor:pick.base,focus:pick.base,sourceStart,referenceFallback,workspaceId:owner.workspaceId,userId:owner.userId,generation:owner.generation,strand:data.strand,color:data.annotationColor,pointerId:event.pointerId,lastPointer:{clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType},navigationPending:false};
       gesture.current=snapshot;
       snapshot.focusPointer={clientX:event.clientX,clientY:event.clientY};snapshot.focusNavigationKey=highlightNavigationKey();
       if(controls.current)controls.current.enabled=false;
@@ -250,6 +258,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       showHighlight(snapshot,{status:'dragging',reason:'Highlighting — hold right button to pan; wheel to zoom. Not saved yet.'});block(event);return true;
     }
     function focusHighlight(snapshot,event){
+      if(snapshot.placement==='clicks'&&snapshot.awaitingEnd&&!snapshot.secondClick)return;
       const navigationKey=highlightNavigationKey(),pointer=snapshot.focusPointer;
       if(pointer?.clientX===event.clientX&&pointer?.clientY===event.clientY&&snapshot.focusNavigationKey===navigationKey)return;
       snapshot.focusPointer={clientX:event.clientX,clientY:event.clientY};snapshot.focusNavigationKey=navigationKey;
@@ -275,6 +284,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       showHighlight(snapshot,{status:'dragging',reason:snapshot.endpointUnavailable?'This endpoint has no exact working-base mapping. Move back to a mapped base. Highlight not saved.':'Highlighting — hold right button to pan; wheel to zoom. Not saved yet.'});
     }
     async function submitHighlight(snapshot){
+      if(snapshot.awaitingEnd)return;
       if(snapshot.saving||snapshot.submissionUnconfirmed)return;
       const status=highlightOwnerStatus(snapshot,highlightOwner());
       if(status.status!=='ready'||snapshot.endpointUnavailable){showHighlight(snapshot,snapshot.endpointUnavailable?{status:'failed',reason:'The endpoint is not mapped to exact bases. Highlight not saved.'}:status);return;}
@@ -291,17 +301,27 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }}
       finally{snapshot.saving=false;}
     }
-    retireHighlight.current=reason=>{if(gesture.current?.owner==='highlight')release(undefined,true);clearHighlight(reason);};
+    retireHighlight.current=(reason,expected)=>{if(expected&&gesture.current!==expected&&pendingHighlight.current!==expected)return;if(gesture.current?.owner==='highlight')release(undefined,true);clearHighlight(reason);};
     updateHighlight.current=(reproject=false)=>{
       const snapshot=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;if(!snapshot)return;
       const status=highlightOwnerStatus(snapshot,highlightOwner());
       if(status.status==='invalid'){if(gesture.current===snapshot)release(undefined,true);clearHighlight(status.reason);return;}
       if(snapshot.submissionUnconfirmed){showHighlight(snapshot,{status:'unconfirmed',reason:'Highlight save unconfirmed; it may be saved or retained locally. Check recovery controls / Resume syncing before submitting again.'});return;}
       if(gesture.current===snapshot){if(reproject&&snapshot.lastPointer)focusHighlight(snapshot,snapshot.lastPointer);}
-      else if(!snapshot.saving&&!snapshot.saveError)showHighlight(snapshot,snapshot.endpointUnavailable?{status:'failed',reason:'The endpoint is not mapped to exact bases. Highlight not saved.'}:status);
+      else if(!snapshot.saving&&!snapshot.saveError)showHighlight(snapshot,snapshot.endpointUnavailable?{status:'failed',reason:'The endpoint is not mapped to exact bases. Highlight not saved.'}:placementStatus(snapshot,status));
     };
-    const saveHighlight=()=>{const snapshot=pendingHighlight.current;return snapshot?submitHighlight(snapshot):undefined;};
+    const saveHighlight=expected=>{const snapshot=pendingHighlight.current;return snapshot&&snapshot===expected?submitHighlight(snapshot):undefined;};
     commitPendingHighlight.current=saveHighlight;
+    highlightPreviewKey.current=(event,expected)=>{
+      if(event.target!==event.currentTarget||typeof document==='undefined'||document.activeElement!==event.currentTarget||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.isComposing||event.keyCode===229||event.nativeEvent?.isComposing||event.nativeEvent?.keyCode===229)return;
+      const snapshot=pendingHighlight.current;if(!snapshot||snapshot!==expected)return;
+      const delta=({ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10})[event.key];if(!delta&&!['Enter','Escape'].includes(event.key))return;
+      event.preventDefault();event.stopPropagation();if(snapshot.saving||snapshot.submissionUnconfirmed)return;
+      if(event.key==='Escape'){retireHighlight.current('Highlight cancelled - nothing saved.',snapshot);return;}
+      const status=highlightOwnerStatus(snapshot,highlightOwner());if(status.status!=='ready'){showHighlight(snapshot,placementStatus(snapshot,status));return;}
+      if(delta){const next=Math.max(0,Math.min(snapshot.context.size-1,(snapshot.awaitingEnd?snapshot.anchor:snapshot.focus)+delta*direction()));if(snapshot.awaitingEnd){snapshot.anchor=next;snapshot.focus=next;}else{snapshot.focus=next;snapshot.frozenTarget=null;snapshot.frozenTarget=Object.freeze({...highlightInterval(snapshot),context:Object.freeze({...snapshot.context})});}showHighlight(snapshot,placementStatus(snapshot,status));}
+      else if(event.key==='Enter'&&!snapshot.awaitingEnd)saveHighlight(snapshot);
+    };
     function release(event, cancel = false) {
       const active = gesture.current;
       if (!active || (event?.pointerId !== undefined && event.pointerId !== active.pointerId)) return;
@@ -315,10 +335,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         if(cancel){clearTimeout(active.navigationTimer);clearHighlight('Highlight cancelled — nothing saved.');return;}
         // Release freezes the exact endpoint; later readiness NEVER dispatches.
         const snapshot=active;snapshot.lastPointer=null;
+        if(snapshot.placement==='clicks'&&(!snapshot.secondClick||snapshot.endpointUnavailable)){snapshot.secondClick=false;pendingHighlight.current=snapshot;showHighlight(snapshot,placementStatus(snapshot,highlightOwnerStatus(snapshot,highlightOwner())));return;}
+        snapshot.awaitingEnd=false;snapshot.secondClick=false;
         snapshot.frozenTarget=Object.freeze({...highlightInterval(snapshot),context:Object.freeze({...snapshot.context})});
         pendingHighlight.current=snapshot;
         const status=highlightOwnerStatus(snapshot,highlightOwner());
-        if(status.status==='ready'&&!snapshot.endpointUnavailable)submitHighlight(snapshot);
+        if(status.status==='ready'&&!snapshot.endpointUnavailable&&snapshot.placement!=='clicks')submitHighlight(snapshot);
         else showHighlight(snapshot,snapshot.endpointUnavailable?{status:'failed',reason:'The endpoint is not mapped to exact bases. Highlight not saved.'}:status);
         return;
       }
@@ -529,7 +551,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       active.edgePending={center:data.view.center,span:data.view.span};data.onPinchView(next,{preserveSceneLevel:true});
     };
     const wheel=event=>{
-      const highlight=gesture.current?.owner==='highlight'?gesture.current:null;
+      const highlight=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current?.placement==='clicks'&&pendingHighlight.current.awaitingEnd?pendingHighlight.current:null;
       if(highlight){
         const data=latest.current,intent=data.wheelNavigation?.classify(event,{atlas:true});
         if(!intent)return;
@@ -552,10 +574,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       const point=normal&&ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(...normal),0),new THREE.Vector3());
       if(point)event.biolensZoomCoordinate=coordinateAtLocalX(point.x*direction(),latest.current.view);
     };
-    const key=event=>{
-      if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
-      if(event.key==="Escape"){cancel();return;}
-      if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||keyboardControlOwnsEvent(event.target))return;
+    pinPreviewKey.current=(event,expected)=>{
+      if(event.target!==event.currentTarget||typeof document==='undefined'||document.activeElement!==event.currentTarget||event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229||event.nativeEvent?.keyCode===229||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+      if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current)return;
+      if(previewRef.current!==expected)return;
       if(!ownsGesture(previewRef.current.origin)){setPreview(null);latest.current.onPinPreview?.(null);return;}
       const delta=({ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10})[event.key];
       if(delta){
@@ -566,6 +588,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }else if(event.key==="Enter"){
         event.preventDefault();const data=latest.current,hit=previewRef.current;data.onPinPlace?.({offset:hit.offset,strand:data.strand,presentation:{worldPoint:hit.point}});setPreview(null);data.onPinPreview?.(null);
       }
+
+      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancel();}
+    };
+    const key=event=>{
+      if(event.isComposing||event.keyCode===229||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||keyboardControlOwnsEvent(event.target)||event.target?.closest?.('[data-annotation-preview]'))return;
+      if(event.key==='Escape')cancel();
     };
     canvas.addEventListener("pointerdown",down,true);canvas.addEventListener("pointermove",move,true);canvas.addEventListener("pointerup",up,true);canvas.addEventListener("pointercancel",cancel,true);
     canvas.addEventListener("dragover",dragover);canvas.addEventListener("drop",drop);
@@ -579,10 +607,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     window.addEventListener('pointerup',delegatedUp,true);window.addEventListener('pointermove',delegatedMove,true);
     canvas.dataset.interactionReady='true';
     canvas.dispatchEvent(new Event('biolens-interaction-ready'));
-    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};advanceSelectionEdge.current=()=>{};updateHighlight.current=()=>{};commitPendingHighlight.current=()=>{};window.removeEventListener('pointerup',delegatedUp,true);window.removeEventListener('pointermove',delegatedMove,true);window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
+    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};advanceSelectionEdge.current=()=>{};updateHighlight.current=()=>{};commitPendingHighlight.current=()=>{};highlightPreviewKey.current=()=>{};pinPreviewKey.current=()=>{};window.removeEventListener('pointerup',delegatedUp,true);window.removeEventListener('pointermove',delegatedMove,true);window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
   },[camera,gl,controls]);
   useEffect(()=>{refreshSelection.current();},[view.center,view.span]);
-  useEffect(()=>{const highlight=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;if(highlight){if(interactionMode!=='highlight'||strand!==highlight.strand)retireHighlight.current('Tool or strand changed — highlight not saved.');else updateHighlight.current();return;}cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,sceneLevel,readOnly,workspaceId,userId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
+  useEffect(()=>{const highlight=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;if(highlight){if(interactionMode!=='highlight'||strand!==highlight.strand||(highlight.placement??'drag')!==highlightPlacement)retireHighlight.current('Tool or strand changed — highlight not saved.');else updateHighlight.current();return;}cancelGesture.current();setReferenceRange(null);},[interactionMode,highlightPlacement,enabled,sceneLevel,readOnly,workspaceId,userId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
   useEffect(()=>{
     if(!["pin","text"].includes(interactionMode))return;
     if(!Number.isInteger(previewBoundary)||previewBoundary<0||previewBoundary>state.sequence.length){numericPreviewOrigin.current=null;if(previewRef.current?.source==="numeric")setPreview(null);return;}
@@ -626,16 +654,17 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const end=visibleRange?localXAtCoordinate(state.start+visibleRange.end,view)*(strand==="-"?-1:1):null;
   return <group>
     {highlightVisual&&<Line points={highlightVisual} color="#ffe58a" lineWidth={5} depthTest={false} raycast={()=>null}/>}
-    {highlightUI&&<Html portal={highlightStatusPortal} wrapperClass="highlight-status-portal" style={{position:'static',pointerEvents:'none',width:'100%'}}><section aria-label="Highlight status" className="highlight-status-tray">
+    {highlightUI&&<Html portal={highlightStatusPortal} wrapperClass="highlight-status-portal" style={{position:'static',pointerEvents:'none',width:'100%'}}><section aria-label="Highlight status" className="highlight-status-tray" data-annotation-preview="" tabIndex={0} onKeyDown={event=>highlightPreviewKey.current(event,highlightUI.snapshot)}>
       <div className="highlight-status-body">
       <div role="status">{highlightUI.reason}</div>
+      {pendingHighlight.current&&!highlightUI.snapshot?.submissionUnconfirmed&&!highlightUI.snapshot?.saving&&<small>Focus this preview to nudge with arrow keys. Enter saves after both endpoints are set; Escape cancels an unsaved preview.</small>}
       {highlightUI.snapshot&&<div aria-label="Drag origin" data-highlight-anchor={(highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.snapshot.anchor} data-highlight-domain={highlightUI.snapshot.context.domain} data-highlight-assembly={highlightUI.snapshot.context.genome} data-highlight-contig={highlightUI.snapshot.context.chrom}>Drag origin: {highlightUI.snapshot.context.domain} · {highlightUI.snapshot.context.genome} · {highlightUI.snapshot.context.chrom}:{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.snapshot.anchor+1).toLocaleString()}</div>}
       {highlightUI.snapshot&&<div>{highlightUI.snapshot.context.genome} · {highlightUI.snapshot.context.chrom}:{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.start+1).toLocaleString()}–{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.end).toLocaleString()} · {highlightUI.end-highlightUI.start} bp · {highlightUI.snapshot.context.domain==='project'?'Working construct':'Reference interval'}</div>}
       </div>
       <div className="highlight-status-actions">
-      {pendingHighlight.current&&!highlightUI.snapshot?.submissionUnconfirmed&&(highlightUI.status==='ready'||highlightUI.snapshot?.saveError)&&<button disabled={highlightUI.status==='saving'} onClick={()=>commitPendingHighlight.current()}>Save highlight</button>}
-      {pendingHighlight.current&&<button disabled={highlightUI.status==='saving'} onClick={()=>retireHighlight.current('Highlight cancelled — nothing saved.')}>{highlightUI.snapshot?.submissionUnconfirmed?'Dismiss highlight preview':'Cancel highlight'}</button>}
-      {!pendingHighlight.current&&['saved','cancelled','failed'].includes(highlightUI.status)&&<button onClick={()=>setHighlightUI(null)}>Dismiss highlight status</button>}
+      {pendingHighlight.current&&!highlightUI.snapshot?.awaitingEnd&&!highlightUI.snapshot?.submissionUnconfirmed&&(highlightUI.status==='ready'||highlightUI.snapshot?.saveError)&&<button disabled={highlightUI.status==='saving'} onClick={()=>commitPendingHighlight.current(highlightUI.snapshot)}>Save highlight</button>}
+      {pendingHighlight.current&&<button disabled={highlightUI.status==='saving'} onClick={()=>retireHighlight.current('Highlight cancelled — nothing saved.',highlightUI.snapshot)}>{highlightUI.snapshot?.submissionUnconfirmed?'Dismiss highlight preview':'Cancel highlight'}</button>}
+      {!pendingHighlight.current&&['saved','cancelled','failed'].includes(highlightUI.status)&&<button onClick={()=>setHighlightUI(previous=>previous===highlightUI?null:previous)}>Dismiss highlight status</button>}
       </div>
     </section></Html>}
     {enabled&&state.selection?.kind==="interval-set"&&state.selection.intervals.map((range,index)=>{
@@ -650,7 +679,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     </group>}
     {preview&&<group position={preview.point}>
       <Line points={[[0,-1.8,0],[0,2.2,0]]} color={gesture.current?.style?.color||annotationColor} lineWidth={3}/>
-      <Html position={[0,2.4,0]} center><div className="scene-pin-preview" role="status">{state.genome} · {state.chrom} · {strand}<br/>Project: {preview.offset===0?"Before first base":preview.offset===state.sequence.length?"After last base":`Between ${preview.offset} and ${preview.offset+1}`}</div></Html>
+      <Html position={[0,2.4,0]} center><div className="scene-pin-preview" role="status" aria-label="Pin boundary preview" aria-description="Arrow keys adjust this pin; Enter places it; Escape cancels." data-annotation-preview="" data-genome-input-owner="" tabIndex={0} onKeyDown={event=>pinPreviewKey.current(event,preview)}>{state.genome} · {state.chrom} · {strand}<br/>Project: {preview.offset===0?"Before first base":preview.offset===state.sequence.length?"After last base":`Between ${preview.offset} and ${preview.offset+1}`}</div></Html>
     </group>}
     {stroke&&<group position={stroke.plane.origin} quaternion={stroke.plane.quaternion}>
       {stroke.points.length>1&&<Line points={sketchPoints(stroke.points,stroke.shape).map(p=>[p[0],p[1],0])} color={stroke.style.color} lineWidth={stroke.style.width}/>}

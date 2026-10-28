@@ -56,6 +56,7 @@ const rows=[
  ['annotate.select','Base-snapped range','Annotate','select temporary bases'],
  ['annotate.pin','Pin between bases','Annotate','boundary note','edit'],
  ['annotate.highlight','Highlight interval','Annotate','save annotation bases','edit'],
+ ['annotate.highlight.clicks','Highlight by two clicks','Annotate','click start end endpoints highlight annotation prepare','edit'],
  ['annotate.text','Anchored text','Annotate','note DNA','edit'],
  ['annotate.draw','Locus sketch','Annotate','draw on DNA freeform free-form annotation','edit'],
  ['annotate.view-sketch','View sketch (camera attached)','Annotate','draw on this view','edit'],
@@ -84,7 +85,7 @@ export function resolveWorkspaceCommand(id,context={},handlers={}){
 // Context preparation is deliberately not the Highlight interval mutation or
 // an unconnected palette destination. Dispatch remains the original callback.
 const annotationPreparation=Object.freeze({...descriptor(['context.annotate.prepare','Prepare highlight annotation','Annotate','highlight annotation name preparation','edit']),sideEffect:'local-preparation'});
-const contextActions=Object.freeze({frame:'view.frame',select:'annotate.select',edit:'edit.advanced',properties:'view.properties',search:'view.search'});
+const contextActions=Object.freeze({frame:'view.frame',select:'annotate.select',edit:'edit.advanced',properties:'view.properties',search:'view.search',highlightClicks:'annotate.highlight.clicks'});
 export function resolveWorkspaceContextAction(key,{context={},handlers={},onAnnotationPrepare}={}){
  if(key==='annotate')return formatCurrentCommand(annotationPreparation,context,{[annotationPreparation.id]:onAnnotationPrepare});
  return Object.hasOwn(contextActions,key)?resolveWorkspaceCommand(contextActions[key],context,handlers):null;

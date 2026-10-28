@@ -37,7 +37,7 @@ function resolveTree(node,resolveCommand,readCommand){
  return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand,readCommand)));
 }
 
-export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onRenameWorkspace,onOpenControls,onImport,onCopy,onExportCenter,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onActivity,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
+export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onRenameWorkspace,onOpenControls,onImport,onCopy,onExportCenter,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onHighlightClicks,onAnnotations,onActivity,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
   const serverConflicts=Number.isSafeInteger(conflictCount)&&conflictCount>=0?`${conflictCount} server conflict${conflictCount===1?'':'s'}`:'server conflict count unavailable';
   const tree=(
         <div className="studio-menubar">
@@ -93,6 +93,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button disabled={!!busy} {...menuRoute('onSelect')} onClick={onSelect}><MousePointer2 size={14} />Base-snapped range</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','pin')} onClick={()=>onChooseTool("pin")}>Pin between bases</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','highlight')} onClick={()=>onChooseTool("highlight")}>Highlight interval</button>
+            {typeof onHighlightClicks==='function'&&<button disabled={!!busy} {...menuRoute('onHighlightClicks')} onClick={onHighlightClicks}>Highlight by two clicks</button>}
             <button disabled={!!busy} {...menuRoute('onChooseTool','text')} onClick={()=>onChooseTool("text")}>Anchored text</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','draw')} onClick={()=>onChooseTool("draw")}><Tag size={14} />Locus sketch</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','view-sketch')} onClick={()=>onChooseTool("view-sketch")}>View sketch (camera attached)</button>

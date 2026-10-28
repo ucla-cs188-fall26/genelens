@@ -9,7 +9,7 @@ const rows=[
  ['collaboration.follow','onFollow'],['layout.studio','onRequestLayout',['studio']],['layout.immersive','onRequestLayout',['immersive']],
  ['commands.open','onCommands'],['layout.arrange','onArrange'],['view.frame','onFrame'],['view.head-on','onResetHeadOn'],['view.properties','onToggleProperties'],['view.dock.toggle','onToggleDock'],['view.collection','onToggleCollection'],['view.reverse','onReverseComplement'],['view.theme','onToggleTheme'],['view.motion','onToggleMotion'],['view.conventional','onConventional'],['layout.reset-immersive','onImmersive'],['view.features','onFeatures'],['view.scene-controls','onSceneControls'],['workspace.status','onWorkspaceStatus'],['automatic.open','onToggleAutomatic'],
  ['view.tool.orbit','onChooseTool',['orbit']],['view.tool.select','onChooseTool',['select']],
- ['annotate.select','onSelect'],['annotate.pin','onChooseTool',['pin']],['annotate.highlight','onChooseTool',['highlight']],['annotate.text','onChooseTool',['text']],['annotate.draw','onChooseTool',['draw']],['annotate.view-sketch','onChooseTool',['view-sketch']],
+ ['annotate.select','onSelect'],['annotate.pin','onChooseTool',['pin']],['annotate.highlight','onChooseTool',['highlight']],['annotate.highlight.clicks','onHighlightClicks'],['annotate.text','onChooseTool',['text']],['annotate.draw','onChooseTool',['draw']],['annotate.view-sketch','onChooseTool',['view-sketch']],
  ['annotations.open','onAnnotations'],['activity.open','onActivity'],['help.tutorial','onTutorial'],['help.hints','onHints'],
 ];
 export const workspaceMenuRoutes=Object.freeze(rows.map(([id,prop,args])=>Object.freeze({id,prop,...(args?{args:Object.freeze(args)}:{})})));
