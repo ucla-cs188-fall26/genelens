@@ -1,3 +1,4 @@
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 import {mountOrdinarySurfaceFixture} from './helpers/ordinary-surface-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +16,7 @@ import {dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js'
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
+ if(name==='LayoutArrangementDialog'){const child=await actualJsxCompiler()(new URL('../src/LegacyLayoutReview.jsx',import.meta.url));source=source.replace("import LegacyLayoutReview from './LegacyLayoutReview.jsx';",'import LegacyLayoutReview from '+JSON.stringify(child)+';');}
  source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import Modal from './WorkspaceModal.jsx';",'const Modal="test-modal";')
  .replace("import {FeatureList} from './FeatureList.jsx';",'const FeatureList="test-features";')
@@ -47,7 +49,7 @@ test('production feature list dialog preserves canonical data/view/selection cal
 
 test('production layout arrangement dialog retains local presentation model and existing context-facing child',()=>{
  const presentation={dockOpen:true,tracksOpen:false},change=()=>{},close=()=>{},draftOwner={},draftOpening={},isCurrentDraft=()=>false;
- for(const layout of ['studio','immersive']){const tree=Arrangement({layout,presentation,onChange:change,onClose:close,draftOwner,draftOpening,isCurrentDraft});assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,`Arrange ${layout} layout`);assert.equal(tree.props.onClose,close);assert.equal(tree.props.children.type,'test-arrangement');assert.deepEqual(tree.props.children.props,{layout,presentation,onChange:change,draftOwner,draftOpening,isCurrentDraft});assert.equal(tree.key,null);}
+ for(const layout of ['studio','immersive']){const tree=Arrangement({layout,presentation,onChange:change,onClose:close,draftOwner,draftOpening,isCurrentDraft});assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,`Arrange ${layout} layout`);assert.equal(tree.props.onClose,close);const children=[tree.props.children].flat(Infinity),arrangement=children.find(child=>child?.type==='test-arrangement'),review=children.find(child=>typeof child?.type==='function');assert.ok(review,'actual legacy review child is compiled');assert.deepEqual(review.props,{migration:undefined,onCopy:undefined,onKeep:undefined});assert.equal(arrangement.type,'test-arrangement');assert.deepEqual(arrangement.props,{layout,presentation,onChange:change,draftOwner,draftOpening,isCurrentDraft});assert.equal(tree.key,null);}
 });
 
 test('App retains command destination focus/order, feature-select-before-close and local-only layout setter',async t=>{
@@ -75,5 +77,5 @@ test('App retains command destination focus/order, feature-select-before-close a
  const selected={id:'feature'},state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'A',start:0,sequence:'ACGT'}}),work={id:'A',state,revision:0,events:[]},workRef={current:work};
  const evidenceRecordCommands=createEvidenceRecordCommands({work,user:{id:'u'},historyIndex:null,documentState:state,displayState:state,workRef,statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},readCommittedHistory:()=>null,readSceneCardContext:()=>({}),isCurrentInteraction:()=>true,selectFeature:feature=>{calls.push(['select',feature]);return true;}});
  const select=Function('evidenceRecordCommands','setModal','return ('+expression('FeatureListDialog','onSelect')+');')(evidenceRecordCommands,value=>calls.push(['modal',value]));select(selected);assert.deepEqual(calls,[['select',selected],['modal',null]]);calls.length=0;workRef.current={...work,id:'B'};select(selected);assert.deepEqual(calls,[],'a retired selection cannot close another owner modal');
- assert.match(app,/modal === 'commands' && <CommandPaletteDialog/);assert.match(app,/modal === "features" && <FeatureListDialog data=\{\{\.\.\.trackData,overlays:state\.overlays\}\} view=\{shownView\}/);assert.match(app,/modal === 'layout-arrangement' && <SettingsDestinationProvider[^>]+><LayoutArrangementDialog layout=\{layout\} presentation=\{presentation\} onChange=\{setPresentation\}/);
+ assert.match(app,/modal === 'commands' && <CommandPaletteDialog/);assert.match(app,/modal === "features" && <FeatureListDialog data=\{\{\.\.\.trackData,overlays:state\.overlays\}\} view=\{shownView\}/);assert.match(app,/modal === 'layout-arrangement' && <SettingsDestinationProvider[^>]+><LayoutArrangementDialog[^>]* layout=\{layout\} presentation=\{presentation\} onChange=\{setPresentation\}/);
 });
