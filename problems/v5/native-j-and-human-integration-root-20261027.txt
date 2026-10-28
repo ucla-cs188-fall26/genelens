@@ -1,0 +1,33 @@
+Root native-j and human-coordinate integration checkpoint
+
+Native-j terminal result:10cases4PASS6FAIL,193766.842ms,zero skipped/flaky,
+one worker,zero retries; original120s case/20s assertion deadlines unchanged.
+Build33.58s passed, original large-chunk warning retained.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-layout-rotation-native-20261027-j/report.json
+and artifacts. Source freeze held throughout the native run.
+An isolated agent Git commit unexpectedly invoked automatic maintenance during
+the run. Its exact maintenance children were stopped by that owner; no explicit
+parallel build/test was launched. This overlap disqualifies inference of clean
+performance timing from this batch. Functional failures are retained.
+
+PASS: actual workspace A/B layout isolation/migration/switch/reload2layouts;
+actual precise rotation invalid/raw/units/one saved view2layouts.
+FAIL: actual HTTP readyPick2layouts, custom overview gene-color2layouts,
+pending Return physical target2layouts. Studio custom overview reached original
+owned-source gate and color sampling; RGB distance11 failed original>16.
+No fixture-ID/threshold change authorized to conceal this contrast failure.
+Return remained31.59375px despite44px rule: later studio compact rule had same
+specificity. Root92dcb47d raises the scoped rule specificity; native rerun needed.
+
+Human adapter source root48ecf282/acde6592 integrated. Actual App default is
+human first/last bases, explicit persisted expert local-offset display, clear
+before/between/after insertion target and expandable native-coordinate equivalent.
+Scientific target conversion is at the shared UI boundary; original core remains
+half-open. Raw coordinate drafts block convention switching without discard.
+
+Root12file human/native legacy/layout/Canvas cohort108PASS0FAIL/skip/cancel/todo,
+2226.4041ms. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-human-coordinate-20261027.txt
+The separately authored human2 and original expert4 browser cases require the
+fresh production build and a new recorded run. Neither source pass nor layout/
+rotation browser pass proves full V5 or complete MENU11 surface coverage.
