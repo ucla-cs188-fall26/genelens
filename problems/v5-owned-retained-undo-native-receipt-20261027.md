@@ -1,0 +1,7 @@
+# Native retained undo and EDIT verification
+
+Root production source 5ba28 built successfully in 28.53 seconds. Four original browser cases passed in 17.0 seconds: both layouts for reviewed local/peer EDIT and both layouts for visible retained grouped Undo/Redo plus peer grouped inverse. Evidence: D:/BioLens-Verification-Archive/audits/v5-retained-undo-edit-native-20261027-a.
+
+The exact full server/model/inverse/history, zero replacement saved GET, private owned-ready source, and subsequent typed overlay continuity assertions remained strict. The EDIT author's previously documented human-coordinate correction was already present; its earlier failed run remains failed.
+
+Normal full integration run137 subsequently reported 6837 total, 6815 passed, 22 failed in 98545.4327 ms. Nineteen original retained-undo mounted cases lacked the newly referenced publicationOwner binding. Fixture-only c37e2ec8 now supplies the actual private controller whose unadmitted legacy fixture readSupport naturally returns null, plus the actual following ref and lifecycle cleanup. Same coherent pre-LOAD production: original fixtures 0 passed/19 failed; corrected bindings 19 passed in 938.6327 ms. No pending, strand, held-ACK, source/auth/history/ABA, unmount, or selection-target oracle was removed. The remaining full-run failures, including the original classifier deadline, are not closed by these browser or fixture results. Overall V5 completion is not asserted.
