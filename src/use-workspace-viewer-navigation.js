@@ -1,3 +1,4 @@
+import {commitKeyboardFrame} from './keyboard-frame-commit.js';
 import {useCallback,useInsertionEffect,useMemo,useRef} from 'react';
 import {localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {useViewerKeyboard} from './use-viewer-keyboard.js';
@@ -8,9 +9,9 @@ export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurr
  const committed=useRef(null),projection=useRef(null);
  useInsertionEffect(()=>{const current={owner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand,runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
  const owns=useCallback(()=>{try{return committed.current?.owner===owner&&committed.current.isCurrent()===true;}catch{return false;}},[owner]);
- const registerProjection=useCallback((read,registeredOwner,readPointer,display,readPan)=>{
+ const registerProjection=useCallback((read,registeredOwner,readPointer,display,readPan,commitScene)=>{
   if(!owns()||registeredOwner!==owner||typeof read!=='function')return()=>{};
-  const record={owner,read,readPointer,display,readPan};projection.current=record;
+  const record={owner,read,readPointer,display,readPan,commitScene};projection.current=record;
   return()=>{if(projection.current===record)projection.current=null;};
  },[owner,owns]);
  const currentProjection=useCallback(()=>{
@@ -18,7 +19,7 @@ export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurr
   return owns()&&record?.owner===owner&&record.display?.center===current.view.center&&record.display?.span===current.view.span&&record.display?.level===current.level?record:null;
  },[owner,owns]);
  const invoke=useCallback((callback)=>{if(!owns())return;const current=committed.current;if(!current.enabled||current.blocked)return;try{return current.runLocalPresentation(()=>{if(owns())return callback(current);});}catch{/* A real pointer/composition/layout gesture retains ownership. */}},[owns]);
- const apply=useCallback(next=>invoke(current=>current.applyView(next,{frameCoalesced:true})),[invoke]);
+ const apply=useCallback(next=>invoke(current=>commitKeyboardFrame(()=>{if(owns())return current.applyView(next,{frameCoalesced:true});},currentProjection()?.commitScene)),[invoke,owns,currentProjection]);
  const unavailable=useCallback(reason=>{if(owns())committed.current.onUnavailable?.(reason);},[owns]);
  const context=useMemo(()=>({owner,view:{center:view.center,span:view.span},
   get enabled(){return owns()&&committed.current.enabled===true;},
