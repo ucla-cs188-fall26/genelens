@@ -1,8 +1,9 @@
 import React from 'react';
+import RotationPrecisionControl from './RotationPrecisionControl.jsx';
 import {SettingsControl,useSettingsDestination} from './settings-destination-context.js';
 const scaleKeys={'Bases':'bases','Helix':'helix','Sequence overview':'sequence','Gene':'gene','Chromosome':'chromosome','Genome':'genome'};
 
-export default function WorkspaceViewFooter({chromosomeSpan,sceneLevel,geneView,span,rotation,onDetail,onRotationChange}) {
+export default function WorkspaceViewFooter({chromosomeSpan,sceneLevel,geneView,span,rotation,rotationOwner,isRotationCurrent,onDetail,onRotationChange}) {
   const destination=useSettingsDestination('settings.navigation');
   return <div className="view-footer" ref={destination.fieldRef} tabIndex={-1} data-settings-destination="settings.navigation" aria-label="Scene navigation controls">
     <div className="lod-switch" role="group" aria-label="Genomic window and context presets">
@@ -15,6 +16,7 @@ export default function WorkspaceViewFooter({chromosomeSpan,sceneLevel,geneView,
         className={(label==='Genome'&&sceneLevel==='genome')||(label==='Chromosome'&&sceneLevel==='chromosome')||(label==='Bases'&&!geneView&&sceneLevel==='sequence'&&span===72)||(label==='Helix'&&!geneView&&sceneLevel==='sequence'&&span===450)||(label==='Sequence overview'&&!geneView&&sceneLevel==='sequence'&&span===100000)||(label==='Gene'&&!!geneView&&sceneLevel==='sequence')?'active':''}
         onClick={()=>{if(label==='Chromosome'&&(!Number.isSafeInteger(targetSpan)||targetSpan<=0))return;onDetail(label,targetSpan);}}>{label}</button></SettingsControl>)}
     </div>
-    <label className="rotate-control">Rotation{' '}<SettingsControl id="settings.navigation.rotation"><input aria-label="Rotate DNA" type="range" min="-3.14" max="3.14" step=".01" value={rotation} onChange={onRotationChange}/></SettingsControl></label>
+    <label className="rotate-control">Rotation{' '}<SettingsControl id="settings.navigation.rotation"><input aria-label="Rotate DNA" type="range" min="-3.14" max="3.14" step=".01" value={rotation} onChange={onRotationChange}/></SettingsControl><output aria-label="Current rotation">{Number.isFinite(rotation)?rotation+' rad':'Unavailable'}</output></label>
+    <RotationPrecisionControl rotation={rotation} owner={rotationOwner} isCurrent={isRotationCurrent} onChange={onRotationChange}/>
   </div>;
 }
