@@ -1,4 +1,5 @@
 import {resolveSceneLevel} from '../shared/scene-level.js';
+import {useGenomicSelectionGesture} from './use-genomic-selection-gesture.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import {useNavigationPreferences,NavigationPreferencesContext,NavigationViewAdmissionContext} from './navigation-preferences.js';
 import {useNavigationLayerRegistration} from './use-navigation-layer-registration.js';
@@ -329,7 +330,7 @@ export default function App() {
   const changeBookmarkName=event=>{bookmarkNameIntent.current++;setBookmarkName(event.target.value);};
   const [selectionIntent]=useState(()=>{
     const intent=createSelectionIntent();
-    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrapForm(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
+    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrapWithReceipt(value=>rawSetSelected(value)),setEditSequence:intent.wrapForm(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
   });
   const {setRange,setSelected,setEditSequence,setInteractionMode,setNumericPinBoundary}=selectionIntent;
   const statusIdentity=useRef(null);
@@ -394,7 +395,7 @@ export default function App() {
   };
   const createWorkspaceAnnotationCommands=input=>{
     const commands=buildWorkspaceAnnotationCommands(input);
-    return {...localCommands(commands,['selectFeature','sceneSelectFeature','placePin','selectIntervals','annotate','prepareExactRange','annotateExact']),selectRange:(next,...args)=>{
+    return {...localCommands(commands,['selectFeature','sceneSelectFeature','placePin','selectIntervals','selectGraphicalIntervals','annotate','prepareExactRange','annotateExact']),selectRange:(next,...args)=>{
       // A layout/caret restoration can emit an unchanged native selection.
       // Actual same-target pointer ownership is handled by capture instead.
       if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
@@ -787,7 +788,7 @@ export default function App() {
     }else updateView(patch);
   }
   const exactToolsAvailability=exactToolAvailability({verified:!!user?.id&&authPhase==='verified'&&authIdentity.current.phase==='verified'&&authIdentity.current.userId===user.id&&statusIdentity.current?.userId===user.id,workspaceId:work?.id,historyIndex,navigationPending:!!navigationPreview,browsingReference:state.browsingReference===true,viewer:!!viewerProject});
-  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,previewExactRange,annotateExact,reconcileExactSelections,exactSelectionToken}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope:scientificTaskOwner,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
+  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,selectGraphicalIntervals,annotate,prepareExactRange,previewExactRange,annotateExact,reconcileExactSelections,exactSelectionToken}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope:scientificTaskOwner,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
   const sceneCardLifetime=useMemo(()=>({}),[work?.id,user?.id,historyIndex]);
   const committedSceneCardLifetime=useRef(null);
   useLayoutEffect(()=>{committedSceneCardLifetime.current=sceneCardLifetime;return()=>{if(committedSceneCardLifetime.current===sceneCardLifetime)committedSceneCardLifetime.current=null;};},[sceneCardLifetime]);
@@ -1204,6 +1205,7 @@ export default function App() {
     enabled:!!work&&authPhase==='verified'&&!graphicsLost&&!busy&&!navigationPreview,
     blocked:!!modal||!!contextMenu||runSnapshotInspection?.workspaceId===work?.id,
     view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,applyPanView:next=>pinchView(next,{preserveSceneLevel:true}),resetView:menuCallbacks.onResetHeadOn,preferences:navigationPreferences,takeControl:stopFollowing,onWheelUnavailable:reason=>setNotice(reason),onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
+  const graphicalSelection=useGenomicSelectionGesture({owner:viewerNavigationOwner,isCurrent:()=>viewerNavigation.wheelContext.current()&&historyIndex===null&&!state.browsingReference&&!busy&&!draftPending&&!bulkEditPreview&&!navigationPreview&&!modal&&!contextMenu&&runSnapshotInspection?.workspaceId!==work?.id,selectionIntent,selectedWriter:setSelected,range,state,scope:scientificTaskOwner,readOnly:readOnlyProject,onRange:selectRange,onIntervals:selectGraphicalIntervals,onUnavailable:reason=>setNotice(reason)});
   const viewportWheel=useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame,bridge:viewerNavigation});
   if (!work)
     return endPhaseRender(phaseRender,(
@@ -1436,7 +1438,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene graphicalSelection={graphicalSelection} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
@@ -1594,7 +1596,7 @@ export default function App() {
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
                     trackData={trackData} peers={shownPeers} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
-                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} onZoom={zoom} onNavigateView={pinchView}/>
+                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} graphicalSelection={graphicalSelection} onZoom={zoom} onNavigateView={pinchView}/>
                   {stream && !dockOpen && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
@@ -1633,7 +1635,7 @@ export default function App() {
                       }} onDiffFromChange={(e) => setDiffFrom(Number(e.target.value))}/>
                 </SettingsDestinationProvider>
                 {shownPanel === "edit" && advancedEditing ? (
-                  <AdvancedRangeEditor onCoordinateConventionChange={value=>{if(!advancedCoordinateDraft.dirty&&advancedCoordinateDraft.reviewScope.isCurrent(advancedCoordinateDraft.reviewScope.owner))setPresentation({coordinateConvention:value});}} layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
+                  <AdvancedRangeEditor graphicalSelection={graphicalSelection} selectionSourceScope={advancedScope.sourceScope} onCoordinateConventionChange={value=>{if(!advancedCoordinateDraft.dirty&&advancedCoordinateDraft.reviewScope.isCurrent(advancedCoordinateDraft.reviewScope.owner))setPresentation({coordinateConvention:value});}} layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
                     onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit} reviewScope={advancedCoordinateDraft.reviewScope} coordinateDraft={advancedCoordinateDraft} strand={activeStrand}
                     editFeedback={editFeedback.descriptor} onDismissEditFeedback={editFeedback.dismiss}
                     replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject||state.browsingReference===true} mutationUnavailableReason={state.browsingReference?'Return to the working project before editing reference DNA.':null}
@@ -1656,7 +1658,7 @@ export default function App() {
                               ),
                             "text/plain",
                           )}
-                    onSelectRange={selectRange} onApplyEdit={applyEdit} onAnnotate={() => annotate()}
+                    onSelectRange={next=>selectRange(next,!readOnlyProject,{selectOnly:!readOnlyProject})} onApplyEdit={applyEdit} onAnnotate={() => annotate()}
                     onRemoveAnnotation={id=>action("removeAnnotation",{id}).catch(()=>{})}
                     onStartChange={(e) =>
                                 setRange((r) => ({

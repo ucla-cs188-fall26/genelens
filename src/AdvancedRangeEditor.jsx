@@ -1,3 +1,6 @@
+import {selectionEdgeVector} from '../shared/selection-edge-pan.js';
+import {useSelectionEdgePan} from './use-selection-edge-pan.js';
+import {useGenomicGesturePreview} from './use-genomic-selection-gesture.js';
 import React,{useId,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
@@ -7,9 +10,27 @@ import {useAdvancedEditReview} from './use-advanced-edit-review.js';
 import AdvancedEditComparison from './AdvancedEditComparison.jsx';
 import {coordinateDraftValue,coordinateDraftRange,coordinateInsertionLabel} from '../shared/advanced-coordinate-draft.js';
 
-export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onCoordinateConventionChange,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
+export default function AdvancedRangeEditor({graphicalSelection,selectionSourceScope,layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,mutationUnavailableReason,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,coordinateDraft,onCoordinateConventionChange,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   const composing=useRef(new Set()),pendingCoordinates=useRef(null),[coordinateNotice,setCoordinateNotice]=useState(null);
+  const graphicalPreview=useGenomicGesturePreview(graphicalSelection),previewElement=useRef(null),previewDrag=useRef(null),previewClick=useRef(false),previewCommitted=useRef(null);
+  const [previewPage,setPreviewPage]=useState(null);
+  const previewOwner=useMemo(()=>({}),[selectionSourceScope?.owner,sequence,start,strand,shownPanel]);
+  const previewStart=Math.max(0,Math.min(Math.max(0,sequence.length-160),previewPage?.owner===previewOwner?previewPage.start:Math.max(0,range.start-20)));
+  const previewWindow=useRef(null);useInsertionEffect(()=>{previewWindow.current={owner:previewOwner,start:previewStart};});
+  const previewEdge=useSelectionEdgePan({owner:previewOwner,isActive:ticket=>previewCurrent()&&previewDrag.current?.ticket===ticket&&graphicalSelection?.isCurrent(ticket)===true&&graphicalSelection.getSnapshot().moved===true,
+    readStep:(contact,elapsed)=>{const box=contact.element?.getBoundingClientRect(),vector=selectionEdgeVector({rectangle:box,pointer:contact,elapsed,axes:'y'});if(!vector)return null;const before=previewWindow.current?.start,next=Math.max(0,Math.min(Math.max(0,sequence.length-160),before+Math.sign(vector.y)*20));return next!==before?{before,next}:null;},
+    onStep:step=>setPreviewPage({owner:previewOwner,start:step.next}),stepSettled:step=>previewWindow.current?.start!==step.before,
+    onReproject:contact=>movePreview({pointerId:contact.pointerId,clientX:contact.x,clientY:contact.y,currentTarget:contact.element})});
+  const previewCurrent=()=>{const current=previewCommitted.current;return current?.owner===previewOwner&&!!current.graphicalSelection&&current.selectionSourceScope?.isCurrent(current.selectionSourceScope.owner)===true&&!current.coordinateDraft?.dirty&&!composing.current.size&&!current.review.review;};
+  useInsertionEffect(()=>{const entry={owner:previewOwner,current:previewCurrent,graphicalSelection,selectionSourceScope,coordinateDraft,review};previewCommitted.current=entry;return()=>{if(previewCommitted.current===entry)previewCommitted.current=null;};});
+  const cancelPreview=()=>{const drag=previewDrag.current;if(drag?.owner!==previewOwner)return;previewDrag.current=null;previewEdge.stop();if(drag){graphicalSelection?.cancel();if(drag.element.hasPointerCapture?.(drag.pointerId))drag.element.releasePointerCapture(drag.pointerId);}};
+  useLayoutEffect(()=>()=>cancelPreview(),[previewOwner,graphicalSelection]);
+  const previewPoint=event=>{const root=previewElement.current,node=root?.ownerDocument?.elementFromPoint?.(event.clientX,event.clientY)?.closest?.('[data-preview-index]');return node&&root.contains(node)?Number(node.dataset.previewIndex):null;};
+  const startPreview=event=>{if(event.button!==0||event.ctrlKey||event.metaKey||!previewCurrent())return;const node=event.target.closest?.('[data-preview-index]');if(!node||!event.currentTarget.contains(node))return;const coordinate=Number(node.dataset.previewIndex),ticket=graphicalSelection.begin({coordinate,clientX:event.clientX,clientY:event.clientY,shiftKey:event.shiftKey,additive:event.altKey,surface:{owner:previewOwner,current:expected=>expected===previewOwner&&previewCurrent()}});if(!ticket)return;previewClick.current=false;previewDrag.current={owner:previewOwner,ticket,coordinate,pointerId:event.pointerId,element:event.currentTarget};event.currentTarget.setPointerCapture(event.pointerId);event.preventDefault();};
+  const movePreview=event=>{const drag=previewDrag.current;if(!drag||drag.owner!==previewOwner||drag.pointerId!==event.pointerId)return;const coordinate=previewPoint(event);if(coordinate!==null){drag.coordinate=coordinate;graphicalSelection.move(drag.ticket,{coordinate,clientX:event.clientX,clientY:event.clientY});}previewEdge.update(event,drag.ticket);};
+  const finishPreview=event=>{const drag=previewDrag.current;if(!drag||drag.pointerId!==event.pointerId)return;const coordinate=previewPoint(event)??drag.coordinate;const result=graphicalSelection.finish(drag.ticket,{coordinate,clientX:event.clientX,clientY:event.clientY});previewClick.current=result?.handled||result?.status!=='click';previewDrag.current=null;previewEdge.stop();if(drag.element.hasPointerCapture?.(drag.pointerId))drag.element.releasePointerCapture(drag.pointerId);};
+
   const coordinateErrorId=useId(),[coordinateErrors,setCoordinateErrors]=useState(null);
   const coordinateFeedbackOwner=useMemo(()=>({}),[coordinateDraft?.sourceOwner,coordinateDraft?.start,coordinateDraft?.end,range.start,range.end]);
   const eventOwner=useMemo(()=>({}),[reviewScope?.owner,mutationDisabled,shownPanel,replacementDNA,strand,range.start,range.end,review.ready]),committedEvent=useRef(null);
@@ -94,26 +115,31 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                       </button>
                     </div>
                     <EditFeedback descriptor={editFeedback} onDismiss={onDismissEditFeedback}/>
-                    <div className="sequence-preview">
+                    <p className="sequence-preview-hint">Drag readable bases to preview a range; release selects without annotating. Shift-click extends the stable anchor. Alt/Option-drag adds a separate interval.</p>
+                    <p className="sequence-preview-hint">Preview bases {sequence.length?previewStart+1:0}–{Math.min(sequence.length,previewStart+160)} of {sequence.length}. Drag at the top or bottom edge to continue.</p>
+                    <button disabled={previewStart===0} onClick={()=>setPreviewPage({owner:previewOwner,start:Math.max(0,previewStart-160)})}>Previous bases</button>
+                    <button disabled={previewStart+160>=sequence.length} onClick={()=>setPreviewPage({owner:previewOwner,start:previewStart+160})}>Next bases</button>
+                    <div className="sequence-preview" ref={previewElement} onPointerDown={startPreview} onPointerMove={movePreview} onPointerUp={finishPreview} onPointerCancel={cancelPreview} onLostPointerCapture={cancelPreview}>
                       {sequence
                         .slice(
-                          Math.max(0, range.start - 20),
-                          Math.min(sequence.length, range.end + 60),
+                          previewStart,
+                          Math.min(sequence.length, previewStart + 160),
                         )
                         .split("")
                         .map((b, i) => {
-                          const index = Math.max(0, range.start - 20) + i;
+                          const index = previewStart + i;
                           return (
                             <button
+                              data-preview-index={index}
                               title={"Position " + (start + index + 1)}
                               key={index}
                               style={{ color: BASE_COLORS[b] }}
                               className={
-                                index >= range.start && index < range.end
+                                (graphicalPreview.active?graphicalPreview.intervals.some(interval=>index>=interval.start&&index<interval.end):index >= range.start && index < range.end)
                                   ? "selected"
                                   : ""
                               }
-                              onClick={()=>onSelectRange({start:index,end:index+1})}
+                              onClick={event=>{if(previewClick.current){previewClick.current=false;event.preventDefault();return;}if(!graphicalSelection||previewCurrent())onSelectRange({start:index,end:index+1});}}
                             >
                               {b}
                             </button>

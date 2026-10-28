@@ -1,3 +1,6 @@
+import {selectionEdgeVector,boundedSelectionPan} from '../shared/selection-edge-pan.js';
+import {useSelectionEdgePan} from './use-selection-edge-pan.js';
+import {useGenomicGesturePreview} from './use-genomic-selection-gesture.js';
 import {genomicScreenTransform} from '../shared/genomic-screen-transform.js';
 import {useTrackNavigation} from './use-track-navigation.js';
 import React, { useRef, useMemo,useEffect,useLayoutEffect,useInsertionEffect,useState } from "react";
@@ -63,13 +66,14 @@ function SequenceTracks({
   peers,
   onZoom,
   onNavigateView,
+  graphicalSelection,
   sequenceLabel,
   intendedEdit,
   projectionScheduler,
 }) {
   const {scene:editProjection,context:intendedContext}=useMemo(()=>projectIntendedPresentation(intendedEdit||{},state),[intendedEdit,state]);
   const editLabel=editPreviewLabel(editProjection);
-  const scroll=useRef();
+  const scroll=useRef(),gesturePreview=useGenomicGesturePreview(graphicalSelection),suppressClick=useRef(false);
   const min = view.center - view.span / 2,
     max = view.center + view.span / 2,
     anchor = useRef(null),
@@ -91,17 +95,25 @@ function SequenceTracks({
   const navigationOwner=useMemo(()=>({}),[workspaceId,userId,historyIndex,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),!!state.browsingReference,strand]),committedNavigation=useRef(null);
   useInsertionEffect(()=>{committedNavigation.current=navigationOwner;return()=>{if(committedNavigation.current===navigationOwner)committedNavigation.current=null;};},[navigationOwner]);
   const navigation=useTrackNavigation({elementRef:scroll,owner:navigationOwner,isCurrent:()=>committedNavigation.current===navigationOwner,view,state,range:selectedRange,strand,onNavigateView,onZoom});
+  const workingGestureOwner=useMemo(()=>({}),[navigationOwner,readOnly,interactionMode]),workingGesture=useRef(null),trackView=useRef(null);
+  useInsertionEffect(()=>{const record={owner:workingGestureOwner,axis,view};workingGesture.current=record;trackView.current=record;return()=>{if(workingGesture.current===record)workingGesture.current=null;if(trackView.current===record)trackView.current=null;};});
+  const selectionEdge=useSelectionEdgePan({owner:workingGestureOwner,isActive:ticket=>workingGesture.current?.owner===workingGestureOwner&&anchor.current?.ticket===ticket&&graphicalSelection?.isCurrent(ticket)===true&&graphicalSelection.getSnapshot().moved===true,
+    readStep:(contact,elapsed)=>{if(typeof onNavigateView!=='function')return null;const current=trackView.current,box=contact.element?.getBoundingClientRect();if(!current||!box?.width)return null;const rectangle={left:box.left+box.width*.144,top:box.top,width:box.width*.836,height:box.height},vector=selectionEdgeVector({rectangle,pointer:contact,elapsed,axes:'x'});if(!vector)return null;const displayed=genomicScreenTransform({view:current.view,strand,left:rectangle.left,right:rectangle.left+rectangle.width}),delta=displayed.coordinateAt(contact.x+vector.x)-displayed.coordinateAt(contact.x),next=boundedSelectionPan(current.view,delta,{start:state.start,end:state.start+state.sequence.length});return next?{before:current.view,next}:null;},
+    onStep:step=>onNavigateView(step.next,{preserveSceneLevel:true}),stepSettled:step=>{const current=trackView.current?.view;return !!current&&(current.center!==step.before.center||current.span!==step.before.span);},onReproject:contact=>publishRange({pointerId:contact.pointerId,clientX:contact.x,clientY:contact.y,currentTarget:contact.element}),onUnavailable:reason=>setDragNotice(reason)});
   const retire=(pointerId,expectedOwner)=>{
     const drag=anchor.current;
     if(!drag||pointerId!==undefined&&drag.pointerId!==pointerId||expectedOwner&&drag.owner!==expectedOwner)return;
     anchor.current=null;
+    selectionEdge.stop();
+    if(drag.ticket)graphicalSelection?.cancel();
     if(drag.element.hasPointerCapture?.(drag.pointerId))drag.element.releasePointerCapture(drag.pointerId);
   };
   useLayoutEffect(()=>{
     ownerRef.current=owner;
-    if(anchor.current&&anchor.current.owner!==owner){retire();setDragNotice('Selection source changed; drag cancelled. No highlight placed.');}
+    if(anchor.current&&!anchor.current.ticket&&anchor.current.owner!==owner){retire();setDragNotice('Selection source changed; drag cancelled. No highlight placed.');}
     return()=>{if(anchor.current?.owner===owner&&ownerRef.current!==owner)setDragNotice('Selection source changed; drag cancelled. No highlight placed.');retire(undefined,owner);if(ownerRef.current===owner)ownerRef.current=null;};
   },[owner]);
+  useLayoutEffect(()=>()=>retire(undefined,workingGestureOwner),[workingGestureOwner]);
   useEffect(()=>{
     const blur=()=>retire();
     if(typeof window==='undefined')return;
@@ -128,7 +140,7 @@ function SequenceTracks({
     height = top + (rows.length + 2) * rowHeight;
   const point = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return Math.floor(axis.coordinateAt((e.clientX-rect.left)/rect.width*width));
+    return Math.floor(trackView.current?.axis.coordinateAt((e.clientX-rect.left)/rect.width*width)??NaN);
   };
   const workingAt=p=>!state.browsingReference&&p>=state.start&&p<state.start+state.sequence.length;
   const referenceAt=p=>referenceCoordinateAvailable(p,state,data,{actorId:userId});
@@ -139,9 +151,12 @@ function SequenceTracks({
   const publishRange = (event, final = false) => {
     const drag=anchor.current;
     if(!drag||drag.pointerId!==event.pointerId)return;
-    if(ownerRef.current!==owner)return;
-    if(drag.owner!==owner){retire(event.pointerId);return;}
-    const endpoint=point(event),start=Math.min(drag.coordinate,endpoint),end=Math.max(drag.coordinate,endpoint)+1;
+    if(drag.ticket&&workingGesture.current?.owner!==drag.owner){retire(event.pointerId);return;}
+    if(!drag.ticket&&ownerRef.current!==owner)return;
+    if(!drag.ticket&&drag.owner!==owner){retire(event.pointerId);return;}
+    const endpoint=point(event);
+    if(drag.ticket){const input={coordinate:Math.max(0,Math.min(state.sequence.length-1,endpoint-state.start)),clientX:event.clientX,clientY:event.clientY};if(final){const result=graphicalSelection.finish(drag.ticket,input);suppressClick.current=result?.handled||result?.status!=='click';selectionEdge.stop();}else{graphicalSelection.move(drag.ticket,input);selectionEdge.update(event,drag.ticket);}return;}
+    const start=Math.min(drag.coordinate,endpoint),end=Math.max(drag.coordinate,endpoint)+1;
     const crossesWorking=drag.domain==='reference'&&!state.browsingReference&&state.sequence.length&&start<state.start+state.sequence.length&&end>state.start;
     if(sourceAt(endpoint)!==drag.domain||crossesWorking){setDragNotice('Selection crosses working DNA and reference boundaries; no highlight placed. Select within one source.');return;}
     if(drag.domain==='reference'){
@@ -159,22 +174,25 @@ function SequenceTracks({
       {editLabel&&<p className="edit-preview-status" aria-live="off" style={{fontSize:12,pointerEvents:'none'}}>{editLabel}</p>}
       <IntendedWorkingContext context={intendedContext}/>
       <svg
+        onClickCapture={event=>{if(suppressClick.current){suppressClick.current=false;event.preventDefault();event.stopPropagation();}}}
         className="sequence-svg"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="DNA sequence and UCSC annotation tracks"
         onPointerDown={(e) => {
           const coordinate=point(e),domain=sourceAt(coordinate);
-          if (ownerRef.current===owner&&!anchor.current&&e.button === 0 && e.target.dataset.base && domain) {
+          if (ownerRef.current===owner&&!anchor.current&&e.button === 0 && !e.ctrlKey && !e.metaKey && e.target.dataset.base && domain) {
             e.preventDefault();
-            anchor.current = {coordinate,domain,pointerId:e.pointerId,owner,element:e.currentTarget};
+            const ticket=graphicalSelection&&domain==='project'&&interactionMode!=='highlight'?graphicalSelection.begin({coordinate:coordinate-state.start,clientX:e.clientX,clientY:e.clientY,shiftKey:e.shiftKey,additive:e.altKey&&!e.ctrlKey&&!e.metaKey,surface:{owner:workingGestureOwner,current:expected=>workingGesture.current?.owner===expected}}):null;
+            if(graphicalSelection&&domain==='project'&&interactionMode!=='highlight'&&!ticket)return;
+            suppressClick.current=false;anchor.current = {coordinate,domain,ticket,pointerId:e.pointerId,owner:ticket?workingGestureOwner:owner,element:e.currentTarget};
             e.currentTarget.setPointerCapture(e.pointerId);
             publishRange(e);
           }
         }}
         onPointerMove={(e) => publishRange(e)}
-        onPointerCancel={e => {if(ownerRef.current===owner)retire(e.pointerId,owner);}}
-        onLostPointerCapture={e => {if(ownerRef.current===owner)retire(e.pointerId,owner);}}
+        onPointerCancel={e => {if(anchor.current?.ticket?workingGesture.current?.owner===workingGestureOwner:ownerRef.current===owner)retire(e.pointerId,anchor.current?.ticket?workingGestureOwner:owner);}}
+        onLostPointerCapture={e => {if(anchor.current?.ticket?workingGesture.current?.owner===workingGestureOwner:ownerRef.current===owner)retire(e.pointerId,anchor.current?.ticket?workingGestureOwner:owner);}}
         onPointerUp={(e) => {
           if (ownerRef.current===owner&&anchor.current?.pointerId===e.pointerId) {
             publishRange(e, true);
@@ -210,7 +228,7 @@ function SequenceTracks({
         <text x="14" y="45" className="svg-label">
           {sequenceLabel || (baseVisible ? (workingVisible?(referenceFlanks?'Working DNA + reference flanks (inspection only outside)':'Working DNA'):(referenceFlanks?'Reference DNA (inspection only)':'Sequence not loaded — coordinate scaffold')) : "Sequence interval")}
         </text>
-        {(state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
+        {(gesturePreview.active?gesturePreview.intervals:state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
           <rect key={index} x={interval(r.start+state.start,r.end+state.start).x} y="32"
             width={interval(r.start+state.start,r.end+state.start).width}
             height="19" fill="#f6bd60" fillOpacity=".28" stroke="#f6bd60" strokeWidth=".7" pointerEvents="none" />)}
@@ -428,7 +446,7 @@ function SequenceTracks({
       })}
       <span className="track-hint">
         {strand==='-'?'Reverse-complement display; decreasing canonical coordinates left to right. ':'Forward display; increasing canonical coordinates left to right. '}{navigation.hint} · drag base labels to select · UCSC coordinates are 1-based
-        in the ruler
+        in the ruler. Shift-click extends the stable anchor; Alt/Option-drag adds a separate interval.
       </span>
     </div>
   );

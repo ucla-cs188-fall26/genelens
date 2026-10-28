@@ -7,16 +7,16 @@ export function readSelectionIntent(token){const captured=token&&captures.get(to
  */
 export function createSelectionIntent(){
  let last=null;const owner={},targetOwner={},state={generation:0,targetGeneration:0},scopes=new WeakMap(),tickets=new WeakMap(),targetCaptures=new WeakMap(),empty=Object.freeze([]);
- const writes=new WeakMap();
+ const writes=new WeakMap(),selectionTargets=new WeakMap();
  const advance=(target=true)=>{state.generation++;if(target)state.targetGeneration++;};
  const entryFor=(scope,create=false)=>{if(!scope||!['object','function'].includes(typeof scope))return null;let entry=scopes.get(scope);if(!entry&&create){entry={records:new Map(),listeners:new Set(),snapshot:empty,serial:0};scopes.set(scope,entry);}return entry;};
  const publish=entry=>{entry.snapshot=Object.freeze([...entry.records.values()]);for(const listener of [...entry.listeners])try{listener();}catch{/* Observers cannot change admitted intent. */}};
  const beginSelection=(scope,kind,operationId)=>{
   if(!['interval-set','contiguous'].includes(kind))return null;const entry=entryFor(scope,true);if(!entry||[...entry.records.values()].some(record=>record.phase==='pending'))return null;
-  advance();const ticket=Object.freeze({owner});tickets.set(ticket,entry);entry.records.set(ticket,Object.freeze({ticket,kind,operationId,phase:'pending',serial:++entry.serial}));publish(entry);return ticket;
+  advance();const ticket=Object.freeze({owner});selectionTargets.set(ticket,{generation:state.targetGeneration,outcome:'pending'});tickets.set(ticket,entry);entry.records.set(ticket,Object.freeze({ticket,kind,operationId,phase:'pending',serial:++entry.serial}));publish(entry);return ticket;
  };
  const settleSelection=(ticket,outcome='acknowledged')=>{
-  const entry=tickets.get(ticket),record=entry?.records.get(ticket);if(!record)return false;
+  const entry=tickets.get(ticket),record=entry?.records.get(ticket);if(!record)return false;const target=selectionTargets.get(ticket);
   if(outcome==='confirmed-contiguous'&&record.kind==='contiguous'){
    for(const previous of entry.records.values())if(previous.serial<record.serial&&previous.phase==='unconfirmed'){entry.records.delete(previous.ticket);tickets.delete(previous.ticket);}
    entry.records.delete(ticket);tickets.delete(ticket);
@@ -27,6 +27,7 @@ export function createSelectionIntent(){
    for(const previous of entry.records.values())if(previous.ticket!==ticket&&previous.phase==='unconfirmed'){count+=previous.count??1;entry.records.delete(previous.ticket);tickets.delete(previous.ticket);}
    entry.records.set(ticket,Object.freeze({...record,phase:'unconfirmed',count}));
   }else return false;
+  if(target)target.outcome=entry.records.get(ticket)?.phase==='unconfirmed'?'unconfirmed':outcome;
   publish(entry);return true;
  };
  const wrap=setter=>value=>{advance();return setter(value);};
@@ -51,5 +52,5 @@ export function createSelectionIntent(){
   last={request:{...request},context:{...context},generation:state.generation};
   return true;
  };
- return {wrap,wrapForm,wrapWithReceipt,isWriteReceiptCurrent,isTargetWriteReceiptCurrent,captureTarget,isTargetCurrent,submit,beginSelection,settleSelection,subscribeSelections:(scope,listener)=>{const entry=entryFor(scope,true);if(!entry)return()=>{};entry.listeners.add(listener);return()=>entry.listeners.delete(listener);},getSelectionSnapshot:scope=>entryFor(scope)?.snapshot??empty,invalidate:()=>{advance();},capture:()=>{const token=Object.freeze({owner,generation:state.generation});captures.set(token,{state,generation:state.generation});return token;},isCurrent:token=>token?.owner===owner&&token.generation===state.generation};
+ return {wrap,wrapForm,wrapWithReceipt,isTargetSelectionTicketCurrent:ticket=>{const target=selectionTargets.get(ticket);return !!target&&target.generation===state.targetGeneration&&['pending','acknowledged','confirmed-contiguous'].includes(target.outcome);},isWriteReceiptCurrent,isTargetWriteReceiptCurrent,captureTarget,isTargetCurrent,submit,beginSelection,settleSelection,subscribeSelections:(scope,listener)=>{const entry=entryFor(scope,true);if(!entry)return()=>{};entry.listeners.add(listener);return()=>entry.listeners.delete(listener);},getSelectionSnapshot:scope=>entryFor(scope)?.snapshot??empty,invalidate:()=>{advance();},capture:()=>{const token=Object.freeze({owner,generation:state.generation});captures.set(token,{state,generation:state.generation});return token;},isCurrent:token=>token?.owner===owner&&token.generation===state.generation};
 }
