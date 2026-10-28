@@ -32,3 +32,15 @@ Remaining12chromosome fixture failures are not certified fixed yet.
 
 Fresh build-o and native4 worker/macro journeys pending; no new browser/fullsuite
 or quantitative latency, physical device, allLODs/allorigin/fullV5 claim.
+
+Native-o terminal: 4FAIL0PASS, original20sassertion deadlines; all four fail before
+workspace root appears. Actual worker-case captured pageerrors: useCallback is
+not defined. This was a real App missing React import introduced by new reader
+registration, not a native test fixture issue. Corrected f0e1e721 and reviewed
+Canvas pin. Original failed report retained:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-native-20261027-o/report.json
+Build-p sourcef0e1e721 PASS26.73s, original chunk warning retained. Fresh native-p
+same four cases underway; startup now reaches actual scene. Worker cases report
+another failure at guessed fixed raycast point, requiring exact actual visible
+half-bond contact, with no reduction in picking/ready-DNA assertions. Macro
+completion outcome still pending; no green claim for either native run.
