@@ -14,6 +14,17 @@ test('changed original and denied replacement keep exact storage and require rev
  const storage=memory('{original'),receipt=readTutorialProfile(storage,'actor').recovery;storage.setItem(storage.key,'{new original');const result=replaceTutorialProfile(storage,'actor',{},receipt);assert.equal(result.saved,false);assert.equal(storage.getItem(storage.key),'{new original');assert.equal(tutorialRecoveryText(result.recovery),'{new original');
  const target={getItem:()=>'{quota original',setItem(){throw Error('quota');}},quota=readTutorialProfile(target,'actor').recovery;assert.equal(replaceTutorialProfile(target,'actor',{},quota).saved,false);assert.equal(tutorialRecoveryText(quota),'{quota original');
 });
+for(const raw of ['{"version":99,"version":1,"goals":["edit"]}','{"version":1,"goals":["future"],"goals":["edit"]}','{"version":99,"\\u0076ersion":1}', '{"version":1,"goals":["edit"],"progress":{"stepId":"future-0","stepId":"edit-0","completedStepIds":[]}}','{"version":1,"goals":["edit"],"progress":{"stepId":"edit-0","completedStepIds":["future-0"],"completedStepIds":[]}}'])test('duplicate known JSON members cannot hide an earlier unsupported original '+raw.slice(0,45),()=>{
+ const storage=memory(raw),read=readTutorialProfile(storage,'actor');assert.equal(read.profile,null);assert.equal(tutorialRecoveryText(read.recovery),raw);assert.equal(saveTutorialProfile(storage,'actor',{}).saved,false);assert.equal(storage.getItem(storage.key),raw);
+});
+test('current actual goal deselection clears retired reading progress and saves a supported version-one profile',async()=>{
+ const storage=memory(null);saveTutorialProfile(storage,'actor',{level:'advanced',goals:['edit','pretrained'],progress:{stepId:'edit-1',completedStepIds:['edit-0']}});
+ await mountedProviderUI('AdaptiveTutorial.jsx',{userId:'actor',storage},{},async f=>{
+  const button=label=>f.find(node=>node.type==='button'&&text(node).trim()===label),goal=f.find(node=>node.type==='label'&&text(node).trim()==='Edit DNA and inspect consequences');
+  await f.act(async()=>goal.children.find(node=>node.type==='input').props.onChange({target:{checked:false}}));await f.act(async()=>button('Preview setup').props.onClick());await f.act(async()=>button('Read guide without applying setup').props.onClick());
+  const stored=readTutorialProfile(storage,'actor');assert.equal(stored.error,null);assert.equal(stored.recovery,undefined);assert.deepEqual(stored.profile.goals,['pretrained']);assert.equal(stored.profile.progress.stepId,'pretrained-0');assert.deepEqual(stored.profile.progress.completedStepIds,[]);
+ });
+});
 test('actual guide retains corrupt original through session reading/reset and replaces only reviewed current choices, with exact download',async()=>{
  const raw='{\r\n ORIGINAL 900719925474099312345',storage=memory(raw),downloads=[];
  await mountedProviderUI('AdaptiveTutorial.jsx',{userId:'actor',storage},{download:(...args)=>downloads.push(args)},async f=>{

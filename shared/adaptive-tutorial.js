@@ -1,4 +1,5 @@
 import {selectTutorialGuidance} from './tutorial-skill-guidance.js';
+import {readLosslessJSONObject} from './lossless-json-object.js';
 
 export const TUTORIAL_VERSION = 1;
 export const TUTORIAL_LEVELS = ['beginner', 'intermediate', 'advanced'];
@@ -47,7 +48,8 @@ export function saveTutorialProfile(storage,userId,value) {
 const tutorialRecoveries=new WeakMap();
 const tutorialProfileKeys=new Set(['version','level','goals','layout','status','progress']);
 function parseStoredTutorial(raw){
- const value=JSON.parse(raw),unsupported=()=>{throw new Error('Saved tutorial contains unsupported preferences.');};
+ const {model:value,entries}=readLosslessJSONObject(raw),unsupported=()=>{throw new Error('Saved tutorial contains unsupported preferences.');};
+ if(new Set(entries.map(entry=>entry.key)).size!==entries.length)unsupported();
  if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==TUTORIAL_VERSION)unsupported();
  if(Object.keys(value).some(key=>!tutorialProfileKeys.has(key)))unsupported();
  for(const [key,allowed]of [['level',TUTORIAL_LEVELS],['layout',['keep','studio','immersive']],['status',['started','completed','skipped']]])if(Object.hasOwn(value,key)&&!allowed.includes(value[key]))unsupported();
@@ -55,6 +57,8 @@ function parseStoredTutorial(raw){
  if(Object.hasOwn(value,'progress')){
   const progress=value.progress,ids=new Set(tutorialSteps({...value,progress:undefined}).map(step=>step.id));
   if(!progress||typeof progress!=='object'||Array.isArray(progress)||Object.keys(progress).some(key=>!['stepId','completedStepIds'].includes(key))||!ids.has(progress.stepId)||!Array.isArray(progress.completedStepIds)||progress.completedStepIds.some(id=>!ids.has(id)))unsupported();
+  const entry=entries.find(item=>item.key==='progress'),members=readLosslessJSONObject(raw.slice(entry.start,entry.end)).entries;
+  if(new Set(members.map(item=>item.key)).size!==members.length)unsupported();
  }
  return normalizeTutorialProfile(value);
 }
