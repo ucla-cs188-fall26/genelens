@@ -1,4 +1,4 @@
-import {ownedWorkspaceActionProtocol} from '../shared/owned-workspace-action-protocol.js';
+import {ownedWorkspaceActionProtocol,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
@@ -34,13 +34,20 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent,readFollowing,fromRevision});
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
- function hasPendingSourceAction(id,actor,type){if(!ownedWorkspaceActionProtocol(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if(entry.kind===type&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
- function finishSourceAction(workspace){const saved=staged.get(workspace);if((saved?.entry.kind==='committed-event-read'||ownedWorkspaceActionProtocol(saved?.entry.kind)))closeCap(saved.cap);}
+ function hasPendingSourceAction(id,actor,type){if(!ownedWorkspaceEventProtocol(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if((entry.kind===type||entry.kind==='retained-undo')&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
+ function finishSourceAction(workspace){const saved=staged.get(workspace);if((saved?.entry.kind==='committed-event-read'||saved?.entry.kind==='retained-undo'||ownedWorkspaceActionProtocol(saved?.entry.kind)))closeCap(saved.cap);}
  async function readTypedAction(workspace,request,{isCurrent,signal,readFollowing}={},type){
   const protocol=ownedWorkspaceActionProtocol(type);if(!protocol)throw Object.assign(Error('Owned workspace action protocol is unavailable.'),{name:'UnpreparableInputError'});
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
   try{cap=await original.owner[protocol.begin]({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+  }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
+  }finally{if(cap&&!retained)closeCap(cap);}
+ }
+ async function readRetainedUndoAction(workspace,request,{isCurrent,signal,readFollowing}={}){
+  const original=await ownerFor({isCurrent,signal});let cap,retained=false;
+  try{cap=await original.owner.beginRetainedUndoAction({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:'retained-undo',actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/undo',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
@@ -58,7 +65,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    return ()=>{if(binding===captured)retire();};
   },
   retire,retireSession,beginRead,finishRead:closeCap,whenForegroundIdle,async beginEventNoticeControl(options){const original=await ownerFor(options);return original.owner.beginEventNoticeControl({...options,isCurrent:original.current});},subscribePublication(listener){if(typeof listener!=='function')throw TypeError('Publication observer required.');publications.add(listener);return()=>publications.delete(listener);},readEventAction:(workspace,notice,options)=>readCommittedEvent(workspace,notice,options),readNextEventAction:(workspace,options)=>readCommittedEvent(workspace,null,options,true),
-  hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
+  readRetainedUndoAction,hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
   readWorkspaceAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
   readViewAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'view'),

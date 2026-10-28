@@ -712,7 +712,12 @@ export default function App() {
       if((current.events.findLast(event=>event.type==='load'||event.type==='restore')?.id??null)!==undoLifetime.sourceEvent)return null;
       return {workspaceId:current.id,userId:actor,owner:undoLifetime,initial:current.initial,events:current.events,revision:current.revision,state:current.state,isLive:committedDraftAcceptance.current.historyIndex===null,canEdit:canDispatchWorkspaceRecovery(),canDispatch:!isSyncPaused({workspaceId:current.id,userId:actor})&&navigator.onLine,hasPendingDraft:draftPending};
     },
-    sendUndo:body=>api(`/workspaces/${undoLifetime.workspaceId}/undo`,body),
+    sendUndo:body=>{
+      const current=workRef.current;
+      const owns=()=>authIdentity.current===undoLifetime.auth&&authIdentity.current?.phase==='verified'&&statusIdentity.current?.userId===undoLifetime.userId&&workRef.current===current&&current?.id===undoLifetime.workspaceId&&loadGeneration.current===undoLifetime.generation&&committedDraftAcceptance.current?.historyIndex===null;
+      if(!owns())throw new DOMException('Original retained undo owner retired.','AbortError');
+      return publicationOwner.readSupport(current)?publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current}):api(`/workspaces/${undoLifetime.workspaceId}/undo`,body);
+    },
     sendOperation:request=>api(`/workspaces/${request.workspaceId}/events`,{id:request.id,revision:request.revision,type:request.type,payload:request.payload}),
     accept:response=>{if(response.workspace)accept(response.workspace);},
     onState:result=>{if(result.message)setNotice(result.message);setRecoveryCount(recoveryJournal.list({workspaceId:undoLifetime.workspaceId,userId:undoLifetime.userId}).length,{workspaceId:undoLifetime.workspaceId,userId:undoLifetime.userId});}

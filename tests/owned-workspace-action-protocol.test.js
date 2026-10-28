@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {OWNED_WORKSPACE_ACTION_TYPES,ownedWorkspaceActionProtocol,ownedWorkspaceActionHeader} from '../shared/owned-workspace-action-protocol.js';
+import {OWNED_WORKSPACE_ACTION_TYPES,ownedWorkspaceActionProtocol,ownedWorkspaceActionHeader,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {createWorkspacePublicationOwner} from '../src/owned-workspace-publication.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
@@ -19,3 +19,5 @@ test('unknown/legacy types and inherited names cannot opt into a native protocol
  for(const value of ['batch','browse','undo','__proto__','constructor','toString','view-v2',null,undefined,42,input]){assert.equal(ownedWorkspaceActionProtocol(value),null);assert.equal(ownedWorkspaceActionHeader(value),null);}
  assert.equal(conversions,0);
 });
+
+test('committed grouped inverse batches are read-only and cannot opt into a standard client mutation',()=>{const entry=ownedWorkspaceEventProtocol('batch');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('batch'),null);assert.equal(ownedWorkspaceActionHeader('batch-v1'),null);for(const value of ['research','__proto__',{},null])assert.equal(ownedWorkspaceEventProtocol(value),null);});

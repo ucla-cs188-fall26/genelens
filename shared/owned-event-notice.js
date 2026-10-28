@@ -1,4 +1,4 @@
-import {ownedWorkspaceActionProtocol} from './owned-workspace-action-protocol.js';
+import {ownedWorkspaceEventProtocol} from './owned-workspace-action-protocol.js';
 export const OWNED_EVENT_PROTOCOL='owned-next-v1';
 export const OWNED_EVENT_NOTICE='owned-event';
 export const OWNED_MEMBER_PROTOCOL='owned-members-v1';
@@ -19,7 +19,7 @@ function sendPending(peer){
  * and are consumed consecutively through the admitted native event reader. */
 export function publishOwnedEventNotice(peer,message){
  if(peer.ownedNextEvents&&peer.ownedMemberNotices&&message.type==='members'&&typeof peer.workspaceId==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(peer.workspaceId)){const next=(peer.latestOwnedMembershipNotice??0)+1;if(!Number.isSafeInteger(next)){peer.socket.terminate();return true;}peer.latestOwnedMembershipNotice=next;sendPending(peer);return true;}
- if(!peer.ownedNextEvents||typeof peer.workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(peer.workspaceId)||message.type!=='event'||!ownedWorkspaceActionProtocol(message.event?.type)||typeof message.event?.id!=='string'||!message.event.id||message.event.id.length>80||!Number.isSafeInteger(message.revision)||message.revision<1||message.event.revision!==message.revision)return false;
+ if(!peer.ownedNextEvents||typeof peer.workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(peer.workspaceId)||message.type!=='event'||!ownedWorkspaceEventProtocol(message.event?.type)||typeof message.event?.id!=='string'||!message.event.id||message.event.id.length>80||!Number.isSafeInteger(message.revision)||message.revision<1||message.event.revision!==message.revision)return false;
  if(!peer.latestOwnedEventNotice||message.revision>peer.latestOwnedEventNotice.revision)peer.latestOwnedEventNotice={revision:message.revision,eventId:message.event.id,eventType:message.event.type,echo:message.event.userId===peer.userId};
  sendPending(peer);return true;
 }
