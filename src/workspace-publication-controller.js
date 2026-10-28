@@ -1,6 +1,7 @@
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
+import {ownedEventReadPath} from '../shared/owned-event-read-path.js';
 
 const abort=()=>new DOMException('Workspace publication session retired.','AbortError');
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});return {promise,resolve,reject};}
@@ -32,11 +33,17 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
  function hasPendingSourceAction(id,actor,type){if(!['view','selection','annotation','overlay'].includes(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if(entry.kind===type&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
- function finishSourceAction(workspace){const saved=staged.get(workspace);if(['view','selection','annotation','overlay'].includes(saved?.entry.kind))closeCap(saved.cap);}
+ function finishSourceAction(workspace){const saved=staged.get(workspace);if(['view','selection','annotation','overlay','committed-event-read'].includes(saved?.entry.kind))closeCap(saved.cap);}
  async function readTypedAction(workspace,request,{isCurrent,signal}={},type){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
   try{cap=await (type==='view'?original.owner.beginViewAction:type==='selection'?original.owner.beginSelectionAction:type==='annotation'?original.owner.beginAnnotationAction:original.owner.beginOverlayAction)({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await (type==='view'?original.owner.prepareViewActionWorkspace:type==='selection'?original.owner.prepareSelectionActionWorkspace:type==='annotation'?original.owner.prepareAnnotationActionWorkspace:original.owner.prepareOverlayActionWorkspace)(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+  }finally{if(cap&&!retained)closeCap(cap);}
+ }
+ async function readEventAction(workspace,notice,{isCurrent,signal}={}){
+  const original=await ownerFor({isCurrent,signal});let cap,retained=false;
+  try{cap=await original.owner.beginEventAction({workspace,eventId:notice?.eventId,type:notice?.eventType,revision:notice?.revision,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:'committed-event-read',actor:authRef.current.userId};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI(ownedEventReadPath(workspace.id,notice.eventId,workspace.revision),undefined,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareEventActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }finally{if(cap&&!retained)closeCap(cap);}
  }
  const api=Object.freeze({
@@ -46,7 +53,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const captured={governor};binding=captured;gate.resolve(captured);
    return ()=>{if(binding===captured)retire();};
   },
-  retire,retireSession,beginRead,finishRead:closeCap,
+  retire,retireSession,beginRead,finishRead:closeCap,readEventAction,
   hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
   readViewAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'view'),
