@@ -1,3 +1,5 @@
+import {useNavigationPreferencesContext} from './navigation-preferences.js';
+import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import React,{useRef,useState,useLayoutEffect,useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -35,6 +37,7 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
   </group>;
 }
 export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation }) {
+  const navigationPreferences=useNavigationPreferencesContext(),wheelHint=navigationWheelHint(navigationPreferences);
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
     if(native.biolensChromosomeZoom)return;const intent=wheelNavigation?.classify(native,{atlas:true});if(intent?.kind!=='zoom'||!(intent.factor<1))return;
@@ -96,7 +99,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
             <ReferenceHighlightMarks workspaceId={workspaceId} state={state} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,.85]} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
             {interactionMode==="highlight"&&c.size>0&&<ReferenceHighlightSurface state={state} workspaceId={workspaceId} genome={state.genome} metadataAssembly={highlightChromosomeAssembly} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
             <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center" }}>
-              <button className="atlas-chromosome-label" aria-label={`Select ${c.name}`} aria-description={labelDescription} title={`${labelDescription}. Click to inspect; Ctrl-click or scroll in to open chromosome`} onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer"}}><strong>{c.name.replace("chr", "")}</strong><span className="atlas-chromosome-size" style={{opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><span className="atlas-chromosome-status" style={{fontSize:10,opacity:.8}}>{geneStatus}</span></button>
+              <button className="atlas-chromosome-label" aria-label={`Select ${c.name}`} aria-description={labelDescription} title={`${labelDescription}. Click to inspect; Ctrl-click to open chromosome. ${wheelHint}. Zoom in at this chromosome to open it`} onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer"}}><strong>{c.name.replace("chr", "")}</strong><span className="atlas-chromosome-size" style={{opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><span className="atlas-chromosome-status" style={{fontSize:10,opacity:.8}}>{geneStatus}</span></button>
               {atlasGenes[c.name]?.status==='unavailable'&&<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();atlasGenes[c.name].retry?.();}}>Retry genes for {c.name}</button>}
             </Html>
           </group>

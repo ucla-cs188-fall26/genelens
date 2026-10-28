@@ -1,8 +1,9 @@
+import {primaryShortcutModifier} from '../shared/platform-shortcuts.js';
 import {useEffect} from 'react';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {useCommittedEvent} from './use-committed-event.js';
 
-export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDismissTransient,rootRef}){
+export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDismissTransient,rootRef,platform=globalThis.navigator?.platform??''}){
   const frameSelection=useCommittedEvent(onFrameSelection);
   const dismissTransient=useCommittedEvent(onDismissTransient);
   useEffect(() => {
@@ -28,7 +29,7 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
       // background during its opening commit. Native text undo remains native.
       if(modal){if(event.key==='Escape'){event.preventDefault();setModal(null);}return;}
       if(!work||authIdentity.current.phase!=='verified')return;
-      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
+      if(primaryShortcutModifier(event,platform)&&!event.shiftKey&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
         const owned=dismissTransient(event);if(owned!==undefined){if(owned)event.preventDefault();return;}
         setAutomationOpen(false);
@@ -39,7 +40,7 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
         return;
       }
       if (keyboardTextOwnsEvent(event.target)) return;
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && historyIndex === null && !readOnlyProject) { event.preventDefault(); undo(event.shiftKey); return; }
+      if (primaryShortcutModifier(event,platform) && event.key.toLowerCase() === "z" && historyIndex === null && !readOnlyProject) { event.preventDefault(); undo(event.shiftKey); return; }
       if (keyboardControlOwnsEvent(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
@@ -50,5 +51,5 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
     return () => { active=false;window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal,rootRef]);
+  }, [toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal,rootRef,platform]);
 }
