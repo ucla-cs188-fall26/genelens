@@ -126,10 +126,10 @@ export const initialState = () => ({
   researchRuns: [],
 });
 export function applyAction(state, action) {
-  // Edit replaces every changed branch below. Preserve immutable evidence
-  // metadata and unrelated saved results instead of cloning the whole workspace.
-  const s = ['browse', 'view', 'selection', 'overlay', 'edit'].includes(action.type)
-    ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}) }
+  // Edit replaces its changed branches; annotation appends to a copied roster.
+  // Preserve immutable evidence and unrelated saved results across both actions.
+  const s = ['browse', 'view', 'selection', 'overlay', 'edit', 'annotation'].includes(action.type)
+    ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}), ...(action.type === 'annotation' ? { annotations: [...state.annotations] } : {}) }
     : structuredClone(state),
     p = action.payload || {};
   switch (action.type) {
