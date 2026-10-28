@@ -49,7 +49,7 @@ const url = new URL('../src/AutomaticAnalysis.jsx', import.meta.url),
   shared = ast.program.body.filter(node => node.type === 'ImportDeclaration' && node.source.value.startsWith('../shared/')).map(node => source.slice(node.start, node.end).replace(node.source.extra.raw, JSON.stringify(new URL(node.source.value, url).href))).join('\n'),
   start = source.indexOf('export function useAutomaticAnalysis('),
   end = source.indexOf('export default function AutomaticAnalysis('),
-  module = `import {useCallback,useMemo,useState,useRef,useEffect,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};\n${shared}\nconst EMPTY_MODELS=[],EMPTY_SEGMENTS=[];\n${source.slice(start, end).replace("new URL('./automatic-analysis.worker.js',import.meta.url)", "'controlled-worker'")}`,
+  module = `import {useCallback,useMemo,useState,useRef,useEffect,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};\nimport {useNavigationLayerProducer} from ${JSON.stringify(new URL('../src/use-navigation-layer-producer.js',import.meta.url).href)};\n${shared}\nconst EMPTY_MODELS=[],EMPTY_SEGMENTS=[];\n${source.slice(start, end).replace("new URL('./automatic-analysis.worker.js',import.meta.url)", "'controlled-worker'")}`,
   {
     useAutomaticAnalysis
   } = await import('data:text/javascript;base64,' + Buffer.from(module).toString('base64'));
