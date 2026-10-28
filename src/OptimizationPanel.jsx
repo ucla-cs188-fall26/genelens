@@ -173,8 +173,8 @@ export default function OptimizationPanel({
     if(!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
     classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);
   }
-  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
-  const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
+  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>ownsDispatch()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
+  const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>ownsDispatch()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const policyInput=useMemo(()=>{try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))return {kind,input:parsed};}catch{/* Keep invalid draft editable. */}return null;},[input,kind]);
   const classifierReadiness=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?classifierGenotypeQC(policyInput?.input,classifierMetadata):null,[kind,classifierMetadata,policyInput]);
@@ -369,7 +369,7 @@ export default function OptimizationPanel({
           {kind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
             <p>{ancestryData.recordCount??ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
             <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>setAncestrySample(event.target.value)}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
-            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden disabled={readOnly} onChange={event=>{const pending=importAncestryPanel(event);event.target.value='';return pending;}}/></label>
+            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden disabled={readOnly} onChange={event=>{if(!ownsDispatch())return;const pending=importAncestryPanel(event);event.target.value='';return pending;}}/></label>
             <p>{ancestryPanel?`${ancestryPanel.id} v${ancestryPanel.version} · ${ancestryPanel.assembly} · ${ancestryPanel.source}`:'Choose a declared allele-frequency panel. Genome reference DNA alone does not supply personal ancestry.'}</p>
             <details><summary>Reference panel format</summary><pre>{JSON.stringify({schema:'biolens-ancestry-panel/1',id:'your-panel',version:'1',assembly:'hg38',source:'Declared dataset and frequency method',markerPolicy:'Declared independent-marker pruning and QC method',markers:[{id:'marker-1',chrom:'chr1',start:100,reference:'A',alternate:'G'}],populations:[{name:'Population A',frequencies:{'marker-1':0.2}},{name:'Population B',frequencies:{'marker-1':0.8}}]},null,2)}</pre><p>Coordinates are zero-based; frequencies count the declared ALT allele. Use representative, independently pruned markers. The illustrated structure is not a validated reference panel.</p></details>
             {ancestryPreparation&&<p role="status">{ancestryPreparation.input?`${ancestryPreparation.matched.length} matched markers; ${ancestryPreparation.excluded.length} excluded records. Prepared population likelihood, not admixture percentages.`:ancestryPreparation.reason}</p>}
@@ -395,7 +395,7 @@ export default function OptimizationPanel({
                 accept=".json,application/json"
                 hidden
                 disabled={readOnly}
-                onChange={event=>{onInputIntent?.();classifierChoice.current++;return importJson(event);}}
+                onChange={event=>{if(!ownsDispatch())return;onInputIntent?.();classifierChoice.current++;return importJson(event);}}
               />
             </label>
           </div>
