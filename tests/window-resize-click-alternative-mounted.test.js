@@ -28,3 +28,7 @@ test('composing and modified Enter leave staged dimensions uncommitted',()=>moun
 test('hidden/inert opener and unrelated modal refuse retained numeric Apply',async()=>{
  for(const reason of ['hidden','modal'])await mounted(async f=>{await f.send('onClick',{detail:0});await dimensions(f,'510','350');const apply=applyButton(f).props.onClick,node=f.current(),prior=node.ownerDocument;if(reason==='hidden')node.closest=()=>({});else node.ownerDocument={querySelectorAll:()=>[{isConnected:true,getClientRects:()=>[{}],closest:()=>null,contains:()=>false}]};const before=f.snapshot();try{await act(async()=>apply());assert.deepEqual(f.snapshot(),before);assert.equal(f.commits.length,0);}finally{delete node.closest;node.ownerDocument=prior;}});
 });
+
+test('tiny and oversized requested dimensions show exact original fitted preview before mutation',async()=>{
+ for(const [width,height,expected]of [['1','1',{width:240,height:160}],['10000','10000',{width:1112,height:842}]])await mounted(async f=>{const before=f.snapshot();await f.send('onClick',{detail:0});await dimensions(f,width,height);const preview=field(f,'Fitted size preview'),content=preview.props.children.flat().join('');assert.ok(content.includes(String(expected.width)),content);assert.ok(content.includes(String(expected.height)),content);assert.deepEqual(f.snapshot(),before);await act(async()=>applyButton(f).props.onClick());assert.deepEqual(f.commits,[expected]);});
+});

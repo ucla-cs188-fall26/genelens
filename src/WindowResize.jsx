@@ -32,7 +32,7 @@ export default function WindowResize({label, minWidth=240, minHeight=160, maxWid
     if(intent?.owner===owner&&intent.moved&&(event.detail>0||event.pointerId===intent.pointerId))return;
     if(entryRef.current){closeEntry(entryRef.current,true);return;}
     const button=event.currentTarget,panel=button.parentElement;if(!panel||button.isConnected===false||panel.isConnected===false)return;const box=panel.getBoundingClientRect();
-    const record={owner,button,panel,label,width:box.width,height:box.height,onResize,savedWidth:rememberedWidth,savedHeight:rememberedHeight,closed:false,used:false,isCurrent:null};record.isCurrent=()=>entryRef.current===record&&entryCurrent(record);entryRef.current=record;setSizeEntry(record);
+    const record={owner,button,panel,label,width:box.width,height:box.height,onResize,savedWidth:rememberedWidth,savedHeight:rememberedHeight,closed:false,used:false,isCurrent:null};record.fit=(width,height)=>apply(button,width,height,{width:true,height:true},true);record.isCurrent=()=>entryRef.current===record&&entryCurrent(record);entryRef.current=record;setSizeEntry(record);
   }
   function applyEntry(record,width,height){
     if(!record.isCurrent()||record.used)return false;record.used=true;const size=apply(record.button,width,height);try{record.onResize?.(size);return true;}finally{closeEntry(record,true);}
@@ -72,8 +72,12 @@ export default function WindowResize({label, minWidth=240, minHeight=160, maxWid
   function anchor(value,panel,fallback){const resolved=typeof value==='function'?value(panel):value;return ['left','right','top','bottom','center','adaptive'].includes(resolved)?resolved:fallback;}
   function ownAnchor(panel,property){if(!managedAnchors.current.has(property))managedAnchors.current.set(property,panel.style[property]);if(panel.style[property]!=='auto')panel.style[property]='auto';}
   function releaseAnchor(panel,property){if(!managedAnchors.current.has(property))return;const original=managedAnchors.current.get(property);managedAnchors.current.delete(property);if(panel.style[property]!=='auto')return;if(original)panel.style[property]=original;else panel.style.removeProperty(property);}
-  function apply(button,width,height,write={width:true,height:true}) {
+  function apply(button,width,height,write={width:true,height:true},preview=false) {
     const panel=button.parentElement;
+    if(preview===true){
+      const saved=['left','top','bottom'].map(property=>({property,value:panel.style.getPropertyValue?.(property)??panel.style[property],priority:panel.style.getPropertyPriority?.(property)??''})),anchors=new Map(managedAnchors.current);
+      try{return apply(button,width,height,write,'measure');}finally{for(const {property,value,priority}of saved){if(value==null||value==='')panel.style.removeProperty(property);else if(panel.style.setProperty)panel.style.setProperty(property,value,priority);else panel.style[property]=value;}managedAnchors.current=anchors;}
+    }
     const horizontal=anchor(horizontalAnchor,panel,anchoredRight?'right':'left'),vertical=anchor(verticalAnchor,panel,anchoredBottom?'bottom':'top');
     // Anchor overrides affect geometry without necessarily resizing the element.
     // Measure the resolved position, not the previous responsive mode's box.
@@ -87,6 +91,7 @@ export default function WindowResize({label, minWidth=240, minHeight=160, maxWid
     const availableWidth=Math.max(0,horizontal==='adaptive'?right-left-16:horizontal==='center'?2*Math.min(centerX-left,right-centerX)-16:horizontal==='right'?box.right-left-8:right-box.left-8);
     const availableHeight=Math.max(0,vertical==='adaptive'?bottom-top-16:vertical==='center'?2*Math.min(centerY-top,bottom-centerY)-16:vertical==='bottom'?box.bottom-top-8:bottom-box.top-8);
     const next={width:Math.round(Math.min(Math.max(width,Math.min(minWidth,availableWidth)),maxWidth,availableWidth)),height:Math.round(Math.min(Math.max(height,Math.min(minHeight,availableHeight)),availableHeight))};
+    if(preview)return next;
     if(write.width&&panel.style.width!==`${next.width}px`)panel.style.width=`${next.width}px`;if(write.height&&panel.style.height!==`${next.height}px`)panel.style.height=`${next.height}px`;
     if(panel.style.maxHeight!==`${Math.max(0,availableHeight)}px`)panel.style.maxHeight=`${Math.max(0,availableHeight)}px`;
     return next;

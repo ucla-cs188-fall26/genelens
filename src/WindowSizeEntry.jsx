@@ -5,8 +5,10 @@ export default function WindowSizeEntry({entry,onApply,onClose,maxWidth}){
  const [width,setWidth]=useState(String(Math.round(entry.width))),[height,setHeight]=useState(String(Math.round(entry.height))),[position,setPosition]=useState(null),[message,setMessage]=useState('');
  const anchor=useRef(null),surface=useRef(null),first=useRef(null);
  const valid=raw=>/^[1-9]\d*$/.test(raw)&&Number.isSafeInteger(Number(raw));
- const ready=valid(width)&&valid(height)&&Number(width)<=maxWidth;
- const commit=()=>{if(!entry.isCurrent()||!ready)return;onApply(Number(width),Number(height));};
+ const ready=valid(width)&&valid(height);
+ const [fitted,setFitted]=useState(null);
+ useLayoutEffect(()=>{const next=ready&&entry.isCurrent()?entry.fit(Number(width),Number(height)):null;setFitted(previous=>previous?.width===next?.width&&previous?.height===next?.height?previous:next);},[entry,width,height,ready,position]);
+ const commit=()=>{if(!entry.isCurrent()||!ready||!fitted)return;const current=entry.fit(Number(width),Number(height));if(current.width!==fitted.width||current.height!==fitted.height){setFitted(current);setMessage('Available area changed. Review the updated fitted dimensions and Apply again.');return;}onApply(Number(width),Number(height));};
  useLayoutEffect(()=>{
   const node=surface.current,origin=anchor.current,button=entry.button,panel=entry.panel,doc=node?.ownerDocument??button?.ownerDocument??globalThis.document,view=doc?.defaultView??globalThis.window;
   if(!node||!origin||!entry.isCurrent())return;
@@ -27,10 +29,10 @@ export default function WindowSizeEntry({entry,onApply,onClose,maxWidth}){
   if(event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();onClose(true);}else if(event.key==='Enter'&&event.target?.tagName==='INPUT'){event.preventDefault();event.stopPropagation();if(ready)commit();else setMessage('Finish both whole-number dimensions before applying.');}
  }}>
-  <strong>Size {entry.label}</strong><p style={{margin:'6px 0'}}>Changes apply only when you choose Apply size. Dimensions fit the available area.</p>
-  <label style={{display:'block'}}>Width (pixels)<input ref={first} aria-label="Resize width (pixels)" type="text" inputMode="numeric" value={width} aria-invalid={!valid(width)||Number(width)>maxWidth||undefined} style={{width:'100%',boxSizing:'border-box'}} onChange={event=>{if(entry.isCurrent()){setWidth(event.target.value);setMessage('');}}}/></label>
+  <strong>Size {entry.label}</strong><p style={{margin:'6px 0'}}>Changes apply only when you choose Apply size. Requested dimensions are fitted to the available area.</p>
+  <label style={{display:'block'}}>Width (pixels)<input ref={first} aria-label="Resize width (pixels)" type="text" inputMode="numeric" value={width} aria-invalid={!valid(width)||undefined} style={{width:'100%',boxSizing:'border-box'}} onChange={event=>{if(entry.isCurrent()){setWidth(event.target.value);setMessage('');}}}/></label>
   <label style={{display:'block'}}>Height (pixels)<input aria-label="Resize height (pixels)" type="text" inputMode="numeric" value={height} aria-invalid={!valid(height)||undefined} style={{width:'100%',boxSizing:'border-box'}} onChange={event=>{if(entry.isCurrent()){setHeight(event.target.value);setMessage('');}}}/></label>
-  {!ready&&<p role="status">Enter a whole-number width from 1 to {maxWidth} pixels and a positive whole-number height.</p>}{message&&<p role="status">{message}</p>}
+  {fitted&&<p role="status" aria-label="Fitted size preview">Requested {width} ? {height} pixels; Apply fits to {fitted.width} ? {fitted.height} pixels.</p>}{!ready&&<p role="status">Enter positive whole-number dimensions.</p>}{message&&<p role="status">{message}</p>}
   <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}><button type="button" disabled={!ready} onClick={commit} style={{minWidth:44,minHeight:44}}>Apply size</button><button type="button" aria-label="Cancel size entry" onClick={()=>onClose(true)} style={{minWidth:44,minHeight:44}}>Cancel</button></div>
  </section></div>;
 }
