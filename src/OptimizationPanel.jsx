@@ -381,7 +381,7 @@ export default function OptimizationPanel({
           {kind==='population-crispr'&&!readOnly&&<><p role="status" aria-label="Population compatibility readiness">{binding.populationReadiness?.reason}</p>{isSyntheticPopulation(policyInput?.input)&&<p role="status">Declared synthetic population example: simulated compatibility and scores, not genomic placement or measured efficacy. The full dataset is pinned.</p>}<button disabled={mutationBlocked||busy||binding.preparing} onClick={()=>{if(!mutationBlocked&&!busy&&!binding.preparing)binding.reviewPopulation();}}>Confirm compatibility maps for these exact guides</button></>}
           <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {kind==='population-crispr'&&isSyntheticPopulation(policyInput?.input)?'declared synthetic dataset (not working DNA)':!verifiedSourceForDisplay?'detached scientific dataset; no verified workspace source':`${state.genome} / ${state.chrom}, working revision ${state.sequenceRevision?.id || 'initial'}`}.</small>
           <div className="inline-actions">
-            <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
+            <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(!ownsDispatch()||readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
             <button disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
             <button onClick={useRegion} disabled={!openSequenceCapability.available}>
@@ -447,7 +447,7 @@ export default function OptimizationPanel({
               <button
                 title="Export solution"
                 aria-label="Export solution"
-                onClick={() =>
+                onClick={() => ownsDispatch() &&
                   download(
                     "biolens-" + kind + ".json",
                     JSON.stringify(
