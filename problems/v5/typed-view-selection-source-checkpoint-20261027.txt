@@ -1,0 +1,60 @@
+Typed native action source checkpoint — 2026-10-27
+
+Mandatory coherent source chain: 85cb71e7 -> 45bd6bab.
+85 alone must not be activated: 45 corrects inherited generated-branch costs.
+No build, server, browser or Python was launched for this source checkpoint.
+
+Actual native POST captures its exact original current parent privately and
+admits a reader before dispatch. Server adds exact serialized ACK metadata only
+for opted-in typed requests, preserving original serialization settings, durable
+save/ACK order and legacy clients. Native ACK data is frozen under its original
+grant. ID/type/actor/revision checks qualify that private native response; they
+cannot certify a supplied graph or clone. Unchanged applyAction runs only after
+enumeration and complete typed output/coercion scratch grants are admitted.
+
+VIEW includes the original pinned metadata behavior. Plain inspection SELECTION
+requires a falsy kind and retains original sourceContext/name behavior. It does
+not enter createAnchor or interval-set branches. Anchored/boundary/interval-set
+selection, edits/deep-clone actions and other ACK origins remain separate work.
+
+Native payload backing pins retain full original GET and ACK graph aliases.
+Current state/workspace/event-array wrappers have independent refundable costs.
+Generated view, selection and pinned-metadata branches have separate private
+reference-counted leases: a later controlled action inherits only the exact
+constructed branch object; replacing it releases its physical pin. No registry
+accepts a supplied branch, and no old complete derived head must be kept merely
+to retain its generated subtree. Forty successive VIEW heads prove only native
+payloads plus the current wrapper/branch/metadata remain physically charged.
+
+Genuine regressions:
+- Original socket echo before native HTTP ACK replaced its owned parent:
+  0 pass, 1 fail, 235.6038 ms. v5-view-ack-echo-red-20261027.log.
+- 85 lacked inherited generated pinned metadata debit; real capacity waiter
+  did not awaken on its actual replacement: 0 pass, 1 fail, 251.2608 ms.
+  v5-ack-inherited-branch-pressure-red-20261027.log.
+Both full original RED logs remain under D:/BioLens-Verification-Archive/audits.
+
+Source/light final cohort:
+node --test tests/owned-workspace-view-action.test.js tests/owned-workspace-publication.test.js tests/workspace-publication-controller.test.js tests/workspace-session-lifecycle.test.js tests/workspace-mutation-routes.test.js tests/workspace-json-publication.test.js tests/workspace-transport-factory.test.js tests/owned-custom-gene-overview.test.js tests/working-target-app-handlers.test.js tests/auth-app-handlers.test.js tests/acknowledged-local-draft.test.js tests/workspace-ack-prefix.test.js
+122 pass, 0 fail, 1081.6529 ms; v5-typed-action-branch-source-20261027-b.log.
+Subsequent parameterized actual typed server routes: 15 pass, 0 fail, 105.7985 ms;
+v5-typed-action-route-20261027.log (adds SELECTION to unchanged VIEW route checks).
+
+Actual controller + original transport + mounted real socket hook tests cover
+VIEW and SELECTION native POST, an echo before HTTP ACK, inspection then VIEW,
+and lost HTTP reply convergence through owned saved GET with exactly one POST.
+The barrier checks exact private current operation, ID, actor and event type;
+other socket events keep their original path. Changed source generation cannot
+start a convergence read or present an obsolete failure. Constructor capacity
+waiting never yields ready/partial output; cancel/actor replacement refund its
+scratch after completion, preserving only still-owned physical source aliases.
+
+Integrated native browser acceptance remains pending. Custom overview native
+also exposed a real neighboring hash-color contrast failure; its >16 criterion
+and original source IDs remain unchanged. This checkpoint does not claim the
+entire V5 goal, all socket origins, drafts, history or all ACK types complete.
+
+Operational note: final commit triggered automatic Git reflog maintenance.
+Only its verified child processes were stopped; no pack-objects process was
+observed. Isolated tree was clean and no Git process/stale lock remained.
+Possible native-test overlap must be recorded; it is not timing acceptance.
