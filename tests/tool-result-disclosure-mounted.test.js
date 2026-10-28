@@ -1,3 +1,4 @@
+// Reviewed feasible-empty and codon coefficient explanatory text only; original native result disclosure/export branches unchanged.
 // Reviewed guide selected-row declared site-start display and lazy native record;
 // exercised original full/component disclosures and raw export are unchanged.
 // Reviewed scoped pending-edit metadata provider and notice beside Run; Run,
@@ -50,7 +51,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // callback only; result/solver model/export expressions remain unchanged.
 // Reviewed metabolic/knockout input component imports and guarded callback
 // insertions only; result disclosure, solver models and exports unchanged.
-const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'05d42a3b9b1ed674434882d79123d8e939c81239'};
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'920c2145b3308d06f0e0d8f0f6e8d37d237cf59e'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
