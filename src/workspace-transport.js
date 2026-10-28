@@ -1,3 +1,4 @@
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {api} from './api.js';
 import * as recoveryJournal from './recovery-journal.js';
 import {applyAction,mapSelectionAfterEdit,transformEdit} from '../shared/model.js';
@@ -68,6 +69,9 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         setContextMenu(null);
         setInteractionMode("orbit");
       }
+      const previousSource=workRef.current?.state,nextSource=w.state,lastEvent=w.events.at(-1);
+      const sameViewSource=sameWorkspace&&previousSource&&nextSource&&previousSource.genome===nextSource.genome&&previousSource.chrom===nextSource.chrom&&previousSource.start===nextSource.start&&previousSource.sequence===nextSource.sequence&&previousSource.reference===nextSource.reference&&previousSource.sequenceRevision?.id===nextSource.sequenceRevision?.id&&declaredSourceVersion(previousSource)===declaredSourceVersion(nextSource);
+      const acknowledgedLocalView=livePresentation&&sameViewSource&&viewDirty.current&&lastEvent?.type==='view'&&lastEvent.userId===user?.id&&submittedActions.current.has(lastEvent.id)&&viewAcknowledged(viewRef.current,w.state.view)&&viewAcknowledged(w.state.view,viewRef.current);
       workRef.current = w;
       if(publication){if(!publication.commit())publicationOwner.forgetCurrent(w);}
       else publicationOwner?.forgetCurrent(w);
@@ -77,8 +81,11 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
       if (livePresentation && appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
-        viewRef.current = w.state.view;
-        setView(w.state.view);
+        // Preserve only the exact locally submitted view object after its own
+        // matching ACK; canonical workspace publication above remains unchanged.
+        const acceptedView=acknowledgedLocalView?viewRef.current:w.state.view;
+        viewRef.current = acceptedView;
+        setView(acceptedView);
       }
     }
   }
