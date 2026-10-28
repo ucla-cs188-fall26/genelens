@@ -1,5 +1,6 @@
 import OptimizerPendingEditsNotice from './OptimizerPendingEditsNotice.jsx';
 import {OptimizerPendingEditsContext,useOptimizerPendingEdits} from './optimizer-pending-edits.js';
+import {guideResultPosition,isGuideResultKind} from '../shared/guide-result-presentation.js';
 import SequencingPreparationFields from './SequencingPreparationFields.jsx';
 import BreedingPreparationFields from './BreedingPreparationFields.jsx';
 import KnockoutPathwayFields from './KnockoutPathwayFields.jsx';
@@ -528,20 +529,20 @@ export default function OptimizationPanel({
                 <div className="result-table">
                   <div className="table-row header">
                     <span>Selected candidate</span>
-                    <span>Position / pool</span>
+                    <span>{isGuideResultKind(kind)?'Supplied site / pool':'Position / pool'}</span>
                   </div>
-                  {result.selected.map((s, i) => (
+                  {result.selected.map((s, i) => {const position=guideResultPosition(kind,s);return (
                     <div key={i} className="table-row">
                       <span>{typeof s === "string" ? s : s.id}</span>
-                      <span>
+                      {position?<div>{s.pool?`Pool ${s.pool} · `:null}{position.label}<ToolResultDisclosure owner={runManifest} value={s}><summary>Native supplied guide record</summary></ToolResultDisclosure></div>:<span>
                         {s.pool
                           ? "Pool " + s.pool
                           : s.position?.toLocaleString() ||
                             (s.depth && s.depth + "×") ||
                             "—"}
-                      </span>
+                      </span>}
                     </div>
-                  ))}
+                  );})}
                   {!result.selected.length && <p>No feasible selection.</p>}
                 </div>
               )}
