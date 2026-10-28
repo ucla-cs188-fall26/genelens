@@ -1,3 +1,5 @@
+// Reviewed owned Relink/Use-open entry guards only; original native disclosure and raw export builders unchanged.
+// Reviewed retired raw input entry guard and guide-kind-only action gating; actual native result disclosures/export bytes unchanged.
 // Reviewed sequencing header units and presentation-owned export guards; native result disclosure and original export payload unchanged.
 // Reviewed guide-overlay permission disabled/reason only; native result disclosure and export branches unchanged.
 // Reviewed feasible-empty and codon coefficient explanatory text only; original native result disclosure/export branches unchanged.
@@ -54,7 +56,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // callback only; result/solver model/export expressions remain unchanged.
 // Reviewed metabolic/knockout input component imports and guarded callback
 // insertions only; result disclosure, solver models and exports unchanged.
-const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'97619c50864aa5cadb32eb130302c004f5fb735a'};
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'2bf26d99d2a4d10a16da38a06f111649ff602578'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
