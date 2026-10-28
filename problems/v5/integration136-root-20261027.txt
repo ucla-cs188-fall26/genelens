@@ -1,0 +1,9 @@
+Original normal full136, 2026-10-27
+
+Frozen runtime/test source6cba81bf: Node22.23.4, original explicit .venv Python launcher, all cases/concurrency/deadlines unchanged, stage/import/startup/preload diagnostic flags all0, environment restored. Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-thirty-sixth-integration-units-20261027-a. Terminal exit0: 6740 tests, 6740 PASS, zero fail/skip/cancel/todo, 99324.5052ms.
+
+This green full unit run includes owned guide/ORF/primer lengths, shared field refactor, joint fixed motif background and default-preserving numeric hook preparation/reset additions, menu platform hints and reviewed transcript fixtures. It does not include pending optional-threshold source, compact VCF browser-crash fix or EDIT full-prefix producer. No success for those pending packets is inferred.
+
+Classifier passed this original normal run; prior full134 timeout remains an unresolved intermittent failure, and prior failed full135 remains failed despite its own diagnostic classifier success. No deadline, concurrency, scientific validation/parity, cache, dependency or interpreter change was used to obtain this pass. This does not establish a cause or universal cold-start guarantee.
+
+The actual public-data browser import path still has a reproduced React185 blank-page failure before inference; unit green does not cover that browser composition. New native shared length/background cases remain unrun at this checkpoint. Original26-family/18-mode goal, exact performance/resource/science/device/AT/human gates remain active.
