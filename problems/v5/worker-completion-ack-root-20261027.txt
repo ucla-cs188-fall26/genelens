@@ -1,0 +1,29 @@
+Actual worker completion after own VIEW ACK - 2026-10-27
+
+Native-r actual worker ready/motifs complete/current sequence yet joinNULL led to
+actual source diagnosis: accept() replaced an equal locallyaccepted view object
+with canonical ACK view, breaking exact-object timingcapture and unmountingjoin.
+No readiness recapture, fake output, workerprewarm or deadline change used.
+2d881903 preserves localview identity only for exact registered currentactor local
+VIEW acknowledgment under same liveworkspace/scientific source and bidirectional
+full canonical view-value agreement. Canonical server workspace/state.view remains
+published unchanged. Nonmatching, remote, unsubmitted, newsource and replay rules
+retain original behavior. Root4files47PASS464.0734ms, genuine independentRED?GREEN.
+
+Freshbuild-s source2d881903 PASS27.23s, originalchunk warningretained. Native-s
+original2realserver/realworkerasset cases2PASS0FAIL,6.8s,1worker0retry, original
+120s cases/20s assertions. Same workerhold, exactnative half-bond contact and
+beforeDNA/picking ready+enabledNULL; release unchangedasset then actualcompute+
+successfulrender produces enabledCount1/emptyfalse, unchangedscience/nojobs.
+Both Studio/Immersive complete; sanitizedworker and exactjoin diagnostics retained.
+Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-native-20261027-s/report.json
+and root sourcechecks:
+D:/BioLens-Verification-Archive/audits/v5-root-view-ack-measurement-20261027.txt
+
+Earlier o/p/p2/q/r failures remain original failed receipts, not retroactivelygreen.
+This intentionally delayed realworker journey proves independence/currentness,
+not quantitative performance budgets, physicaldevice behavior, all enabledsource
+families/allLODs/replay/fullV5. Reference completeness/palette and remaining
+canonical event/import/history paths remain separate work. Classifier recurring
+originalfullsuite30stimeout remains unresolved; latestfull1266422P80F isnotgreen.
