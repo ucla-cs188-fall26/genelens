@@ -6,8 +6,10 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const require=createRequire(import.meta.url);let source=await readFile(new URL('../src/WindowResize.jsx',import.meta.url),'utf8');source=source.replace('from \'react\'',`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
-source+='\nfunction capture(type,props,...children){if(props.ref)props.ref.current=globalThis.__windowSize.button;globalThis.__windowSize.node={type,props,children};return null;}';
+const sizeEntryModule=await actualJsxCompiler()(new URL('../src/WindowSizeEntry.jsx',import.meta.url));source=source.replace("import WindowSizeEntry from './WindowSizeEntry.jsx';",'import WindowSizeEntry from '+JSON.stringify(sizeEntryModule)+';');
+source+='\nfunction capture(type,props,...children){if(type==="button"&&props?.ref){props.ref.current=globalThis.__windowSize.button;globalThis.__windowSize.node={type,props,children};}return null;}';
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),production=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 async function fixture(run){
  const oldWindow=globalThis.window,oldObserver=globalThis.ResizeObserver,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;

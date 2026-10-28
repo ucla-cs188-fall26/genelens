@@ -11,7 +11,7 @@ function panel(){
 function resizeHost(parent){
  const nodes=new Set();
  function Host(props){const ref=useRef(null);if(!ref.current){const capture=new Set();ref.current={parentElement:parent,setPointerCapture:id=>capture.add(id),hasPointerCapture:id=>capture.has(id),releasePointerCapture:id=>capture.delete(id)};}const node=ref.current;node.props=props;
-  useLayoutEffect(()=>{nodes.add(node);if(props.ref){if(typeof props.ref==='function')props.ref(node);else props.ref.current=node;}return()=>{nodes.delete(node);if(props.ref){if(typeof props.ref==='function')props.ref(null);else props.ref.current=null;}};},[props.ref]);return null;
+  useLayoutEffect(()=>{nodes.add(node);if(props.ref){if(typeof props.ref==='function')props.ref(node);else props.ref.current=node;}return()=>{nodes.delete(node);if(props.ref){if(typeof props.ref==='function')props.ref(null);else props.ref.current=null;}};},[props.ref]);return React.createElement(React.Fragment,null,...React.Children.toArray(props.children).filter(React.isValidElement));
  }
  return {create:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,props,...children),snapshot:()=>({children:[...nodes].map(node=>({type:'button',props:node.props,node}))}),get nodes(){return [...nodes];}};
 }
