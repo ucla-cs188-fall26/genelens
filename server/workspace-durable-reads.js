@@ -43,9 +43,9 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     // JSON string identity preserves every originally accepted UTF16 event ID,
     // including lone surrogates which a direct URLSearchParams value replaces.
     let identity,parentRevision;
-    try{const text=req.query?.identity,parent=req.query?.parentRevision;if(typeof text!=='string'||typeof parent!=='string'||! /^(?:0|[1-9]\d*)$/.test(parent))throw Error();identity=JSON.parse(text);parentRevision=Number(parent);if(typeof identity!=='string'||!identity||identity.length>80||!Number.isSafeInteger(parentRevision)||parentRevision<0||parentRevision>=Number.MAX_SAFE_INTEGER)throw Error();}
+    try{const text=req.query?.identity,parent=req.query?.parentRevision;if(text!==undefined&&typeof text!=='string'||typeof parent!=='string'||! /^(?:0|[1-9]\d*)$/.test(parent))throw Error();identity=text===undefined?undefined:JSON.parse(text);parentRevision=Number(parent);if(identity!==undefined&&(typeof identity!=='string'||!identity||identity.length>80)||!Number.isSafeInteger(parentRevision)||parentRevision<0||parentRevision>=Number.MAX_SAFE_INTEGER)throw Error();}
     catch{return sendActionAckJSON(res.status(400),{error:'A canonical event identity and parent revision are required.'});}
-    const result=await httpObservation(req,res,req.params.id,{project:w=>{const value=Array.isArray(w.events)?w.events.find(item=>item.id===identity):null;return value?{event:value,revision:value.revision}:null;}});
+    const result=await httpObservation(req,res,req.params.id,{project:w=>{const value=Array.isArray(w.events)?w.events.find(item=>identity===undefined?item.revision===parentRevision+1:item.id===identity):null;return value?{event:value,revision:value.revision}:null;}});
     if(res.destroyed||res.writableEnded)return;
     const status=finalStatus(req,result);
     if(status!==200){if(status===503)res.setHeader?.('Retry-After','1');return sendActionAckJSON(res.status(status),{error:status===503?SAVED_WORKSPACE_UNAVAILABLE:status===401?'Sign in to open this workspace.':'Workspace not found.'});}

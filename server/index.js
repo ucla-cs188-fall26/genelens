@@ -1,3 +1,4 @@
+import {publishOwnedEventNotice} from '../shared/owned-event-notice.js';
 import express from "express";
 import {createSocketLifecycleDiagnostic} from './socket-lifecycle-diagnostic.js';
 import {createServerShutdown} from './server-shutdown.js';
@@ -143,7 +144,7 @@ installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,transactI
 function broadcast(id, message) {
   for (const p of peers.values())
     if (p.workspaceId === id && p.socket.readyState === WebSocket.OPEN)
-      p.socket.send(JSON.stringify(message));
+      if(!publishOwnedEventNotice(p,message))p.socket.send(JSON.stringify(message));
 }
 function presence(id) {
   return [...peers.values()]

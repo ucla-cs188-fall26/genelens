@@ -1,3 +1,4 @@
+import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
 import test from 'node:test';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import assert from 'node:assert/strict';
@@ -99,4 +100,10 @@ test('actual socket rejects cross-generation envelope and duplicate IDs without 
 
 test('actual socket rejects missing or noncanonical event revision before apply or gap fetch',async()=>{
  const f=await fixture();try{await f.render();const ws=f.sockets[0];for(const event of [{id:'missing',type:'view',payload:{center:10}},{id:'mismatch',revision:3,type:'view',payload:{center:10}}])ws.message({type:'event',revision:1,event});assert.equal(f.calls.filter(call=>call[0]==='fail').length,2);assert.equal(f.calls.some(call=>call[0]==='accept'||call[0]==='fetch'),false);}finally{await f.close();}
+});
+
+test('capacity-evicted native notice socket waits for active foreground completion before scheduling its unchanged reconnect delay',async()=>{
+ const f=await fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},loadGeneration={current:0},controller=createWorkspacePublicationController({authRef,statusRef:f.statusIdentity,workRef:f.workRef,loadRef:loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()}),raw={...workspace(),members:['u']};let control,reader;
+ const accept=value=>{const token=controller.prepareAccept(value);assert.ok(token);f.workRef.current=value;assert.equal(token.commit(),true);},observed={...controller,async beginEventNoticeControl(options){control=await controller.beginEventNoticeControl(options);return control;}};
+ try{globalThis.fetch=async()=>{const text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};controller.bindGovernor(governor);const parent=await controller.read('/workspaces/A',{isCurrent:()=>true});accept(parent);await f.render({work:parent,accept,publicationOwner:observed,loadGeneration});assert.ok(control);assert.equal(f.sockets.length,1);const support=controller.readSupport(parent);reader=support.scope.ledger.request({key:support.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:1,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0}});await reader.ready;assert.equal(governor.foregroundDemand.getSnapshot().blocked,true);control.retire('capacity');assert.equal(f.sockets[0].closed,1);assert.equal(f.timers.size,0,'reconnect must not replace/reset a foreground read while its native work remains live');assert.equal(governor.diagnostics().used.readers,1);reader.finish();reader.release();reader=null;assert.equal(f.timers.size,1,'the original 1500ms reconnect is armed only after actual foreground completion');assert.equal(f.sockets.length,1);}finally{reader?.release();reader?.finish();await f.close();controller.retire();assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});governor.dispose();}
 });

@@ -1,4 +1,5 @@
 import {SAVED_WORKSPACE_UNAVAILABLE} from './workspace-durable-reads.js';
+import {OWNED_EVENT_PROTOCOL,acknowledgeOwnedEventNotice} from '../shared/owned-event-notice.js';
 
 /** Cold reads precede ws ownership; no peer exists until durable authorization. */
 export function installWorkspaceSocket(server,{isStopping=()=>false,wss,session,getDatabase,getDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID}){
@@ -20,7 +21,7 @@ export function installWorkspaceSocket(server,{isStopping=()=>false,wss,session,
     // ws owns the raw socket synchronously on this callback. Recheck before peer.
     if(isStopping()||controller.signal.aborted||!durableReads.admitted(req,result.owner,result.descriptor)||getDescriptor(id)!==result.descriptor){ws.terminate();return;}
     handedOff=true;socket.off('error',error);socket.off('close',close);
-    const peer={id:randomUUID(),socket:ws,userId:result.owner.userId,token:result.owner.token,workspaceId:id,cursor:null,alive:true};
+    const peer={id:randomUUID(),socket:ws,userId:result.owner.userId,token:result.owner.token,workspaceId:id,cursor:null,alive:true,ownedNextEvents:url.searchParams.get('source')==='owned-get'&&url.searchParams.get('events')===OWNED_EVENT_PROTOCOL,pendingOwnedEventNotice:null,acknowledgedOwnedEventRevision:0,latestOwnedEventNotice:null};
     peers.set(peer.id,peer);
     ws.on('error',()=>ws.terminate());
     ws.on('close',()=>{peers.delete(peer.id);broadcast(id,{type:'presence',peers:presence(id)});});
@@ -28,7 +29,7 @@ export function installWorkspaceSocket(server,{isStopping=()=>false,wss,session,
     ws.on('message',raw=>{try{
      const auth=session(req),live=getDatabase().workspaces[id],descriptor=getDescriptor(id);
      if(!auth||auth.token!==peer.token||auth.userId!==peer.userId||!live?.members.includes(peer.userId)||!descriptor?.memberIds.includes(peer.userId)){ws.terminate();return;}
-     const message=JSON.parse(raw);if(message.type==='cursor'&&Date.now()-lastCursor>50){lastCursor=Date.now();const position=Number(message.position);if(Number.isFinite(position)&&position>=0&&position<=descriptor.sequenceLength){peer.cursor=position;broadcast(id,{type:'presence',peers:presence(id)});}}
+     const message=JSON.parse(raw);if(acknowledgeOwnedEventNotice(peer,message))return;if(message.type==='cursor'&&Date.now()-lastCursor>50){lastCursor=Date.now();const position=Number(message.position);if(Number.isFinite(position)&&position>=0&&position<=descriptor.sequenceLength){peer.cursor=position;broadcast(id,{type:'presence',peers:presence(id)});}}
     }catch{}});
     // Opted-in clients obtain the full original snapshot through their admitted
     // GET producer. Existing clients retain the original complete sync packet.

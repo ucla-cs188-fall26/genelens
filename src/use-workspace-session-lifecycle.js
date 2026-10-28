@@ -1,3 +1,4 @@
+import {OWNED_EVENT_PROTOCOL,OWNED_EVENT_NOTICE} from '../shared/owned-event-notice.js';
 import {useEffect} from 'react';
 import {api} from './api.js';
 import {applyAction} from '../shared/model.js';
@@ -22,22 +23,42 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
   useEffect(() => {
     if (!work?.id || !user) return;
     let stopped = false,
-      retry,effectSocket;
+      retry,effectSocket,activeControl,idleCleanup,connection=0;
+    const lifetime=new AbortController();
     const actor=user.id,workspaceId=work.id;
     const ownsSession=()=>!stopped&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor;
     const ownsSocket=ws=>ownsSession()&&socket.current===ws&&effectSocket===ws;
-    function connect() {
-      if(!ownsSession()||effectSocket&&socket.current!==effectSocket)return;
-      const ws = new WebSocket(
-        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}`,
-      );
+    function openSocket(control,serial) {
+      if(!ownsSession()||serial!==connection||effectSocket&&socket.current!==effectSocket){control?.retire();return;}
+      let ws;try{control?.startTransport();ws = new WebSocket(
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}${control?'&events='+OWNED_EVENT_PROTOCOL:''}`,
+      );}catch(error){control?.finishTransport();if(ownsSession()){fail(error.message);clearTimeout(retry);retry=setTimeout(connect,1500);}return;}
+      activeControl=control;
       socket.current = ws;
       effectSocket=ws;
       setOnline(false);
+      let maximumRevision=0,draining=false,deferredEcho=null;
+      const ownedCurrent=()=>!!control&&ownsSocket(ws)&&serial===connection&&control.isCurrent();
+      const closeNative=()=>ws.close();
+      const acknowledge=()=>{const body=control.acknowledge();if(body&&ownsSocket(ws))ws.send(body);};
+      const followEvent=event=>{if(event.userId===followingRef.current){const remote=event.type==='view'?event.payload:null;if(remote){const patch=Object.fromEntries(Object.entries(remote).filter(([key])=>['center','span','camera','rotation','sceneLevel','geneView','strand'].includes(key)));viewRef.current={...viewRef.current,...patch};setView(viewRef.current);}}};
+      const recover=reason=>{if(typeof readSavedWorkspace!=='function')throw Error('The owned saved workspace reader is unavailable.');return readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:ownedCurrent,reason});};
+      async function drain(){
+       if(!ownedCurrent()||draining||deferredEcho)return;draining=true;
+       try{while(ownedCurrent()&&!deferredEcho&&workRef.current.revision<maximumRevision){const parent=workRef.current;let produced;
+        try{if(!publicationOwner.readSupport(parent)){await recover('socket-event-parent');if(workRef.current===parent)break;continue;}
+         const ack=await publicationOwner.readNextEventAction(parent,{isCurrent:()=>ownedCurrent()&&workRef.current===parent,signal:control.signal});produced=ack.workspace;if(!ownedCurrent()||workRef.current!==parent)continue;accept(produced);followEvent(ack.event);
+        }catch(error){if(!ownedCurrent())break;if(workRef.current!==parent)continue;if(error.name!=='AbortError')fail(error.message);await recover(error.unsupportedSourceEvent?'socket-event-unsupported':'socket-event-unavailable');if(workRef.current===parent)break;}
+        finally{if(produced)publicationOwner.finishSourceAction(produced);}
+       }}catch(error){if(ownedCurrent()&&error.name!=='AbortError')fail(error.message);}finally{draining=false;}
+      }
+      const resume=()=>{if(!ownedCurrent())return;if(deferredEcho){const head=workRef.current;if(!publicationOwner.readSupport(head)||!head.events.some(event=>event.id===deferredEcho.eventId&&event.type===deferredEcho.eventType&&event.userId===actor&&event.revision===deferredEcho.revision))return;deferredEcho=null;acknowledge();}void drain();};
+      const unsubscribe=control?publicationOwner.subscribePublication(resume):()=>{};
       ws.onopen = () => {if(ownsSocket(ws))setOnline(true);};
       ws.onmessage = (e) => {
         if (!ownsSocket(ws)) return;
         try {
+          if(control&&typeof e.data==='string'&&e.data.startsWith('{"type":"'+OWNED_EVENT_NOTICE+'"')){const notice=control.parse(e.data);maximumRevision=Math.max(maximumRevision,notice.revision);if(notice.echo&&publicationOwner.hasPendingSourceAction(notice.eventId,actor,notice.eventType)){deferredEcho=notice;return;}acknowledge();void drain();return;}
           const m = JSON.parse(e.data);
           if (m.type === "sync") {
             if((m.workspaceId??m.workspace?.id)!==workspaceId)throw new Error('Socket workspace does not match its connection.');
@@ -85,22 +106,35 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
             }
           }
         } catch (err) {
-          if(ownsSocket(ws))fail(err.message);
+          if(control&&typeof e.data==='string'&&e.data.startsWith('{"type":"'+OWNED_EVENT_NOTICE+'"'))control.retire();
+          if(ownsSocket(ws)&&(!control||err.name!=='AbortError'))fail(err.message);
         }
       };
       ws.onclose = () => {
+        unsubscribe();if(control){control.signal.removeEventListener('abort',closeNative);control.finishTransport();}
         if(!ownsSocket(ws))return;
         setOnline(false);
-        clearTimeout(retry);retry = setTimeout(connect, 1500);
+        clearTimeout(retry);
+        if(control?.retiredForCapacity()&&typeof publicationOwner.whenForegroundIdle==='function'){idleCleanup?.();idleCleanup=publicationOwner.whenForegroundIdle(()=>{idleCleanup=null;if(ownsSession()&&serial===connection)retry=setTimeout(connect,1500);});}
+        else retry = setTimeout(connect, 1500);
       };
+      if(control){control.signal.addEventListener('abort',closeNative,{once:true});if(control.signal.aborted)closeNative();}
+    }
+    function connect(){
+     if(!ownsSession()||effectSocket&&socket.current!==effectSocket)return;const serial=++connection;
+     if(typeof publicationOwner?.beginEventNoticeControl!=='function'||typeof publicationOwner.readNextEventAction!=='function'||typeof publicationOwner.subscribePublication!=='function'||typeof publicationOwner.readSupport!=='function'){openSocket(null,serial);return;}
+     const current=()=>ownsSession()&&serial===connection&&(!effectSocket||socket.current===effectSocket);
+     void publicationOwner.beginEventNoticeControl({workspaceId,isCurrent:current,signal:lifetime.signal}).then(control=>{if(!current()){control.retire();return;}openSocket(control,serial);}).catch(error=>{if(!current())return;if(error.name!=='AbortError')fail(error.message);clearTimeout(retry);retry=setTimeout(connect,1500);});
     }
     connect();
     return () => {
       stopped = true;
+      idleCleanup?.();
+      lifetime.abort();
       clearTimeout(retry);
       const ws=effectSocket;
       if(socket.current===ws){socket.current=null;setPeers([]);}
-      ws?.close();
+      if(activeControl)activeControl.retire();else ws?.close();
     };
   }, [work?.id, user?.id]);
 }
