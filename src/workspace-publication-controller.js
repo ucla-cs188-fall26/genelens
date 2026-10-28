@@ -1,5 +1,6 @@
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
+import {api as requestWorkspaceAPI} from './api.js';
 
 const abort=()=>new DOMException('Workspace publication session retired.','AbortError');
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});return {promise,resolve,reject};}
@@ -38,6 +39,14 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    return ()=>{if(binding===captured)retire();};
   },
   retire,retireSession,beginRead,finishRead:closeCap,
+  hasPendingViewAction(id,actor){return sessionCurrent(currentOwner?.auth,actor)&&[...caps.values()].some(entry=>entry.kind==='view'&&entry.actionId===id&&entry.actor===actor);},
+  finishViewAction(workspace){const saved=staged.get(workspace);if(saved?.entry.kind==='view')closeCap(saved.cap);},
+  async readViewAction(workspace,request,{isCurrent,signal}={}){
+   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
+   try{cap=await original.owner.beginViewAction({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,kind:'view',actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareViewActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+   }finally{if(cap&&!retained)closeCap(cap);}
+  },
   async read(path,{isCurrent}={}){
    if(typeof isCurrent!=='function')throw TypeError('Actual authenticated read scope required.');
    const match=/^\/workspaces\/([A-Za-z0-9_-]{1,128})$/.exec(path);if(!match)throw TypeError('Exact saved workspace detail path required.');

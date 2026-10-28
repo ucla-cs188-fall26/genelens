@@ -4,9 +4,11 @@ import {trackSettings} from './track-settings.js';
 import {evidenceSourceIdentity,sameEvidenceSource} from '../shared/evidence-source-identity.js';
 import {captureWorkspaceAck,captureEventAck} from './workspace-ack.js';
 import {validateUndoIntent,prepareRetainedUndo,sameUndoRequest} from '../shared/retained-undo.js';
+import {sendActionAckJSON} from './workspace-json-publication.js';
 
 export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads}){
 const savedError=(req,res,status,message,options)=>durableReads?durableReads.error(req,res,status,message,options):res.status(status).json({error:message});
+const sendEventAck=(req,res,ack)=>req.headers?.['x-biolens-owned-action']==='view-v1'?sendActionAckJSON(res,ack):res.json(ack);
 // Ephemeral original-save barriers only; identity and recovery live in events.
 const undoWrites=new Map();
 async function persistUndo(w,event){
@@ -17,6 +19,7 @@ async function persistUndo(w,event){
   try{return await pending;}finally{if(undoWrites.get(key)===pending)undoWrites.delete(key);}
 }
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
+  if(req.headers?.['x-biolens-owned-action']==='view-v1')res.json=function(value){return sendActionAckJSON(this,value);};
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
   // These already-authorized durable writes retain their existing lifetime.
@@ -35,7 +38,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     // An idempotent retry acknowledges the event only after durable persistence.
     const ack=captureEventAck(w,existing,req.body.compact===true,data);
     await save({ workspaceIds: [w.id] });
-    return res.json(ack);
+    return sendEventAck(req,res,ack);
   }
   let p = { ...(payload || {}) };
   delete p.restoreAnnotations;
@@ -172,7 +175,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const ack=captureEventAck(w,event,req.body.compact===true,data),packet={type:'event',event:structuredClone(event),revision:event.revision};
   await save({ workspaceIds: [w.id] });
   broadcast(w.id,packet);
-  res.json(ack);
+  sendEventAck(req,res,ack);
 });
 app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
   const w = workspace(req);

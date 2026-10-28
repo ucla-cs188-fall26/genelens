@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {installWorkspaceMutationRoutes,installWorkspaceConflictRoutes} from '../server/workspace-mutation-routes.js';
 import {initialState,applyAction,inverseAction,replay} from '../shared/model.js';
+import {workspaceJSONShape,ACTION_ACK_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 
 function fixture(overrides={}){
  const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'}}),w={id:'A',initial,state:structuredClone(initial),events:[],revision:0,conflicts:[]},calls=[],routes=[];
@@ -13,6 +14,8 @@ function fixture(overrides={}){
  return {w,calls,routes,deps,authorize,invoke,append};
 }
 const request=(patch={})=>({revision:0,type:'edit',payload:{start:1,end:2,sequence:'T'},id:'op',...patch});
+
+test('actual opted-in native VIEW ACK and idempotent retry retain the original response and exact serialized header',async()=>{const f=fixture();for(const attempt of [0,1]){const h=f.invoke('/events',request({id:'view',type:'view',payload:{sceneLevel:'genome'},compact:true})),headers=new Map();h.req.headers={'x-biolens-owned-action':'view-v1'};Object.assign(h.res,{app:{get:()=>undefined},set(key,value){headers.set(key.toLowerCase(),value);return this;},get:key=>headers.get(key.toLowerCase()),type(){return this;},send(body){this.body=body;return this;}});await h.run();const body=JSON.parse(h.res.body);assert.equal(body.event.id,'view');assert.equal(body.event.type,'view');assert.equal(body.revision,1);assert.equal(body.workspace,undefined);assert.deepEqual(JSON.parse(headers.get(ACTION_ACK_SHAPE_HEADER.toLowerCase())),workspaceJSONShape(h.res.body));assert.equal(f.w.events.length,1);}assert.equal(f.calls.filter(call=>call[0]==='save').length,2);assert.equal(f.calls.filter(call=>call[0]==='broadcast').length,1);});
 
 test('installed event route maps an ordinary deleted interval before original-target restoration',async()=>{
  const f=fixture();let serial=0;

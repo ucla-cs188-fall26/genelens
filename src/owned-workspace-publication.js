@@ -1,6 +1,8 @@
 import {createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {workspaceHasMember} from '../shared/workspace-membership.js';
+import {applyAction} from '../shared/model.js';
+import {assertTranscriptCoercionEnvironment} from '../shared/transcript-catalogue-work.js';
 const header='x-biolens-workspace-shape',parse=JSON.parse,freeze=Object.freeze,own=Object.getOwnPropertyDescriptor,ownKeys=Reflect.ownKeys,arrayIsArray=Array.isArray;
 const weakSetHas=WeakSet.prototype.has,weakSetAdd=WeakSet.prototype.add;
 const apply=Reflect.apply,bodyOf=own(Response.prototype,'body').get,getReader=ReadableStream.prototype.getReader,read=ReadableStreamDefaultReader.prototype.read,cancel=ReadableStreamDefaultReader.prototype.cancel,cancelStream=ReadableStream.prototype.cancel,unlock=ReadableStreamDefaultReader.prototype.releaseLock;
@@ -9,11 +11,11 @@ const abort=()=>new DOMException('Workspace source publication retired.','AbortE
 const unavailable=()=>Object.assign(Error('Owned workspace publication is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Workspace source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
 const sum=(...terms)=>integer(terms.reduce((total,value)=>total+integer(value),0));
-const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(status==='admitted'||status==='retiring')ticket.finish();};
+const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();};
 function finishTransport(context){if(context.transportFinished)return;context.transportFinished=true;context.nativeTicket.release();context.nativeTicket.finish();if(context.closed)contexts.delete(context.cap);}
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
-function shapeOf(response){
- const text=response.headers.get(header);if(typeof text!=='string'||text.length>1024)throw unavailable();
+function shapeOf(response,shapeHeader=header){
+ const text=response.headers.get(shapeHeader);if(typeof text!=='string'||text.length>1024)throw unavailable();
  const value=parse(text),keys=['bytes','objects','arrays','scalars','stringUnits','totalOwnKeys','totalOwnKeyUnits','maxOwnStringKeys','maxOwnKeyUnits','maxDepth'];
  if(!value||ownKeys(value).length!==keys.length)throw unavailable();
  for(const key of keys)integer(value[key]);if(value.bytes<1||value.maxDepth<1)throw unavailable();return freeze(value);
@@ -24,6 +26,8 @@ export function workspaceSourceReservation(shape){
  return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes),retainedBytes,rowSlots:sum(retainedRows,2*K,4*C,32),keySlots:sum(K,64)}),retained:freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0})});
 }
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
+function releaseBacking(backing){while(backing&&!--backing.references){backing.pin.release();backing=backing.previous;}}
+function evictCachesForCapacity(ticket,owner){const state=ticket.snapshot();if(state.status!=='waiting'||!['local-capacity','aggregate-capacity'].includes(state.waitingFor))return;for(const record of owner.records??[])if(record.cachePin){record.rawBytes=null;record.cachePin.release();record.cachePin=null;}}
 function recordCurrent(record){
  if(!record.committed||record.retired)return false;
  const owner=record.owner;
@@ -42,13 +46,14 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
  const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null};
- function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);record.pin.release();record.metadata.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;}
+ function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);if(record.backing)releaseBacking(record.backing);else record.pin.release();record.wrapperPin?.release();record.metadata.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;}
  async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false}={}){
   if(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace read signal required.');
   const controller=new AbortController(),stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
   const current=()=>!controller.signal.aborted&&authCurrent()&&isCurrent()===true&&authCurrent()&&!controller.signal.aborted;
   const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:{...estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).reservation,readers:1}});let metadata,handedOut=false;
+  evictCachesForCapacity(ticket,state);
   try{
    await wait(ticket.ready,controller.signal);if(!current())throw abort();metadata=ticket.retain({token:freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost});
    const context={owner:state,workspaceId,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,reusedRecord:null,retainIdenticalCurrent:retainIdenticalCurrent===true,closed:false,signal,stop};
@@ -56,7 +61,13 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
    handedOut=true;return cap;
   }catch(error){metadata?.release();signal?.removeEventListener('abort',stop);throw error;}finally{if(!handedOut)finish(ticket);}
  }
- const api=freeze({beginRead,finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();if(context.reusedRecord){drop(context.reusedRecord);context.reusedRecord=null;}if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
+ async function beginViewAction({workspace,request,isCurrent,signal}={}){
+  const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!=='view'||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
+  const current=()=>recordCurrent(parent)&&isCurrent()===true&&recordCurrent(parent);
+  const cap=await beginRead({workspaceId:workspace.id,isCurrent:current,signal}),context=contexts.get(cap);if(!current()){api.finishRead(cap);throw abort();}
+  parent.references++;context.action={parent,request,id:request.id,type:'view',parentHeld:true};return cap;
+ }
+ const api=freeze({beginRead,beginViewAction,prepareViewActionWorkspace:prepareWorkspaceViewAction,finishRead(cap){const context=contexts.get(cap);if(!context||context.owner!==state||context.closed)return;context.closed=true;pending.delete(context);context.signal?.removeEventListener('abort',context.stop);if(!context.transportFinished||context.action)context.controller.abort();context.nativeTicket.release();if(!context.transportStarted)finishTransport(context);if(context.record){if(!context.record.committed)drop(context.record);}else context.metadata.release();context.ack?.pin.release();context.ack=null;if(context.action?.parentHeld){context.action.parentHeld=false;drop(context.action.parent);}if(context.reusedRecord){drop(context.reusedRecord);context.reusedRecord=null;}if(context.transportFinished)contexts.delete(cap);},prepareAccept(workspace){
   const record=sources.get(workspace);if(!record||record.owner!==state||record.committed||!record.context.current()||!workspaceHasMember(workspace,actorId))return null;
   const previous=workRef.current,generation=loadRef.current+(previous?.id===workspace.id?0:1),context=record.context;let used=false;
   return freeze({commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
@@ -66,8 +77,43 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  owners.set(api,state);state.drop=drop;state.records=records;return api;
 }
 export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
-export function beginWorkspacePublicationTransport(cap,{url,body}={}){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();if(url!=='/workspaces/'+context.workspaceId||body!==undefined)throw TypeError('Owned source publication requires its exact original workspace GET.');context.transportStarted=true;}
+export function workspacePublicationActionTransport(cap){const context=contexts.get(cap);return !!context&&!context.closed&&!!context.action;}
+export function beginWorkspacePublicationTransport(cap,{url,body}={}){const context=contexts.get(cap);if(!context||context.closed||context.transportStarted||!context.current())throw unavailable();if(context.action?(url!=='/workspaces/'+context.workspaceId+'/events'||body!==context.action.request):(url!=='/workspaces/'+context.workspaceId||body!==undefined))throw TypeError(context.action?'Owned action publication requires its exact original VIEW POST.':'Owned source publication requires its exact original workspace GET.');context.transportStarted=true;}
 export function finishWorkspacePublicationFetchFailure(cap){const context=contexts.get(cap);if(context?.transportStarted)finishTransport(context);}
+
+const actionFields=['view','payload','pinnedCards','record','position','key','theme','layout','dockHeight','samples','time','center','span','rotation','camera','target','sceneLevel','strand','geneView','reducedMotion','sequence2d','panel','dockOpen','selection','tracks','events','updatedAt'];
+const actionMethods=[[Object,['entries','fromEntries','keys','isFrozen']],[Array.prototype,['filter','every','map']],[globalThis,['structuredClone']],...[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].map(proto=>[proto,actionFields])].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
+function actionEnvironment(){assertTranscriptCoercionEnvironment();for(const {object,key,before}of actionMethods){const after=own(object,key);if(!after&&!before)continue;if(!after||!before||after.value!==before.value||after.get!==before.get||after.set!==before.set||after.writable!==before.writable||after.enumerable!==before.enumerable||after.configurable!==before.configurable)throw unavailable();}}
+function arrayKeyUnits(count){let result=6,start=0,end=10,width=1;while(start<count){const finish=Math.min(count,end);result=sum(result,integer((finish-start)*width));start=finish;end=integer(end*10);width++;}return result;}
+function viewActionShape(parent,ack,eventCount,headers){const twice=key=>integer(2*ack[key]),keyUnits=keys=>keys.reduce((total,key)=>sum(total,key.length),0);return freeze({bytes:sum(parent.bytes,twice('bytes'),128),objects:sum(parent.objects,twice('objects'),8),arrays:sum(parent.arrays,twice('arrays'),8),scalars:sum(parent.scalars,twice('scalars'),8),stringUnits:sum(parent.stringUnits,twice('stringUnits'),64),totalOwnKeys:sum(parent.totalOwnKeys,twice('totalOwnKeys'),32),totalOwnKeyUnits:sum(parent.totalOwnKeyUnits,twice('totalOwnKeyUnits'),128),maxOwnStringKeys:Math.max(parent.maxOwnStringKeys,ack.maxOwnStringKeys,eventCount+1,...headers.map(keys=>keys.length)),maxOwnKeyUnits:Math.max(parent.maxOwnKeyUnits,ack.maxOwnKeyUnits,arrayKeyUnits(eventCount),...headers.map(keyUnits)),maxDepth:Math.max(parent.maxDepth,sum(ack.maxDepth,4))});}
+async function prepareWorkspaceViewAction(cap,data){
+ const context=contexts.get(cap),action=context?.action,ack=context?.ack,owner=context?.owner,parent=action?.parent;
+ if(!context||context.closed||!action||action.type!=='view'||ack?.data!==data||!context.current()||!recordCurrent(parent))throw unavailable();
+ const event=own(data,'event')?.value,revision=own(data,'revision')?.value;
+ if(!event||own(event,'id')?.value!==action.id||own(event,'type')?.value!=='view'||own(event,'userId')?.value!==owner.actorId||!Number.isSafeInteger(revision)||revision!==parent.workspace.revision+1||own(event,'revision')?.value!==revision)throw unavailable();
+ const scope=owner.scope,controller=context.controller,check=()=>{actionEnvironment();if(context.closed||!context.current()||ack!==context.ack||!recordCurrent(parent))throw abort();};
+ let enumeration,ticket,pin;
+ try{
+  check();const bound=sum(parent.shape.maxOwnStringKeys,ack.shape.maxOwnStringKeys,64),units=sum(parent.shape.maxOwnKeyUnits,ack.shape.maxOwnKeyUnits,1024);
+  enumeration=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(64*bound),integer(2*units),1024),retainedBytes:0,rowSlots:sum(integer(2*bound),16),keySlots:sum(bound,16)}});evictCachesForCapacity(enumeration,owner);await wait(enumeration.ready,controller.signal);check();
+  const workspace=parent.workspace,state=own(workspace,'state')?.value,events=own(workspace,'events')?.value;if(!state||!Array.isArray(events))throw unavailable();
+  const K=sum(ownKeys(workspace).length,ownKeys(state).length,ownKeys(state.view??{}).length,ack.shape.totalOwnKeys,64),N=sum(events.length,1),ackCost=workspaceSourceReservation(ack.shape);
+  const retainedBytes=sum(integer(128*K),integer(16*N),ackCost.retained.retainedBytes,4096),retainedRows=sum(integer(4*K),integer(2*N),ackCost.retained.rowSlots,64),reservation={readers:0,transientBytes:sum(ackCost.reservation.transientBytes,integer(256*K),integer(32*N)),retainedBytes,rowSlots:sum(retainedRows,integer(4*K),integer(2*N)),keySlots:sum(integer(4*K),64)};
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);check();
+  // The unchanged typed VIEW reducer runs only after its whole native input,
+  // metadata enumeration and complete output/scratch have been admitted.
+  const nextState=applyAction(state,event);check();if(nextState.tracks!==state.tracks)throw unavailable();
+  const nextEvents=[...events,event],next={...workspace,state:nextState,events:nextEvents,revision,updatedAt:event.time};
+  // Freeze only newly constructed branches. Existing scientific branches remain
+  // the original frozen native aliases under the shared payload backing pins.
+  const frames=[{value:nextState,keys:ownKeys(nextState),index:0}];let steps=0;
+  while(frames.length){check();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-view-action-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'&&!Object.isFrozen(value))frames.push({value,keys:ownKeys(value),index:0});}
+  freeze(nextEvents);freeze(next);check();pin=ticket.retain({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
+  const backing={pin:ack.pin,previous:parent.backing,references:1};parent.backing.references++;
+  const record={owner,context,data:next,workspace:next,shape:viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view)]),wrapperPin:pin,backing,metadata:context.metadata,nativeTracks:parent.nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
+  pin=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
+ }finally{pin?.release();finish(ticket);finish(enumeration);}
+}
 
 export async function readWorkspacePublicationResponse(response,cap,{signal,onCancelledCleanup}={}){
  const context=contexts.get(cap);if(!context||!context.transportStarted)throw unavailable();
@@ -76,15 +122,9 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  const current=()=>!controller.signal.aborted&&context.current();
  let ticket,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin;
  try{
-  stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response),cost=workspaceSourceReservation(shape);
+  stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response,context.action&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),cost=workspaceSourceReservation(shape);
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
-  const admission=ticket.snapshot();
-  if(admission.status==='waiting'&&['local-capacity','aggregate-capacity'].includes(admission.waitingFor)){
-   // Optional transport caches may not obstruct a later original source grant.
-   // No worker captures rawBytes across a yield; an evicted comparison aborts
-   // before its next slice, so clearing the sole array field refunds physically.
-   for(const record of owner.records)if(record.cachePin){record.rawBytes=null;record.cachePin.release();record.cachePin=null;}
-  }
+  evictCachesForCapacity(ticket,owner);
   await wait(ticket.ready,controller.signal);if(!current())throw abort();buffer=new Uint8Array(shape.bytes);
   reader=apply(getReader,stream,[]);
   for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
@@ -100,14 +140,14 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   // Transport-byte retention is a separately funded, best-effort cache. It may
   // never wait on capacity or turn an otherwise fitting native read into error.
   const cacheCost={readers:0,transientBytes:0,retainedBytes:shape.bytes,rowSlots:16,keySlots:0};
-  if(response.ok&&validUTF8&&owner.retainTransportBytes){cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal);if(!current())throw abort();}else{finish(cacheTicket);cacheTicket=null;}}
+  if(!context.action&&response.ok&&validUTF8&&owner.retainTransportBytes){cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal);if(!current())throw abort();}else{finish(cacheTicket);cacheTicket=null;}}
   if(!cacheTicket)transportBytes=null;
   if(!current())throw abort();const data=parse(body);body=null;if(!current())throw abort();
   // Original HTTP errors without a workspace retain their exact server message;
   // they never become source candidates or trigger an unbudgeted r.json fallback.
   if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
-  const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(!workspace||own(workspace,'id')?.value!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId))throw unavailable();
+  const workspace=(data&&typeof data==='object'?own(data,'workspace')?.value:undefined)??data;if(!context.action&&(!workspace||own(workspace,'id')?.value!==context.workspaceId||!workspaceHasMember(workspace,owner.actorId)))throw unavailable();
   if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
   const nativeTracks=new WeakSet(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
   while(frames.length){
@@ -116,8 +156,9 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
    const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);frames.push({value,keys:ownKeys(value),index:0});}
   }
   if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
+  if(context.action){context.ack={data,shape,pin};pin=null;return data;}
   if(cacheTicket)cachePin=cacheTicket.retain({token:freeze({}),cost:cacheCost});
-  const record={owner,context,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
+  const record={owner,context,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,nativeTracks,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);return data;
  }finally{
   context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;transportBytes=null;body=null;pin?.release();cachePin?.release();finish(cacheTicket);ticket?.release();
   if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
