@@ -1,0 +1,41 @@
+Original full127 and current platform/reference integration - 2026-10-27
+
+Sourcea8f55ec7 fulloriginal selection/deadlines/concurrency, explicit .venvPython,
+STAGE1/STARTUP1/IMPORT0, no otherheavyjob orruntimeedits duringfreeze.
+6544tests6541PASS3FAIL95501.1368ms,0skip/cancel/todo,exit1. Environmentrestored.
+D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-seventh-integration-units-20261027-a/result.json
+Original23770marker classifier pipeline PASS thisrun; prior intermittent30stimeouts
+remain unexplained, so this is not a universal cold-startfix. No deadline change.
+
+Three failures were originalfixture assumptions: extractedaccept missing actual
+new declaredSourceVersion binding; old70basewindow expectation now whole80base
+sequence under160basecap; old static directonSelectRange alias replaced by guarded
+selectOnly callback. f154d780 binds actualhelper, preserves originalcontrolled
+selection/edit/export assertions, and executes actualcallback for writable and
+readonly cases instead of reducing it to regex. Original2files9PASS529.8118ms.
+D:/BioLens-Verification-Archive/audits/v5-root-full127-fixtures-20261027.txt
+Full127 is not retroactivelygreen; full128 will test subsequentruntimechanges.
+
+a8f55ec7 snapshot header uses humaninclusive originaldomain bases with separate
+nativezero-based halfopen disclosure; target/payload unchanged. Actualsnapshot
+2files14PASS550.3107ms after newtest used actualnativehost inventory. Firstnewtest
+13P1F retained: fixturequeriedrawJSX type instead of controllednativehost tags.
+
+9bf87181 platform routing: MacControlsecondary; MacCommanddeliberateframe;
+WindowsControlframe; originalexplicitFocus/Frame routes, nativeembeddedtext,
+contextmenu authority and scientificguard ownership preserved. Allroot conflicts
+retain bothnewplatformimports and previouslayer/macro/currentnativeobservers.
+5d26e7f5 reference metadata: current-providerresponse completeness separate from
+4000namedgeometry omission; actualresponse dataTime only, missingversionunverified;
+malformed/invalid/clipped/limitedprovider rows cannotcertify absence orfullsource.
+Primaryprovider review: UCSC getData.c659-667 sources dataTime from sqlTableUpdate,
+notrequesttime; this is a tabletimestamp, NOT an immutable snapshot guarantee.
+https://raw.githubusercontent.com/ucscGenomeBrowser/kent/master/src/hg/hubApi/getData.c
+https://www.genome.ucsc.edu/goldenPath/help/api.html
+No provider/source-version snapshot guarantee or physicalMac acceptance claimed.
+Root13files104PASS2395.7648ms,0FAIL/skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-root-platform-reference-integration-20261027.txt
+V5.56c2951adb preserves fulloriginal26. Subsequent HTTP authorfixes f4257de0+
+5c6eb76c mustbetogether; crosses maxALLactualDNAcoverage inclprefetch usingnative
+capturedRMBpan, notcacheclear orprefetchdisable.629b5d30 usesactualv2layout+visible
+mousechoice; original100ms/150ms/50ms assertions remain. NativeUNRUN atcheckpoint.
