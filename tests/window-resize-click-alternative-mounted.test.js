@@ -24,3 +24,7 @@ test('incoming persisted dimensions retire old numeric draft without overwriting
 test('composing and modified Enter leave staged dimensions uncommitted',()=>mounted(async f=>{
  await f.send('onClick',{detail:0});await dimensions(f,'510','350');for(const extra of [{isComposing:true},{nativeEvent:{isComposing:true}},{keyCode:229},{ctrlKey:true},{metaKey:true},{shiftKey:true}]){const surface=f.env.nativeNodes().find(node=>node.props.role==='dialog');await act(async()=>surface.props.onKeyDown({key:'Enter',target:{tagName:'INPUT'},preventDefault(){assert.fail('modified/composing Enter intercepted');},stopPropagation(){assert.fail('modified/composing Enter intercepted');},...extra}));}assert.equal(f.commits.length,0);assert.ok(field(f,'Resize width (pixels)'));
 }));
+
+test('hidden/inert opener and unrelated modal refuse retained numeric Apply',async()=>{
+ for(const reason of ['hidden','modal'])await mounted(async f=>{await f.send('onClick',{detail:0});await dimensions(f,'510','350');const apply=applyButton(f).props.onClick,node=f.current(),prior=node.ownerDocument;if(reason==='hidden')node.closest=()=>({});else node.ownerDocument={querySelectorAll:()=>[{isConnected:true,getClientRects:()=>[{}],closest:()=>null,contains:()=>false}]};const before=f.snapshot();try{await act(async()=>apply());assert.deepEqual(f.snapshot(),before);assert.equal(f.commits.length,0);}finally{delete node.closest;node.ownerDocument=prior;}});
+});
