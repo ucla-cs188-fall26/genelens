@@ -6,9 +6,9 @@ import {createAnchor} from '../shared/coordinate-model.js';
 
 const url=new URL('../shared/model.js',import.meta.url);
 const source=await readFile(url,'utf8');
-const needle="['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation']";
+const needle="['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation', 'updateAnnotation', 'restoreAnnotation']";
 assert.equal(source.split(needle).length,2,'Oracle must replace exactly one production clone decision');
-const original=source.replace(needle,"['browse', 'view', 'selection', 'overlay', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation']")
+const original=source.replace(needle,"['browse', 'view', 'selection', 'overlay', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation', 'updateAnnotation', 'restoreAnnotation']")
  .replace(/from (['"])(\.\/[^'"]+)\1/g,(_match,_quote,path)=>`from '${new URL(path,url).href}'`);
 const {applyAction:oldApply}=await import('data:text/javascript;base64,'+Buffer.from(original).toString('base64'));
 function freeze(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);Object.values(value).forEach(freeze);}return value;}
