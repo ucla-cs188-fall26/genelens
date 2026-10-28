@@ -36,7 +36,7 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,navigationPreferences }) {
+export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,navigationPreferences,atlasGenePublication }) {
   const wheelHint=navigationWheelHint(navigationPreferences);
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
@@ -47,7 +47,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
   };
   const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
   const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,currentChromosomes),columns=8;
-  const providerAtlasGenes=useAtlasGenes(state.genome,cs),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
+  const providerAtlasGenes=useAtlasGenes(state.genome,cs,atlasGenePublication),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const macroRod=useWorkingMacroRod(workingOverview);
   const atlasGenes=workingOverview?{[state.chrom]:{overview:workingOverview,status:'ready'}}:providerAtlasGenes;
   const caption=atlasCaption(state,{candidates,primary,displayed:cs});

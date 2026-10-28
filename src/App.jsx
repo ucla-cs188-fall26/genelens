@@ -585,6 +585,7 @@ export default function App() {
   const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,intent:referenceIntent,catalog:referenceCatalog.catalog,resources:runtimeResources.evidence,dependencyScope:dependencyReadScope,dependencySourceOwner,selectedDependency:selectedEvidenceDependency});
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   const overviewPublicationScope=useMemo(()=>runtimeResources.evidence?{ledger:runtimeResources.evidence.ledger,actorId:referenceAuthority.actorId,sessionToken:referenceAuthority.sessionToken}:null,[runtimeResources.evidence,referenceAuthority.actorId,referenceAuthority.sessionToken]);
+  const atlasGenePublication=useMemo(()=>({publicationScope:historyIndex===null?overviewPublicationScope:null,ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),isCurrent:()=>referenceAuthority.isCurrent()&&committedDraftAcceptance.current?.historyIndex===historyIndex}),[overviewPublicationScope,historyIndex,user?.id,work?.id,referenceAuthority]);
   const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api,publicationScope:overviewPublicationScope});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
@@ -1438,7 +1439,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene graphicalSelection={graphicalSelection} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene atlasGenePublication={atlasGenePublication} graphicalSelection={graphicalSelection} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
