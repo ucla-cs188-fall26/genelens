@@ -50,7 +50,8 @@ async function mountedProof(run){
   source=source.replace('from '+JSON.stringify(new URL('./WorkingTranscriptDisclosure.jsx',url).href),'from '+JSON.stringify(workingDisclosureURL));
   source=source.replace("new URL('./automatic-analysis.worker.js',import.meta.url)",JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href));
   source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted(props){AutomaticAnalysis(props);return null;}';
-  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
+  source=source.replace('from '+JSON.stringify(new URL('./AnalysisCoordinatePresentation.jsx',url).href),'from '+JSON.stringify(await actualJsxCompiler()(new URL('../src/AnalysisCoordinatePresentation.jsx',import.meta.url))));
+const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
   const {Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#catalog-proof-'+(++serial));
   const canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});

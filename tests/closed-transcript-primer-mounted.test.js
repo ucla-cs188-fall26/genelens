@@ -1,3 +1,4 @@
+import {automaticCoordinateFixtureImports} from './helpers/automatic-coordinate-fixture-imports.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -28,8 +29,8 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // original primer branch and scientific/action oracles remain unchanged.
 // Root reviewed qualified ordinary physical lease handover; this extracted
 // primer presentation and its scientific/action oracles remain unchanged.
-// Reviewed AutomaticAnalysis navigation-plan/metadata publisher delta only; the extracted primer/disclosure JSX and every scientific/action oracle remain unchanged.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'bb0104e0060954a6ba50573d91e05599e48875d6');
+// Reviewed human-first presentation and exact native disclosures only; original projection/action guards retained.
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'ca23f723ee34751d8c75a6518927ef4da92a87d2');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
@@ -60,7 +61,7 @@ async function mounted(run,{outerOpen=false,innerOpen=false}={}){
  // Pair action's scientific selector is replaced below with its REAL module;
  // unlike a fake pair, its exact current result/source authority is preserved.
  const actualBody=body.replace("const selectPrimerPair=(_result,candidate)=>candidate;",`const selectPrimerPair=realSelectPrimerPair;`)+`import {selectPrimerPair as realSelectPrimerPair} from ${JSON.stringify(new URL('../shared/primer-pair-selection.js',import.meta.url).href)};`;
- const compiled=await transform(actualBody,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(compiled.code).toString('base64'))).default;
+ const compiled=await transform(automaticCoordinateFixtureImports+actualBody,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(compiled.code).toString('base64'))).default;
  const canvas={width:20,height:20},root=createRoot(canvas);let data=fixtureData();
  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
  const render=async(next=data,owner='A')=>{data=next;await act(async()=>root.render(React.createElement(View,{key:owner,data,outerOpen,innerOpen})));};
@@ -82,12 +83,12 @@ test('actual disclosure activation reveals exact current mapping and preserves p
  await f.activate(f.details().find(node=>node.children[0].startsWith('Primer geometry')));
  const candidate=f.data.layer.candidates[0],inner=()=>f.details().find(node=>node.children[0].startsWith(candidate.id));assert.ok(inner());await f.activate(inner());assert.ok(f.calls.length>0);
  const expected=projectTranscriptPrimer(candidate,f.data.layer.templateContext,{domain:'project',expectedSource:f.data.source});assert.equal(expected.status,'ready');
- for(const segment of expected.segments){assert.ok(f.inventory().some(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: project [${segment.start}, ${segment.end})`)));}
+ for(const segment of expected.segments){assert.ok(f.inventory().some(node=>node.type==='p'&&node.children[0].includes(`Sequence-local zero-based, end-exclusive [${segment.start}, ${segment.end})`)),'Original exact native mapping remains accessible');assert.ok(f.inventory().some(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: Working project ${f.data.source.genome} ${f.data.source.chrom} bases ${f.data.source.start+segment.start+1}–${f.data.source.start+segment.end}`)));}
  const pair=f.inventory().find(node=>node.type==='button'&&node.children[0]===`Select primer pair ${candidate.id}`);assert.ok(pair);await act(async()=>pair.props.onClick());assert.equal(f.pairs.length,1);assert.equal(f.pairs[0].candidateId,candidate.id);
- const segment=expected.segments[0],button=f.inventory().find(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: project [${segment.start}, ${segment.end})`));for(const ctrlKey of [false,true]){await act(async()=>button.props.onClick({ctrlKey}));assert.equal(f.selections.at(-1)[0].id,segment.id);assert.deepEqual(f.selections.at(-1)[2],{zoom:ctrlKey});}
+ const segment=expected.segments[0],button=f.inventory().find(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: Working project ${f.data.source.genome} ${f.data.source.chrom} bases ${f.data.source.start+segment.start+1}–${f.data.source.start+segment.end}`));for(const ctrlKey of [false,true]){await act(async()=>button.props.onClick({ctrlKey}));assert.equal(f.selections.at(-1)[0].id,segment.id);assert.deepEqual(f.selections.at(-1)[2],{zoom:ctrlKey});}
  const changed={...f.data,layer:{...f.data.layer,candidates:f.data.layer.candidates.map((item,i)=>i?item:{...item,id:candidate.id,forward:{...item.forward,sequence:'CURRENT'}})}};await f.render(changed);assert.ok(f.inventory().some(node=>node.type==='p'&&node.children[0]==='CURRENT'));
  await f.activate(inner());const closedCount=f.calls.length;await f.render(changed);assert.equal(f.calls.length,closedCount,'Closed inner suspends projection on live updates');await f.activate(inner());assert.ok(f.calls.length>closedCount);assert.ok(f.inventory().some(node=>node.type==='p'&&node.children[0]==='CURRENT'));
  const outer=()=>f.details().find(node=>node.children[0].startsWith('Primer geometry'));await f.activate(outer());const parentClosedCount=f.calls.length;await f.render(changed);assert.equal(f.calls.length,parentClosedCount,'Closed parent suspends persisted-open child');await f.activate(outer());assert.ok(f.calls.length>parentClosedCount);
  const replacement=fixtureData('SIMULATED-B','-');await f.render(replacement);const nextInner=f.details().find(node=>node.children[0].startsWith(replacement.layer.candidates[0].id));await f.activate(nextInner);assert.ok(f.calls.some(args=>args[1]===replacement.layer.templateContext));assert.ok(f.inventory().every(node=>!node.children[0].includes('CURRENT')));
- const reference={...replacement,source:{...replacement.source,domain:'reference'}};await f.render(reference);assert.equal(f.calls.at(-1)[2].domain,'reference');const mapped=projectTranscriptPrimer(reference.layer.candidates[0],reference.layer.templateContext,{domain:'reference',expectedSource:reference.source});for(const segment of mapped.segments)assert.ok(f.inventory().some(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: reference [${segment.start}, ${segment.end})`)));
+ const reference={...replacement,source:{...replacement.source,domain:'reference'}};await f.render(reference);assert.equal(f.calls.at(-1)[2].domain,'reference');const mapped=projectTranscriptPrimer(reference.layer.candidates[0],reference.layer.templateContext,{domain:'reference',expectedSource:reference.source});for(const segment of mapped.segments){assert.ok(f.inventory().some(node=>node.type==='p'&&node.children[0].includes(`Absolute reference zero-based, end-exclusive [${segment.start}, ${segment.end})`)));assert.ok(f.inventory().some(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: Reference ${reference.source.genome} ${reference.source.chrom} bases ${segment.start+1}–${segment.end}`)));}
 }));

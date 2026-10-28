@@ -1,3 +1,4 @@
+import {automaticCoordinateFixtureImports} from './helpers/automatic-coordinate-fixture-imports.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useMemo} from 'react';
@@ -20,7 +21,7 @@ const expressions={orfs:expression('orfs','\n      {result.guides&&'),primers:ex
 const previous=globalThis.__unknownCountBindings;let View;
 try{
  globalThis.__unknownCountBindings={React,useResultPresentation,orfCandidateDisclosure};
- const {code}=await transform(`const {React,useResultPresentation,orfCandidateDisclosure}=globalThis.__unknownCountBindings;
+ const {code}=await transform(automaticCoordinateFixtureImports+`const {React,useResultPresentation,orfCandidateDisclosure}=globalThis.__unknownCountBindings;
  const Fragment=Symbol.for('react.fragment');function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}
  ${source.slice(source.indexOf('function ResultList('))}
  function Rows(props){globalThis.__unknownCountRows=ResultList(props);return null;}

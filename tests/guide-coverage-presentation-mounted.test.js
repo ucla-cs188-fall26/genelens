@@ -1,3 +1,4 @@
+import {automaticCoordinateFixtureImports} from './helpers/automatic-coordinate-fixture-imports.js';
 import test from 'node:test';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ const previousBindings=globalThis.__guideCoverageBindings;
 let Mounted;
 try{
  globalThis.__guideCoverageBindings=bindings;
- const {code}=await transform(`const {React,useResultPresentation}=globalThis.__guideCoverageBindings;
+ const {code}=await transform(automaticCoordinateFixtureImports+`const {React,useResultPresentation}=globalThis.__guideCoverageBindings;
  const Fragment=Symbol.for('react.fragment');
  function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}
  ${list}

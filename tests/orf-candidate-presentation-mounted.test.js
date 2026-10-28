@@ -1,3 +1,4 @@
+import {automaticCoordinateFixtureImports} from './helpers/automatic-coordinate-fixture-imports.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -12,7 +13,7 @@ const start=source.indexOf('function ResultList(');
 assert.ok(start>0);
 const body=source.slice(start);
 assert.match(source,/import \{orfCandidateDisclosure\} from '\.\.\/shared\/orf-candidate-presentation\.js'/);
-const {code}=await transform(body+`\nconst Fragment=Symbol.for('react.fragment');
+const {code}=await transform(automaticCoordinateFixtureImports+body+`\nconst Fragment=Symbol.for('react.fragment');
 function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}
 const useResultPresentation=()=>({value:(_key,fallback)=>fallback,set(){},detail(){return {};}});
 const orfCandidateDisclosure=globalThis.__orfDisclosure;

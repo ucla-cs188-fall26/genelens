@@ -1,3 +1,4 @@
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 import test from 'node:test';import assert from 'node:assert/strict';import React,{act} from 'react';import {createRoot} from '@react-three/fiber';import {readFile} from 'node:fs/promises';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';import {runAutomaticAnalysis,prepareAnalysisDraft} from '../shared/automatic-analysis.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
@@ -17,6 +18,7 @@ source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.strin
 source=source.replace('from '+JSON.stringify(new URL('./WorkingTranscriptDisclosure.jsx',url).href),'from '+JSON.stringify(workingUrl));
 source=source.replace("new URL('./automatic-analysis.worker.js',import.meta.url)",JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href));
 source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){globalThis.__automaticPresentationTree=AutomaticAnalysis(props);return null;}';
+source=source.replace('from '+JSON.stringify(new URL('./AnalysisCoordinatePresentation.jsx',url).href),'from '+JSON.stringify(await actualJsxCompiler()(new URL('../src/AnalysisCoordinatePresentation.jsx',import.meta.url))));
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const find=(node,predicate)=>{if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of node.children||[]){const match=find(child,predicate);if(match)return match;}return null;};
 test('actual mounted automatic controller computes and invalidates while hidden; reopening retains settings and disclosures',async()=>{
