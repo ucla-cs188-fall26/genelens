@@ -1,0 +1,40 @@
+V5 static owned action protocol refactor, 2026-10-27
+
+Ordered source a1d024f5 -> 171d0e97. Apply both as one coherent packet.
+The first new transport expression probed private support before eligibility;
+root review caught that evaluation-order change. The second commit restores the
+original advertised-type AND selection-shape boundary before support is consulted.
+
+shared/owned-workspace-action-protocol.js is the single frozen nine-type/header/
+owner-begin/owner-prepare/controller-read declaration. Server header opt-in,
+controlled notice sender/parser, private source guard, controller and transport
+dispatch share it. The table contains static method/wire names only. It does not
+register scientific objects, issue source capabilities, or replace constructors.
+
+All original exact request/URL/private parent/current actor and currentness checks,
+original selection eligibility, constructor funding/lifetimes, scientific schemas
+and legacy unsupported routes remain. No source capacity, timer, retries or native
+acceptance assertions were changed. No App source/pin changes were made here.
+
+Contract tests independently assert all nine advertised operations name actual
+private owner/controller methods, entries and headers are immutable, inherited and
+unknown/object-coercion inputs refuse without conversion hooks, and protocol table
+records cannot act as native source capabilities or authorize caller workspaces.
+Existing actual native/server/socket/controller scientific composition remains.
+
+Evaluation-boundary genuine RED on first refactor:0 PASS/1 FAIL258.9551 ms,
+v5-owned-action-protocol-boundary-red-20261027.log. Final real factory assertions
+require original fallback transport once and zero support probes for both an
+unadvertised operation and a selection-ineligible payload. Original owner-omitted
+legacy extraction fixture assertions remain intact.
+
+Final command is the17-file annotation-mutations source command plus:
+tests/owned-workspace-action-protocol.test.js
+tests/app-action-permission.test.js
+tests/transport-replay-error-ownership.test.js
+20 files261 PASS1590.816 ms. Authoritative audit:
+D:/BioLens-Verification-Archive/audits/v5-owned-action-protocol-final-source-20261027.log
+
+This is a source-only refactor checkpoint. No server/build/browser/Python/native
+run was performed. Remaining draft/history and unsupported scientific mutation/
+initial command response allocations are unchanged and still require producers.
