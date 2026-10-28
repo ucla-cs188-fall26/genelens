@@ -36,3 +36,5 @@ broadReact.memo/stalecallback suppression or scientificsourcechange. Root3files
 replacementcatalogue invalidation, originalrowidentity/staleclickrefusal andpage50.
 D:/BioLens-Verification-Archive/audits/v5-root-reference-picker-labels-20261027.txt
 Normalfreshproduction verification remainsrequired; no fixclaim for87.1msyet.
+
+Normal rerun after visible reference-label memo, fresh production build 26.63 s at6f66cf27, evidence D:/BioLens-Verification-Archive/audits/v5-http-navigation-normal-20261027-x: actual original two-layout run terminal0PASS2FAIL, no CPU profiling, unchanged deadlines/thresholds. Cold-byte publication and warm picking assertions passed; critical-frame-end p95 failed Studio80 ms and Immersive57.400000005960464 ms versus50 ms. The label memo does not resolve the original performance requirement. No retroactive pass is inferred from the earlier CPU diagnostic or from the scoped gene palette passes.
