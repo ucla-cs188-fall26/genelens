@@ -1,3 +1,4 @@
+import {readOwnedWorkingGeneStyles} from './owned-working-gene-style-binding.js';
 import NavigationLayerTiming from './NavigationLayerTiming.jsx';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import NavigationBaseTiming from './NavigationBaseTiming.jsx';
@@ -37,7 +38,7 @@ const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
 function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hits.length;THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);if(this.userData.readyBases)for(let i=hits.length-1;i>=first;i--){const ready=this.userData.readyBases[Math.floor(hits[i].instanceId/2)];if(!(typeof ready==='function'?ready():ready))hits.splice(i,1);}}}
-function GeneStructure({navigationMeasurement,navigationLayerReaders,state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation}){
+function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerReaders,state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
@@ -52,13 +53,15 @@ function GeneStructure({navigationMeasurement,navigationLayerReaders,state,view,
   const inspectCurrent=useMemo(()=>()=>((providedTranscriptPreparation?.isCurrent??stagedGenes.isCurrent)())&&(!canInspectTranscript||canInspectTranscript()===true),[providedTranscriptPreparation,stagedGenes.isCurrent,canInspectTranscript]);
   const modelGateFor=useGeneStructureGates({owner:modelOwner,models,canInspect:inspectCurrent,membership:transcriptPreparation?.membership??null});
   const x=coord=>(coord-view.center)/view.span*22;
+  const recordStyles=readOwnedWorkingGeneStyles(geneRegionStyles?.binding,displayedGenes);
   return <group>
     <NavigationLayerTiming measurement={navigationMeasurement} readers={navigationLayerReaders} evidence={stagedEvidence} transcripts={transcriptPreparation} transcriptCount={models.length} genes={stagedGenes} state={state}/>
     {geneStatus!=='ready'&&<Html position={[0,1.5,0]} center style={{whiteSpace:'nowrap',pointerEvents:'none',color:'#b9c4cd',fontSize:13}}>Gene annotation: {geneStatus}{genes.length?' · Known context is noninteractive while the current window is prepared.':'. Annotation absence is not established.'}</Html>}
     {geneStatus==='ready'&&!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
     <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} scheduler={projectionScheduler} preparation={transcriptPreparation} geneView/>
+    {geneRegionStyles&&displayedGenes.length>0&&(!recordStyles||recordStyles.some(style=>!style))&&<Html position={[0,3,.4]} center style={{pointerEvents:'none',fontSize:11,color:'#b9c4cd'}}>Gene colors use names while source record colors {geneRegionStyles.status==='pending'?'are preparing':'are unavailable for some records'}.</Html>}
     {displayedGenes.map((gene,index)=>{
-      const y=2-index*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=geneColor(gene.name);
+      const y=2-index*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=recordStyles?.[index]?new THREE.Color(recordStyles[index].color):geneColor(gene.name);
       const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
       const feature={...gene,kind:"Gene structure",description:`Transcript ${transcriptDisplayIdentity(gene)}. Thick CDS and thin UTR parts use declared coding bounds; outlined exons have unknown or noncoding status. Connecting line represents introns. If exon metadata is unavailable, only gene boundaries are shown.`};
       return <group key={transcriptSourceIdentity(gene)} position={[0,y,0]}>

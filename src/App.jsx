@@ -1,4 +1,5 @@
 import {secondaryPointerActivation,isAppleKeyboardPlatform,framingGestureLabel} from '../shared/platform-shortcuts.js';
+import {useOwnedWorkingGeneStyles} from './use-owned-working-gene-styles.js';
 import {resolveSceneLevel} from '../shared/scene-level.js';
 import {useGenomicSelectionGesture} from './use-genomic-selection-gesture.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
@@ -549,9 +550,9 @@ export default function App() {
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
   },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
-  const ownedWorkingOverviewCandidate=['chromosome','genome'].includes(sceneLevel)&&state.genome==='custom'&&historyIndex===null&&!draftPending&&matchesNativeWorkingOverviewState(work,state)&&!!publicationOwner?.readSupport(work);
+  const ownedWorkingOverviewCandidate=(['chromosome','genome'].includes(sceneLevel)||sceneLevel==='sequence'&&!!shownView.geneView)&&state.genome==='custom'&&historyIndex===null&&!draftPending&&matchesNativeWorkingOverviewState(work,state)&&!!publicationOwner?.readSupport(work);
   const ownedWorkingOverview=useOwnedCustomGeneOverview({workspace:work,publicationOwner,enabled:ownedWorkingOverviewCandidate});
-  const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?ownedWorkingOverviewCandidate?ownedWorkingOverview.overview:customGeneOverview(sceneState):null,[sceneLevel,ownedWorkingOverviewCandidate,ownedWorkingOverview.overview,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
+  const workingGeneOverview=useMemo(()=>ownedWorkingOverviewCandidate?ownedWorkingOverview.overview:['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,ownedWorkingOverviewCandidate,ownedWorkingOverview.overview,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
   const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
   const workingOverviewPlanOwner=useMemo(()=>({}),[user?.id,work?.id,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.tracks,state.overlays]);
   const workingGeneOverviewSource=useMemo(()=>{const support=ownedWorkingOverviewCandidate?publicationOwner?.readSupport(work):null;return support?Object.freeze({overview:workingGeneOverview,scope:support.scope,isCurrent:ownedWorkingOverview.isCurrent,planIdentity:workingOverviewPlanOwner}):null;},[ownedWorkingOverviewCandidate,workingGeneOverview,ownedWorkingOverview.isCurrent,publicationOwner,work,workingOverviewPlanOwner]);
@@ -756,6 +757,7 @@ export default function App() {
   const legacyTranscriptModels=useMemo(()=>!fundedTranscriptOrigin&&sceneLevel==='sequence'?transcriptContextModels(trackData.tracks,{min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2,overlays:state.overlays,overview:shownView.geneView?matchingOverview:null}):[],[fundedTranscriptOrigin,trackData.tracks,state.overlays,shownView.center,shownView.span,shownView.geneView,matchingOverview,sceneLevel]);
   const transcriptModels=fundedTranscriptOrigin?preparedTranscripts.models:legacyTranscriptModels,transcriptPreparation=fundedTranscriptOrigin?preparedTranscripts:undefined;
   const transcriptPresentation=useTranscriptContextReport([transcriptScope,transcriptModels]);
+  const workingGeneStyles=useOwnedWorkingGeneStyles({catalogue:canonicalTranscripts.catalogue,overviewSource:workingGeneOverviewSource,enabled:state.genome==='custom'&&fundedTranscriptOrigin&&ownedWorkingOverviewCandidate});
   const annotationAnchor = { genome: state.genome, chrom: state.chrom, sceneLevel, center: shownView.center, span: shownView.span };
   async function openInspectedFeature(){
     if(annotationInspection)return;
@@ -1440,7 +1442,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene atlasGenePublication={atlasGenePublication} graphicalSelection={graphicalSelection} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
