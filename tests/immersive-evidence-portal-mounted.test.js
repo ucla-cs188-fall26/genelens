@@ -12,6 +12,7 @@ const target=parse(source,{sourceType:'module',plugins:['jsx']}).program.body.fi
 const moduleSource=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {useThree,useFrame} from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)};
 import * as THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
+import {useEvidencePins} from ${JSON.stringify(new URL('../src/evidence-pin-context.js',import.meta.url).href)};
 import {SceneOrdinarySurfaceContext} from ${JSON.stringify(new URL('../src/scene-ordinary-surface-context.js',import.meta.url).href)};
 import {independentSignalScales} from ${JSON.stringify(new URL('../shared/shared-signal-scale.js',import.meta.url).href)};
 import {evidenceLanePage} from ${JSON.stringify(new URL('../shared/evidence-lane-pages.js',import.meta.url).href)};
@@ -40,6 +41,7 @@ test('actual evidence browser retains paging and pins across owned hide/reveal a
   context={...context,visible:false};await render();assert.equal(panel().props.hidden,true);context={...context,visible:true};await render();assert.deepEqual(laneIds(),['source-3','source-4','source-5']);
   await act(async()=>button('Expand summarized evidence layer').props.onChange({target:{value:'source-6'}}));assert.equal(laneIds()[0],'source-6');
   context={...context,visible:false};await render();context={...context,visible:true};await render();assert.equal(laneIds()[0],'source-6');
+  for(const id of ['source-5','source-4','source-3'])await act(async()=>button('Expand summarized evidence layer').props.onChange({target:{value:id}}));assert.deepEqual(laneIds(),['source-3','source-4','source-5']);const pins=nodes(globalThis.__shellEvidenceTree).find(node=>node.props['aria-label']==='Pinned evidence visibility');assert.ok(pins);const entries=nodes(pins).filter(node=>node.type==='li');assert.equal(entries.length,4,'older explicit pins remain listed beyond the three-lane geometry budget');assert.ok(button('Reveal pinned layer SIMULATED 6'));await act(async()=>button('Reveal pinned layer SIMULATED 6').props.onClick());assert.ok(laneIds().includes('source-6'));assert.ok(laneIds().length<=3);await act(async()=>button('Unpin layer SIMULATED 6').props.onClick());assert.equal(nodes(globalThis.__shellEvidenceTree).find(node=>node.props['aria-label']==='Unpin layer SIMULATED 6'),undefined);
   cleanup();assert.deepEqual(released,[node]);assert.deepEqual(tracks,before);
  }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(oldTree===undefined)delete globalThis.__shellEvidenceTree;else globalThis.__shellEvidenceTree=oldTree;}
 });

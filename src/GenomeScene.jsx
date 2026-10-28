@@ -1,3 +1,5 @@
+import {EvidencePinProvider} from './evidence-pin-context.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import React, { useMemo, useRef, useState, useLayoutEffect, useInsertionEffect, useCallback, useEffect } from "react";
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
@@ -152,6 +154,8 @@ export default function GenomeScene(props) {
   const hoverOwner=hoverOwnerRef.current;
   const delayedHover=useCallback(feature=>{if(hoverOwnerRef.current!==hoverOwner)return;clearTimeout(hoverTimer.current);hoverTimer.current=null;if(!feature)props.onHover?.(null);else{const timer=setTimeout(()=>{if(hoverOwnerRef.current!==hoverOwner||hoverTimer.current!==timer)return;hoverTimer.current=null;if(automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE]))props.onHover?.(feature);},300);hoverTimer.current=timer;}},[props.onHover,hoverOwner]);
   useLayoutEffect(()=>{hoverOwnerRef.current=hoverOwner;props.onHover?.(null);return()=>{clearTimeout(hoverTimer.current);hoverTimer.current=null;if(hoverOwnerRef.current===hoverOwner)hoverOwnerRef.current=null;};},[hoverOwner]);
+  const evidencePinScope=JSON.stringify([props.userId,props.workspaceId]);
+  const evidencePinSourceOwner=useMemo(()=>({}),[props.userId,props.workspaceId,props.historyIndex,props.isLive,props.state.genome,props.state.chrom,props.state.start,props.state.sequence,props.state.sequenceRevision?.id,props.state.browsingReference,declaredSourceVersion(props.state),props.data?.genome,props.data?.chrom,declaredSourceVersion(props.data||{}),props.strand]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
   const broadFeaturePosition=feature=>broadSceneFeaturePosition(feature,props.state,props.chromosomes,level);
   // World points belong to a particular biological display geometry, not to
@@ -215,7 +219,7 @@ export default function GenomeScene(props) {
       <button onClick={()=>{setLost(false);props.onContextRestored?.();}}>Retry 3D</button>
     </div>
   ) : (
-    <SceneOrdinarySurfaceContext.Provider value={props.evidenceOrdinarySurface}>
+    <EvidencePinProvider scope={evidencePinScope} sourceOwner={evidencePinSourceOwner}><SceneOrdinarySurfaceContext.Provider value={props.evidenceOrdinarySurface}>
     <HtmlPortalContext.Provider value={htmlPortal}>
     <PresentationBudgetContext.Provider value={presentationBudgets[renderTier]}>
     {renderTier!=='full'&&<div role="status" data-render-tier={renderTier} style={{position:'absolute',left:65,bottom:22,zIndex:6,fontSize:11,pointerEvents:'none'}}>Rendering: {renderTier} detail · scheduling load adaptation; scientific data and exact targets unchanged</div>}
@@ -300,6 +304,6 @@ export default function GenomeScene(props) {
     </Canvas>
     </PresentationBudgetContext.Provider>
     </HtmlPortalContext.Provider>
-    </SceneOrdinarySurfaceContext.Provider>
+    </SceneOrdinarySurfaceContext.Provider></EvidencePinProvider>
   ));
 }

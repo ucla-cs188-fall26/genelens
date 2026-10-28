@@ -8,5 +8,6 @@ export function evidenceLanePage(tracks,pinned=[],selectedTrack,page=0){
   const pageCount=Math.max(1,Math.ceil(ordered.length/EVIDENCE_LANES_PER_PAGE));
   const current=Math.max(0,Math.min(Number.isSafeInteger(page)?page:0,pageCount-1));
   const visible=ordered.slice(current*EVIDENCE_LANES_PER_PAGE,(current+1)*EVIDENCE_LANES_PER_PAGE);
-  return {ordered,visible,page:current,pageCount,start:current*EVIDENCE_LANES_PER_PAGE};
+  const pins=[...new Set(pinned)].map(id=>{const index=ordered.findIndex(track=>track.id===id),page=index<0?null:Math.floor(index/EVIDENCE_LANES_PER_PAGE),shown=page===current;return {id,page,visible:shown,reason:index<0?'unavailable':shown?'visible':'another-page'};});
+  return {ordered,visible,pins,page:current,pageCount,start:current*EVIDENCE_LANES_PER_PAGE};
 }
