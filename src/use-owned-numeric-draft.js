@@ -40,7 +40,10 @@ export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommi
     else if(event.key==='Escape'){event.preventDefault();pendingIntent.current=null;setDraft(null);}
   }
   const canReadCommitted=useCallback(()=>readable()&&pendingIntent.current?.owner!==lifetime&&presentation.current?.lifetime===lifetime&&presentation.current.valid&&!presentation.current.dirty,[lifetime]);
+  // Group preparation may read current local text without granting Run authority.
+  const readPrepared=useCallback(()=>{const entry=presentation.current;if(!current()||pendingIntent.current?.owner===lifetime||entry?.lifetime!==lifetime||!entry.valid)return null;return Object.freeze({value:entry.parsed,dirty:entry.dirty});},[lifetime]);
+  const reset=useCallback(()=>{if(!current())return false;const next={owner:lifetime,raw:String(value)};pendingIntent.current=next;setDraft(previous=>current()?next:previous);return true;},[lifetime]);
   const canRun=useCallback(()=>!readOnly&&canReadCommitted(),[lifetime,canReadCommitted]);
-  return {raw,error,dirty,valid,onChange,onKeyDown,canRun,canReadCommitted,
+  return {raw,error,dirty,valid,onChange,onKeyDown,canRun,canReadCommitted,readPrepared,reset,
     guidance:dirty?`Press Enter to commit ${label.toLowerCase()}, or Escape to restore the last committed value. ${operation} waits for an explicit commit.`:null};
 }
