@@ -1,3 +1,4 @@
+// Reviewed native exact-record gene palette binding and forwarding; original Canvas/base effects retained.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -37,7 +38,7 @@ const pins={
  // matrices, edit buffers and canonical contexts unchanged.
  // Reviewed additive committed enabled-layer observers and their props only;
  // original staged gates, transcript callbacks and all base effects retained.
- '../src/SceneMolecularRenderers.jsx':'60ea7eebd09d9691cda9f0bb12e8ddbeddcd7e5b',
+ '../src/SceneMolecularRenderers.jsx':'f87ef8c1dfe97822353e618edbff572aa6030218',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.

@@ -1,3 +1,4 @@
+// Reviewed native exact-record gene palette binding and forwarding; original Canvas/base effects retained.
 // Reviewed actual native custom-overview hook/candidate and pending-only routing,
 // plus nonpayload readiness attributes. Original Canvas/Inspector callbacks retained.
 // Reviewed sole App socket delta: original hook receives publicationOwner.
@@ -122,7 +123,7 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Canvas event/callback lifecycle remains unchanged.
 // Reviewed platform-specific context-menu admission and framing legend only;
 // original Canvas registration/loss callbacks remain unchanged.
-for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'af8af1aa31b24a2c6463e543a204397c547e2971'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'a40b84d2182bb8fa2366f96e6beb65599c754a67'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
