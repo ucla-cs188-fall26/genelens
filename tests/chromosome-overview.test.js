@@ -59,6 +59,7 @@ test("chromosome overview fetches bounded annotation only, caches upstream data,
     assert.equal(result.genes[0].name,"TEST");
     assert.match(result.warnings[0],/Partial annotation/);
     assert.equal(result.track.id,"ncbiRefSeqCurated");
+    assert.equal(result.sourceCompleteness.complete,false);assert.equal(result.sourceCompleteness.providerLimitReached,true);assert.equal(result.sourceCompleteness.returned,1);assert.equal(result.displayCompleteness.complete,true);assert.equal(result.sourceVersion,null);assert.equal(result.versionStatus,"unverified");
     assert.ok(requests.some(url=>url.includes("maxItemsOutput=20000")));
     assert.ok(requests.every(url=>!url.includes("getData/sequence")),"overview must not download chromosome DNA");
     const count=requests.length;

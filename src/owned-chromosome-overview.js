@@ -55,7 +55,7 @@ export function readOwnedChromosomeOverview(overview,scope){
  function current(){if(!record||record.retirement.signal.aborted)return false;if(!record.current()){record.retirement.abort();return false;}return true;}
  if(!record||record.scope.ledger!==scope?.ledger||record.scope.actorId!==scope?.actorId||record.scope.sessionToken!==scope?.sessionToken||!current())return null;
  const bounds=Object.freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0});
- return Object.freeze({counts:record.shape,async acquire({signal}={}){
+ return Object.freeze({sourceCompleteness:overview.sourceCompleteness??null,displayCompleteness:overview.displayCompleteness??null,sourceVersion:overview.sourceVersion??null,versionStatus:overview.versionStatus??'unverified',isCurrent:current,counts:record.shape,async acquire({signal}={}){
   if(!current()||signal?.aborted)throw abort();const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});let pin;
   try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!current())throw abort();pin=ticket.retain({token:{},cost:cost.retainedCost});record.references++;let released=false;
    return Object.freeze({genes:overview.genes,track:overview.track,sourceVersion:overview.sourceVersion,genome:overview.genome,chrom:overview.chrom,counts:record.shape,enumerationBounds:bounds,retirementSignal:record.retirement.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;pin.release();record.drop();}});
