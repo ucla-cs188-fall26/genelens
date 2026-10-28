@@ -126,10 +126,10 @@ export const initialState = () => ({
   researchRuns: [],
 });
 export function applyAction(state, action) {
-  // Edit replaces its changed branches; annotation appends to a copied roster.
-  // Preserve immutable evidence and unrelated saved results across both actions.
-  const s = ['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation'].includes(action.type)
-    ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}), ...(action.type === 'annotation' ? { annotations: [...state.annotations] } : {}) }
+  // Copy changed headers/rosters while preserving immutable scientific branches.
+  // Annotation updates copy their selected row before changing its fields.
+  const s = ['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation', 'updateAnnotation', 'restoreAnnotation'].includes(action.type)
+    ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}), ...(['annotation','updateAnnotation','restoreAnnotation'].includes(action.type) ? { annotations: [...state.annotations] } : {}) }
     : structuredClone(state),
     p = action.payload || {};
   switch (action.type) {
@@ -225,7 +225,8 @@ export function applyAction(state, action) {
     case 'updateAnnotation': {
       const index = s.annotations.findIndex(annotation => annotation.id === p.id);
       if (index < 0) throw new Error('Annotation is unavailable. Restore it before editing.');
-      const annotation = s.annotations[index];
+      const annotation = { ...s.annotations[index] };
+      s.annotations[index] = annotation;
       if (p.label !== undefined) { if (typeof p.label !== 'string' || p.label.length > 2000) throw new Error('Invalid annotation text.'); annotation.label = p.label; }
       if (p.color !== undefined) { if (!/^#[\da-f]{6}$/i.test(p.color)) throw new Error('Invalid annotation color.'); annotation.color = p.color; }
       if (p.status !== undefined) { if (!['open','resolved'].includes(p.status)) throw new Error('Invalid annotation status.'); annotation.status = p.status; }
