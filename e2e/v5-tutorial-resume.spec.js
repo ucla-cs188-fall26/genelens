@@ -14,7 +14,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
  await page.addInitScript(({actor,layout,foreignKey,foreign})=>{
   if(!localStorage.getItem('SIMULATED-tutorial-fixture-seeded')){
    localStorage.setItem('biolens:hints-dismissed','1');
-   localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
+   localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
    localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
    localStorage.setItem(foreignKey,foreign);localStorage.setItem('SIMULATED-tutorial-fixture-seeded','1');
   }
@@ -38,7 +38,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
   await palette.getByRole('button',{name:'Personalized tutorial',exact:true}).click();await expect(palette).toHaveCount(0);await expect(guide).toBeVisible();
   return literalInvoker;
  }
- const readPreferences=()=>page.evaluate(actor=>({layout:localStorage.getItem('biolens:layout:'+actor),automatic:localStorage.getItem('biolens:automatic-local:v1')}),user.id);
+ const readPreferences=()=>page.evaluate(({actor,id})=>({layout:localStorage.getItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id)),automatic:localStorage.getItem('biolens:automatic-local:v1')}),{actor:user.id,id:work.id});
  try{
   await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   const presentation=await readPreferences();const invoker=await openFromPalette();

@@ -9,8 +9,8 @@ for(const provenance of ['fresh','saved'])for(const layout of ['studio','immersi
  const keep=(rows,value)=>{if(rows.length>=128)overflow=true;else rows.push(value);};
  await page.addInitScript(({actor,id,layout,provenance})=>{
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));
-  if(provenance==='saved')localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout,arrangements:{studio:{panelWidths:{inspector:333,tools:777},dockOpen:false},immersive:{panelWidths:{inspector:344,tools:788},dockOpen:false}}}));
-  else localStorage.removeItem('biolens:layout:'+actor);
+  if(provenance==='saved')localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{panelWidths:{inspector:333,tools:777},dockOpen:false},immersive:{panelWidths:{inspector:344,tools:788},dockOpen:false}}}));
+  else localStorage.removeItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id));
   localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
  },{actor:user.id,id:work.id,layout,provenance});
  page.on('pageerror',error=>keep(errors,String(error.stack||error.message).slice(0,4000)));
@@ -25,7 +25,7 @@ for(const provenance of ['fresh','saved'])for(const layout of ['studio','immersi
   return fulfillEvidenceFixture(route,value);
  });
  const search=page.getByRole('combobox',{name:'Search genome',exact:true}),palette=page.getByRole('dialog',{name:'Command palette',exact:true});
- const preferences=()=>page.evaluate(actor=>JSON.parse(localStorage.getItem('biolens:layout:'+actor)),user.id);
+ const preferences=()=>page.evaluate(({actor,id})=>JSON.parse(localStorage.getItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id))),{actor:user.id,id:work.id});
  async function openPalette(){await search.focus();await page.keyboard.press('Control+k');await expect(palette).toBeVisible();}
  async function command(label){await openPalette();await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();await expect(palette).toHaveCount(0);}
  async function menuAvailability(){

@@ -38,3 +38,22 @@ being authored, no browser/GPU/latency/human pass claimed. Root must review mini
 App hunks against its newer source, preserving all unrelated source/ownership code.
 Original NAV profiles/shift gesture UIagent-owned; rotation/coordinate convention
 root-owned. No shared/layout-preferences.js schema/default changes in this packet.
+
+FOLLOW-UP SOURCE/NATIVE AUTHOR PACKET
+Post-copy Layout settings continues to disclose that earlier workspace is unrecorded.
+Layout storage errors are also visible INSIDE the layout dialog, including Immersive
+where the Studio layout switch is absent. No durable-save claim on quota failure.
+Current5 V5 layout-specific browser authors (width,shelf,resize,advanced savedheight,
+tutorial) now explicitly seed/read known actor+workspace v2 records. Original
+assertions and scientific/role guards retained; this avoids blessing actor-only
+legacy preferences automatically merely to pass fixtures. Older V4 archive authors
+with hardcoded actor-only preference storage still need explicit fixture review
+before their original route campaigns; no blanket browser pass is inferred.
+
+New e2e/v5-workspace-layout-isolation.spec.js real-server2layout author exercises
+visible explicit legacy Copy for A, Keep for B, distinct450/330pixel arrangements,
+actual workspace selector A/B switching, reload retention and exact original legacy
+bytes. Every original DNA/mapping/annotation/track/view/event remains unchanged;
+zero post-setup nonGET or scientific submission. No route mocks/source privilege
+bypass, deadline/retry changes. Syntax checked only; native acceptance UNRUN.
+Additional scoped/focus/storage source cohort remains46 PASS638.3897ms.
