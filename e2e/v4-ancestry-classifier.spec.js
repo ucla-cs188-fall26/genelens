@@ -7,6 +7,24 @@ import {verifyVcfSourceDataset} from '../shared/vcf-source-dataset.js';
 import {parseVcfImport} from '../shared/vcf-import.js';
 import reference from './helpers/public-reference-HG00096.json' with {type:'json'};
 
+// Failure-safe bounded observations only: no VCF/genotype/request bodies,
+// browser instrumentation, changed assertions, delays or extra scientific work.
+const classifierObservations=new WeakMap();
+function observeClassifier(page){
+ if(classifierObservations.has(page))return;
+ const record={phase:'setup',steps:[],pageErrors:[],consoleErrors:[],requests:[],responses:[],requestFailures:[],dropped:{}};classifierObservations.set(page,record);
+ const append=(key,value,limit=64)=>{if(record[key].length<limit)record[key].push(value);else record.dropped[key]=(record.dropped[key]||0)+1;};
+ const path=url=>{try{return new URL(url).pathname.slice(0,240);}catch{return '(unavailable path)';}};
+ page.on('pageerror',error=>append('pageErrors',{phase:record.phase,message:String(error.message).slice(0,4000),stack:String(error.stack||'').slice(0,8000)},16));
+ page.on('console',message=>{if(message.type()==='error')append('consoleErrors',{phase:record.phase,text:message.text().slice(0,5000)},16);});
+ page.on('crash',()=>append('pageErrors',{phase:record.phase,message:'Browser page crash'},16));
+ page.on('request',request=>{const url=path(request.url());if(url.startsWith('/api/')){const value={phase:record.phase,method:request.method(),path:url};record.lastRequest=value;append('requests',value,96);}});
+ page.on('response',response=>{const url=path(response.url());if(url.startsWith('/api/')||response.status()>=400){const value={phase:record.phase,status:response.status(),path:url};record.lastResponse=value;append('responses',value,96);}});
+ page.on('requestfailed',request=>append('requestFailures',{phase:record.phase,path:path(request.url()),error:String(request.failure()?.errorText||'').slice(0,1000)},16));
+}
+function classifierStep(page,phase){const record=classifierObservations.get(page);if(!record)return;record.phase=phase;if(record.steps.length<48)record.steps.push(phase);else record.dropped.steps=(record.dropped.steps||0)+1;}
+test.afterEach(async({page},testInfo)=>{const record=classifierObservations.get(page);if(record)await testInfo.attach('bounded-public-classifier-progress',{body:JSON.stringify({status:testInfo.status,expectedStatus:testInfo.expectedStatus,...record}),contentType:'application/json'});});
+
 const sites=(await fs.readFile(new URL('../problems/v4/ancestry-reference/runtime-bundle/GRCH37.sites',import.meta.url),'utf8')).trim().split(/\r?\n/).map(line=>{const [chrom,pos,ref,alt]=line.split(':');return {chrom,pos:Number(pos),ref,alt};});
 if(sites.length!==reference.markerCount||reference.dosages.length!==sites.length)throw Error('Public reference fixture and marker panel differ.');
 function vcf({variantOnly=false,addExcluded=false,wrongBuildSubset=false}={}){
@@ -17,6 +35,7 @@ function vcf({variantOnly=false,addExcluded=false,wrongBuildSubset=false}={}){
  return '##fileformat=VCFv4.3\n##reference=GRCh37\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t'+reference.sample+'\n'+rows.join('\n');
 }
 async function setup(page,layout,assembly='hg19'){
+ observeClassifier(page);classifierStep(page,'setup: before real auth/workspace/reference load');
  const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json();
  let work=await(await page.request.post('/api/workspaces',{data:{name:`${layout} public-reference classifier integration`}})).json();
  // Working reference DNA is real provider-rehydrated DNA, not the public sample.
@@ -24,18 +43,20 @@ async function setup(page,layout,assembly='hg19'){
  const loaded=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:assembly,chrom:'chr1',start:1000,sequence:'N'.repeat(100),source:'UCSC',tracks:[]}}});expect(loaded.ok(),await loaded.text()).toBeTruthy();work=(await loaded.json()).workspace;
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+user,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(user)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:user,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
  const scientific=[],errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/'))scientific.push({path:new URL(request.url()).pathname,input:request.postDataJSON(),bytes:request.postDataBuffer().length});});
- await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+ classifierStep(page,'setup: before app navigation');await page.goto('/');classifierStep(page,'setup: app response received');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');classifierStep(page,'setup: actual scene ready');
  return {work,scientific,errors,read:async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json())};
 }
 async function importVCF(page,variantOnly=false,addExcluded=false,wrongBuildSubset=false){
+ classifierStep(page,'import: before shared import command');
  await invokeWorkspaceCommand(page,'Import sequence, tracks or project');
  const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:wrongBuildSubset?'public-HG00096-ten-GRCh37-calls-intentionally-misdeclared-hg38.vcf':'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded,wrongBuildSubset}))});
- await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();
- await expect(dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/}).click();const imported=await response;expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();
+ classifierStep(page,'import: before explicit preview');await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();
+ await expect(dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/})).toBeEnabled();classifierStep(page,'import: preview ready, before explicit attach');const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/}).click();const imported=await response;classifierStep(page,'import: attach response received');expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();classifierStep(page,'import: dialog hidden after successful attach');
 }
 async function tool(page){
- await invokeWorkspaceCommand(page,'Genetic ancestry classifier');const panel=page.locator('section.optimization').filter({has:page.locator('#solver-input')});
- await expect(panel.getByRole('status').filter({hasText:/23770 declared GRCh37 markers/})).toBeVisible();return panel;
+ classifierStep(page,'tool: before shared command/search focus');
+ await invokeWorkspaceCommand(page,'Genetic ancestry classifier');classifierStep(page,'tool: shared command completed');const panel=page.locator('section.optimization').filter({has:page.locator('#solver-input')});
+ await expect(panel.getByRole('status').filter({hasText:/23770 declared GRCh37 markers/})).toBeVisible();classifierStep(page,'tool: declared classifier metadata visible');return panel;
 }
 async function exportResult(page){const button=page.getByRole('button',{name:'Export solution',exact:true});await expect(button).toBeVisible();const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);return JSON.parse(await fs.readFile(await download.path(),'utf8'));}
 
