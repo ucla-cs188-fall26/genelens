@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialState,applyAction} from '../shared/model.js';
+import {verifiedOptimizationSource} from '../shared/optimization-source.js';
+import {mountedProviderUI,text} from './helpers/provider-ui-mounted.js';
+import {workspaceFieldStore,activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
+import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
+import {guidesMatchWorkspace} from '../src/annotation-provenance.js';
+
+for(const kind of ['primer','multiplex-pcr'])for(const viewer of [false,true])test(`actual ${kind} result retains guide-like metadata without manufacturing a CRISPR action (${viewer?'viewer':'editor'})`,async()=>{
+ const prior=globalThis.localStorage,storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
+ const actor=kind+'-guide-type-'+viewer,workspaceId=actor,sequence='AC'.repeat(10)+'AGG'+'AC'.repeat(10)+'TG'.repeat(10),state=applyAction(initialState(),{id:'primer-type-source',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence,source:'SIMULATED',tracks:[]}}),pair={id:'pair',start:0,end:sequence.length,forward:'AC'.repeat(10),reverse:'CA'.repeat(10),targets:['locus'],cost:1,sequence:sequence.slice(0,20),position:0,chrom:state.chrom,pam:'AGG',strand:'+',metadata:{meaning:'Unrelated preserved supplier metadata'}},input={sequence,targets:['locus'],ampliconMin:40,ampliconMax:100,candidates:[pair]},result={status:'Optimal',feasible:true,selected:[{...pair,pool:1,forwardTm:60,reverseTm:60,tm:60}],solver:'SIMULATED recorded primer output; no solver execution'},manifest=finishAnalysisRun(await createAnalysisRun({module:kind,input,state,workspaceId})),source={genome:state.genome,chrom:state.chrom,start:0,sequence,reference:sequence},downloads=[],calls=[];
+ assert.equal(verifiedOptimizationSource(kind,input,state),true,'Actual primer source admission accepts this genuine matching template');assert.equal(guidesMatchWorkspace(result.selected,source,state),true,'Matching supplier metadata alone would pass the old generic predicate');
+ activateWorkspaceFieldActor(actor);for(const [field,value] of Object.entries({input:JSON.stringify(input),result,resultInput:input,resultSource:source,runManifest:manifest}))workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,'optimization:tool:'+kind,field,null),value);workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,'optimization','ownership:'+kind,{}),{$dataset:'user-supplied'});
+ try{await mountedProviderUI('OptimizationPanel.jsx',{workspaceId,annotationUserId:actor,state,mutationsAllowed:!viewer,onShowGuides:guides=>calls.push(guides),onError(){throw Error('Unexpected result error');}},{initialFields:{kind},download:(...args)=>downloads.push(args),api:async(_path,body)=>{assert.equal(body,undefined,'Result inspection must not submit a job');return {runs:[]};},useWorkspaceJobs:()=>({computations:[]}),workspaceJobs:{refresh(){}}},async f=>{
+  assert.equal(f.find(node=>node.type==='button'&&text(node).includes('View selected CRISPR guides in 3D')),undefined,'A primer result cannot gain a CRISPR action from unrelated preserved properties');assert.equal(f.find(node=>node.type==='p'&&node.props.id===`guide-display-permission-${kind}`),undefined);assert.equal(f.find(node=>node.type==='p'&&text(node).startsWith('3D display unavailable: guide sequence')),undefined);assert.deepEqual(calls,[]);
+  await f.act(async()=>f.find(node=>node.type==='button'&&node.props['aria-label']==='Export solution').props.onClick());const artifact=JSON.parse(downloads.at(-1)[1]);assert.deepEqual(artifact.input,input);assert.deepEqual(artifact.result,result);assert.equal(artifact.manifest.id,manifest.id);
+ });}finally{activateWorkspaceFieldActor(null);if(prior===undefined)delete globalThis.localStorage;else globalThis.localStorage=prior;}
+});

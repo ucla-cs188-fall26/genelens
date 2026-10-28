@@ -514,7 +514,7 @@ export default function OptimizationPanel({
                   </strong>
                 </div>
               )}
-              {result.selected?.some(
+              {isGuideResultKind(kind)&&result.selected?.some(
                 (g) => g.sequence && Number.isFinite(g.position),
               ) && (
                 <button disabled={mutationBlocked||currency!=='current'||!guidesMatchWorkspace(result.selected, resultSource, state)}
@@ -525,8 +525,8 @@ export default function OptimizationPanel({
                   View selected CRISPR guides in 3D
                 </button>
               )}
-              {mutationBlocked&&result.selected?.some(g=>g.sequence&&Number.isFinite(g.position))&&<p id={`guide-display-permission-${kind}`} className="assumption">{readOnly?'Historical view: shared guide overlays cannot be changed. Return to the live workspace with editing permission to display these guides.':'Editing permission is required to change the shared guide overlay. Result inspection and export remain available.'}</p>}
-              {result.selected?.some(g => g.sequence && Number.isFinite(g.position)) && !guidesMatchWorkspace(result.selected, resultSource, state) &&
+              {isGuideResultKind(kind)&&mutationBlocked&&result.selected?.some(g=>g.sequence&&Number.isFinite(g.position))&&<p id={`guide-display-permission-${kind}`} className="assumption">{readOnly?'Historical view: shared guide overlays cannot be changed. Return to the live workspace with editing permission to display these guides.':'Editing permission is required to change the shared guide overlay. Result inspection and export remain available.'}</p>}
+              {isGuideResultKind(kind)&&result.selected?.some(g => g.sequence && Number.isFinite(g.position)) && !guidesMatchWorkspace(result.selected, resultSource, state) &&
                 <p className="assumption">3D display unavailable: guide sequence, strand, PAM and genomic coordinates are not verified against this workspace. Use open sequence to discover real matching candidates; example guide coordinates are synthetic.</p>}
               {result.selected && (
                 <div className="result-table">
