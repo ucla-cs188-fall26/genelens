@@ -1,0 +1,22 @@
+Full125 and subsequent root regression checkpoint - 2026-10-27
+
+Original full125: 6440 tests, 6397 PASS, 43 FAIL, 101016.6438ms, exit1.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-fifth-integration-units-20261027-a
+The recurring original 30-second classifier timeout remains unresolved; the last
+reported stage was array-load-begin. No deadline or concurrency relaxation.
+
+Subsequent root regression against 136a0cd9 plus reviewed Canvas source pins:
+18 explicit files, 106 PASS, 0 FAIL/skip/cancel/todo, 2616.2372ms, exit0.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-full125-regression-20261027-b.txt
+This covers the failed-file non-classifier cohort plus Canvas lifecycle and
+actual App/shared navigation cases. It does not rerun the classifier or full suite.
+
+Real fixes include optional annotation DNA length, deferred genuine native frame
+API lookup, literal camera-plane pan, shared captured-selection pan compensation,
+and preserving the actual displayed legacy chromosome LOD and camera.
+Fixture corrections retain original scientific/ownership/picking assertions;
+whole-source Canvas pins were updated only after reviewing the complete App and
+GenomeScene diffs: pan callback, unchanged LOD predicate, guidance and controls
+passed to the owned projection. Canvas registration/callback authority unchanged.
+V5.53 is integrated; MENU05 and further loading-origin packets remain separate.
+No new native navigation or performance acceptance follows from source tests.
