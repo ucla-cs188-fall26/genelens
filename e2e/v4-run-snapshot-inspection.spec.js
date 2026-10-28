@@ -25,6 +25,10 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await chooseNavigationInput(page,'mouse');
  const editor=page.locator('.studio-bottom-dock').getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),draftKey=`biolens:draft:${work.id}:custom:old-snapshot:0:+`;let retainedDraft,retainedSelection;
  if(draft){
+  // Actor-wide arrangement bytes now require deliberate migration; open the
+  // same native textarea through its current visible route in either layout.
+  await invokeWorkspaceCommand(page,'Open conventional sequence browser');
+  await expect(editor).toBeVisible();
   const failedAttempts=[];
   await page.route(`**/api/workspaces/${work.id}/events`,route=>{
    const request=route.request().postDataJSON();if(request.type!=='edit')return route.continue();
