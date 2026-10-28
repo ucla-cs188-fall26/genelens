@@ -1,0 +1,22 @@
+HTTP readiness native-t original failure - root2026-10-27
+
+Freshproductionbuild-t source629b5d30 PASS26.35s, originalchunkwarningretained.
+OriginalrealHTTP Studio+Immersive cases0PASS2FAIL144019.236ms,exit1,1worker0retry,
+original120s cases/20s assertions and100ms/150ms/50ms timinggates unchanged.
+Both issued initialvisible-sequence100kb HTTPrequest, thenactualpageerrorReact185
+andcanvasesgone beforetiming/readyPick/adjacentcoldpan. This is a genuine startup
+update-depthfailure; no quantitative latency acceptance follows. Originalevidence:
+D:/BioLens-Verification-Archive/audits/v5-root-http-readiness-native-20261027-t/report.json
+
+Read-only sourcecandidate: AppsourceData depends on evidence.retry wrapper that
+is recreated eachrender; referencewrapping creates a new source object, which
+can recreate AutomaticAnalysis input/navigationreader, whose registration updates
+parentepoch. Customworking source returns sameoriginalstate andavoids thischurn.
+This remains hypothesis until actualstack/composedRED confirms the cycle.
+
+Separately authorizeddiagnosticbuild uses NODE_ENV=development, mode development,
+minifyfalse on samecurrentsource; environment restored. ActualoriginalHTTP author
+nowrecords bounded2000characterpageerrorstack ratherthan messagealone. Diagnostic
+build overwritesdist only after originalproductionrunterminal; no runtime source
+change or fake transport. Originalproductionbuild/native verification mustfollow
+any fix; developmentReact observations are not originaltimingacceptance.
