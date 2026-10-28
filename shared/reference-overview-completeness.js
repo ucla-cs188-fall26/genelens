@@ -10,5 +10,8 @@ export function validateReferenceOverviewCompleteness(value){
  if(display!==undefined&&(!display||display.scope!=='named-gene-geometry'||!['suppliedRegions','displayedRegions','undisplayedRegions'].every(key=>Number.isSafeInteger(display[key])&&display[key]>=0)||display.suppliedRegions!==value.geneCount||display.displayedRegions!==value.genes.length||display.suppliedRegions!==display.displayedRegions+display.undisplayedRegions||display.complete!==(display.undisplayedRegions===0)))throw Error('Reference gene display completeness metadata is invalid.');
  if(value.sourceVersion!==undefined&&value.sourceVersion!==null&&(typeof value.sourceVersion!=='string'||!value.sourceVersion.trim()||value.sourceVersion.length>4096))throw Error('Reference gene source version metadata is invalid.');
  if(value.versionStatus!==undefined&&value.versionStatus!==(typeof value.sourceVersion==='string'?'consistent':'unverified'))throw Error('Reference gene source version qualification is invalid.');
+ if(value.immutableSnapshot!==undefined&&value.immutableSnapshot!==false)throw Error('Reference table update time does not establish an immutable snapshot.');
+ const meaning=typeof value.sourceVersion==='string'?'Provider-reported UCSC table update time; not an immutable snapshot identifier.':'No provider table update time was supplied.';
+ if(value.sourceVersionMeaning!==undefined&&value.sourceVersionMeaning!==meaning)throw Error('Reference table update time qualification is invalid.');
  return value;
 }

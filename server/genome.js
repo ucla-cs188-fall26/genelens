@@ -321,7 +321,9 @@ export function referenceChromosomeMetadata(result,track,chrom,summary){
   const sourceComplete=rowsPresent&&!truncated&&summary.sourceRows.invalid===0&&summary.sourceRows.clipped===0;
   const sourceCompleteness={scope:'current-provider-response',status:!rowsPresent?'unavailable':sourceComplete?'complete':'partial',complete:sourceComplete,responseShapeKnown:rowsPresent,providerLimitReached:truncated,...summary.sourceRows};
   const displayCompleteness={scope:'named-gene-geometry',complete:!summary.genesTruncated,suppliedRegions:summary.geneCount,displayedRegions:summary.genes.length,undisplayedRegions:summary.geneCount-summary.genes.length};
-  return {sourceVersion,versionStatus:sourceVersion?'consistent':'unverified',sourceCompleteness,displayCompleteness};
+  // UCSC hubApi/getData.c obtains dataTime from sqlTableUpdate; it is not
+  // an immutable snapshot identifier or the local request clock.
+  return {sourceVersion,versionStatus:sourceVersion?'consistent':'unverified',sourceVersionMeaning:sourceVersion?'Provider-reported UCSC table update time; not an immutable snapshot identifier.':'No provider table update time was supplied.',immutableSnapshot:false,sourceCompleteness,displayCompleteness};
 }
 export async function chromosomeOverview(genome,chrom,demand={}){
   genomeId(genome);
