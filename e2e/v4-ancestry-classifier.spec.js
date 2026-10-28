@@ -1,3 +1,5 @@
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -20,19 +22,19 @@ async function setup(page,layout,assembly='hg19'){
  // Working reference DNA is real provider-rehydrated DNA, not the public sample.
  // The sample's public genotypes enter only through the VCF import below.
  const loaded=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:assembly,chrom:'chr1',start:1000,sequence:'N'.repeat(100),source:'UCSC',tracks:[]}}});expect(loaded.ok(),await loaded.text()).toBeTruthy();work=(await loaded.json()).workspace;
- await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+user,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:'+user,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+user,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(user)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:user,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
  const scientific=[],errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/'))scientific.push({path:new URL(request.url()).pathname,input:request.postDataJSON(),bytes:request.postDataBuffer().length});});
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  return {work,scientific,errors,read:async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json())};
 }
 async function importVCF(page,variantOnly=false,addExcluded=false,wrongBuildSubset=false){
- await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
+ await invokeWorkspaceCommand(page,'Import sequence, tracks or project');
  const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:wrongBuildSubset?'public-HG00096-ten-GRCh37-calls-intentionally-misdeclared-hg38.vcf':'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded,wrongBuildSubset}))});
  await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();
- await expect(dialog.getByRole('button',{name:'Import previewed data',exact:true})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:'Import previewed data',exact:true}).click();const imported=await response;expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();
+ await expect(dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/}).click();const imported=await response;expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();
 }
 async function tool(page){
- await page.getByRole('button',{name:'Optimization studio',exact:true}).click();const panel=page.locator('section.optimization').filter({has:page.locator('#solver-input')});await panel.locator('.tool-strip').getByRole('button',{name:'Genetic ancestry classifier',exact:true}).click();
+ await invokeWorkspaceCommand(page,'Genetic ancestry classifier');const panel=page.locator('section.optimization').filter({has:page.locator('#solver-input')});
  await expect(panel.getByRole('status').filter({hasText:/23770 declared GRCh37 markers/})).toBeVisible();return panel;
 }
 async function exportResult(page){const button=page.getByRole('button',{name:'Export solution',exact:true});await expect(button).toBeVisible();const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);return JSON.parse(await fs.readFile(await download.path(),'utf8'));}
@@ -59,7 +61,9 @@ for(const layout of ['studio','immersive']){
   expect(exported.result.qualityReview).toEqual(qualityReview);
   await expect.poll(async()=>(await f.read()).events.filter(e=>e.type==='analysis'&&e.payload.manifest?.id===exported.manifest.id).length).toBe(1);const ledger=await(await page.request.get(`/api/workspaces/${f.work.id}/computation-runs/${exported.manifest.id}`)).json();expect(ledger.input.input).toEqual(input);expect(ledger.output.classification).toBe('EUR');expect(ledger.output.qualityReview).toEqual(qualityReview);
   await page.reload();panel=await tool(page);const historySummary=panel.locator('summary').filter({hasText:/^Durable computation history/});await expect(historySummary).toHaveCount(1);const history=historySummary.locator('..');await expect(history).toHaveJSProperty('tagName','DETAILS');await historySummary.click();await history.getByRole('button',{name:'Inspect recorded output',exact:true}).click();const recovered=await exportResult(page);expect(recovered.manifest.id).toBe(exported.manifest.id);expect(recovered.manifest.source).toBeNull();expect(recovered.input).toEqual(input);expect(recovered.result.qualityReview).toEqual(qualityReview);
-  await page.getByRole('button',{name:'Version history',exact:true}).click();await expect(page.locator('.save-state')).toContainText('all changes saved');const slider=page.getByRole('slider',{name:'History revision',exact:true}).first();await slider.focus();await slider.press('ArrowLeft');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Genetic ancestry classifier result',exact:true})).toContainText('Reference group: EUR');await expect(page.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();
+  // Make the completed analysis genuinely historical through an explicit visible
+  // display-only action; the predecessor then still contains the original run.
+  await invokeWorkspaceCommand(page,'Reverse-complement display');await expectWorkspaceSaved(page,layout);await invokeWorkspaceCommand(page,'History & replay');const slider=page.getByRole('slider',{name:'History revision',exact:true}).first();await slider.focus();await slider.press('ArrowLeft');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();await invokeWorkspaceCommand(page,'Genetic ancestry classifier');await expect(page.getByRole('region',{name:'Genetic ancestry classifier result',exact:true})).toContainText('Reference group: EUR');await expect(page.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();
   const final=await f.read();expect(final.state.sequence).toBe(f.work.state.sequence);expect(final.state.annotations).toEqual(f.work.state.annotations);expect(final.events.filter(e=>['edit','annotation','research'].includes(e.type))).toEqual([]);expect(f.scientific).toHaveLength(1);expect(f.errors).toEqual([]);
  });
  test(`${layout}: wrong build and variant-only public calls remain UNKNOWN and submit no classifier job`,async({page})=>{
