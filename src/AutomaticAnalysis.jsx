@@ -259,7 +259,8 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   useLayoutEffect(()=>()=>{fullBaseline.current=null;},[]);
   const analysisStatus=!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready';
   const navigationOwner=useMemo(()=>({}),[key,input,enabled,analysisStatus,fullResult,isSourceCurrent]);
-  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,isCurrent:()=>sourceIsCurrent(isSourceCurrent),read:()=>automaticLayerPlan({input,result:fullResult,current,status:analysisStatus,enabled})});
+  const navigationPlan=useMemo(()=>automaticLayerPlan({input,result:fullResult,current,status:analysisStatus,enabled}),[input,fullResult,current,analysisStatus,enabled]);
+  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,isCurrent:()=>sourceIsCurrent(isSourceCurrent),read:()=>navigationPlan});
   return {navigationLayers,status:analysisStatus,result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 

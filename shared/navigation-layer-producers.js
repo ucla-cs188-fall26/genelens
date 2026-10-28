@@ -3,9 +3,9 @@ const finish=(known,layers)=>Object.freeze({known,complete:known&&layers.every(l
 /** Private local diagnostic metadata, not a substitute for scientific READ authority. */
 export function acquisitionLayerPlan({known,intents,tracks,start,end,residentSources=new Map()}){
  if(known!==true||!Array.isArray(intents)||!Array.isArray(tracks)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return finish(false,[]);
- const counts=new Map();for(const intent of intents)counts.set(intent.id,(counts.get(intent.id)||0)+1);
- return finish(true,intents.map(intent=>{const matching=tracks.filter(track=>track.id===intent.id),track=matching.length===1?matching[0]:null;let status='pending';
-  if(counts.get(intent.id)!==1||matching.length>1)status='unavailable';
+ const counts=new Map(),outputs=new Map();for(const intent of intents)counts.set(intent.id,(counts.get(intent.id)||0)+1);for(const track of tracks){const prior=outputs.get(track.id);outputs.set(track.id,prior?{count:prior.count+1,track:null}:{count:1,track});}
+ return finish(true,intents.map(intent=>{const matching=outputs.get(intent.id),track=matching?.count===1?matching.track:null;let status='pending';
+  if(counts.get(intent.id)!==1||matching?.count>1)status='unavailable';
   else if(track){const resident=residentSources.get(intent.id)===track&&!track.vcfDataset&&Array.isArray(track.features),coverage=track.viewportCoverage,version=track.versionStatus==='consistent'&&typeof track.sourceVersion==='string'&&track.sourceVersion&&track.sourceVersion!=='not supplied'&&(!intent.sourceVersion||intent.sourceVersion===track.sourceVersion),covered=coverage&&coverage.start<=start&&coverage.end>=end&&coverage.partial===false;
    if(['failed','unavailable','unsupported','cancelled'].includes(track.status))status=track.status==='failed'?'failed':'unavailable';else if(track.truncated===true||track.partial===true||track.completeness?.complete===false||track.viewportCoverage?.partial===true)status='partial';else if(resident&&!track.status)status='ready';else if(['complete','empty','ready'].includes(track.status)&&track.completeness?.complete===true&&covered&&version)status='ready';else if(['failed','unavailable','unsupported','cancelled'].includes(track.status))status=track.status==='failed'?'failed':'unavailable';else if(track.status==='partial')status='partial';
   }return {id:intent.id,status};}));
