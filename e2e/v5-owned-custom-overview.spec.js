@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 async function pointOnGene(canvas,point,level,index){
@@ -8,7 +9,7 @@ async function pointOnGene(canvas,point,level,index){
  }).toBe(true);return {x:ready.x,y:ready.y};
 }
 async function sampleColors(page,points){const screenshot=await page.screenshot({scale:'css'});return page.evaluate(async({base64,points})=>{const image=await createImageBitmap(await(await fetch('data:image/png;base64,'+base64)).blob()),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext('2d');context.drawImage(image,0,0);image.close();return points.map(point=>Array.from(context.getImageData(Math.round(point.x),Math.round(point.y),1,1).data));},{base64:screenshot.toString('base64'),points});}
-async function openContext(page){await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();await page.getByRole('group',{name:'View menu',exact:true}).getByRole('button',{name:'Scene controls',exact:true}).click();return page.getByRole('dialog',{name:'Scene controls',exact:true});}
+async function openContext(page){await invokeWorkspaceCommand(page,'Scene controls');return page.getByRole('dialog',{name:'Scene controls',exact:true});}
 
 for(const layout of ['studio','immersive'])test(`${layout}: saved native custom overview stays owned through chromosome and genome controls with real colored source regions`,async({page},testInfo)=>{
  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED owned custom overview'}}));
