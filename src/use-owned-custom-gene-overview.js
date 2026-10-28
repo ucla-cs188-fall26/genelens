@@ -21,7 +21,7 @@ export function useOwnedCustomGeneOverview({workspace,publicationOwner,enabled=f
  return useMemo(()=>Object.freeze({status:actual?.status??(enabled?'pending':'unavailable'),sourceAdmitted:actual?.admitted===true,overview:actual?.handle?.isCurrent()?actual.handle.overview:null,completeGenes:actual?.handle?.isCurrent()?actual.handle.completeGenes:null,isCurrent:()=>committed.current===source&&actual?.handle?.isCurrent()===true}),[actual,enabled,source]);
 }
 
-const overviewFields=['genome','chrom','start','sequence','reference','sequenceRevision','tracks','overlays','browsingReference'];
+const overviewFields=['genome','chrom','start','sequence','reference','sequenceRevision','tracks','overlays'];
 // Exact source-field bridge only: it does not certify a caller-owned graph.
 // Analysis/view wrappers do not change overview scientific inputs.
-export function matchesNativeWorkingOverviewState(workspace,state){return !!workspace?.state&&overviewFields.every(key=>state?.[key]===workspace.state[key]);}
+export function matchesNativeWorkingOverviewState(workspace,state){return !!workspace?.state&&overviewFields.every(key=>state?.[key]===workspace.state[key])&&!!state?.browsingReference===!!workspace.state.browsingReference;}
