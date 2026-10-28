@@ -1,0 +1,85 @@
+﻿BioLens experience followthrough V5.51 proposal - 2026-10-27
+
+Original S01-S26 acceptance in V5.38 and the immutable original menu audit remain
+in force. V5.39-V5.50 retain historical results. This updates actual implementation
+and scoped evidence, not a full completion percentage, replacement specification
+or relaxation of science/source/privacy/resource/timing/device/AT/human gates.
+See original-v5-clause-source-gap-review-20261027.txt and original26 remaining-work
+review for the full original scope. New convenience fields are not its substitute.
+
+Latest full source selection is not green
+Root reports full123:6388 total/6381PASS7 fixture failures, retained with targeted
+corrections underway. Do not rewrite this result as a pass. Earlier full121 IMPORT
+diagnostic6315PASS3FAIL97.677s and observed classifier28.087s did not by themselves
+resolve normal cold-import acceptance. Current cold/full performance claims must
+come from their exact ordinary producer/transport/resource receipts, not inference
+from a scoped UI pass or a perturbed diagnostic.
+
+MENU11 editor convention now has direct qualified evidence
+Actual App now defaults the advanced editor to human one-based inclusive display,
+with explicit persisted expert/internal convention and insertion-boundary review.
+Backend/scientific coordinates remain native; raw mode switching cannot discard
+or silently commit unfinished text. Root's original4 expert numeric-draft journeys
+plus2 human default/canonical-boundary/persisted-expert reload cases pass. This is
+advanced-editor evidence, not proof all coordinate surfaces now satisfy MENU11.
+Other coordinate surfaces, all source mappings, input methods and human/AT
+interpretation retain original acceptance. These editor files are reserved for
+root; later MENU05 preview selection must preserve their conversion ownership.
+
+LAY and rotation are implemented with bounded ordinary evidence
+Local arrangements now scope by actor AND workspace through explicit v2 storage
+and guarded legacy migration. Desktop two-workspace/layout native2 cases pass;
+this does not establish every old saved profile, actor/role/offline/narrow case.
+The original precise rotation path now has native2 cases passing. Neither update
+is an excuse to drop any menu entry or the original complete setting predicates.
+
+Return target resolved through actual cascade repair
+Original two390 Return targets were measured31.59375px, below the requested44px
+convention. The first scoped rule was still overridden: App imports v5.css before
+main imports studio.css, whose later .studio-app button had equal specificity.
+The corrected .studio-app.spec2-app .optimizer-pending-edits > button scope wins
+without !important or changing other buttons. SAME two390 physical44x44,
+containment/hit/Return-focus/pending-input/no-job cases now pass in root native-k.
+Native-k totals8PASS17.2s:human2,originalexpert4,Return2. This is Chromium geometry
+and physical input evidence, not real touch/pen hardware or screen-reader proof.
+
+Snapshot wheel remains a real current defect pending shared NAV implementation
+Root native-i20 finished10PASS10FAIL: originalS12feedback4 and owned-transcript6
+passed; originalsnapshot4 physically wheeled the isolated canvas without changing
+its caption, confirming the source gap. Return2 also failed then (subsequently
+fixed as above). Performance2 initially used imported SIMULATED DNA with an hg38
+policy; the server correctly rejected that fixture. Custom-overview2 source/view/
+visible color failures are owned separately; original contrast thresholds remain.
+No snapshot wheel source repair is claimed here. It will use the shared profile
+adapter, not a separate unowned modal wheel clone or a fake interaction event.
+
+NAV01-NAV07 original source contract is still incomplete
+NAV05 explicitly requires Mouse wheel and Trackpad profiles, a clearly named
+legacy option and direction preference. At the reviewed production source there
+was no profile selector or deltaX handler: main wheel used deltaY only and 2D had
+its own vertical wheel adapter. This is an implementation gap, not merely an
+unrun device matrix. A genuine actual2D listener red4PASS1FAIL exposed zero/pure
+horizontal wheel publishing factor-one zoom; the narrow finite/nonzero guard now
+passes original2D/main ownership checks10PASS491ms. It does NOT implement profiles.
+Current isolated NAV work is in progress: explicit actor-local profile/direction,
+shared normalized axes/units and gesture lifetime, source/actor/command admission,
+atlas zoom classification BEFORE chromosome selection, owned snapshot input and
+clamped no-update handling. Shared pinch arithmetic is reused. Pure kernel/pinch
+14 checks pass, but full adapters/settings/lifecycle/native proof are not ready;
+no integrated NAV completion is claimed from these foundation checks.
+NAV02 also requires deliberate 2D orientation/overlay/edit-preview/picking
+coherence under global reverse display; an older canonical-forward comment must
+not silently override V5. This is staged as its own coherent proof-bearing slice.
+NAV07 must preserve Mac native Ctrl+K text behavior and use Cmd+K for palette,
+without regressing Windows Ctrl+K or fabricating native Mac acceptance on Windows.
+
+Other actual original omissions remain explicit
+MENU05 graphical Shift/additive range semantics and bounded edge autoscroll remain
+source work, including advanced preview primary drag; native text stays native.
+MENU15 generic resize controls need their required click/tap alternatives.
+LOAD10 enabled-layers-complete lacks its original actual completion producer.
+Typed VIEW/plain SELECTION acknowledgment updates have source124 passes; post-
+change ordinary native proof remains open at this checkpoint. All-origin LOAD,
+visible gene contrast, actual HTTP budgets, all18 scientific optimizers, full
+role/history/reload/private-draft/resource matrices, provider/model efficacy and
+real platform/device/AT/human workflows retain their original individual gates.
