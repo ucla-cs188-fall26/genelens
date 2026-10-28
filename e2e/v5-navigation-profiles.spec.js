@@ -15,6 +15,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: deliberate visible w
  await chooseNavigationInput(page,'trackpad','reverse');before=await view();await canvas.hover();await page.mouse.wheel(0,40);await expect.poll(async()=>(await view()).center).toBeLessThan(before.center);expect((await view()).span).toBe(before.span);
  await chooseNavigationInput(page,'mouse');await invokeWorkspaceCommand(page,'Scene controls');const dialog=page.getByRole('dialog',{name:'Scene controls',exact:true});await dialog.getByRole('button',{name:'2D tracks',exact:true}).click();await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();
  const tracks=page.getByRole('region',{name:'2D genome tracks',exact:true});await expect(tracks).toBeVisible();before=await view();const box=await tracks.locator('svg').boundingBox();expect(box).toBeTruthy();await page.mouse.move(box.x+box.width*.6,box.y+Math.min(30,box.height/2));await page.mouse.wheel(40,0);await expect.poll(async()=>(await view()).center).toBeGreaterThan(before.center);expect((await view()).span).toBe(before.span);
+
+ await invokeWorkspaceCommand(page,'Scene controls');const basesDialog=page.getByRole('dialog',{name:'Scene controls',exact:true});await basesDialog.getByRole('button',{name:'Bases',exact:true}).click();await basesDialog.getByRole('button',{name:'Close dialog',exact:true}).click();
+ const baseLabels=tracks.locator('text[data-base="true"]');await expect(baseLabels).toHaveCount(72);
+ const forward=await baseLabels.evaluateAll(nodes=>nodes.map(node=>({x:Number(node.getAttribute('x')),base:node.textContent})));
+ await invokeWorkspaceCommand(page,'Reverse-complement display');await expect(tracks).toContainText('Reverse-complement display; decreasing canonical coordinates left to right.');await expect(baseLabels).toHaveCount(72);
+ const reverse=await baseLabels.evaluateAll(nodes=>nodes.map(node=>({x:Number(node.getAttribute('x')),base:node.textContent}))),complement={A:'T',T:'A',C:'G',G:'C'};
+ for(let index=0;index<forward.length;index++){expect(reverse[index].x+forward[index].x).toBeCloseTo(1124,8);expect(reverse[index].base).toBe(complement[forward[index].base]);}
+ before=await view();const reverseBox=await tracks.locator('svg').boundingBox();await page.mouse.move(reverseBox.x+reverseBox.width*.6,reverseBox.y+Math.min(30,reverseBox.height/2));await page.mouse.wheel(40,0);await expect.poll(async()=>(await view()).center).toBeLessThan(before.center);expect((await view()).span).toBe(before.span);
  const final=await read();for(const key of ['sequence','reference','sequenceRevision','annotations','tracks'])expect(final.state[key]).toEqual(work.state[key]);expect(jobs).toEqual([]);expect(errors).toEqual([]);
  await testInfo.attach('original-input-profile-evidence',{body:JSON.stringify({layout,finalView:final.state.view,scientificJobs:jobs,errors}),contentType:'application/json'});
 });
