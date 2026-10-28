@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {PerspectiveCamera,Vector3,Scene,Mesh,BoxGeometry,MeshBasicMaterial} from 'three';
+import {PerspectiveCamera,Vector3,Scene,Mesh,BoxGeometry,MeshBasicMaterial,InstancedMesh,Matrix4} from 'three';
 import {attachCameraSnapshot,CAMERA_SNAPSHOT_EVENT} from '../shared/camera-snapshot.js';
 test('diagnostic reads immutable copies without updating camera; projection agrees with THREE',()=>{
   const camera=new PerspectiveCamera(36,1.4,.1,1000),target=new Vector3(0,0,0);camera.position.set(8,5,24);camera.lookAt(target);camera.updateMatrixWorld();
@@ -25,4 +25,11 @@ test('geometry inspection is opt-in, finite, bounded copied metadata from actual
   const empty={point:[5,5,0],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:empty}));assert.equal(empty.snapshot.geometry.total,0);
   assert.deepEqual(camera.toJSON(),beforeCamera);assert.deepEqual(scene.children.map(mesh=>JSON.stringify(mesh.userData)),beforeMetadata);
   off();for(const mesh of scene.children){mesh.geometry.dispose();mesh.material.dispose();}
+});
+
+test('declared sequence probes read current actual instance centers rather than a blank world center or hidden pick plane',()=>{
+ const scene=new Scene(),camera=new PerspectiveCamera(40,1,.1,100);camera.position.z=10;camera.updateMatrixWorld();const mesh=new InstancedMesh(new BoxGeometry(.15,.8,.1),new MeshBasicMaterial(),80),matrix=new Matrix4();let current=true;
+ mesh.userData={genomicTarget:'sequence',diagnosticRole:'sequence-half-bond',readSequenceSample:instanceId=>({coordinate:1000+Math.floor(instanceId/2)+.5,isCurrent:current})};for(let index=0;index<80;index++)mesh.setMatrixAt(index,matrix.makeTranslation((index-40)*.3+.1,.5,0));mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);scene.updateMatrixWorld();const before=Array.from(mesh.instanceMatrix.array),canvas=new EventTarget(),off=attachCameraSnapshot(canvas,()=>({camera,scene})),ordinary={point:[0,0,2.2],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:ordinary}));assert.equal(ordinary.snapshot.sequenceSamples,undefined);assert.equal(ordinary.snapshot.geometry.total,0);
+ const detail={point:[0,0,2.2],inspectGeometry:true,inspectSequenceSamples:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));const sample=detail.snapshot.sequenceSamples.samples[0];assert.equal(sample.instanceId,40);assert.equal(sample.coordinate,1020.5);assert.equal(sample.isCurrent,true);assert.ok(Object.isFrozen(sample.point));assert.ok(detail.snapshot.sequenceSamples.omittedInstances>0);const physical={point:sample.point,inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:physical}));assert.ok(physical.snapshot.geometry.hits.some(hit=>hit.uuid===sample.uuid&&hit.instanceId===sample.instanceId&&hit.genomicTarget==='sequence'));assert.deepEqual(Array.from(mesh.instanceMatrix.array),before);
+ current=false;const stale={point:[0,0,2.2],inspectSequenceSamples:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:stale}));assert.equal(stale.snapshot.sequenceSamples.samples.length,0);assert.equal('base' in sample,false);assert.equal('sequence' in sample,false);off();mesh.geometry.dispose();mesh.material.dispose();
 });

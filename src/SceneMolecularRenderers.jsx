@@ -238,7 +238,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       visible={interactionMode==="select"&&detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}>
       <boxGeometry args={[1,1,1]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
     </instancedMesh>
-    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}>
+    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases,diagnosticRole:'sequence-half-bond',readSequenceSample:instanceId=>{const point=points[Math.floor(instanceId/2)];return point?{coordinate:point.coord,isCurrent:!!point.base&&point.isCurrent?.()!==false}:null;}}} {...interaction}>
       <cylinderGeometry args={[1,1,1,6]}/><meshStandardMaterial/>
     </instancedMesh>
     <instancedMesh ref={sugars} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}>
