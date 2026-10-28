@@ -96,9 +96,10 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: spliced transcript prime
   await expect(pair.getByText('A'.repeat(15),{exact:true})).toBeVisible();
   const segments=pair.getByRole('button',{name:/^Spliced amplicon segment:/});
   await expect(segments).toHaveCount(2);
-  await expect(segments.nth(0)).toContainText('project [0, 40)');
-  await expect(segments.nth(1)).toContainText('project [60, 80)');
-  await expect(pair.getByRole('button',{name:/project \[0, 80\)/})).toHaveCount(0);
+  await expect(segments.nth(0)).toContainText('Working project custom synthetic bases 1–40');
+  await expect(segments.nth(1)).toContainText('Working project custom synthetic bases 61–80');
+  for(const range of ['[0, 40)','[60, 80)']){const native=pair.locator('details.analysis-native-coordinates').filter({hasText:'Sequence-local zero-based, end-exclusive '+range});await expect(native).toHaveCount(1);await native.locator('summary').click();await expect(native).toContainText(range);}
+  await expect(pair.getByRole('button',{name:/Working project custom synthetic bases 1–80/})).toHaveCount(0);
   await segments.nth(0).click();
   await expect(page.getByRole('article',{name:'Anchored feature details',exact:true})).toContainText('Spliced amplicon segment');
   await segments.nth(1).click();
