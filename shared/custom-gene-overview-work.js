@@ -1,4 +1,4 @@
-import {geneSourcePartial,geneSourceUnavailable,geneSourceCompleteness} from './gene-source-completeness.js';
+import {geneSourcePartial,geneSourceUnavailable,geneSourceCompleteness,geneSourceTrackIdentityCountsWork} from './gene-source-completeness.js';
 import {isImportedTrack,importedRecordIdentity} from './import-source-context.js';
 import {transcriptSpanSegments} from './transcript-presentation.js';
 import {aggregateWorkingGeneBinsWork} from './custom-gene-overview.js';
@@ -19,13 +19,15 @@ function* eligibleWork(values,eligible,work){const selected=[];for(let index=0;i
  * original individual geometry limit and explicit omitted-fragment counts. */
 export function* prepareCustomGeneOverviewWork(state,canonical,tracks,{limit=4000}={},options={}){
  const work=projectionWorkControl(options);work.check();if(state.genome!=='custom')return {overview:null,completeGenes:[]};
- const origin=state.start,end=origin+state.sequence.length,genes=[],warnings=[],sources=[];let observed=0,unavailable=0,foreign=0,unmapped=0,invalid=0,partial=false,enabledGeneTracks=0,partialGeneTracks=0,unavailableGeneTracks=0;
- for(const track of tracks){
+ const origin=state.start,end=origin+state.sequence.length,genes=[],warnings=[],sources=[];let observed=0,unavailable=0,foreign=0,unmapped=0,invalid=0,partial=false,enabledGeneTracks=0,partialGeneTracks=0,unavailableGeneTracks=0,ambiguousGeneTracks=0,knownShadowedRecords=0,suppliedRecords=0;
+ const identityCounts=yield* geneSourceTrackIdentityCountsWork(canonical,options);
+ for(let trackIndex=0;trackIndex<tracks.length;trackIndex++){const track=tracks[trackIndex];
   let receipt=work.step('working-gene-track');if(receipt){yield receipt;work.check();}
   if(state.overlays?.[track.id]===false||state.overlays?.[track.kind]===false)continue;
   const eligible=feature=>track.kind==='genes'||['gene','mrna','transcript','transcript-model'].includes(String(feature.details?.featureType||'').toLowerCase());
   let original;for(const candidate of canonical){receipt=work.step('working-gene-original');if(receipt){yield receipt;work.check();}if(candidate.id===track.id){original=candidate;break;}}
-  const originalGenes=yield* eligibleWork(records(original),eligible,work);if(!originalGenes.length&&track.kind!=='genes')continue;
+  const originalGenes=yield* eligibleWork(records(original),eligible,work);
+  let knownRecords=originalGenes.length;const ambiguous=(identityCounts.get(track.id)||0)>1;if(ambiguous){knownRecords=0;for(const feature of records(canonical[trackIndex])){receipt=work.step('working-gene-source-ambiguity');if(receipt){yield receipt;work.check();}if(eligible(feature))knownRecords++;}}if(!originalGenes.length&&track.kind!=='genes'&&!knownRecords)continue;if(ambiguous){ambiguousGeneTracks++;if(!originalGenes.length)knownShadowedRecords+=knownRecords;}suppliedRecords+=knownRecords;
   enabledGeneTracks++;const sourcePartial=geneSourcePartial(track)||geneSourcePartial(original),sourceUnavailable=geneSourceUnavailable(track)||geneSourceUnavailable(original);partialGeneTracks+=sourcePartial?1:0;unavailableGeneTracks+=sourceUnavailable?1:0;partial ||= sourcePartial||sourceUnavailable;observed+=originalGenes.length;sources.push({id:track.id,label:track.label||track.id,source:track.source,sourceVersion:track.sourceVersion});
   if(track.error)warnings.push(`${track.label||track.id}: ${track.error}`);
   if(!isImportedTrack(track)&&(['unavailable','error','failed','stale'].includes(track.status)||track.error)){unavailable+=originalGenes.length;warnings.push(`${track.label||track.id}: current gene evidence unavailable; saved records retained.`);continue;}
@@ -52,6 +54,6 @@ export function* prepareCustomGeneOverviewWork(state,canonical,tracks,{limit=400
  for(const fragments of groups.values())for(let index=0;index<fragments.length;index++){const receipt=work.step('working-gene-group-index');if(receipt){yield receipt;work.check();}fragments[index].fragmentIndex=index;fragments[index].fragmentCount=fragments.length;}
  if(foreign||unmapped||invalid)warnings.push(`Undisplayed records: ${foreign} foreign, ${unmapped} unmapped, ${invalid} invalid or outside working extent.`);
  const bins=yield* aggregateWorkingGeneBinsWork(genes,origin,state.sequence.length,128,options),palette=yield* geneRegionPaletteWork(genes,options),displayed=genes.slice(0,Math.max(0,Math.min(4000,limit)));work.check();
- const sourceCompleteness=geneSourceCompleteness({enabledGeneTracks,partialGeneTracks,unavailableGeneTracks,suppliedRecords:observed,undisplayedRecords:unavailable+foreign+unmapped+invalid});
+ const sourceCompleteness=geneSourceCompleteness({enabledGeneTracks,partialGeneTracks,unavailableGeneTracks,suppliedRecords,undisplayedRecords:unavailable+foreign+unmapped+invalid+knownShadowedRecords,ambiguousGeneTracks,knownShadowedRecords});
  return {completeGenes:genes,completeGeneColors:palette.colors,overview:{sourceCompleteness,genome:state.genome,chrom:state.chrom,size:state.sequence.length,coordinateOrigin:origin,coordinateDomain:'project',genes:displayed,regionColors:palette.colors.slice(0,displayed.length),identityColorPolicy:palette.policy,source:'Observed working gene annotation',sources,warnings,track:{id:'working-gene-overview',label:'Observed working gene annotation'},bins,truncated:unavailable+foreign+unmapped+invalid>0||partial||displayed.length<genes.length,counts:{observedRecords:observed,mappedSources:groups.size,totalFragments:genes.length,displayedFragments:displayed.length,omittedFragments:genes.length-displayed.length,unavailableRecords:unavailable,foreignRecords:foreign,unmappedRecords:unmapped,invalidOrOutsideRecords:invalid}}};
 }

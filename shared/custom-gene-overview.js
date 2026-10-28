@@ -1,4 +1,4 @@
-import {geneSourcePartial,geneSourceUnavailable,geneSourceCompleteness} from './gene-source-completeness.js';
+import {geneSourcePartial,geneSourceUnavailable,geneSourceCompleteness,geneSourceTrackIdentityCountsWork} from './gene-source-completeness.js';
 import {projectImportedTracks,isImportedTrack,importedRecordIdentity} from './import-source-context.js';
 import {transcriptSpanSegments,sortSegmentsWork} from './transcript-presentation.js';
 import {projectionWorkControl} from './projection-work.js';
@@ -38,15 +38,16 @@ export function aggregateWorkingGeneBins(genes,origin,size,binCount=128){
 export function customGeneOverview(state,{limit=4000}={}){
  if(state.genome!=='custom')return null;
  const origin=state.start,end=origin+state.sequence.length,genes=[],warnings=[],sources=[];
- let observed=0,unavailable=0,foreign=0,unmapped=0,invalid=0,partial=false,enabledGeneTracks=0,partialGeneTracks=0,unavailableGeneTracks=0;
+ let observed=0,unavailable=0,foreign=0,unmapped=0,invalid=0,partial=false,enabledGeneTracks=0,partialGeneTracks=0,unavailableGeneTracks=0,ambiguousGeneTracks=0,knownShadowedRecords=0,suppliedRecords=0;
  const records=track=>Array.isArray(track?.features)?track.features:track?.features&&typeof track.features==='object'?[track.features]:[];
  const canonical=(state.tracks||[]).map(track=>({...track,features:records(track)}));
  const tracks=projectImportedTracks(canonical,state);
- tracks.forEach(track=>{
+ const identityCounts=drainProjectionWork(geneSourceTrackIdentityCountsWork(canonical));
+ tracks.forEach((track,trackIndex)=>{
   if(state.overlays?.[track.id]===false||state.overlays?.[track.kind]===false)return;
   const eligible=feature=>track.kind==='genes'||['gene','mrna','transcript','transcript-model'].includes(String(feature.details?.featureType||'').toLowerCase());
   const original=canonical.find(item=>item.id===track.id),originalGenes=records(original).filter(eligible);
-  if(!originalGenes.length&&track.kind!=='genes')return;
+  let knownRecords=originalGenes.length;const ambiguous=(identityCounts.get(track.id)||0)>1;if(ambiguous){knownRecords=0;for(const feature of records(canonical[trackIndex]))if(eligible(feature))knownRecords++;}if(!originalGenes.length&&track.kind!=='genes'&&!knownRecords)return;if(ambiguous){ambiguousGeneTracks++;if(!originalGenes.length)knownShadowedRecords+=knownRecords;}suppliedRecords+=knownRecords;
   enabledGeneTracks++;const sourcePartial=geneSourcePartial(track)||geneSourcePartial(original),sourceUnavailable=geneSourceUnavailable(track)||geneSourceUnavailable(original);partialGeneTracks+=sourcePartial?1:0;unavailableGeneTracks+=sourceUnavailable?1:0;partial ||= sourcePartial||sourceUnavailable;
   observed+=originalGenes.length;
   sources.push({id:track.id,label:track.label||track.id,source:track.source,sourceVersion:track.sourceVersion});
@@ -74,7 +75,7 @@ export function customGeneOverview(state,{limit=4000}={}){
  for(const fragments of groups.values())fragments.forEach((gene,index)=>{gene.fragmentIndex=index;gene.fragmentCount=fragments.length;});
  const unique=groups.size;
  if(foreign||unmapped||invalid)warnings.push(`Undisplayed records: ${foreign} foreign, ${unmapped} unmapped, ${invalid} invalid or outside working extent.`);
- const sourceCompleteness=geneSourceCompleteness({enabledGeneTracks,partialGeneTracks,unavailableGeneTracks,suppliedRecords:observed,undisplayedRecords:unavailable+foreign+unmapped+invalid});
+ const sourceCompleteness=geneSourceCompleteness({enabledGeneTracks,partialGeneTracks,unavailableGeneTracks,suppliedRecords,undisplayedRecords:unavailable+foreign+unmapped+invalid+knownShadowedRecords,ambiguousGeneTracks,knownShadowedRecords});
  const full={sourceCompleteness,genome:state.genome,chrom:state.chrom,size:state.sequence.length,coordinateOrigin:origin,coordinateDomain:'project',genes,source:'Observed working gene annotation',sources,warnings,track:{id:'working-gene-overview',label:'Observed working gene annotation'},truncated:unavailable+foreign+unmapped+invalid>0||partial};
  // Aggregate all eligible fragments before applying the individual geometry budget.
  const bins=aggregateWorkingGeneBins(genes,origin,state.sequence.length);

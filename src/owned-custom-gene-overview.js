@@ -12,7 +12,7 @@ const publishedOverviews=new WeakMap();
 /** Only the controlled native producer can publish this currentness receipt. */
 export function readOwnedCustomGeneOverview(overview,scope){const record=publishedOverviews.get(overview);return record?.scope===scope&&record.receipt.isCurrent()?record.receipt:null;}
 const prototypeFields=[Object.prototype,Array.prototype,String.prototype,Number.prototype,Boolean.prototype].flatMap(object=>fields.map(key=>({object,key,before:own(object,key)})));
-const methods=[[Object,['assign']],[Math,['floor','imul','abs']],[String.prototype,['toLowerCase','charCodeAt']],[Array.prototype,['slice']],[Map.prototype,['has','size']]].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
+const methods=[[Object,['assign']],[Math,['floor','imul','abs']],[String.prototype,['toLowerCase','charCodeAt']],[Array.prototype,['slice']],[Map.prototype,['has','get','set','size']],[globalThis,['Map']]].flatMap(([object,keys])=>keys.map(key=>({object,key,before:own(object,key)})));
 const abort=()=>new DOMException('Working gene overview source retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original owned working gene overview source is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Working gene overview accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
@@ -57,8 +57,8 @@ export async function prepareOwnedCustomGeneOverview(workspace,{scope,isCurrent,
    if(mapped)for(const piece of mapped){await step('working-overview-piece-census');pieceKeys=sum(pieceKeys,Reflect.ownKeys(Object(piece)).length);}
    keys=sum(keys,integer(count*(featureKeys+24)),pieceKeys);identityUnits=sum(identityUnits,integer(count*sum(units(track.id),units(feature.sourceRecordId||feature.id),128)));
   }
-  const retainedRows=sum(integer(32*rows),keys,integer(16*tracks.length),2080,64),retainedBytes=sum(integer(1536*rows),integer(64*keys),integer(4*identityUnits),integer(4*warningUnits),integer(512*tracks.length),69632,2048);
-  derived=await reserve({readers:0,transientBytes:sum(retainedBytes,integer(16*D*H),integer(8*identityUnits),integer(64*keys),integer(1024*rows)),retainedBytes,rowSlots:sum(retainedRows,integer(48*rows),integer(4*sourceRows)),keySlots:sum(integer(2*keys),integer(24*rows),128)});
+  const retainedRows=sum(integer(32*rows),keys,integer(16*tracks.length),2080,128),retainedBytes=sum(integer(1536*rows),integer(64*keys),integer(4*identityUnits),integer(4*warningUnits),integer(512*tracks.length),69632,4096);
+  derived=await reserve({readers:0,transientBytes:sum(retainedBytes,integer(16*D*H),integer(8*identityUnits),integer(64*keys),integer(1024*rows),integer(256*tracks.length)),retainedBytes,rowSlots:sum(retainedRows,integer(48*rows),integer(4*sourceRows),integer(8*tracks.length)),keySlots:sum(integer(2*keys),integer(24*rows),tracks.length,128)});
   check();const work=prepareCustomGeneOverviewWork(state,canonical,tracks,{},createProjectionWorkScope({workQuantum,isCurrent:current}));let output;
   try{for(;;){check();const next=work.next();check();if(next.done){output=next.value;break;}await wait(schedule(next.value),controller.signal);}}finally{work.return();}
   for(const gene of output.completeGenes){await step('working-overview-freeze');Object.freeze(gene);}Object.freeze(output.completeGenes);Object.freeze(output.completeGeneColors);Object.freeze(output.overview.regionColors);Object.freeze(output.overview.identityColorPolicy);
