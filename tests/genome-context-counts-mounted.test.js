@@ -12,7 +12,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 const source=await readFile(new URL('../src/GenomeContext.jsx',import.meta.url),'utf8'),bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // Root reviewed only truthful compact omission counts/fallback invitation;
 // original source filtering, statuses, limits and full-track action unchanged.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'eb8e0f660d1ffc2b02ce40257e1d3be31a2b1e98');
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'7d49d292a8374120b2138b3ca59712fe4ea7665f');
+// Reviewed additive finite-palette/outline meaning only; source filtering, counts,
+// full-track controls and scientific source values unchanged.
 // Keep the exact palette declaration, avoiding an unrelated complete 2D tree
 // import. Icons are native symbolic hosts; embedded mode excludes window resize.
 const paletteSource=await readFile(new URL('../src/SequenceTracks.jsx',import.meta.url),'utf8');

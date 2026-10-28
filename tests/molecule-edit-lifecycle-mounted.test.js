@@ -33,7 +33,9 @@ const pins={
  // BasePairs geometry, resource effects and lifecycle assertions remain intact.
  // Reviewed additive actual-render readiness child/prop; existing onInspectTranscript
  // and prepared-source gates retained; geometry/effect computations unchanged.
- '../src/SceneMolecularRenderers.jsx':'e5db69ef08358f8fc53141609724f9defc02fa46',
+ // Reviewed sole additive current half-bond diagnostic closure/role; original
+ // matrices, edit buffers and canonical contexts unchanged.
+ '../src/SceneMolecularRenderers.jsx':'415e325c93f5c1a15210fee78b547a0c42d92261',
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  '../shared/model.js':'c6410ed771c9c585e06f6059b9f157fde71ecdee',

@@ -13,6 +13,11 @@ test('actual note header and manager roster share the working sequence boundary 
   await mountedChrome('AnnotationManager',{state,range:{start:0,end:1},readOnly:true,onAction(){},onFocus(){},onError(){}},async({env})=>{
    assert.match(chromeText(env.output),/Project boundary.*after the last base.*6/);
   },{componentExport:'AnnotationManager'});
+  const metadataOnly={...state};delete metadataOnly.sequence;
+  await mountedChrome('AnnotationManager',{state:metadataOnly,range:{start:0,end:0},readOnly:true,onAction(){},onFocus(){},onError(){}},async({env})=>{
+   assert.match(chromeText(env.output),/Last boundary/);
+   assert.match(chromeText(env.output),/Project boundary/);
+  },{componentExport:'AnnotationManager'});
   assert.deepEqual(state,before);
  }finally{if(prior===undefined)delete globalThis.localStorage;else globalThis.localStorage=prior;}
 });

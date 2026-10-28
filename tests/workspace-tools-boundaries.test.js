@@ -38,8 +38,8 @@ test('annotation manager and note editor share the canonical coordinate formatte
     assert.doesNotMatch(source, /const annotationCoordinates\s*=/);
   }
   assert.equal(annotationCoordinates({ start: 0, end: 3 }), 'Project 1–3');
-  assert.equal(annotationCoordinates({ start: 0, end: 0, anchor: { kind: 'boundary' } }), 'Project boundary 0');
-  assert.equal(annotationCoordinates({ start: 105, end: 105, anchor: { kind: 'boundary' } }), 'Project boundary 105');
+  assert.equal(annotationCoordinates({ start: 0, end: 0, anchor: { kind: 'boundary' } }), 'Project boundary · before the first base (base 1)');
+  assert.equal(annotationCoordinates({ start: 105, end: 105, anchor: { kind: 'boundary' } }), 'Project boundary · between bases 105 and 106');
   assert.equal(annotationCoordinates({ start: 5, end: 10, anchor: { domain: 'reference', assembly: 'hg38', contig: 'chr11' } }), 'hg38 chr11:6–10 · Reference');
 });
 
