@@ -16,8 +16,8 @@ export function automaticLayerPlan({input,result,current,status,enabled=true}){
  const haloIncomplete=input.domain==='reference'&&input.settings.motifs&&(!input.coverage?.halo||typeof input.coverage.halo!=='object'||input.coverage.halo.partial!==false);
  return finish(true,expected.map(id=>({id,status:id==='motifs'&&haloIncomplete?'partial':input.settings.paused||input.settings.layers?.[id]?.paused?'paused':status==='failed'?'failed':current===true&&status==='ready'&&result?.presentation?.status!=='partial-pending'&&result?.presentation?.status!=='stale'&&result?.layerStates?.[id]?.status==='ready'?'ready':result?.layerStates?.[id]?.status==='failed'?'failed':'pending'})));
 }
-export function createOwnedNavigationLayerReader({isCurrent,read}){
+export function createOwnedNavigationLayerReader({isCurrent,read,planIdentity=Object.freeze({})}){
  if(typeof isCurrent!=='function'||typeof read!=='function')throw TypeError('Current owner and exact producer reader required.');let live=true;
  const current=()=>{try{return live&&isCurrent()===true;}catch{return false;}};
- return Object.freeze({isCurrent:current,read(){if(!current())return null;let value;try{value=read();}catch{return null;}return current()?value:null;},dispose(){live=false;}});
+ return Object.freeze({planIdentity,isCurrent:current,read(){if(!current())return null;let value;try{value=read();}catch{return null;}return current()?value:null;},dispose(){live=false;}});
 }

@@ -16,7 +16,7 @@ function readCommitted(entry,readers,isCommitted,annotationTiming){
  if(membership.unknown)annotationLayers.push({status:'pending'});
  const inkPlan=membership.freeform?readers.viewportInk?.read():null;
  if(membership.freeform)annotationLayers.push({status:inkPlan?.complete?'ready':'pending'});
- return {...readers,
+ return {...readers,configuration:entry.configuration,
   representation:{isCurrent:current,ready:entry.evidence.status==='ready'
    &&(!entry.genes||entry.genes.status==='ready')
    &&(entry.transcriptCount===0||entry.transcripts?.status==='ready')},
@@ -31,7 +31,7 @@ export default function NavigationLayerTiming({measurement,readers,evidence,tran
   value.freeform=(state.freeformAnnotations||[]).some(row=>!row.hidden&&row.status!=='resolved');return value;
  },[state.annotations,state.freeformAnnotations]);
  useLayoutEffect(()=>{
-  const entry={readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership};committed.current=entry;
+  const entry={readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership,configuration:Object.freeze([readers?.acquisition?.planIdentity,readers?.automatic?.planIdentity,state.annotations,state.freeformAnnotations])};committed.current=entry;
   return()=>{if(committed.current===entry)committed.current=null;};
  },[readers,evidence,transcripts,transcriptCount,genes,state,annotationMembership]);
  useLayoutEffect(()=>{

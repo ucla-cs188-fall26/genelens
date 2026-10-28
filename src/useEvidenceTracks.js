@@ -166,8 +166,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const resolvedTracks=useMemo(()=>resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,[materializedTracks,enabledIdsKey]);
   const resolvedContextTracks=useMemo(()=>resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],[materializedTracks,contextIdsKey]);
   const navigationOwner=useMemo(()=>({}),[scope,key,intentsKey,materializedTracks,resolution?.status,state.tracks]);
+  const navigationPlanOwner=useMemo(()=>({}),[scope,key,intentsKey,state.tracks]);
   const navigationPlan=useMemo(()=>acquisitionLayerPlan({known:acquisitionValid&&(location.genome==='custom'||!acquisition||resolution?.status==='resolved'),intents,tracks:materializedTracks,start,end,residentSources:new Map((state.tracks||[]).map(track=>[track.id,track]))}),[acquisitionValid,location.genome,!!acquisition,resolution?.status,intents,materializedTracks,start,end,state.tracks]);
-  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,isCurrent:ownsScope,read:()=>navigationPlan});
+  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,planOwner:navigationPlanOwner,isCurrent:ownsScope,read:()=>navigationPlan});
   return { navigationLayers,tracks:resolvedTracks,
     contextTracks:resolvedContextTracks,contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
     cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;if(budgeted)owned.cancel(target);localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
