@@ -21,7 +21,7 @@ lostACK/exactID/no duplicate/original data assertions retained.2files30PASS,
 D:/BioLens-Verification-Archive/audits/v5-root-full126-retained-fixtures-20261027.txt
 
 Earlier12chromosome hook-context fixture failures now repaired in5ce43754; actual
-originaladjacent5files27PASS2009.2159ms beforefull126. Originalfailedrun retained:
+originaladjacent5files27PASS2009.2159ms beforefull126. Corrected adjacent run:
 D:/BioLens-Verification-Archive/audits/v5-root-layer-adjacent-20261027-b.txt
 
 Subsequent e72d14ff separates annotation membership identity from viewport/camera
@@ -34,3 +34,11 @@ adds original-text export and deliberate replacement, and allows explicitatomic
 acceptance of displayedfallback for validunsupported choices while retaining all
 foreign losslessJSON. Original actor/ABA/stale callback protections retained.
 Freshbuild-q/nativeworker verification pending. FullV5 andfullsuite remain open.
+
+Native-q terminal: 2FAIL, 0PASS, 50430.638ms; freshbuild-q27.53s sourcebb5af09f.
+Both actualworker-delay cases retain readyDNA/picking before releasing original
+asset, but afterward enabled completion remainsNULL. e72d14 fixes a proven
+preparation/configuration identity bug, yet does not alone resolve native join.
+Original deadlines, counts, scientific invariants and failed report retained:
+D:/BioLens-Verification-Archive/audits/v5-root-layer-native-20261027-q/report.json
+Reviewer investigating additional genuine cause; no pending heavy job.
