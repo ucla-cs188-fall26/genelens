@@ -1,0 +1,40 @@
+Observed working gene region contrast — root render integration checkpoint
+
+Original native-j source IDs ['original-genes','first'] and ['...','second']
+hashed to neighboring pale hues; actual screenshot max channel difference11
+failed original>16. IDs and native assertion remain unchanged.
+
+Complete-source producer b48063b7/2697f76d assigns stable finite categorical
+colors to immutable source-record identity, with deterministic ordering and
+consecutive-region adjacency. It never builds quadratic overlap pairs, drops
+fragments or changes scientific records. All fragments of one source share a
+style. Full5001 output, original4000 individual-band cap and complete bins/counts
+remain intact. Extra retained metadata, sort/adjacency scratch and keys are
+funded before construction; work yields and retires with original source guards.
+
+Genuine actual renderer RED9781e35a:4PASS1FAIL370.6439ms. Actual horizontal
+instance buffer still#ccea9d instead of prepared#ee8866. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-gene-palette-render-red-20261027.txt
+
+Chromosome and atlas now consume exactly the same prepared color by source
+identity/index, with no render-time sorting or complete-source projection.
+Passive light/dark outline slabs add a secondary cue. Each outline batch is
+bounded to the existing represented gene count/cap, disposed by normal declarative
+mesh lifetime, cannot intercept picking and never extends a genomic interval.
+Finite colors/outline tones can recur in dense overlaps; legend and hover text
+explicitly require labels/coverage for identity, and do not imply expression.
+Unknown/unprepared styles keep the original hash-color fallback, with bounded
+string/type checks preventing implicit color coercion.
+
+Root6file producer/actual-matrix/pick/source-oracle cohort46PASS0FAIL/skip/cancel/
+todo,1150.9956ms. Original structural import oracle now verifies canonical shared
+prepared-style/color helpers; original pointer cleanup,4000cap and biological
+selection/navigation/matrix assertions remain intact. Intermediate45PASS1FAIL
+was that outdated exact import assertion, retained in first green-attempt log.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-gene-palette-render-20261027-b.txt
+
+Native original>16 contrast cases and post-selection Genome owned-source gate
+require a fresh build/browser run. This packet covers working-construct observed
+annotations only. Raw UCSC/reference overview preparation needs its own funded
+palette projection; gene/transcript-detail identity-color coherence also remains
+separately auditable. No full chromosome/reference/scientific completion claim.

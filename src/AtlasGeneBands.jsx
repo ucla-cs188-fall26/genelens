@@ -3,9 +3,10 @@ import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
 import {atlasGeneDensity} from '../shared/atlas-gene-density.js';
+import {geneRegionColor,preparedGeneRegionStyle} from './scene-gene-color.js';
 
 function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,chromosome}){
-  const mesh=useRef();
+  const mesh=useRef(),border=useRef();
   const density=useRef(),densitySignature=useRef(null),{camera,size}=useThree();
   const summaries=useMemo(()=>atlasGeneDensity(overview),[overview]);
   const updateDensity=useCallback(()=>{
@@ -34,18 +35,20 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
       transform.position.set(0,height/2-((gene.start+gene.end)/2-(overview.coordinateOrigin||0))/overview.size*height,radius+.015+index*.0000001);
       transform.scale.set(radius*1.8,(gene.end-gene.start)/overview.size*height,.025);transform.updateMatrix();
       mesh.current.setMatrixAt(index,transform.matrix);
-      let hash=2166136261;for(const letter of String(gene.sourceIdentity||gene.name))hash=Math.imul(hash^letter.charCodeAt(0),16777619);
-      mesh.current.setColorAt(index,color.setHSL((hash>>>0)%360/360,.58,.58));
+      mesh.current.setColorAt(index,geneRegionColor(overview,gene,index));
+      if(border.current){const style=preparedGeneRegionStyle(overview,gene,index);transform.position.z-=.006;transform.scale.x=style?radius*2:0;transform.updateMatrix();border.current.setMatrixAt(index,transform.matrix);border.current.setColorAt(index,color.set(style?.border||'#101820'));}
     });
     mesh.current.instanceMatrix.needsUpdate=true;if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;
     mesh.current.computeBoundingSphere();
+    if(border.current){border.current.count=overview.genes.length;border.current.instanceMatrix.needsUpdate=true;if(border.current.instanceColor)border.current.instanceColor.needsUpdate=true;border.current.computeBoundingSphere();}
   },[overview,height,radius]);
   return <group><instancedMesh ref={mesh} args={[undefined,undefined,overview.genes.length]} userData={{diagnosticRole:'atlas-gene-region',trackId:overview.track?.id,recordIds:overview.genes.map(gene=>gene.name),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
-    onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:'Gene region',chrom:overview.chrom,genome:overview.genome,description:`${overview.track?.label||'Gene annotation'} · gene identity colors, not expression. ${overview.truncated?'Partial annotation; unobserved regions are unknown.':''}`});}}
+    onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:'Gene region',chrom:overview.chrom,genome:overview.genome,description:`${overview.track?.label||'Gene annotation'} · gene identity colors, not expression. ${overview.identityColorPolicy?.meaning||''} ${overview.truncated?'Partial annotation; unobserved regions are unknown.':''}`});}}
     onPointerOut={()=>onHover(null)}
     onClick={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];onHover(null);if(event.ctrlKey)onChromosome(chromosome);else if(gene)onSelect?.({...gene,kind:'genes',chrom:overview.chrom,genome:overview.genome},{world:event.point.toArray()});}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={.45}/>
   </instancedMesh>
+  {overview.regionColors?.length>0&&<instancedMesh ref={border} args={[undefined,undefined,overview.genes.length]} raycast={()=>null} userData={{diagnosticRole:'gene-identity-border'}}><boxGeometry args={[1,1,1]}/><meshBasicMaterial/></instancedMesh>}
   {summaries.length>0&&<instancedMesh ref={density} args={[undefined,undefined,summaries.length]} userData={{diagnosticRole:'atlas-gene-density-summary',trackId:overview.track?.id,recordIds:summaries.map(summary=>summary.id),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
     onPointerOver={event=>{event.stopPropagation();const summary=summaries[event.instanceId];if(summary)onHover(summary);}}
     onPointerOut={()=>onHover(null)}

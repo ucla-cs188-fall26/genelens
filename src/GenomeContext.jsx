@@ -31,6 +31,7 @@ export default function GenomeContext({ state, view, data, level, overview, load
       {level === "chromosome" && project ? <>
         <strong>Observed working gene/transcript regions</strong>
         <small>Colors identify source records, not expression or activity.</small>
+        {workingGeneOverview?.identityColorPolicy&&<small>{workingGeneOverview.identityColorPolicy.meaning} {workingGeneOverview.identityColorPolicy.neighborRecurrences>0?`${workingGeneOverview.identityColorPolicy.neighborRecurrences} neighboring boundaries reuse close colors; light/dark outlines provide a secondary cue, not a unique identifier.`:'Neighboring observed regions use contrasting colors. Light/dark outlines are identity aids, not additional genomic extent.'}</small>}
         {workingSummary}
       </> : level === "chromosome" ? <>
         <strong>Annotated gene regions</strong>

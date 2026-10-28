@@ -5,7 +5,7 @@ import {Html} from './ScenePresentationContext.jsx';
 import Line from './StableLine.jsx';
 import AtlasGeneBands from './AtlasGeneBands.jsx';
 import {useAtlasGenes} from './use-atlas-genes.js';
-import {geneColor} from './scene-gene-color.js';
+import {geneRegionColor,preparedGeneRegionStyle} from './scene-gene-color.js';
 import {broadHighlightContext,broadHighlightMarks} from '../shared/broad-highlight.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
@@ -115,26 +115,28 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
   );
 }
 export function ChromosomeGeneBands({ overview,onNavigate,onHover,onSelect }){
-  const mesh=useRef();
+  const mesh=useRef(),border=useRef();
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D();
     overview.genes.forEach((gene,index)=>{
       transform.position.set(((gene.start+gene.end)/2-(overview.coordinateOrigin||0))/overview.size*22-11,0,.46+index*.000002);
       transform.scale.set((gene.end-gene.start)/overview.size*22,.7,.09);transform.updateMatrix();
       mesh.current.setMatrixAt(index,transform.matrix);
-      mesh.current.setColorAt(index,geneColor(gene.sourceIdentity||gene.name));
+      mesh.current.setColorAt(index,geneRegionColor(overview,gene,index));
+      if(border.current){const style=preparedGeneRegionStyle(overview,gene,index);transform.position.z-=.015;transform.scale.y=style ? .8 : 0;transform.updateMatrix();border.current.setMatrixAt(index,transform.matrix);border.current.setColorAt(index,new THREE.Color(style?.border||'#101820'));}
     });
     mesh.current.count=overview.genes.length;mesh.current.instanceMatrix.needsUpdate=true;
     if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;
     mesh.current.computeBoundingSphere();
+    if(border.current){border.current.count=overview.genes.length;border.current.instanceMatrix.needsUpdate=true;if(border.current.instanceColor)border.current.instanceColor.needsUpdate=true;border.current.computeBoundingSphere();}
   },[overview]);
-  return <instancedMesh ref={mesh} args={[undefined,undefined,4000]}
+  return <><instancedMesh ref={mesh} args={[undefined,undefined,4000]}
     onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:"Gene region",name:gene.name,start:gene.start,end:gene.end,
-      description:`Annotated gene span · ${overview.track?.label||overview.track?.id||"UCSC annotation"}. Color encodes gene identity, not expression/activity. Overlapping gene spans may occlude each other. ${overview.truncated?"Partial upstream annotation; missing observations are unknown.":""}`});}}
+      description:`Annotated gene span · ${overview.track?.label||overview.track?.id||"UCSC annotation"}. Color encodes gene identity, not expression/activity. ${overview.identityColorPolicy?.meaning||''} Overlapping gene spans may occlude each other. ${overview.truncated?"Partial upstream annotation; missing observations are unknown.":""}`});}}
     onPointerOut={()=>onHover(null)}
     onClick={event=>{event.stopPropagation();onHover(null);const gene=overview.genes[event.instanceId];if(gene){onSelect?.({...gene,kind:"genes"},{world:event.point.toArray()});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.max(1000,Math.round((gene.end-gene.start)*1.2)));}}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={.45}/>
-  </instancedMesh>;
+  </instancedMesh>{overview.regionColors?.length>0&&<instancedMesh ref={border} args={[undefined,undefined,4000]} raycast={()=>null} userData={{diagnosticRole:'gene-identity-border'}}><boxGeometry args={[1,1,1]}/><meshBasicMaterial/></instancedMesh>}</>;
 }
 export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
   const mesh=useRef(),summaries=useMemo(()=>atlasGeneDensity(overview),[overview]);
