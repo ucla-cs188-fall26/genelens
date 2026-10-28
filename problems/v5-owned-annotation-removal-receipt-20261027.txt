@@ -1,0 +1,42 @@
+V5 ordinary annotation removal source checkpoint, 2026-10-27
+
+Source commit 8ed54277 follows the separately integrated freeform source packet.
+Original removeAnnotation now has exact typed local native ACK and authenticated
+exact/next remote event constructors, real transport, own echo/lost-reply handling
+and bounded metadata notice support. No generic parsed-object registrar exists.
+
+Original active/deleted roster order, all unknown supplied annotation headers,
+labels, provenance, points, presentation, anchors and raw ACK/inverse data remain.
+When an original legacy row lacks an anchor, complete original revision-segment
+census and generated anchor/header grants precede the unchanged removal reducer.
+Both roster copies and generated deleted header receive independent retained
+funding; original created-row aliases remain paid as they enter deleted records.
+All unrelated scientific source objects remain original immutable aliases.
+
+Genuine original-source RED: v5-owned-remove-annotation-original-red-20261027.log,
+0 PASS / 3 FAIL, 132.7949 ms (missing local producer and unsupported native remote).
+The new long10000-character unknown property shape oracle caught maxOwnKeyUnits
+underestimation; the actual producer bound was corrected. Original oracle retained.
+
+Final source command: same16-file command in
+problems/v5-owned-freeform-source-receipt-20261027.txt.
+Result218 PASS,1303.253 ms. Audit:
+D:/BioLens-Verification-Archive/audits/v5-owned-remove-annotation-final-source-20261027.log
+
+Coverage includes actual durable peer exact/next native-controller reads; complete
+source and every serialized shape counter; malformed clone rejection; real native
+server ACK/idempotent save; missing-anchor output waiting/abort/refund; and actual
+server/socket/controller/transport100-event annotation-create/remove burst with
+two notices,100 causal event GETs and zero replacement GETs after initial sync.
+Own normal and lost removal replies preserve one POST and original convergence.
+
+The accompanying browser author uses a real pointer-created highlight, actual
+Manage annotations/Edit details/Delete controls, full retained deleted record,
+typed response header, unchanged scientific branches, no jobs/scientific writes,
+and owned-ready after both actions. It observes initial native/socket sync before
+asserting zero replacement workspace GET through the tested source mutations.
+No browser/server/build/native run was performed by this source agent.
+
+Remaining ordinary update/restore producers require complete anchor/restoration
+census and immutable row lifecycle; member/draft/history/other scientific mutation
+origins and normal full native/performance gates remain open. Not V5 completion.
