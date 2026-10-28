@@ -1,0 +1,52 @@
+V5 ordinary annotation update/restoration source checkpoint, 2026-10-27
+
+Source d6547532 follows already integrated ordinary removal source8ed54277.
+Native author83d8a14f is syntax checked only; it has not been executed here.
+Skip b5dd5144 when integrating: root independently corrected and verified that
+older removal author's retained-deleted-editor behavior before this packet.
+
+Original updateAnnotation/restoreAnnotation now use the private exact native ACK,
+authenticated exact/next durable event GET, controller/transport, bounded notices
+and own echo/lost reply lifecycle. Schemas and complete scientific rows remain.
+Update copies its selected header before the unchanged original field mutations.
+Both roster/header outputs preserve unrelated immutable scientific branches.
+
+Restoration adds an admitted identity-Map census before its allocation. It counts
+all matching recorded/current stable-identity occurrences, including duplicates,
+and original segment header/key units before validation Maps, piece wrappers,
+sorting, complete row output and both current rosters can allocate. The occurrence
+product is an upper bound on actual interval intersections, not a new record cap.
+Source identity, original unresolved/ambiguous refusal and exact disjoint stable
+gaps are preserved. Capacity refusal/cancel does not become a ready empty source.
+Generated annotation aliases retain their independently paid row backings; no
+obsolete workspace head is retained to stand in for source construction.
+
+Genuine previous-source RED: v5-owned-annotation-mutations-original-red-20261027.log,
+0 PASS/5 FAIL148.5137 ms. Missing private local mutation constructor and actual
+native peer event unsupported. No original assertions were relaxed.
+
+Final focused source command: the16-file command in the freeform receipt plus
+tests/annotation-tombstone-restoration.test.js.
+17 files239 PASS1485.6815 ms. Audit:
+D:/BioLens-Verification-Archive/audits/v5-owned-annotation-mutations-final-source-20261027.log
+
+Proof covers long10000/5000-character unknown row/anchor keys, full presentation,
+2000-character label, exact shifted/disjoint stable pieces, explicit reanchor,
+all serialized source-shape bounds, clone rejection, original tombstone tests,
+unresolved/ambiguous rejection with parent retained and complete debit refund,
+and an actual output waiter after admitted identity census that refunds on abort.
+Real server/socket/native/controller/transport composition includes100-event
+annotation/create/update/remove/restore lifecycle, two notices,100 event GETs,
+zero replacement saved GET after sync, and own/lost update and restore paths.
+
+Browser author, root owns serialized execution:
+npx playwright test e2e/v5-owned-annotation-mutations.spec.js --workers=1 --retries=0
+Both layouts use shared visible commands to draw the original highlight, real
+Manage annotations/Edit details/Resolve/Delete/Restore controls, exact native
+headers and payloads, full canonical tombstone/restored-row equality and owned
+ready after each. Initial sync is observed before asserting no replacement GET.
+No state injection, force, reload around actions, retries or deadline changes.
+
+Remaining member/draft/history, sequence edit/browse/track/import/undo and other
+scientific mutation source origins plus native/performance/full-suite gates remain
+open. This source checkpoint is not browser acceptance or overall V5 completion.
