@@ -43,7 +43,7 @@ export function keyboardViewIntent({key,view,projection,anchor,bounds}) {
   let {center,span}=view;
   if(key==='ArrowLeft'||key==='ArrowRight'){
     const [a,b]=projection||[];
-    if(!a||!b||![a.x,b.x,a.coordinate,b.coordinate].every(Number.isFinite)||Math.abs(b.x-a.x)<1e-8||a.coordinate===b.coordinate)return {status:'unavailable',reason:'Genomic axis is edge-on or unavailable; reset the view before horizontal navigation.'};
+    if(!a||!b||![a.x,b.x,a.coordinate,b.coordinate].every(Number.isFinite)||Math.abs(b.x-a.x)<1e-8||a.coordinate===b.coordinate)return {status:'unavailable',reason:'No horizontal genomic component is available. Pan vertically, orbit, or reset to the head-on view.'};
     center+=(key==='ArrowRight'?1:-1)*Math.sign((b.coordinate-a.coordinate)/(b.x-a.x))*span*.1;
   }else if(key==='ArrowUp'||key==='ArrowDown'){
     const factor=key==='ArrowUp'?1/1.15:1.15;

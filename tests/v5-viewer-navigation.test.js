@@ -26,3 +26,4 @@ test('zoom anchors and bounds retain explicit 1.15 and 10 percent contracts',()=
  assert.equal(keyboardViewIntent({key:'ArrowUp',view:{center:5,span:12},anchor:5,bounds:{start:0,end:10}}).status,'noop');
  assert.equal(keyboardViewIntent({key:'ArrowUp',view,anchor:Infinity}).view.center,500);
 });
+test('a visible vertical genomic axis reports missing horizontal component and offers vertical pan orbit and head-on reset',()=>{const projection=[{coordinate:400,x:0,y:-1},{coordinate:600,x:0,y:1}],result=keyboardViewIntent({key:'ArrowRight',view,projection});assert.equal(result.status,'unavailable');assert.match(result.reason,/No horizontal genomic component/);assert.match(result.reason,/Pan vertically, orbit, or reset/);assert.doesNotMatch(result.reason,/edge-on/);});
