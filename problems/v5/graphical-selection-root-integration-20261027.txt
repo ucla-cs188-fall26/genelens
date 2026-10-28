@@ -29,3 +29,25 @@ Freshbuild-r source0d0c6341 PASS26.09s, original chunk warningretained.
 Native-r4cases currentlylive: realworkerhold2 and actual3D/2D/Advanced selection2.
 No browsercompletion or fullV5 claim pending terminal evidence. All26 original
 families, physicaldevices/AT/humanstudy and performance/science gates remain.
+
+Native-r terminal2PASS2FAIL66434.554ms, original120s/20s,1worker0retry.
+Both Studio/Immersive actualgraphicaljourneys PASS: verified3D drag+Shiftstable
+anchor?2DShift+capturededge beyondinitialwindow?AdvancedShift/page/additiveinterval,
+0selectionevents beforedragrelease; unchangedscience/no autoannotation/providerjobs.
+This does not prove physicaldevice feel or actual3D/Advanced edge gestures.
+Worker2 remainFAILafterrelease. Actualworker diagnostics BOTHready/currentsequence,
+motifsready/complete17985evaluated0skipped,errors[]; actualjoin diagnosticNULL.
+This disproves pendingworker assolecause and points to measurement/observerlifetime.
+Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-selection-layer-native-20261027-r/report.json
+
+Subsequent eb16fa36 Advancedblur/Escape cleanup integrated, originalnative text/IME
+ownership retained; later7e145990 referenceatlas actualownedoverview constructor
+and exactactor/session/workspace scoped authority integrated. Original2workers,
+retry and cleanup preserved; missingexplicit authority cannot rawfallback, original
+standaloneundefined route remains unclassified. No referencecompleteness/palette or
+allLOD completion inferredfrom statusready. Conflict retains bothgraphicalselection
+and atlasprops; CanvasApppin reviewed onlynewmemo/forwardedprop.
+Root8files49PASS2215.8093ms,0FAIL/skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-root-atlas-selection-cleanup-20261027.txt
+These runtime changes postdatebuild-r; no new native/fullsuite claim for them.
