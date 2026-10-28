@@ -1,0 +1,27 @@
+Recorded original full122 and native-i outcomes — 2026-10-27
+
+Original full unit command: node --test tests/*.test.js, via existing explicit
+Python verification launcher, original assertions/child deadline unchanged.
+Result: 6329 tests, 6327 PASS, 2 FAIL, no skips/cancellations/todo,
+103155.9537 ms, exit 1; caller environment restored.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-twenty-second-integration-units-20261027-a/result.json
+and test.log. This remains a failed complete run, not retroactively green.
+The two whole-file failures were actual new JSX child compilation in
+evidence-surface-ctrl-mounted and scene-molecular-boundary fixtures. Root87b6602a
+compiles that actual child; the later rotation/renderer cohort passes32 checks.
+The original ancestry classifier pipeline passed within this full run. Its
+intermittent original timeout remains unresolved; one pass is not cold-start proof.
+
+Native-i original real-server batch: 20 cases, 10 PASS, 10 FAIL, zero retries,
+zero flaky/skipped, duration194607.303 ms. Native production build passed.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-overview-readiness-native-20261027-i/report.json
+and artifacts. Original120-second case and20-second assertion deadlines retained.
+
+Passes: advanced-coordinate draft journeys4, including invalid Enter/blur
+feedback; actual owned transcript journeys6, including physical bounds/hit checks.
+Failures: original snapshot wheel4, HTTP readiness2, custom overview2,
+pending-edit Return touch target2. Snapshot wheel remains a source gap.
+HTTP fixture source declaration, custom overview matching/visible controls,
+and Return44px target have subsequent fixes. Those fixes require new native
+results; no change erases the original failed evidence. Root native-j is a
+separately recorded run, not a retry of native-i or a completion claim.
