@@ -1,0 +1,40 @@
+Root integration checkpoint, 2026-10-28
+
+Integrated native action packet2095a0dd as3e76ec79.
+Six actual admitted immutable-parent metadata actions browse/bookmark/removeBookmark/
+rename/analysis/research reuse the ORIGINAL reducer switch with private copy mode.
+Default applyAction/public server deep-clone behavior remains. Scientific branches
+stay native aliases with existing source/track/overview provenance; changed headers,
+rosters/history/derived nodes are reserved before reducer allocation and retain
+their original backing lifetimes. Removed bookmark derived rows release separately.
+Track/removeTrack/restore use full native current-request responses. Unqualified
+current metadata sources use explicit full native response fallback, never raw
+input certification. Ordinary client compact bodies/responses remain unchanged.
+Original revision/idempotency/provider normalization/unknown fields/roles are
+covered by source tests, including complete5001row native/raw transport cases.
+
+Integrated inspection busy repair67d7acac asb647763c.
+Product delta ONLY both mode strips disabled={busy&&!currentInspection}; ordinary
+busy switching stays locked, readonly recorded inspection can navigate away.
+Original completion tests now use actual retained kind fields and independently
+assert real busy label release, readonly recorded Run denial including literal
+callback, visible Return, exact original request ID, completed eligibility and
+UNKNOWN duplicate prevention. No original durable/no-replacement/no-duplicate
+assertions removed. Empty-state fixture supplies actual manual ownership rather
+than contradictory obsolete inspecting flag; scientific-error adapter uses actual
+actor store and inspection entry. Earlier full139 remains FAILED; its15 affected
+cases now have focused corrected coverage, not a retroactive full pass.
+
+Reviewed parent pin delta only mode-strip busy exception:
+Optimizer ae256647e9480c35e3e1fd9a1bfcd94a4e7b1dd2;
+Research 0d1739d49fa3264cf5a7f10e36ec5b0408ab3b5f.
+Other source pins unchanged. Root25-file native action/transport/auth/archive/undo/
+completion/error/empty-state/original extracted adapters/disclosure cohort:
+364PASS,0fail/cancel/skip/todo,10213.6827ms.
+D:/BioLens-Verification-Archive/audits/v5-live-nine-inspection-busy-root-20261028.txt
+
+This is focused Node/source evidence, not actual UI performance or current full/
+native acceptance. Previous72recordedrole browser passes predate busy-strip repair
+and the nine action integration and contain no running scientific job. Explicit
+remaining origin producers, run snapshot leases, specialized numeric controls,
+classifier reliability and original physical/AT/human/final gates stay open.

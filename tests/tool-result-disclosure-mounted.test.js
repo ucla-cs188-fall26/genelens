@@ -59,7 +59,8 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // insertions only; result disclosure, solver models and exports unchanged.
 // Reviewed haplotype assignment interpretation paragraph only; native result/exports unchanged.
 // Reviewed recorded inspection sessions and stable private preparation; full original outputs/exports retained.
-const pins={ResearchPanel:'82fbc9e5fbb22098e723eb48940725013524f967',OptimizationPanel:'179f433dc90374ab94b48abde3e40da12a33fc9c'};
+// Reviewed mode-strip busy lock exception during readonly recorded inspection only.
+const pins={ResearchPanel:'0d1739d49fa3264cf5a7f10e36ec5b0408ab3b5f',OptimizationPanel:'ae256647e9480c35e3e1fd9a1bfcd94a4e7b1dd2'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
