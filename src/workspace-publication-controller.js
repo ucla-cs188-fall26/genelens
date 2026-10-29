@@ -6,6 +6,7 @@ import {api as requestWorkspaceAPI} from './api.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
 
 const own=Object.getOwnPropertyDescriptor;
+const holdsJournalResponse=entry=>own(entry??{},'retainUntilConsumed')?.value===true;
 const abort=()=>new DOMException('Workspace publication session retired.','AbortError');
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});return {promise,resolve,reject};}
 function wait(value,signal){
@@ -22,7 +23,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
  const sessionCurrent=(auth,actor)=>alive&&authRef.current===auth&&auth?.phase==='verified'&&auth.userId===actor&&statusRef.current?.userId===actor;
  function closeCap(cap){const entry=caps.get(cap);if(!entry)return;caps.delete(cap);if(entry.workspace)staged.delete(entry.workspace);entry.owner.finishRead(cap);}
  // Returned journal aliases lose permission immediately, but their consumer owns cleanup.
- function retireSession(preserveAuth){for(const attempt of pendingLoadScopes)if(attempt.auth!==preserveAuth)attempt.controller.abort();for(const [cap,entry]of [...caps])if(!entry.retainUntilConsumed||!entry.workspace)closeCap(cap);currentOwner?.owner.retire();currentOwner=null;}
+ function retireSession(preserveAuth){for(const attempt of pendingLoadScopes)if(attempt.auth!==preserveAuth)attempt.controller.abort();for(const [cap,entry]of [...caps])if(!holdsJournalResponse(entry)||!entry.workspace)closeCap(cap);currentOwner?.owner.retire();currentOwner=null;}
  function retire(){if(!alive)return;alive=false;epoch={};retireSession();binding=null;gate.reject(abort());}
  function whenForegroundIdle(listener){if(typeof listener!=='function')throw TypeError('Foreground observation callback required.');const channel=binding?.governor.foregroundDemand;let done=false,unsubscribe;const check=()=>{if(done||channel?.getSnapshot().blocked===true)return;done=true;unsubscribe?.();listener();};if(channel){unsubscribe=channel.subscribe(check);if(done)unsubscribe();}else check();return()=>{done=true;unsubscribe?.();};}
  async function ownerFor({signal,isCurrent}){
@@ -124,7 +125,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   if(typeof options.isCurrent!=='function')throw TypeError('Actual native LOAD scope required.');if(workspace!==workRef.current)throw Object.assign(Error('Native LOAD requires its actual current workspace identity.'),{name:'UnpreparableInputError'});const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);
   try{return await readTypedAction(workspace,request,{...options,isCurrent:current,signal:options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal},'load');}finally{pendingLoadScopes.delete(attempt);}
  }
- function reconcilePendingActions(){for(const attempt of pendingLoadScopes){let current=false;try{current=attempt.isCurrent()===true;}catch{}if(!current)attempt.controller.abort();}for(const [cap,entry]of caps)if(entry.kind&&!(entry.retainUntilConsumed&&entry.workspace)){let current=false;try{current=entry.owner.hasPendingAction(cap)===true;}catch{}if(!current)closeCap(cap);}}
+ function reconcilePendingActions(){for(const attempt of pendingLoadScopes){let current=false;try{current=attempt.isCurrent()===true;}catch{}if(!current)attempt.controller.abort();}for(const [cap,entry]of caps)if(entry.kind&&!(holdsJournalResponse(entry)&&entry.workspace)){let current=false;try{current=entry.owner.hasPendingAction(cap)===true;}catch{}if(!current)closeCap(cap);}}
  async function readRetainedUndo(workspace,request,{isCurrent,signal,readFollowing,retainUntilConsumed=false}={},currentRequest=false){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
   try{cap=await (currentRequest?original.owner.beginCurrentRetainedUndoAction:original.owner.beginRetainedUndoAction)({workspace,request,isCurrent:original.current,signal,readFollowing,retainUntilConsumed});const entry={owner:original.owner,workspace:null,kind:'retained-undo',actionId:request.id,actor:authRef.current.userId,retainUntilConsumed:retainUntilConsumed===true};caps.set(cap,entry);
@@ -178,13 +179,13 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   hasCandidate(workspace){const saved=staged.get(workspace);return !!saved&&isWorkspacePublicationCandidate(workspace,saved.cap);},
   discardReads(readScope){for(const {cap,entry} of [...staged.values()])if(entry.readScope===readScope)closeCap(cap);},
   nativeTrackCanonicalStatus(workspace){return currentOwner?.owner.nativeTrackCanonicalStatus(workspace)??null;},
-  prepareCanonicalAccept(workspace){const owner=currentOwner?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);return Object.freeze({commit(){try{return token.commit();}finally{if(saved&&!saved.entry.retainUntilConsumed)closeCap(saved.cap);}}});},
+  prepareCanonicalAccept(workspace){const owner=currentOwner?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);return Object.freeze({commit(){try{return token.commit();}finally{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}}});},
   prepareAccept(workspace){
    const owner=currentOwner?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
    const saved=staged.get(workspace);
-   return Object.freeze({following:token.following??null,commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved&&!saved.entry.retainUntilConsumed)closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
+   return Object.freeze({following:token.following??null,commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
   },
-  forgetCurrent(workspace){for(const {cap,entry} of [...staged.values()])if(!entry.retainUntilConsumed)closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
+  forgetCurrent(workspace){for(const {cap,entry} of [...staged.values()])if(!holdsJournalResponse(entry))closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
   readSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspacePublication(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},
  });
  return api;
