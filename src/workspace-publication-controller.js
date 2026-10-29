@@ -5,6 +5,7 @@ import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
 
+const own=Object.getOwnPropertyDescriptor;
 const abort=()=>new DOMException('Workspace publication session retired.','AbortError');
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});return {promise,resolve,reject};}
 function wait(value,signal){
@@ -36,12 +37,14 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
  function hasPendingSourceAction(id,actor,type){if(!ownedWorkspaceEventProtocol(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if((entry.kind===type||entry.kind==='retained-undo')&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}
- function finishSourceAction(workspace){const saved=staged.get(workspace);if((saved?.entry.kind==='committed-event-read'||saved?.entry.kind==='retained-undo'||ownedWorkspaceActionProtocol(saved?.entry.kind)))closeCap(saved.cap);}
+ function finishSourceAction(workspace,id,actor,type){const saved=staged.get(workspace);if((saved?.entry.kind==='committed-event-read'||saved?.entry.kind==='retained-undo'||ownedWorkspaceActionProtocol(saved?.entry.kind)))closeCap(saved.cap);for(const [cap,entry]of [...caps])if(own(entry,'gapAck')?.value===true&&entry.actionId===id&&entry.actor===actor&&entry.kind===type){entry.owner.handoffGapResponse(cap);closeCap(cap);}}
  async function readTypedAction(workspace,request,{isCurrent,signal,readFollowing}={},type){
   const protocol=ownedWorkspaceActionProtocol(type);if(!protocol)throw Object.assign(Error('Owned workspace action protocol is unavailable.'),{name:'UnpreparableInputError'});
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
   try{cap=await original.owner[protocol.begin]({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:type,actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
-   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const nativeRevision=own(ack,'revision')?.value;
+   if(protocol.mode==='compact'&&Number.isSafeInteger(nativeRevision)&&nativeRevision>workspace.revision+1){original.owner.retainGapResponse(cap,ack);entry.gapAck=true;retained=true;return ack;}
+   const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
@@ -136,12 +139,12 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   readFreeformAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
   readAnnotationAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'annotation'),
   readSelectionAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'selection'),
-  async read(path,{isCurrent}={}){
+  async read(path,{isCurrent,readFollowing,fromRevision}={}){
    if(typeof isCurrent!=='function')throw TypeError('Actual authenticated read scope required.');
    const match=/^\/workspaces\/([A-Za-z0-9_-]{1,128})$/.exec(path);if(!match)throw TypeError('Exact saved workspace detail path required.');
    let cap,retained=false;
    try{
-    const request=createSavedWorkspaceRequest({preparePublication:async signal=>{cap=await beginRead({workspaceId:match[1],isCurrent,signal});return cap;}});
+    const request=createSavedWorkspaceRequest({preparePublication:async signal=>{cap=await beginRead({workspaceId:match[1],isCurrent,signal,readFollowing,fromRevision});return cap;}});
     const workspace=await request(path),entry=caps.get(cap);
     if(!entry||isCurrent()!==true||!isWorkspacePublicationCandidate(workspace,cap))throw abort();
     entry.workspace=workspace;entry.readScope=isCurrent;staged.set(workspace,{cap,entry});retained=true;return workspace;
