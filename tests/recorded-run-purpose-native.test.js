@@ -16,6 +16,7 @@ import {prepareOwnedPrivateRunSource,readOwnedPrivateRunManifest,prepareOwnedPri
 import {prepareOwnedPrivateWorkingRun} from '../src/owned-private-working-run.js';
 import {prepareOwnedSessionRunSnapshotInspection} from '../src/owned-run-snapshot-inspection.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
+import {prepareOwnedRecordedInspectionCandidate} from '../src/owned-recorded-inspection-candidate.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},schedule=()=>Promise.resolve();
 async function nativeFixture(){
@@ -122,17 +123,18 @@ test('PRIVATE pending root cancellation retires already prepared B session but k
 });
 
 test('actual native session grant spans atomic panel/App publication and independent Return/actor cleanup',async()=>{
- const f=await nativeFixture(),abortOwner=new AbortController();workspaceFieldStore.activateActor('u');let session,panel,app,selection,off;
+ const f=await nativeFixture(),abortOwner=new AbortController();workspaceFieldStore.activateActor('u');let session,panel,app,selection,off,candidate;
  const purpose=createRecordedRunPurpose({ownerSignal:abortOwner.signal,isOwnerCurrent:()=>f.scope.ledger.owns(f.scope),isCandidateCurrent:()=>true});
  try{
   const entry=workspaceFieldStore.acquire('A','optimization','recordInspection',null),raw=workspaceFieldStore.acquire('A','optimization:tool:motif','input','');workspaceFieldStore.set(raw,'{"raw":9007199254740993,"dup":1,"dup":2');
-  session=await prepareOwnedSavedRunSession(f.work.state.analyses[0],f.work,{scope:f.scope,owner:{},isCurrent:purpose.isCurrent,signal:purpose.signal});
+  session=await prepareOwnedSavedRunSession(f.work.state.analyses[0],f.work,{scope:f.scope,owner:Object.freeze({}),isCurrent:purpose.isCurrent,signal:purpose.signal});
   const value=session.value;assert.ok(f.governor.diagnostics().used.transientBytes>0);
   let observed=0;off=workspaceFieldStore.subscribe(entry,()=>{observed++;assert.equal(workspaceFieldStore.value(entry),value);assert.equal(workspaceFieldStore.recordedSelection().value,value);assert.ok(f.governor.diagnostics().used.transientBytes>0);});
-  const staged=workspaceFieldStore.prepareRecordedInspection(entry,value,workspaceFieldStore.receipt(entry));panel=purpose.commit(()=>session.release());app=purpose.retain();
-  const committed=staged.commit();selection=committed.selection;session.completePublication();off();off=null;assert.equal(observed,1);assert.equal(committed.notificationError,null);
+  candidate=await prepareOwnedRecordedInspectionCandidate(value,{scope:f.scope,isCurrent:purpose.isCurrent,signal:purpose.signal});
+  const staged=workspaceFieldStore.prepareRecordedInspection(entry,candidate.token,workspaceFieldStore.receipt(entry));panel=purpose.commit(()=>session.release());app=purpose.retain();
+  const committed=staged.commit();selection=committed.selection;candidate.release();candidate=null;session.completePublication();off();off=null;assert.equal(observed,1);assert.equal(committed.notificationError,null);
   workspaceFieldStore.releaseTransient(entry,value);panel.release();panel=null;assert.equal(app.isCurrent(),true);assert.equal(workspaceFieldStore.recordedSelection(),selection);assert.equal(workspaceFieldStore.value(raw),'{"raw":9007199254740993,"dup":1,"dup":2');
   f.owner.retire();abortOwner.abort();f.governor.dispose();assert.equal(app.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
   assert.equal(workspaceFieldStore.releaseRecordedSelection(selection),true);app.release();app=null;assert.deepEqual(f.governor.diagnostics().used,zero);
- }finally{off?.();if(selection)workspaceFieldStore.releaseRecordedSelection(selection);panel?.release();app?.release();if(purpose.phase==='pending')session?.release();f.close();}
+ }finally{off?.();if(selection)workspaceFieldStore.releaseRecordedSelection(selection);candidate?.release();panel?.release();app?.release();if(purpose.phase==='pending')session?.release();f.close();}
 });

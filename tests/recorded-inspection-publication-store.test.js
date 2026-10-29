@@ -1,30 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
-const fixture=()=>{const store=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:()=>null,setItem(){throw Error('transient must not persist');}})});store.activateActor('u');const entry=store.acquire('A','optimization','recordInspection',null);return {store,entry,prepare:value=>store.prepareRecordedInspection(entry,value,store.receipt(entry))};};
+import {api} from '../src/api.js';
+import {initialState,applyAction} from '../shared/model.js';
+import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
+import {prepareOwnedSavedRunSession} from '../src/owned-recorded-run-session.js';
+import {prepareOwnedRecordedInspectionCandidate} from '../src/owned-recorded-inspection-candidate.js';
+import {workspaceFieldStore as store} from '../src/workspace-field-owner.js';
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+async function fixture(){
+ store.activateActor(null);store.activateActor('u');const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:'A'}},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef:{current:{phase:'verified',userId:'u'}},statusRef:{current:{userId:'u'}},workRef,loadRef:{current:0},governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),previous=globalThis.fetch;
+ const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'fixture',start:100,sequence:'AACCGGTT',tracks:[]}}),result={pattern:'CC',hits:[{start:2,end:4,strand:'+',sequence:'CC'}]},manifest=finishAnalysisRun(await createAnalysisRun({module:'motif',input:{sequence:initial.sequence,pattern:'CC'},state:initial,workspaceId:'A'}),'completed',{output:result}),event={id:'record',type:'analysis',revision:1,userId:'u',payload:{kind:'motif',input:manifest.inputs,manifest,result}},research={id:'research',type:'research',revision:2,userId:'u',payload:{kind:'metabolic',input:{original:true},manifest:{id:'scenario',workspaceId:'A',scope:'scenario',module:'metabolic',source:null,status:'completed',inputs:{original:true}},result:{all:['original',null]}}},raw={id:'A',owner:'u',members:['u'],roles:{u:'owner'},revision:2,initial,state:applyAction(applyAction(initial,event),research),events:[event,research]};let cap;
+ const sessions=[],candidates=[],stages=[],entries=[];
+ try{const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const work=await api('/workspaces/A',undefined,{workspacePublication:cap}),adopt=owner.prepareAccept(work);workRef.current=work;assert.equal(adopt.commit(),true);owner.finishRead(cap);cap=null;
+ const entry=store.acquire('A','optimization','recordInspection',null);entries.push(entry);
+ const f={entry,store,scope,governor,work,async candidate(id,options={}){const session=await prepareOwnedSavedRunSession(options.research?work.state.researchRuns[0]:work.state.analyses[0],work,{scope,owner:Object.freeze({id}),isCurrent:()=>true});sessions.push(session);const candidate=await prepareOwnedRecordedInspectionCandidate(session.value,{scope,isCurrent:()=>true,...options});candidates.push(candidate);return {candidate,value:session.value,session};},stage(candidate,target=entry){if(!entries.includes(target))entries.push(target);const stage=store.prepareRecordedInspection(target,candidate.token,store.receipt(target));if(stage)stages.push(stage);return stage;},close(){const selection=store.recordedSelection();if(selection)store.releaseRecordedSelection(selection);for(const stage of stages)stage.cancel();for(const entry of entries)store.releaseTransient(entry,store.value(entry));for(const candidate of candidates)candidate.release();for(const session of sessions)session.release();store.activateActor(null);owner.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}};return f;
+ }catch(error){if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=previous;throw error;}
+}
 
-test('staged recorded publication exposes one panel/App value before either observer and retains App selection after Return',()=>{
- const {store,entry,prepare}=fixture(),value=Object.freeze({input:'original raw',result:{all:[1,2]},manifest:{id:'original'}}),observed=[];
- store.subscribe(entry,()=>observed.push([store.value(entry),store.recordedSelection()?.value]));store.subscribeRecordedSelection(()=>observed.push([store.value(entry),store.recordedSelection()?.value]));
- const stage=prepare(value);assert.equal(store.value(entry),null);assert.equal(store.recordedSelection(),null);
- const committed=stage.commit();assert.equal(committed.notificationError,null);assert.deepEqual(observed,[[value,value],[value,value]]);assert.equal(stage.commit(),null);
- store.set(entry,null);assert.equal(store.recordedSelection(),committed.selection);assert.equal(store.releaseRecordedSelection({}),false);assert.equal(store.releaseRecordedSelection(committed.selection),true);assert.equal(store.releaseRecordedSelection(committed.selection),false);
+test('typed staged publication exposes one panel/App value before observers and retains App selection after Return',async()=>{
+ const f=await fixture(),observed=[];let off,offApp;try{const {candidate,value}=await f.candidate('A');off=store.subscribe(f.entry,()=>observed.push([store.value(f.entry),store.recordedSelection()?.value]));offApp=store.subscribeRecordedSelection(()=>observed.push([store.value(f.entry),store.recordedSelection()?.value]));const stage=f.stage(candidate);assert.equal(store.value(f.entry),null);assert.equal(store.recordedSelection(),null);const committed=stage.commit();assert.equal(committed.notificationError,null);assert.deepEqual(observed,[[value,value],[value,value]]);assert.equal(stage.commit(),null);store.set(f.entry,null);assert.equal(store.recordedSelection(),committed.selection);assert.equal(store.releaseRecordedSelection({}),false);assert.equal(store.releaseRecordedSelection(committed.selection),true);assert.equal(store.releaseRecordedSelection(committed.selection),false);}finally{off?.();offApp?.();f.close();}
 });
 
-test('staged candidate refuses changed receipt, cancellation, cross-panel replacement and actor ABA without replacing current selection',()=>{
- const {store,entry,prepare}=fixture();const cancelled=prepare({id:'cancelled'});cancelled.cancel();assert.equal(cancelled.commit(),null);
- const stale=prepare({id:'stale'});store.set(entry,null);assert.equal(stale.commit(),null);
- const a=prepare({id:'A'}),other=store.acquire('A','research','recordInspection',null),b=store.prepareRecordedInspection(other,{id:'B'},store.receipt(other)).commit();assert.equal(a.commit(),null);assert.equal(store.recordedSelection(),b.selection);
- const retired=prepare({id:'old actor'});store.activateActor('v');store.activateActor('u');assert.equal(retired.commit(),null);assert.equal(store.recordedSelection(),null);
+test('typed staged candidate refuses receipt change, cancellation, cross-panel replacement and actor ABA',async()=>{
+ const f=await fixture();try{const a=await f.candidate('A'),b=await f.candidate('B');const cancelled=f.stage(a.candidate);cancelled.cancel();assert.equal(cancelled.commit(),null);const stale=f.stage(b.candidate);store.set(f.entry,null);assert.equal(stale.commit(),null);const c=await f.candidate('C'),d=await f.candidate('D',{research:true}),old=f.stage(c.candidate),other=store.acquire('A','research','recordInspection',null),current=f.stage(d.candidate,other).commit();assert.equal(old.commit(),null);assert.equal(store.recordedSelection(),current.selection);const e=await f.candidate('E'),retired=f.stage(e.candidate);store.activateActor('v');store.activateActor('u');assert.equal(retired.commit(),null);assert.equal(store.recordedSelection(),null);}finally{f.close();}
 });
 
-test('reentrant publication keeps canonical successor and does not skip App observers when a listener throws',()=>{
- const {store,entry,prepare}=fixture(),errors=Error('observer failure');let first=true,successor,appCalls=0;
- store.subscribe(entry,()=>{if(first){first=false;successor=prepare({id:'B'}).commit();throw errors;}});store.subscribeRecordedSelection(()=>{appCalls++;assert.equal(store.value(entry),store.recordedSelection().value);});
- const original=prepare({id:'A'}).commit();assert.equal(original.notificationError,errors);assert.equal(store.receiptCurrent(original.receipt),false);assert.equal(store.recordedSelection(),successor.selection);assert.equal(store.value(entry).id,'B');assert.equal(appCalls,2);assert.equal(store.releaseRecordedSelection(original.selection),false);
+test('typed reentrant successor remains canonical and a throwing observer does not skip App observers',async()=>{
+ const f=await fixture(),failure=Error('observer failure');let first=true,successor,appCalls=0,off,offApp;try{const a=await f.candidate('A'),b=await f.candidate('B');off=store.subscribe(f.entry,()=>{if(first){first=false;successor=f.stage(b.candidate).commit();throw failure;}});offApp=store.subscribeRecordedSelection(()=>{appCalls++;assert.equal(store.value(f.entry),store.recordedSelection().value);});const original=f.stage(a.candidate).commit();assert.equal(original.notificationError,failure);assert.equal(store.receiptCurrent(original.receipt),false);assert.equal(store.recordedSelection(),successor.selection);assert.equal(store.value(f.entry).owner.id,'B');assert.equal(appCalls,2);assert.equal(store.releaseRecordedSelection(original.selection),false);}finally{off?.();offApp?.();f.close();}
 });
 
-test('staged weighing cannot publish after getter-driven actor retirement and rejects non-inspection fields',()=>{
- const {store,entry,prepare}=fixture();assert.equal(prepare({toJSON(){store.activateActor(null);return {id:'retired'};}}),null);assert.equal(store.recordedSelection(),null);assert.equal(store.value(entry),undefined);
- store.activateActor('u');const input=store.acquire('A','optimization','input','private');assert.equal(store.prepareRecordedInspection(input,{id:'invalid'},store.receipt(input)),null);assert.equal(store.value(input),'private');
+test('actual store refuses mutable DTOs, cloned tokens, reused captures and non-inspection fields',async()=>{
+ const f=await fixture();try{assert.equal(store.prepareRecordedInspection(f.entry,{toJSON(){throw Error('DTO must not be weighed');}},store.receipt(f.entry)),null);const a=await f.candidate('A');assert.equal(store.prepareRecordedInspection(f.entry,{...a.candidate.token},store.receipt(f.entry)),null);const input=store.acquire('A','optimization','input','private');assert.equal(store.prepareRecordedInspection(input,a.candidate.token,store.receipt(input)),null);assert.equal(store.value(input),'private');assert.equal(f.stage(a.candidate),null);assert.equal(store.recordedSelection(),null);}finally{f.close();}
+});
+
+test('typed candidate requires exact scope and immutable owner metadata without registering copies',async()=>{
+ const f=await fixture();let mutableOwnerSession;try{const a=await f.candidate('A'),before={...f.governor.diagnostics().used};
+  await assert.rejects(prepareOwnedRecordedInspectionCandidate({...a.value},{scope:f.scope,isCurrent:()=>true}),TypeError);
+  await assert.rejects(prepareOwnedRecordedInspectionCandidate(a.value,{scope:{...f.scope},isCurrent:()=>true}),TypeError);
+  assert.deepEqual(f.governor.diagnostics().used,before);
+  mutableOwnerSession=await prepareOwnedSavedRunSession(f.work.state.analyses[0],f.work,{scope:f.scope,owner:{},isCurrent:()=>true});
+  await assert.rejects(prepareOwnedRecordedInspectionCandidate(mutableOwnerSession.value,{scope:f.scope,isCurrent:()=>true}),TypeError);
+  assert.equal(store.recordedSelection(),null);
+ }finally{mutableOwnerSession?.release();f.close();}
+});
+
+test('pending candidate cancellation preserves prior committed output and keeps capture funded until its exact cleanup',async()=>{
+ const f=await fixture();try{const a=await f.candidate('A'),current=f.stage(a.candidate).commit(),b=await f.candidate('B'),pending=f.stage(b.candidate);b.candidate.release();
+  const held=f.governor.diagnostics().used.retainedBytes;assert.equal(pending.commit(),null);assert.ok(f.governor.diagnostics().used.retainedBytes<held);assert.equal(store.recordedSelection(),current.selection);assert.equal(store.value(f.entry),a.value);
+ }finally{f.close();}
 });

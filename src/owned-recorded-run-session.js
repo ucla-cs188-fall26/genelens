@@ -69,7 +69,7 @@ async function prepareSession(descriptor,{scope,owner,isCurrent,signal,readOnly=
  }finally{if(!transferred){value=null;pin?.release();finish(ticket);source?.release();source?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}
 }
 
-export function isOwnedRecordedRunSession(value,scope){const record=value&&typeof value==='object'?sessions.get(value):null;return !!record&&!record.released&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current();}
+export function isOwnedRecordedRunSession(value,scope){const record=value&&typeof value==='object'?sessions.get(value):null;return !!record&&!record.released&&record.scope===scope&&record.current();}
 
 /** Original research timeline changes presentation only. Share the ONE original
  * input/result/manifest backing; pay for its small wrapper and original store's

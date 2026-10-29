@@ -10,11 +10,11 @@ import {bytesToHex} from '@noble/hashes/utils.js';
 const wrapperDigest=text=>text===null?null:bytesToHex(sha256(new TextEncoder().encode(text)));
 /** Bounds dormant recoverable entries; active subscribers and unsaved drafts are
  * protected exceptions. A late setter resolves the current entry by owner key. */
-export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,maxEntries=512,maxBytes=8_000_000,now=()=>Date.now(),requireActor=false}={}){
+export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,maxEntries=512,maxBytes=8_000_000,now=()=>Date.now(),requireActor=false,acquireRecordedCandidate=()=>null}={}){
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
   let actor=null,epoch=0;
   const actorListeners=new Set(),inputObservers=new Map();
-  const recordedSelectionListeners=new Set();let recordedSelection=null,recordedSelectionRevision=Object.freeze({});
+  const recordedSelectionListeners=new Set();let recordedSelection=null,recordedSelectionLease=null,recordedSelectionRevision=Object.freeze({});
   function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(!group||!entry.persist&&entry.draftIntent!=='user-edit')return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
   const legacyCaptures=new WeakMap();
   const receiptStates=new WeakMap(),receipts=new WeakMap();
@@ -129,22 +129,26 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   // Presentation publication only. Typed source/session admission belongs to the
   // caller, which must keep its construction grant through this preparation.
   // No callback runs between the canonical panel and App selection assignments.
-  function prepareRecordedInspection(entry,value,expectedReceipt){
+  function prepareRecordedInspection(entry,candidate,expectedReceipt){
+    let lease=acquireRecordedCandidate(candidate),value=lease?.value;
+    if(!lease)return null;
     let selectionRevision=recordedSelectionRevision;
-    const valid=()=>recordedSelectionRevision===selectionRevision&&!!entry&&!entry.persist&&entry.field==='recordInspection'&&typeof entry.panel==='string'&&/^(optimization|research)(:replay:.*)?$/.test(entry.panel)&&current(entry)&&(!requireActor||actor!==null)&&fields.get(entry.key)===entry&&receiptStates.get(entry)?.token===expectedReceipt;
-    if(!valid())return null;
-    const bytes=weight(value);if(!valid())return null;
+    const valid=()=>recordedSelectionRevision===selectionRevision&&!!entry&&!entry.persist&&entry.field==='recordInspection'&&typeof entry.panel==='string'&&(lease.field==='analyses'?/^optimization(:replay:.*)?$/:lease.field==='researchRuns'?/^research(:replay:.*)?$/:/$a/).test(entry.panel)&&current(entry)&&actor===lease.actorId&&entry.workspaceId===lease.workspaceId&&(!requireActor||actor!==null)&&fields.get(entry.key)===entry&&receiptStates.get(entry)?.token===expectedReceipt&&lease.isCurrent();
     let pending=true;
-    const clear=()=>{pending=false;entry=null;value=null;expectedReceipt=null;selectionRevision=null;};
+    const clear=()=>{pending=false;entry=null;value=null;expectedReceipt=null;selectionRevision=null;const old=lease;lease=null;old?.release();};
+    if(!valid()){clear();return null;}
+    const bytes=weight(value);if(!valid()){clear();return null;}
     return Object.freeze({cancel:clear,commit(){
-      if(!pending||!valid()){clear();return null;}
+      if(!pending||!valid()||!lease.commit()||!valid()){clear();return null;}
       const target=entry;rotateReceipt(target);const receipt=receiptStates.get(target).token;
       target.value=value;target.bytes=bytes;target.touched=++serial;
       const selection=Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt});
+      const previousLease=recordedSelectionLease;recordedSelectionLease=lease;lease=null;
       recordedSelection=selection;recordedSelectionRevision=Object.freeze({});clear();
       // Reentrant subscribers can supersede this commit. Every subscriber reads
       // the same canonical state; a returned receipt is not a currency promise.
       let notificationError=null;
+      try{previousLease?.release();}catch(error){notificationError=error;}
       for(const listener of [...target.listeners,...recordedSelectionListeners])try{listener();}catch(error){notificationError??=error;}
       sweep(target);
       return Object.freeze({selection,receipt,notificationError});
@@ -157,7 +161,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       if(next!==null&&(typeof next!=='string'||!next))throw new Error('A verified actor identity is required.');
       if(actor===next)return;
       actor=next;epoch++;
-      recordedSelection=null;recordedSelectionRevision=Object.freeze({});
+      recordedSelection=null;recordedSelectionRevision=Object.freeze({});const previousLease=recordedSelectionLease;recordedSelectionLease=null;previousLease?.release();
       for(const entry of fields.values())entry.listeners.clear();
       statuses.clear();statusListeners.clear();inputObservers.clear();
       for(const listener of [...actorListeners])listener();
@@ -198,7 +202,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     prepareRecordedInspection,
     recordedSelection:()=>recordedSelection,
     subscribeRecordedSelection(listener){recordedSelectionListeners.add(listener);return()=>recordedSelectionListeners.delete(listener);},
-    releaseRecordedSelection(expected){if(recordedSelection!==expected)return false;recordedSelection=null;recordedSelectionRevision=Object.freeze({});for(const listener of [...recordedSelectionListeners])listener();return true;},
+    releaseRecordedSelection(expected){if(recordedSelection!==expected)return false;recordedSelection=null;recordedSelectionRevision=Object.freeze({});const lease=recordedSelectionLease;recordedSelectionLease=null;lease?.release();for(const listener of [...recordedSelectionListeners])listener();return true;},
     setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'user-edit'),
     setDerivedWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'derived'),
     draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
