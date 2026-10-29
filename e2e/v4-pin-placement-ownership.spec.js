@@ -1,3 +1,4 @@
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 import {openExactPrecision} from './helpers/exact-precision.js';
 import {test,expect} from '@playwright/test';
 
@@ -7,16 +8,16 @@ async function setup(page,layout){
  for(const [type,payload] of [['load',{genome:'custom',chrom:'late-pin',start:0,sequence:'ACGT'.repeat(60),source:'SIMULATED',tracks:[]}],['view',{center:105,span:36,sceneLevel:'sequence',dockOpen:false,camera:{position:[0,0,28],target:[0,0,0]}}]]){
   const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok()).toBeTruthy();work=(await response.json()).workspace;
  }
- await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:v2:${encodeURIComponent(user)}:${encodeURIComponent(id)}`,JSON.stringify({schema:'biolens-workspace-layout/2',actorId:user,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
  await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
- const toolbar=page.getByRole('toolbar',{name:'Viewport tools',exact:true});await toolbar.getByRole('button',{name:'Pin between bases',exact:true}).click();
+ await invokeWorkspaceCommand(page,'Pin between bases');
  const tools=page.getByRole('region',{name:'Exact genomic tools',exact:true});await tools.getByRole('spinbutton',{name:'Pin boundary',exact:true}).fill('105');await tools.getByRole('textbox',{name:'Genomic annotation text',exact:true}).fill('Original saved pin');
  let release,saved=false,requests=0;const gate=new Promise(resolve=>{release=resolve;});
  await page.route(`**/api/workspaces/${work.id}/events`,async route=>{
   if(route.request().method()!=='POST'||route.request().postDataJSON()?.type!=='annotation')return route.continue();
   requests++;const response=await route.fetch();expect(response.ok()).toBeTruthy();saved=true;await gate;await route.fulfill({response});
  });
- return {canvas,toolbar,tools,work,release,ready:()=>saved,requests:()=>requests,read:async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json()};
+ return {canvas,tools,work,release,ready:()=>saved,requests:()=>requests,read:async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json()};
 }
 async function releaseAndSettle(page,f){
  const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith(`/api/workspaces/${f.work.id}/events`)&&r.request().postDataJSON()?.type==='annotation');
@@ -27,7 +28,7 @@ for(const layout of ['studio','immersive']){
   const f=await setup(page,layout);
   try{
    await f.tools.getByRole('button',{name:'Place pin',exact:true}).click();await expect.poll(f.ready).toBe(true);
-   await f.toolbar.getByRole('button',{name:'Select DNA in 3D',exact:true}).click();
+   await invokeWorkspaceCommand(page,'Select DNA in 3D');
    await openExactPrecision(page);
    const first=f.tools.getByRole('spinbutton',{name:'Selection first base',exact:true}),last=f.tools.getByRole('spinbutton',{name:'Selection last base',exact:true});
    await first.fill('181');await last.fill('184');await f.tools.getByRole('button',{name:'Select exact interval',exact:true}).click();await expect(first).toHaveValue('181');await expect(last).toHaveValue('184');
