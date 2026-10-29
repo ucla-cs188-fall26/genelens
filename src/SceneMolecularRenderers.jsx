@@ -5,7 +5,7 @@ import NavigationBaseTiming from './NavigationBaseTiming.jsx';
 import React,{useContext,useMemo,useRef,useState,useLayoutEffect} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
-import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentationContext.jsx';
+import {Html,HtmlPortalContext,PresentationBudgetContext,SceneViewInformation} from './ScenePresentationContext.jsx';
 import Line from './StableLine.jsx';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
@@ -56,10 +56,10 @@ function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerRe
   const recordStyles=readOwnedWorkingGeneStyles(geneRegionStyles?.binding,displayedGenes);
   return <group>
     <NavigationLayerTiming measurement={navigationMeasurement} readers={navigationLayerReaders} evidence={stagedEvidence} transcripts={transcriptPreparation} transcriptCount={models.length} genes={stagedGenes} state={state}/>
-    {geneStatus!=='ready'&&<Html position={[0,1.5,0]} center style={{whiteSpace:'nowrap',pointerEvents:'none',color:'#b9c4cd',fontSize:13}}>Gene annotation: {geneStatus}{genes.length?' · Known context is noninteractive while the current window is prepared.':'. Annotation absence is not established.'}</Html>}
-    {geneStatus==='ready'&&!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
+    {geneStatus!=='ready'&&<SceneViewInformation title="Gene annotation">Gene annotation: {geneStatus}{genes.length?' · Known context is noninteractive while the current window is prepared.':'. Annotation absence is not established.'}</SceneViewInformation>}
+    {geneStatus==='ready'&&!genes.length&&<SceneViewInformation title="Gene annotation">No gene annotation returned for this window · reference context remains below</SceneViewInformation>}
     <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} scheduler={projectionScheduler} preparation={transcriptPreparation} geneView/>
-    {geneRegionStyles&&displayedGenes.length>0&&(!recordStyles||recordStyles.some(style=>!style))&&<Html position={[0,3,.4]} center style={{pointerEvents:'none',fontSize:11,color:'#b9c4cd'}}>Gene colors use names while source record colors {geneRegionStyles.status==='pending'?'are preparing':'are unavailable for some records'}.</Html>}
+    {geneRegionStyles&&displayedGenes.length>0&&(!recordStyles||recordStyles.some(style=>!style))&&<SceneViewInformation title="Gene colors">Gene colors use names while source record colors {geneRegionStyles.status==='pending'?'are preparing':'are unavailable for some records'}.</SceneViewInformation>}
     {displayedGenes.map((gene,index)=>{
       const y=2-index*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=recordStyles?.[index]?new THREE.Color(recordStyles[index].color):geneColor(gene.name);
       const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
@@ -70,7 +70,7 @@ function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerRe
         <Html position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visibleExons==null?' · exon detail preparing':visibleExons>=128?" · exon detail capped at 128":""}</Html>
       </group>;
     })}
-    {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<Html position={[0,-1.1,.3]} center style={{pointerEvents:'none',fontSize:11,color:'#b9c4cd'}}><div data-gene-evidence-status={stagedEvidence.status}>Reference evidence: {stagedEvidence.status}. Ready sources remain available; pending or unavailable sources do not establish absence.</div></Html>}
+    {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Reference evidence"><div data-gene-evidence-status={stagedEvidence.status}>Reference evidence: {stagedEvidence.status}. Ready sources remain available; pending or unavailable sources do not establish absence.</div></SceneViewInformation>}
     <EvidenceLanes tracks={tracks} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
@@ -80,7 +80,7 @@ function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerRe
       </group>;
     })}
     {peers.filter(peer=>peer.cursor!==null&&peer.cursor+state.start>=min&&peer.cursor+state.start<=max).map(peer=><group key={peer.connectionId} position={[x(peer.cursor+state.start),4.2,0]}><Line points={[[0,-.3,0],[0,0,0]]} color={peer.user.color} lineWidth={2}/><Html center><span className="scene-user" style={{background:peer.user.color}}>{peer.user.name}</span></Html></group>)}
-    <Html position={[0,Math.min(-5.3,-2.4-tracks.length*.72),0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#9aabb7"}}>Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} transcripts shown; choose alternatives above`:""}<br/>Thick: CDS · thin pale: UTR · outlined: coding unknown / noncoding · connectors: introns · arrows: strand<br/>Reference tracks are not recomputed by DNA edits · not physical folding</Html>
+    <SceneViewInformation title="Gene view legend">Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} transcripts shown; choose alternatives above`:""}<br/>Thick: CDS · thin pale: UTR · outlined: coding unknown / noncoding · connectors: introns · arrows: strand<br/>Reference tracks are not recomputed by DNA edits · not physical folding</SceneViewInformation>
   </group>;
 }
 function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark", navigationMeasurement }) {
@@ -441,8 +441,8 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>
       {displayedGenes.map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} projectionGate={transcriptProjectionGate(gene)} preparedParts={transcriptPreparation?.sectionFor?.(gene)?.geometryParts??null} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>)}
       <TranscriptContextPresentation models={transcriptModels} displayed={displayedGenes} projectionGateFor={transcriptProjectionGate} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} scheduler={projectionScheduler} preparation={transcriptPreparation}/>
-      {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
-      {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<Html position={[0,-2.4,0]} center style={{pointerEvents:'none',fontSize:12}}><div data-scene-projection-status={stagedEvidence.status}>{stagedEvidence.layers.filter(layer=>layer.status!=='ready').map((layer,index)=><p key={index}>{layer.status!=='pending'?`Evidence unavailable: ${layer.track.label||layer.track.id} · ${layer.reason}`:`Preparing viewport evidence: ${layer.track.label||layer.track.id}`}</p>)}{!canonicalTranscriptModels&&stagedEvidence.layers.some(layer=>layer.track.kind==='genes'&&layer.status!=='ready')&&<p>Transcript context includes ready sources only; pending or failed sources are not absent annotations.</p>}</div></Html>}
+      {guideComplexes.total>guideComplexes.displayed.length&&<SceneViewInformation title="Guide complexes">Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</SceneViewInformation>}
+      {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Evidence status"><div data-scene-projection-status={stagedEvidence.status}>{stagedEvidence.layers.filter(layer=>layer.status!=='ready').map((layer,index)=><p key={index}>{layer.status!=='pending'?`Evidence unavailable: ${layer.track.label||layer.track.id} · ${layer.reason}`:`Preparing viewport evidence: ${layer.track.label||layer.track.id}`}</p>)}{!canonicalTranscriptModels&&stagedEvidence.layers.some(layer=>layer.track.kind==='genes'&&layer.status!=='ready')&&<p>Transcript context includes ready sources only; pending or failed sources are not absent annotations.</p>}</div></SceneViewInformation>}
       <EvidenceLanes tracks={projectedTracks} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations
         .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
@@ -506,12 +506,11 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
   ));
 }
 
-// Primitive presentation inputs plus the current portal target identity cross
-// this boundary. The target is an invalidation token only: Html still consumes
-// its original context and runs Drei's camera/frame subscriptions normally.
+// Keep representation wording tied to the same primitive presentation inputs;
+// the viewport information registry places prose outside the moving 3D scene.
 const SceneWindowCaption=React.memo(function SceneWindowCaption({span,skeleton,labels,strand,theme,sequenceUnavailable=false}){
-  return <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:theme==="light"?"#435669":"#a5b6c3"}}>
+  return <SceneViewInformation title="Sequence representation">
     {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":sequenceUnavailable?'Exact sequence not loaded at every displayed coordinate; neutral scaffold':labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
-  </Html>;
+  </SceneViewInformation>;
 });
 export {GeneStructure,BasePairs,Molecule};

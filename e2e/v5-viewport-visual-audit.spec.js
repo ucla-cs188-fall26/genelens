@@ -28,6 +28,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect actual viewp
   await dialog.getByRole('button',{name,exact:true}).click();
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();
   await capture(name.toLowerCase());
+  if(name==='Helix'||name==='Chromosome'){
+   const information=page.locator('.scene-view-information');await expect(information).toBeVisible();
+   await expect(information).not.toHaveAttribute('open','');
+   const panel=await information.boundingBox(),scene=await page.locator('.scene').boundingBox();
+   expect(panel.x).toBeLessThan(scene.x+100);expect(panel.y).toBeGreaterThan(scene.y+scene.height/2);
+   await information.locator(':scope > summary').click();await expect(information).toHaveAttribute('open','');
+   await expect(information).toContainText(name==='Helix'?'idealized DNA helix':'not physical folding');
+   await capture(name.toLowerCase()+'-information');await information.locator(':scope > summary').click();
+  }
   if(name==='Chromosome'){
    const box=await page.locator('.scene canvas').first().boundingBox();await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55);
    for(const [index,delta]of [[0,-300],[1,-300],[2,600]]){await page.mouse.wheel(0,delta);await capture('wheel-'+index);}

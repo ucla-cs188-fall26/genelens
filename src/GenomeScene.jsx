@@ -1,3 +1,4 @@
+import './SceneViewInformation.css';
 import WorkingMacroLayerTiming from './WorkingMacroLayerTiming.js';
 import {SceneAnnotationTimingProvider} from './scene-annotation-timing-context.js';
 import {EvidencePinProvider} from './evidence-pin-context.js';
@@ -8,7 +9,7 @@ import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentationContext.jsx';
+import {Html,HtmlPortalContext,PresentationBudgetContext,SceneViewInformationProvider} from './ScenePresentationContext.jsx';
 import {Chromosomes,ChromosomeOverview} from './SceneChromosomeRenderers.jsx';
 import {GeneStructure,Molecule} from './SceneMolecularRenderers.jsx';
 import Line from './StableLine.jsx';
@@ -226,6 +227,7 @@ export default function GenomeScene(props) {
     <EvidencePinProvider scope={evidencePinScope} sourceOwner={evidencePinSourceOwner} isCurrent={isCurrentEvidencePresentation}><SceneAnnotationTimingProvider owner={annotationTimingOwner} isCurrent={isCurrentEvidencePresentation}><SceneOrdinarySurfaceContext.Provider value={props.evidenceOrdinarySurface}>
     <HtmlPortalContext.Provider value={htmlPortal}>
     <PresentationBudgetContext.Provider value={presentationBudgets[renderTier]}>
+    <SceneViewInformationProvider>
     {renderTier!=='full'&&<div role="status" data-render-tier={renderTier} style={{position:'absolute',left:65,bottom:22,zIndex:6,fontSize:11,pointerEvents:'none'}}>Rendering: {renderTier} detail · scheduling load adaptation; scientific data and exact targets unchanged</div>}
     <div ref={htmlPortal} data-scene-html-portal style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:4,isolation:"isolate"}}/>
     {!interactiveReady&&<div role="status" style={{position:"absolute",inset:0,zIndex:7,display:"grid",placeItems:"center",background:props.view.theme==="light"?"#e8edf3":"#252a30",pointerEvents:"auto"}}>Loading interactive 3D view…</div>}
@@ -307,6 +309,7 @@ export default function GenomeScene(props) {
       />
       <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} gesture={cameraGesture} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
     </Canvas>
+    </SceneViewInformationProvider>
     </PresentationBudgetContext.Provider>
     </HtmlPortalContext.Provider>
     </SceneOrdinarySurfaceContext.Provider></SceneAnnotationTimingProvider></EvidencePinProvider>

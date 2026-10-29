@@ -4,7 +4,7 @@ import {navigationWheelHint} from '../shared/navigation-wheel.js';
 import React,{useRef,useState,useLayoutEffect,useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
-import {Html} from './ScenePresentationContext.jsx';
+import {Html,SceneViewInformation} from './ScenePresentationContext.jsx';
 import Line from './StableLine.jsx';
 import AtlasGeneBands from './AtlasGeneBands.jsx';
 import {useAtlasGenes} from './use-atlas-genes.js';
@@ -54,7 +54,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
   const caption=atlasCaption(state,{candidates,primary,displayed:cs});
   return (
     <group>
-      {state.genome!=='custom'&&!cs.length&&<Html center><span>Chromosome metadata unavailable for {state.genome}. Reference chromosome controls are unavailable.</span></Html>}
+      {state.genome!=='custom'&&!cs.length&&<SceneViewInformation title="Chromosome metadata"><span>Chromosome metadata unavailable for {state.genome}. Reference chromosome controls are unavailable.</span></SceneViewInformation>}
       {cs.map((c, i) => {
         const x = ((i % columns) - 3.5) * 2.8,
           y = ((rows-1)/2-Math.floor(i / columns)) * 4.5,
@@ -169,10 +169,10 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
   const workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const macroRod=useWorkingMacroRod(workingOverview);
   const project=state.genome==='custom';
-  if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
+  if(project&&!state.sequence.length)return <group><SceneViewInformation title="Working construct">Empty working construct · add DNA before highlighting bases</SceneViewInformation></group>;
   const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
   const size = project?state.sequence.length:currentChromosomes.find(c => c.name === state.chrom)?.size;
-  if(!size)return <group><Html center><span>Chromosome metadata unavailable for {state.genome} {state.chrom}. Reference chromosome controls are unavailable.</span></Html></group>;
+  if(!size)return <group><SceneViewInformation title="Chromosome metadata"><span>Chromosome metadata unavailable for {state.genome} {state.chrom}. Reference chromosome controls are unavailable.</span></SceneViewInformation></group>;
   const highlightSize=size;
   const origin=project?state.start:0;
   const locus = project?size/2:state.sequence.length ? state.start + state.sequence.length / 2 : view.center;
@@ -219,7 +219,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
         <Html position={[0,-1.6,0]} center style={{pointerEvents:"none",color:"#87959f",fontSize:10,whiteSpace:"nowrap"}}>{project?Math.round(origin+size*fraction).toLocaleString():(size*fraction/1e6).toFixed(1)}{project?' bp':' Mb'}</Html>
       </group>;
     })}
-    <Html position={[0, -3, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>
+    <SceneViewInformation title="Chromosome annotation">
       {!project&&chromosomeOverviewStatus==='failed'&&<span role="status">Gene annotation read failed; evidence unavailable. {chromosomeOverviewError}<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{if(secondaryPointerActivation(event))return;event.stopPropagation();onRetryChromosomeOverview?.();}}>Retry chromosome genes</button></span>}
       {framingGestureLabel()} chromosome to explore · {project?'orange bracket: opened working DNA':'orange marker: opened DNA locus'} · schematic, not physical folding
       <br/><span style={{display:"block",textAlign:"center",marginTop:8,color:"#8acfb6"}}>
@@ -227,6 +227,6 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
         {overview?.warnings?.map((warning,index)=><span key={index} style={{display:'block'}}>{warning}</span>)}
       </span>
       {project&&overview?.bins?.length>0&&<span style={{display:'block'}}>Lower strip: full observed gene/transcript source-record coverage bins, not individual gene intervals{overview.counts?.omittedFragments?` · ${overview.counts.omittedFragments} exact fragments omitted by display budget`:''}</span>}
-    </Html>
+    </SceneViewInformation>
   </group>;
 }
