@@ -17,7 +17,10 @@ test('actual proposal/simulation source JSON input handlers consume user intent 
 });
 
 test('actual simulation read choice signals deliberate intent while proposal itself remains immutable review',()=>{
- const calls=[],change=callback(attribute(research,'aria-label="Simulation read timeline"','onChange'),{onInputIntent:()=>calls.push(['intent']),setReadIndex:value=>calls.push(['read',value])});change({target:{value:'3'}});assert.deepEqual(calls,[['intent'],['read',3]]);
+ const calls=[],env={timelineCurrent:()=>true,onInputIntent:()=>calls.push(['intent']),setReadIndex:value=>calls.push(['read',value])};
+ const declaration=research.match(/  function changeTimeline\(event\)\{[^\n]+\}/)?.[0];assert.ok(declaration);
+ env.changeTimeline=Function(...Object.keys(env),declaration+';return changeTimeline;')(...Object.values(env));
+ const change=callback(attribute(research,'aria-label="Simulation read timeline"','onChange'),env);change({target:{value:'3'}});assert.deepEqual(calls,[['intent'],['read',3]]);
  assert.doesNotMatch(proposal,/<(?:input|textarea)\b/,'Proposal is immutable prepared comparison, not an editable candidate field');assert.match(proposal,/onCreate\(proposal\.candidate,/);assert.match(proposal,/prepareSequenceProposal\(manifest,result,state\)/);
  // Saved run selection is a human replacement of the prepared proposal source;
  // source/manifest completion paths do not invoke this intent callback.

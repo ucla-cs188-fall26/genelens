@@ -41,7 +41,7 @@ test('same-generation actor change suppresses late navigation success and reject
 });
 
 test('actual scientific source-navigation continuation suppresses replay success and rejection UI',{timeout:30000},async()=>{
- const source=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8'),start=source.indexOf('  async function focusAnalysisResult('),end=source.indexOf('  function inspectRun(',start);assert.ok(start>=0&&end>start);
+ const source=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8'),start=source.indexOf('  async function focusAnalysisResult('),end=source.indexOf('  const inspectionSession=',start);assert.ok(start>=0&&end>start);
  for(const outcome of ['resolve','reject'])for(const replay of [false,true]){
   const f=fixture(),gate=deferred(),calls=[],env={...f.input,readCommittedHistory:()=>f.committed.current.historyIndex,draftPending:false,resolveResultNavigation:()=>({kind:'reference',assembly:'hg38',contig:'chr2',start:100,end:200,intervals:[{start:100,end:200}],unmappedBases:0,reason:'Mapped source'}),navigate:()=>{f.input.loadGeneration.current++;return gate.promise;},activatePanel:value=>calls.push(['panel',value]),setNotice:value=>calls.push(['notice',value]),fail:value=>calls.push(['fail',value])};
   const focus=Function(...Object.keys(env),source.slice(start,end)+'\nreturn focusAnalysisResult;')(...Object.values(env)),pending=focus({},{});if(replay)f.enterReplay(2);if(outcome==='reject')gate.reject(Error('Source unavailable'));else gate.resolve();await pending;

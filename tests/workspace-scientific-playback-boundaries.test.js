@@ -12,7 +12,7 @@ import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
- source=source.replace(/from 'react'/,`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
+ source=source.replace("import SliderPrecisionControl from './SliderPrecisionControl.jsx';",'const SliderPrecisionControl="test-precision";').replace(/from 'react'/,`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-named-versions";')
@@ -83,7 +83,7 @@ test('production playback and shared named-version controls preserve controlled 
 });
 
 test('App scientific callbacks retain live workspace guard, original sequencing and source rejection',async()=>{
- const workRef={current:{id:'A'}},inspections=[],inspect=callback('onInspectRun',{workRef,setActiveAnalysis:value=>inspections.push(value)});inspect({workspaceId:'A'},'first');workRef.current={id:'B'};inspect({workspaceId:'A'},'stale');inspect({workspaceId:'B'},'second');assert.deepEqual(inspections.map(value=>value.result),['first','second']);
+ const workRef={current:{id:'A'}},inspections=[],environmentFor=work=>({work,user:{id:'u'},statusIdentity:{current:{userId:'u'}},workRef,setActiveAnalysis:value=>inspections.push(value)}),inspect=callback('onInspectRun',environmentFor(workRef.current));inspect({workspaceId:'A'},'first');workRef.current={id:'B'};inspect({workspaceId:'A'},'stale');inspect({workspaceId:'B'},'retained A cannot adopt B');assert.deepEqual(inspections.map(value=>value.result),['first']);callback('onInspectRun',environmentFor(workRef.current))({workspaceId:'B'},'second');assert.deepEqual(inspections.map(value=>value.result),['first','second']);
  assert.match(app,/onPublishSimulation=\{publishSimulation\}/);
  const creation=await readFile(new URL('../src/workspace-creation.js',import.meta.url),'utf8'),calls=[],publishStart=creation.indexOf('  async function publishSimulation('),publishEnd=creation.indexOf('  async function openSequenceProposal(',publishStart);assert.ok(publishStart>=0&&publishEnd>publishStart);
  const intent={actor:'u',workspaceId:'A'},environment={historyIndex:null,beginDocumentSubmission:()=>intent,releaseDocumentSubmission:()=>{},prepareCreatedDocument:async(owner,options)=>{calls.push(['prepare',owner,options]);return {id:'copy'};},finishDocumentCreation:async(...args)=>{calls.push(['finish',...args]);return true;},activatePanel:id=>calls.push(['panel',id]),fail:message=>{throw Error(message);}};
