@@ -662,7 +662,7 @@ async function metabolic(input) {
       ? Object.fromEntries(reactions.map((x, i) => [x.id, r.values[vars[i]]]))
       : {},
     assumptions:
-      "Steady-state flux balance: S·v = 0, bounded reaction fluxes, maximize product flux.",
+      "Steady-state flux balance: S·v = 0, bounded reaction fluxes, maximize the weighted sum of reaction fluxes. The product reaction uses coefficient 1; other reactions use their supplied objective coefficient (default 0).",
   };
 }
 async function knockout(input) {
