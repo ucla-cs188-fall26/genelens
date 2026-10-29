@@ -45,3 +45,10 @@ test('actual research session export preserves sourceNull and complete original 
 test('original URL producer failure refunds every derivative and captured source allocation',()=>fixture(async f=>{
  const before={...f.governor.diagnostics().used},original=URL.createObjectURL;URL.createObjectURL=()=>{throw Error('actual URL construction failure');};try{await assert.rejects(prepareOwnedRecordedRunExport(f.value,{scope:f.scope,isCurrent:()=>true,artifact:'solution'}),/actual URL construction failure/);}finally{URL.createObjectURL=original;}assert.deepEqual(f.governor.diagnostics().used,before);
 }));
+
+test('released recorded source reader clears every body alias before physical drop',()=>fixture(async f=>{
+ const source=await readOwnedRecordedSessionRun(f.value,f.scope).acquire();assert.equal(source.manifest,f.value.manifest);source.release();for(const key of ['manifest','result','input','resultInput'])assert.equal(source[key],null,'released source retained '+key+' alias');
+}));
+test('URL revocation failure preserves physical funding and allows exact consumer cleanup retry',()=>fixture(async f=>{
+ const before={...f.governor.diagnostics().used},handle=await prepareOwnedRecordedRunExport(f.value,{scope:f.scope,isCurrent:()=>true,artifact:'solution'}),held={...f.governor.diagnostics().used},original=URL.revokeObjectURL;let calls=0;URL.revokeObjectURL=()=>{calls++;throw Error('actual URL revocation failure');};try{assert.throws(()=>handle.release(),/actual URL revocation failure/);assert.deepEqual(f.governor.diagnostics().used,held);}finally{URL.revokeObjectURL=(...args)=>{calls++;return original(...args);};try{handle.release();assert.equal(calls,2,'cleanup must retry exact URL revocation instead of abandoning charged output');assert.deepEqual(f.governor.diagnostics().used,before);assert.equal(handle.text,null);assert.equal(handle.blob,null);assert.equal(handle.url,null);}finally{URL.revokeObjectURL=original;}}
+}));

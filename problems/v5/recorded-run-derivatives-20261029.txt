@@ -66,3 +66,12 @@ logout permission revoked but Blob+source debit persists until release, then URL
 unavailable; queued payload grant cancellation creates0URLs and exact refund;
 original URL producer throw refunds every allocation. Tests directly invoke API;
 no UI/App/browsers/native download settlement or renderer coverage is claimed.
+
+Peer cleanup followup: actual RED2cases317.2448ms proved released reader still
+exposed full body aliases and failed URL revocation abandoned charged output on
+retry. Incoming source value and derivative source cells are now cleared; released
+reader getters null every body alias BEFORE base.drop. Output clears text/Blob/
+targets/source before pins drop. Explicit release first revokes URL; if revocation
+throws, permission is retired but body+debit remain and release can retry. Actual
+retry succeeds, then0 extra debit, null output fields and revoked URL. Final focused
+12PASS0FAIL/no skip/cancel/todo370.7006ms. No actual DOM/download wiring implied.
