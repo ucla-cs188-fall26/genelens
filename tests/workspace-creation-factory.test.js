@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
+import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 const source=await readFile(new URL('../src/workspace-creation.js',import.meta.url),'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import {verifyProjectArchive} from '../shared/project-archive.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function beginDocumentSubmission(','  const {api,verifyProjectArchive}=environment;\n  function beginDocumentSubmission(');
@@ -42,4 +46,29 @@ test('real producer workflows retain simulation/proposal/FASTA/archive contracts
 
 test('App creator factory preserves canonical claim/ref and lazy preview initialization without moving hook or sibling controllers',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),factory=app.indexOf('=createWorkspaceCreation('),preview=app.indexOf('const newSequencePreview=useMemo(');assert.ok(factory>=0&&factory<preview);assert.match(app,/readNewSequencePreview:\(\)=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef/);assert.match(app,/documentSubmissionRef=useRef\(null\)/);assert.match(source,/async function newDocument\(\) \{\s*let intent;\s*try \{\s*const newSequencePreview=readNewSequencePreview\(\);/);assert.doesNotMatch(source,/useState|useRef|useEffect|useMemo|createModalSession/);const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');assert.ok(science.includes('  function scientificToolError('));assert.ok(science.includes('  async function applySequenceProposal('));assert.doesNotMatch(app,/function (beginDocumentSubmission|captureDocumentIntent|prepareCreatedDocument|newDocument|importData|copyDocument|publishSimulation|openSequenceProposal)\(/);
+});
+
+for(const mode of ['dismiss','focus','actor','logout','same-actor-session'])test('actual native sequence birth '+mode+' preserves durable workflow and separates source intent',async()=>{
+ const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},originalFetch=globalThis.fetch,controller=createWorkspacePublicationController({authRef,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()});controller.bindGovernor(governor);
+ const state=initialState(),saved={id:'native-created',owner:'u',members:['u'],roles:{u:'owner'},initial:state,state:structuredClone(state),revision:0,events:[],unknown:{hash:'ORIGINAL_NATIVE'}};f.db.set(saved.id,saved);
+ let headersSeen,releaseHeaders,born;const seen=new Promise(resolve=>headersSeen=resolve),hold=new Promise(resolve=>releaseHeaders=resolve),eventGate=f.hold(url=>url.endsWith('/events'));
+ const publicationOwner={captureDocumentFunding:()=>controller.captureDocumentFunding(),discardReads:scope=>controller.discardReads(scope),readDocumentBirth:async(...args)=>{born=await controller.readDocumentBirth(...args);return born;}};
+ try{
+  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/workspaces');assert.equal(options.headers['X-BioLens-Owned-Source'],'birth-v1');headersSeen();await hold;const text=JSON.stringify(saved);return new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};
+  const pending=f.create({publicationOwner}).newDocument();await seen;
+  if(mode==='dismiss')f.session.intent();
+  if(mode==='focus'){f.input.workRef.current={id:'other'};++f.input.loadGeneration.current;}
+  if(mode==='actor')f.input.statusIdentity.current.userId='other';
+  if(mode==='logout')authRef.current={phase:'pending',userId:null};
+  if(mode==='same-actor-session')authRef.current={phase:'verified',userId:'u'};
+  controller.reconcilePendingActions();releaseHeaders();
+  if(mode==='dismiss'||mode==='focus'){
+   await tick();assert.ok(born,'original native response completes under original durable actor request');assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.ok(governor.diagnostics().used.retainedBytes>0,'full native body remains funded while later durable LOAD is held');assert.equal(f.requests.at(-1).payload.type,'load');eventGate.resolve();
+  }else eventGate.resolve();
+  await pending;
+  assert.equal(f.calls.some(row=>row[0]==='accept'),false,'obsolete presentation cannot take focus');
+  assert.deepEqual(saved.events.map(e=>e.type),mode==='dismiss'||mode==='focus'?['load','view']:[]);
+  if(saved.events.length)assert.equal(saved.state.sequence,'ACGT');
+  assert.equal(f.input.documentSubmissionRef.current,null);assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+ }finally{releaseHeaders();eventGate.resolve();controller.retire();globalThis.fetch=originalFetch;}
 });

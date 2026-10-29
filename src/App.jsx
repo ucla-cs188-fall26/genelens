@@ -853,7 +853,7 @@ export default function App() {
     if(!savedRegionScope.isCurrent(index,region)||!savedRegionScope.readAvailability(index,region).canFrame||!savedRegionScope.isCurrent(index,region))return;
     frameWorkingDNA({center:region.start+region.sequence.length/2,span:Math.max(36,region.sequence.length*1.3),sceneLevel:'sequence',geneView:false,camera:null});
   }
-  const {documentInputIntent,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal});
+  const {documentInputIntent,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner});
   async function exportWorkspaceArchive() {
     const isCurrent=()=>authIdentity.current===commandSession&&isCommandOwnerCurrent()&&workRef.current===work;
     try {

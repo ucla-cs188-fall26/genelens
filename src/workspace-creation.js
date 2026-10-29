@@ -2,7 +2,7 @@ import {api} from './api.js';
 import {applyAction,initialState} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 
-export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal}){
+export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner}){
   function beginDocumentSubmission(label){
     const previous=documentSubmissionRef.current;
     if(previous&&previous.actor===statusIdentity.current?.userId&&previous.workspaceId===workRef.current?.id&&previous.generation===loadGeneration.current&&isCurrentModalSession(previous.session)){
@@ -15,6 +15,7 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     catch(error){releaseDocumentSubmission({submission:claim});throw error;}
   }
   function releaseDocumentSubmission(intent){
+    if(intent?.birthReadScope)publicationOwner?.discardReads(intent.birthReadScope);
     if(intent?.submission&&documentSubmissionRef.current===intent.submission){documentSubmissionRef.current=null;setDocumentSubmission(null);}
   }
   function documentInputIntent(){
@@ -33,15 +34,19 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     ++loadGeneration.current;
     clearTimeout(viewTimer.current);gestureSamples.current=[];
     setModal(value=>value);
-    return {actor,workspaceId:current.id,generation:loadGeneration.current,session:captureModalSession()};
+    return {actor,workspaceId:current.id,generation:loadGeneration.current,session:captureModalSession(),...(publicationOwner?{fundingCurrent:publicationOwner.captureDocumentFunding()}:{})};
   }
-  function documentActorCurrent(intent){return statusIdentity.current?.userId===intent.actor;}
+  function documentActorCurrent(intent){return statusIdentity.current?.userId===intent.actor&&intent.fundingCurrent?.()!==false;}
   function documentIntentCurrent(intent){return documentActorCurrent(intent)&&workRef.current?.id===intent.workspaceId&&loadGeneration.current===intent.generation&&isCurrentModalSession(intent.session);}
   async function documentRequest(intent,url,payload){
     // Issued writes remain durable. Never dispatch the next phase under a new
     // browser account merely because an old creation workflow is still running.
     if(!documentActorCurrent(intent))return null;
-    const result=await api(url,payload);
+    let result;
+    if(url==='/workspaces'&&publicationOwner){
+      intent.birthReadScope??=()=>documentActorCurrent(intent);
+      result=await publicationOwner.readDocumentBirth(payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
+    }else result=await api(url,payload);
     return documentActorCurrent(intent)?result:null;
   }
   async function refreshDocumentList(intent){

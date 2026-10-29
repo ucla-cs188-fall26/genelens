@@ -16,7 +16,7 @@ const bodies=listSource.slice(listSource.indexOf('  async function fetchWorkspac
 function fixture(){
  const calls=[],requests=[],db=new Map(),session=createModalSession(modalOwnerKey('u','A'));let serial=0;
  const make=(id,sequence='ACGT')=>({id,owner:'u',revision:1,events:[],state:applyAction(initialState(),{id:'load-'+id,type:'load',payload:{genome:'custom',chrom:id,start:0,sequence,source:'SIMULATED'}})});db.set('A',make('A'));db.set('B',make('B','GGGG'));
- const env={work:db.get('A'),workRef:{current:db.get('A')},user:{id:'u'},statusIdentity:{current:{userId:'u'}},historyIndex:null,readOnlyProject:false,draftPending:false,actionStatus:{getSnapshot:()=>({pending:0})},loadGeneration:{current:4},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},modal:'new',newName:'Captured name',newSequencePreview:{records:[{id:'one',sequence:'ACGT'},{id:'two',sequence:'TTAA'}],fasta:true},applyAction,initialState,proposalApplicability:()=>({applicable:true})};
+ const env={publicationOwner:undefined,work:db.get('A'),workRef:{current:db.get('A')},user:{id:'u'},statusIdentity:{current:{userId:'u'}},historyIndex:null,readOnlyProject:false,draftPending:false,actionStatus:{getSnapshot:()=>({pending:0})},loadGeneration:{current:4},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},modal:'new',newName:'Captured name',newSequencePreview:{records:[{id:'one',sequence:'ACGT'},{id:'two',sequence:'TTAA'}],fasta:true},applyAction,initialState,proposalApplicability:()=>({applicable:true})};
  const clone=value=>structuredClone(value);
  env.workspaceListRequest={current:null};
  env.documentSubmissionRef={current:null};env.setDocumentSubmission=value=>{env.documentSubmission=value;};

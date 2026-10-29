@@ -48,3 +48,16 @@ for(const mode of ['pressure','retired','wrong-actor','wrong-owner','bad-id'])te
  }finally{releaseHeaders();blocker?.release();blocker?.finish();sibling?.dispose();globalThis.fetch=original;controller.retire();}
  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });
+
+for(const mode of ['focus','logout'])test('durable birth pending grant '+mode+' separates original response funding from publication',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:null},loadRef={current:0},controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence,schedule:()=>Promise.resolve()}),original=globalThis.fetch,sibling=createGovernedEvidenceResourceLedger({governor,actorId:'other',sessionToken:{},isCurrent:()=>true,capacity:policy.aggregate.capacity,foregroundReserve:policy.aggregate.foregroundReserve});controller.bindGovernor(governor);
+ const state=initialState(),text=JSON.stringify({id:'native',owner:'u',members:['u'],roles:{u:'owner'},state,initial:state,events:[],revision:0}),response=new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});let seen,release,blocker,publish=true;const headers=new Promise(resolve=>seen=resolve),hold=new Promise(resolve=>release=resolve),funding=controller.captureDocumentFunding();
+ try{
+  globalThis.fetch=async()=>{seen();await hold;return response;};const pending=controller.readDocumentBirth({name:'New'},{isCurrent:funding,canPublish:()=>publish});await headers;const aggregate=governor.diagnostics();blocker=sibling.request({key:sibling.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:0,retainedBytes:aggregate.capacity.retainedBytes-aggregate.used.retainedBytes,rowSlots:0,keySlots:0}});await blocker.ready;release();for(let i=0;i<80;i++)await Promise.resolve();assert.equal(response.bodyUsed,false);
+  publish=false;++loadRef.current;if(mode==='logout')authRef.current={phase:'pending',userId:null};controller.reconcilePendingActions();
+  if(mode==='logout')await assert.rejects(pending,{name:'AbortError'});
+  blocker.release();blocker.finish();blocker=null;
+  if(mode==='focus'){const born=await pending;assert.equal(born.id,'native');assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.ok(governor.diagnostics().used.retainedBytes>0);await assert.rejects(controller.readWorkspaceAction(born,{id:'uncommitted-edit',revision:0,type:'edit',compact:true,payload:{start:0,end:0,sequence:'A'}},{isCurrent:()=>true}),{name:'UnpreparableInputError'});controller.discardReads(funding);assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});}
+ }finally{release();blocker?.release();blocker?.finish();sibling.dispose();controller.retire();globalThis.fetch=original;}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});
