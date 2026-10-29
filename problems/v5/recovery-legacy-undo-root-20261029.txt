@@ -1,0 +1,7 @@
+V5 recovery and original legacy undo root integration
+Source: 1ed98015 (recovery donor96951040 integrated16744405; legacy donor aa8933da integrated1ed98015).
+Reviewed App callback and revision-command injection; merge preserves current conflictReferences/isReadCurrent and all existing saved-region/science wiring. Canvas oracle App pin now c424eadd944d8111eb82f8fbf9539c5612b347b9; only these reviewed callback/injection changes since previous pin.
+Eight-file root cohort: 256 PASS, 0 fail/skip/cancel/todo; 20768.2411ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-recovery-legacy-undo-root-20261028-a.txt
+Original recovery IDs/bodies, no-compact full replies, exact legacy no-ID body, actual original server inverses/generated receipts, loss/no retry, permissions, quota-before-body, stale canonical and actor lifetime cases retained. No full-suite/native/provider/performance claim.
+Subsequent audit found separate use-workspace-recovery effect POST, navigation birth and conflictResolution socket origin still pending; this receipt does not claim all original origins are complete.
