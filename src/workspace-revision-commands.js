@@ -123,7 +123,7 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     const workspaceId=work.id,actor=user?.id;
     const owns=()=>isCurrentInteraction()&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&committedDraftAcceptance.current?.historyIndex===historyIndex;
     if(!owns())return {issued:false,reason:'This conflict interaction is no longer current.'};
-    let entered=false,attemptToken=null,referenceClaim=null;
+    let entered=false,attemptToken=null,referenceClaim=null,responseWorkspace;
     try{
       const current=workRef.current;
       if(historyIndex!==null||committedDraftAcceptance.current?.historyIndex!==null||navigationPreviewRef.current||current.owner!==actor&&current.roles?.[actor]==='viewer')throw new Error('Return to an editable live project to resolve conflicts.');
@@ -148,18 +148,20 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
         if(workRef.current!==current||!current.conflicts.includes(canonical)||!conflictReferences.claimOwned(referenceClaim))throw Error('The original conflict or retained reference changed before issue. No request was sent.');
       }
       entered=true;if(prepared)prepared.phase='issued';
-      const response=api(`/workspaces/${workspaceId}/conflicts/${canonical.id}/resolve`,{revision:current.revision,resolution,payload});
+      const body={revision:current.revision,resolution,payload};
+      const response=publicationOwner?publicationOwner.readConflictResolution(current,canonical.id,body,{isCurrent:()=>statusIdentity.current?.userId===actor,canPublish:()=>owns()&&workRef.current===current,readFollowing}):api(`/workspaces/${workspaceId}/conflicts/${canonical.id}/resolve`,body);
       if(attemptToken)conflictAttempts.publish();
-      const result=await response;
+      const result=await response;responseWorkspace=result.workspace;
       if(owns()&&result.workspace?.id===workspaceId)accept(result.workspace);
       return {issued:true,outcome:'response'};
     }catch(error){
+      responseWorkspace=error.workspace;
       if(prepared&&!entered)prepared.phase='retired';
       if(!owns())return {issued:entered,reason:error.message};
       if(error.workspace?.id===workspaceId)accept(error.workspace);
       fail(error.message);
       return {issued:entered,outcome:entered?(error.status>=400&&!error.transportFailure?'rejected':'unconfirmed'):'not-issued',reason:error.message};
-    }finally{if(!entered&&referenceClaim)conflictReferences.abandon(referenceClaim);if(attemptToken){if(entered)conflictAttempts.settle(attemptToken);else conflictAttempts.abandon(attemptToken);}}
+    }finally{try{if(!entered&&referenceClaim)conflictReferences.abandon(referenceClaim);if(attemptToken){if(entered)conflictAttempts.settle(attemptToken);else conflictAttempts.abandon(attemptToken);}}finally{if(responseWorkspace)publicationOwner?.releaseDocumentResponse(responseWorkspace);}}
   }
   function readConflictAttempt(conflict){return conflictAttempts?.read({workspaceId:work?.id,actor:user?.id,conflict})??conflictReferences?.read(conflict)??null;}
   function reconcileConflictAttempts(){

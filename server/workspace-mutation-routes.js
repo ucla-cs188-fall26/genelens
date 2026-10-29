@@ -220,6 +220,7 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
 
 export function installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast,durableReads}){
 app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (req, res) => {
+  if(req.headers?.['x-biolens-owned-source']==='conflict-resolution-v1')res.json=function(value){return sendActionAckJSON(this,value);};
   const w = workspace(req), conflict = w.conflicts?.find(c => c.id === req.params.conflictId);
   if (!conflict) throw new Error("Conflict is unavailable or already resolved.");
   if (!["keep-current", "apply-reviewed"].includes(req.body.resolution)) throw new Error("Choose an explicit conflict resolution.");
