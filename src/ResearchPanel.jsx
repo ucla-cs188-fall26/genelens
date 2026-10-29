@@ -19,7 +19,7 @@ import { api, download } from "./api.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
 import {researchSolverWarning} from '../shared/research-solver-warning.js';
-import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
 import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
@@ -86,23 +86,48 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const panelScope=historicalPanelScope('research',readOnly,replayRevision,state.researchRuns);
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
-  const setWorkspaceToolFields=useWorkspaceToolWriter();
   const latestHistorical=readOnly?state.researchRuns?.findLast(record=>researchProjects.some(project=>project[0]===record.kind)):null;
-  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'rare');
-  const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
-  const [historicalId]=field('historicalId',null),historical=historicalToolSnapshot(state.researchRuns,kind,historicalId);
+  const [draftKind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'rare');
+  // Explicit same-mode commands still carry intent through the original field
+  // receipt even when the retained draft kind's scalar value does not change.
+  const kindEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'kind',draftKind),[actorEpoch,workspaceId,panelScope]);
+  const kindIntent=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(kindEntry,listener),()=>workspaceFieldStore.receipt(kindEntry));
+  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,draftKind,kindIntent,readOnly]),committedDispatch=useRef(null);
+  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
+  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  // Recorded inspection is transient and accounted by the original field store.
+  // It never borrows the private input or ownership fields of the recorded mode.
+  const inspectionEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspection',null),[actorEpoch,workspaceId,panelScope]);
+  const inspection=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(inspectionEntry,listener),()=>workspaceFieldStore.value(inspectionEntry));
+  const inspectionReceipt=useRef(null),inspectionValue=useRef(null);
+  const currentInspection=inspection?.owner===dispatchOwner?inspection:null;
+  function returnToDraft(){const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
+  useLayoutEffect(()=>()=>{const value=inspectionValue.current;if(value?.owner===dispatchOwner)workspaceFieldStore.releaseTransient(inspectionEntry,value);inspectionReceipt.current=null;inspectionValue.current=null;},[dispatchOwner,inspectionEntry]);
+  function inspectRecorded(record){
+    if(!ownsDispatch())return false;
+    try{
+      const value={owner:dispatchOwner,recordId:record.id??record.manifest?.id??null,kind:record.kind,input:JSON.stringify(record.input,null,2),result:record.result,resultInput:record.resultInput??record.input,manifest:record.manifest??null,readIndex:0};
+      JSON.stringify(value); // Fail before publishing if an original is not serializable.
+      inspectionReceipt.current=workspaceFieldStore.setWithReceipt(inspectionEntry,value);
+      if(inspectionReceipt.current)inspectionValue.current=value;
+      return !!inspectionReceipt.current;
+    }catch(error){onError?.('Recorded inspection could not be opened. Current draft and previous inspection were retained. '+error.message);return false;}
+  }
+  const ownsDisplayedRun=()=>ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection;
+  const kind=currentInspection?.kind||draftKind;
+  const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,draftKind,key,value);
+  const [historicalId]=field('historicalId',null),historical=historicalToolSnapshot(state.researchRuns,draftKind,historicalId);
   const [storedInput, setInput] = field('input',
-      JSON.stringify(researchExamples[kind], null, 2),
+      JSON.stringify(researchExamples[draftKind], null, 2),
     ),
     [storedResult, setResult] = field('result', null),
     [storedManifest,setRunManifest]=field('runManifest', null),
-    [readIndex,setReadIndex]=field('readIndex',0),
+    [storedReadIndex,setStoredReadIndex]=field('readIndex',0),
     [obsoleteCancelPending,retireCancelPending]=field('cancelPending',false),
     [obsoleteBusy, retireBusy] = field('busy', false),
     [showPlots, setShowPlots] = useState(false);
-  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,kind,readOnly]),committedDispatch=useRef(null);
-  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
-  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const readIndex=currentInspection?currentInspection.readIndex:storedReadIndex;
+  function setReadIndex(value){if(!ownsDispatch())return;if(currentInspection){if(workspaceFieldStore.value(inspectionEntry)!==currentInspection)return;const next={...currentInspection,readIndex:value};inspectionReceipt.current=workspaceFieldStore.setWithReceipt(inspectionEntry,next);if(inspectionReceipt.current)inspectionValue.current=next;}else if(!workspaceFieldStore.value(inspectionEntry))setStoredReadIndex(value);}
   const [flight,setFlight]=useState(null),currentFlight=flight?.owner===dispatchOwner?flight:null;
   const busy=!!currentFlight?.busy,cancelPending=!!currentFlight?.cancelPending;
   function updateFlight(key,value){if(ownsDispatch())setFlight(previous=>ownsDispatch()?{...(previous?.owner===dispatchOwner?previous:{owner:dispatchOwner}),[key]:value}:previous);}
@@ -110,14 +135,15 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   useLayoutEffect(()=>{if(!ownsDispatch())return;if(obsoleteBusy)retireBusy(false);if(obsoleteCancelPending)retireCancelPending(false);},[dispatchOwner]);
   const catalog=useResearchArtifactCatalog({actorId,workspaceId,panelScope,kind,readOnly,request:api});
   const artifacts=catalog.files;
-  const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
-    runManifest=readOnly?historical.manifest:storedManifest;
-  const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
+  const input=currentInspection?currentInspection.input:readOnly?JSON.stringify(historical.input,null,2):storedInput,result=currentInspection?currentInspection.result:readOnly?historical.result:storedResult,
+    runManifest=currentInspection?currentInspection.manifest:readOnly?historical.manifest:storedManifest;
+  const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
-  const preparationSource=useMemo(()=>({actorId,workspaceId,kind,panelScope,genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:state.sequenceRevision?.id,replayRevision}),[actorId,workspaceId,kind,panelScope,state.genome,state.chrom,state.start,state.sequenceRevision?.id,replayRevision]);
-  const preparationScope=useMemo(()=>({}),[dispatchOwner,preparationSource,state.sequence]),preparationOwner=useMemo(()=>({}),[preparationScope,input]),committedPreparation=useRef(null),preparationSlot=useRef(null),[,preparationChanged]=useState(0);
+  const preparationInput=readOnly?JSON.stringify(historical.input,null,2):storedInput;
+  const preparationSource=useMemo(()=>({actorId,workspaceId,kind:draftKind,panelScope,genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:state.sequenceRevision?.id,replayRevision}),[actorId,workspaceId,draftKind,panelScope,state.genome,state.chrom,state.start,state.sequenceRevision?.id,replayRevision]);
+  const preparationScope=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,draftKind,readOnly,preparationSource,state.sequence]),preparationOwner=useMemo(()=>({}),[preparationScope,preparationInput]),committedPreparation=useRef(null),preparationSlot=useRef(null),[,preparationChanged]=useState(0);
   useInsertionEffect(()=>{committedPreparation.current=preparationOwner;return()=>{if(committedPreparation.current===preparationOwner)committedPreparation.current=null;};},[preparationOwner]);
-  const preparationCurrent=()=>ownsDispatch()&&committedPreparation.current===preparationOwner&&!readOnly&&workspaceFieldStore.actorAvailable(actorId);
+  const preparationCurrent=()=>ownsDispatch()&&!workspaceFieldStore.value(inspectionEntry)&&committedPreparation.current===preparationOwner&&!readOnly&&workspaceFieldStore.actorAvailable(actorId);
   const registerPreparationGuard=useMemo(()=>read=>{
     const slot={owner:preparationOwner,read};preparationSlot.current=slot;
     if(preparationCurrent())preparationChanged(value=>value+1);
@@ -130,10 +156,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     return ready&&preparationCurrent()&&preparationSlot.current===slot;
   };
   const changePreparedInput=next=>{if(!preparationCurrent())return false;onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,next);return true;};
-  const candidateInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,kind,'input',storedInput).entry,[dispatchOwner]);
+  const candidateInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,draftKind,'input',storedInput).entry,[dispatchOwner]);
   const candidateProviderOwner=useMemo(()=>({}),[preparationScope,mutationBlocked,setInput]),committedCandidateProvider=useRef(null);
   useInsertionEffect(()=>{committedCandidateProvider.current=candidateProviderOwner;return()=>{if(committedCandidateProvider.current===candidateProviderOwner)committedCandidateProvider.current=null;};},[candidateProviderOwner]);
-  const candidateProviderCurrent=()=>ownsDispatch()&&committedCandidateProvider.current===candidateProviderOwner&&!mutationBlocked&&workspaceFieldStore.actorAvailable(actorId)&&workspaceToolFieldWriterMatches(setInput,candidateInputEntry);
+  const candidateProviderCurrent=()=>ownsDispatch()&&!workspaceFieldStore.value(inspectionEntry)&&committedCandidateProvider.current===candidateProviderOwner&&!mutationBlocked&&workspaceFieldStore.actorAvailable(actorId)&&workspaceToolFieldWriterMatches(setInput,candidateInputEntry);
   const readInputReceipt=expected=>candidateProviderCurrent()&&workspaceFieldStore.value(candidateInputEntry)===expected?workspaceFieldStore.receipt(candidateInputEntry):null;
   const isInputReceiptCurrent=receipt=>candidateProviderCurrent()&&workspaceFieldStore.receiptCurrent(receipt);
   const onCandidateInputIntent=receipt=>isInputReceiptCurrent(receipt)?onInputIntent?.():false;
@@ -146,13 +172,13 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   };
   const preparationDraftChanged=()=>{if(preparationCurrent())preparationChanged(value=>value+1);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
-  const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
+  const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly:readOnly||!!currentInspection,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
-  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>writeWorkspaceToolUserDraft(setInput,text),onError});
+  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly:readOnly||!!currentInspection,isOwnerCurrent:()=>ownsDispatch()&&!workspaceFieldStore.value(inspectionEntry)&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>writeWorkspaceToolUserDraft(setInput,text),onError});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   async function run() {
-    if (!ownsDispatch() || mutationBlocked || busy || !preparationReady()) return;
+    if (!ownsDispatch() || workspaceFieldStore.value(inspectionEntry) || mutationBlocked || busy || !preparationReady()) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
@@ -226,6 +252,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           Python · Pyomo · HiGHS
         </span>
       </div>
+      {currentInspection&&<section aria-label="Recorded research run inspection"><p>Inspecting original recorded research input and output. Your current preparation and draft are retained; Return to current draft to continue editing.</p><button type="button" onClick={returnToDraft}>Return to current draft</button><button type="button" onClick={()=>{if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection)download(kind+'-input.json',input);}}>Export original run input</button></section>}
       <div className="tool-strip">
         {researchProjects.map(([id, name]) => (
           <button
@@ -233,9 +260,9 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
             disabled={busy}
             className={kind === id ? "active" : ""}
             onClick={() => {
-              if(id===kind)return;
+              if(!ownsDisplayedRun()||id===kind)return;
               onInputIntent?.();
-              importJson.invalidate();setKind(id);
+              importJson.invalidate();if(currentInspection)returnToDraft();setKind(id);
             }}
           >
             {name}
@@ -250,11 +277,11 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         publication figures.
       </p>
       <div className="studio-grid">
-        <div className="studio-input">
+        <div className="studio-input"><fieldset className="tool-preparation" hidden={!!currentInspection} disabled={!!currentInspection} style={{border:0,padding:0,margin:0,minWidth:0}}>
           <div className="panel-header">
             <h3>{researchProjects.find((p) => p[0] === kind)[1]}</h3>
             <button
-              disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,JSON.stringify(researchExamples[kind], null, 2));}}
+              disabled={readOnly} onClick={() => {if(readOnly||!ownsDispatch()||workspaceFieldStore.value(inspectionEntry))return;onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,JSON.stringify(researchExamples[kind], null, 2));}}
             >
               Reset example
             </button>
@@ -268,30 +295,31 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                 accept=".json"
                 hidden
                 disabled={readOnly}
-                onChange={event=>{onInputIntent?.();return importJson(event);}}
+                onChange={event=>{if(!ownsDispatch()||workspaceFieldStore.value(inspectionEntry))return;onInputIntent?.();return importJson(event);}}
               />
             </label>
             <button onClick={() => download(kind + "-input.json", input)}>
               Export input
             </button>
           </div>
-          {kind==='rare'&&<RareResearchPreparationFields input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged}/>}
-          {kind==='tissue'&&<TissuePreparationPreview input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} readInputReceipt={readInputReceipt} isInputReceiptCurrent={isInputReceiptCurrent} writeCandidateInput={writeCandidateInput} onCandidateInputIntent={onCandidateInputIntent} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('tissue-input.json',text)}/>}
-          {kind==='nanopore'&&<NanoporePreparation input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('nanopore-input.json',text)}/>}
+          {draftKind==='rare'&&<RareResearchPreparationFields input={preparationInput} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged}/>}
+          {draftKind==='tissue'&&<TissuePreparationPreview input={preparationInput} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} readInputReceipt={readInputReceipt} isInputReceiptCurrent={isInputReceiptCurrent} writeCandidateInput={writeCandidateInput} onCandidateInputIntent={onCandidateInputIntent} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('tissue-input.json',text)}/>}
+          {draftKind==='nanopore'&&<NanoporePreparation input={preparationInput} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('nanopore-input.json',text)}/>}
+          </fieldset>
           <label className="field-label" htmlFor="research-input">
             Input configuration & model assumptions
           </label>
           <textarea
-            readOnly={readOnly}
+            readOnly={readOnly||!!currentInspection}
             id="research-input"
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => {onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,e.target.value);}}
+            onChange={(e) => {if(!ownsDispatch()||workspaceFieldStore.value(inspectionEntry)||readOnly)return;onInputIntent?.();importJson.invalidate();writeWorkspaceToolUserDraft(setInput,e.target.value);}}
           />
-          {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
-          <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onAuthorization={setAuthorization} onError={onError}/>
-          <button className="primary run-solver" onClick={run} disabled={busy || mutationBlocked || !preparationReady() || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
+          {readOnly&&<p role="status">{currentInspection?`Historical saved event ${currentInspection.recordId??'identity unavailable'} at revision ${replayRevision??'unknown'}; original recorded input and output.`:historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly||!!currentInspection} mutationsAllowed={mutationsAllowed} onAuthorization={setAuthorization} onError={onError}/>
+          <button className="primary run-solver" onClick={run} disabled={!!currentInspection || busy || mutationBlocked || !preparationReady() || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
             {busy ? "Running research model…" : "Run research model"}
           </button>
@@ -307,10 +335,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               <button
                 aria-label="Export research result"
                 title="Export research result"
-                onClick={() =>
+                onClick={() => ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) &&
                   download(
                     kind + "-result.json",
-                    JSON.stringify({manifest:runManifest,input:readOnly?historical.input:runManifest?.inputs,result}, null, 2),
+                    JSON.stringify({manifest:runManifest,input:currentInspection?currentInspection.resultInput:readOnly?historical.input:runManifest?.inputs,result}, null, 2),
                   )
                 }
               >
@@ -495,7 +523,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
           if(!current()||!activeTool.current.matches(owner))return;
           importJson.invalidate();
-          setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{input:JSON.stringify(manifest.inputs,null,2),result:record.output,runManifest:manifest});setKind(manifest.module);onInspectRun?.(manifest,record.output);
+          if(inspectRecorded({id:record.id,kind:manifest.module,input:manifest.inputs,result:record.output,manifest}))onInspectRun?.(manifest,record.output);
         }} />}
         <h3>Saved research runs</h3>
         {(state.researchRuns || [])
@@ -507,9 +535,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               onClick={() => {
                 onInputIntent?.();
                 importJson.invalidate();
-                if(readOnly){setKind(r.kind);setWorkspaceToolFields(workspaceId,panelScope,r.kind,{historicalId:r.id});onInspectRun?.(r.manifest||null,r.result);return;}
-                setWorkspaceToolFields(workspaceId,panelScope,r.kind,{input:JSON.stringify(r.input,null,2),result:r.result,runManifest:r.manifest||null});setKind(r.kind);
-                onInspectRun?.(r.manifest||null,r.result);
+                if(inspectRecorded({id:r.id,kind:r.kind,input:r.input??r.manifest?.inputs,resultInput:readOnly?r.input??r.manifest?.inputs:r.manifest?.inputs??r.input,result:r.result,manifest:r.manifest}))onInspectRun?.(r.manifest||null,r.result);
               }}
             >
               {researchProjects.find((p) => p[0] === r.kind)?.[1]}

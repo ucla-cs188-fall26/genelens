@@ -141,6 +141,14 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
     receipt:entry=>current(entry)?receiptStates.get(canonical(entry))?.token:null,
     receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
+    // An unmount may follow actor retirement. Release only the exact original
+    // nonpersistent entry/value; never canonicalize into a replacement owner.
+    releaseTransient(entry,expected){
+      if(!entry||entry.persist||fields.get(entry.key)!==entry||entry.value!==expected)return false;
+      entry.value=null;entry.bytes=weight(null);rotateReceipt(entry);
+      if(current(entry))for(const listener of [...entry.listeners])listener();
+      sweep(entry);refreshStatus(entry.workspaceId);return true;
+    },
     set(entry,next){writeWithReceipt(entry,next);},
     setWithReceipt:(entry,next)=>writeWithReceipt(entry,next),
     setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'user-edit'),

@@ -42,7 +42,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis,analysisResultSource} from '../shared/analysis-run.js';
-import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,writeWorkspaceToolUserDraft } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
@@ -84,43 +84,67 @@ export default function OptimizationPanel({
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
-  const setWorkspaceToolFields=useWorkspaceToolWriter();
   const latestHistorical=readOnly?state.analyses?.findLast(record=>tools.some(tool=>tool[0]===record.kind)):null;
-  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'crispr');
-  const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
+  const [draftKind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'crispr');
+  // Explicit same-mode commands still carry intent through the original field
+  // receipt even when the retained draft kind's scalar value does not change.
+  const kindEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'kind',draftKind),[actorEpoch,workspaceId,panelScope]);
+  const kindIntent=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(kindEntry,listener),()=>workspaceFieldStore.receipt(kindEntry));
+  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,draftKind,kindIntent,readOnly]),committedDispatch=useRef(null);
+  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
+  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  // Recorded inspection is transient and accounted by the original field store.
+  // It never borrows the private input or ownership fields of the recorded mode.
+  const inspectionEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspection',null),[actorEpoch,workspaceId,panelScope]);
+  const inspection=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(inspectionEntry,listener),()=>workspaceFieldStore.value(inspectionEntry));
+  const inspectionReceipt=useRef(null),inspectionValue=useRef(null);
+  const currentInspection=inspection?.owner===dispatchOwner?inspection:null;
+  function returnToDraft(){const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
+  useLayoutEffect(()=>()=>{const value=inspectionValue.current;if(value?.owner===dispatchOwner)workspaceFieldStore.releaseTransient(inspectionEntry,value);inspectionReceipt.current=null;inspectionValue.current=null;},[dispatchOwner,inspectionEntry]);
+  function inspectRecorded(record){
+    if(!ownsDispatch())return false;
+    try{
+      const value={owner:dispatchOwner,recordId:record.id??record.manifest?.id??null,kind:record.kind,input:JSON.stringify(record.input,null,record.spacing??2),result:record.result,resultInput:record.resultInput??record.input,manifest:record.manifest??null,source:analysisResultSource(record.manifest)};
+      JSON.stringify(value); // Fail before publishing if an original is not serializable.
+      inspectionReceipt.current=workspaceFieldStore.setWithReceipt(inspectionEntry,value);
+      if(inspectionReceipt.current)inspectionValue.current=value;
+      return !!inspectionReceipt.current;
+    }catch(error){onError?.('Recorded inspection could not be opened. Current draft and previous inspection were retained. '+error.message);return false;}
+  }
+  const ownsDisplayedRun=()=>ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection;
+  const kind=currentInspection?.kind||draftKind;
+  const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,draftKind,key,value);
   const [historicalId]=field('historicalId',null);
-  const historical=historicalToolSnapshot(state.analyses,kind,historicalId);
-  const historicalInputAvailable=!!historical.record&&(historical.record.input!=null||historical.record.manifest?.inputs!=null);
-  const [storedInput, setInput] = field('input', JSON.stringify(examples[kind], null, 2)),
+  const historical=historicalToolSnapshot(state.analyses,draftKind,historicalId);
+  const historicalInputAvailable=currentInspection?currentInspection.resultInput!=null:!!historical.record&&(historical.record.input!=null||historical.record.manifest?.inputs!=null);
+  const [storedInput, setInput] = field('input', JSON.stringify(examples[draftKind], null, 2)),
     [storedResult, setResult] = field('result', null),
     [storedResultInput, setResultInput] = field('resultInput', null),
     [storedResultSource, setResultSource] = field('resultSource', null),
     [storedManifest,setRunManifest]=field('runManifest', null),
-    [inspecting, setInspecting] = field('inspecting', false),
+    [storedInspecting, setInspecting] = field('inspecting', false),
     [obsoleteBusy, retireBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
-  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,kind,readOnly]),committedDispatch=useRef(null);
-  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
-  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const inspecting=storedInspecting||!!currentInspection;
   const [flight,setFlight]=useState(null),busy=flight?.owner===dispatchOwner&&flight.busy===true;
   const setBusy=value=>{if(ownsDispatch())setFlight(previous=>ownsDispatch()?{owner:dispatchOwner,busy:value}:previous);};
   useLayoutEffect(()=>{if(ownsDispatch()&&obsoleteBusy)retireBusy(false);},[dispatchOwner]);
   const [ancestryPanel,setAncestryPanel]=field('ancestryPanel',null);
   const [ancestrySample,setAncestrySample]=field('ancestrySample','');
   const [classifierRead,setClassifierRead]=useState(null),[classifierRetry,setClassifierRetry]=useState(0);
-  const classifierReadOwner=useMemo(()=>({}),[workspaceId,panelScope,kind,readOnly,replayRevision]),committedClassifierRead=useRef(null),classifierRequest=useRef(null);
+  const classifierReadOwner=useMemo(()=>({}),[workspaceId,panelScope,draftKind,readOnly,replayRevision]),committedClassifierRead=useRef(null),classifierRequest=useRef(null);
   useLayoutEffect(()=>{committedClassifierRead.current=classifierReadOwner;return()=>{if(committedClassifierRead.current===classifierReadOwner)committedClassifierRead.current=null;};},[classifierReadOwner]);
   const currentClassifierRead=classifierRead?.owner===classifierReadOwner?classifierRead:null;
   const classifierMetadata=currentClassifierRead?.status==='ready'?currentClassifierRead.metadata:null,classifierError=currentClassifierRead?.status==='failed'?currentClassifierRead.error:'';
   function retryClassifierMetadata(){
     const request=classifierRequest.current;
-    if(readOnly||kind!=='ancestry-classifier'||committedClassifierRead.current!==classifierReadOwner||request!==currentClassifierRead?.request||request?.status!=='failed')return;
+    if(readOnly||draftKind!=='ancestry-classifier'||committedClassifierRead.current!==classifierReadOwner||request!==currentClassifierRead?.request||request?.status!=='failed')return;
     request.status='retired';setClassifierRead({owner:classifierReadOwner,status:'pending'});setClassifierRetry(value=>value+1);
   }
   const classifierChoice=useRef(0),classifierScope=useRef(null);
-  useLayoutEffect(()=>{classifierScope.current=JSON.stringify([workspaceId,panelScope,kind,readOnly]);return()=>{classifierScope.current=null;classifierChoice.current++;};},[workspaceId,panelScope,kind,readOnly]);
+  useLayoutEffect(()=>{classifierScope.current=JSON.stringify([workspaceId,panelScope,draftKind,readOnly]);return()=>{classifierScope.current=null;classifierChoice.current++;};},[workspaceId,panelScope,draftKind,readOnly]);
   useEffect(()=>{
-    if(readOnly||kind!=='ancestry-classifier')return;
+    if(readOnly||draftKind!=='ancestry-classifier')return;
     const request={owner:classifierReadOwner,status:'pending'};classifierRequest.current=request;
     const current=()=>committedClassifierRead.current===classifierReadOwner&&classifierRequest.current===request&&request.status==='pending';
     setClassifierRead({owner:classifierReadOwner,status:'pending',request});
@@ -131,67 +155,72 @@ export default function OptimizationPanel({
   const [compactGenotypeSnapshot,setCompactGenotypePreparation]=useState(null);
   const hasCompactGenotypes=importedSourceTracks.some(track=>track.vcfDataset&&state.overlays?.[track.id]!==false&&state.overlays?.[track.kind]!==false&&track.enabled!==false&&track.visible!==false);
   const declaredPanelKey=useMemo(()=>JSON.stringify(ancestryPanel),[ancestryPanel]);
-  const compactRequestKey=JSON.stringify([workspaceId,panelScope,readOnly,kind,ancestrySample,classifierMetadata?.model,declaredPanelKey,importedSourceTracks.map(track=>[track.id,track.sourceVersion,track.vcfDataset?.sourceSha256,track.vcfDataset?.context,track.vcfDataset?.parserVersion,track.enabled!==false,track.visible!==false,state.overlays?.[track.id]!==false,state.overlays?.[track.kind]!==false])]);
+  const compactRequestKey=JSON.stringify([workspaceId,panelScope,readOnly,draftKind,ancestrySample,classifierMetadata?.model,declaredPanelKey,importedSourceTracks.map(track=>[track.id,track.sourceVersion,track.vcfDataset?.sourceSha256,track.vcfDataset?.context,track.vcfDataset?.parserVersion,track.enabled!==false,track.visible!==false,state.overlays?.[track.id]!==false,state.overlays?.[track.kind]!==false])]);
   const classifierPreparationKeyRef=useRef(compactRequestKey);
   useLayoutEffect(()=>{classifierPreparationKeyRef.current=compactRequestKey;},[compactRequestKey]);
   const compactGenotypePreparation=compactGenotypeSnapshot?.key===compactRequestKey?compactGenotypeSnapshot.result:{status:'pending',reason:'Checking the current selected sample and immutable source…',input:null};
   useEffect(()=>{
-    if(readOnly||!hasCompactGenotypes||!ancestrySample||kind!=='ancestry-classifier'&&kind!=='ancestry')return;
-    if(kind==='ancestry-classifier'&&!classifierMetadata||kind==='ancestry'&&!ancestryPanel)return;
+    if(readOnly||!hasCompactGenotypes||!ancestrySample||draftKind!=='ancestry-classifier'&&draftKind!=='ancestry')return;
+    if(draftKind==='ancestry-classifier'&&!classifierMetadata||draftKind==='ancestry'&&!ancestryPanel)return;
     const controller=new AbortController();let cancelled=false;
-    vcfSourceWork('genotypes',{input:{tracks:importedSourceTracks,overlays:state.overlays,metadata:kind==='ancestry-classifier'?classifierMetadata:null,panel:ancestryPanel,sample:ancestrySample}},{signal:controller.signal}).then(result=>{if(!cancelled)setCompactGenotypePreparation({key:compactRequestKey,result});}).catch(error=>{if(!cancelled)setCompactGenotypePreparation({key:compactRequestKey,result:{status:'UNKNOWN',reason:error.message,input:null}});});
+    vcfSourceWork('genotypes',{input:{tracks:importedSourceTracks,overlays:state.overlays,metadata:draftKind==='ancestry-classifier'?classifierMetadata:null,panel:ancestryPanel,sample:ancestrySample}},{signal:controller.signal}).then(result=>{if(!cancelled)setCompactGenotypePreparation({key:compactRequestKey,result});}).catch(error=>{if(!cancelled)setCompactGenotypePreparation({key:compactRequestKey,result:{status:'UNKNOWN',reason:error.message,input:null}});});
     return()=>{cancelled=true;controller.abort();};
   },[compactRequestKey]);
   const ancestryPreparation=useMemo(()=>{
-    if(kind!=='ancestry'||!ancestryPanel)return null;
+    if(draftKind!=='ancestry'||!ancestryPanel)return null;
     if(hasCompactGenotypes)return compactGenotypePreparation;
     try{return prepareAncestryInput(ancestryData.records,ancestryPanel,ancestrySample);}catch(error){return {status:'unresolved',reason:error.message,input:null};}
-  },[kind,ancestryPanel,ancestrySample,ancestryData,hasCompactGenotypes,compactGenotypePreparation]);
-  const classifierPreparation=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?(hasCompactGenotypes?compactGenotypePreparation:prepareClassifierInput(ancestryData.records,classifierMetadata,ancestrySample)):null,[kind,classifierMetadata,ancestryData,ancestrySample,hasCompactGenotypes,compactGenotypePreparation]);
-  const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
-    resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
-    runManifest=readOnly?historical.manifest:storedManifest;
-  const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
+  },[draftKind,ancestryPanel,ancestrySample,ancestryData,hasCompactGenotypes,compactGenotypePreparation]);
+  const classifierPreparation=useMemo(()=>draftKind==='ancestry-classifier'&&classifierMetadata?(hasCompactGenotypes?compactGenotypePreparation:prepareClassifierInput(ancestryData.records,classifierMetadata,ancestrySample)):null,[draftKind,classifierMetadata,ancestryData,ancestrySample,hasCompactGenotypes,compactGenotypePreparation]);
+  const input=currentInspection?currentInspection.input:readOnly?JSON.stringify(historical.input,null,2):storedInput,result=currentInspection?currentInspection.result:readOnly?historical.result:storedResult,
+    resultInput=currentInspection?currentInspection.resultInput:readOnly?historical.input:storedResultInput,resultSource=currentInspection?currentInspection.source:readOnly?historical.source:storedResultSource,
+    runManifest=currentInspection?currentInspection.manifest:readOnly?historical.manifest:storedManifest;
+  const preparationInput=readOnly?JSON.stringify(historical.input,null,2):storedInput;
+  const preparationModel=useMemo(()=>{try{return JSON.parse(preparationInput);}catch{return null;}},[preparationInput]);
+  const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed]);
   const exampleSlot=useRef(null),exampleLatest=useRef(null),[exampleReview,setExampleReview]=useState(null),[exampleFailure,setExampleFailure]=useState(null);
   const onInputIntent=(...args)=>{if(exampleSlot.current){exampleSlot.current=null;setExampleReview(null);}return historyIntent.invalidate(...args);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
-  const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
+  const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly:readOnly||!!currentInspection,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
-  const primerFieldOwner=useMemo(()=>({}),[workspaceId,panelScope,kind,annotationUserId,readOnly,mutationsAllowed,inspecting]);
+  const primerFieldOwner=useMemo(()=>({}),[workspaceId,panelScope,draftKind,annotationUserId,readOnly,mutationsAllowed]);
   const primerSourceContext={genome:state.genome,chrom:state.chrom,start:state.start,source:state.source,sourceVersion:declaredSourceVersion(state),sequenceRevision:state.sequenceRevision?.id??null,workingSequence:state.sequence,selection,strand:state.view?.strand??'+'};
-  const fragmentBuffer=useOptimizerFragmentBuffer({workspaceId,panelScope,kind,input,userId:annotationUserId,epoch:actorEpoch,sourceContext:primerSourceContext,enabled:!mutationBlocked&&!inspecting});
-  const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext,fragments:fragmentBuffer}});
+  const fragmentBuffer=useOptimizerFragmentBuffer({workspaceId,panelScope,kind:draftKind,input:storedInput,userId:annotationUserId,epoch:actorEpoch,sourceContext:primerSourceContext,enabled:!mutationBlocked});
+  const draftBinding = useAnalysisBinding({workspaceId, kind:draftKind, state, selection, input:storedInput, setInput, transcript, scope:panelScope,enabled: !readOnly,primerPresentation:{writer:setInput,owner:primerFieldOwner,sourceContext:primerSourceContext,fragments:fragmentBuffer}});
+  const draftWritable=()=>ownsDispatch()&&!workspaceFieldStore.value(inspectionEntry);
+  const binding={...draftBinding,edit:(...args)=>{if(draftWritable())return draftBinding.edit(...args);},link:(...args)=>{if(draftWritable())return draftBinding.link(...args);},linkFields:(...args)=>{if(draftWritable())return draftBinding.linkFields(...args);}};
   const preparationInputOwner=useMemo(()=>({}),[primerFieldOwner,state.sequence,state.genome,state.chrom,state.start,state.source,state.sequenceRevision,selection?.start,selection?.end]);
-  const optimizerInputScope=useOptimizerInputScope({workspaceId,panelScope,kind,input,userId:annotationUserId,enabled:!mutationBlocked&&!busy&&!binding.preparing&&!inspecting,owner:preparationInputOwner,epoch:actorEpoch});
+  const optimizerInputScope=useOptimizerInputScope({workspaceId,panelScope,kind:draftKind,input:storedInput,userId:annotationUserId,enabled:!mutationBlocked&&!busy&&!binding.preparing,owner:preparationInputOwner,epoch:actorEpoch});
   const pendingEdits=useOptimizerPendingEdits(optimizerInputScope.owner,optimizerInputScope.isCurrent);
   async function updatePreparationInputs(text,isCurrent,metadata){
-    if(!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
+    if(!draftWritable()||!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
     try{const notified=onInputIntent?.();if(notified&&typeof notified.then==='function')await notified;}
-    catch{if(optimizerInputScope.isCurrent()&&isCurrent()===true)onError?.('Optimizer input update was not confirmed. Original input was retained.');return;}
-    if(!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
+    catch{if(draftWritable()&&optimizerInputScope.isCurrent()&&isCurrent()===true)onError?.('Optimizer input update was not confirmed. Original input was retained.');return;}
+    if(!draftWritable()||!optimizerInputScope.isCurrent()||isCurrent()!==true)return;
     classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);
   }
-  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>ownsDispatch()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
-  const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>ownsDispatch()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
+  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly:readOnly||!!currentInspection,isOwnerCurrent:()=>draftWritable()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
+  const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly:readOnly||!!currentInspection,isOwnerCurrent:()=>draftWritable()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const policyInput=useMemo(()=>{try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))return {kind,input:parsed};}catch{/* Keep invalid draft editable. */}return null;},[input,kind]);
   const classifierReadiness=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?classifierGenotypeQC(policyInput?.input,classifierMetadata):null,[kind,classifierMetadata,policyInput]);
   const verifiedSourceForDisplay=useMemo(()=>verifiedOptimizationSource(kind,policyInput?.input,state),[kind,policyInput,state.sequence,state.reference,state.genome,state.chrom,state.start,state.sequenceRevision,state.draftMappingUnknown,declaredSourceVersion(state)]);
   const change = (k) => {
-    if(!ownsDispatch()||k===kind)return;
+    if(!ownsDisplayedRun()||k===kind)return;
     onInputIntent?.();
     importJson.invalidate();importAncestryPanel.invalidate();
     classifierChoice.current++;
+    if(currentInspection)returnToDraft();
     setKind(k);
   };
   const exampleOwner=useMemo(()=>({}),[dispatchOwner,input,mutationBlocked,busy,inspecting,state.genome,state.chrom,state.start,state.sequence,state.reference,state.source,declaredSourceVersion(state),state.sequenceRevision?.id]);
   const committedExample=useRef(null);
-  const exampleInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,kind,'input',input).entry,[dispatchOwner]);
+  const exampleInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,draftKind,'input',storedInput).entry,[dispatchOwner]);
   useInsertionEffect(()=>{committedExample.current=exampleOwner;return()=>{if(committedExample.current===exampleOwner){committedExample.current=null;exampleSlot.current=null;exampleLatest.current=null;}};},[exampleOwner]);
   useLayoutEffect(()=>{if(exampleReview?.owner!==exampleOwner)setExampleReview(null);},[exampleOwner]);
-  const exampleCurrent=()=>ownsDispatch()&&!mutationBlocked&&!busy&&committedExample.current===exampleOwner&&workspaceFieldStore.value(exampleInputEntry)===input;
+  const exampleCurrent=()=>ownsDispatch()&&!mutationBlocked&&!busy&&!inspecting&&committedExample.current===exampleOwner&&workspaceFieldStore.value(exampleInputEntry)===input;
   function requestExample(){if(!exampleCurrent())return;const request={owner:exampleOwner,current:historyIntent.capture(),receipt:workspaceFieldStore.receipt(exampleInputEntry)};exampleSlot.current=request;exampleLatest.current=request;setExampleFailure(null);setExampleReview(request);}
   function cancelExample(request){if(!exampleCurrent()||exampleSlot.current!==request)return;exampleSlot.current=null;exampleLatest.current=null;setExampleReview(null);}
   async function confirmExample(request){
@@ -210,9 +239,9 @@ export default function OptimizationPanel({
     if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}
     else writeWorkspaceToolUserDraft(setInput,JSON.stringify(examples[kind],null,2));
   }
-  const openSequenceCapability=optimizerOpenSequenceCapability({kind,readOnly,selection,sequenceLength:state.sequence.length,transcript});
+  const openSequenceCapability=optimizerOpenSequenceCapability({kind:draftKind,readOnly,selection,sequenceLength:state.sequence.length,transcript});
   async function run() {
-    if (!ownsDispatch() || mutationBlocked || busy || binding.preparing) return;
+    if (!ownsDispatch() || workspaceFieldStore.value(inspectionEntry) || mutationBlocked || busy || binding.preparing) return;
     if(kind==='codon'&&!codonEligibility.available){onError(codonEligibility.reason);return;}
     if(kind==='population-crispr'&&!binding.populationReadiness?.ready){onError(binding.populationReadiness?.reason||'Review cohort compatibility before running population CRISPR.');return;}
     if(kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'){onError(classifierReadiness?.reason||classifierError||'Wait for the declared classifier and prepare compatible genotypes.');return;}
@@ -268,27 +297,27 @@ export default function OptimizationPanel({
     }
   }
   async function useClassifierGenotypes(){
-    if(!ownsDispatch()||readOnly||kind!=='ancestry-classifier'||classifierPreparation?.status!=='prepared')return;
+    if(!draftWritable()||readOnly||draftKind!=='ancestry-classifier'||classifierPreparation?.status!=='prepared')return;
     const scope=classifierScope.current,choice=++classifierChoice.current,requestKey=compactRequestKey;
     try{
       const compact=classifierPreparation.compactInput||await packClassifierInput(classifierPreparation.input,classifierMetadata);
-      if(!ownsDispatch()||classifierScope.current!==scope||choice!==classifierChoice.current||classifierPreparationKeyRef.current!==requestKey)return;
+      if(!draftWritable()||classifierScope.current!==scope||choice!==classifierChoice.current||classifierPreparationKeyRef.current!==requestKey)return;
       importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(compact),true);
-    }catch(error){if(ownsDispatch()&&classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
+    }catch(error){if(draftWritable()&&classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
   }
   async function useRegion() {
-    if(!ownsDispatch()||!openSequenceCapability.available)return;
+    if(!draftWritable()||!openSequenceCapability.available)return;
     onInputIntent?.();
     importJson.invalidate();
     try {
-      const parsed=JSON.parse(input);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Finish a JSON input object before linking the open sequence.');
+      const parsed=JSON.parse(preparationInput);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Finish a JSON input object before linking the open sequence.');
       let fields;
-      if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))fields=kind==='population-crispr'?['targets','candidates','populationGuideContext']:['targets','candidates'];
-      else if(['primer','multiplex-pcr'].includes(kind)){
+      if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(draftKind))fields=draftKind==='population-crispr'?['targets','candidates','populationGuideContext']:['targets','candidates'];
+      else if(['primer','multiplex-pcr'].includes(draftKind)){
         if(!Number.isSafeInteger(selection?.start)||!Number.isSafeInteger(selection?.end)||selection.start<0||selection.end<=selection.start||selection.end>state.sequence.length)throw new Error('Select the intended exact primer target first.');
         fields=['sequence','targets','candidates'];
-      }else if(kind==='motif')fields=['sequence'];
-      else if(kind==='codon'){
+      }else if(draftKind==='motif')fields=['sequence'];
+      else if(draftKind==='codon'){
         if(transcript?.status!=='ready'||!transcript.cds)throw new Error('Select a complete annotated coding transcript, or supply an explicit CDS/protein interpretation in JSON. Arbitrary genomic bases are not assumed to be a CDS.');
         fields=['sequence','protein','codonSourceContext'];
       }else throw new Error('This tool needs structured biological inputs. Edit the example or import a JSON file.');
@@ -299,12 +328,13 @@ export default function OptimizationPanel({
   }
   const currentInput=useMemo(()=>{try{return JSON.parse(input);}catch{return null;}},[input]);
   const codonEligibility=useMemo(()=>codonOptimizerEligibility(currentInput),[currentInput]);
-  const preparationPresentation=useMemo(()=>optimizerPreparationPresentation(kind,currentInput),[kind,currentInput]);
+  const preparationPresentation=useMemo(()=>optimizerPreparationPresentation(draftKind,preparationModel),[draftKind,preparationModel]);
   const currency=analysisCurrency(runManifest,state,currentInput);
   return (
     <section className="optimization">
       {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
       <ToolDraftStatus workspaceId={workspaceId} />
+      {currentInspection&&<section aria-label="Recorded run inspection"><p>Inspecting original recorded input and output. Your current draft is retained.</p><button type="button" onClick={returnToDraft}>Return to current draft</button><button type="button" onClick={()=>{if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection)download('biolens-'+kind+'-input.json',input);}}>Export original run input</button></section>}
       <div className="section-title">
         <div>
           <span className="eyebrow">COMPUTATIONAL DESIGN</span>
@@ -330,9 +360,9 @@ export default function OptimizationPanel({
         ))}
       </div>
       <div className="studio-grid">
-        <div className="studio-input">
+        <div className="studio-input"><fieldset className="tool-preparation" hidden={!!currentInspection} disabled={!!currentInspection} style={{border:0,padding:0,margin:0,minWidth:0}}>
           <div className="panel-header">
-            <h3>{tools.find((t) => t[0] === kind)[1]}</h3>
+            <h3>{tools.find((t) => t[0] === draftKind)[1]}</h3>
             <button
               className="text-button"
               disabled={mutationBlocked||busy} onClick={requestExample}
@@ -340,36 +370,36 @@ export default function OptimizationPanel({
               Replace with example
             </button>
           </div>
-          <p>{tools.find((t) => t[0] === kind)[2]}</p>
+          <p>{tools.find((t) => t[0] === draftKind)[2]}</p>
           <section aria-label="Mode preparation checklist"><h4>Review this mode's inputs</h4>
             <p>{preparationPresentation.status==='incomplete'?'Finish an editable JSON object; incomplete text is retained.':'Input presence only — values and biological suitability have not been validated.'}</p>
             <ul>{preparationPresentation.rows.map(row=><li key={row.key}>{row.key}: {row.status}</li>)}</ul>
             <p>{preparationPresentation.guidance}</p><small>{preparationPresentation.scope}</small>
           </section>
-          {['ancestry-classifier','ancestry'].includes(kind)&&<AncestryInputReview kind={kind} input={currentInput}/>}
+          {['ancestry-classifier','ancestry'].includes(draftKind)&&<AncestryInputReview kind={draftKind} input={preparationModel}/>}
           {exampleFailure?.owner===exampleOwner&&<p role="status">{exampleFailure.message}</p>}
           {exampleReview?.owner===exampleOwner&&exampleReview.current()&&workspaceFieldStore.receiptCurrent(exampleReview.receipt)&&<section aria-label="Example replacement review"><h4>Replace current input?</h4>
-            <p>{kind==='ancestry-classifier'?'This is an empty declared-model preparation configuration, not a synthetic person.':'This is a synthetic/demo example, not measured biological data.'} Confirmation replaces the entire current input, including manual/imported fields and unknown JSON. No solver runs.</p>
-            <button type="button" onClick={()=>{if(exampleCurrent()&&exampleSlot.current===exampleReview&&exampleReview.current()&&workspaceFieldStore.receiptCurrent(exampleReview.receipt))download('biolens-'+kind+'-input.json',input);}}>Export input before replacement</button>
+            <p>{draftKind==='ancestry-classifier'?'This is an empty declared-model preparation configuration, not a synthetic person.':'This is a synthetic/demo example, not measured biological data.'} Confirmation replaces the entire current input, including manual/imported fields and unknown JSON. No solver runs.</p>
+            <button type="button" onClick={()=>{if(exampleCurrent()&&exampleSlot.current===exampleReview&&exampleReview.current()&&workspaceFieldStore.receiptCurrent(exampleReview.receipt))download('biolens-'+draftKind+'-input.json',input);}}>Export input before replacement</button>
             <button type="button" onClick={()=>cancelExample(exampleReview)}>Cancel replacement</button>
             <button type="button" onClick={()=>confirmExample(exampleReview)}>Confirm replacement</button>
           </section>}
-          {kind==='ancestry-classifier'&&!readOnly&&<fieldset><legend>Validated genetic ancestry classifier</legend>
+          {draftKind==='ancestry-classifier'&&!readOnly&&<fieldset><legend>Validated genetic ancestry classifier</legend>
             <p>Local categorical reference-group prediction from imported GRCh37 genotypes. Classifier confidence is not ancestry percentages, admixture, ethnicity or genealogy. No external DNA upload; no user training required.</p>
             <p role="status">{classifierError?`Classifier unavailable: ${classifierError}`:classifierMetadata?`${classifierMetadata.model.id} v${classifierMetadata.model.version} · ${classifierMetadata.markers.length} declared GRCh37 markers · minimum 90% complete calls`:'Loading declared classifier metadata…'}</p>
             {currentClassifierRead?.status==='failed'&&<button type="button" onClick={retryClassifierMetadata}>Retry classifier metadata</button>}
             {classifierMetadata&&<small>{classifierMetadata.validationScope} Model SHA256 {classifierMetadata.model.artifactSha256}</small>}
-            <label>Classifier genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{onInputIntent?.();classifierChoice.current++;setAncestrySample(event.target.value);}}><option value="">Choose an imported sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
+            <label>Classifier genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{if(!draftWritable())return;onInputIntent?.();classifierChoice.current++;setAncestrySample(event.target.value);}}><option value="">Choose an imported sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
             <p>{ancestryData.recordCount??ancestryData.records.length} enabled imported genotype records across the imported dataset, not just the viewport. Reference DNA alone cannot establish personal ancestry. Variant-only VCFs without explicit reference-homozygous panel calls may yield UNKNOWN: missing calls are never imputed as zero.</p>
             <p role="status" aria-label="Classifier genotype preparation">{classifierPreparation?.status==='prepared'?`${classifierPreparation.qc.matchedMarkers} allele-aligned markers; ${(classifierPreparation.qc.callRate*100).toFixed(1)}% complete genotype calls.`:classifierPreparation?.reason||'Import GRCh37 VCF and explicitly select a sample.'}</p>
             {!!classifierPreparation?.excluded?.length&&<details><summary>Classifier genotype quality review ({(classifierPreparation.excludedCount??classifierPreparation.excluded.length)} excluded)</summary><ul>{classifierPreparation.excluded.slice(0,10).map((item,index)=><li key={index}>{String(item.id??'unidentified record')}: {item.reason}</li>)}</ul>{classifierPreparation.excluded.length>10&&<p>Preview limited to 10 records. Preparation retains full exclusion counts, reason summaries and an immutable exclusion digest in the compact input.</p>}</details>}
             <button disabled={busy||classifierPreparation?.status!=='prepared'} onClick={useClassifierGenotypes}>Use recognized classifier genotypes</button>
             {classifierReadiness&&<p role="status" aria-label="Classifier run readiness">{classifierReadiness.status==='prepared'?'Exact declared model input prepared. Running remains an explicit action.':classifierReadiness.reason}</p>}
           </fieldset>}
-          {kind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
+          {draftKind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
             <p>{ancestryData.recordCount??ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
-            <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>setAncestrySample(event.target.value)}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
-            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden disabled={readOnly} onChange={event=>{if(!ownsDispatch())return;const pending=importAncestryPanel(event);event.target.value='';return pending;}}/></label>
+            <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{if(draftWritable())setAncestrySample(event.target.value);}}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
+            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden disabled={readOnly} onChange={event=>{if(!draftWritable())return;const pending=importAncestryPanel(event);event.target.value='';return pending;}}/></label>
             <p>{ancestryPanel?`${ancestryPanel.id} v${ancestryPanel.version} · ${ancestryPanel.assembly} · ${ancestryPanel.source}`:'Choose a declared allele-frequency panel. Genome reference DNA alone does not supply personal ancestry.'}</p>
             <details><summary>Reference panel format</summary><pre>{JSON.stringify({schema:'biolens-ancestry-panel/1',id:'your-panel',version:'1',assembly:'hg38',source:'Declared dataset and frequency method',markerPolicy:'Declared independent-marker pruning and QC method',markers:[{id:'marker-1',chrom:'chr1',start:100,reference:'A',alternate:'G'}],populations:[{name:'Population A',frequencies:{'marker-1':0.2}},{name:'Population B',frequencies:{'marker-1':0.8}}]},null,2)}</pre><p>Coordinates are zero-based; frequencies count the declared ALT allele. Use representative, independently pruned markers. The illustrated structure is not a validated reference panel.</p></details>
             {ancestryPreparation&&<p role="status">{ancestryPreparation.input?`${ancestryPreparation.matched.length} matched markers; ${ancestryPreparation.excluded.length} excluded records. Prepared population likelihood, not admixture percentages.`:ancestryPreparation.reason}</p>}
@@ -378,12 +408,12 @@ export default function OptimizationPanel({
             <p>Review the prepared model before running. Automatic recognition does not infer a sample, flip alleles, estimate admixture, or submit a run.</p>
           </fieldset>}
           <p role="status">{binding.status}</p>
-          {kind==='population-crispr'&&!readOnly&&<><p role="status" aria-label="Population compatibility readiness">{binding.populationReadiness?.reason}</p>{isSyntheticPopulation(policyInput?.input)&&<p role="status">Declared synthetic population example: simulated compatibility and scores, not genomic placement or measured efficacy. The full dataset is pinned.</p>}<button disabled={mutationBlocked||busy||binding.preparing} onClick={()=>{if(!mutationBlocked&&!busy&&!binding.preparing)binding.reviewPopulation();}}>Confirm compatibility maps for these exact guides</button></>}
-          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {kind==='population-crispr'&&isSyntheticPopulation(policyInput?.input)?'declared synthetic dataset (not working DNA)':!verifiedSourceForDisplay?'detached scientific dataset; no verified workspace source':`${state.genome} / ${state.chrom}, working revision ${state.sequenceRevision?.id || 'initial'}`}.</small>
+          {draftKind==='population-crispr'&&!readOnly&&<><p role="status" aria-label="Population compatibility readiness">{binding.populationReadiness?.reason}</p>{isSyntheticPopulation(policyInput?.input)&&<p role="status">Declared synthetic population example: simulated compatibility and scores, not genomic placement or measured efficacy. The full dataset is pinned.</p>}<button disabled={mutationBlocked||busy||binding.preparing} onClick={()=>{if(!mutationBlocked&&!busy&&!binding.preparing)binding.reviewPopulation();}}>Confirm compatibility maps for these exact guides</button></>}
+          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {draftKind==='population-crispr'&&isSyntheticPopulation(policyInput?.input)?'declared synthetic dataset (not working DNA)':!verifiedSourceForDisplay?'detached scientific dataset; no verified workspace source':`${state.genome} / ${state.chrom}, working revision ${state.sequenceRevision?.id || 'initial'}`}.</small>
           <div className="inline-actions">
-            <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(!ownsDispatch()||readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
+            <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(!ownsDispatch()||readOnly&&!historicalInputAvailable)return;download('biolens-'+draftKind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
-            <button disabled={readOnly} onClick={() => {if(!ownsDispatch()||readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
+            <button disabled={readOnly} onClick={() => {if(!ownsDispatch()||readOnly||workspaceFieldStore.value(inspectionEntry))return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
             <button onClick={useRegion} disabled={!openSequenceCapability.available}>
               <Dna size={14} /> Use open sequence
             </button>
@@ -395,42 +425,43 @@ export default function OptimizationPanel({
                 accept=".json,application/json"
                 hidden
                 disabled={readOnly}
-                onChange={event=>{if(!ownsDispatch())return;onInputIntent?.();classifierChoice.current++;return importJson(event);}}
+                onChange={event=>{if(!draftWritable())return;onInputIntent?.();classifierChoice.current++;return importJson(event);}}
               />
             </label>
           </div>
           <OptimizerPendingEditsContext.Provider value={pendingEdits.registry}>
-          {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)&&<>
-            <GuidePreparationFields fragmentBuffer={fragmentBuffer} kind={kind} input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
-            <GuideDatasetFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>
+          {['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(draftKind)&&<>
+            <GuidePreparationFields fragmentBuffer={fragmentBuffer} kind={draftKind} input={preparationInput} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>
+            <GuideDatasetFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(preparationInput)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={draftKind} input={preparationInput} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>
           </>}
-          {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields fragmentBuffer={fragmentBuffer} kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
-            sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
-            onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
-          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(kind)&&<OptimizerPreparationFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={kind} input={input} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
-          {kind==='sequencing'&&<SequencingPreparationFields input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
-          {kind==='breeding'&&<BreedingPreparationFields input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
-          {kind==='knockout'&&<KnockoutPathwayFields input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
-          {kind==='metabolic'&&<MetabolicPreparationFields input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
-          {kind==='codon'&&<CodonPreparationFields input={input} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing||inspecting} onChange={updatePreparationInputs}/>}
+          {['primer','multiplex-pcr'].includes(draftKind)&&<PrimerPreparationFields fragmentBuffer={fragmentBuffer} kind={draftKind} input={preparationInput} owner={primerFieldOwner} readOnly={readOnly}
+            sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(preparationInput)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
+            onChange={(text,metadata)=>{if(!draftWritable())return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
+          {['codon','assembly','haplotype','breeding','knockout','metabolic','sequencing','variant-panel','regulatory','motif'].includes(draftKind)&&<OptimizerPreparationFields fragmentBuffer={fragmentBuffer} owner={primerFieldOwner} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(preparationInput)} isPresentationCurrent={binding.isPrimerPresentationCurrent} kind={draftKind} input={preparationInput} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>}
+          {draftKind==='sequencing'&&<SequencingPreparationFields input={preparationInput} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>}
+          {draftKind==='breeding'&&<BreedingPreparationFields input={preparationInput} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>}
+          {draftKind==='knockout'&&<KnockoutPathwayFields input={preparationInput} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>}
+          {draftKind==='metabolic'&&<MetabolicPreparationFields input={preparationInput} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>}
+          {draftKind==='codon'&&<CodonPreparationFields input={preparationInput} owner={primerFieldOwner} userId={annotationUserId} sourceContext={primerSourceContext} inputScope={optimizerInputScope} fragmentBuffer={fragmentBuffer} presentationContext={binding.primerPresentationContext} isPresentationCurrent={binding.isPrimerPresentationCurrent} readOnly={mutationBlocked||busy||binding.preparing} onChange={updatePreparationInputs}/>}
+          </OptimizerPendingEditsContext.Provider>
+          </fieldset>
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>
-          </OptimizerPendingEditsContext.Provider>
           <textarea
-            readOnly={readOnly}
+            readOnly={readOnly||!!currentInspection}
             id="solver-input"
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => {if(!ownsDispatch()||readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(e.target.value);}}
+            onChange={(e) => {if(!ownsDispatch()||readOnly||workspaceFieldStore.value(inspectionEntry))return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(e.target.value);}}
           />
-          {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
+          {readOnly&&<p role="status">{currentInspection?`Historical saved event ${currentInspection.recordId??'identity unavailable'} at revision ${replayRevision??'unknown'}; original recorded input and output.`:historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           {kind==='codon'&&<p role="status" aria-label="Codon optimizer eligibility">{codonEligibility.reason}</p>}
-          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'} onAuthorization={setAuthorization} onError={onError}
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || inspecting || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
-          <OptimizerPendingEditsNotice count={pendingEdits.count} onReturn={()=>pendingEdits.registry.returnToFirst()}/>
-          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='population-crispr'&&!binding.populationReadiness?.ready || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared' || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
+          {!currentInspection&&<OptimizerPendingEditsNotice count={pendingEdits.count} onReturn={()=>pendingEdits.registry.returnToFirst()}/>}
+          <button className="primary run-solver" disabled={inspecting || busy || mutationBlocked || binding.preparing || kind==='codon'&&!codonEligibility.available || kind==='population-crispr'&&!binding.populationReadiness?.ready || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared' || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>
@@ -447,7 +478,7 @@ export default function OptimizationPanel({
               <button
                 title="Export solution"
                 aria-label="Export solution"
-                onClick={() => ownsDispatch() &&
+                onClick={() => ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) &&
                   download(
                     "biolens-" + kind + ".json",
                     JSON.stringify(
@@ -554,7 +585,7 @@ export default function OptimizationPanel({
                 <>
                   <label className="field-label">Optimized sequence</label>
                   <pre className="sequence-result">{result.sequence}</pre>
-                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} isExportCurrent={ownsDispatch} onApply={mutationsAllowed?onApplyProposal:undefined} onCreate={onCreateProposal} onError={onError} />
+                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} isExportCurrent={ownsDisplayedRun} onApply={mutationsAllowed?onApplyProposal:undefined} onCreate={onCreateProposal} onError={onError} />
                 </>
               )}
               {result.hits && (
@@ -620,8 +651,7 @@ export default function OptimizationPanel({
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
           if(!current()||!activeTool.current.matches(owner))return;
           classifierChoice.current++;importJson.invalidate();importAncestryPanel.invalidate();
-          setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,manifest.module==='ancestry-classifier'?0:2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:analysisResultSource(manifest)});
-          setKind(manifest.module);onInspectRun?.(manifest,record.output);
+          if(inspectRecorded({id:record.id,kind:manifest.module,spacing:manifest.module==='ancestry-classifier'?0:2,input:manifest.inputs,result:record.output,manifest}))onInspectRun?.(manifest,record.output);
         }} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
@@ -635,10 +665,7 @@ export default function OptimizationPanel({
               onClick={() => {
                 onInputIntent?.();
                 importJson.invalidate();importAncestryPanel.invalidate();
-                if(readOnly){setKind(a.kind);setWorkspaceToolFields(workspaceId,panelScope,a.kind,{historicalId:a.id});onInspectRun?.(a.manifest||null,a.result);return;}
-                setWorkspaceToolFields(workspaceId,panelScope,a.kind,{inspecting:true,input:JSON.stringify(a.input,null,2),result:a.result,resultInput:a.manifest?.inputs||a.input,runManifest:a.manifest||null,resultSource:a.manifest?.source?{genome:a.manifest.source.assembly,chrom:a.manifest.source.contig,start:a.manifest.source.start0,sequence:a.manifest.source.sequence,reference:a.manifest.source.sequence}:null});
-                setKind(a.kind);
-                onInspectRun?.(a.manifest || null,a.result);
+                if(inspectRecorded({id:a.id,kind:a.kind,input:a.input??a.manifest?.inputs,resultInput:a.manifest?.inputs??a.input,result:a.result,manifest:a.manifest}))onInspectRun?.(a.manifest||null,a.result);
               }}
             >
               {tools.find((t) => t[0] === a.kind)?.[1]}{" "}
