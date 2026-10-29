@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import {sendComputationRunJSON} from './workspace-json-publication.js';
 import {applicationLineage} from '../shared/application-lineage.js';
 import { canonicalInput } from '../shared/analysis-run.js';
 import { observeJobStatus } from './job-history.js';
@@ -147,7 +148,9 @@ export function installComputationPolicyRoutes(app, { authorize, workspace, pers
   });
   app.get('/api/workspaces/:id/computation-runs/:runId', authorize, (req,res)=>{
     const run=workspace(req).computationRuns?.find(item=>item.id===req.params.runId&&item.userId===req.auth.userId);
-    if(!run)reject('Computation run not found.',404);res.json(run);
+    if(!run)reject('Computation run not found.',404);
+    if(req.headers?.['x-biolens-owned-source']==='computation-run-v1')return sendComputationRunJSON(res,run);
+    res.json(run);
   });
   app.post('/api/workspaces/:id/computation-policies', authorize, async (req, res) => {
     if(req.body.mode==='automatic-exact-once'){

@@ -1,6 +1,7 @@
 export const WORKSPACE_SHAPE_HEADER='X-BioLens-Workspace-Shape';
 export const OVERVIEW_SHAPE_HEADER='X-BioLens-Overview-Shape';
 export const ACTION_ACK_SHAPE_HEADER='X-BioLens-Action-Ack-Shape';
+export const COMPUTATION_RUN_SHAPE_HEADER='X-BioLens-Computation-Run-Shape';
 
 // Observe serialized JSON, not arbitrary JS source objects. No recursive parser,
 // semantic validation, depth limit or per-record registry is introduced.
@@ -41,3 +42,5 @@ export function sendWorkspaceJSON(res,value){return sendPublicationJSON(res,valu
 // Metadata for the exact overview envelope; it grants no client READ authority.
 export function sendChromosomeOverviewJSON(res,value){return sendPublicationJSON(res,value,OVERVIEW_SHAPE_HEADER);}
 export function sendActionAckJSON(res,value){return sendPublicationJSON(res,value,ACTION_ACK_SHAPE_HEADER);}
+// Exact original authorized run bytes; this metadata grants no client authority.
+export function sendComputationRunJSON(res,value){return sendPublicationJSON(res,value,COMPUTATION_RUN_SHAPE_HEADER);}
