@@ -1,0 +1,29 @@
+Native root verification, 2026-10-28
+
+Source/build aa157b51. Integrated original weighted haplotype authorf78fc5db;
+also metabolic descriptor03c8225e as523893e1 and additive V5.91 qualification.
+Metabolic reporting/raw/mounted plus population descriptor4files:11PASS,0fail/
+cancel/skip/todo,494.8015ms. Registry wording now matches original weighted
+objective; product coefficient/default/scientific solver unchanged.
+
+Fresh production build PASS26.11s, existing chunk-size warning.
+D:/BioLens-Verification-Archive/audits/v5-undo-interpretation-build-root-20261028.txt
+
+Original three files selected without grep: v5-haplotype-weighted-result,
+v5-owned-load-sources, v5-owned-retained-undo. Real production server3111,
+selected .venv Python, nativeGPU1, diagnostic/preload flags0,1worker,0retry,
+original120s case/20s assertions. BothStudio/Immersive:6PASS22.7s.
+D:/BioLens-Verification-Archive/audits/v5-undo-load-weighted-native-20261028-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-undo-load-weighted-native-20261028-a.log
+
+Weighted haplotype actual HiGHS solve: supplied reads00/01/11,weights7/2/5,
+ploidy2 gives objective2, haplotypes00/11, reconstructed weighted mismatch2.
+Middle read can map to either haplotype; exact original assignment inspected
+and exported without imposing an arbitrary tie ordering. Exact original input,
+native output, completed scenario manifest, ledger/history and unchanged DNA/
+annotations/tracks verified. LOAD and grouped Undo/Redo preserve original native
+scientific state, typed continuation and peer batch contracts in both layouts.
+
+Scoped browser result is not all18-mode numerical/role/physical/AT/human/performance
+acceptance. No classifier run included; intermittent timeout remains unresolved.
+Full138 predates the latest fixes. Whole V5 remains active and incomplete.
