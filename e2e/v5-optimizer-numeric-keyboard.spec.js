@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+
+const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+for(const layout of ['studio','immersive'])test(`${layout}: numeric Enter applies and Escape restores without running science`,async({page})=>{
+  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));
+  const work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED numeric keyboard'}}));
+  await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:'custom',chrom:'keyboard',start:0,sequence:'AACCGG',source:'SIMULATED',tracks:[]}}}).then(json);
+  await page.addInitScript(({actor,id,layout})=>{
+    localStorage.setItem('biolens:hints-dismissed','1');
+    localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));
+    localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
+    localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));
+  },{actor:user.id,id:work.id,layout});
+  let scienceRequests=0;
+  page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/'))scienceRequests++;});
+  await page.goto('/');
+  await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
+  await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');
+  await invokeWorkspaceCommand(page,'Haplotype assembly');
+  const panel=page.locator('section.optimization'),editor=panel.locator('#solver-input');
+  const raw='{ "loci":2,"ploidy":2,"reads":["00","11"],"unknown":900719925474099312345,"duplicate":1,"duplicate":2 }';
+  await editor.fill(raw);
+  const field=panel.locator('[data-optimizer-field="ploidy:ploidy"]');
+  await expect(field).toHaveValue('2');
+  await field.fill('3');
+  await field.press('Escape');
+  await expect(field).toHaveValue('2');
+  await expect(editor).toHaveValue(raw);
+  await field.fill('-');
+  await field.press('Enter');
+  await expect(field).toHaveValue('-');
+  await expect(editor).toHaveValue(raw);
+  await field.press('Escape');
+  await expect(field).toHaveValue('2');
+  await field.fill('3');
+  await field.press('Control+Enter');
+  await expect(editor).toHaveValue(raw);
+  await field.press('Enter');
+  await expect(editor).toHaveValue(raw.replace('"ploidy":2','"ploidy":3'));
+  await expect(field).toHaveValue('3');
+  expect(scienceRequests).toBe(0);
+});

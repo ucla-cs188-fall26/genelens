@@ -1,0 +1,26 @@
+Root MENU10 numeric keyboard integration, 2026-10-28
+
+Integrated a061144e as1b5c9697 and additive V5.92 asdadb16e0.
+Generic staged numeric controls route plainEnter through existing owned validated
+Update; Escape discards only the local numeric draft. Invalid values stay visible;
+composition/modifier/default-prevented/stale/no-draft controls retain original
+paths. Solver/defaults/JSON writer/source/role behavior unchanged.
+
+Five-file numeric/preparation-parent/pending/lossless cohort45PASS,0fail/cancel/
+skip/todo,1371.7229ms.
+D:/BioLens-Verification-Archive/audits/v5-numeric-keyboard-root-20261028.txt
+Fresh build dadb16e0 PASS26.27s, existing chunk-size warning.
+D:/BioLens-Verification-Archive/audits/v5-numeric-keyboard-build-root-20261028.txt
+
+New root browser author v5-optimizer-numeric-keyboard.spec.js exercises actual
+native text input key events in Studio+Immersive. Escape restores committed2;
+invalid '-'Enter retains raw draft; Ctrl+Enter leaves JSON unchanged; plainEnter
+updates ploidy2->3 losslessly retaining hugeinteger and duplicatekeys. Zero
+optimizer POSTs. Real production server3111/nativeGPU/selectedPython,1worker,
+0retry,original120s/20s deadlines,diagnostics0.2PASS6.8s.
+D:/BioLens-Verification-Archive/audits/v5-numeric-keyboard-native-20261028-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-numeric-keyboard-native-20261028-a.log
+
+This generic-input/browser scope does not establish physical IME/device/AT,
+specialized field completeness, current full-suite or whole V5 acceptance.
+Composed recorded-run draft preservation and classifier reliability stay open.
