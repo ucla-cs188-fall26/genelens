@@ -1,0 +1,40 @@
+R02 / MENU10 additive sequencing numeric draft - qualified implementation addendum
+2026-10-29; isolated base 9c629109. Original specification and menu audit unchanged.
+
+Only "New additive minimum expected observations" is extended here. Enter validates
+its raw candidate against the existing original append-membership validator (known
+selected variant, explicit finite number >=0, fractional values allowed), discards
+the proposed scientific JSON, and remembers the candidate locally. Escape restores
+the last locally prepared or actually acknowledged candidate for that variant,
+or an empty draft. It never infers zero, observations, or a default.
+
+Explicit "Append additive expected-coverage assertion" still accepts valid direct
+raw input without Enter. It uses the original helper to append a separate targets
+assertion, preserving requiredCoverage/coverage precedence, duplicate occurrences,
+unknown bytes and the original lossless serialization. No optimizer, DNA edit,
+scientific formula, endpoint or default changes are introduced.
+
+Applied-baseline promotion and submitted-raw cleanup require the real private
+fragment's original-writer ACK token, current input/source/actor receipts and exact
+submitted form record. A newer raw/prepared/sibling form wins over a late ACK.
+External identical text cannot acknowledge a pending submission. Standalone
+nonfragment use supports local preparation/restoration; applied ACK promotion is
+intentionally available only through the original private fragment integration.
+Owned keys reject modifiers, composition/229, descendant targets, retired handlers,
+source/actor/readonly changes and pre-React raw/selection replacement. Composition
+ownership includes actual inputScope.owner; no reusable cross-owner permit.
+
+Evidence: tests/sequencing-preparation-fields-mounted.test.js uses real component,
+private field, binding and fragment hooks with a controlled mounted host. It covers
+original selected probability/weight/assertion updates, duplicate/alias precedence,
+local preparation/restoration, fractional/bounds failures, direct Append, delayed
+ACK, refused writer, newer drafts, external matching text, IME/modifiers, source ABA,
+readonly/actor retirement, and pre-React raw/variant selection. This is not native
+browser focus, physical IME, device, AT, performance or whole-V5 gate closure.
+
+True RED: missing key handler 1 FAIL (1372.7356 ms) before source change.
+First GREEN: selected local preparation case 1 PASS (377.2597 ms).
+Second true RED: held Enter after pre-React variant selection restored v over w
+(1 FAIL, 424.04 ms); exact live fragment-record guard fixes it (1 PASS,394.3951 ms).
+Final focused mounted file: 15 PASS / 0 FAIL / no skips,1323.5644 ms.
+No build/browser/full/Python inference experiments were run for this packet.
