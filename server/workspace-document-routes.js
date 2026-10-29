@@ -131,6 +131,6 @@ app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
   }
   const w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
   w.initial = { ...structuredClone(source.state), name: w.state.name, versionBookmarks: [] }; w.state = structuredClone(w.initial);
-  w.parentProject = { id: source.id, revision: source.revision };const ack=captureWorkspaceAck(w,data);await save({ workspaceIds: [w.id] });res.status(201).json(ack);
+  w.parentProject = { id: source.id, revision: source.revision };const ack=captureWorkspaceAck(w,data);await save({ workspaceIds: [w.id] });if(req.headers?.['x-biolens-owned-source']==='copy-v1')sendWorkspaceJSON(res.status(201),ack);else res.status(201).json(ack);
 });
 }

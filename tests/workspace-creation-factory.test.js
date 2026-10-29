@@ -1,5 +1,6 @@
 import test from 'node:test';
 import {EventEmitter} from 'node:events';
+import {installWorkspaceImportRoutes} from '../server/workspace-document-routes.js';
 import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-routes.js';
 import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
 import assert from 'node:assert/strict';
@@ -80,4 +81,20 @@ for(const mode of ['current','proposal','simulation','dismiss','focus','actor','
   if(saved.events.length)assert.equal(saved.state.sequence,'ACGT');if(mode==='simulation'){assert.equal(saved.state.tracks[0].features.length,5001);assert.equal(f.input.workRef.current.state.tracks[0].features[5000].unknown.hash,'RAW_CHILD_5000');assert.equal(Object.isFrozen(f.input.workRef.current.state.tracks[0].features[5000].unknown),true);}
   assert.equal(f.input.documentSubmissionRef.current,null);if(['current','proposal','simulation'].includes(mode)){assert.ok(controller.readSupport(f.input.workRef.current));assert.equal(f.requests.length,0,'all original creation phase responses use native producers');controller.retire();}assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
  }finally{releaseHeaders();releaseEvent();controller.retire();globalThis.fetch=originalFetch;}
+});
+
+for(const mode of ['current','dismiss','logout'])test('actual native viewer COPY '+mode+' retains exact latest server provenance and independent source identity',async()=>{
+ const f=fixture(),source=f.input.workRef.current;source.owner='other';source.members=['other','u'];source.roles={other:'owner',u:'viewer'};source.revision=7;source.state.versionBookmarks=[{id:'original-bookmark'}];source.state.tracks=[{id:'source-track',features:Array.from({length:5001},(_,i)=>({id:'gene-'+i,unknown:{hash:'ORIGINAL_COPY_'+i}}))}];
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},controller=createWorkspacePublicationController({authRef,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()}),originalFetch=globalThis.fetch,routes=[];controller.bindGovernor(governor);
+ let saved=false,born,seen,release;const started=new Promise(resolve=>seen=resolve),hold=new Promise(resolve=>release=resolve);
+ installWorkspaceImportRoutes({post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},workspace:()=>source,data:w=>w,save:async()=>{saved=true;},newWorkspace:(user,name)=>({id:'native-copy',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state:{...initialState(),name},events:[],revision:0})});
+ const publicationOwner={captureDocumentFunding:()=>controller.captureDocumentFunding(),discardReads:scope=>controller.discardReads(scope),readDocumentCopy:async(...args)=>{born=await controller.readDocumentCopy(...args);return born;}},baseAccept=f.input.accept;
+ try{
+  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/workspaces/A/copy');assert.deepEqual(JSON.parse(options.body),{});assert.equal(options.headers['X-BioLens-Owned-Source'],'copy-v1');seen();await hold;const req={params:{id:'A'},auth:{userId:'u',user:{id:'u'}},headers:{'x-biolens-owned-source':'copy-v1'},body:JSON.parse(options.body)},res=serializedWorkspaceResponse({statusCode:200,status(code){this.statusCode=code;return this;}});source.revision=9;await routes.find(r=>r.path.endsWith('/copy')).handlers.at(-1)(req,res);return new Response(res.wireBody,{status:res.statusCode,headers:Object.fromEntries(res.headers)});};
+  const pending=f.create({publicationOwner,accept:value=>{const token=controller.prepareAccept(value);assert.ok(token);baseAccept(value);assert.equal(token.commit(),true);}}).copyDocument();await started;if(mode==='dismiss')f.session.intent();if(mode==='logout')authRef.current={phase:'pending',userId:null};controller.reconcilePendingActions();release();await pending;
+  assert.equal(saved,true);assert.equal(f.requests.length,0);assert.equal(f.calls.some(row=>row[0]==='accept'),mode==='current');assert.equal(source.state.versionBookmarks.length,1);
+  if(mode==='current'){assert.deepEqual(born.parentProject,{id:'A',revision:9});assert.equal(born.owner,'u');assert.equal(born.state.tracks[0].features.length,5001);assert.equal(born.state.tracks[0].features[5000].unknown.hash,'ORIGINAL_COPY_5000');assert.deepEqual(born.state.versionBookmarks,[]);assert.ok(controller.readSupport(born));}
+  if(mode==='dismiss'){assert.ok(born);assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.equal(f.input.workRef.current,source);}
+ }finally{release();controller.retire();globalThis.fetch=originalFetch;}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });

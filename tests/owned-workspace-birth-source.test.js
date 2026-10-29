@@ -6,7 +6,7 @@ import {createWorkspacePublicationController} from '../src/workspace-publication
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {initialState} from '../shared/model.js';
-import {installWorkspaceCollectionRoutes} from '../server/workspace-document-routes.js';
+import {installWorkspaceCollectionRoutes,installWorkspaceImportRoutes} from '../server/workspace-document-routes.js';
 import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {readOwnedWorkspaceTrack} from '../src/owned-workspace-publication.js';
@@ -83,6 +83,26 @@ for(const mode of ['focus','logout'])test('original durable child '+mode+' under
   publish=false;++loadRef.current;if(mode==='logout')authRef.current={phase:'pending',userId:null};controller.reconcilePendingActions();if(mode==='logout')await assert.rejects(pending,{name:'AbortError'});blocker.release();blocker.finish();blocker=null;
   if(mode==='focus'){const ack=await pending;assert.equal(ack.workspace.state.sequence,'ACGT');assert.equal(ack.event.id,request.id);assert.equal(controller.hasCandidate(ack.workspace),false);assert.equal(controller.prepareAccept(ack.workspace),null);await assert.rejects(controller.readWorkspaceAction(ack.workspace,{id:'unowned-edit',revision:1,type:'edit',compact:true,payload:{start:0,end:1,sequence:'T'}},{isCurrent:()=>true}),{name:'UnpreparableInputError'});}
   assert.equal(saved.events.length,1);assert.equal(posts,2);controller.discardReads(funding);assert.equal(workRef.current,null);
+ }finally{release();blocker?.release();blocker?.finish();sibling.dispose();controller.retire();globalThis.fetch=original;}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});
+
+test('actual original COPY new identity full response supplies census after save',async()=>{
+ const state={...initialState(),versionBookmarks:[{id:'saved-bookmark'}]},source={id:'source',revision:7,state},routes=[];let saved=false;
+ installWorkspaceImportRoutes({post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},workspace:()=>source,save:async()=>{saved=true;},newWorkspace:(user,name)=>({id:'native-copy',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state:{...initialState(),name},events:[],revision:0}),data:w=>w});
+ const req={params:{id:'source'},auth:{userId:'u',user:{id:'u'}},headers:{'x-biolens-owned-source':'copy-v1'},body:{}},res=serializedWorkspaceResponse({status(){return this;},json(value){this.wireBody=JSON.stringify(value);this.body=value;return this;}});await routes.find(r=>r.path.endsWith('/copy')).handlers.at(-1)(req,res);assert.equal(saved,true);assert.ok(res.headers.get('x-biolens-workspace-shape'),'original COPY response needs its native full-body census');assert.deepEqual(res.body.parentProject,{id:'source',revision:7});assert.deepEqual(res.body.state.versionBookmarks,[]);assert.equal(source.state.versionBookmarks.length,1);
+});
+
+for(const mode of ['pressure','logout','wrong-parent','wrong-owner'])test('native COPY '+mode+' qualifies original source and unknown response allocation',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},source={id:'source',owner:'other',members:['other','u'],roles:{other:'owner',u:'viewer'},revision:7},workRef={current:source},loadRef={current:0},controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence,schedule:()=>Promise.resolve()}),original=globalThis.fetch,sibling=createGovernedEvidenceResourceLedger({governor,actorId:'other',sessionToken:{},isCurrent:()=>true,capacity:policy.aggregate.capacity,foregroundReserve:policy.aggregate.foregroundReserve});controller.bindGovernor(governor);
+ const state=initialState(),text=JSON.stringify({id:'native-copy',owner:mode==='wrong-owner'?'other':'u',members:['u'],roles:{u:'owner'},initial:state,state,events:[],revision:0,parentProject:{id:mode==='wrong-parent'?'wrong':'source',revision:9}}),response=new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});let seen,release,blocker,publish=true,posts=0;const headers=new Promise(resolve=>seen=resolve),hold=new Promise(resolve=>release=resolve),funding=controller.captureDocumentFunding();
+ try{
+  globalThis.fetch=async(url,options)=>{posts++;assert.equal(url,'/api/workspaces/source/copy');assert.equal(options.headers['X-BioLens-Owned-Source'],'copy-v1');seen();await hold;return response;};await assert.rejects(controller.readDocumentCopy(structuredClone(source),{},{isCurrent:funding,canPublish:()=>publish}),{name:'UnpreparableInputError'});assert.equal(posts,0);
+  const pending=controller.readDocumentCopy(source,{},{isCurrent:funding,canPublish:()=>publish});await headers;
+  if(mode==='pressure'||mode==='logout'){const aggregate=governor.diagnostics();blocker=sibling.request({key:sibling.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:0,retainedBytes:aggregate.capacity.retainedBytes-aggregate.used.retainedBytes,rowSlots:0,keySlots:0}});await blocker.ready;}
+  release();if(blocker){for(let i=0;i<80;i++)await Promise.resolve();assert.equal(response.bodyUsed,false);publish=false;++loadRef.current;if(mode==='logout')authRef.current={phase:'pending',userId:null};controller.reconcilePendingActions();if(mode==='logout')await assert.rejects(pending,{name:'AbortError'});blocker.release();blocker.finish();blocker=null;}
+  if(mode==='pressure'){const copy=await pending;assert.deepEqual(copy.parentProject,{id:'source',revision:9});assert.equal(controller.hasCandidate(copy),false);assert.equal(controller.prepareAccept(copy),null);await assert.rejects(controller.readDocumentAction(copy,{id:'not-create-lineage',revision:0,type:'load',payload:{}},{isCurrent:funding}),{name:'UnpreparableInputError'});assert.equal(posts,1);controller.discardReads(funding);}
+  else if(mode!=='logout')await assert.rejects(pending,{name:'UnpreparableInputError'});assert.equal(workRef.current,source);
  }finally{release();blocker?.release();blocker?.finish();sibling.dispose();controller.retire();globalThis.fetch=original;}
  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });
