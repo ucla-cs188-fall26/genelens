@@ -77,3 +77,11 @@ for(const origin of ['legacy','foreign'])test('actual '+origin+' saved member co
   if(origin==='legacy'){assert.equal(b.value.manifest,null);assert.equal(b.value.result,null);}else assert.equal(b.value.manifest.workspaceId,'B');
  }finally{f.close();}
 });
+
+test('failed typed candidate construction refunds only its own source/control holds and retains prior exact selection',async()=>{
+ const f=await fixture();let rejected;try{const a=await f.candidate('A'),current=f.stage(a.candidate).commit(),before={...f.governor.diagnostics().used};
+  rejected=await prepareOwnedSavedRunSession(f.work.state.analyses[0],f.work,{scope:f.scope,owner:Object.freeze({id:'rejected'}),isCurrent:()=>true});
+  await assert.rejects(prepareOwnedRecordedInspectionCandidate(rejected.value,{scope:f.scope,isCurrent:()=>false}),{name:'AbortError'});rejected.release();rejected=null;
+  assert.deepEqual(f.governor.diagnostics().used,before);assert.equal(store.recordedSelection(),current.selection);assert.equal(store.value(f.entry),a.value);
+ }finally{rejected?.release();f.close();}
+});

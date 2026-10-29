@@ -1,0 +1,59 @@
+﻿V5.116 PROPOSAL: independent canonical consumers and legacy inspection truth
+2026-10-29. Additive only. Original V5 experience specification, menu audit,
+26 families, 18 modes and AC01-25 remain unchanged and authoritative.
+These are unactivated source/store foundations, not original UI acceptance.
+
+Original obligations
+S15 original saved/historical results, artifacts, Return and working camera;
+IMM05 private raw drafts; OWNER01 actor/session/workspace identity; LOAD05
+protected originals; LOAD12 exact ownership/accounting; LOAD13 cancellation.
+Original roles, model/algorithm semantics, source certification, caps, eviction
+rules and every original physical/AT/performance obligation remain binding.
+
+Independent canonical consumers
+The initial typed stage retained one store capture. Actual native-backed tests
+on exact c66458e0 proved that releasing App selection, or replacing it from the
+other panel, refunded data while the original panel entry still retained it:
+0 PASS / 2 FAIL, 290.6112ms. Correction 2a8a2acf funds bounded separate canonical
+App and panel consumers of the same admitted immutable backing. App pointer
+cleanup releases only its consumer. Return, actual entry replacement, eviction
+or actor retirement clears the canonical panel alias before releasing that exact
+entry's consumer. Cross-panel replacement keeps the previous panel funded.
+Actor retirement clears both canonical aliases before captured releases.
+
+These are canonical-store holds, not substitutes for actual renderer lifetimes.
+The future publisher must capture independent actual panel/App/scene consumers
+BEFORE notification, keep prior rendered output funded while React replaces it,
+and release each only after its real cleanup ACK. No React batching or setter
+call is claimed to prove that cleanup. Current App/panels are not activated.
+
+Legacy and foreign-manifest truth
+Actual native rows without manifest/ID and with failed/null output remain valid
+panel inspection records. Their workspace comes from the exact typed source:
+actual native/historical workspace body; original PRIVATE record; or validated
+native recovered request body. It is not inferred from caller owner metadata or
+from an absent/foreign manifest. The original onInspectRun(null, result) and
+foreign-workspace manifest are App NO-OPs: panel inspection changes, while prior
+App selection and its funding remain intact. A same-workspace nonnull manifest,
+including failed/nonspatial data, retains its original replacement semantics.
+No native identity is granted to a PRIVATE origin, DTO, clone or equal scope.
+
+Actual legacy/foreign positive tests failed 0 PASS / 2 FAIL, 188.5442ms before
+b0a8dccc. They now commit the exact original input/result/manifest, including
+null and foreign manifest identity, without replacing prior App selection.
+Failed candidate construction clears descriptor, candidate predicate, value and
+source aliases before refund; its failure retains the previous exact selection.
+The exact four files recorded-inspection-publication-store.test.js,
+recorded-run-purpose-native.test.js, private-working-history.test.js and
+recorded-run-derivatives.test.js passed 49 tests, zero failures/skips/cancellations,
+347.0531ms. This is constructor/store evidence, not browser or heap certification.
+
+Remaining original work
+Actual atomic Saved/Recovered/history/PRIVATE/session publisher, all six positive
+App/panel journeys, awaited callback ownership, quiet local waiting/refusal UX,
+PRIVATE kind handoff, real previous-render ACKs, live resultLayers/SequenceProposal
+state admission, original snapshot focus/close, exact downloads and completion
+boundaries remain required. Getter clearing does not establish whole-heap or
+physical-device bounds. Descriptor closure retention, native clone/string work,
+LOAD04/17, GPU, AT and all other original family gates keep their own evidence
+requirements. Nothing in this proposal narrows or declares the original goal done.
