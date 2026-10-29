@@ -17,7 +17,7 @@ async function fixture(){
  const sessions=[],candidates=[],stages=[],entries=[];
  try{const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const work=await api('/workspaces/A',undefined,{workspacePublication:cap}),adopt=owner.prepareAccept(work);workRef.current=work;assert.equal(adopt.commit(),true);owner.finishRead(cap);cap=null;
  const entry=store.acquire('A','optimization','recordInspection',null);entries.push(entry);
- const f={entry,store,scope,governor,work,async candidate(id,options={}){const session=await prepareOwnedSavedRunSession(options.research?work.state.researchRuns[0]:work.state.analyses[0],work,{scope,owner:Object.freeze({id}),isCurrent:()=>true});sessions.push(session);const candidate=await prepareOwnedRecordedInspectionCandidate(session.value,{scope,isCurrent:()=>true,...options});candidates.push(candidate);return {candidate,value:session.value,session};},stage(candidate,target=entry){if(!entries.includes(target))entries.push(target);const stage=store.prepareRecordedInspection(target,candidate.token,store.receipt(target));if(stage)stages.push(stage);return stage;},close(){const selection=store.recordedSelection();if(selection)store.releaseRecordedSelection(selection);for(const stage of stages)stage.cancel();for(const entry of entries)store.releaseTransient(entry,store.value(entry));for(const candidate of candidates)candidate.release();for(const session of sessions)session.release();store.activateActor(null);owner.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}};return f;
+ const f={entry,store,scope,governor,work,owner,async candidate(id,options={}){const session=await prepareOwnedSavedRunSession(options.research?work.state.researchRuns[0]:work.state.analyses[0],work,{scope,owner:Object.freeze({id}),isCurrent:()=>true});sessions.push(session);const candidate=await prepareOwnedRecordedInspectionCandidate(session.value,{scope,isCurrent:()=>true,...options});candidates.push(candidate);return {candidate,value:session.value,session};},stage(candidate,target=entry){if(!entries.includes(target))entries.push(target);const stage=store.prepareRecordedInspection(target,candidate.token,store.receipt(target));if(stage)stages.push(stage);return stage;},close(){const selection=store.recordedSelection();if(selection)store.releaseRecordedSelection(selection);for(const stage of stages)stage.cancel();for(const entry of entries)store.releaseTransient(entry,store.value(entry));for(const candidate of candidates)candidate.release();for(const session of sessions)session.release();store.activateActor(null);owner.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}};return f;
  }catch(error){if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=previous;throw error;}
 }
 
@@ -51,5 +51,21 @@ test('typed candidate requires exact scope and immutable owner metadata without 
 test('pending candidate cancellation preserves prior committed output and keeps capture funded until its exact cleanup',async()=>{
  const f=await fixture();try{const a=await f.candidate('A'),current=f.stage(a.candidate).commit(),b=await f.candidate('B'),pending=f.stage(b.candidate);b.candidate.release();
   const held=f.governor.diagnostics().used.retainedBytes;assert.equal(pending.commit(),null);assert.ok(f.governor.diagnostics().used.retainedBytes<held);assert.equal(store.recordedSelection(),current.selection);assert.equal(store.value(f.entry),a.value);
+ }finally{f.close();}
+});
+
+test('App selection cleanup cannot refund a still-canonical independent panel consumer',async()=>{
+ const f=await fixture();try{const a=await f.candidate('A'),committed=f.stage(a.candidate).commit();a.session.completePublication();a.candidate.release();a.session.release();
+  assert.equal(store.releaseRecordedSelection(committed.selection),true);assert.equal(store.value(f.entry),a.value);
+  f.owner.retire();f.governor.dispose();assert.ok(f.governor.diagnostics().used.retainedBytes>0,'panel alias retains its independent original backing after App cleanup and parent disposal');
+  store.releaseTransient(f.entry,a.value);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{f.close();}
+});
+
+test('cross-panel App replacement retains both exact panel backings until their separate cleanup ACKs',async()=>{
+ const f=await fixture();try{const a=await f.candidate('A');f.stage(a.candidate).commit();const b=await f.candidate('B',{research:true}),other=store.acquire('A','research','recordInspection',null),current=f.stage(b.candidate,other).commit();
+  for(const item of [a,b]){item.session.completePublication();item.candidate.release();item.session.release();}
+  store.releaseRecordedSelection(current.selection);f.owner.retire();f.governor.dispose();const both=f.governor.diagnostics().used.retainedBytes;assert.ok(both>0);assert.equal(store.value(f.entry),a.value);assert.equal(store.value(other),b.value);
+  store.releaseTransient(f.entry,a.value);assert.ok(f.governor.diagnostics().used.retainedBytes>0);assert.ok(f.governor.diagnostics().used.retainedBytes<both);store.releaseTransient(other,b.value);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{f.close();}
 });

@@ -15,6 +15,8 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   let actor=null,epoch=0;
   const actorListeners=new Set(),inputObservers=new Map();
   const recordedSelectionListeners=new Set();let recordedSelection=null,recordedSelectionLease=null,recordedSelectionRevision=Object.freeze({});
+  const recordedPanelLeases=new Map();
+  function releaseRecordedPanel(entry){const lease=recordedPanelLeases.get(entry);recordedPanelLeases.delete(entry);lease?.release();}
   function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(!group||!entry.persist&&entry.draftIntent!=='user-edit')return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
   const legacyCaptures=new WeakMap();
   const receiptStates=new WeakMap(),receipts=new WeakMap();
@@ -42,7 +44,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     const groups=new Set([...fields.values()].filter(active).map(entry=>entry.group));
     let bytes=[...fields.values()].reduce((sum,entry)=>sum+entry.bytes,0);
     const candidates=[...fields.values()].filter(entry=>entry!==exempt&&!entry.listeners.size&&!entry.storageError&&!groups.has(entry.group)).sort((a,b)=>a.touched-b.touched);
-    for(const entry of candidates){if(fields.size<=maxEntries&&bytes<=maxBytes)break;fields.delete(entry.key);bytes-=entry.bytes;}
+    for(const entry of candidates){if(fields.size<=maxEntries&&bytes<=maxBytes)break;fields.delete(entry.key);bytes-=entry.bytes;if(recordedPanelLeases.has(entry)){entry.value=null;entry.bytes=weight(null);releaseRecordedPanel(entry);}}
     const nextPressure=fields.size>maxEntries||bytes>maxBytes,retained=new Set([...fields.values()].map(entry=>entry.workspaceId));
     for(const id of statuses.keys())if(!retained.has(id)&&!statusListeners.get(id)?.size)statuses.delete(id);
     if(nextPressure!==pressure){pressure=nextPressure;for(const id of new Set([...retained,...statusListeners.keys()]))queueMicrotask(()=>refreshStatus(id));}
@@ -123,6 +125,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     else if(origin==='derived')entry.draftIntent=entry.draftIntent==='user-edit'?'user-edit':entry.draftIntent==='automatic'||entry.draftIntent===undefined&&!entry.saved?'automatic':entry.draftIntent??'unclassified';
     else if(!Object.is(previous,entry.value)&&['user-edit','automatic'].includes(entry.draftIntent))entry.draftIntent='unclassified';
     entry.bytes=entryWeight(entry);entry.touched=++serial;
+    if(previous!==entry.value)releaseRecordedPanel(entry);
     persist(entry);publishInput(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
     return token;
   }
@@ -140,14 +143,17 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     const bytes=weight(value);if(!valid()){clear();return null;}
     return Object.freeze({cancel:clear,commit(){
       if(!pending||!valid()||!lease.commit()||!valid()){clear();return null;}
-      const target=entry;rotateReceipt(target);const receipt=receiptStates.get(target).token;
+      const panelLease=lease.capturePanel();if(!panelLease||!valid()){panelLease?.release();clear();return null;}
+      const target=entry,previousPanelLease=recordedPanelLeases.get(target);rotateReceipt(target);const receipt=receiptStates.get(target).token;
       target.value=value;target.bytes=bytes;target.touched=++serial;
+      recordedPanelLeases.set(target,panelLease);
       const selection=Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt});
       const previousLease=recordedSelectionLease;recordedSelectionLease=lease;lease=null;
       recordedSelection=selection;recordedSelectionRevision=Object.freeze({});clear();
       // Reentrant subscribers can supersede this commit. Every subscriber reads
       // the same canonical state; a returned receipt is not a currency promise.
       let notificationError=null;
+      try{previousPanelLease?.release();}catch(error){notificationError=error;}
       try{previousLease?.release();}catch(error){notificationError=error;}
       for(const listener of [...target.listeners,...recordedSelectionListeners])try{listener();}catch(error){notificationError??=error;}
       sweep(target);
@@ -161,7 +167,10 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       if(next!==null&&(typeof next!=='string'||!next))throw new Error('A verified actor identity is required.');
       if(actor===next)return;
       actor=next;epoch++;
-      recordedSelection=null;recordedSelectionRevision=Object.freeze({});const previousLease=recordedSelectionLease;recordedSelectionLease=null;previousLease?.release();
+      recordedSelection=null;recordedSelectionRevision=Object.freeze({});const previousLease=recordedSelectionLease;recordedSelectionLease=null;
+      for(const entry of recordedPanelLeases.keys()){entry.value=null;entry.bytes=weight(null);}
+      for(const entry of [...recordedPanelLeases.keys()])releaseRecordedPanel(entry);
+      previousLease?.release();
       for(const entry of fields.values())entry.listeners.clear();
       statuses.clear();statusListeners.clear();inputObservers.clear();
       for(const listener of [...actorListeners])listener();
@@ -194,6 +203,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     releaseTransient(entry,expected){
       if(!entry||entry.persist||fields.get(entry.key)!==entry||entry.value!==expected)return false;
       entry.value=null;entry.bytes=weight(null);rotateReceipt(entry);
+      releaseRecordedPanel(entry);
       if(current(entry))for(const listener of [...entry.listeners])listener();
       sweep(entry);refreshStatus(entry.workspaceId);return true;
     },
