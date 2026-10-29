@@ -1,0 +1,27 @@
+Root document workflow integration, 2026-10-28
+
+Integrated a6f552ef as 2af2435b and 18ca85d4 as 66b2bc96.
+Conflict resolution retained the existing savedRegionOriginal argument and
+copySavedAnnotationRegion command, adding only publicationOwner injection.
+The reviewed App delta contains that single injection; Canvas callbacks unchanged.
+
+Original authorized CREATE -> LOAD -> VIEW -> analysis phases remain durable
+when presentation changes. Funding uses the original actor/session lifetime;
+source publication separately requires original workspace/generation/modal intent.
+Only the actual native CREATE response can establish this uncommitted lineage.
+Each full native child replaces the prior response before its borrow is released.
+Bulk creation releases the completed prior document before the next CREATE.
+No arbitrary DTO registration or replacement GET was added.
+
+11-file original source/auth/route/document cohort: 150 PASS, 0 fail/cancel/skip/todo,
+1692.8032 ms. Full output:
+D:/BioLens-Verification-Archive/audits/v5-document-birth-lineage-root-20261028.txt
+
+Reviewed App source pin advanced to 8399ee3a79371ad12d886abc3c484517d578d2ff.
+Original canvas-bridge-lifecycle-mounted.test.js: 6 PASS, 0 fail/cancel/skip/todo,
+2635.7649 ms. Other source pins unchanged.
+
+Evidence is focused Node verification, not current native-browser/full-suite
+or complete V5 acceptance. Pending other workspace producer integrations,
+private draft inspection lifetime, classifier timeout, and original physical,
+accessibility, human, science and performance gates remain open.
