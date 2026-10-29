@@ -30,7 +30,7 @@ export const OWNED_WORKSPACE_ACTION_TYPES=freeze(Object.keys(actions));
 export function ownedWorkspaceActionProtocol(type){return typeof type==='string'&&has(actions,type)?actions[type]:null;}
 export function ownedWorkspaceActionHeader(header){return typeof header==='string'&&has(headers,header)?headers[header]:null;}
 
-// Committed server history may contain grouped inverse batches. This read-only
+// Committed server history includes inverse batches and conflict resolutions. Read-only
 // declaration never admits a client batch mutation through /events.
-const batchEvent=freeze({type:'batch',mode:'workspace'});
-export function ownedWorkspaceEventProtocol(type){return type==='batch'?batchEvent:ownedWorkspaceActionProtocol(type);}
+const batchEvent=freeze({type:'batch',mode:'workspace'}),conflictResolutionEvent=freeze({type:'conflictResolution',mode:'workspace'});
+export function ownedWorkspaceEventProtocol(type){return type==='batch'?batchEvent:type==='conflictResolution'?conflictResolutionEvent:ownedWorkspaceActionProtocol(type);}
