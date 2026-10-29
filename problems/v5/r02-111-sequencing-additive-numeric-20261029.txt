@@ -45,3 +45,14 @@ at every component change() entry, including identity/sibling inputs, before que
 the original local draft update. The production exact fragment-record guard remains.
 Final focused file including standalone sibling/variant negative:16 PASS,0 FAIL/no
 skips,1301.135 ms. This adds no standalone ACK inference or controlled-input carry.
+
+Peer-discovered standalone sibling restore path: restoreNumeric() called save()
+directly. Actual no-fragment sibling Escape followed by held additive Enter before
+React restored stale '-' over the sibling's restored blank (1 FAIL,419.8991 ms).
+Both component save() and change() now retire additive intent before invoking the
+original structured-draft delegates. Audited every component local mutation:
+raw/identity/paging change(), selected-row restore save(), validator-error save(),
+local prepare/restore save/change, and exact ACK cleanup save(). All use these two
+fences; no direct local setters or fragment writes bypass them. Original publisher
+and validation helpers remain untouched. Final original+new mounted file17PASS,
+0FAIL/no skip/cancel/todo1341.4648ms. This supersedes the prior final16 count.
