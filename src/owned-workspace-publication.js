@@ -13,7 +13,7 @@ const weakSetHas=WeakSet.prototype.has,weakSetAdd=WeakSet.prototype.add;
 const apply=Reflect.apply,bodyOf=own(Response.prototype,'body').get,getReader=ReadableStream.prototype.getReader,read=ReadableStreamDefaultReader.prototype.read,cancel=ReadableStreamDefaultReader.prototype.cancel,cancelStream=ReadableStream.prototype.cancel,unlock=ReadableStreamDefaultReader.prototype.releaseLock;
 const retainedUndoAction=action=>['retained-undo-post','native-current-retained-undo-post'].includes(action?.nativeOrigin);
 const eventReadAction=action=>action?.nativeOrigin==='committed-event-get'||action?.nativeOrigin==='committed-next-event-get';
-const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap();
+const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap(),scopeOwners=new WeakMap();
 const abort=()=>new DOMException('Workspace source publication retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Owned workspace publication is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Workspace source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
@@ -68,6 +68,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
  const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null,noticeControls:new Set(),runPurposes:new Set()};
+ scopeOwners.set(scope,state);
  let authContinuityLease=null;
  function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);releaseBacking(record.annotationBacking);for(const row of record.freeformBackings??[])releaseBranch(row);if(record.backing)releaseBacking(record.backing);else record.pin.release();for(const field of branchFields)releaseBranch(record.branchBackings?.[field]);releaseMetadataBackings(record.metadataBackings);record.wrapperPin?.release();record.metadata.release();record.followingPin?.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cachePin=null;}
  function captureAuthContinuity(workspace){
@@ -454,6 +455,18 @@ export function readOwnedWorkspacePublication(workspace,scope){
  }});
 }
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
+// Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
+// It exposes no workspace/result/DNA and grants no native source identity. Its
+// actual owner refs and publication retirement detect workspace/actor ABA;
+// callers cannot replace those checks with an isCurrent callback.
+export function readOwnedPrivateRunConsumerOwner(scope,workspaceId){
+ const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
+ if(!owner||owner.scope!==scope||typeof workspaceId!=='string')return null;
+ {const record=owner.current;if(!record||record.workspace?.id!==workspaceId||!(recordCurrent(record)||privateWorkingRecordCurrent(record)))return null;}
+ const controller=new AbortController();let released=false;const stop=()=>controller.abort(),purpose={workspaceId,stop};owner.runPurposes.add(purpose);
+ const current=()=>{if(released||controller.signal.aborted)return false;let ready=false;try{const work=owner.workRef.current;ready=owner.authCurrent()&&work?.id===workspaceId&&workspaceHasMember(work,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.workRef.current?.id===workspaceId;}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
+ return freeze({retirementSignal:controller.signal,isCurrent:current,release(){if(released)return;released=true;controller.abort();owner.runPurposes.delete(purpose);}});
+}
 // Acquisition is strict/current-native. Once acquired, immutable original run
 // backing has its OWN actor/workspace purpose lifetime: a newer VIEW/head does
 // not revoke a selected original snapshot or authorize it against live DNA.

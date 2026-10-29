@@ -2,7 +2,7 @@ import {analysisResultSource} from '../shared/analysis-run.js';
 import {readOwnedWorkspaceRun,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
 import {readOwnedHistoricalRun} from './owned-historical-workspace.js';
-import {readOwnedPrivateRunManifest} from './owned-private-run-source.js';
+import {readOwnedPrivateRunManifest,readOwnedPrivateRunAppPurpose} from './owned-private-run-source.js';
 import {readOwnedPrivateWorkingRunCopy} from './owned-private-working-run.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
@@ -35,6 +35,10 @@ export async function prepareOwnedHistoricalRunSession(row,state,workspace,histo
 }
 export async function prepareOwnedPrivateRunSession(manifest,result,options={}){
  const descriptor=readOwnedPrivateRunManifest(manifest,result,options.scope);if(!descriptor)throw unavailable();
+ return prepareSession(descriptor,{...options,privateSource:true,recovered:false});
+}
+export async function prepareOwnedPrivateAppPurposeSession(purpose,options={}){
+ const descriptor=readOwnedPrivateRunAppPurpose(purpose,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,privateSource:true,recovered:false});
 }
 
