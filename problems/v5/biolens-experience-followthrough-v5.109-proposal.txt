@@ -1,0 +1,105 @@
+V5.109 PROPOSAL: captured PRIVATE App-purpose lifetime qualification
+2026-10-29. Additive only; original V5 experience specification, menu audit,
+26 families, 18 modes and AC01-25 remain authoritative and unchanged.
+This is NOT App inspection activation or overall resource/physical closure.
+
+Original obligations qualified here
+S15 original input/result/artifact inspection, Return and original working target;
+OWNER01 exact actor/workspace/tool ownership; IMM05 private draft preservation;
+LOAD05 protected originals; LOAD12 exact accounting/release; LOAD13 cancellation.
+LOAD04/17 individual-operation timing and all original physical/AT/performance
+gates remain separate. No model, scientific cap, source contract or policy
+capacity is changed.
+
+Actual block and RED
+The existing copied PRIVATE source intentionally subscribed to its exact private
+tool-kind receipt. A real native workspace owner, actual singleton field store,
+admitted private copy/session and committed independent lifecycle App holder
+showed that changing motif to primer correctly retired preparation but also
+invalidated the still-selected readonly App artifact. The explicit constructor
+lifetime oracle failed 0 PASS / 1 FAIL, 1932.9207ms. No App UI activation or
+original-product browser proof is inferred from this constructor receipt.
+
+Narrow implementation
+prepareOwnedPrivateRunAppPurpose accepts only the exact immutable copied
+manifest/result already minted by prepareOwnedPrivateRunSource. Caller DTOs,
+clones, an equal scope object and an isCurrent override cannot confer authority.
+It retains the SAME already-funded copied backing while its small original-policy
+control grant waits. That pre-wait operation changes only the existing backing
+refcount, preventing premature refund when the original handle is released;
+fork metadata, owner gate, reader and opaque identity are constructed only after
+the control grant. No new payload clone, serialization, persisted copy, cap,
+eviction or duplicate backing charge is introduced.
+
+The fork begins pending and remains bound to the original kind/receipt. Its
+explicit commit revalidates that owner before detaching only the parent-kind
+retirement listener. The committed consumer has a separate narrow permission
+scope from the ACTUAL workspace publication owner plus the actual field-store
+actor epoch. Workspace/actor retirement is monotonic, including B-to-A without
+an intermediate query. The permission scope exposes no workspace, DNA, result
+or native source proof. It accepts the owner's own committed sourceQualified=false
+working view as PRIVATE; that source remains unqualified for native readers.
+
+The original private source/read/session interfaces remain kind-bound. They
+cannot prepare or mint from the retired kind, even when its scalar kind returns
+to the same value. Already captured committed App data may remain readonly until
+its consumers acknowledge cleanup. Background private result replacement and raw
+input edits do not rewrite the immutable artifact or normalize the original raw
+draft. This does not reauthorize preparation or current verified Apply.
+
+prepareOwnedPrivateAppPurposeSession consumes only the opaque fork's private
+membership. It preserves original input/result/resultInput/manifest and research
+readIndex=0 shape. The existing SESSION snapshot constructor can therefore inspect
+the original retained DNA after Return or a private tool-kind change. Root-source
+handle release cancels queued new reader acquisition and removes that capability;
+already acquired App sessions keep their own backing/scope references. Actor,
+workspace or owner-signal revocation removes permission immediately, while pins
+remain charged through parent-governor disposal until exact consumer cleanup.
+
+Focused evidence
+tests/recorded-run-purpose.test.js
+tests/recorded-run-purpose-native.test.js
+tests/owned-private-run-source.test.js
+tests/owned-workspace-publication.test.js
+Actual four-file cohort: 57 PASS, 352.803ms. The source tests cover pending-kind
+retirement; committed mode change; exact invalid/raw duplicate-key/large-integer
+draft retention; background result replacement; original source/data release;
+actor ABA; actual native workspace B-to-A without polling; owner abort; grant
+waiting and cancellation; no dormant identity; closed-root queued reader cleanup;
+clone/equal-scope/callback override refusal; PRIVATE working-view native refusal;
+and full sourceNull research output without invented geometry.
+These are logical constructor/source cleanup receipts, not browser heap, GPU,
+native-device p95, full test-suite or actual App publication evidence.
+
+Unactivated publisher obligations remain
+1. Keep candidate intent distinct from committed actor/session/workspace purpose.
+   Current history-intent dependencies include displayed input/kind; reusing that
+   transient predicate after publication would self-retire on the first commit.
+   Actual control metadata, including lifecycle/consumer objects, must be funded
+   by the publisher; the lifecycle primitive itself grants no admission.
+2. Saved callbacks must retain the exact native row as proof, not their current
+   presentation DTO. Recovered GET must use the actual native reader before
+   manifest restoration. Historical prefixes require their explicit native
+   constructor. Preserve all original PRIVATE, working-view and SESSION paths.
+3. Both Saved and Recovered callers must await successful actual publication;
+   Promise truthiness cannot publish App output. Prepare the complete candidate,
+   original field-store serialization and actual App/geometry consumers before
+   exact receipt/intent validation and coherent selection replacement. Reentrant
+   Return or a newer selection must clear only that candidate, preserving A.
+4. Return acknowledges only its panel consumer. App activeAnalysis, live result
+   geometry, snapshot/modal and export consumers have separate lifetimes. A new
+   request waiting/refused must not retire A. Do not reuse flight/busy/cancelPending
+   for admission. Preserve complete original per-mode renderers/actions/exports,
+   focusable readonly input, exact private numeric/IME/fragments and research
+   1-based numeric/0-based timeline behavior.
+5. Additional actual allocations remain: live projectEvidenceData resultLayers,
+   motifNavigationTargets before its existing focus-button slice, SequenceProposal
+   preparation, per-mode presentation, exact exports/Blob/URL cleanup, completion
+   publication, actual App history cloning and finer native/worker work. Existing
+   snapshot admission alone does not fund these other producers. Preserve all
+   original roles, scientific applicability, stale-artifact exports and sourceNull
+   behavior; do not substitute a partial JSON-only view or silent ungoverned path.
+
+Source implementation packet: 7f2a4de1. No App, panel, renderer, export, model,
+server or source-policy activation is included. Original all-26-family source,
+resource, performance, physical and accessibility acceptance remains open.
