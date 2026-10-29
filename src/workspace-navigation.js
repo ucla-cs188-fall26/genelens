@@ -5,7 +5,7 @@ import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-targe
 import {retireDocumentOpenRead} from './document-open-read.js';
 
 // Fresh render snapshots; all navigation authority and resources remain supplied.
-export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,documentOpenRead,sourceIntentContextOwned=false,readCommittedDraftAcceptance,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
+export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,documentOpenRead,sourceIntentContextOwned=false,readCommittedDraftAcceptance,action,accept,publicationOwner,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
   function previewNavigation(generation, payload, type='load', preserveSelection=false) {
     if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range,{strand:viewRef.current?.strand??'+'}));
     const preview = { generation, workspaceId: workRef.current.id,
@@ -63,13 +63,17 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     try{
     // Opening an editable reference is deliberate, but must not replace another construct.
     if(workRef.current?.state.sequence.length||workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer'){
-      const created=await api('/workspaces',{name:`${chrom}:${Math.round(start)+1}–${Math.round(end)} working construct`});
-      if(!active())return;
-      accept(created);
-      // This accepted, owned workspace handoff intentionally advances the same
-      // navigation intent once. No asynchronous gap may claim a newer intent.
-      owner=created.id;generation=loadGeneration.current;
-      await refreshList();if(!active())return;
+      const body={name:`${chrom}:${Math.round(start)+1}–${Math.round(end)} working construct`};
+      let created;
+      try{
+        created=publicationOwner?await publicationOwner.readDocumentBirth(body,{isCurrent:active,canPublish:active}):await api('/workspaces',body);
+        if(!active())return;
+        accept(created);
+        // This accepted, owned workspace handoff intentionally advances the same
+        // navigation intent once. No asynchronous gap may claim a newer intent.
+        owner=created.id;generation=loadGeneration.current;
+        await refreshList();if(!active())return;
+      }finally{if(created)publicationOwner?.releaseDocumentResponse(created);}
     }
     clearTimeout(viewTimer.current);
     gestureSamples.current = [];
