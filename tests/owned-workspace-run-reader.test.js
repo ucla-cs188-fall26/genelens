@@ -13,6 +13,24 @@ import {initialState,replay} from '../shared/model.js';
 import {analysisCurrency} from '../shared/analysis-run.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 
+for(const cancel of [false,true])test('actual funded snapshot adapter '+(cancel?'cancels at a real row yield':'yields during original geometry construction'),async()=>{
+ const f=await fixture({spatial:true,hitCount:128}),controller=new AbortController();let snapshot,sawRows=false;
+ try{
+  const baseline={...f.governor.diagnostics().used},row=f.work.state.analyses[0];
+  const pending=prepareOwnedRunSnapshotInspection(row.manifest,row.result,f.work,{scope:f.scope,target:target(),isCurrent:()=>true,signal:controller.signal,workQuantum:16,schedule:marker=>{
+   if(marker?.phase==='result-motif-hit'){
+    sawRows=true;assert.ok(f.governor.diagnostics().used.retainedBytes>baseline.retainedBytes,'geometry reservation precedes the first adapter row yield');
+    if(cancel)controller.abort();
+   }
+   return Promise.resolve();
+  }});
+  if(cancel)await assert.rejects(pending,{name:'AbortError'});
+  else{snapshot=await pending;assert.equal(snapshot.inspection.state.sequence,'AACCGGTT');assert.equal(snapshot.inspection.data.tracks[0].features.length,128);assert.ok(snapshot.inspection.data.tracks[0].features.every(feature=>feature.start===102&&feature.end===104));snapshot.release();snapshot=null;}
+  assert.equal(sawRows,true,'original row construction yields instead of finishing in one synchronous adapter call');
+  assert.equal(row.result.hits.length,128);assert.deepEqual(f.governor.diagnostics().used,baseline,'cancel/completion releases derivative scratch and leaves original native backing funded');
+ }finally{snapshot?.release();f.cleanup();}
+});
+
 test('actual historical selected-count reader keeps backing through root release during refinement',async()=>{
  const f=await fixture({spatial:true,history:true});let history,source;
  try{let refining=false,releaseRoot=false;history=await prepareOwnedHistoricalWorkspace(f.work,2,{scope:f.scope,isCurrent:()=>true,workQuantum:4,schedule:()=>{if(releaseRoot&&!refining){refining=true;history.release();history=null;}return Promise.resolve();}});const state=history.state,row=state.analyses[0],descriptor=readOwnedHistoricalRun(row,state,f.work,2,f.scope);releaseRoot=true;source=await descriptor.acquire();assert.equal(refining,true);assert.equal(source.isCurrent(),true);assert.deepEqual(source.counts,workspaceJSONShape(JSON.stringify(row)));assert.equal(source.result,row.result);source.release();source=null;}finally{source?.release();history?.release();f.cleanup();}
@@ -31,11 +49,12 @@ test('actual native history without an optional event ID retains original row oc
 test('actual native selected occurrence refines exact own construction counts instead of whole document shape',async()=>{
  const f=await fixture();try{for(const field of ['analyses','researchRuns']){const row=f.work.state[field][0],descriptor=readOwnedWorkspaceRun(row,f.work,f.scope),source=await descriptor.acquire();try{assert.deepEqual(source.counts,workspaceJSONShape(JSON.stringify(row)));assert.ok(source.counts.totalOwnKeys<workspaceJSONShape(JSON.stringify(f.work)).totalOwnKeys);assert.equal(source.row,row);assert.equal(source.result,row.result);}finally{source.release();}}}finally{f.cleanup();}
 });
-async function fixture({spatial=false,legacy=false,history=false,historyMissingId=false,long=false,schedule=()=>Promise.resolve()}={}){
+async function fixture({spatial=false,hitCount=1,legacy=false,history=false,historyMissingId=false,long=false,schedule=()=>Promise.resolve()}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:'A'}},loadRef={current:0},authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},sessionToken={};
  const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken,authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule}),scope=workspacePublicationScope(owner),raw={id:'A',owner:'u',members:['u'],revision:0,events:[],state:{sequence:'ACGT',tracks:[],analyses:[{id:'saved',manifest:{id:'run',source:null},result:{raw:['original']}}],researchRuns:[{id:'research',manifest:{id:'research-run',source:null},result:{rows:[1,2]}}]}};
  if(long)raw.state.analyses[0].result.raw=['A'.repeat(50000)];
  if(spatial)raw.state.analyses[0]={id:'saved',manifest:{id:'run-old',workspaceId:'A',scope:'sequence',status:'completed',module:'motif',inputs:{sequence:'AACCGGTT',pattern:'CC'},source:{assembly:'custom',contig:'old',start0:100,end0:108,sequence:'AACCGGTT',revision:'old-revision',coordinateDomain:'project'}},result:{pattern:'CC',hits:[{start:2,end:4,strand:'+',sequence:'CC'}]}};
+ if(spatial&&hitCount!==1)raw.state.analyses[0].result.hits=Array.from({length:hitCount},()=>({start:2,end:4,strand:'+',sequence:'CC'}));
  if(legacy)raw.state.analyses[0]={id:'legacy-failed',kind:'motif',input:{unknown:'preserve'},result:null};
  if(history){raw.initial=initialState();raw.initial.unknownOriginal={all:['keep',null]};raw.events=[{id:'load',type:'load',payload:{genome:'custom',chrom:'old',start:100,sequence:'AACCGGTT',tracks:[]}},{id:'duplicate-id',type:'analysis',payload:{...raw.state.analyses[0],id:'duplicate-id',kind:'motif',unknownOriginal:{all:'FIRST'}}},{id:'research',type:'research',payload:{id:'original-research',kind:'metabolic',input:{original:true},manifest:{id:'research-run',scope:'scenario',source:null,inputs:{original:true}},result:{simulated:true}}},{id:'duplicate-id',type:'analysis',payload:{kind:'motif',input:{unknown:'failed'},result:null}}];if(historyMissingId){delete raw.events[1].id;delete raw.events[1].payload.id;}raw.state=replay(raw.initial,raw.events);raw.revision=raw.events.length;}
  const previous=globalThis.fetch;globalThis.fetch=async()=>{const text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};

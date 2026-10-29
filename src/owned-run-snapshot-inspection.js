@@ -1,5 +1,5 @@
 import {readOwnedWorkspaceRunResult} from './owned-workspace-publication.js';
-import {createRunSnapshotInspection} from '../shared/run-snapshot-inspection.js';
+import {createRunSnapshotInspectionWork} from '../shared/run-snapshot-inspection.js';
 import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
 import {readOwnedHistoricalRunResult} from './owned-historical-workspace.js';
 import {readOwnedPrivateRunManifest} from './owned-private-run-source.js';
@@ -13,9 +13,9 @@ const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assi
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(status==='admitted'||status==='retiring')ticket.finish();}
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 
-/** Native saved-source logical admission, NOT whole panel-session, adapter work
- * slicing, renderer/GPU allocation, or browser heap certification. The original
- * semantic adapter stays unchanged. No caller-owned DTO can enter this producer. */
+/** Native source admission and cooperative original adapter row traversal.
+ * Native clone/string primitives, whole panel-session, renderer/GPU allocations
+ * and heap certification remain separate. No caller DTO can enter this producer. */
 export async function prepareOwnedRunSnapshotInspection(manifest,result,workspace,options={}){
  const descriptor=readOwnedWorkspaceRunResult(manifest,result,workspace,options.scope);if(!descriptor)throw unavailable();
  return prepareSnapshot(descriptor,workspace.id,options);
@@ -43,14 +43,14 @@ export async function prepareOwnedPrivateWorkingRunSnapshotInspection(manifest,r
 async function prepareSnapshot(descriptor,workspaceId,{scope,target,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Original run owner and bounded census scheduler required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native cancellation signal required.');
- const controller=new AbortController();let support,census,ticket,pin,inspection,transferred=false,steps=0;
+ const controller=new AbortController();let support,census,ticket,pin,inspection,work,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);stop();
  const current=()=>{if(controller.signal.aborted)return false;const ready=support?.isCurrent()===true&&isCurrent()===true&&!controller.signal.aborted&&support.isCurrent();if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current()){controller.abort();throw abort();}};
  const step=async()=>{if(++steps>=workQuantum){steps=0;check();await wait(schedule(freeze({phase:'original-run-census'})),controller.signal);check();}};
  try{
   support=await descriptor.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);stop();check();
-  // Whole native source bounds pay for the traversal stack and own-key arrays
+  // Selected native occurrence bounds pay for traversal stack and own-key arrays
   // BEFORE enumerating the exact row. No input stringify/copy precedes admission.
   const shape=support.counts;
   census=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(32*shape.totalOwnKeys+2*shape.totalOwnKeyUnits+256*shape.maxDepth+2048),retainedBytes:0,rowSlots:integer(4*shape.totalOwnKeys+8*shape.maxDepth+32),keySlots:integer(shape.totalOwnKeys+32)}});
@@ -64,12 +64,18 @@ async function prepareSnapshot(descriptor,workspaceId,{scope,target,isCurrent,si
   const retainedBytes=integer(1024*ownKeys+16*stringUnits+16384),retainedRows=integer(64*ownKeys+8*containers+512);
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+32*stringUnits+256*ownKeys+8192),retainedBytes,rowSlots:integer(retainedRows+16*ownKeys+128),keySlots:integer(16*ownKeys+256)}});
   await wait(ticket.ready,controller.signal);check();
-  inspection=createRunSnapshotInspection({manifest:support.manifest,result:support.result},target,workspaceId);check();
+  work=createRunSnapshotInspectionWork({manifest:support.manifest,result:support.result},target,workspaceId,{workQuantum,isCurrent:current});
+  for(;;){
+   check();const next=work.next();
+   if(next.done){inspection=next.value;work=null;break;}
+   await wait(schedule(next.value),controller.signal);
+  }
+  check();
   if(inspection.status!=='available')throw Object.assign(Error(inspection.reason),{name:'UnpreparableInputError'});
   pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});check();
   let released=false;const output=freeze({get inspection(){return released?null:inspection;},isCurrent:()=>!released&&current(),release(){if(released)return;released=true;inspection=null;pin.release();support.release();support.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}});
   transferred=true;return output;
- }finally{finish(ticket);finish(census);if(!transferred){inspection=null;pin?.release();support?.release();support?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}
+ }finally{try{work?.return();}finally{work=null;finish(ticket);finish(census);if(!transferred){inspection=null;pin?.release();support?.release();support?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}}
 }
 
 
