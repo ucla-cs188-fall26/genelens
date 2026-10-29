@@ -13,7 +13,7 @@ function short(value){if(typeof value!=='string'&&typeof value!=='number')return
 export default function NanoporePreparation({input,owner,sourceContext,readOnly=false,onChange,onExport,registerPreparationGuard,onDraftStateChange}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const sourceKey=JSON.stringify(sourceContext??null),scope=useMemo(()=>({}),[epoch,owner,sourceKey,readOnly]),token=useMemo(()=>({}),[scope,input]);
- const committed=useRef(null),delivery=useRef(null),expectedInput=useRef(null),expandedRef=useRef(null),appendRef=useRef(null),reviewRef=useRef(null),appendComposing=useRef(new Set());
+ const committed=useRef(null),delivery=useRef(null),expectedInput=useRef(null),expandedRef=useRef(null),appendRef=useRef(null),reviewRef=useRef(null),appendComposing=useRef(new Set()),truthComposition=useRef(null);
  const [expanded,setExpanded]=useState(null),[adding,setAdding]=useState(null),[review,setReview]=useState(null),[pages,setPages]=useState(null),[message,setMessage]=useState(null);
  useInsertionEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
  useInsertionEffect(()=>{const captured={token,onChange,onExport};delivery.current=captured;return()=>{if(delivery.current===captured)delivery.current=null;};},[token,onChange,onExport]);
@@ -36,7 +36,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
   const own=expectedInput.current?.scope===scope&&expectedInput.current.text===input;
   if(own&&expandedRef.current?.scope===scope){const next={...expandedRef.current,input};expandedRef.current=next;setExpanded(next);}
   else{expandedRef.current=null;setExpanded(null);}
-  appendRef.current=null;reviewRef.current=null;appendComposing.current=new Set();setAdding(null);setReview(null);expectedInput.current=null;
+  appendRef.current=null;reviewRef.current=null;appendComposing.current=new Set();truthComposition.current=null;setAdding(null);setReview(null);expectedInput.current=null;
  },[scope,input]);
  const tell=text=>{if(current())setMessage({token,text});};
  const chooseRow=index=>{
@@ -63,13 +63,37 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
   if(!fields.isReady()){tell('Finish or revert preparation drafts before adding a hypothesis.');return;}
   if(model.hypotheses.provided&&!rows){tell('Review the supplied hypothesis value in Advanced JSON before replacing its shape.');return;}
   const values={kind:'',target:'',prior:'',allele_fraction:'',uncertainty:'',confidence:'',evidence_types:'',explicitTruth:''};
-  const next={scope,input,values,identity:{}};appendRef.current=next;appendComposing.current=new Set();setAdding(next);fields.change(appendField,JSON.stringify(values));
+  const next={scope,input,values,initialTruth:values.explicitTruth,identity:{}};appendRef.current=next;appendComposing.current=new Set();truthComposition.current=null;setAdding(next);fields.change(appendField,JSON.stringify(values));
  };
  const changeAdd=(record,key,value)=>{
   if(!current()||!editable||appendRef.current?.identity!==record.identity)return;
   const next={...appendRef.current,values:{...appendRef.current.values,[key]:value}};appendRef.current=next;setAdding(next);fields.change(appendField,JSON.stringify(next.values));
  };
- const cancelAdd=record=>{if(!current()||appendRef.current!==record)return;fields.revert(appendField);appendRef.current=null;appendComposing.current=new Set();setAdding(null);};
+ const truthCurrent=(record,continuation=false)=>{
+  const pending=truthComposition.current,latest=appendRef.current;
+  return current()&&editable&&needsAppendTruth&&!!record&&latest?.identity===record.identity&&(latest===record||continuation&&pending?.start===record&&pending.identity===record.identity&&latest.truthComposition===pending.id);
+ };
+ const changeTruth=(record,value)=>{
+  if(!truthCurrent(record,true))return;
+  const latest=appendRef.current,next={...latest,truthError:null,values:{...latest.values,explicitTruth:value}};appendRef.current=next;setAdding(next);fields.change(appendField,JSON.stringify(next.values));
+ };
+ const composeTruth=(record,starting)=>{
+  if(starting){
+   if(!truthCurrent(record))return;
+   const pending={identity:record.identity,start:record,id:{}};truthComposition.current=pending;appendComposing.current.add('explicitTruth');const next={...record,truthComposition:pending.id};appendRef.current=next;setAdding(next);
+  }else{
+   const pending=truthComposition.current;if(!pending||!truthCurrent(record,true)||appendRef.current.truthComposition!==pending.id)return;
+   truthComposition.current=null;appendComposing.current.delete('explicitTruth');const next={...appendRef.current};delete next.truthComposition;appendRef.current=next;setAdding(next);
+  }
+ };
+ const truthKey=(record,event)=>{
+  if(!truthCurrent(record)||event.defaultPrevented||event.target!==event.currentTarget||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229||event.nativeEvent?.keyCode===229||appendComposing.current.has('explicitTruth')||!['Enter','Escape'].includes(event.key))return;
+  event.preventDefault();event.stopPropagation();
+  if(event.key==='Escape'){changeTruth(record,record.truthPrepared??record.initialTruth??'');return;}
+  const raw=record.values.explicitTruth,value=Number(raw),valid=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())&&Number.isSafeInteger(value)&&value>=0&&value<=count;
+  const next=valid?{...record,truthPrepared:raw,truthError:null}:{...record,truthError:`Choose an explicit whole evaluator truth index from 0 to ${count}. No hypothesis was added.`};appendRef.current=next;setAdding(next);
+ };
+ const cancelAdd=record=>{if(!current()||appendRef.current!==record)return;fields.revert(appendField);appendRef.current=null;appendComposing.current=new Set();truthComposition.current=null;setAdding(null);};
  const confirmAdd=record=>{
   if(!current()||!editable||appendRef.current!==record)return;
   if(appendComposing.current.size){tell('Finish native composition before adding the reviewed hypothesis.');return;}
@@ -121,7 +145,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
    <button type="button" disabled={!editable} data-nanopore-action="add" onClick={beginAdd}>Add explicit hypothesis</button>
    {newRow&&<fieldset><legend>New hypothesis — no default row is created</legend><label>Kind<select data-nanopore-field="$new:kind" value={newRow.values.kind} onChange={event=>changeAdd(newRow,'kind',event.target.value)}><option value="">Choose kind</option>{nanoporeHypothesisKinds.map(kind=><option key={kind} value={kind}>{kind}</option>)}</select></label>
     {['target','prior','allele_fraction','uncertainty','confidence','evidence_types'].map(key=><label key={key}>{key==='target'?'Target (1-based interval or boundary:N)':key==='evidence_types'?'Declared evidence metadata (JSON string array; optional)':`${key} (optional; omitted remains omitted)`}<input type="text" data-nanopore-field={`$new:${key}`} value={newRow.values[key]} onChange={event=>changeAdd(newRow,key,event.target.value)} onCompositionStart={()=>{if(current()&&appendRef.current?.identity===newRow.identity)appendComposing.current.add(key);}} onCompositionEnd={()=>{if(current()&&appendRef.current?.identity===newRow.identity)appendComposing.current.delete(key);}} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!event.nativeEvent?.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey&&event.target===event.currentTarget){event.preventDefault();event.stopPropagation();cancelAdd(newRow);}}}/></label>)}
-    {needsAppendTruth&&<label>Explicit evaluator truth for the resulting set (index 0–{count})<input type="text" inputMode="numeric" data-nanopore-field="$new:explicitTruth" value={newRow.values.explicitTruth} onChange={event=>changeAdd(newRow,'explicitTruth',event.target.value)} onCompositionStart={()=>{if(current()&&appendRef.current?.identity===newRow.identity)appendComposing.current.add('explicitTruth');}} onCompositionEnd={()=>{if(current()&&appendRef.current?.identity===newRow.identity)appendComposing.current.delete('explicitTruth');}}/></label>}
+    {needsAppendTruth&&<label>Explicit evaluator truth for the resulting set (index 0–{count})<input type="text" inputMode="numeric" data-nanopore-field="$new:explicitTruth" value={newRow.values.explicitTruth} onChange={event=>changeTruth(newRow,event.target.value)} onCompositionStart={()=>composeTruth(newRow,true)} onCompositionEnd={()=>composeTruth(newRow,false)} onKeyDown={event=>truthKey(newRow,event)}/><small>Enter prepares only this truth index locally. Escape restores its last prepared or initial explicit value. Add reviewed hypothesis remains a separate action.</small>{newRow.truthPrepared!==undefined&&<span role="status">Evaluator truth prepared locally; no hypothesis added: {newRow.truthPrepared}</span>}{newRow.truthError&&<span role="alert">{newRow.truthError}</span>}</label>}
     {fields.errorFor(appendField)&&<p role="alert">{fields.errorFor(appendField)}</p>}<button type="button" data-nanopore-action="confirm-add" onClick={()=>confirmAdd(newRow)}>Add reviewed hypothesis</button><button type="button" data-nanopore-action="cancel-add" onClick={()=>cancelAdd(newRow)}>Cancel new hypothesis</button>
    </fieldset>}
    {pendingReview&&<fieldset><legend>Confirm original-row deletion</legend><p>{pendingReview.result.review.message} Other original rows and unknown data are retained. This does not run the model.</p><button type="button" data-nanopore-action="confirm-delete" onClick={()=>confirmDelete(pendingReview)}>Confirm deletion and truth update</button><button type="button" data-nanopore-action="cancel-delete" onClick={()=>cancelDelete(pendingReview)}>Cancel deletion</button></fieldset>}
