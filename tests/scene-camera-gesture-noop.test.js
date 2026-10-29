@@ -16,6 +16,11 @@ test('actual Orbit start/end with no physical movement does not serialize initia
 test('actual changed physical camera gesture keeps original camera publication and copied vectors',()=>{
  const f=fixture();f.start();f.camera.position.y+=2;f.target.y+=2;f.end();assert.deepEqual(f.changes,[{position:[0,2.5,23.242922546375613],target:[0,2,0]}]);f.camera.position.y=9;assert.equal(f.changes[0].position[1],2.5);
 });
+test('actual replay camera controls retain local pan and rotation independently of genomic wheel restrictions',()=>{
+ const attributes=controls[0].openingElement.attributes;for(const name of ['enablePan','enableRotate'])assert.equal(attributes.find(item=>item.name?.name===name)?.value,null);
+ const expression=attributes.find(item=>item.name?.name==='enabled').value.expression,enabled=Function('props','return ('+source.slice(expression.start,expression.end)+');');assert.equal(enabled({interactionMode:'orbit',historyIndex:7}),true);
+ const f=fixture();f.env.props.historyIndex=7;f.start();f.camera.position.y+=2;f.target.y+=2;f.end();assert.equal(f.changes.length,1,'original local camera gesture callback still runs in replay');
+});
 test('actual genomic pan recenter still publishes the original pan independently of end no-op elision',()=>{
  const f=fixture();f.start();f.camera.position.x+=1;f.target.x=1;f.change();assert.equal(f.pans.length,1);assert.equal(f.pans[0].value,genomicPan(1,200,'+'));assert.deepEqual(f.pans[0].camera,{position:[0,.5,23.242922546375613],target:[0,0,0]});f.end();assert.equal(f.pans.length,1);
 });

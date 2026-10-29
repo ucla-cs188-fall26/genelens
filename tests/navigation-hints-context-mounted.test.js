@@ -25,7 +25,7 @@ test('actual hints dialog reflects selected trackpad and reversed navigation pre
  await mountedChrome('NavigationHintsDialog',{mode:'highlight',navigationPreferences:preferences,onClose(){},onDismiss(){}},({env})=>{
   const shown=chromeText(env.nativeNodes().find(node=>node.props['aria-label']==='Schematic genome workspace guidance'));assert.ok(shown.includes(navigationWheelHint(preferences)));assert.doesNotMatch(shown,/use the wheel to zoom/);
  });
- assert.match(navigationHints({mode:'highlight',navigationPreferences:preferences,replaying:true}).wheel,/unavailable during historical replay/);
+ const replay=navigationHints({mode:'highlight',navigationPreferences:preferences,replaying:true}).wheel;assert.ok(replay.includes(navigationWheelHint(preferences)));assert.match(replay,/Navigation stays in the local historical view/);assert.match(replay,/Orbit molecule.*local camera orbit\/pan/);assert.match(replay,/Frame\/Focus/);assert.doesNotMatch(replay,/^Pan and zoom are unavailable/);
 });
 test('current-mode dialog links exact commands and rechecks scope before invoking',()=>{
  let current=true;const calls=[];
