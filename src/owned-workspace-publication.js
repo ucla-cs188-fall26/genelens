@@ -314,9 +314,9 @@ async function prepareWorkspaceTypedAction(cap,data,type){
   // Existing rows keep their original proof; an equal ID or caller DTO cannot mint one.
   if(type==='analysis'||type==='research'){
    const field=type==='analysis'?'analyses':'researchRuns',rows=own(nextState,field)?.value,index=rows.length-1,row=own(rows,String(index))?.value;
-   if(row&&typeof row==='object')parent.nativeRuns.set(row,freeze({field,index,manifest:own(row,'manifest')?.value,result:own(row,'result')?.value}));
+   if(row&&typeof row==='object'){const manifest=own(row,'manifest')?.value;parent.nativeRuns.set(row,freeze({field,index,manifest,result:own(row,'result')?.value}));if(manifest&&typeof manifest==='object')parent.nativeRunManifests.set(manifest,parent.nativeRunManifests.has(manifest)?null:row);}
   }
-  const record={owner,context,sourceQualified:true,data:next,workspace:next,shape,anchorSourceShape:parent.anchorSourceShape??parent.shape,wrapperPin:pin,branchBackings:branches,backing,annotationBacking,freeformBackings,metadataBackings,metadata:context.metadata,nativeTracks:parent.nativeTracks,nativeRuns:parent.nativeRuns,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
+  const record={owner,context,sourceQualified:true,data:next,workspace:next,shape,anchorSourceShape:parent.anchorSourceShape??parent.shape,wrapperPin:pin,branchBackings:branches,backing,annotationBacking,freeformBackings,metadataBackings,metadata:context.metadata,nativeTracks:parent.nativeTracks,nativeRuns:parent.nativeRuns,nativeRunManifests:parent.nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
   pin=null;branches=null;annotationBacking=null;freeformBackings=null;metadataBackings=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
  }finally{pin?.release();releaseMetadataBackings(metadataBackings);releaseBacking(annotationBacking);for(const row of freeformBackings??[])releaseBranch(row);if(branches)for(const field of branchFields)releaseBranch(branches[field]);finish(ticket);finish(restoreCensus);finish(enumeration);}
 }
@@ -399,17 +399,17 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if((errorWorkspace||fullWorkspace)&&(!Number.isSafeInteger(workspace.revision)||workspace.revision<(context.action.baselineRevision??context.action.parent.workspace.revision)))throw unavailable();
   if(fullWorkspace)await validateFullNativeAction(context,data,workspace,controller.signal);
   if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
-  const nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
+  const nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),nativeRunManifests=new WeakMap(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
   while(frames.length){
    if(!current())throw abort();
    if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
-   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const key=frame.keys[frame.index++],value=frame.value[key];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length)nativeRuns.set(value,freeze({field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest:own(value,'manifest')?.value,result:own(value,'result')?.value}));frames.push({value,keys:ownKeys(value),index:0});}
+   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const key=frame.keys[frame.index++],value=frame.value[key];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length){const manifest=own(value,'manifest')?.value;nativeRuns.set(value,freeze({field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest,result:own(value,'result')?.value}));if(manifest&&typeof manifest==='object')nativeRunManifests.set(manifest,nativeRunManifests.has(manifest)?null:value);}frames.push({value,keys:ownKeys(value),index:0});}
   }
   if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}
   const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retain({token:freeze({}),cost:cost.following});
   if(cacheTicket)cachePin=cacheTicket.retain({token:freeze({}),cost:cacheCost});
-  const record={owner,context,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
+  const record={owner,context,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.
   if(context.action?.nativeOrigin==='durable-document-post'&&context.action.parentHeld){context.action.parentHeld=false;owner.drop(context.action.parent);context.action.parent=null;}return data;
@@ -444,6 +444,11 @@ export function readOwnedWorkspaceRun(row,workspace,scope){
   if(!support.isCurrent()||!current()){support.release();throw abort();}
   return freeze({row,manifest:proof.manifest,result:proof.result,counts:record.shape,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});
  }});
+}
+export function readOwnedWorkspaceRunResult(manifest,result,workspace,scope){
+ const record=sources.get(workspace),row=manifest&&typeof manifest==='object'?record?.nativeRunManifests?.get(manifest):null;
+ if(!row||own(row,'manifest')?.value!==manifest||own(row,'result')?.value!==result)return null;
+ return readOwnedWorkspaceRun(row,workspace,scope);
 }
 export function isWorkspacePublicationCandidate(workspace,cap){const context=contexts.get(cap),record=sources.get(workspace);return !!context&&!context.closed&&context.publishCurrent?.()!==false&&!!record&&((record.context===context&&context.current())||(context.reusedRecord===record&&recordCurrent(record)&&context.current()&&recordCurrent(record)));}
 
@@ -481,4 +486,5 @@ function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
    ownsConstructionField(key,value){if(!['importDataset','vcfDataset','overflow'].includes(key)||!apply(weakSetHas,record.nativeTracks,[track]))return false;const field=own(track,key);return !!field&&Object.hasOwn(field,'value')&&field.value===value;},release:()=>support.release()});
  }});
 }
+
 
