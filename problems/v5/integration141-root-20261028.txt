@@ -1,0 +1,37 @@
+Full integration141, 2026-10-28 local
+
+Frozen source b26f3fa9, runtime a4688189 (later qualification documents only).
+Original unfiltered node --test tests/*.test.js, selected .venv/Scripts/python.exe,
+Node22.23.4. Diagnostic stage/import/server-startup/preload flags explicitly0,
+restored afterward. No retry/test filter/concurrency/deadline/tolerance changes,
+prewarm/fake modules/scientific version or model substitution. Root source stayed
+unchanged while live; original user V4dirty files remained untouched.
+
+7192tests PASS,0fail/cancel/skip/todo,102994.617ms.
+Launcherexit0,signalnull,environmentRestoredtrue.
+D:/BioLens-Verification-Archive/audits/v5-hundred-forty-first-integration-units-20261028-a/test.log
+D:/BioLens-Verification-Archive/audits/v5-hundred-forty-first-integration-units-20261028-a/result.json
+
+Includes all current source/fixture repairs for failed full139/full140, native nine
+action origins, inspection mode-strip navigation, generic/specialized numeric keys.
+Earlier failed runs remain failed evidence; this is a new frozen source run.
+
+Latest source additions:
+072da471->ae7ebe96 primer raw Escape only, preserving immediate valid writes and
+unconsumed Enter; policy native-string fixture0ca45157->1bcc454c and numeric
+draft75e96153->d48151c3 retain partial text and validate visible values atomically
+on original direct Authorize. Existing server limits/scientific bodies unchanged.
+Additional reproduced policy mode defect14dd4892->a4688189 prevents retained
+Create callbacks after manual/automatic changes, including pre-React and ABA.
+Six new cases assert ZERO HTTP mutation for retired callbacks followed by exact
+fresh current-mode authorization; original15+numeric4 assertions retained.
+Seven-file primer/raw/pending/policy/automatic/training-copy cohort77PASS,
+0fail/cancel/skip/todo,1419.647ms.
+D:/BioLens-Verification-Archive/audits/v5-primer-policy-numeric-root-20261028-b.txt
+
+The classifier passed this run, but intermittent earlier timeout is not proven
+fixed. Full unit passing does not establish native browser/device/AT/human or
+all scientific/performance/resource acceptance. Selected-response gap/fallback,
+remaining original origins, run source/session/geometry leases and finite original
+V5 remainder map still require implementation/verification. Whole goal remains
+active and incomplete; no source-only foundation activates a narrowed UI route.
