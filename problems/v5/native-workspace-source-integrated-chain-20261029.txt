@@ -1,0 +1,37 @@
+﻿2026-10-29 frozen original source chain integration on current root
+Base: 5da59146 (root latest user zoom/menu/Canvas/guide/reference guard state supplied by parent).
+Worktree: D:/BioLens-Verification-Archive/worktrees/v5-source-integrated-chain-20261029
+Branch: feature/v5-source-integrated-chain-20261029
+Production source head before this receipt: ddf651ce. Main workspace not edited.
+
+Chronological donor -> integrated commit mapping:
+b4ac088e -> e7726925 effect recovery native original request + journal per-attempt cleanup
+25116f29 -> 6141afbe navigation original native CREATE
+6574b802 -> 8797751d preserve returned native response separately from storage-processing error
+e27cd339 -> ef80c8b5 readonly original conflictResolution native history
+cc3a8d6c -> 0780c351 exact journal response borrow across canonical/source retirement
+df06cc3b -> 9d29a2f1 ordinary event readers remain outside journal opt-in (required paired correction)
+c07a1d2c -> e880a289 readonly original training/generation native history, independent24-event catalog
+ef6788e4 -> ddf651ce own-descriptor private journal retention control
+
+Manual merges only in tests:
+workspace-navigation-factory: keep root flexible zoom regex and both exact guide-completion/retired-load tests; add publicationOwner binding and four new native birth/cancellation proofs.
+owned-event-notice: keep root newly admitted original9 notice tests, add conflict notices, use explicit unknown unsupported sentinel because training is now readonly native history.
+workspace-transport-factory: preserve root exact local submitted VIEW measurement tests, existing original saved reader/savedRegion/Canvas fixtures, extend only socket scenario headers/branches with conflict/scientific originals. Production patches merged cleanly.
+
+Preservation evidence:
+Native conflict resolution reference-guard block unchanged from5da59146, SHA256 875ed8b883bb06565cfdaed9c646dec8c1ea7908b37dbd4a4cf4d43837ed44ac.
+src/workspace-transport.js and src/workspace-revision-commands.js bytes unchanged.
+shared/evidence-resource-ledger.js and shared/evidence-resource-governor.js bytes unchanged; NO physical resource foundation integrated.
+No Canvas/menu/zoom/style module modified. App diff only original source producer arguments, journal opt-in and cleanup. Original user UI/guard/source pin changes retained.
+
+Focused verification on integrated tree (all0failed/0skipped):
+15-file native recovery/controller/journal/undo/conflict/protocol/event/navigation cohort:201 PASS8263.8761ms.
+9-file transport/recovery routing/revision/original conflict cohort:266 PASS30724.8099ms.
+8-file publication/birth/LOAD/COW/view/creation/auth/document cohort:197 PASS1971.9826ms.
+Original actual App mounted retained adapter:1 PASS958.5829ms.
+Total665 focused tests. No full suite, build, browser or Python run.
+
+Scope and qualification:
+Exact original canonical source callsite origins plus24 original reducer event types (original20 writable + readonly batch/conflictResolution/training/generation). No new IDs/body/revision/permission/status/retry/model semantics. Original strict retained callback and durable effect callback remain distinct. Ordinary successful accept still auto-closes default scope; journal opt-in response reference survives until exact original consumer callback while source/read permission retires immediately.
+Physical logout debit assertion remains prerequisite-qualified. Earlier isolated composed reviewer physical modules + ALL native retainPhysical sites with BIOLENS_RECOVERY_PHYSICAL_COMPOSED=1 proved2 logout cases across actor/controller AND parent governor disposal, until exact callback. This integrated branch still uses root logical retains; do not label its default logout checks physical proof. Parent resource merge must preserve native retainPhysical/count/row/run-purpose sites plus these response ref changes. Parent independently reviews aggregate diff and owns overall26family/18mode/AC01-25/device/performance/AT/human/full-goal gates.
