@@ -1,0 +1,28 @@
+Root typed fallback/gap/follow integration, 2026-10-28 local
+
+Reviewed b0b4a4c3->785019ba and9ef0607d->7a0d3031; clean merges retain original
+own-VIEW and saved-region transport tests. Existing typed mutations on actual
+current raw/unqualified heads use full native current-action responses. Original
+body/compact/public-client behavior, roles/revisions and entire scientific model
+remain. Unsupported legacy selection kinds use full native fallback; raw inputs
+never acquire source certificates. Protocol fallback slots are own null/string.
+
+Actual followed projection must be supplied whenever the selected reader emits
+full native response, including compact-protocol fallback. Active/private/withdrawn
+following remains original; no invented VIEW/history or canonical model rewrite.
+
+Legitimate compact ACK can skip parent+1 after unseen collaborator events. Exact
+native actor/request ACK is retained as an opaque funded response, NEVER a workspace
+candidate. Existing ack-gap full GET alone supplies source authority. Physical
+response borrow survives refresh/echo handling and hands off only its backing to
+actual canonical owner before exact request cleanup. Quota/cancel/session/503 cases
+and stable original returned event remain covered; no invented IDs/retries.
+
+Root9-file transport/controller/metadata/publication/view/protocol/birth/LOAD/undo
+cohort303PASS,0fail/cancel/skip/todo,9757.2401ms.
+D:/BioLens-Verification-Archive/audits/v5-typed-fallback-gap-follow-root-20261028.txt
+
+Focused Node evidence only. Full1417192green predates these changes; new full/native
+verification remains required. Recovery/legacy/conflict origins and physical cleanup
+pin upgrades remain separate pending work; this existing logical accounting is not
+a claim of final physical resource, GPU, device/AT/human or whole V5 acceptance.
