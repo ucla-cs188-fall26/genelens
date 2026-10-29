@@ -1,4 +1,3 @@
-import './SceneViewInformation.css';
 import WorkingMacroLayerTiming from './WorkingMacroLayerTiming.js';
 import {SceneAnnotationTimingProvider} from './scene-annotation-timing-context.js';
 import {EvidencePinProvider} from './evidence-pin-context.js';

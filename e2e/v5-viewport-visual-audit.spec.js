@@ -43,5 +43,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect actual viewp
   }
  }
  await invokeWorkspaceCommand(page,'Workspace menu');await capture('workspace-menu');
+ const menu=page.getByRole('dialog',{name:'Workspace menu',exact:true});
+ await menu.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();await capture('workspace-menu-view');
+ await menu.getByRole('button',{name:'Close dialog',exact:true}).click();
+ await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');
+ await page.getByRole('searchbox',{name:'Search commands',exact:true}).fill('gene');await capture('command-palette');await page.keyboard.press('Escape');
+ await page.locator('.scene canvas').first().click({button:'right',position:{x:900,y:150}});
+ await expect(page.locator('.viewport-context-menu')).toBeVisible();await capture('context-menu');await page.keyboard.press('Escape');
  expect(errors).toEqual([]);await testInfo.attach('actual-viewport-text',{body:JSON.stringify({layout,captures,errors},null,2),contentType:'application/json'});
 });

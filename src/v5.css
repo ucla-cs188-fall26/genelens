@@ -1,3 +1,4 @@
+@import "./SceneViewInformation.css";
 @import "./workspace-menus.css";
 /* Actual Immersive composition. Geometry requires
    browser union measurement; these declarations are not a <=5% proof. */
