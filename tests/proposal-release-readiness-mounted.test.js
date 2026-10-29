@@ -1,3 +1,4 @@
+// Reviewed mounted/current-parent comparison export only; original Apply/Open source/science gates unchanged, newer science/local-layer pins retained.
 // Reviewed separate guide display source lifetime guard only; original sequence proposal apply/action gates unchanged.
 // Component contract + actual current-apply guard, NOT native App incidence.
 import test from 'node:test';
@@ -19,7 +20,7 @@ const url=new URL('../src/SequenceProposal.jsx',import.meta.url),source=await re
 // Display-only original-input human target and native-envelope disclosure reviewed; command/science and
 // declared-release precedence are unchanged and independently remain pinned.
 // Reviewed localLayerEnabled extraction: the original layerPlan enabled expression is identical; proposal/apply/source precedence and every release oracle remain unchanged.
-for(const [file,pin]of[['../src/SequenceProposal.jsx','839201a7522e32cdf98e3db5296dcb0a56f1c041'],['../src/workspace-science.js','ef4bc6a8afca14ea13da719bddacc3342e44af0e'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','e2c96c079c65ed97c4e5a3ccb128b47684e6dc34']]){
+for(const [file,pin]of[['../src/SequenceProposal.jsx','f195d0bf01149ecfb895e98380307ed57dca7797'],['../src/workspace-science.js','ef4bc6a8afca14ea13da719bddacc3342e44af0e'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','e2c96c079c65ed97c4e5a3ccb128b47684e6dc34']]){
  const bytes=Buffer.from((await readFile(new URL(file,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review real component/apply/source contract before changing pin');
 }
 const declarations={

@@ -1,3 +1,4 @@
+// Reviewed mode/import/genotype/comparison export lifetime guards only; original native result/export builders retained.
 // Reviewed owned Relink/Use-open entry guards only; original native disclosure and raw export builders unchanged.
 // Reviewed retired raw input entry guard and guide-kind-only action gating; actual native result disclosures/export bytes unchanged.
 // Reviewed sequencing header units and presentation-owned export guards; native result disclosure and original export payload unchanged.
@@ -56,7 +57,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // callback only; result/solver model/export expressions remain unchanged.
 // Reviewed metabolic/knockout input component imports and guarded callback
 // insertions only; result disclosure, solver models and exports unchanged.
-const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'2bf26d99d2a4d10a16da38a06f111649ff602578'};
+const pins={ResearchPanel:'357cc9973e24dcab441ff30259e4fd062e4737fd',OptimizationPanel:'a0204421f56f2224ab14470034e9e1967790204e'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
