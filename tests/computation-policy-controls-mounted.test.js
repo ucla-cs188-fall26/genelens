@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 import {workspaceFieldStore,activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
+import {pressNumeric} from './helpers/numeric-keyboard-events.js';
 
 // Real component/hooks/strict actor singleton; only HTTP/hash completion and
 // native host rendering are controlled. No server/provider/scientific Run.
@@ -61,6 +62,22 @@ test('current verified explicit policy creation preserves original manual author
  const posts=f.requests.filter(call=>call.body);assert.equal(posts.length,1);
  assert.equal(posts[0].body.maxRuns,7);assert.equal(posts[0].body.inputHash,'a'.repeat(64));assert.equal(posts[0].body.mode,undefined);
  assert.ok(f.authorizations.some(value=>value.trigger==='policy'&&value.policyId==='current-policy'));assert.deepEqual(f.errors,[]);
+}));
+for(const label of ['Maximum jobs','Expires in hours'])test('actual policy '+label+' retains empty partial drafts and restores only a committed value',()=>fixture(async f=>{
+ await f.change('Policy name','Numeric policy');const held=f.button('Authorize this bounded input').onClick;await f.change(label,'');assert.equal(f.field(label).value,'','Empty text must not become zero.');assert.equal(f.button('Authorize this bounded input').disabled,true);await act(async()=>held());assert.equal(f.requests.filter(call=>call.body).length,0);
+ await f.change(label,'-');assert.equal(f.field(label).value,'-');await pressNumeric({props:f.field(label)},{key:'Enter'});assert.equal(f.requests.filter(call=>call.body).length,0);assert.ok(f.text().includes(label));
+ for(const event of [{key:'Escape',isComposing:true},{key:'Escape',nativeEvent:{isComposing:true}},{key:'Escape',keyCode:229},{key:'Escape',metaKey:true}])assert.deepEqual(await pressNumeric({props:f.field(label)},event),{prevented:0,stopped:0});
+ await pressNumeric({props:f.field(label)},{key:'Escape'});assert.equal(f.field(label).value,1);await f.change(label,'7');await pressNumeric({props:f.field(label)},{key:'Enter'});assert.equal(f.field(label).value,7);assert.equal(f.requests.filter(call=>call.body).length,0);
+ await f.click('Authorize this bounded input');const post=f.requests.find(call=>call.body);assert.ok(post);if(label==='Maximum jobs')assert.equal(post.body.maxRuns,7);else assert.ok(post.body.expiresAt>Date.now()+6*3600000);
+}));
+test('actual policy invalid numeric intent blocks a previously captured Create before React',()=>fixture(async f=>{
+ await f.change('Policy name','No stale budget');const create=f.button('Authorize this bounded input').onClick,change=f.field('Maximum jobs').onChange;
+ await act(async()=>{change({target:{value:''}});await create();});assert.equal(f.requests.filter(call=>call.body).length,0);assert.equal(f.field('Maximum jobs').value,'');
+}));
+test('actual policy numeric drafts survive prepared-input and automatic-mode changes without borrowing old field callbacks',()=>fixture(async f=>{
+ await f.change('Policy name','Retained numeric policy');await f.change('Maximum jobs','7');const oldKeys=f.field('Maximum jobs').onKeyDown;await f.render({input:{sequence:'GGGG'}});assert.equal(f.field('Maximum jobs').value,'7');await pressNumeric({props:f.field('Maximum jobs')},{key:'Escape'},oldKeys);assert.equal(f.field('Maximum jobs').value,'7');
+ await f.change('Automatically execute',true);assert.equal(f.field('Maximum jobs').value,1);assert.equal(f.field('Maximum jobs').disabled,true);await f.change('Expires in hours','');assert.equal(f.field('Expires in hours').value,'');assert.equal(f.button('Arm one immediate automatic run').disabled,true);await f.click('Arm one immediate automatic run');assert.equal(f.requests.filter(call=>call.body).length,0);
+ await pressNumeric({props:f.field('Expires in hours')},{key:'Escape'});await f.click('Arm one immediate automatic run');const post=f.requests.find(call=>call.body);assert.equal(post.body.maxRuns,1);assert.equal(post.body.mode,'automatic-exact-once');assert.deepEqual(post.body.input,{sequence:'GGGG'});assert.equal(f.field('Maximum jobs').value,7,'Separate manual budget survives the exact-once policy.');
 }));
 test('actual producer pending-input guard refuses a retained policy action before React without inventing scientific source metadata',()=>fixture(async f=>{
  let current=true;await f.render({isInputCurrent:()=>current});await f.change('Policy name','Original seed input');const authorize=f.button('Authorize this bounded input').onClick;current=false;await act(async()=>authorize());assert.equal(f.requests.filter(call=>call.body).length,0);assert.equal(f.authorizations.filter(value=>value.trigger==='policy').length,0);

@@ -1,8 +1,9 @@
-import React, { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, useId } from 'react';
 import { api } from './api.js';
 import { inputHash, canonicalInput } from '../shared/analysis-run.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
+import {useOwnedNumericDraft} from './use-owned-numeric-draft.js';
 
 export default function ComputationPolicyControls(props) {
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
@@ -44,6 +45,10 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
   const selected=selection?.owner===owner?selection.value:'';
   const automatic=arming?.owner===choiceOwner&&arming.value===true;
   const busy=busyOwner===owner;
+  const numericOwner=useMemo(()=>({}),[]),numericId=useId(),automaticRef=useRef(automatic);
+  useInsertionEffect(()=>{automaticRef.current=automatic;},[automatic]);
+  const maxRunsDraft=useOwnedNumericDraft({value:maxRuns,owner:numericOwner,min:1,max:100,integer:true,label:'Maximum jobs',onCommit:value=>{if(owns()&&!automaticRef.current)setMaxRuns(value);}});
+  const hoursDraft=useOwnedNumericDraft({value:hours,owner:numericOwner,min:1,max:720,label:'Expires in hours',onCommit:value=>{if(owns())setHours(value);}});
   const setSelected=value=>setSelection({owner,value});
   const setAutomatic=value=>setArming({owner:choiceOwner,value});
   const automaticSupported=['alphafold3','protein-similarity','training','optimization','research','generation'].includes(action);
@@ -76,10 +81,13 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
     pending.current=null;if(owns())setBusyOwner(null);
   }
   async function createPolicy(){
-    if(!hash||!name.trim()||!consentGranted)return;
+    if(!owns()||!hash||!name.trim()||!consentGranted)return;
+    const preparedMax=automatic?{value:1}:maxRunsDraft.readPrepared(),preparedHours=hoursDraft.readPrepared();
+    if(!preparedMax||!preparedHours)return;
     const request=beginMutation();if(!request)return;
+    if(!automatic)setMaxRuns(preparedMax.value);setHours(preparedHours.value);
     try{
-      const policy=await api(`/workspaces/${workspaceId}/computation-policies`,{name,action,provider,inputHash:hash,maxRuns:automatic?1:maxRuns,maxConcurrent:1,expiresAt:Date.now()+hours*3600000,...(automatic?{mode:'automatic-exact-once',confirmAutomatic:true,consent:true,input,context:{workspaceId,source:sourceContext,ownership:sourceContext?'declared prepared source':'explicit tool input'}}:{})});
+      const policy=await api(`/workspaces/${workspaceId}/computation-policies`,{name,action,provider,inputHash:hash,maxRuns:preparedMax.value,maxConcurrent:1,expiresAt:Date.now()+preparedHours.value*3600000,...(automatic?{mode:'automatic-exact-once',confirmAutomatic:true,consent:true,input,context:{workspaceId,source:sourceContext,ownership:sourceContext?'declared prepared source':'explicit tool input'}}:{})});
       if(!owns())return;
       await refresh();
       if(!canMutate())return;
@@ -95,10 +103,12 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
       <option value="">Explicit Run / Submit each time</option>{matches.map(p=><option key={p.id} value={p.id}>{p.name} · budget {p.maxRuns} · expires {new Date(p.expiresAt).toLocaleString()}</option>)}
     </select></label>
     <label>Policy name <input value={name} onChange={event=>{if(owns())setName(event.target.value);}} /></label>
-    <label>Maximum jobs <input type="number" min="1" max={automatic?1:100} value={automatic?1:maxRuns} disabled={automatic} onChange={event=>{if(owns()&&!automatic)setMaxRuns(Number(event.target.value));}} /></label>
-    <label>Expires in hours <input type="number" min="1" max="720" value={hours} onChange={event=>{if(owns())setHours(Number(event.target.value));}} /></label>
-    {automaticSupported&&<label><input type="checkbox" checked={automatic} disabled={mutationBlocked} onChange={event=>{if(canMutate())setAutomatic(event.target.checked);}}/> Automatically execute this exact prepared input ONCE; may submit immediately and continues when this panel closes. Changed input or provider is not authorized.</label>}
-    <button disabled={mutationBlocked||busy||!hash||!name.trim()||!consentGranted} onClick={createPolicy}>{automatic?'Arm one immediate automatic run':'Authorize this bounded input'}</button>
+    <label>Maximum jobs <input type="text" inputMode="numeric" value={automatic?1:maxRunsDraft.dirty?maxRunsDraft.raw:maxRuns} disabled={automatic} aria-invalid={!automatic&&!maxRunsDraft.valid||undefined} aria-describedby={numericId+'-jobs'} onChange={event=>{if(owns()&&!automaticRef.current)maxRunsDraft.onChange(event);}} onKeyDown={event=>{if(owns()&&!automaticRef.current)maxRunsDraft.onKeyDown(event);}} /></label>
+    <small id={numericId+'-jobs'} role={!automatic&&maxRunsDraft.error?'alert':'status'}>{automatic?'Exact-once budget is fixed at 1. Your separate manual budget draft is retained.':maxRunsDraft.error||'1 to 100 whole jobs. Enter commits; Escape restores. Authorize uses the valid visible value.'}</small>
+    <label>Expires in hours <input type="text" inputMode="decimal" value={hoursDraft.dirty?hoursDraft.raw:hours} aria-invalid={!hoursDraft.valid||undefined} aria-describedby={numericId+'-hours'} onChange={event=>{if(owns())hoursDraft.onChange(event);}} onKeyDown={event=>{if(owns())hoursDraft.onKeyDown(event);}} /></label>
+    <small id={numericId+'-hours'} role={hoursDraft.error?'alert':'status'}>{hoursDraft.error||'1 to 720 hours. Enter commits; Escape restores. Authorize uses the valid visible value.'}</small>
+    {automaticSupported&&<label><input type="checkbox" checked={automatic} disabled={mutationBlocked} onChange={event=>{if(canMutate()){const prepared=maxRunsDraft.readPrepared();if(prepared)setMaxRuns(prepared.value);automaticRef.current=event.target.checked;setAutomatic(event.target.checked);}}}/> Automatically execute this exact prepared input ONCE; may submit immediately and continues when this panel closes. Changed input or provider is not authorized.</label>}
+    <button disabled={mutationBlocked||busy||!hash||!name.trim()||!consentGranted||!hoursDraft.valid||!automatic&&!maxRunsDraft.valid} onClick={createPolicy}>{automatic?'Arm one immediate automatic run':'Authorize this bounded input'}</button>
     {!consentGranted&&<small>Confirm sequence transmission / compute consent above before creating a policy.</small>}
     {!actorAvailable()&&<small role="status">Verify the current account before reading or changing computation policies.</small>}
     <button disabled={busy||!actorAvailable()} onClick={()=>refresh().catch(error=>{if(ownsInventory())onError(error.message);})}>Refresh policy status</button>
