@@ -1,9 +1,22 @@
-import {test,expect} from '@playwright/test';
+import {test as base,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {tools,examples} from '../shared/examples.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+// Reuse only two genuine worker-authenticated identities. Each case still gets
+// fresh browser contexts/pages, a new workspace and its own actual viewer join.
+// Per-case guest creation otherwise exceeds the unchanged 30/minute admission.
+const test=base.extend({workerActors:[async({playwright},use,workerInfo)=>{
+ const baseURL=workerInfo.project.use.baseURL;expect(typeof baseURL).toBe('string');
+ const ownerRequest=await playwright.request.newContext({baseURL});let viewerRequest;
+ try{
+  viewerRequest=await playwright.request.newContext({baseURL});
+  const authenticate=async request=>{const {user}=await json(await request.post('/api/auth/guest',{data:{}}));const {cookies}=await request.storageState();return {user,cookies};};
+  const owner=await authenticate(ownerRequest),viewer=await authenticate(viewerRequest);expect(owner.user.id).not.toBe(viewer.user.id);
+  await use({baseURL,owner,viewer});
+ }finally{await viewerRequest?.dispose();await ownerRequest.dispose();}
+},{scope:'worker'}]});
 
 // Frontend role/history/result/export evidence only. Every scientific output below
 // is explicitly recorded synthetic data, never mocked as an executed solver job.
@@ -14,11 +27,11 @@ const declared={
 const visible={'population-crispr':'recorded-guide',crispr:'recorded-guide','minimal-guides':'recorded-guide','multiplex-crispr':'recorded-guide',primer:'recorded-pair','multiplex-pcr':'recorded-pair',codon:'GCC',assembly:'ACGTA',haplotype:'Haplotypes',breeding:'Route',knockout:'gene-A',metabolic:'Fluxes',sequencing:'sample-A','variant-panel':'marker-A',regulatory:'Trajectory',motif:'0 motif matches on both strands.','ancestry-classifier':'Unknown / insufficient compatible evidence',ancestry:'Fixture reference group'};
 if(tools.length!==18||tools.some(([kind])=>!Object.hasOwn(declared,kind)))throw Error('Review original eighteen mode records before changing this campaign.');
 
-for(const layout of ['studio','immersive'])for(const mode of ['viewer','replay'])for(const [kind,label] of tools)test(`${layout}: ${mode} ${kind} recorded native result and immutable export without scientific jobs`,async({page,browser,baseURL},testInfo)=>{
- const owner=(await json(await page.request.post('/api/auth/guest',{data:{}}))).user;let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED recorded '+kind+' '+mode}}));const event=async(type,payload)=>{work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}}))).workspace;};
+for(const layout of ['studio','immersive'])for(const mode of ['viewer','replay'])for(const [kind,label] of tools)test(`${layout}: ${mode} ${kind} recorded native result and immutable export without scientific jobs`,async({page,browser,baseURL,workerActors},testInfo)=>{
+ expect(baseURL).toBe(workerActors.baseURL);const owner=workerActors.owner.user;await page.context().addCookies(workerActors.owner.cookies);let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED recorded '+kind+' '+mode}}));const event=async(type,payload)=>{work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}}))).workspace;};
  const sequence='ACGT'.repeat(24);await event('load',{genome:'custom',chrom:'recorded-role-result',start:0,sequence,source:'SIMULATED',tracks:[]});const input=structuredClone(examples[kind]);if(kind==='codon')Object.assign(input,{sequence:'GCT',protein:'A',geneticCode:1});if(kind==='assembly')Object.assign(input,{sequence:'ACGT',reads:['ACGT','GTA']});
  const result={status:'Recorded UI fixture',solver:'SIMULATED recorded output; no scientific execution',assumptions:'Explicit recorded synthetic UI data, not validated biological output or numerical acceptance.',...structuredClone(declared[kind])},manifest=finishAnalysisRun(await createAnalysisRun({module:kind,input,workspaceId:work.id,scope:'scenario',valueKind:'simulated'}),'completed',{output:result});await event('analysis',{kind,input,result,manifest});const historicalRevision=work.revision;await event('view',{center:48,span:96,sceneLevel:'sequence'});
- let client=page,actor=owner,context=null;if(mode==='viewer'){const invitation=await json(await page.request.post(`/api/workspaces/${work.id}/invite`,{data:{role:'viewer'}}));context=await browser.newContext({baseURL,viewport:{width:1440,height:900}});client=await context.newPage();actor=(await json(await client.request.post('/api/auth/guest',{data:{}}))).user;await json(await client.request.post('/api/join',{data:{invite:invitation.invite}}));}
+ let client=page,actor=owner,context=null;if(mode==='viewer'){const invitation=await json(await page.request.post(`/api/workspaces/${work.id}/invite`,{data:{role:'viewer'}}));context=await browser.newContext({baseURL,viewport:{width:1440,height:900}});await context.addCookies(workerActors.viewer.cookies);client=await context.newPage();actor=workerActors.viewer.user;await json(await client.request.post('/api/join',{data:{invite:invitation.invite}}));}
  try{
   await client.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));},{actor:actor.id,id:work.id,layout});
   const posts=[],errors=[];let overflow=false;client.on('request',request=>{if(request.method()==='POST'){if(posts.length>=64)overflow=true;else posts.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});}});client.on('pageerror',error=>{if(errors.length>=16)overflow=true;else errors.push(error.message);});await client.goto('/');await expect(client.locator('.app')).toHaveAttribute('data-layout',layout);await expect(client.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');let baseline=await json(await page.request.get(`/api/workspaces/${work.id}`));
