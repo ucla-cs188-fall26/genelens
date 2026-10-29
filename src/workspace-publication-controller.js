@@ -6,6 +6,7 @@ import {api as requestWorkspaceAPI} from './api.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
 
 const own=Object.getOwnPropertyDescriptor;
+const holdsJournalResponse=entry=>own(entry??{},'retainUntilConsumed')?.value===true;
 const abort=()=>new DOMException('Workspace publication session retired.','AbortError');
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});promise.catch(()=>{});return {promise,resolve,reject};}
 function wait(value,signal){
@@ -21,7 +22,8 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
  const caps=new Map(),staged=new Map(),publications=new Set(),pendingLoadScopes=new Set();
  const sessionCurrent=(auth,actor)=>alive&&authRef.current===auth&&auth?.phase==='verified'&&auth.userId===actor&&statusRef.current?.userId===actor;
  function closeCap(cap){const entry=caps.get(cap);if(!entry)return;caps.delete(cap);if(entry.workspace)staged.delete(entry.workspace);entry.owner.finishRead(cap);}
- function retireSession(preserveAuth){for(const attempt of pendingLoadScopes)if(attempt.auth!==preserveAuth)attempt.controller.abort();for(const cap of [...caps.keys()])closeCap(cap);currentOwner?.owner.retire();currentOwner=null;}
+ // Returned journal aliases lose permission immediately, but their consumer owns cleanup.
+ function retireSession(preserveAuth){for(const attempt of pendingLoadScopes)if(attempt.auth!==preserveAuth)attempt.controller.abort();for(const [cap,entry]of [...caps])if(!holdsJournalResponse(entry)||!entry.workspace)closeCap(cap);currentOwner?.owner.retire();currentOwner=null;}
  function retire(){if(!alive)return;alive=false;epoch={};retireSession();binding=null;gate.reject(abort());}
  function whenForegroundIdle(listener){if(typeof listener!=='function')throw TypeError('Foreground observation callback required.');const channel=binding?.governor.foregroundDemand;let done=false,unsubscribe;const check=()=>{if(done||channel?.getSnapshot().blocked===true)return;done=true;unsubscribe?.();listener();};if(channel){unsubscribe=channel.subscribe(check);if(done)unsubscribe();}else check();return()=>{done=true;unsubscribe?.();};}
  async function ownerFor({signal,isCurrent}){
@@ -67,6 +69,14 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   }catch(error){if(cap&&error?.workspace){const entry=caps.get(cap);if(current()&&(isWorkspacePublicationCandidate(error.workspace,cap)||entry?.owner.nativeTrackCanonicalStatus(error.workspace))){entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else error.workspace=undefined;}throw error;
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
  }
+ async function readRecoveryOperation(workspace,request,{isCurrent,canPublish,signal,readFollowing}={}){
+  const actor=authRef.current?.userId;if(workspace!==workRef.current||!workspaceHasMember(workspace,actor)||workspace.owner!==actor&&workspace.roles?.[actor]==='viewer'||typeof isCurrent!=='function')throw Object.assign(Error('Actual editable recovery operation source required.'),{name:'UnpreparableInputError'});
+  const sourceId=workspace.id,generation=loadRef.current,auth=authRef.current,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&isCurrent()===true,presentation=()=>current()&&(typeof canPublish!=='function'||canPublish()===true)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer'),attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
+  try{const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal:combined});cap=await original.owner.beginRecoveryOperation({workspace,request,isCurrent:original.current,canPublish:presentation,signal:combined,readFollowing});const entry={owner:original.owner,workspace:null,readScope:isCurrent,documentWorkflow:true,retainUntilConsumed:true,kind:request.type,actionId:request.id,actor};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+sourceId+'/events',request,{workspacePublication:cap,signal:combined});if(!original.current())throw abort();entry.workspace=ack.workspace;staged.set(ack.workspace,{cap,entry});retained=true;return ack;
+  }catch(error){if(cap&&error?.workspace){const entry=caps.get(cap);if(current()&&(isWorkspacePublicationCandidate(error.workspace,cap)||entry?.owner.nativeTrackCanonicalStatus(error.workspace))){entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else error.workspace=undefined;}throw error;
+  }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
+ }
  async function readLegacyUndoAction(workspace,request,{isCurrent,canPublish,signal,readFollowing}={}){
   const actor=authRef.current?.userId;if(workspace!==workRef.current||!workspaceHasMember(workspace,actor)||workspace.owner!==actor&&workspace.roles?.[actor]==='viewer'||typeof isCurrent!=='function')throw Object.assign(Error('Actual editable legacy undo source required.'),{name:'UnpreparableInputError'});
   const sourceId=workspace.id,generation=loadRef.current,auth=authRef.current,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&isCurrent()===true,presentation=()=>current()&&(typeof canPublish!=='function'||canPublish()===true)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer'),attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
@@ -106,7 +116,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
  async function readCurrentWorkspaceAction(workspace,request,options={}){
   if(workspace!==workRef.current||typeof options.isCurrent!=='function')throw Object.assign(Error('Actual current workspace action required.'),{name:'UnpreparableInputError'});
   const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
-  try{const signal=options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal});cap=await original.owner.beginCurrentWorkspaceAction({workspace,request,isCurrent:original.current,signal,readFollowing:options.readFollowing});const entry={owner:original.owner,workspace:null,kind:request.type,actionId:request.id,actor};caps.set(cap,entry);
+  try{const signal=options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal});cap=await original.owner.beginCurrentWorkspaceAction({workspace,request,isCurrent:original.current,signal,readFollowing:options.readFollowing,retainUntilConsumed:options.retainUntilConsumed});const entry={owner:original.owner,workspace:null,kind:request.type,actionId:request.id,actor,retainUntilConsumed:options.retainUntilConsumed===true};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,signal});if(!current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);entry.workspace=next;staged.set(next,{cap,entry});retained=true;return ack;
   }catch(error){if(cap&&error?.workspace){if(current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
@@ -115,10 +125,10 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   if(typeof options.isCurrent!=='function')throw TypeError('Actual native LOAD scope required.');if(workspace!==workRef.current)throw Object.assign(Error('Native LOAD requires its actual current workspace identity.'),{name:'UnpreparableInputError'});const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);
   try{return await readTypedAction(workspace,request,{...options,isCurrent:current,signal:options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal},'load');}finally{pendingLoadScopes.delete(attempt);}
  }
- function reconcilePendingActions(){for(const attempt of pendingLoadScopes){let current=false;try{current=attempt.isCurrent()===true;}catch{}if(!current)attempt.controller.abort();}for(const [cap,entry]of caps)if(entry.kind){let current=false;try{current=entry.owner.hasPendingAction(cap)===true;}catch{}if(!current)closeCap(cap);}}
- async function readRetainedUndo(workspace,request,{isCurrent,signal,readFollowing}={},currentRequest=false){
+ function reconcilePendingActions(){for(const attempt of pendingLoadScopes){let current=false;try{current=attempt.isCurrent()===true;}catch{}if(!current)attempt.controller.abort();}for(const [cap,entry]of caps)if(entry.kind&&!(holdsJournalResponse(entry)&&entry.workspace)){let current=false;try{current=entry.owner.hasPendingAction(cap)===true;}catch{}if(!current)closeCap(cap);}}
+ async function readRetainedUndo(workspace,request,{isCurrent,signal,readFollowing,retainUntilConsumed=false}={},currentRequest=false){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
-  try{cap=await (currentRequest?original.owner.beginCurrentRetainedUndoAction:original.owner.beginRetainedUndoAction)({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:'retained-undo',actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+  try{cap=await (currentRequest?original.owner.beginCurrentRetainedUndoAction:original.owner.beginRetainedUndoAction)({workspace,request,isCurrent:original.current,signal,readFollowing,retainUntilConsumed});const entry={owner:original.owner,workspace:null,kind:'retained-undo',actionId:request.id,actor:authRef.current.userId,retainUntilConsumed:retainUntilConsumed===true};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/undo',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
@@ -143,7 +153,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    return ()=>{if(binding===captured)retire();};
   },
   retire,retireSession,reconcilePendingActions,beginRead,finishRead:closeCap,whenForegroundIdle,async beginEventNoticeControl(options){const original=await ownerFor(options);return original.owner.beginEventNoticeControl({...options,isCurrent:original.current});},subscribePublication(listener){if(typeof listener!=='function')throw TypeError('Publication observer required.');publications.add(listener);return()=>publications.delete(listener);},readEventAction:(workspace,notice,options)=>readCommittedEvent(workspace,notice,options),readNextEventAction:(workspace,options)=>readCommittedEvent(workspace,null,options,true),
-  readConflictResolution,readLegacyUndoAction,releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readBootstrapLoad:(workspace,request,options)=>readDocumentAction(workspace,request,options,true),readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
+  readRecoveryOperation,readConflictResolution,readLegacyUndoAction,releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readBootstrapLoad:(workspace,request,options)=>readDocumentAction(workspace,request,options,true),readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
   readBirth,readRetainedUndoAction,hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
   readCurrentWorkspaceAction,readMetadataAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
@@ -169,13 +179,13 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   hasCandidate(workspace){const saved=staged.get(workspace);return !!saved&&isWorkspacePublicationCandidate(workspace,saved.cap);},
   discardReads(readScope){for(const {cap,entry} of [...staged.values()])if(entry.readScope===readScope)closeCap(cap);},
   nativeTrackCanonicalStatus(workspace){return currentOwner?.owner.nativeTrackCanonicalStatus(workspace)??null;},
-  prepareCanonicalAccept(workspace){const owner=currentOwner?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);return Object.freeze({commit(){try{return token.commit();}finally{if(saved)closeCap(saved.cap);}}});},
+  prepareCanonicalAccept(workspace){const owner=currentOwner?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);return Object.freeze({commit(){try{return token.commit();}finally{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}}});},
   prepareAccept(workspace){
    const owner=currentOwner?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
    const saved=staged.get(workspace);
-   return Object.freeze({following:token.following??null,commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved)closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
+   return Object.freeze({following:token.following??null,commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
   },
-  forgetCurrent(workspace){for(const {cap} of [...staged.values()])closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
+  forgetCurrent(workspace){for(const {cap,entry} of [...staged.values()])if(!holdsJournalResponse(entry))closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
   readSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspacePublication(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},
  });
  return api;

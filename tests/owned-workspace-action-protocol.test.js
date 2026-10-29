@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {OWNED_WORKSPACE_ACTION_TYPES,ownedWorkspaceActionProtocol,ownedWorkspaceActionHeader,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {createWorkspacePublicationOwner} from '../src/owned-workspace-publication.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
@@ -20,7 +21,13 @@ test('unknown/legacy types and inherited names cannot opt into a native protocol
  assert.equal(conversions,0);
 });
 
-test('committed grouped inverse batches are read-only and cannot opt into a standard client mutation',()=>{const entry=ownedWorkspaceEventProtocol('batch');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('batch'),null);assert.equal(ownedWorkspaceActionHeader('batch-v1'),null);for(const value of ['generation','training','__proto__',{},null])assert.equal(ownedWorkspaceEventProtocol(value),null);});
+test('committed grouped inverse batches are read-only and cannot opt into a standard client mutation',()=>{const entry=ownedWorkspaceEventProtocol('batch');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('batch'),null);assert.equal(ownedWorkspaceActionHeader('batch-v1'),null);for(const value of ['unknown-original-event','__proto__',{},null])assert.equal(ownedWorkspaceEventProtocol(value),null);});
 
 
 test('optional native fallback metadata never reads inherited conversion hooks',()=>{let calls=0;const before=Object.getOwnPropertyDescriptor(Object.prototype,'fallback');try{Object.defineProperty(Object.prototype,'fallback',{configurable:true,get(){calls++;return 'current-full';}});assert.equal(ownedWorkspaceActionProtocol('load').fallback,null);assert.equal(ownedWorkspaceActionProtocol('track').fallback,null);assert.equal(ownedWorkspaceActionProtocol('view').fallback,'current-full');assert.equal(calls,0);}finally{if(before)Object.defineProperty(Object.prototype,'fallback',before);else delete Object.prototype.fallback;}});
+
+test('original committed conflict resolution is read-only native full history, never a writable mutation',()=>{const entry=ownedWorkspaceEventProtocol('conflictResolution');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('conflictResolution'),null);assert.equal(ownedWorkspaceActionHeader('conflictResolution-v1'),null);assert.equal(OWNED_WORKSPACE_ACTION_TYPES.includes('conflictResolution'),false);});
+
+for(const type of ['training','generation'])test('original scientific '+type+' is read-only complete native history',()=>{const entry=ownedWorkspaceEventProtocol(type);assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol(type),null);assert.equal(ownedWorkspaceActionHeader(type+'-v1'),null);assert.equal(OWNED_WORKSPACE_ACTION_TYPES.includes(type),false);});
+
+test('all original canonical reducer event origins have native read protocols while only original20 are writable',async()=>{const model=await readFile(new URL('../shared/model.js',import.meta.url),'utf8'),events=[...new Set([...model.matchAll(/case [\"']([^\"']+)[\"']:/g)].map(match=>match[1]))].sort(),advertised=[...OWNED_WORKSPACE_ACTION_TYPES,'batch','conflictResolution','training','generation'].sort();assert.deepEqual(advertised,events);assert.equal(events.length,24);assert.equal(OWNED_WORKSPACE_ACTION_TYPES.length,20);for(const type of events)assert.ok(ownedWorkspaceEventProtocol(type),type);for(const type of ['batch','conflictResolution','training','generation']){assert.equal(ownedWorkspaceEventProtocol(type).mode,'workspace');assert.equal(ownedWorkspaceActionProtocol(type),null);assert.equal(ownedWorkspaceActionHeader(type+'-v1'),null);}});

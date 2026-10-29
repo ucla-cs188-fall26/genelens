@@ -5,7 +5,7 @@ import {captureUndoTarget,inspectUndoPrerequisites,resolveUndoTarget} from './re
 
 /** One committed actor/workspace lifetime. The existing recovery journal is the
  * only retained request store; the provider is evidence, never a second queue. */
-export function createRetainedUndoController({readCanonical,journal,sendUndo,sendOperation,accept=()=>{},onState=()=>{},captureSelectionIntent=()=>null,isSelectionIntentCurrent=()=>false,restoreTarget=()=>{},onTargetState=()=>{},makeId=()=>crypto.randomUUID()}){
+export function createRetainedUndoController({readCanonical,journal,sendUndo,sendOperation,releaseResponse,accept=()=>{},onState=()=>{},captureSelectionIntent=()=>null,isSelectionIntentCurrent=()=>false,restoreTarget=()=>{},onTargetState=()=>{},makeId=()=>crypto.randomUUID()}){
  const origin=readCanonical();let disposed=false,provider=null;
  const presses=new Map();
  const selectionTokens=new Map();let recovery=null;
@@ -101,7 +101,7 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   recovery?.refresh();
   if(value.canDispatch===false)return {status:'paused'};
   const hadIntent=journal.list(value).some(entry=>entry.request.type==='undo'||entry.request.type==='redo');
-  const result=await journal.replay({workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>{const live=current();return !!live&&live.canDispatch!==false;},dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
+  const result=await journal.replay({releaseResponse,workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>{const live=current();return !!live&&live.canDispatch!==false;},dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
    if(!current())throw Error('Original workspace owner retired.');
    const response=await sendOperation(request);if(current())await accept(response);return response;
   }});

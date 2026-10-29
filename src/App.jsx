@@ -495,7 +495,7 @@ export default function App() {
   const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex,publicationOwner});
   const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner,readFollowing:()=>followingRef.current});
   useDocumentOpenReadLifetime(documentOpenRead);
-  const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({documentOpenRead,sourceIntentContextOwned:true,work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
+  const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({documentOpenRead,sourceIntentContextOwned:true,work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,publicationOwner,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const annotationInspection=useMemo(()=>work?resolveAnnotationInspection(selected,{workspaceId:work.id,documentState:inspectionDocument}):null,[selected,work,inspectionDocument]);
@@ -539,7 +539,7 @@ export default function App() {
     const current=workRef.current,actor=statusIdentity.current?.userId;
     return !!current&&!!actor&&committedDraftAcceptance.current?.historyIndex===null&&navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');
   }
-  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,readUndoDispatchers:()=>retainedUndo.readDispatchers(),workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration});
+  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,readUndoDispatchers:()=>retainedUndo.readDispatchers(),workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration,publicationOwner,readFollowing:()=>followingRef.current});
   const scientificDestinationEpoch=useRef(0),scientificDestinationLatest=useRef(null),[scientificDestinationRequest,setScientificDestinationRequest]=useState(null),scientificTaskPanelLatest=useRef(null),[scientificTaskPanel,setScientificTaskPanel]=useState(null);
   const scientificTaskOwner=useMemo(()=>({}),[user?.id,work?.id,historyIndex,authIdentity.current,loadGeneration.current]);
   const historyPresentationOwner=useMemo(()=>({}),[authIdentity.current,user?.id,work?.id,loadGeneration.current]);
@@ -716,15 +716,16 @@ export default function App() {
       const current=workRef.current;
       const owns=()=>authIdentity.current===undoLifetime.auth&&authIdentity.current?.phase==='verified'&&statusIdentity.current?.userId===undoLifetime.userId&&workRef.current===current&&current?.id===undoLifetime.workspaceId&&loadGeneration.current===undoLifetime.generation&&committedDraftAcceptance.current?.historyIndex===null;
       if(!owns())throw new DOMException('Original retained undo owner retired.','AbortError');
-      return publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current});
+      return publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current,retainUntilConsumed:true});
     },
     sendOperation:request=>{
       const current=workRef.current;
       const owns=()=>authIdentity.current===undoLifetime.auth&&authIdentity.current?.phase==='verified'&&statusIdentity.current?.userId===undoLifetime.userId&&request.userId===undoLifetime.userId&&request.workspaceId===undoLifetime.workspaceId&&workRef.current===current&&current?.id===undoLifetime.workspaceId&&loadGeneration.current===undoLifetime.generation&&committedDraftAcceptance.current?.historyIndex===null;
       if(!owns())throw new DOMException('Original recovery owner retired.','AbortError');
-      return publicationOwner.readCurrentWorkspaceAction(current,{id:request.id,revision:request.revision,type:request.type,payload:request.payload},{isCurrent:owns,readFollowing:()=>followingRef.current});
+      return publicationOwner.readCurrentWorkspaceAction(current,{id:request.id,revision:request.revision,type:request.type,payload:request.payload},{isCurrent:owns,readFollowing:()=>followingRef.current,retainUntilConsumed:true});
     },
     accept:response=>{if(response.workspace)accept(response.workspace);},
+    releaseResponse:response=>{if(response?.workspace)publicationOwner.finishSourceAction(response.workspace);},
     onState:result=>{if(result.message)setNotice(result.message);setRecoveryCount(recoveryJournal.list({workspaceId:undoLifetime.workspaceId,userId:undoLifetime.userId}).length,{workspaceId:undoLifetime.workspaceId,userId:undoLifetime.userId});}
   });
   const automaticData=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);
