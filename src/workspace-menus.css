@@ -35,11 +35,11 @@
  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:0;
  padding:4px; border:1px solid var(--menu-line); border-radius:6px; background:var(--menu-raised);
 }
-.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-control { display:flex; min-width:0; position:relative; }
+.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-control { display:flex; flex-direction:column; min-width:0; position:relative; }
 .studio-app.spec2-app .workspace-menu-content .workspace-menu-actions button {
  display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:44px;
  width:100%; padding:9px 10px 9px 35px; border:0; border-radius:4px; background:transparent;
- color:var(--menu-text); font-size:12px; line-height:1.35; text-align:left; white-space:normal;
+ color:var(--menu-text); font-size:14px; line-height:1.35; text-align:left; white-space:normal;
 }
 .studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-icon { position:absolute; top:14px; left:11px; display:flex; color:var(--menu-muted); pointer-events:none; }
 .studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-reason {
@@ -71,7 +71,7 @@
 .studio-app.spec2-app .viewport-context-menu > button {
  display:flex; align-items:center; gap:9px; width:100%; min-height:44px;
  padding:9px 10px; border:0; border-radius:4px; background:transparent;
- color:var(--menu-text); font-size:13px; line-height:1.4; white-space:normal; text-align:left;
+ color:var(--menu-text); font-size:14px; line-height:1.4; white-space:normal; text-align:left;
 }
 .studio-app.spec2-app :is(.studio-popover,.viewport-context-menu) button > svg { flex:none; color:var(--menu-muted); }
 .studio-app.spec2-app :is(.studio-popover,.viewport-context-menu) button > kbd {
@@ -84,7 +84,7 @@
 .studio-app.spec2-app .command-result + .command-result { border-top:1px solid var(--menu-line); }
 .studio-app.spec2-app .command-result > button {
  display:block; width:100%; min-height:44px; padding:11px 13px; border:0; border-radius:0;
- background:transparent; color:var(--menu-text); text-align:left; font-size:13px; line-height:1.45;
+ background:transparent; color:var(--menu-text); text-align:left; font-size:14px; line-height:1.45;
 }
 .studio-app.spec2-app .command-result > button small { color:var(--menu-muted); font-size:11px; margin-top:3px; }
 .studio-app.spec2-app .command-result > details { padding:0 13px 8px; color:var(--menu-muted); font-size:11px; }
