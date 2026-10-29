@@ -1,10 +1,13 @@
-import {resultLayers} from './result-layers.js';
+import {resultLayersWork} from './result-layers.js';
+import {projectionWorkControl,createProjectionWorkScope,drainProjectionWork} from './projection-work.js';
 import {successfulAnalysisOutput} from './analysis-run.js';
 import {RESULT_ADAPTERS} from './result-adapters.js';
 
 // A presentation-only reconstruction. No current document fields, inferred
 // reference mapping, or scientific requests are used to inspect old DNA.
-export function createRunSnapshotInspection(record,target,workspaceId){
+export function createRunSnapshotInspection(record,target,workspaceId){return drainProjectionWork(createRunSnapshotInspectionWork(record,target,workspaceId));}
+export function* createRunSnapshotInspectionWork(record,target,workspaceId,options={}){
+ const scope=createProjectionWorkScope(options),control=projectionWorkControl(scope);control.check();
  const fail=reason=>({status:'unavailable',reason});
  const run=record?.manifest,source=run?.source;
  if(!run?.id||run.workspaceId!==workspaceId||run.scope!=='sequence'||run.status!=='completed'||!successfulAnalysisOutput(record.result))return fail('Original snapshot requires a completed sequence run from this workspace.');
@@ -12,10 +15,14 @@ export function createRunSnapshotInspection(record,target,workspaceId){
  if(!target||target.runId!==run.id||target.assembly!==source.assembly||target.contig!==source.contig||target.coordinateDomain!==source.coordinateDomain||target.revision!==source.revision||!Number.isSafeInteger(target.start0)||!Number.isSafeInteger(target.end0)||target.start0<source.start0||target.end0>source.end0||target.end0<target.start0||target.start0===target.end0&&target.kind!=='boundary')return fail('Selected result does not match the original run source and bounds.');
  if(run.inputs?.sequence!==source.sequence)return fail('Executed input does not match the retained original sequence. Result offsets were not projected onto different DNA.');
  const state={genome:source.assembly,chrom:source.contig,start:source.start0,sequence:source.sequence,reference:source.coordinateDomain==='reference'?source.sequence:'',sourceVersion:source.release,sequenceRevision:{id:source.revision??null,segments:[],reference:{domain:'project-source',assembly:source.assembly,contig:source.contig,start:source.start0,length:source.sequence.length}},annotations:[],freeformAnnotations:[],analyses:[],overlays:{},tracks:[]};
- let tracks;try{tracks=resultLayers(record,state);}catch{return fail('Recorded result geometry is malformed; no unvalidated result was rendered.');}
+ let tracks;try{tracks=yield* resultLayersWork(record,state,scope);}catch{control.check();return fail('Recorded result geometry is malformed; no unvalidated result was rendered.');}
  const spatial=['oriented-guide-sites','paired-sites','sequence-intervals'].includes(RESULT_ADAPTERS[run.module]);
- const features=tracks.flatMap(track=>track.features);
- const matching=features.some(feature=>feature.start===target.start0&&feature.end===target.end0)||RESULT_ADAPTERS[run.module]==='oriented-guide-sites'&&features.some(feature=>{if(feature.sourceRecordId==null)return false;const parts=features.filter(other=>other.sourceRecordId===feature.sourceRecordId);return parts.length===2&&Math.min(...parts.map(part=>part.start))===target.start0&&Math.max(...parts.map(part=>part.end))===target.end0;});
+ const features=[];for(const track of tracks)for(const feature of track.features){const marker=control.step('snapshot-flatten');if(marker)yield marker;features.push(feature);}
+ let matching=false;
+ for(const feature of features){const marker=control.step('snapshot-interval-match');if(marker)yield marker;if(feature.start===target.start0&&feature.end===target.end0){matching=true;break;}}
+ // Preserve the original repeated strict-equality filter algorithm, including
+ // duplicate/undefined/NaN identities. This is scheduling, not regrouping.
+ if(!matching&&RESULT_ADAPTERS[run.module]==='oriented-guide-sites')for(const feature of features){const marker=control.step('snapshot-guide-match');if(marker)yield marker;if(feature.sourceRecordId==null)continue;const parts=[];for(const other of features){const next=control.step('snapshot-guide-parts');if(next)yield next;if(other.sourceRecordId===feature.sourceRecordId)parts.push(other);}if(parts.length===2&&Math.min(...parts.map(part=>part.start))===target.start0&&Math.max(...parts.map(part=>part.end))===target.end0){matching=true;break;}}
  if(spatial&&target.kind!=='boundary'&&!matching)return fail('Selected result has no matching validated original geometry. Its offsets were not displayed as a biological result.');
  const selectedRange={start:target.start0-source.start0,end:target.end0-source.start0};
  if(target.kind==='boundary')state.annotations=[{id:`snapshot-boundary:${run.id}`,kind:'pin',boundary:selectedRange.start,start:selectedRange.start,end:selectedRange.end,label:'Original result boundary',color:'#f6bd60'}];

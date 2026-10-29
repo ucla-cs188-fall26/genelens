@@ -1,3 +1,4 @@
+import {projectionWorkControl,drainProjectionWork} from './projection-work.js';
 import { eligibleAnalysisRecord } from './analysis-run.js';
 import { reverseComplement } from './automatic-analysis.js';
 import {RESULT_ADAPTERS} from './result-adapters.js';
@@ -27,7 +28,12 @@ function anchoredOutputs(run,output) {
 
 // Adapters for known output contracts only. Scenario coordinates and imported
 // example positions are never treated as validated genomic observations.
-export function resultLayers(record, state) {
+export function resultLayers(record,state){return drainProjectionWork(resultLayersWork(record,state));}
+// Shared original adapter algorithm. Scheduling around original row loops does
+// not bound one native normalization, reverse-complement, slice or object spread.
+export function* resultLayersWork(record,state,options={}) {
+  const control=projectionWorkControl(options);
+  control.check();
   const run=record?.manifest, output=record?.result;
   if(!eligibleAnalysisRecord(record,state))return [];
   const features=[];
@@ -35,6 +41,7 @@ export function resultLayers(record, state) {
   const add=(item,start,end,strand,kind,name)=>features.push({...item,id:`${run.id}:${features.length}`,runId:run.id,start:state.start+start,end:state.start+end,strand,kind,name,domain:'project',genome:state.genome,chrom:state.chrom,workingRange:{start,end},anchor:{domain:'project',kind:'interval',start,end},description:`Predicted ${kind}; immutable run ${run.id}. Not experimental evidence.`});
   if(RESULT_ADAPTERS[run.module]==='declared-source-anchors') {
     for(const item of anchoredOutputs(run,output)) {
+      const marker=control.step('result-declared-anchor');if(marker)yield marker;
       const a=item.anchor;
       if(a?.schema&&a.schema!==ANALYSIS_ANCHOR_SCHEMA)continue;
       if(!a||a.assembly!==state.genome||a.contig!==state.chrom||!Number.isSafeInteger(a.start0)||!Number.isSafeInteger(a.end0)||a.end0<=a.start0||a.start0<state.start||a.end0>state.start+state.sequence.length)continue;
@@ -45,6 +52,7 @@ export function resultLayers(record, state) {
     }
   } else if(RESULT_ADAPTERS[run.module]==='oriented-guide-sites'&&run.scope==='sequence') {
     for(const guide of output?.selected||[]) {
+      const marker=control.step('result-guide-site');if(marker)yield marker;
       const g=guide.guideInterval,p=guide.pamInterval;
       if(guide.chrom!==state.chrom||!['+','-'].includes(guide.strand)||!g||!p)continue;
       const gs=g.start-state.start,ge=g.end-state.start,ps=p.start-state.start,pe=p.end-state.start;
@@ -55,13 +63,14 @@ export function resultLayers(record, state) {
       add({...guide,sourceRecordId:guide.id},ps,pe,guide.strand,'Guide PAM',`${guide.id} PAM`);
     }
   } else if(run.module==='motif'&&matchingDNA(run.inputs.sequence,state.sequence)) {
-    for(const hit of output?.hits||[])if(interval(hit.start,hit.end)&&['+','-'].includes(hit.strand)) {
+    for(const hit of output?.hits||[]){const marker=control.step('result-motif-hit');if(marker)yield marker;if(interval(hit.start,hit.end)&&['+','-'].includes(hit.strand)) {
       const sequence=state.sequence.slice(hit.start,hit.end);
       if(!matchingDNA(hit.sequence,hit.strand==='-'?reverseComplement(sequence):sequence))continue;
       add(hit,hit.start,hit.end,hit.strand,'Motif match',output.pattern||run.inputs.pattern);
-    }
+    }}
   } else if(['primer','multiplex-pcr'].includes(run.module)&&matchingDNA(run.inputs.sequence,state.sequence)) {
     for(const pair of output?.selected||[]) {
+      const marker=control.step('result-primer-pair');if(marker)yield marker;
       if(!interval(pair.start,pair.end)||!pair.forward||!pair.reverse)continue;
       const forwardEnd=pair.start+pair.forward.length,reverseStart=pair.end-pair.reverse.length;
       if(forwardEnd>reverseStart||!matchingDNA(pair.forward,state.sequence.slice(pair.start,forwardEnd))||!matchingDNA(pair.reverse,reverseComplement(state.sequence.slice(reverseStart,pair.end))))continue;
