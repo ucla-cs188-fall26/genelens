@@ -2,7 +2,7 @@ const persisted=new Set(['kind','input','config','modelId','sequence','partners'
 const emptyStatus=Object.freeze({state:'ready',message:'Tool drafts are retained on this device; scientific runs use the durable server ledger.'});
 import {jsonStructureCounts} from './json-structure-counts.js';
 const weight=(value,observe)=>{let text,bytes;try{text=JSON.stringify(value)??'';bytes=new TextEncoder().encode(text);}catch{observe?.(null);return 262145;}if(observe)try{observe(text?Object.freeze({counts:jsonStructureCounts(text,bytes.length),digest:bytesToHex(sha256(bytes))}):null);}catch{observe(null);}return bytes.length;};
-const privateRunField=entry=>['result','runManifest','resultInput'].includes(entry.field)&&(entry.panel.startsWith('optimization:tool:')||entry.panel.startsWith('research:tool:'))&&!entry.panel.includes(':replay:');
+const privateRunField=entry=>typeof entry.panel==='string'&&['result','runManifest','resultInput'].includes(entry.field)&&(entry.panel.startsWith('optimization:tool:')||entry.panel.startsWith('research:tool:'))&&!entry.panel.includes(':replay:');
 const entryWeight=entry=>weight(entry.value,privateRunField(entry)?measurement=>{entry.privateRunMeasurement=measurement;}:undefined);
 import {readToolDraftIntent,updateToolDraftWrapper} from './tool-draft-wrapper.js';
 import {sha256} from '@noble/hashes/sha2.js';
