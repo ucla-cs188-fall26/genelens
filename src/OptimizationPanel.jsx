@@ -497,6 +497,7 @@ export default function OptimizationPanel({
                 </div>
               )}
               {kind==='codon'&&<p className="assumption">Codon objective interpretation: supplied coefficients are preferences, not measured organism frequencies or normalized probabilities. The optimizer sums log(max(1e-9, coefficient)); omitted codons use coefficient 1. Native solver wording is retained below and in the export.</p>}
+              {kind==='haplotype'&&Array.isArray(result.assignment)&&<p className="assumption" aria-label="Haplotype assignment interpretation">Assignment entries follow the original reads order and contain zero-based indexes into the returned haplotypes. Missing read alleles (-) do not contribute mismatches. These assignments describe the supplied model; experimental phase is unverified.</p>}
               {result.assumptions && (
                 <p className="assumption">
                   <AlertCircle size={15} />
