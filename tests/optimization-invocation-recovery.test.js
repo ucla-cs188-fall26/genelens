@@ -1,3 +1,4 @@
+import {privateInspectionFixture} from './helpers/private-inspection-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAnalysisRun,reconcileAnalysisFailure,restoreComputationManifest,analysisCurrency,analysisResultSource} from '../shared/analysis-run.js';
@@ -54,9 +55,10 @@ test('production restored-run callback derives result action source from invocat
  // Actual initial-click/GET/hook coupling is covered separately by the mounted
  // consumer tests; do not bypass either callback guard here.
  const begin=()=>{inputIntents++;return()=>{guardReads++;return current;};};
- const env={workspaceId:'w',kind:'motif',panelScope:'optimization',historyIntent:{begin},classifierChoice:{current:0},restoreComputationManifest,analysisResultSource,activeTool:{current:{matches:()=>true}},importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},setWorkspaceToolFields:(_id,_scope,_kind,value)=>{fields=value;},setKind(){},onInspectRun(){}};
- await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved);
- assert.equal(fields.resultSource.chrom,'A');assert.equal(fields.resultSource.start,10);assert.equal(fields.resultSource.sequenceRevision.id,'map-A');assert.equal(fields.runManifest.dispatchContext.chrom,'B');assert.equal(inputIntents,1);
+ const env={...privateInspectionFixture(),ownsDispatch:()=>true,dispatchOwner:{},inspectionReceipt:{current:null},inspectionValue:{current:null},workspaceId:'w',kind:'motif',panelScope:'optimization',historyIntent:{begin},classifierChoice:{current:0},restoreComputationManifest,analysisResultSource,activeTool:{current:{matches:()=>true}},importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},onInspectRun(){}};
+ const inspectSource=sourceText.slice(sourceText.indexOf('  function inspectRecorded('),sourceText.indexOf('  const ownsDisplayedRun='));assert.ok(inspectSource.includes('setWithReceipt'));env.inspectRecorded=Function(...Object.keys(env),inspectSource+';return inspectRecorded;')(...Object.values(env));
+ await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved);fields=env.workspaceFieldStore.value(env.inspectionEntry);
+ assert.equal(fields.source.chrom,'A');assert.equal(fields.source.start,10);assert.equal(fields.source.sequenceRevision.id,'map-A');assert.equal(fields.manifest.dispatchContext.chrom,'B');assert.equal(inputIntents,1);
  assert.equal(guardReads,2,'Guard is checked before and after actual manifest restoration');
- const originalFields=fields;current=false;await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved,{inspectionCurrent:()=>current});assert.equal(fields,originalFields,'Retired supplied click authority cannot publish');assert.equal(inputIntents,1,'Supplied original click authority is not notified or minted again after GET');
+ const originalFields=fields;current=false;await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved,{inspectionCurrent:()=>current});assert.equal(env.workspaceFieldStore.value(env.inspectionEntry),originalFields,'Retired supplied click authority cannot publish');assert.equal(inputIntents,1,'Supplied original click authority is not notified or minted again after GET');
 });

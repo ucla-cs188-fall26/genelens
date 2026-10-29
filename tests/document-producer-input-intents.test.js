@@ -1,3 +1,4 @@
+import {privateInspectionFixture} from './helpers/private-inspection-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -9,7 +10,7 @@ function callback(expression,env){return Function(...Object.keys(env),`return ($
 test('actual proposal/simulation source JSON input handlers consume user intent before changing controlled draft',()=>{
  for(const [source,marker] of [[research,'id="research-input"'],[optimization,'id="solver-input"']]){
   // Ordering-only adapter starts with a current permitted owner; real mounted cohorts verify retirement.
-  const calls=[],env={ownsDispatch:()=>true,readOnly:false,writeWorkspaceToolUserDraft,onInputIntent:()=>calls.push(['intent']),importJson:{invalidate:()=>calls.push(['invalidate'])},classifierChoice:{current:0},setInput:value=>calls.push(['input',value]),binding:{edit:value=>calls.push(['input',value])}};
+  const calls=[],env={...privateInspectionFixture(),ownsDispatch:()=>true,readOnly:false,writeWorkspaceToolUserDraft,onInputIntent:()=>calls.push(['intent']),importJson:{invalidate:()=>calls.push(['invalidate'])},classifierChoice:{current:0},setInput:value=>calls.push(['input',value]),binding:{edit:value=>calls.push(['input',value])}};
   const edit=callback(attribute(source,marker,'onChange'),env);edit({target:{value:'new deliberate JSON'}});assert.deepEqual(calls,[['intent'],['invalidate'],['input','new deliberate JSON']]);
   assert.ok(!/onInputIntent/.test(source.slice(source.indexOf('  async function run()'),source.indexOf('  async function run()')+100)),'Async solver completion is not a human-input callback');
  }
@@ -28,7 +29,7 @@ test('actual permitted human Run consumes newer producer intent before asynchron
   const start=source.indexOf('  async function run()'),end=source.indexOf('    setBusy(true);',start);assert.ok(start>=0&&end>start);const prefix=source.slice(start,end)+'\n}';
   // This extracted producer-intent unit starts with a current permitted owner;
   // actual strict actor retirement is exercised by mounted panel cohorts.
-  const calls=[],env={preparationReady:()=>true,ownsDispatch:()=>true,mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent'),historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}};
+  const calls=[],env={...privateInspectionFixture(),preparationReady:()=>true,ownsDispatch:()=>true,mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent'),historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}};
   env.codonEligibility=codonOptimizerEligibility(JSON.parse(env.input));
   const run=Function('env',`with(env){${prefix};return run;}`)(env);await run();assert.deepEqual(calls,['intent']);
   env.mutationBlocked=true;await run();assert.deepEqual(calls,['intent']);env.mutationBlocked=false;env.unresolvedRunBlocksSubmission=()=>true;await run();assert.deepEqual(calls,['intent']);

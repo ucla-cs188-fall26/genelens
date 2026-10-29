@@ -1,3 +1,4 @@
+import {privateInspectionFixture} from './helpers/private-inspection-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useState} from 'react';
@@ -38,7 +39,7 @@ test('actual population binding pins synthetic preset across source changes and 
 test('actual optimization readiness callback rejects before busy, result, manifest or request changes',async()=>{
  const panel=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8'),body=panel.slice(panel.indexOf('  async function run()'),panel.indexOf('  async function useRegion()'));
  // Readiness is tested inside an explicitly current extracted action owner.
- const errors=[],run=Function('ownsDispatch','mutationBlocked','busy','binding','kind','onError',`${body};return run;`)(()=>true,false,false,{preparing:false,populationReadiness:{ready:false,reason:'Exact guide review required'}},'population-crispr',message=>errors.push(message));
+ const errors=[],run=Function('workspaceFieldStore','inspectionEntry','ownsDispatch','mutationBlocked','busy','binding','kind','onError',`${body};return run;`)(...Object.values(privateInspectionFixture()),()=>true,false,false,{preparing:false,populationReadiness:{ready:false,reason:'Exact guide review required'}},'population-crispr',message=>errors.push(message));
  await run();assert.deepEqual(errors,['Exact guide review required']);
  // No busy/result/manifest/network dependencies are installed: accessing any
  // of them before readiness would throw and fail this production-function test.

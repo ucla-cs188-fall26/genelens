@@ -1,0 +1,30 @@
+Full integration139, 2026-10-28 local
+
+Frozen source4f369e26 (runtime same8de22580). Original unfiltered Node test script,
+selected .venv Python, all diagnostic/preload flags0, original concurrency/cases/
+deadlines/tolerances. No retry/prewarm/fake module/model/environment substitution.
+Source unchanged while live; original user V4dirty files untouched.
+7106tests:7091PASS15FAIL,0cancel/skip/todo,101368.3495ms; launcherexit1.
+D:/BioLens-Verification-Archive/audits/v5-hundred-thirty-ninth-integration-units-20261028-a/test.log
+D:/BioLens-Verification-Archive/audits/v5-hundred-thirty-ninth-integration-units-20261028-a/result.json
+No classifier timeout in this run; earlier intermittent failures remain real.
+
+Seven failures were missing/obsolete extracted-callback structural bindings:
+document producer intent2, optimization invocation1, source1,population readiness1,
+primer wiring2. Updated adapters use real original field-store/inspection entry,
+actual production draftWritable and inspectRecorded/session/receipt paths.
+Private primer preparation now correctly references draftKind/preparationInput/
+draftBinding, retaining original writer/source-context/opaque-token assertions.
+Invocation source still must come from original A, never dispatch B; exact original
+guard-before/after restore and retired publication assertions remain.
+No scientific schema, assertion/case/deadline or production code altered by these
+fixture corrections. Order/readiness-only tests retain their explicit existing
+current-owner premise; actual actor/inspection denial has separate mounted tests.
+Current five-file cohort17PASS,0fail/cancel/skip/todo,367.7818ms.
+D:/BioLens-Verification-Archive/audits/v5-full139-extracted-adapters-root-20261028.txt
+
+Other8 failures (six completion-intent busy-state, one scientific-error ownership,
+one optimizer empty-state) remain under review at this checkpoint. Do not call
+them fixture-only or product defects until actual original behavior is checked.
+Full139 remains FAILED; focused corrections do not retroactively green it.
+No whole V5 acceptance or completion claimed.
