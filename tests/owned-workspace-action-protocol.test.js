@@ -7,7 +7,7 @@ import {createEvidenceResourceGovernor} from '../shared/evidence-resource-govern
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 
 test('every advertised original wire type names real private constructors and a controller without becoming source authority',async()=>{
- const expected=['load','edit','view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'];
+ const expected=['browse','bookmark','removeBookmark','rename','analysis','research','track','removeTrack','restore','load','edit','view','selection','annotation','overlay','freeformAnnotation','removeFreeformAnnotation','removeAnnotation','updateAnnotation','restoreAnnotation'];
  assert.deepEqual(OWNED_WORKSPACE_ACTION_TYPES,expected);assert.equal(Object.isFrozen(OWNED_WORKSPACE_ACTION_TYPES),true);
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground'}),controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence});
  try{for(const type of expected){const entry=ownedWorkspaceActionProtocol(type);assert.equal(Object.isFrozen(entry),true);assert.equal(entry.type,type);assert.equal(entry.header,type+'-v1');assert.equal(ownedWorkspaceActionHeader(entry.header),entry);assert.equal(typeof owner[entry.begin],'function');assert.equal(typeof owner[entry.prepare],'function');assert.equal(typeof controller[entry.read],'function');assert.equal(Reflect.set(entry,'type','edit'),false);await assert.rejects(owner[entry.begin]({workspace:{id:'A'},request:{id:'unowned',type,compact:true,payload:{}},isCurrent:()=>true}),{name:'UnpreparableInputError'});await assert.rejects(owner[entry.prepare](entry,{event:{id:'unowned',type}}),{name:'UnpreparableInputError'});}}
@@ -16,8 +16,8 @@ test('every advertised original wire type names real private constructors and a 
 
 test('unknown/legacy types and inherited names cannot opt into a native protocol or execute conversion hooks',()=>{
  let conversions=0;const input={toString(){conversions++;return'view';}};
- for(const value of ['batch','browse','undo','__proto__','constructor','toString','view-v2',null,undefined,42,input]){assert.equal(ownedWorkspaceActionProtocol(value),null);assert.equal(ownedWorkspaceActionHeader(value),null);}
+ for(const value of ['batch','generation','training','undo','__proto__','constructor','toString','view-v2',null,undefined,42,input]){assert.equal(ownedWorkspaceActionProtocol(value),null);assert.equal(ownedWorkspaceActionHeader(value),null);}
  assert.equal(conversions,0);
 });
 
-test('committed grouped inverse batches are read-only and cannot opt into a standard client mutation',()=>{const entry=ownedWorkspaceEventProtocol('batch');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('batch'),null);assert.equal(ownedWorkspaceActionHeader('batch-v1'),null);for(const value of ['research','__proto__',{},null])assert.equal(ownedWorkspaceEventProtocol(value),null);});
+test('committed grouped inverse batches are read-only and cannot opt into a standard client mutation',()=>{const entry=ownedWorkspaceEventProtocol('batch');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('batch'),null);assert.equal(ownedWorkspaceActionHeader('batch-v1'),null);for(const value of ['generation','training','__proto__',{},null])assert.equal(ownedWorkspaceEventProtocol(value),null);});

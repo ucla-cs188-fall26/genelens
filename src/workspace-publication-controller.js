@@ -84,6 +84,14 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);entry.workspace=next;staged.set(next,{cap,entry});retained=true;return ack;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
+ async function readCurrentWorkspaceAction(workspace,request,options={}){
+  if(workspace!==workRef.current||typeof options.isCurrent!=='function')throw Object.assign(Error('Actual current workspace action required.'),{name:'UnpreparableInputError'});
+  const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
+  try{const signal=options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal});cap=await original.owner.beginCurrentWorkspaceAction({workspace,request,isCurrent:original.current,signal,readFollowing:options.readFollowing});const entry={owner:original.owner,workspace:null,kind:request.type,actionId:request.id,actor};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,signal});if(!current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);entry.workspace=next;staged.set(next,{cap,entry});retained=true;return ack;
+  }catch(error){if(cap&&error?.workspace){if(current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
+  }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
+ }
  async function readCurrentLoadAction(workspace,request,options={}){
   if(typeof options.isCurrent!=='function')throw TypeError('Actual native LOAD scope required.');if(workspace!==workRef.current)throw Object.assign(Error('Native LOAD requires its actual current workspace identity.'),{name:'UnpreparableInputError'});const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);
   try{return await readTypedAction(workspace,request,{...options,isCurrent:current,signal:options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal},'load');}finally{pendingLoadScopes.delete(attempt);}
@@ -119,6 +127,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readBootstrapLoad:(workspace,request,options)=>readDocumentAction(workspace,request,options,true),readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
   readBirth,readRetainedUndoAction,hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
+  readCurrentWorkspaceAction,readMetadataAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
   readWorkspaceAction:(workspace,request,options)=>request.type==='load'?readCurrentLoadAction(workspace,request,options):readTypedAction(workspace,request,options,request.type),
   readViewAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'view'),
   readOverlayAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'overlay'),

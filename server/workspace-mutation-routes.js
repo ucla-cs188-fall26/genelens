@@ -9,7 +9,7 @@ import {sendActionAckJSON} from './workspace-json-publication.js';
 
 export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads}){
 const savedError=(req,res,status,message,options)=>durableReads?durableReads.error(req,res,status,message,options):res.status(status).json({error:message});
-const compactEventAck=req=>req.body.compact===true&&ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?.mode!=='workspace';
+const compactEventAck=req=>req.headers?.['x-biolens-owned-source']!=='current-action-v1'&&req.body.compact===true&&ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?.mode!=='workspace';
 const sendEventAck=(req,res,ack)=>req.headers?.['x-biolens-owned-source']==='document-v1'||ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?sendActionAckJSON(res,ack):res.json(ack);
 // Ephemeral original-save barriers only; identity and recovery live in events.
 const undoWrites=new Map();

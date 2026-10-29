@@ -2,6 +2,15 @@
 // every native response still needs its exact private constructor and parent.
 const has=Object.hasOwn,freeze=Object.freeze;
 const declarations=[
+ ['browse','beginMetadataAction','prepareMetadataActionWorkspace','readMetadataAction','compact','source-parent','current-full'],
+ ['bookmark','beginMetadataAction','prepareMetadataActionWorkspace','readMetadataAction','compact','source-parent','current-full'],
+ ['removeBookmark','beginMetadataAction','prepareMetadataActionWorkspace','readMetadataAction','compact','source-parent','current-full'],
+ ['rename','beginMetadataAction','prepareMetadataActionWorkspace','readMetadataAction','compact','source-parent','current-full'],
+ ['analysis','beginMetadataAction','prepareMetadataActionWorkspace','readMetadataAction','compact','source-parent','current-full'],
+ ['research','beginMetadataAction','prepareMetadataActionWorkspace','readMetadataAction','compact','source-parent','current-full'],
+ ['track','beginCurrentWorkspaceAction','prepareWorkspaceActionWorkspace','readCurrentWorkspaceAction','workspace','current-request'],
+ ['removeTrack','beginCurrentWorkspaceAction','prepareWorkspaceActionWorkspace','readCurrentWorkspaceAction','workspace','current-request'],
+ ['restore','beginCurrentWorkspaceAction','prepareWorkspaceActionWorkspace','readCurrentWorkspaceAction','workspace','current-request'],
  ['load','beginLoadAction','prepareWorkspaceActionWorkspace','readWorkspaceAction','workspace','current-request'],
  ['edit','beginWorkspaceAction','prepareWorkspaceActionWorkspace','readWorkspaceAction','workspace'],
  ['view','beginViewAction','prepareViewActionWorkspace','readViewAction'],
@@ -15,7 +24,7 @@ const declarations=[
  ['restoreAnnotation','beginAnnotationMutationAction','prepareAnnotationMutationWorkspace','readAnnotationMutationAction'],
 ];
 const actions=Object.create(null),headers=Object.create(null);
-for(const [type,begin,prepare,read,mode='compact',origin='source-parent']of declarations){const entry=freeze({type,header:type+'-v1',begin,prepare,read,mode,origin});actions[type]=entry;headers[entry.header]=entry;}
+for(const [type,begin,prepare,read,mode='compact',origin='source-parent',fallback]of declarations){const entry=freeze({type,header:type+'-v1',begin,prepare,read,mode,origin,...(fallback?{fallback}:{})});actions[type]=entry;headers[entry.header]=entry;}
 freeze(actions);freeze(headers);
 export const OWNED_WORKSPACE_ACTION_TYPES=freeze(Object.keys(actions));
 export function ownedWorkspaceActionProtocol(type){return typeof type==='string'&&has(actions,type)?actions[type]:null;}

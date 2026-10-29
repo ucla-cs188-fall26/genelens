@@ -125,10 +125,18 @@ export const initialState = () => ({
   designs: [],
   researchRuns: [],
 });
-export function applyAction(state, action) {
+export function applyAction(state, action) { return reduceAction(state,action,false); }
+// Called only after the private native parent, ACK and output grant are held.
+// The original switch/default API remains shared; this copy mode retains only
+// immutable scientific aliases and copies the one mutated analysis roster.
+export function applyOwnedWorkspaceMetadataAction(state,action){
+  if(!Object.isFrozen(state)||!['browse','bookmark','removeBookmark','rename','analysis','research'].includes(action.type))throw Error('Admitted immutable metadata parent required.');
+  return reduceAction(state,action,true);
+}
+function reduceAction(state, action, ownedMetadata) {
   // Copy changed headers/rosters while preserving immutable scientific branches.
   // Annotation updates copy their selected row before changing its fields.
-  const s = ['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation', 'updateAnnotation', 'restoreAnnotation'].includes(action.type)
+  const s = ownedMetadata?{...state,...(action.type==='analysis'&&Array.isArray(state.analyses)?{analyses:[...state.analyses]}:{})}:['browse', 'view', 'selection', 'overlay', 'edit', 'annotation', 'freeformAnnotation', 'removeFreeformAnnotation', 'removeAnnotation', 'updateAnnotation', 'restoreAnnotation'].includes(action.type)
     ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}), ...(['annotation','updateAnnotation','restoreAnnotation'].includes(action.type) ? { annotations: [...state.annotations] } : {}) }
     : structuredClone(state),
     p = action.payload || {};
