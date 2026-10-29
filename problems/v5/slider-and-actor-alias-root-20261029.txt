@@ -1,0 +1,6 @@
+V5 slider precision and inspected scene actor lifetime root integration
+Source:337c5b58; alias donor3b0680f3?403bb58e; slider a1faa451?52971d78; extracted presenter child adapters671de150?337c5b58.
+Root reviewed App/reference ownership wiring, useOwnedNumericDraft raw/keyboard/actor guards, unchanged original revision/height delegates and Research readIndex write; visible read number1-based maps original index0-based. Reviewed science/scene alias binds exact verified actor/session, retains original artifact references and newer same-workspace head.
+Reviewed source-only oracle updates: App ea8ab4d88df81ea6000dfdc197a3eda44bf40279; ResearchPanel4c45cd42e082cd00daf9d7af15f8668501788895; workspace-science full hash obtained from actual current file (inspection guard/tag only). No old science/proposal/local-layer files downgraded.
+Nine-file root cohort72PASS,0fail/skip/cancel/todo,21311.7103ms. Evidence:D:/BioLens-Verification-Archive/audits/v5-slider-and-actor-alias-root-20261029-a.txt
+No browser/full-suite/native-provider/physical-device or complete resource-lease claim. Four slider surface native journeys still pending author/execution.
