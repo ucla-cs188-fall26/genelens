@@ -1,0 +1,28 @@
+Root CREATE/JOIN integration, 2026-10-28
+
+Source: ad3c6377 (reviewed donor 27877f01).
+Original CREATE/JOIN paths and bodies, durable-save barrier, membership/roles,
+and complete native response values remain. Opt-in birth-v1 responses carry
+the existing exact serialized-body census. The actual auth transition uses
+the native response producer for unknown server-generated workspace identities.
+Allocation precedes native body use; source candidacy requires actual native
+transport, safe returned identity, current actor membership, and CREATE ownership.
+Cloned response objects cannot acquire source authority.
+
+Root Node cohort A:
+owned-workspace-birth-source, owned-workspace-load-source,
+workspace-auth-transition-factory, workspace-publication-controller,
+workspace-json-publication.
+44 tests PASS, 0 fail/cancelled/skipped/todo, 1426.2296 ms.
+
+Root Node cohort B:
+owned-workspace-publication, owned-workspace-view-action,
+owned-workspace-action-protocol, workspace-creation-factory,
+workspace-creation-account-boundaries, document-creation-owner-handlers.
+93 tests PASS, 0 fail/cancelled/skipped/todo, 1346.1257 ms.
+
+These prove only the listed source/auth/route boundaries, including complete
+5001-feature native responses and admission/retirement cases. They do not prove
+native-browser acceptance, all workspace producers, or whole-V5 completion.
+Document-workflow funding/lineage and other pending native producers remain
+separate reviewed integration work. Classifier timeout remains unresolved.
