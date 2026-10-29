@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import {researchExamples} from '../shared/research-examples.js';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
-import {withSceneControl} from './helpers/scene-controls.js';
+
 
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 // Two real guest authentications per worker; cases reuse cookies only. Every
@@ -39,7 +39,7 @@ for(const layout of ['studio','immersive'])for(const surface of ['dock height','
  page.on('request',request=>{if(request.method()==='POST'){if(posts.length>=64)overflow=true;else posts.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});}});page.on('pageerror',error=>{if(errors.length>=16)overflow=true;else errors.push(error.message);});
  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');const baseline=await json(await request.get(`/api/workspaces/${work.id}`));
  if(surface==='dock height'){
-  await withSceneControl(page,'Toggle sequence dock');const dock=page.locator('.studio-bottom-dock');await expect(dock).toBeVisible();const slider=dock.getByRole('slider',{name:'Conventional browser height',exact:true}),current=dock.locator('output[aria-label="Current conventional browser height"]');await expect(slider).toHaveValue('28');await expect(current).toHaveText('28%');
+  await invokeWorkspaceCommand(page,'Open conventional sequence browser');const dock=page.locator('.studio-bottom-dock');await expect(dock).toBeVisible();const slider=dock.getByRole('slider',{name:'Conventional browser height',exact:true}),current=dock.locator('output[aria-label="Current conventional browser height"]');await expect(slider).toHaveValue('28');await expect(current).toHaveText('28%');
   const field=await openPrecision(dock,'Conventional browser height percent');await draftKeys(field,'28','35',async()=>{await expect(slider).toHaveValue('28');await expect(current).toHaveText('28%');});await expect(slider).toHaveValue('35');await expect(current).toHaveText('35%');await expect(field).toHaveValue('35');
   await slider.focus();await slider.press('Home');await expect(slider).toHaveValue('20');await expect(current).toHaveText('20%');await expect(field).toHaveValue('20');
  }else if(surface==='History panel revision'||surface==='Historical playback revision'){
