@@ -21,5 +21,8 @@ export function useOptimizerFragmentBuffer({workspaceId,panelScope,kind,input,us
  // Clear only an explicitly submitted append draft after the actual original
  // private writer ACK. A newer form record, actor/source or input receipt wins.
  function clearCommitted(name,record,keys,text,editToken){const data=original(true);if(!record||!data||data.editToken!==editToken||data.forms[name]!==record||!store.receiptCurrent(data.inputReceipt)||!store.receiptCurrent(data.ownershipReceipt)||store.value(entries.input)!==text)return false;const form={...record};for(const key of keys)delete form[key];const next={};fragments.set(next,{...data,forms:{...data.forms,[name]:form}});store.set(entries.buffer,next);return true;}
- return {read,write,acknowledge,clearCommitted,currentEditToken:()=>valid()?.editToken,editToken:valid()?.editToken,token};
+ // Guide scalar keys are cleared only after the same original writer ACK.
+ // Sibling values and other forms remain under their exact existing receipts.
+ function clearCommittedValues(name,record,keys,text,editToken){const data=original(true);if(name!=='GuidePreparationFields'||!record||!data||data.editToken!==editToken||data.forms[name]!==record||!store.receiptCurrent(data.inputReceipt)||!store.receiptCurrent(data.ownershipReceipt)||store.value(entries.input)!==text)return false;const values={...record.values};for(const key of keys)delete values[key];const clearError=Array.isArray(record.errorKeys)&&record.errorKeys.some(key=>keys.includes(key)),form={...record,values,...(clearError?{error:null,errorKeys:null}:{})},next={};fragments.set(next,{...data,forms:{...data.forms,[name]:form}});store.set(entries.buffer,next);return true;}
+ return {read,write,acknowledge,clearCommitted,clearCommittedValues,currentEditToken:()=>valid()?.editToken,editToken:valid()?.editToken,token};
 }
