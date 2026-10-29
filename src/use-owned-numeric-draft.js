@@ -2,9 +2,9 @@ import {useCallback,useInsertionEffect,useMemo,useRef,useState,useSyncExternalSt
 import {workspaceFieldStore} from './workspace-field-owner.js';
 
 // A presentation draft only. Its owner retains scientific value and persistence.
-export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommit,min,max,label,integer=false,allowEmpty=false,commitChangedOnce=false,operation='Generation'}){
+export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommit,min,max,label,integer=false,allowEmpty=false,commitChangedOnce=false,commitValidOnChange=false,operation='Generation'}){
   const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
-  const lifetime=useMemo(()=>({}),[epoch,owner,context,value,readOnly,min,max,integer,allowEmpty,commitChangedOnce]);
+  const lifetime=useMemo(()=>({}),[epoch,owner,context,value,readOnly,min,max,integer,allowEmpty,commitChangedOnce,commitValidOnChange]);
   const committed=useRef(null),delegate=useRef(null),presentation=useRef(null),pendingIntent=useRef(null),published=useRef(null),[draft,setDraft]=useState(null);
   useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
   useInsertionEffect(()=>{const entry={lifetime,onCommit};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onCommit]);
@@ -35,6 +35,12 @@ export function useOwnedNumericDraft({value,owner,context,readOnly=false,onCommi
     // Block retained Run immediately, even before React commits this draft.
     pendingIntent.current=next;
     setDraft(previous=>current()?next:previous);
+    // Explicitly opted-in navigation fields retain their original immediate
+    // valid action while incomplete text remains a local draft.
+    if(commitValidOnChange){
+      const nextValue=next.raw.trim()!==''&&decimal.test(next.raw.trim())?Number(next.raw):NaN;
+      if(current()&&!event.isComposing&&!event.nativeEvent?.isComposing&&Number.isFinite(nextValue)&&(!integer||Number.isSafeInteger(nextValue))&&nextValue>=min&&nextValue<=max&&delegate.current?.lifetime===lifetime)delegate.current.onCommit(nextValue);
+    }
   }
   function onKeyDown(event){
     if(!current()||event.defaultPrevented||event.target!==event.currentTarget||event.isComposing||event.keyCode===229||event.nativeEvent?.isComposing||event.nativeEvent?.keyCode===229||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;

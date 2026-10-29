@@ -5,6 +5,7 @@ import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
 import SliderPrecisionControl from './SliderPrecisionControl.jsx';
+import {useOwnedNumericDraft} from './use-owned-numeric-draft.js';
 import {useHistoryFilters} from './use-history-filters.js';
 import {historyActionFilters} from '../shared/history-filter-presentation.js';
 import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
@@ -23,6 +24,8 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
   const historyOwner=useMemo(()=>({}),[historyInitial]),committed=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focused=useRef(null);
   useInsertionEffect(()=>{const value={owner:historyOwner,initial:historyInitial,open,token:inspection?.token};committed.current=value;return()=>{if(committed.current===value)committed.current=null;};});
   const current=()=>committed.current?.owner===historyOwner&&committed.current.initial===historyInitial&&committed.current.open;
+  const diffCurrent=()=>current()&&(!isNavigationCurrent||isNavigationCurrent());
+  const diffDraft=useOwnedNumericDraft({value:diffFrom,owner:navigationOwner??historyOwner,context:historyOwner,min:0,max:headRevision,integer:true,label:'Diff base revision',operation:'History comparison',commitValidOnChange:true,onCommit:value=>{if(diffCurrent())onDiffFromChange?.({target:{value:String(value)}});}});
   const visible=node=>{const panel=headingRef.current?.closest('.history-panel');if(!node?.isConnected||!panel?.contains(node)||node.closest?.('[hidden],[inert]')||!node.getClientRects?.().length)return false;const style=node.ownerDocument?.defaultView?.getComputedStyle(node);return !style||style.visibility!=='hidden'&&style.display!=='none';};
   useLayoutEffect(()=>{if(!inspection||inspection.owner!==historyOwner||inspection.initial!==historyInitial||!current()||focused.current===inspection.token||!visible(comparisonRef.current))return;focused.current=inspection.token;comparisonRef.current.focus({preventScroll:true});},[inspection?.token,historyOwner,open]);
   const inspect=(id,event)=>{if(current())setInspection({owner:historyOwner,initial:historyInitial,id,strand:'+',token:{},invoker:event?.currentTarget??null});};
@@ -92,13 +95,18 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                         Compare against revision{" "}
                         <input
                           aria-label="Diff base revision"
-                          type="number"
+                          type="text"
+                          inputMode="numeric"
                           min="0"
                           max={headRevision}
-                          value={diffFrom}
-                          onChange={onDiffFromChange}
+                          value={diffDraft.raw}
+                          aria-invalid={!diffDraft.valid||undefined}
+                          aria-describedby="history-diff-numeric-help"
+                          onChange={event=>{if(diffCurrent())diffDraft.onChange(event);}}
+                          onKeyDown={event=>{if(diffCurrent())diffDraft.onKeyDown(event);}}
                         />
                       </label>
+                      <small id="history-diff-numeric-help" aria-live="polite">{diffDraft.error||diffDraft.guidance||`0 to ${headRevision} revisions. Valid changes apply immediately; Escape restores incomplete text.`}</small>
                       <button
                         disabled={historyIndex === null || readOnly}
                         onClick={onRestore}
