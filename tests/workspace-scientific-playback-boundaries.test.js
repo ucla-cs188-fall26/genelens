@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {createWorkspaceScience} from '../src/workspace-science.js';
+import {initialState,applyAction} from '../shared/model.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -22,7 +24,6 @@ async function production(name){
 }
 const Drawer=await production('ScientificToolDrawer'),Playback=await production('HistoricalPlaybackControls'),Versions=await production('NamedVersionControls');
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
-const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 // Mount the real Drawer and provider/hooks. Capture its actual JSX tree before
@@ -43,7 +44,7 @@ function attribute(name){
  }
  return app.slice(position+token.length,index);
 }
-function callback(name,environment){const expression=attribute(name);if(expression==='inspectRun'||expression==='showGuides'){const start=science.indexOf(expression==='inspectRun'?'  function inspectRun(':'  async function showGuides('),end=science.indexOf(expression==='inspectRun'?'  async function showGuides(':'  return {recordAnalysis,',start);assert.ok(start>=0&&end>start);return Function(...Object.keys(environment),science.slice(start,end)+`;return ${expression};`)(...Object.values(environment));}return Function(...Object.keys(environment),`return (${expression});`)(...Object.values(environment));}
+function callback(name,environment){const expression=attribute(name);if(expression==='inspectRun'||expression==='showGuides')return createWorkspaceScience({loadGeneration:{current:0},...environment})[expression];return Function(...Object.keys(environment),`return (${expression});`)(...Object.values(environment));}
 
 test('production scientific drawer keeps hidden host, panel-specific keys/props and permissions',async()=>{
  const onError=()=>{},onClose=()=>{},panelState={sequence:'ACGT'},panelWorkspace={id:'w',state:panelState},snapshot={key:'historical',revision:3},historyToken={eventCount:7,headEventId:'last'};
@@ -88,7 +89,11 @@ test('App scientific callbacks retain live workspace guard, original sequencing 
  const intent={actor:'u',workspaceId:'A'},environment={historyIndex:null,beginDocumentSubmission:()=>intent,releaseDocumentSubmission:()=>{},prepareCreatedDocument:async(owner,options)=>{calls.push(['prepare',owner,options]);return {id:'copy'};},finishDocumentCreation:async(...args)=>{calls.push(['finish',...args]);return true;},activatePanel:id=>calls.push(['panel',id]),fail:message=>{throw Error(message);}};
  const publish=Function(...Object.keys(environment),`${creation.slice(publishStart,publishEnd)};return publishSimulation;`)(...Object.values(environment)),payload={name:'Simulation',focus:{start0:10,end0:20}};
  await publish(payload);assert.deepEqual(calls.map(call=>call[0]),['prepare','finish','panel']);assert.equal(calls[0][1],intent);assert.deepEqual(calls[0][2].load,payload);assert.deepEqual(calls[0][2].view,{center:15,span:72,sceneLevel:'sequence'});assert.equal(calls[1][1],intent);assert.deepEqual(calls[1][2],{id:'copy'});assert.deepEqual(calls[1][4],{closeModal:false});
- async function guides(state,input){const effects=[],show=callback('onShowGuides',{state,fail:value=>effects.push(['error',value]),loadRegion:async(...args)=>effects.push(['load',...args]),action:async(...args)=>effects.push(args),setPanel:panel=>effects.push(['panel',panel])});await show(input);return effects;}
+ async function guides(location,input){
+  const effects=[],actor='u',source=applyAction(initialState(),{type:'load',payload:{genome:location.genome,chrom:location.chrom,start:location.start,sequence:'A'.repeat(location.end-location.start),source:'SIMULATED fixture',tracks:[]}}),work={id:'A',owner:actor,members:[actor],roles:{[actor]:'editor'},revision:0,events:[],state:source},workRef={current:work},loadGeneration={current:0};
+  const loadRegion=async(genome,chrom,start,end,span,onLoaded)=>{effects.push(['load',genome,chrom,start,end,span]);assert.equal(typeof onLoaded,'function','Actual guide action must receive the loader-owned continuation');const event={id:'fixture-load',type:'load',userId:actor,revision:1,payload:{genome,chrom,start,sequence:'A'.repeat(end-start),source:'SIMULATED fixture',tracks:[]}},workspace={...work,id:'loaded-fixture',revision:1,events:[event],state:applyAction(initialState(),event)},generation=++loadGeneration.current;workRef.current=workspace;onLoaded(Object.freeze({workspace,generation,isCurrent:()=>workRef.current===workspace&&loadGeneration.current===generation}));return true;};
+  const show=callback('onShowGuides',{work,user:{id:actor},state:source,historyIndex:null,readCommittedHistory:()=>null,readOnlyProject:false,workRef,statusIdentity:{current:{userId:actor}},loadGeneration,fail:value=>effects.push(['error',value]),loadRegion,action:async(...args)=>effects.push(args),setPanel:panel=>effects.push(['panel',panel])});await show(input);return effects;
+ }
  const local=await guides({genome:'custom',chrom:'c',start:0,end:100},[{chrom:'c',position:10}]);assert.deepEqual(local.map(call=>call[0]),['view','overlay','panel']);assert.equal(local[0][1].center,21);
  const rejected=await guides({genome:'custom',chrom:'c',start:0,end:20},[{position:100}]);assert.equal(rejected.length,1);assert.match(rejected[0][1],/outside the custom/);
  const reference=await guides({genome:'hg38',chrom:'chr1',start:0,end:20},[{chrom:'chr2',position:100}]);assert.deepEqual(reference.map(call=>call[0]),['load','view','overlay','panel']);assert.deepEqual(reference[0],['load','hg38','chr2',70,200,72]);
