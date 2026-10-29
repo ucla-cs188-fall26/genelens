@@ -4,6 +4,7 @@ import {historyEventSummaries,recordedHistoryActor,recordedHistoryTime} from '..
 import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
+import SliderPrecisionControl from './SliderPrecisionControl.jsx';
 import {useHistoryFilters} from './use-history-filters.js';
 import {historyActionFilters} from '../shared/history-filter-presentation.js';
 import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
@@ -16,7 +17,7 @@ function sequenceDifferenceTotals(parts){
   return {added,removed};
 }
 
-export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange,filterOwner,filterOpening,isCurrentFilterOwner}) {
+export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,navigationOwner,isNavigationCurrent,onDiffFromChange,filterOwner,filterOpening,isCurrentFilterOwner}) {
   const [inspection,setInspection]=useState(null);
   const diffTotals=useMemo(()=>open?sequenceDifferenceTotals(diff):null,[open,diff]);
   const historyOwner=useMemo(()=>({}),[historyInitial]),committed=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focused=useRef(null);
@@ -85,7 +86,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                       value={historyIndex ?? headRevision}
                       onChange={onRevisionChange}
                     />
-                    <div className="diff-toolbar">
+                    <SliderPrecisionControl value={historyIndex ?? headRevision} min={0} max={headRevision} label="History revision precision" units="revision" owner={navigationOwner??historyOwner} isCurrent={()=>current()&&(!isNavigationCurrent||isNavigationCurrent())} onChange={onRevisionChange}/><div className="diff-toolbar">
                       <h3>Sequence changes</h3>
                       <label>
                         Compare against revision{" "}

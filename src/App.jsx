@@ -1370,7 +1370,7 @@ export default function App() {
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
           <UndoTargetRecovery recovery={retainedUndo.targetRecovery}/>
           {documentCreationPending&&<div className="toast notice" role="status" aria-label="Document creation status">{documentSubmission.label} in progress. Closing or changing views does not cancel records already being saved.</div>}
-          {historyIndex !== null && <HistoricalPlaybackControls shownPanel={shownPanel} historyIndex={historyIndex} headRevision={work.revision} playing={playing} speed={speed} readOnly={readOnlyProject}
+          {historyIndex !== null && <HistoricalPlaybackControls navigationOwner={referenceIntent.token} isNavigationCurrent={referenceIntent.isCurrent} shownPanel={shownPanel} historyIndex={historyIndex} headRevision={work.revision} playing={playing} speed={speed} readOnly={readOnlyProject}
             onTogglePlaying={()=>setPlaying(value=>!value)} onRevisionChange={e=>{setPlaying(false);setHistoryIndex(Number(e.target.value));}} onSpeedChange={e=>setSpeed(Number(e.target.value))}
             onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
             onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
@@ -1610,7 +1610,7 @@ export default function App() {
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
-                    trackData={trackData} peers={shownPeers} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
+                    trackData={trackData} peers={shownPeers} navigationOwner={referenceIntent.token} isNavigationCurrent={referenceIntent.isCurrent} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
                     onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} graphicalSelection={graphicalSelection} onZoom={zoom} onNavigateView={pinchView}/>
                   {stream && !dockOpen && (
                     <div className="stream-note">
@@ -1622,7 +1622,7 @@ export default function App() {
                   )}
                 </section>
                 <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="history" open={historyVisible&&shownPanel==='history'}>
-                  <WorkspaceHistoryPanel open={historyVisible&&shownPanel==='history'} filterOwner={historyFilterOwner} filterOpening={historyFilterOpening} isCurrentFilterOwner={isCurrentHistoryFilterOwner} scrollRef={ordinarySurfaces.refs.history} layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
+                  <WorkspaceHistoryPanel open={historyVisible&&shownPanel==='history'} navigationOwner={referenceIntent.token} isNavigationCurrent={referenceIntent.isCurrent} filterOwner={historyFilterOwner} filterOpening={historyFilterOpening} isCurrentFilterOwner={isCurrentHistoryFilterOwner} scrollRef={ordinarySurfaces.refs.history} layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
                     diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} historyInitial={work.initial} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
                     onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
                     onReturnLive={() => {

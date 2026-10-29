@@ -1,5 +1,6 @@
 import React, { useState, useEffect,useRef,useMemo,useInsertionEffect,useLayoutEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
+import {useOwnedNumericDraft} from './use-owned-numeric-draft.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import RareResearchPreparationFields from './RareResearchPreparationFields.jsx';
 import TissuePreparationPreview from './TissuePreparationPreview.jsx';
@@ -139,6 +140,11 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     runManifest=currentInspection?currentInspection.manifest:readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
+  const timelineOwner=useMemo(()=>({}),[dispatchOwner,currentInspection,result,runManifest]),committedTimeline=useRef(null);
+  useInsertionEffect(()=>{committedTimeline.current=timelineOwner;return()=>{if(committedTimeline.current===timelineOwner)committedTimeline.current=null;};},[timelineOwner]);
+  const timelineCurrent=()=>ownsDisplayedRun()&&committedTimeline.current===timelineOwner;
+  function changeTimeline(event){if(!timelineCurrent())return;onInputIntent?.();setReadIndex(Number(event.target.value));}
+  const timelineDraft=useOwnedNumericDraft({value:readIndex+1,owner:timelineOwner,context:timelineOwner,min:1,max:result?.reads?.length||1,integer:true,label:'Simulation read number',operation:'Read navigation',onCommit:value=>changeTimeline({target:{value:String(value-1)}})});
   const preparationInput=readOnly?JSON.stringify(historical.input,null,2):storedInput;
   const preparationSource=useMemo(()=>({actorId,workspaceId,kind:draftKind,panelScope,genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:state.sequenceRevision?.id,replayRevision}),[actorId,workspaceId,draftKind,panelScope,state.genome,state.chrom,state.start,state.sequenceRevision?.id,replayRevision]);
   const preparationScope=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,draftKind,readOnly,preparationSource,state.sequence]),preparationOwner=useMemo(()=>({}),[preparationScope,preparationInput]),committedPreparation=useRef(null),preparationSlot=useRef(null),[,preparationChanged]=useState(0);
@@ -406,7 +412,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                 <h3>Synthetic nanopore timeline</h3><p>{result.limitations}</p>
                 {onPublishSimulation&&<button disabled={currency!=='current'} onClick={()=>publishSimulation()}>Open synthetic experiment in 3D</button>}
                 {!!result.reads?.length&&<>
-                  <label>Read timeline · {readIndex+1}/{result.reads.length}<input aria-label="Simulation read timeline" type="range" min="0" max={result.reads.length-1} value={readIndex} onChange={event=>{onInputIntent?.();setReadIndex(Number(event.target.value));}}/></label>
+                  <label>Read timeline · {readIndex+1}/{result.reads.length}<input aria-label="Simulation read timeline" type="range" min="0" max={result.reads.length-1} value={readIndex} onChange={changeTimeline}/></label><details><summary>Read precision</summary><label>Read number (1-based) <input aria-label="Simulation read number" type="text" inputMode="numeric" value={timelineDraft.raw} aria-invalid={!timelineDraft.valid||undefined} aria-describedby="simulation-read-precision-help" onChange={event=>{if(timelineCurrent())timelineDraft.onChange(event);}} onKeyDown={event=>{if(timelineCurrent())timelineDraft.onKeyDown(event);}}/></label><small id="simulation-read-precision-help" role={!timelineDraft.valid?'status':undefined}>{timelineDraft.error||timelineDraft.guidance||`1 to ${result.reads.length} reads. Enter applies; Escape restores.`}</small></details>
                   <p>Time {format(result.reads[readIndex]?.time)} s · {result.reads[readIndex]?.accepted?'accepted':'rejected'}</p>
                   <h4>Information available at the decision</h4><pre>{JSON.stringify(result.reads[readIndex]?.decision||{status:'Decision observations unavailable in this older result'},null,2)}</pre>
                   {onPublishSimulation&&<button disabled={currency!=='current'} onClick={()=>publishSimulation({readIndex})}>Show this read and prior reads in 3D</button>}
