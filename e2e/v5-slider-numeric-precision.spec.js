@@ -14,7 +14,7 @@ const test=base.extend({actors:[async({playwright},use,workerInfo)=>{
 },{scope:'worker'}]});
 
 async function openPrecision(surface,label){
- const field=surface.getByRole('textbox',{name:label,exact:true}),details=surface.locator('details').filter({has:field});await expect(details).toHaveCount(1);await expect(details).not.toHaveAttribute('open','');await details.locator(':scope > summary').click();await expect(details).toHaveAttribute('open','');await expect(field).toBeVisible();return field;
+ const field=surface.getByRole('textbox',{name:label,exact:true}),details=surface.locator('details:has(input[aria-label='+JSON.stringify(label)+'])');await expect(details).toHaveCount(1);await expect(details).not.toHaveAttribute('open','');await details.locator(':scope > summary').click();await expect(details).toHaveAttribute('open','');await expect(field).toBeVisible();return field;
 }
 async function draftKeys(field,original,next,assertUnchanged){
  await expect(field).toHaveValue(original);
