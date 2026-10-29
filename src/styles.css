@@ -2304,12 +2304,12 @@ body { overflow: hidden; }
 .guide-dataset-fields p,
 .guide-dataset-fields small { margin: 0; overflow-wrap: anywhere; }
 
-:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields),
-:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields) fieldset { display: grid; gap: 10px; min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid var(--border, #36515d); }
-:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields) label { display: grid; gap: 4px; min-width: 0; }
-:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields) :is(input, select) { min-width: 0; width: 100%; box-sizing: border-box; }
-:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields) :is(input, select, button) { min-height: 44px; }
-:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields) :is(p, small) { margin: 0; overflow-wrap: anywhere; }
+:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields, .nanopore-preparation),
+:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields, .nanopore-preparation) fieldset { display: grid; gap: 10px; min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid var(--border, #36515d); }
+:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields, .nanopore-preparation) label { display: grid; gap: 4px; min-width: 0; }
+:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields, .nanopore-preparation) :is(input, select) { min-width: 0; width: 100%; box-sizing: border-box; }
+:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields, .nanopore-preparation) :is(input, select, button) { min-height: 44px; }
+:is(.optimizer-preparation-fields, .breeding-preparation-fields, .sequencing-preparation-fields, .nanopore-preparation) :is(p, small) { margin: 0; overflow-wrap: anywhere; }
 
 .ancestry-input-review { margin: 12px 0; }
 .ancestry-input-review dl { display: grid; gap: 8px; }

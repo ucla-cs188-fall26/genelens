@@ -116,7 +116,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
  const chooseTruth=index=>{if(!current()||!editable)return;const field={...truthField,advancedOnly:false};fields.change(field,String(index));fields.commit(field);};
  const selectedRow=open&&object(rows?.[open.index])?rows[open.index]:null;
  const evidenceText=useMemo(()=>selectedRow&&Object.hasOwn(selectedRow,'evidence_types')?JSON.stringify(selectedRow.evidence_types):'',[selectedRow]);
- return <section aria-label="Nanopore preparation" style={{minWidth:0,maxWidth:'100%'}}>
+ return <section className="nanopore-preparation" aria-label="Nanopore preparation" style={{minWidth:0,maxWidth:'100%'}}>
   <h4>Prepare synthetic nanopore experiment</h4>
   {!available?<p role="status">Verified account unavailable. Original input inspection is paused.</p>:!model.ok?<p role="status">Preparation unavailable: {model.error} Original Advanced JSON remains editable.</p>:<>
    <p>These assumptions describe a synthetic chromosome, not the opened DNA. Preparation does not run or apply the model. Unknown fields and omissions stay in Advanced JSON.</p>

@@ -1,0 +1,9 @@
+Nanopore visual follow-through, 2026-10-29
+
+Actual production browser layout RED: both Studio and Immersive failed the new original-DOM 44px control-height assertion (observed 33.59375px). Evidence: D:/BioLens-Verification-Archive/audits/v5-nanopore-layout-red-20261029-a.
+
+Added scoped Nanopore class and extended existing scientific-form grid styling: labels above controls, consistent spacing, 44px input/select/button targets. No scientific handlers or 3D geometry changed.
+
+Fresh production build passed in 33.42 seconds. Same two native browser journeys passed after styling, with original functional assertions retained. Root opened and visually inspected both new-truth-local-prepared.png screenshots from v5-nanopore-layout-green-20261029-a: separated labels, full-width aligned controls, stable View information disclosure. Four actual focused test files passed (38 tests).
+
+This is a scoped visual receipt, not complete V5 or full-suite qualification. Full146 and remaining resource/UI activation gates remain outstanding.
