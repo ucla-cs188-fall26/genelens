@@ -1,0 +1,28 @@
+Root retained undo / pretrained actor integration, 2026-10-28
+
+Integrated b3dc6eee as dd38b205 and original fixture binding0fcbde0a as e1b05e1c.
+Pretrained input and inspection entry/readers require existing live dispatch
+ownership; retained old actor callbacks cannot retire a replacement inspection,
+including same-account reentry. Original fixture parent actor now matches its
+explicit child actor; no original assertion or case removed. Qualified V5.89
+proposal integrated as96f61602; all original V5 acceptance scope remains.
+Five-file pretrained/import/history/destination cohort:21PASS,0fail/cancel/skip/todo,
+1203.2926ms.
+
+Integrated249fa206 as8fa5d346: original retained undo can fund complete native
+responses from actual current raw or retired-source heads without certifying the
+raw input. Original request validation, actor/session/membership/editor checks,
+history/generation/current-work fences and exact native inverse identity remain.
+App always uses this producer; original editor operation/target assertions now
+exercise actual original undo route/full serialized Response and real governor.
+All retained-undo test files discovered before invocation:89PASS,0fail/cancel/skip/todo,
+1503.5375ms. Output:
+D:/BioLens-Verification-Archive/audits/v5-retained-undo-current-root-20261028.txt
+
+Reviewed single App delta: native undo producer routing, Canvas unchanged.
+App pin756a1e1ca34d35bc229d5cbbf442bde84b92af61; other pins unchanged.
+Canvas/controller/publication cohort:31PASS,0fail/cancel/skip/todo,2132.5888ms.
+
+Full138 green predates these changes. These focused checks do not prove current
+full/native acceptance, legacy no-ID undo coverage, composed draft preservation,
+classifier reliability, or whole V5 completion. Those gates stay open.
