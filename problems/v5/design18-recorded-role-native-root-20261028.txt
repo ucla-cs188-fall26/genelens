@@ -1,0 +1,40 @@
+Root recorded18-mode viewer/history campaign, 2026-10-28
+
+Build8de22580 PASS25.29s, existing chunk warning. Runtime/source identical for
+both runs below; changes between them affect only author authentication setup.
+D:/BioLens-Verification-Archive/audits/v5-recorded-inspection-build-root-20261028.txt
+
+Campaign A original72cases:32PASS40FAIL107528.053ms,0skip/flaky. All40failures
+occurred on original guest setup with Too many requests; no other failure reason.
+Guest route admits30requests/IP/path/60000ms before checking existing session.
+Per-case guest creation exceeded that unchanged production contract.
+D:/BioLens-Verification-Archive/audits/v5-design18-recorded-role-native-20261028-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-design18-recorded-role-native-20261028-a.log
+
+Reviewed author correctionf1f209eb as9ceb914f authenticates two DISTINCT real
+owner/viewer identities once per worker; only genuine server cookies are reused
+in otherwise fresh original pages/contexts. Each case still creates its original
+workspace, invite and real viewer join or original history transition.
+All72names/assertions/write bans/job bans/timeouts/concurrency retained.
+No product rate limit bypass, sleep, retry, server mutation or scientific fake.
+Qualified V5.93/map update45eecf62 distinguishes existing native funding from
+specific remaining origins and recorded snapshot lease gaps.
+
+Campaign B:72PASS,0unexpected/skip/flaky,142970.73ms(2.4min).
+18modes x2layouts xviewer/history; actual server3111/nativeGPU1/selected .venv
+Python,1worker,0retry,original120s case/20s assert,diagnostics/preload0.
+Original recorded output/control disclosure, exact input/result/manifest export,
+source-null scenario identity, disabled scientific Run, and zero science/provider
+jobs verified individually. Viewer Return->local draft edit->same record inspect
+->exact export->Return retains local draft. No DNA/tracks/annotations/analyses/
+history write introduced beyond the original permitted history panel VIEW.
+D:/BioLens-Verification-Archive/audits/v5-design18-recorded-role-native-20261028-b/report.json
+D:/BioLens-Verification-Archive/audits/v5-design18-recorded-role-native-20261028-b.log
+
+Every output here is declared synthetic RECORDED UI data, not solver/provider
+execution. This is not18-mode numerical acceptance or physical/AT/human evidence.
+Composed private numeric/append/IME retention has separate242focused evidence;
+real physical IME remains a different gate. Full139 failed and is not retrogreen.
+Its pending-run inspection mode-strip defect remains under repair at this
+checkpoint; these no-job browser cases cannot certify that pending-run scenario.
+Whole V5 goal remains active and incomplete.
