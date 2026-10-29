@@ -13,10 +13,11 @@ def read_json(path,limit=4194304):
     return json.loads(raw),hashlib.sha256(raw).hexdigest()
 
 
-def infer(directory,payload,stage=None):
+def infer(directory,payload,stage=None,numeric_stage=None):
     if stage:stage('import-numeric-begin')
     spec=importlib.util.spec_from_file_location('predictor',pathlib.Path(__file__).with_name('numeric-predictor.py'))
     numeric=importlib.util.module_from_spec(spec);spec.loader.exec_module(numeric)
+    if numeric_stage is not None:numeric._classifier_numeric_stage=numeric_stage
     if stage:stage('import-numeric-end');stage('evidence-begin')
     manifest,_=read_json(directory/'model-manifest.json',65536)
     validation,validation_hash=read_json(directory/'validation.json')
@@ -44,11 +45,12 @@ def infer(directory,payload,stage=None):
 if __name__=='__main__':
     if len(sys.argv)!=2:raise SystemExit('Bundled model directory required')
     stage=None
+    numeric_stage=None
     stop_stack=lambda:None
     if os.environ.get('BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC')=='1':
         try:
-            from classifier_stage_diagnostic import create_stage_diagnostic
-            stage=create_stage_diagnostic(True);stage('startup')
+            from classifier_stage_diagnostic import create_stage_diagnostic,create_numeric_diagnostic
+            stage=create_stage_diagnostic(True);numeric_stage=create_numeric_diagnostic(True);stage('startup')
         except Exception:stage=None
         try:
             from classifier_stack_diagnostic import start_stack_diagnostic
@@ -59,7 +61,7 @@ if __name__=='__main__':
         raw=sys.stdin.buffer.read(524289)
         if stage:stage('stdin-end')
         if len(raw)>524288:raise ValueError('Inference input exceeds bound')
-        result=infer(pathlib.Path(sys.argv[1]).resolve(),json.loads(raw),stage=stage)
+        result=infer(pathlib.Path(sys.argv[1]).resolve(),json.loads(raw),stage=stage,numeric_stage=numeric_stage)
         if stage:stage('output-begin')
         print(json.dumps(result))
         if stage:stage('output-end')

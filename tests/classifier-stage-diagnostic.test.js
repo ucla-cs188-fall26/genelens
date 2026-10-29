@@ -1,3 +1,4 @@
+import {createClassifierNumericCapture} from '../server/classifier-numeric-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
@@ -17,8 +18,8 @@ function fixture(){
 }
 function run(f,{enabled=false,createCapture,body={dosages:[0,1,2],model:{id:'controlled-model'}}}={}){
  const start=source.indexOf(' return new Promise((resolve,reject)=>{',source.indexOf('const operation=execute||')),end=source.indexOf('\n });});',start);assert.ok(start>0&&end>start);
- const execute=new Function('spawn','trackPython','stopPython','stopOwnedPythonWithDeadline','setTimeout','clearTimeout','runtime','script','directory','body','process','createClassifierStageCapture',source.slice(start,end)+'\n });');
- return execute((...args)=>{f.spawns.push(args);return f.child;},child=>child,async child=>{f.stops.push(child);},shutdown.stopOwnedPythonWithDeadline,f.schedule,f.unschedule,{exe:'controlled-python',args:[]},'controlled-script','controlled-directory',body,{env:enabled?{BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC:'1'}:{}},createCapture);
+ const execute=new Function('spawn','trackPython','stopPython','stopOwnedPythonWithDeadline','setTimeout','clearTimeout','runtime','script','directory','body','process','createClassifierStageCapture','createClassifierNumericCapture',source.slice(start,end)+'\n });');
+ return execute((...args)=>{f.spawns.push(args);return f.child;},child=>child,async child=>{f.stops.push(child);},shutdown.stopOwnedPythonWithDeadline,f.schedule,f.unschedule,{exe:'controlled-python',args:[]},'controlled-script','controlled-directory',body,{env:enabled?{BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC:'1'}:{}},createCapture,createClassifierNumericCapture);
 }
 
 test('default adapter keeps exact stdout result/input and30s deadline without diagnostic allocation',async()=>{
@@ -80,4 +81,16 @@ test('all-frozen timeout head delivers one later script context with explicit ob
  });
  f.child.stderr.emit('data',line('startup',0)+'Timeout (0:00:25)!\nThread 0x123 (most recent call first):\n'+Array.from({length:10},(_,index)=>`  File "<frozen importlib._bootstrap_external>", line ${index+1} in get_code\n`).join('')+'  File "C:\\PRIVATE-SAMPLE\\numeric-predictor.py", line 28 in load_numeric_model\n');
  const inference=[...f.timers.values()].find(timer=>timer.ms===30000);assert.ok(inference);inference.fn();await tick();assert.deepEqual(f.stops,[f.child]);assert.ok([...f.timers.values()].some(timer=>timer.ms===5000));f.exit();await rejected;assert.equal(f.timers.size,0);
+});
+
+test('opt-in adapter emits all verified phases and host startup offsets only after exact owned close',async()=>{
+ const observed=[],original=console.error;console.error=value=>observed.push(value);try{
+  const f=fixture(),task=run(f,{enabled:true,createCapture:await parser()}),result={classification:'EUR',classifierConfidence:.9};f.child.emit('spawn');f.child.stderr.emit('data',line('startup',0)+line('stdin-begin',1)+line('stdin-end',2)+'BIOLENS_CLASSIFIER_NUMERIC {"stage":"numpy-begin","elapsedMs":3}\n'+'BIOLENS_CLASSIFIER_NUMERIC {"stage":"numpy-end","elapsedMs":10}\n');assert.equal(observed.some(value=>value.startsWith('BIOLENS_CLASSIFIER_PHASE_OBSERVATION ')),false);f.child.stdout.emit('data',JSON.stringify(result));f.exit();assert.deepEqual(await task,result);assert.equal(f.timers.size,0);const report=JSON.parse(observed.find(value=>value.startsWith('BIOLENS_CLASSIFIER_PHASE_OBSERVATION ')).slice('BIOLENS_CLASSIFIER_PHASE_OBSERVATION '.length));assert.equal(report.outcome,'completed');assert.equal(report.stages.length,3);assert.equal(report.numeric.records.length,2);assert.deepEqual(report.host.map(value=>value.event),['spawn-issued','spawned','first-verified-stage','process-close']);assert.ok(report.host.every(value=>Number.isFinite(value.elapsedMs)&&value.elapsedMs>=0));assert.equal(JSON.stringify(report).includes('original result'),false);
+ }finally{console.error=original;}
+});
+
+test('timeout freezes numeric and outer phase evidence before owned cleanup',async()=>{
+ const observed=[],original=console.error;console.error=value=>observed.push(value);try{
+  const f=fixture(),task=run(f,{enabled:true,createCapture:await parser()}),rejected=assert.rejects(task,/Classifier inference timeout/);f.child.stderr.emit('data',line('startup',0)+'BIOLENS_CLASSIFIER_NUMERIC {"stage":"numpy-begin","elapsedMs":1}\n');[...f.timers.values()].find(timer=>timer.ms===30000).fn();await tick();assert.equal(observed.some(value=>value.startsWith('BIOLENS_CLASSIFIER_PHASE_OBSERVATION ')),false);f.child.stderr.emit('data','BIOLENS_CLASSIFIER_NUMERIC {"stage":"numpy-end","elapsedMs":30001}\n');f.exit();await rejected;const report=JSON.parse(observed.find(value=>value.startsWith('BIOLENS_CLASSIFIER_PHASE_OBSERVATION ')).slice('BIOLENS_CLASSIFIER_PHASE_OBSERVATION '.length));assert.equal(report.outcome,'timeout');assert.deepEqual(report.numeric.records,[{stage:'numpy-begin',elapsedMs:1}]);assert.equal(report.host.at(-1).event,'cleanup-confirmed');assert.equal(f.timers.size,0);
+ }finally{console.error=original;}
 });

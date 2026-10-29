@@ -5,6 +5,9 @@ import pathlib
 import zipfile
 import io
 
+# Trusted opt-in observer installed only by the original inference launcher.
+_classifier_numeric_stage=None
+
 
 def unknown(reason):
     return {'classification':'UNKNOWN','reason':reason,'interpretation':'No admixture percentages; categorical classifier only.'}
@@ -22,12 +25,18 @@ def predict(artifact, report, dosages, assembly, ordered_markers):
 
 
 def load_numeric_model(artifact, report):
+    stage=_classifier_numeric_stage
+    if stage:stage('numpy-begin')
     import numpy as np
+    if stage:stage('numpy-end');stage('sklearn-begin')
     import sklearn
+    if stage:stage('sklearn-end');stage('libsvm-begin')
     from sklearn.svm import _libsvm
+    if stage:stage('libsvm-end')
     dependencies=report.get('dependencies',{})
     if dependencies.get('numpy')!=np.__version__ or dependencies.get('sklearn')!=sklearn.__version__:
         raise ValueError('Pinned numeric dependency versions differ')
+    if stage:stage('artifact-begin')
     artifact=pathlib.Path(artifact)
     with artifact.open('rb') as stream:artifact_bytes=stream.read(8388609)
     if len(artifact_bytes)>8388608 or hashlib.sha256(artifact_bytes).hexdigest()!=report.get('artifactSha256'):
@@ -35,8 +44,10 @@ def load_numeric_model(artifact, report):
     with zipfile.ZipFile(io.BytesIO(artifact_bytes)) as archive:
         if sum(item.file_size for item in archive.infolist())>8388608:
             raise ValueError('Numeric artifact inflated size exceeds bound')
+    if stage:stage('artifact-end');stage('npz-begin')
     with np.load(io.BytesIO(artifact_bytes),allow_pickle=False) as saved:
         arrays={key:saved[key] for key in saved.files}
+    if stage:stage('npz-end');stage('validation-begin')
     required={'pca_mean','pca_components','pca_variance','support_vectors','support_indices','dual_coef','intercept','classes','n_support','probA','probB','gamma','train_rows','holdout_rows'}
     if set(arrays)!=required or any(value.dtype.kind not in 'ifu' or not np.isfinite(value).all() for value in arrays.values()):
         raise ValueError('Malformed numeric model arrays')
@@ -45,6 +56,7 @@ def load_numeric_model(artifact, report):
     integer_keys=('support_indices','n_support','classes','train_rows','holdout_rows')
     if any(arrays[key].shape!=shape for key,shape in shapes.items()) or any(arrays[key].dtype.kind not in 'iu' for key in integer_keys) or not np.array_equal(arrays['classes'],np.arange(5)) or np.any(arrays['pca_variance']<=0) or not 1<=support<=2504 or arrays['n_support'].sum()!=support or np.any(arrays['n_support']<0) or np.any(arrays['support_indices']<0) or np.any(arrays['support_indices']>=len(arrays['train_rows'])) or float(arrays['gamma'])<=0:
         raise ValueError('Numeric model dimensions/classes invalid')
+    if stage:stage('validation-end')
     return arrays
 
 
