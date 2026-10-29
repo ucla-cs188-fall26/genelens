@@ -20,11 +20,12 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   const scope=selectionScope??selectionIntent,subscribe=useCallback(listener=>selectionIntent?.subscribeSelections?.(scope,listener)??(()=>{}),[selectionIntent,scope]),readSnapshot=useCallback(()=>selectionIntent?.getSelectionSnapshot?.(scope)??emptySelections,[selectionIntent,scope]),outstanding=useSyncExternalStore(subscribe,readSnapshot,readSnapshot);
   const rangeSource=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode]),rangeDraft=useRef(null),rangeSync=useRef(rangeSource);
   const coordinateBaseline=useRef({owner:rangeSource,start:range.start+1,end:range.end});
+  const coordinateCompositions=useRef(new Map()),[compositionVersion,setCompositionVersion]=useState(0);
   const disjoint=state.selection?.kind==='interval-set',pending=outstanding.some(record=>record.phase==='pending'),unconfirmed=outstanding.some(record=>record.phase==='unconfirmed');
   const separate=disjoint&&Array.isArray(state.selection.intervals)?state.selection.intervals:null;
   const knownSeparate=separate?.length>0&&separate.length<=100&&separate.every((row,index)=>Number.isSafeInteger(row.start)&&Number.isSafeInteger(row.end)&&row.start>=0&&row.end>row.start&&row.end<=state.sequence.length&&(!index||row.start>=separate[index-1].end));
   const covered=knownSeparate?separate.reduce((sum,row)=>sum+row.end-row.start,0):null,envelope=knownSeparate?{start:separate[0].start,end:separate[separate.length-1].end}:null;
-  const localIntent=useRef({}),committed=useRef(null),lifetime=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode,highlightPlacement,disjoint,availability.mutation.enabled,availability.mutation.reason,availability.range.enabled,availability.range.reason]),target=useMemo(()=>({}),[start,end,boundary,text,color,intervalText]),stamp=localIntent.current;
+  const localIntent=useRef({}),committed=useRef(null),lifetime=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode,highlightPlacement,disjoint,availability.mutation.enabled,availability.mutation.reason,availability.range.enabled,availability.range.reason]),target=useMemo(()=>({}),[start,end,boundary,text,color,intervalText,compositionVersion]),stamp=localIntent.current;
   useInsertionEffect(()=>{const entry={lifetime,target,stamp};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
   const current=()=>committed.current?.lifetime===lifetime&&committed.current.target===target&&committed.current.stamp===stamp&&localIntent.current===stamp;
   const edit=(value,callback,convert=input=>input)=>event=>{
@@ -37,18 +38,23 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   const clickPlacement=mode==='highlight'&&highlightPlacement==='clicks';
   function changePlacement(value,precision=false){if(!current()||!onHighlightPlacementChange)return;if(value!==highlightPlacement){localIntent.current={};onHighlightPlacementChange(value);}if(precision)setPrecisionOpen(true);}
   const saveBlocked=mode!=='pin'&&(disjoint||outstanding.length>0);
-  function save(){if(clickPlacement||mode==='select'||!current()||!validRange||!availability.mutation.enabled||saveBlocked||liveOutstanding())return;return Promise.resolve(onAnnotation({start:start-1,end,label:text||(mode==='text'?'Note':'Highlight'),kind:mode==='text'?'text':'highlight',color,strand})).catch(onError);}
-  function selectExact(value){if(!current()||!availability.range.enabled||pending)return;return Promise.resolve(onRange(value)).catch(onError);}
+  function save(){if(clickPlacement||mode==='select'||!current()||coordinateCompositions.current.size||!validRange||!availability.mutation.enabled||saveBlocked||liveOutstanding())return;return Promise.resolve(onAnnotation({start:start-1,end,label:text||(mode==='text'?'Note':'Highlight'),kind:mode==='text'?'text':'highlight',color,strand})).catch(onError);}
+  function selectExact(value){if(!current()||coordinateCompositions.current.size||!availability.range.enabled||pending)return;return Promise.resolve(onRange(value)).catch(onError);}
   const receiptCurrent=token=>!!token&&readSelectionIntent(token)&&selectionIntent?.isCurrent(token)===true;
-  function editCoordinate(first,event){
-    if(!current())return;
-    const raw=event.target.value,next=raw.trim()!==''&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())?Number(raw):raw,previous=first?start:end;
+  function coordinateCurrent(first){
+    const composition=coordinateCompositions.current.get(first);
+    if(!composition)return current();
+    return composition.lifetime===lifetime&&committed.current?.lifetime===lifetime&&composition.source===rangeSource&&localIntent.current===composition.stamp&&(target===composition.target||target===committed.current.target)&&(selectionIntent?receiptCurrent(composition.selectionToken):range.start===composition.parentStart&&range.end===composition.parentEnd);
+  }
+  function retireCoordinateActions(){localIntent.current={};for(const composition of coordinateCompositions.current.values())composition.stamp=localIntent.current;}
+  function applyCoordinate(first,raw,provisional=false){
+    const next=!provisional&&raw.trim()!==''&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())?Number(raw):raw,previous=first?start:end;
     if(Object.is(next,previous))return;
-    localIntent.current={};
+    retireCoordinateActions();
     const nextStart=first?next:start,nextEnd=first?end:next,old=rangeDraft.current;
     const draft={source:rangeSource,receipt:old?.source===rangeSource&&receiptCurrent(old.receipt)?old.receipt:null,formToken:selectionToken,parentStart:range.start,parentEnd:range.end};rangeDraft.current=draft;
     if(first)setStart(next);else setEnd(next);
-    if(Number.isInteger(nextStart)&&Number.isInteger(nextEnd)&&nextStart>=1&&nextEnd>=nextStart&&nextEnd<=state.sequence.length){
+    if(!coordinateCompositions.current.size&&Number.isInteger(nextStart)&&Number.isInteger(nextEnd)&&nextStart>=1&&nextEnd>=nextStart&&nextEnd<=state.sequence.length){
       coordinateBaseline.current={owner:rangeSource,start:nextStart,end:nextEnd};
       draft.receipt=null;
       if(onPreviewRange&&availability.range.enabled){
@@ -56,8 +62,31 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
       }
     }
   }
+  function editCoordinate(first,event){
+    if(!coordinateCurrent(first))return;
+    const composing=coordinateCompositions.current.has(first),marked=event.isComposing||event.nativeEvent?.isComposing;
+    if(marked&&!composing)return; // A retired composition cannot adopt a new target.
+    applyCoordinate(first,event.target.value,composing||marked);
+  }
+  function coordinateComposition(first,event,starting){
+    if(event.currentTarget&&event.target!==event.currentTarget)return;
+    if(starting){
+      if(!current())return;
+      coordinateCompositions.current.set(first,{lifetime,source:rangeSource,target,selectionToken,parentStart:range.start,parentEnd:range.end,stamp:null});retireCoordinateActions();setCompositionVersion(value=>value+1);
+    }else{
+      if(!coordinateCompositions.current.has(first)||!coordinateCurrent(first))return;
+      coordinateCompositions.current.delete(first);setCompositionVersion(value=>value+1);applyCoordinate(first,event.target.value);
+    }
+  }
   function coordinateKey(first,event){
-    if(!current()||event.defaultPrevented||event.target!==event.currentTarget||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.isComposing||event.keyCode===229||event.nativeEvent?.isComposing||event.nativeEvent?.keyCode===229)return;
+    if(!current()||coordinateCompositions.current.size||event.defaultPrevented||event.target!==event.currentTarget||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.isComposing||event.keyCode===229||event.nativeEvent?.isComposing||event.nativeEvent?.keyCode===229)return;
+    if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+      event.preventDefault();if(state.sequence.length<1)return;
+      const value=first?start:end,number=String(value).trim()!==''?Number(value):NaN,up=event.key==='ArrowUp';
+      if(Number.isFinite(number)&&(up&&number>=state.sequence.length||!up&&number<=1))return;
+      const stepped=Number.isFinite(number)?up?Math.floor(number)+1:Math.ceil(number)-1:1;
+      editCoordinate(first,{target:{value:String(Math.max(1,Math.min(state.sequence.length,stepped)))}});return;
+    }
     if(event.key==='Enter'){event.preventDefault();return;}
     if(event.key==='Escape'&&coordinateBaseline.current.owner===rangeSource){event.preventDefault();editCoordinate(first,{target:{value:String(first?coordinateBaseline.current.start:coordinateBaseline.current.end)}});}
   }
@@ -65,7 +94,7 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
     const sameSource=rangeSync.current===rangeSource;rangeSync.current=rangeSource;
     const draft=rangeDraft.current;
     if(sameSource&&draft?.source===rangeSource&&(receiptCurrent(draft.receipt)||draft.parentStart===range.start&&draft.parentEnd===range.end&&receiptCurrent(draft.formToken)))return;
-    rangeDraft.current=null;coordinateBaseline.current={owner:rangeSource,start:range.start+1,end:range.end};setStart(range.start + 1);setEnd(range.end);
+    rangeDraft.current=null;coordinateCompositions.current.clear();coordinateBaseline.current={owner:rangeSource,start:range.start+1,end:range.end};setStart(range.start + 1);setEnd(range.end);
   }, [range.start, range.end,rangeSource,selectionToken]);
   // A previous pin's late acknowledgement must not overwrite the next entry.
   function changeBoundary(value) {
@@ -80,7 +109,7 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   useEffect(() => {
     if (Number.isInteger(preview?.offset) && preview.source !== 'numeric' && preview.observedAt > numericEditedAt.current && !formRef.current?.contains(document.activeElement)) setBoundary(preview.offset);
   }, [preview?.offset, preview?.observedAt]);
-  const validRange = Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
+  const validRange = !coordinateCompositions.current.size && Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
   const validBoundary = Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length;
   let intervals = null, intervalError = "";
   try { intervals = parseIntervalSelection(intervalText, state.sequence.length); } catch (error) { intervalError = error.message; }
@@ -117,8 +146,8 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
     </> : <details className="exact-precision" open={precisionOpen} onToggle={event=>setPrecisionOpen(event.currentTarget.open)}>
       <summary>Precision selection</summary>
       <div className="coordinate-fields">
-      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={event=>editCoordinate(true,event)} onKeyDown={event=>coordinateKey(true,event)}/></label>
-      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={event=>editCoordinate(false,event)} onKeyDown={event=>coordinateKey(false,event)}/></label>
+      <label>First base <input aria-label="Selection first base" type="text" inputMode="numeric" role="spinbutton" aria-valuemin={1} aria-valuemax={state.sequence.length} aria-valuenow={Number.isInteger(start)&&start>=1&&start<=state.sequence.length?start:undefined} aria-valuetext={typeof start==='string'?start:undefined} aria-invalid={!validRange||undefined} value={start} onChange={event=>editCoordinate(true,event)} onCompositionStart={event=>coordinateComposition(true,event,true)} onCompositionEnd={event=>coordinateComposition(true,event,false)} onKeyDown={event=>coordinateKey(true,event)}/></label>
+      <label>Last base <input aria-label="Selection last base" type="text" inputMode="numeric" role="spinbutton" aria-valuemin={1} aria-valuemax={state.sequence.length} aria-valuenow={Number.isInteger(end)&&end>=1&&end<=state.sequence.length?end:undefined} aria-valuetext={typeof end==='string'?end:undefined} aria-invalid={!validRange||undefined} value={end} onChange={event=>editCoordinate(false,event)} onCompositionStart={event=>coordinateComposition(false,event,true)} onCompositionEnd={event=>coordinateComposition(false,event,false)} onKeyDown={event=>coordinateKey(false,event)}/></label>
       <button disabled={!validRange||pending||!availability.range.enabled} aria-describedby={!availability.range.enabled?rangeReasonId:availability.range.notice?noticeId:undefined} onClick={() => selectExact({ start: start - 1, end })}>Select exact interval</button>
       <output>{validRange ? `Bases ${start}-${end}; ${end-start+1} ${end===start?'base':'bases'}.` : "Choose an interval within the working sequence."}</output>
       </div>
