@@ -36,10 +36,10 @@ export function workspaceSourceReservation(shape,{following=false}={}){
 }
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
 function retireOtherRunPurposes(owner,workspaceId){for(const purpose of owner.runPurposes)if(purpose.workspaceId!==workspaceId)purpose.stop();}
-function releaseBacking(backing){while(backing&&!--backing.references){backing.pin.release();backing=backing.previous;}}
+function releaseBacking(backing){while(backing&&!--backing.references){const previous=backing.previous,pin=backing.pin;backing.root=null;backing.previous=null;backing.pin=null;pin.release();backing=previous;}}
 const metadataAction=type=>['browse','bookmark','removeBookmark','rename','analysis','research'].includes(type);
 const branchFields=freeze(['name','browseLocation','versionBookmarks','analyses','researchRuns','view','selection','pinned','annotations','overlays','freeformAnnotations','deletedAnnotations']);
-function releaseBranch(branch){if(branch&&!--branch.references)branch.pin.release();}
+function releaseBranch(branch){if(branch&&!--branch.references){const pin=branch.pin;branch.root=null;branch.pin=null;pin.release();}}
 function releaseMetadataBackings(value){for(const row of value?.bookmarks??[])releaseBranch(row);releaseBacking(value?.analyses);releaseBacking(value?.researchRuns);}
 function evictCachesForCapacity(ticket,owner){const state=ticket.snapshot();if(state.status!=='waiting'||!['local-capacity','aggregate-capacity'].includes(state.waitingFor))return;for(const record of owner.records??[])if(record.cachePin){record.rawBytes=null;record.cachePin.release();record.cachePin=null;}if(ticket.snapshot().status==='waiting')for(const control of owner.noticeControls??[])control.retire('capacity');}
 function recordCurrent(record){
@@ -70,7 +70,15 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null,noticeControls:new Set(),runPurposes:new Set()};
  scopeOwners.set(scope,state);
  let authContinuityLease=null;
- function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);releaseBacking(record.annotationBacking);for(const row of record.freeformBackings??[])releaseBranch(row);if(record.backing)releaseBacking(record.backing);else record.pin.release();for(const field of branchFields)releaseBranch(record.branchBackings?.[field]);releaseMetadataBackings(record.metadataBackings);record.wrapperPin?.release();record.metadata.release();record.followingPin?.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cachePin=null;}
+ function drop(record){
+  if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);
+  const annotationBacking=record.annotationBacking,freeformBackings=record.freeformBackings,backing=record.backing,pin=record.pin,branches=record.branchBackings,metadataBackings=record.metadataBackings,wrapper=record.wrapperPin,metadata=record.metadata,following=record.followingPin,cache=record.cachePin;
+  // Clear owning body/cache/membership aliases BEFORE their final backing debit.
+  // Shared branches keep their own existing reference and funded root until zero.
+  record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cachePin=null;record.nativeTracks=null;record.nativeRuns=null;record.nativeRunManifests=null;
+  releaseBacking(annotationBacking);for(const row of freeformBackings??[])releaseBranch(row);if(backing)releaseBacking(backing);else pin.release();for(const field of branchFields)releaseBranch(branches?.[field]);releaseMetadataBackings(metadataBackings);wrapper?.release();metadata.release();following?.release();cache?.release();
+ }
+
  function captureAuthContinuity(workspace){
   const record=sources.get(workspace);
   if(authContinuityLease||!record||record.owner!==state||!(recordCurrent(record)||privateWorkingRecordCurrent(record)))return null;
@@ -447,13 +455,14 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
 }
 export function readOwnedWorkspacePublication(workspace,scope){
  const record=sources.get(workspace);if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!recordCurrent(record))return null;
- return freeze({counts:record.shape,following:record.following??null,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),async acquire({signal}={}){
-  if(!recordCurrent(record))throw abort();const owner=record.owner,estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});let wrapper;
-  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
-   return freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:record.retirement.signal,isCurrent:()=>!released&&recordCurrent(record)&&!released,release(){if(released)return;released=true;wrapper.release();owner.drop(record);}});
-  }finally{finish(ticket);}
+ return freeze({counts:record.shape,get following(){return recordCurrent(record)?record.following??null:null;},enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),async acquire({signal}={}){
+  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace cancellation signal required.');if(!recordCurrent(record)||signal?.aborted)throw abort();const owner=record.owner;let borrowedRecord=record,body=null,ticket,wrapper,transferred=false;record.references++;
+  try{const estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:estimate.retainedCost});body=record.workspace;let released=false;
+   const output=freeze({get workspace(){return body;},counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:record.retirement.signal,isCurrent:()=>!released&&recordCurrent(borrowedRecord),release(){if(released)return;released=true;body=null;const held=borrowedRecord,pin=wrapper;borrowedRecord=null;wrapper=null;pin.release();owner.drop(held);}});transferred=true;return output;
+  }finally{finish(ticket);if(!transferred){body=null;const held=borrowedRecord;borrowedRecord=null;wrapper?.release();if(held)owner.drop(held);}}
  }});
 }
+
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
@@ -477,11 +486,11 @@ async function acquireOriginalRunPurpose(record,{signal}={},privateWorking=false
  // current. Waiting for small wrapper metadata must not let an unrelated head
  // erase that already selected original. This shares its existing physical pin;
  // no payload copy, duplicate debit or zero-cost reservation is introduced.
- const owner=record.owner,workspaceId=record.workspace.id,controller=new AbortController();let released=false,ticket,wrapper,transferred=false;record.references++;
+ const owner=record.owner,workspaceId=record.workspace.id,controller=new AbortController();let released=false,ticket,wrapper,borrowedRecord=record,body=null,transferred=false;borrowedRecord.references++;record=null;
  const stop=()=>controller.abort(),purpose={workspaceId,stop};owner.runPurposes.add(purpose);signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  const current=()=>{if(released||controller.signal.aborted)return false;let ready=false;try{const work=owner.workRef.current;ready=owner.authCurrent()&&work?.id===workspaceId&&workspaceHasMember(work,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current?.id===workspaceId;}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
- const release=()=>{if(released)return;released=true;controller.abort();owner.runPurposes.delete(purpose);signal?.removeEventListener('abort',stop);wrapper?.release();owner.drop(record);};
- try{if(!current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);if(!current())throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});const support=freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:controller.signal,isCurrent:current,release});transferred=true;return support;}
+ const release=()=>{if(released)return;released=true;controller.abort();owner.runPurposes.delete(purpose);signal?.removeEventListener('abort',stop);body=null;const held=borrowedRecord,pin=wrapper;borrowedRecord=null;wrapper=null;pin?.release();owner.drop(held);};
+ try{if(!current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);if(!current())throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});body=borrowedRecord.workspace;const support=freeze({get workspace(){return body;},counts:borrowedRecord.shape,enumerationBounds:freeze({maxOwnStringKeys:borrowedRecord.shape.maxOwnStringKeys,maxOwnKeyUnits:borrowedRecord.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:controller.signal,isCurrent:current,release});transferred=true;return support;}
  finally{finish(ticket);if(!transferred)release();}
 }
 export function readOwnedWorkspaceHistorySource(workspace,scope){
@@ -507,7 +516,7 @@ export function readOwnedWorkspaceRun(row,workspace,scope){
  return freeze({counts:proof.counts,field:proof.field,async acquire({signal}={}){
   const support=await acquireOriginalRunPurpose(record,{signal});
   try{if(!support.isCurrent()||!current())throw abort();const counts=await refineRunConstructionCounts(row,proof.counts,{ledger:scope.ledger,signal:signal?AbortSignal.any([signal,support.retirementSignal]):support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),schedule:record.owner.schedule,workQuantum:record.owner.workQuantum});
-  return freeze({row,manifest:proof.manifest,result:proof.result,counts,enumerationBounds:freeze({maxOwnStringKeys:counts.maxOwnStringKeys,maxOwnKeyUnits:counts.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});}catch(error){support.release();throw error;}
+  let heldSupport=support,readerCurrent=current,bodies={row,manifest:proof.manifest,result:proof.result};return freeze({get row(){return bodies?bodies.row:null;},get manifest(){return bodies?bodies.manifest:null;},get result(){return bodies?bodies.result:null;},counts,enumerationBounds:freeze({maxOwnStringKeys:counts.maxOwnStringKeys,maxOwnKeyUnits:counts.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:support.retirementSignal,isCurrent:()=>!!heldSupport&&heldSupport.isCurrent()&&readerCurrent(),release(){if(!heldSupport)return;bodies=null;readerCurrent=null;const held=heldSupport;heldSupport=null;held.release();}});}catch(error){support.release();throw error;}
  }});
 }
 // Explicit PRIVATE working-view authority: exact committed native-frozen
@@ -520,7 +529,7 @@ export function readOwnedPrivateWorkingRun(row,workspace,scope){
  return freeze({origin:'PRIVATE-WORKING-VIEW',field:proof.field,counts:proof.counts,async acquire({signal}={}){
   const support=await acquireOriginalRunPurpose(record,{signal},true);
   try{if(!support.isCurrent()||!current())throw abort();const counts=await refineRunConstructionCounts(row,proof.counts,{ledger:scope.ledger,signal:signal?AbortSignal.any([signal,support.retirementSignal]):support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),schedule:record.owner.schedule,workQuantum:record.owner.workQuantum});
-   return freeze({origin:'PRIVATE-WORKING-VIEW',row,manifest:proof.manifest,result:proof.result,counts,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});
+   let heldSupport=support,readerCurrent=current,bodies={row,manifest:proof.manifest,result:proof.result};return freeze({origin:'PRIVATE-WORKING-VIEW',get row(){return bodies?bodies.row:null;},get manifest(){return bodies?bodies.manifest:null;},get result(){return bodies?bodies.result:null;},counts,retirementSignal:support.retirementSignal,isCurrent:()=>!!heldSupport&&heldSupport.isCurrent()&&readerCurrent(),release(){if(!heldSupport)return;bodies=null;readerCurrent=null;const held=heldSupport;heldSupport=null;held.release();}});
   }catch(error){support.release();throw error;}
  }});
 }
@@ -550,7 +559,7 @@ export function readOwnedWorkspaceOverviewTrackAt(workspace,index,scope){
  const current=()=>source&&own(tracks,String(index))?.value===track&&own(state,'tracks')?.value===tracks;
  const counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes,normalizationKeys:typeof track==='string'?track.length:record.shape.maxOwnStringKeys});
  return freeze({counts,async acquire({signal}={}){const support=await source.acquire({signal});if(!support.isCurrent()||!current()){support.release();throw abort();}
-  return freeze({features,track,canonicalState:state,counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),ownsConstructionField(key,value){const field=track==null?null:own(Object(track),key);return ['importDataset','vcfDataset','overflow'].includes(key)&&!!field&&Object.hasOwn(field,'value')&&field.value===value;},release:()=>support.release()});
+  let heldSupport=support,readerCurrent=current,bodies={features,track,canonicalState:state};return freeze({get features(){return bodies?bodies.features:null;},get track(){return bodies?bodies.track:null;},get canonicalState(){return bodies?bodies.canonicalState:null;},counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>!!heldSupport&&heldSupport.isCurrent()&&readerCurrent(),ownsConstructionField(key,value){if(!bodies)return false;const field=bodies.track==null?null:own(Object(bodies.track),key);return ['importDataset','vcfDataset','overflow'].includes(key)&&!!field&&Object.hasOwn(field,'value')&&field.value===value;},release(){if(!heldSupport)return;bodies=null;readerCurrent=null;const held=heldSupport;heldSupport=null;held.release();}});
  }});
 }
 function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
@@ -561,8 +570,8 @@ function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
  return freeze({counts,async acquire({signal}={}){
   const support=await source.acquire({signal});
   if(!support.isCurrent()||!apply(weakSetHas,record.nativeTracks,[track])||own(track,'features')?.value!==features){support.release();throw abort();}
-  return freeze({features,track,canonicalState:own(workspace,'state')?.value,counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&apply(weakSetHas,record.nativeTracks,[track])&&own(track,'features')?.value===features,
-   ownsConstructionField(key,value){if(!['importDataset','vcfDataset','overflow'].includes(key)||!apply(weakSetHas,record.nativeTracks,[track]))return false;const field=own(track,key);return !!field&&Object.hasOwn(field,'value')&&field.value===value;},release:()=>support.release()});
+  let heldSupport=support,readerCurrent=()=>apply(weakSetHas,record.nativeTracks,[track])&&own(track,'features')?.value===features,owns=(key,value)=>{if(!['importDataset','vcfDataset','overflow'].includes(key)||!apply(weakSetHas,record.nativeTracks,[track]))return false;const field=own(track,key);return !!field&&Object.hasOwn(field,'value')&&field.value===value;},bodies={features,track,canonicalState:own(workspace,'state')?.value};
+  return freeze({get features(){return bodies?bodies.features:null;},get track(){return bodies?bodies.track:null;},get canonicalState(){return bodies?bodies.canonicalState:null;},counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>!!heldSupport&&heldSupport.isCurrent()&&readerCurrent(),ownsConstructionField(key,value){return !!owns&&owns(key,value);},release(){if(!heldSupport)return;bodies=null;readerCurrent=null;owns=null;const held=heldSupport;heldSupport=null;held.release();}});
  }});
 }
 
