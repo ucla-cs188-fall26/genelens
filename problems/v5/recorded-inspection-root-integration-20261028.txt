@@ -1,0 +1,36 @@
+Root recorded-run inspection integration, 2026-10-28
+
+Integrated aggregate67ce165f as48581d47. Both original private preparation
+subtrees remain mounted/hidden during recorded inspection. Original draft mode,
+input, raw numeric/append/composition state, ownership/fragments/receipts and
+source lifetime remain; explicit Return and original-mode commands restore them.
+Actual source/account/role/mode changes still invalidate old publication.
+Recorded full original output/actions/exports and focusable readonly input remain.
+Transient sessions use original soft field-store accounting; not a new funded
+hard lease and not a solution to the separately open client funding gap.
+
+Merge retained root haplotype explanation, generic numeric keyboard component,
+proposal coordinate labels and f195d0bf proposal source, science/local-layer pins.
+Stronger draftWritable incorporates existing actor ownsDispatch and additionally
+rejects retained callbacks while inspecting a record.
+
+First22-file focused run:228PASS/5FAIL,7814.4112ms. All5 failed extracted classifier
+fixture bindings(draftWritable/draftKind absent), not actual parent behavior.
+Updated fixture extracts actual production draftWritable and uses real original
+workspaceFieldStore entry/receipt plus existing real actor predicate. Metadata
+effect uses actual private draftKind. Original cases/assertions remain.
+Disclosure fixture now extracts actual dispatch owner/effect/predicate for BOTH
+panels and uses actual kind receipt/inspection entry; no ()=>true owner bypass.
+Initial disclosure adapter run9PASS/6FAIL retained separately, then15/15PASS.
+Reviewed full parent pins:Optimizer179f433dc90374ab94b48abde3e40da12a33fc9c,
+Research82fbc9e5fbb22098e723eb48940725013524f967. Other pins unchanged.
+
+Final23-file focused integration:242PASS,0fail/cancel/skip/todo,7638.1519ms.
+D:/BioLens-Verification-Archive/audits/v5-recorded-inspection-root-a-20261028.txt
+D:/BioLens-Verification-Archive/audits/v5-recorded-inspection-adapters-b-20261028.txt
+D:/BioLens-Verification-Archive/audits/v5-recorded-inspection-root-c-20261028.txt
+
+Recorded-role browser author e379c355+1e0d1586 integrated as b2339c83+2f5b7941.
+Execution pending at this checkpoint; it cannot replace per-mode actual numerical
+solver evidence or original physical/AT/human/resource/performance gates.
+Full138 predates this change. No whole-goal completion claimed.
