@@ -1,3 +1,4 @@
+import {useOwnedNumericKeys} from './use-owned-numeric-keys.js';
 import {useOptimizerPendingSection,optimizerDraftMatches} from './optimizer-pending-edits.js';
 import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {readPrimerInputFields,patchPrimerInputField} from '../shared/primer-input-fields.js';
@@ -16,8 +17,10 @@ export default function PrimerPreparationFields({fragmentBuffer,input,kind,owner
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  useInsertionEffect(()=>{const entry={owner:lifetime,onChange};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onChange]);
  const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true);
+
  const carried=drafts?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===drafts?.token;
  const visibleDraft=drafts&&(fragmentBuffer||drafts.owner===lifetime||carried)?drafts:null;
+ const numericKeys=useOwnedNumericKeys(current,visibleDraft?.values??null);
  const model=readPrimerInputFields(input,kind),local=visibleDraft?.values||{};
  const pendingRoot=useRef(null),pendingFields=model.ok?model.fields.filter(field=>Object.hasOwn(local,field.key)&&!optimizerDraftMatches(local[field.key].raw,field.provided?field.value:undefined)):[];
  useOptimizerPendingSection({order:30,count:pendingFields.length,current,rootRef:pendingRoot,findTarget:root=>[...root.querySelectorAll('[data-primer-field]')].find(node=>node.getAttribute('data-primer-field')===pendingFields[0]?.key)});
@@ -40,7 +43,7 @@ export default function PrimerPreparationFields({fragmentBuffer,input,kind,owner
     const entry=local[field.key],value=entry?entry.raw:field.provided&&field.value!==null&&['number','boolean'].includes(typeof field.value)?String(field.value):'';
     const error=entry?.error??field.error;
     return <label key={field.key}>{field.label} ({field.unit}) · {field.usage==='solver'?'solver constraints':field.usage==='preparation'?'candidate preparation':'candidate preparation and solver filter'}
-     {field.key==='requireAll'?<select data-primer-field={field.key} aria-label={field.label} value={value} disabled={readOnly||!workspaceFieldStore.actorAvailable()} onChange={event=>change(field,event.target.value)}><option value="">Omitted (Advanced JSON controls omission)</option><option value="true">Required</option><option value="false">Not required</option></select>:<input type="text" inputMode="decimal" data-primer-field={field.key} aria-label={field.label} value={value} disabled={readOnly||!workspaceFieldStore.actorAvailable()} onChange={event=>change(field,event.target.value)}/>}
+     {field.key==='requireAll'?<select data-primer-field={field.key} aria-label={field.label} value={value} disabled={readOnly||!workspaceFieldStore.actorAvailable()} onChange={event=>change(field,event.target.value)}><option value="">Omitted (Advanced JSON controls omission)</option><option value="true">Required</option><option value="false">Not required</option></select>:<input type="text" inputMode="decimal" data-primer-field={field.key} aria-label={field.label} value={value} disabled={readOnly||!workspaceFieldStore.actorAvailable()} onChange={event=>change(field,event.target.value)} onKeyDown={event=>numericKeys(event,{enabled:event.key==='Escape',hasDraft:Object.hasOwn(local,field.key),onCommit:()=>{},onRestore:()=>{const values={...local};delete values[field.key];setDrafts(Object.keys(values).length?{...visibleDraft,values}:null);}})}/>}
      <small>{field.defaultHint}</small>{error&&<span role="alert">{error}</span>}
     </label>;
    })}

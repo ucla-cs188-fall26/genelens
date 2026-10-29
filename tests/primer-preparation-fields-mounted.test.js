@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {pressNumeric} from './helpers/numeric-keyboard-events.js';
 
 const require=createRequire(import.meta.url);
 let serial=0;
@@ -39,6 +40,12 @@ test('actual form preserves incomplete drafts and emits only explicit valid loss
  await f.change('step','7');assert.equal(f.changes.length,1);assert.equal(f.changes[0],f.props().input.replace('"step":5','"step":7'));
  assert.ok(f.changes[0].includes('9007199254740993'));assert.equal('length'in JSON.parse(f.changes[0]),false);
  assert.ok(f.nodes().every(node=>!['submit'].includes(node.props.type)));assert.equal(f.nodes().some(node=>node.type==='button'),false,'No Run/Apply action');
+}));
+for(const kind of ['primer','multiplex-pcr'])test(`actual ${kind} invalid numeric Escape restores only that field and keeps valid live publication`,()=>fixture(async f=>{
+ await f.render({kind});await f.change('step','7');assert.equal(f.changes.length,1,'Valid changes remain immediate.');await f.render({input:f.changes[0]});await f.change('length','-');await f.change('step','-');
+ for(const event of [{key:'Escape',isComposing:true},{key:'Escape',nativeEvent:{isComposing:true}},{key:'Escape',keyCode:229},{key:'Escape',metaKey:true}])assert.deepEqual(await pressNumeric(f.field('step'),event),{prevented:0,stopped:0});
+ assert.deepEqual(await pressNumeric(f.field('step'),{key:'Escape'}),{prevented:1,stopped:1});assert.equal(f.field('step').props.value,'7');assert.equal(f.field('length').props.value,'-','Unrelated invalid field stays retained.');assert.equal(f.changes.length,1,'Escape does not publish JSON.');assert.ok(f.props().input.includes('9007199254740993'));
+ await f.change('step','-');assert.deepEqual(await pressNumeric(f.field('step'),{key:'Enter'}),{prevented:0,stopped:0},'No new Enter or staged Update contract.');const stale=f.field('step').props.onKeyDown;await f.change('step','--');assert.deepEqual(await pressNumeric(f.field('step'),{key:'Escape'},stale),{prevented:0,stopped:0});assert.equal(f.field('step').props.value,'--');const retained=f.field('step').props.onKeyDown;await act(async()=>f.actor.retire());await pressNumeric(f.field('step'),{key:'Escape'},retained);assert.equal(f.changes.length,1);
 }));
 
 test('literal callbacks retire across input/source/owner ABA, permission changes and unmount',()=>fixture(async f=>{
