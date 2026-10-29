@@ -41,3 +41,8 @@ test('original research timeline updates share ONE immutable session backing and
   for(const index of [-1,1.5,NaN,2])await assert.rejects(prepareOwnedResearchReadIndex(session.value,index,{scope:f.scope,isCurrent:()=>true}),{name:'TypeError'});store.releaseTransient(entry,session.value);session.release();session=null;assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{JSON.stringify=stringify;next?.release();session?.release();source?.release();f.cleanup();}
 });
+for(const change of ['kind','actor','data'])test('queued private source stops immediately on actual '+change+' receipt retirement',async()=>{
+ const f=fixture();let blocker,pending,scheduled=0;
+ try{const status=f.scope.ledger.diagnostics();blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,retainedBytes:status.capacity.retainedBytes-status.used.retainedBytes-8192}});await blocker.ready;pending=prepareOwnedPrivateRunSource({...f.options,schedule:()=>{scheduled++;return Promise.resolve();}});pending.catch(()=>{});for(let n=0;n<100&&!f.scope.ledger.diagnostics().waiting;n++)await Promise.resolve();assert.equal(f.scope.ledger.diagnostics().waiting,1);if(change==='kind')store.set(f.kindEntry,f.kind);if(change==='actor')store.activateActor('B');if(change==='data')store.set(f.resultEntry,{newer:true});await assert.rejects(pending,{name:'AbortError'});assert.equal(f.scope.ledger.diagnostics().waiting,0);assert.equal(scheduled,0);blocker.release();blocker.finish();blocker=null;assert.deepEqual(f.governor.diagnostics().used,zero);}
+ finally{blocker?.release();blocker?.finish();await pending?.catch(()=>{});f.cleanup();}
+});
