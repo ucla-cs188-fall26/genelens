@@ -75,3 +75,24 @@ targets/source before pins drop. Explicit release first revokes URL; if revocati
 throws, permission is retired but body+debit remain and release can retry. Actual
 retry succeeds, then0 extra debit, null output fields and revoked URL. Final focused
 12PASS0FAIL/no skip/cancel/todo370.7006ms. No actual DOM/download wiring implied.
+
+Expanded native borrowed-source cleanup (root-assigned followup):
+39fc7044 clears per-reader base/pin cells before final recorded source drop.
+9aedf736 clears actual native workspace/history-purpose/run/private-working-run/
+track/overview/overview-at body getters and reader support/current closure cells
+before physical release. Actual original native getter RED7FAIL234.4763ms; the
+unreleased second hold stays exact/current in each native positive after cleanup.
+Native strict-current workspace acquisition captures the already funded record
+reference before queued wrapper admission and refunds that exact ref on failure.
+Existing original-run-purpose actor/workspace semantics are unchanged.
+Native owner drop clears workspace/data/rawBytes/following and weak membership maps
+before backing debit; zero-ref branch roots/pin/previous links clear before debit.
+Shared branches remain untouched until their own reference count reaches zero.
+No action constructor, journal ACK, body/header authority or source qualification
+was weakened. Caller-held unacquired descriptor closures and browser/engine heap
+reachability are NOT certified by getter-null tests; whole heap closure remains a
+separate explicit gate. There is no fake assertion that null getters prove GC.
+Original recorded-run-purpose-native,recorded-run-purpose,run-snapshot-inspection
+plus both new files:48PASS0FAIL/no skip/cancel/todo358.045ms. Root should separately
+include original native publication/controller, metadata/view COW and journal
+cohorts at integration, because owner release helpers are shared by those paths.
