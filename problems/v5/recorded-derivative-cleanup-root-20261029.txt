@@ -1,0 +1,7 @@
+Recorded derivative/native cleanup root integration,2026-10-29
+
+Integrated reviewed ordered donor b6ac695b,f1e1e9b0,1b1ecc1c,39fc7044,9aedf736,517f,9f344137 as ed807148 through770fb051. Preserved current native journal/conflict/authcontinuity/private-history implementation; native publication diff contains release/borrow cleanup only. Derivatives use original full motifNavigationTargets and exact original input/solution/research packets with original JSON/Blob/URL contracts. Acquired source hold precedes queued metadata grant. Released exposed body cells clear before backing refunds; throwing URL revocation remains charged and can be retried.
+
+Root ten actual test files: recorded-run-purpose,recorded-run-purpose-native,recorded-run-derivatives,native-workspace-borrow-cleanup,owned-workspace-publication,owned-workspace-run-reader,owned-workspace-metadata-action,owned-workspace-view-action,owned-workspace-action-protocol,run-snapshot-inspection. 196PASS0FAIL/skip/cancel1499.5392ms. Evidence D:/BioLens-Verification-Archive/audits/v5-derivative-native-cleanup-root-20261029-a.txt.
+
+Scope limits: source-only derivative API; no new App activation claimed. Descriptor closures still need non-owning references or explicit funded lifetime; getter-null checks do not establish heap reclamation. Independent panel/App/render holds and actual consumer cleanup acknowledgment still required. Live scene/proposal geometry, native completion funding, all remaining original V5 gates remain open.
