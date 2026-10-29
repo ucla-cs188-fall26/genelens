@@ -4,6 +4,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun,genomicRunTarget} from '../shared/analysis-run.js';
 import {createRunSnapshotInspectionWork} from '../shared/run-snapshot-inspection.js';
 import {createProjectionWorkScope,drainProjectionWork} from '../shared/projection-work.js';
+import {resultLayersWork} from '../shared/result-layers.js';
 
 async function record(module,result){const state=applyAction(initialState(),{id:'source',type:'load',payload:{genome:'custom',chrom:'fixture',start:100,sequence:'A'.repeat(96),source:'SIMULATED',tracks:[]}}),manifest=finishAnalysisRun(await createAnalysisRun({module,input:{sequence:state.sequence,pattern:'AA'},state,workspaceId:'A'}),'completed',{output:result});return {manifest,result};}
 test('shared original snapshot iterator yields across result construction and flattening with one work counter',async()=>{
@@ -17,4 +18,9 @@ test('cooperative original guide pairing preserves strict identity and repeated-
  for(const [selected,available] of [[[guide('one')],true],[[guide('duplicate'),guide('duplicate')],false],[[guide(undefined)],false],[[guide(NaN)],false],[[guide({original:'object-identity'})],true]]){
   const original=await record('crispr',{selected}),target=genomicRunTarget(original.manifest,110,133),output=drainProjectionWork(createRunSnapshotInspectionWork(original,target,'A',{workQuantum:1}));assert.equal(output.status,available?'available':'unavailable');if(available){assert.equal(output.data.tracks[0].features.length,2);assert.equal(output.data.tracks[0].features[0].sourceRecordId,selected[0].id);}
  }
+});
+test('declared source selection yields inside original repeated unique-ID filter without deduplication',async()=>{
+ const state={genome:'custom',chrom:'fixture',start:100,sequence:'A'.repeat(96),reference:'A'.repeat(96)},anchor={assembly:'custom',contig:'fixture',start0:102,end0:104,coordinateDomain:'reference'},genes=Array.from({length:5000},(_,index)=>({id:'g'+index,anchor})),manifest=finishAnalysisRun(await createAnalysisRun({module:'knockout',input:{genes},scope:'scenario'}));
+ const work=resultLayersWork({manifest,result:{selected:['g4999','g4999']}},state,{workQuantum:2048});assert.equal(work.next().value.phase,'result-source-anchor-candidate');const output=drainProjectionWork(work);assert.equal(output[0].features.length,2);assert.equal(output[0].features[0].details,manifest.inputs.genes[4999]);assert.equal(output[0].features[1].details,manifest.inputs.genes[4999]);
+ const ambiguous={...manifest,inputs:{genes:[{id:'duplicate',anchor},{gene:'duplicate',anchor}]}};assert.deepEqual(drainProjectionWork(resultLayersWork({manifest:ambiguous,result:{selected:['duplicate']}},state,{workQuantum:1})),[]);
 });

@@ -26,6 +26,23 @@ function anchoredOutputs(run,output) {
   return [];
 }
 
+// Same original map -> unique byId filter -> truthy filter algorithm,
+// cooperatively visited for native plain arrays. Preserve custom legacy
+// collection behavior through the original helper; it grants no source proof.
+function* anchoredOutputsWork(run,output,control){
+ const input=run.inputs||{},field=run.module==='variant-panel'?'selected':run.module==='knockout'?'selected':run.module==='regulatory'?'interventions':null;
+ if(!field)return anchoredOutputs(run,output);
+ const selected=output[field]||[],method=selected.map;
+ if(!Array.isArray(selected)||method!==Array.prototype.map){const unique=(items,id)=>{const matches=(items||[]).filter(item=>item.id===id||item.gene===id);return matches.length===1?matches[0]:null;},mapper=run.module==='variant-panel'?item=>unique(input.snps,item.id):run.module==='knockout'?id=>unique(input.genes,id):item=>{const node=unique(input.nodes,item.node);return node?{...node,intervention:item}:null;};return method.call(selected,mapper).filter(Boolean);}
+ function* byId(items,id){const values=items||[],filter=values.filter;
+  if(!Array.isArray(values)||filter!==Array.prototype.filter){const matches=filter.call(values,item=>item.id===id||item.gene===id);return matches.length===1?matches[0]:null;}
+  const matches=[],length=values.length;for(let index=0;index<length;index++){const marker=control.step('result-source-anchor-candidate');if(marker)yield marker;if(!(index in values))continue;const item=values[index];if(item.id===id||item.gene===id)matches.push(item);}return matches.length===1?matches[0]:null;
+ }
+ const length=selected.length,mapped=new Array(length);
+ for(let index=0;index<length;index++){const marker=control.step('result-source-anchor-selection');if(marker)yield marker;if(!(index in selected))continue;const item=selected[index];if(run.module==='variant-panel')mapped[index]=yield* byId(input.snps,item.id);else if(run.module==='knockout')mapped[index]=yield* byId(input.genes,item);else{const node=yield* byId(input.nodes,item.node);mapped[index]=node?{...node,intervention:item}:null;}}
+ const outputRows=[];for(let index=0;index<mapped.length;index++){const marker=control.step('result-source-anchor-filter');if(marker)yield marker;if(index in mapped&&Boolean(mapped[index]))outputRows.push(mapped[index]);}return outputRows;
+}
+
 // Adapters for known output contracts only. Scenario coordinates and imported
 // example positions are never treated as validated genomic observations.
 export function resultLayers(record,state){return drainProjectionWork(resultLayersWork(record,state));}
@@ -40,7 +57,7 @@ export function* resultLayersWork(record,state,options={}) {
   const interval=(start,end)=>Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start&&end<=state.sequence.length;
   const add=(item,start,end,strand,kind,name)=>features.push({...item,id:`${run.id}:${features.length}`,runId:run.id,start:state.start+start,end:state.start+end,strand,kind,name,domain:'project',genome:state.genome,chrom:state.chrom,workingRange:{start,end},anchor:{domain:'project',kind:'interval',start,end},description:`Predicted ${kind}; immutable run ${run.id}. Not experimental evidence.`});
   if(RESULT_ADAPTERS[run.module]==='declared-source-anchors') {
-    for(const item of anchoredOutputs(run,output)) {
+    for(const item of (yield* anchoredOutputsWork(run,output,control))) {
       const marker=control.step('result-declared-anchor');if(marker)yield marker;
       const a=item.anchor;
       if(a?.schema&&a.schema!==ANALYSIS_ANCHOR_SCHEMA)continue;
