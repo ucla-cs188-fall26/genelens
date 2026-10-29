@@ -716,7 +716,7 @@ export default function App() {
       const current=workRef.current;
       const owns=()=>authIdentity.current===undoLifetime.auth&&authIdentity.current?.phase==='verified'&&statusIdentity.current?.userId===undoLifetime.userId&&workRef.current===current&&current?.id===undoLifetime.workspaceId&&loadGeneration.current===undoLifetime.generation&&committedDraftAcceptance.current?.historyIndex===null;
       if(!owns())throw new DOMException('Original retained undo owner retired.','AbortError');
-      return publicationOwner.readSupport(current)?publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current}):api(`/workspaces/${undoLifetime.workspaceId}/undo`,body);
+      return publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current});
     },
     sendOperation:request=>api(`/workspaces/${request.workspaceId}/events`,{id:request.id,revision:request.revision,type:request.type,payload:request.payload}),
     accept:response=>{if(response.workspace)accept(response.workspace);},

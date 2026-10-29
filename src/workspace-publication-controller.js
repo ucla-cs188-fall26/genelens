@@ -89,12 +89,18 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   try{return await readTypedAction(workspace,request,{...options,isCurrent:current,signal:options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal},'load');}finally{pendingLoadScopes.delete(attempt);}
  }
  function reconcilePendingActions(){for(const attempt of pendingLoadScopes){let current=false;try{current=attempt.isCurrent()===true;}catch{}if(!current)attempt.controller.abort();}for(const [cap,entry]of caps)if(entry.kind){let current=false;try{current=entry.owner.hasPendingAction(cap)===true;}catch{}if(!current)closeCap(cap);}}
- async function readRetainedUndoAction(workspace,request,{isCurrent,signal,readFollowing}={}){
+ async function readRetainedUndo(workspace,request,{isCurrent,signal,readFollowing}={},currentRequest=false){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
-  try{cap=await original.owner.beginRetainedUndoAction({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:'retained-undo',actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
+  try{cap=await (currentRequest?original.owner.beginCurrentRetainedUndoAction:original.owner.beginRetainedUndoAction)({workspace,request,isCurrent:original.current,signal,readFollowing});const entry={owner:original.owner,workspace:null,kind:'retained-undo',actionId:request.id,actor:authRef.current.userId};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/undo',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
+ }
+ async function readRetainedUndoAction(workspace,request,options={}){
+  if(api.readSupport(workspace))return readRetainedUndo(workspace,request,options);
+  if(workspace!==workRef.current||typeof options.isCurrent!=='function')throw Object.assign(Error('Actual current retained undo workspace required.'),{name:'UnpreparableInputError'});
+  const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);
+  try{return await readRetainedUndo(workspace,request,{...options,isCurrent:current,signal:options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal},true);}finally{pendingLoadScopes.delete(attempt);}
  }
  async function readCommittedEvent(workspace,notice,{isCurrent,signal,readFollowing}={},nextEvent=false){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
