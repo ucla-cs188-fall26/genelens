@@ -164,10 +164,11 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   if(pretrainedOwner.current.key!==pretrainedOwnerKey){pretrainedOwner.current.mounted=false;pretrainedOwner.current={key:pretrainedOwnerKey,mounted:true,generation:0};}
   useEffect(()=>{const owner=pretrainedOwner.current;owner.mounted=true;return()=>{owner.mounted=false;setPretrainedBusy(false);};},[pretrainedOwnerKey]);
   useLayoutEffect(()=>{pretrainedOwner.current.generation++;},[pretrainedOwnerKey,mutationBlocked,pretrainedMode,pretrainedPrompt,pretrainedMessages]);
-  function pretrainedInputIntent(){pretrainedOwner.current.generation++;}
+  function pretrainedInputIntent(){if(ownsDispatch())pretrainedOwner.current.generation++;}
   function beginPretrainedInspection(){
+    if(!ownsDispatch())return()=>false;
     const owner=pretrainedOwner.current,generation=++owner.generation;
-    return()=>owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
+    return()=>ownsDispatch()&&owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
   }
   const storedPretrained=pretrainedHistory(work.state);
   async function runPretrained() {
