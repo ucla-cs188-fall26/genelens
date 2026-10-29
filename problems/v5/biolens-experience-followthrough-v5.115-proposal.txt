@@ -1,0 +1,67 @@
+﻿V5.115 PROPOSAL: recorded-specific staged selection boundary
+2026-10-29. Additive qualification only; original V5 experience specification,
+menu audit, 26 families, 18 modes and AC01-25 remain unchanged and authoritative.
+No App/panel inspection activation or overall resource closure is claimed.
+
+Original obligations
+S15 coherent original input/result/artifact presentation and Return; IMM05 exact
+private drafts; OWNER01 actor/session/workspace ownership; LOAD05 protected
+originals; LOAD12 accounting/release; LOAD13 cancellation; LOAD09 local pending
+and refusal states. Original scientific algorithms, source contracts and limits,
+role gates, caps, eviction rules and physical/AT/performance acceptance remain.
+
+Actual boundary problem
+Original field-store setWithReceipt mutates and synchronously notifies before the
+separate App onInspectRun call. Batching alone cannot establish a shared canonical
+selection. Initial staged API 0b840cf6 solved notification ordering but accepted
+mutable DTOs. An actual pinned-source diagnostic staged a short DTO then enlarged
+it before commit: quota census remained 30 bytes while actual JSON was 10025.
+That assertion failed; no DTO-based stage is accepted by the hardened App store.
+
+Typed candidate and store behavior
+prepareOwnedRecordedInspectionCandidate requires the exact admitted session
+WeakMap member and exact original scope, with a frozen ephemeral presentation
+owner. It does not freeze or modify original scientific data. Copies, equal scope
+DTOs and arbitrary values cannot mint authority. An original-policy metadata grant
+and acquired original source remain physically held through one opaque token's
+single captured store consumer. Pending cancellation revokes publication; commit
+detaches transient request intent, while actual source/owner permission remains
+binding. Closed candidates clear payload aliases before releasing their pins.
+
+The actual singleton field store is configured with that typed reader. Generic
+stores reject recorded candidates by default. prepareRecordedInspection checks
+the exact existing transient entry, expected receipt, actor/workspace, actual
+analyses-versus-researchRuns membership and selection revision. It weighs the
+immutable value while original session construction scratch remains admitted.
+Commit sets the canonical panel entry AND one App selection pointer before any
+subscriber runs. Reentrant successor publication wins; an observer exception is
+reported after the other observers are notified. Failed/cancelled stages clear
+their candidate aliases and exact source hold. A revision token captures no old
+payload. The App pointer survives panel Return and has its own exact release.
+The future publisher must still hold separate actual App/renderer consumers until
+their cleanup ACKs; this store boundary alone does not certify their lifetimes.
+
+Focused evidence
+Actual native Response publication and typed native/research sessions exercise
+six recorded-inspection-publication-store tests, without fake source validators:
+coherent observer reads; Return; cancellation; receipt/cross-panel/actor ABA;
+reentrant successor and throwing observer; mutable DTO/token copy/reuse refusal;
+wrong destination; exact scope/frozen-owner/copy refusal; pending cleanup keeping
+previous complete selection. Actual native purpose composition keeps the grant
+through store accounting, preserves invalid JSON/large integers/duplicate keys,
+and holds App backing after panel Return and actor/parent-governor retirement
+until exact App cleanup. Exact three files recorded-inspection-publication-store,
+recorded-run-purpose-native and workspace-field-store passed 29 tests, zero
+failures/skips/cancellations, 299.7095ms. Commits 0b840cf6 then c66458e0; the typed
+reader depends on the separately reviewed source-reader cleanup foundation.
+
+Remaining original work
+All six original App/panel journeys remain unactivated. Actual awaited Saved and
+Recovered callbacks, history navigation, PRIVATE kind handoff, atomic publisher,
+local wait/refusal UX, live-state geometry/SequenceProposal, independent snapshot
+and renderer cleanup, exact export/download settlement and completion admission
+remain required. Released source-handle payload and closure alias cleanup is
+under separate bounded audit across every origin. Getter-null evidence alone is
+not heap certification. Native clone/string work, LOAD04/17, GPU/physical limits,
+AT and every other original acceptance gate require their own evidence. This
+proposal does not narrow the original requirements or relabel them complete.
