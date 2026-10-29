@@ -716,15 +716,16 @@ export default function App() {
       const current=workRef.current;
       const owns=()=>authIdentity.current===undoLifetime.auth&&authIdentity.current?.phase==='verified'&&statusIdentity.current?.userId===undoLifetime.userId&&workRef.current===current&&current?.id===undoLifetime.workspaceId&&loadGeneration.current===undoLifetime.generation&&committedDraftAcceptance.current?.historyIndex===null;
       if(!owns())throw new DOMException('Original retained undo owner retired.','AbortError');
-      return publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current});
+      return publicationOwner.readRetainedUndoAction(current,body,{isCurrent:owns,readFollowing:()=>followingRef.current,retainUntilConsumed:true});
     },
     sendOperation:request=>{
       const current=workRef.current;
       const owns=()=>authIdentity.current===undoLifetime.auth&&authIdentity.current?.phase==='verified'&&statusIdentity.current?.userId===undoLifetime.userId&&request.userId===undoLifetime.userId&&request.workspaceId===undoLifetime.workspaceId&&workRef.current===current&&current?.id===undoLifetime.workspaceId&&loadGeneration.current===undoLifetime.generation&&committedDraftAcceptance.current?.historyIndex===null;
       if(!owns())throw new DOMException('Original recovery owner retired.','AbortError');
-      return publicationOwner.readCurrentWorkspaceAction(current,{id:request.id,revision:request.revision,type:request.type,payload:request.payload},{isCurrent:owns,readFollowing:()=>followingRef.current});
+      return publicationOwner.readCurrentWorkspaceAction(current,{id:request.id,revision:request.revision,type:request.type,payload:request.payload},{isCurrent:owns,readFollowing:()=>followingRef.current,retainUntilConsumed:true});
     },
     accept:response=>{if(response.workspace)accept(response.workspace);},
+    releaseResponse:response=>{if(response?.workspace)publicationOwner.finishSourceAction(response.workspace);},
     onState:result=>{if(result.message)setNotice(result.message);setRecoveryCount(recoveryJournal.list({workspaceId:undoLifetime.workspaceId,userId:undoLifetime.userId}).length,{workspaceId:undoLifetime.workspaceId,userId:undoLifetime.userId});}
   });
   const automaticData=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);

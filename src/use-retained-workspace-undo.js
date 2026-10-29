@@ -4,7 +4,7 @@ import * as journal from './recovery-journal.js';
 
 /** No render-written authority: readers and controller admission become current
  * only in layout commit. Provider registration itself cannot issue requests. */
-export function useRetainedWorkspaceUndo({lifetime,revision,readCanonical,sendUndo,sendOperation,accept,onState,captureSelectionIntent,isSelectionIntentCurrent,restoreTarget}){
+export function useRetainedWorkspaceUndo({lifetime,revision,readCanonical,sendUndo,sendOperation,releaseResponse,accept,onState,captureSelectionIntent,isSelectionIntentCurrent,restoreTarget}){
  const committed=useRef(null);
  const [targetState,setTargetState]=useState(null);
  const [controllerState,setControllerState]=useState(null);
@@ -14,6 +14,8 @@ export function useRetainedWorkspaceUndo({lifetime,revision,readCanonical,sendUn
   slot.retired=false;
   const input=()=>committed.current?.slot===slot&&!slot.retired?committed.current:null;
   const controller=createRetainedUndoController({journal,
+   // Physical response cleanup belongs to the original consumer even after retirement.
+   releaseResponse,
    readCanonical:()=>input()?.readCanonical()||null,
    sendUndo:body=>{const current=input();if(!current)throw Error('Undo owner retired.');return current.sendUndo(body);},
    sendOperation:request=>{const current=input();if(!current)throw Error('Undo owner retired.');return current.sendOperation(request);},
