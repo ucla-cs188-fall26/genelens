@@ -45,12 +45,13 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
   const selected=selection?.owner===owner?selection.value:'';
   const automatic=arming?.owner===choiceOwner&&arming.value===true;
   const busy=busyOwner===owner;
+  const modeIntent=useRef({}),renderedModeIntent=modeIntent.current;
   const numericOwner=useMemo(()=>({}),[]),numericId=useId(),automaticRef=useRef(automatic);
   useInsertionEffect(()=>{automaticRef.current=automatic;},[automatic]);
   const maxRunsDraft=useOwnedNumericDraft({value:maxRuns,owner:numericOwner,min:1,max:100,integer:true,label:'Maximum jobs',onCommit:value=>{if(owns()&&!automaticRef.current)setMaxRuns(value);}});
   const hoursDraft=useOwnedNumericDraft({value:hours,owner:numericOwner,min:1,max:720,label:'Expires in hours',onCommit:value=>{if(owns())setHours(value);}});
   const setSelected=value=>setSelection({owner,value});
-  const setAutomatic=value=>setArming({owner:choiceOwner,value});
+  const setAutomatic=value=>{modeIntent.current={};setArming({owner:choiceOwner,value});};
   const automaticSupported=['alphafold3','protein-similarity','training','optimization','research','generation'].includes(action);
   async function refresh(){
     if(!ownsInventory())return;
@@ -81,7 +82,7 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
     pending.current=null;if(owns())setBusyOwner(null);
   }
   async function createPolicy(){
-    if(!owns()||!hash||!name.trim()||!consentGranted)return;
+    if(!owns()||modeIntent.current!==renderedModeIntent||automaticRef.current!==automatic||!hash||!name.trim()||!consentGranted)return;
     const preparedMax=automatic?{value:1}:maxRunsDraft.readPrepared(),preparedHours=hoursDraft.readPrepared();
     if(!preparedMax||!preparedHours)return;
     const request=beginMutation();if(!request)return;
