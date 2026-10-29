@@ -57,7 +57,7 @@ export const tools = [
   [
     "metabolic",
     "Metabolic engineering",
-    "Maximize product flux under stoichiometric constraints.",
+    "Maximize the weighted sum of reaction fluxes under stoichiometric constraints.",
   ],
   [
     "sequencing",

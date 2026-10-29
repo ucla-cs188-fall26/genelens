@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
+import {tools} from '../shared/examples.js';
 const source=await readFile(new URL('../server/optimization.js',import.meta.url),'utf8');
 const {parse}=createRequire(import.meta.url)('@babel/parser'),body=parse(source,{sourceType:'module'}).program.body;
 const definitions=['metabolic'].map(name=>body.find(node=>node.type==='FunctionDeclaration'&&node.id.name===name));
@@ -22,4 +23,5 @@ test('actual metabolic assumptions describe product override and supplied nonpro
  assert.deepEqual(result.fluxes,{product:2,other:-3});
  assert.match(result.assumptions,/maximize the weighted sum of reaction fluxes/);
  assert.match(result.assumptions,/product reaction uses coefficient 1; other reactions use their supplied objective coefficient \(default 0\)/);
+ assert.match(tools.find(([kind])=>kind==='metabolic')[2],/weighted sum of reaction fluxes/,'The actual panel registry description must agree with these original objective coefficients.');
 });
