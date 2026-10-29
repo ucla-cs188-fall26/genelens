@@ -12,6 +12,15 @@ import {prepareOwnedHistoricalWorkspace,readOwnedHistoricalRun,readOwnedHistoric
 import {initialState,replay} from '../shared/model.js';
 import {analysisCurrency} from '../shared/analysis-run.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+
+test('actual historical selected-count reader keeps backing through root release during refinement',async()=>{
+ const f=await fixture({spatial:true,history:true});let history,source;
+ try{let refining=false,releaseRoot=false;history=await prepareOwnedHistoricalWorkspace(f.work,2,{scope:f.scope,isCurrent:()=>true,workQuantum:4,schedule:()=>{if(releaseRoot&&!refining){refining=true;history.release();history=null;}return Promise.resolve();}});const state=history.state,row=state.analyses[0],descriptor=readOwnedHistoricalRun(row,state,f.work,2,f.scope);releaseRoot=true;source=await descriptor.acquire();assert.equal(refining,true);assert.equal(source.isCurrent(),true);assert.deepEqual(source.counts,workspaceJSONShape(JSON.stringify(row)));assert.equal(source.result,row.result);source.release();source=null;}finally{source?.release();history?.release();f.cleanup();}
+});
+
+test('actual native selected occurrence refines exact own construction counts instead of whole document shape',async()=>{
+ const f=await fixture();try{for(const field of ['analyses','researchRuns']){const row=f.work.state[field][0],descriptor=readOwnedWorkspaceRun(row,f.work,f.scope),source=await descriptor.acquire();try{assert.deepEqual(source.counts,workspaceJSONShape(JSON.stringify(row)));assert.ok(source.counts.totalOwnKeys<workspaceJSONShape(JSON.stringify(f.work)).totalOwnKeys);assert.equal(source.row,row);assert.equal(source.result,row.result);}finally{source.release();}}}finally{f.cleanup();}
+});
 async function fixture({spatial=false,legacy=false,history=false}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:'A'}},loadRef={current:0},authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},sessionToken={};
  const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken,authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),raw={id:'A',owner:'u',members:['u'],revision:0,events:[],state:{sequence:'ACGT',tracks:[],analyses:[{id:'saved',manifest:{id:'run',source:null},result:{raw:['original']}}],researchRuns:[{id:'research',manifest:{id:'research-run',source:null},result:{rows:[1,2]}}]}};

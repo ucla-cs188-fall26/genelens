@@ -3,6 +3,7 @@ import {readOwnedWorkspaceRun,workspaceSourceReservation} from './owned-workspac
 import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
 import {readOwnedHistoricalRun} from './owned-historical-workspace.js';
 import {readOwnedPrivateRunManifest} from './owned-private-run-source.js';
+import {readOwnedPrivateWorkingRunCopy} from './owned-private-working-run.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const freeze=Object.freeze,sessions=new WeakMap();
@@ -18,6 +19,10 @@ function sessionHandle(value,base,{current=base.current,retirementSignal=base.re
 
 export async function prepareOwnedSavedRunSession(row,workspace,options={}){
  const descriptor=readOwnedWorkspaceRun(row,workspace,options.scope);if(!descriptor)throw unavailable();
+ return prepareSession(descriptor,{...options,recovered:false});
+}
+export async function prepareOwnedPrivateWorkingRunSession(row,options={}){
+ const descriptor=readOwnedPrivateWorkingRunCopy(row,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,recovered:false});
 }
 export async function prepareOwnedRecoveredRunSession(manifest,result,options={}){

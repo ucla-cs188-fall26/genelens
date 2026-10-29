@@ -4,6 +4,7 @@ import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
 import {readOwnedHistoricalRunResult} from './owned-historical-workspace.js';
 import {readOwnedPrivateRunManifest} from './owned-private-run-source.js';
 import {readOwnedRecordedSessionRun} from './owned-recorded-run-session.js';
+import {readOwnedPrivateWorkingRunCopyResult} from './owned-private-working-run.js';
 
 const freeze=Object.freeze,own=Object.getOwnPropertyDescriptor,keys=Reflect.ownKeys;
 const abort=()=>new DOMException('Original run snapshot preparation retired.','AbortError');
@@ -33,6 +34,10 @@ export async function prepareOwnedPrivateRunSnapshotInspection(manifest,result,w
 }
 export async function prepareOwnedSessionRunSnapshotInspection(value,workspaceId,options={}){
  const descriptor=readOwnedRecordedSessionRun(value,options.scope);if(!descriptor||value.manifest?.workspaceId!==workspaceId)throw unavailable();
+ return prepareSnapshot(descriptor,workspaceId,options);
+}
+export async function prepareOwnedPrivateWorkingRunSnapshotInspection(manifest,result,workspaceId,options={}){
+ const descriptor=readOwnedPrivateWorkingRunCopyResult(manifest,result,options.scope);if(!descriptor||manifest.workspaceId!==workspaceId)throw unavailable();
  return prepareSnapshot(descriptor,workspaceId,options);
 }
 async function prepareSnapshot(descriptor,workspaceId,{scope,target,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){

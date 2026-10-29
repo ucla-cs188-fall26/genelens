@@ -1,3 +1,4 @@
+import {runConstructionFrame,runConstructionField,finishRunConstructionFrame,typedRunConstructionBounds,refineRunConstructionCounts} from './run-construction-bounds.js';
 import {validateUndoIntent,sameUndoRequest} from '../shared/retained-undo.js';
 import {ownedWorkspaceActionProtocol,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
 import {prepareOwnedEventNoticeControl} from './owned-event-notice-control.js';
@@ -45,6 +46,11 @@ function recordCurrent(record){
  if(!record.committed||record.retired||record.sourceQualified===false)return false;
  const owner=record.owner;
  let current=false;try{current=!!record.live&&owner.current===record&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&workspaceHasMember(record.workspace,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&record.live&&!record.retired;}catch{}
+ if(!current)retireRecord(record);return current;
+}
+function privateWorkingRecordCurrent(record){
+ if(!record?.committed||record.retired||record.sourceQualified!==false)return false;
+ const owner=record.owner;let current=false;try{current=!!record.live&&owner.current===record&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&workspaceHasMember(record.workspace,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation;}catch{}
  if(!current)retireRecord(record);return current;
 }
 // A durable document lineage owns funded native responses, never current UI
@@ -315,7 +321,7 @@ async function prepareWorkspaceTypedAction(cap,data,type){
   // Existing rows keep their original proof; an equal ID or caller DTO cannot mint one.
   if(type==='analysis'||type==='research'){
    const field=type==='analysis'?'analyses':'researchRuns',rows=own(nextState,field)?.value,index=rows.length-1,row=own(rows,String(index))?.value;
-   if(row&&typeof row==='object'){const manifest=own(row,'manifest')?.value;parent.nativeRuns.set(row,freeze({field,index,manifest,result:own(row,'result')?.value}));if(manifest&&typeof manifest==='object')parent.nativeRunManifests.set(manifest,parent.nativeRunManifests.has(manifest)?null:row);}
+   if(row&&typeof row==='object'){const manifest=own(row,'manifest')?.value;parent.nativeRuns.set(row,freeze({field,index,manifest,result:own(row,'result')?.value,counts:typedRunConstructionBounds(ack.shape)}));if(manifest&&typeof manifest==='object')parent.nativeRunManifests.set(manifest,parent.nativeRunManifests.has(manifest)?null:row);}
   }
   const record={owner,context,sourceQualified:true,data:next,workspace:next,shape,anchorSourceShape:parent.anchorSourceShape??parent.shape,wrapperPin:pin,branchBackings:branches,backing,annotationBacking,freeformBackings,metadataBackings,metadata:context.metadata,nativeTracks:parent.nativeTracks,nativeRuns:parent.nativeRuns,nativeRunManifests:parent.nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
   pin=null;branches=null;annotationBacking=null;freeformBackings=null;metadataBackings=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
@@ -400,11 +406,12 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if((errorWorkspace||fullWorkspace)&&(!Number.isSafeInteger(workspace.revision)||workspace.revision<(context.action.baselineRevision??context.action.parent.workspace.revision)))throw unavailable();
   if(fullWorkspace)await validateFullNativeAction(context,data,workspace,controller.signal);
   if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
-  const nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),nativeRunManifests=new WeakMap(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value,frames=[{value:data,keys:ownKeys(data),index:0}];let steps=0;
+  const nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),nativeRunManifests=new WeakMap(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value,frames=[runConstructionFrame(data,ownKeys(data))];let steps=0;
   while(frames.length){
    if(!current())throw abort();
    if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
-   const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const key=frame.keys[frame.index++],value=frame.value[key];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length){const manifest=own(value,'manifest')?.value;nativeRuns.set(value,freeze({field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest,result:own(value,'result')?.value}));if(manifest&&typeof manifest==='object')nativeRunManifests.set(manifest,nativeRunManifests.has(manifest)?null:value);}frames.push({value,keys:ownKeys(value),index:0});}
+   const frame=frames.at(-1);if(frame.index===frame.keys.length){const counts=finishRunConstructionFrame(frame);if(frame.member){nativeRuns.set(frame.value,freeze({...frame.member,counts}));const manifest=frame.member.manifest;if(manifest&&typeof manifest==='object')nativeRunManifests.set(manifest,nativeRunManifests.has(manifest)?null:frame.value);}freeze(frame.value);frames.pop();continue;}
+   const key=frame.keys[frame.index++],value=frame.value[key];runConstructionField(frame,key,value);if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);let member;if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length)member={field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest:own(value,'manifest')?.value,result:own(value,'result')?.value};frames.push(runConstructionFrame(value,ownKeys(value),frame,member));}
   }
   if(!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}
@@ -434,9 +441,9 @@ export function workspacePublicationScope(owner){return owners.get(owner)?.scope
 // Acquisition is strict/current-native. Once acquired, immutable original run
 // backing has its OWN actor/workspace purpose lifetime: a newer VIEW/head does
 // not revoke a selected original snapshot or authorize it against live DNA.
-async function acquireOriginalRunPurpose(record,{signal}={}){
+async function acquireOriginalRunPurpose(record,{signal}={},privateWorking=false){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original purpose cancellation signal required.');
- if(!recordCurrent(record)||signal?.aborted)throw abort();
+ if(!(privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record))||signal?.aborted)throw abort();
  // Capture the existing immutable backing NOW, while source mint authority is
  // current. Waiting for small wrapper metadata must not let an unrelated head
  // erase that already selected original. This shares its existing physical pin;
@@ -461,10 +468,24 @@ export function readOwnedWorkspaceRun(row,workspace,scope){
  const state=own(workspace,'state')?.value,rows=state&&own(state,proof.field)?.value;
  const current=()=>arrayIsArray(rows)&&own(state,proof.field)?.value===rows&&own(rows,String(proof.index))?.value===row&&own(row,'manifest')?.value===proof.manifest&&own(row,'result')?.value===proof.result;
  if(!current())return null;
- return freeze({counts:record.shape,field:proof.field,async acquire({signal}={}){
+ return freeze({counts:proof.counts,field:proof.field,async acquire({signal}={}){
   const support=await acquireOriginalRunPurpose(record,{signal});
-  if(!support.isCurrent()||!current()){support.release();throw abort();}
-  return freeze({row,manifest:proof.manifest,result:proof.result,counts:record.shape,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});
+  try{if(!support.isCurrent()||!current())throw abort();const counts=await refineRunConstructionCounts(row,proof.counts,{ledger:scope.ledger,signal:signal?AbortSignal.any([signal,support.retirementSignal]):support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),schedule:record.owner.schedule,workQuantum:record.owner.workQuantum});
+  return freeze({row,manifest:proof.manifest,result:proof.result,counts,enumerationBounds:freeze({maxOwnStringKeys:counts.maxOwnStringKeys,maxOwnKeyUnits:counts.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});}catch(error){support.release();throw error;}
+ }});
+}
+// Explicit PRIVATE working-view authority: exact committed native-frozen
+// membership from the actual owner, never canonical source qualification.
+export function readOwnedPrivateWorkingRun(row,workspace,scope){
+ const record=sources.get(workspace),proof=row&&typeof row==='object'?record?.nativeRuns?.get(row):null;
+ if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!privateWorkingRecordCurrent(record)||!proof)return null;
+ const state=own(workspace,'state')?.value,rows=state&&own(state,proof.field)?.value,current=()=>arrayIsArray(rows)&&own(state,proof.field)?.value===rows&&own(rows,String(proof.index))?.value===row&&own(row,'manifest')?.value===proof.manifest&&own(row,'result')?.value===proof.result;
+ if(!current())return null;
+ return freeze({origin:'PRIVATE-WORKING-VIEW',field:proof.field,counts:proof.counts,async acquire({signal}={}){
+  const support=await acquireOriginalRunPurpose(record,{signal},true);
+  try{if(!support.isCurrent()||!current())throw abort();const counts=await refineRunConstructionCounts(row,proof.counts,{ledger:scope.ledger,signal:signal?AbortSignal.any([signal,support.retirementSignal]):support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),schedule:record.owner.schedule,workQuantum:record.owner.workQuantum});
+   return freeze({origin:'PRIVATE-WORKING-VIEW',row,manifest:proof.manifest,result:proof.result,counts,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});
+  }catch(error){support.release();throw error;}
  }});
 }
 export function readOwnedWorkspaceRunResult(manifest,result,workspace,scope){
