@@ -75,3 +75,10 @@ test('retained actual focus delegate resolves against current working DNA after 
  assert.equal(f.calls[0][1].inspection.status,'available');
  assert.equal(f.calls[0][1].inspection.state.sequence,run.source.sequence);
 });
+
+test('retained actual focus delegate rejects same-actor authentication session replacement',async()=>{
+ const f=fixture(),run=await runFor(f),session={phase:'verified',userId:'u'},authIdentity={current:session},commands=f.create({authIdentity}),target=genomicRunTarget(run,102,104);
+ authIdentity.current={phase:'verified',userId:'u'};
+ await commands.focusAnalysisResult(target,run,{hits:[]});
+ assert.deepEqual(f.calls,[]);
+});

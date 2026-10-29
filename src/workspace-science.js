@@ -31,7 +31,7 @@ export function createWorkspaceScience({work,user,state,historyIndex,readCommitt
   }
   async function focusAnalysisResult(target,run,result){
     const actor=user?.id;
-    const ownsContext=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===actor&&readCommittedHistory()===historyIndex;
+    const ownsContext=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===actor&&readCommittedHistory()===historyIndex&&(!authIdentity||authIdentity.current===inspectionSession&&inspectionSession?.phase==='verified'&&inspectionSession.userId===actor);
     if(!ownsContext())return;
     const plan=resolveResultNavigation({target,run,state:historyIndex===null?workRef.current.state:state,workspaceId:work.id,historyIndex,draftPending});
     if(plan.kind==='unavailable')return fail(plan.reason);
