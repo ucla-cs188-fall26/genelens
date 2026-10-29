@@ -22,8 +22,14 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  }
  function control(key,field,value,index=null,unavailable=false){
   const token=JSON.stringify([key,index,field.key]),raw=local.drafts[token]??(['string','number','boolean'].includes(typeof value)?String(value):'');
+  function numericKey(event){
+   if(unavailable||event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!['Enter','Escape'].includes(event.key)||!current()||!Object.hasOwn(local.drafts,token))return;
+   event.preventDefault();event.stopPropagation();
+   if(event.key==='Enter'){update(key,field,index);return;}
+   const drafts={...local.drafts};delete drafts[token];setStored({...local,drafts,error:null});
+  }
   return <label key={field.key}>{field.label}
-   {['boolean','choice'].includes(field.type)?<select aria-label={field.label} data-optimizer-field={key+':'+field.key} value={raw} disabled={unavailable} onChange={event=>change(token,event.target.value)}><option value="" disabled>Omitted or supplied in Advanced JSON</option>{(field.type==='boolean'?['true','false']:field.options).map(option=><option key={option} value={option}>{option==='true'?field.trueLabel:option==='false'?field.falseLabel:option}</option>)}</select>:<input type="text" inputMode={field.type==='number'?'decimal':'text'} aria-label={field.label} data-optimizer-field={key+':'+field.key} value={raw} disabled={unavailable} onChange={event=>change(token,event.target.value)}/>}
+   {['boolean','choice'].includes(field.type)?<select aria-label={field.label} data-optimizer-field={key+':'+field.key} value={raw} disabled={unavailable} onChange={event=>change(token,event.target.value)}><option value="" disabled>Omitted or supplied in Advanced JSON</option>{(field.type==='boolean'?['true','false']:field.options).map(option=><option key={option} value={option}>{option==='true'?field.trueLabel:option==='false'?field.falseLabel:option}</option>)}</select>:<input type="text" inputMode={field.type==='number'?'decimal':'text'} aria-label={field.label} data-optimizer-field={key+':'+field.key} value={raw} disabled={unavailable} onChange={event=>change(token,event.target.value)} onKeyDown={field.type==='number'?numericKey:undefined}/>}
    <small>{field.hint} Omitted values stay omitted until an explicit update.</small>
    <button type="button" disabled={unavailable||!Object.hasOwn(local.drafts,token)} onClick={()=>update(key,field,index)}>Update {field.label.toLowerCase()}</button>
   </label>;

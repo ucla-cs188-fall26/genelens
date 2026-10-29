@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {act} from 'react';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';import {examples} from '../shared/examples.js';
+async function fixture(kind,run){const actor=createVerifiedToolActor('numeric-keyboard'),changes=[],input=JSON.stringify(examples[kind]).slice(0,-1)+',"unknown":900719925474099312345,"duplicate":1,"duplicate":2}';try{await mountedChrome('OptimizerPreparationFields',{kind,input,userId:'numeric-keyboard',sourceContext:{genome:'custom',chrom:'SIMULATED',sequenceRevision:'r1',workingSequence:'AACCGG'},inputScope:{owner:{},isCurrent:()=>true},onChange:value=>changes.push(value)},async f=>{
+ const field=key=>f.env.nativeNodes().find(node=>node.props['data-optimizer-field']===key),change=async(key,value)=>act(async()=>field(key).props.onChange({target:{value}}));
+ const keypress=async(key,event,handler=field(key).props.onKeyDown)=>{let prevented=0,stopped=0;await act(async()=>handler?.({...event,preventDefault(){prevented++;},stopPropagation(){stopped++;}}));return {prevented,stopped};};
+ await run({...f,input,changes,field,change,keypress});});}finally{actor.retire();}}
+for(const [kind,key,value]of [['codon','gcMin:gcMin','0.37'],['assembly','minOverlap:minOverlap','4'],['haplotype','ploidy:ploidy','3'],['breeding','generations:generations','4'],['knockout','genes:cost','2'],['metabolic','reactions:upper','20']])test(`actual ${kind} numeric Enter commits through original update; Escape restores last committed field`,()=>fixture(kind,async f=>{
+ await f.change(key,value);assert.equal(f.changes.length,0);assert.deepEqual(await f.keypress(key,{key:'Enter'}),{prevented:1,stopped:1});assert.equal(f.changes.length,1);assert.ok(f.changes[0].includes('"unknown":900719925474099312345,"duplicate":1,"duplicate":2'));
+ await f.render({input:f.changes[0]});assert.equal(f.field(key).props.value,value);await f.change(key,'-');assert.deepEqual(await f.keypress(key,{key:'Escape'}),{prevented:1,stopped:1});assert.equal(f.field(key).props.value,value);assert.equal(f.changes.length,1,'Escape only discards this local numeric draft.');
+}));
+test('actual numeric keyboard keeps invalid drafts, IME, modifiers and retired owners on their original paths',()=>fixture('haplotype',async f=>{
+ const key='ploidy:ploidy',original=f.field(key).props.value;await f.change(key,'-');await f.keypress(key,{key:'Enter'});assert.equal(f.changes.length,0);assert.equal(f.field(key).props.value,'-');assert.ok(f.env.nativeNodes().some(node=>node.props.role==='alert'&&chromeText(node)));
+ await f.keypress(key,{key:'Escape'});assert.equal(f.field(key).props.value,original);await f.change(key,'3');
+ for(const event of [{key:'Enter',isComposing:true},{key:'Enter',nativeEvent:{isComposing:true}},{key:'Enter',keyCode:229},{key:'Enter',metaKey:true},{key:'Escape',ctrlKey:true}])assert.deepEqual(await f.keypress(key,event),{prevented:0,stopped:0});
+ assert.equal(f.changes.length,0);assert.equal(f.field(key).props.value,'3');const stale=f.field(key).props.onKeyDown;await f.render({inputScope:{owner:{},isCurrent:()=>true}});assert.deepEqual(await f.keypress(key,{key:'Enter'},stale),{prevented:0,stopped:0});assert.equal(f.changes.length,0);
+}));
