@@ -19,14 +19,14 @@ export function prepareOwnedRecordedRunExport(value,options={}){
 }
 async function prepare(value,{scope,isCurrent,signal}={},artifact){
  if(typeof isCurrent!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact recorded derivative owner and cancellation signal required.');
- const descriptor=readOwnedRecordedSessionRun(value,scope);value=null;if(!descriptor)throw unavailable();
+ let descriptor=readOwnedRecordedSessionRun(value,scope);value=null;if(!descriptor)throw unavailable();
  const controller=new AbortController();let source,ticket,pin,targets,text,blob,url,transferred=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;const ready=source?.isCurrent()===true&&isCurrent()===true&&!signal?.aborted&&source.isCurrent();if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{if(url)URL.revokeObjectURL(url);url=null;targets=null;text=null;blob=null;const heldSource=source,heldPin=pin;source=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();};
+ const cleanup=()=>{if(url)URL.revokeObjectURL(url);url=null;targets=null;text=null;blob=null;descriptor=null;isCurrent=null;const heldSource=source,heldPin=pin;source=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();};
  try{
-  source=await descriptor.acquire({signal:controller.signal});source.retirementSignal.addEventListener('abort',stop,{once:true});check();
+  source=await descriptor.acquire({signal:controller.signal});descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
   const shape=source.counts;let retainedBytes,retainedRows,transientBytes,keySlots;
   if(artifact){
    // JSON escaping (six code units), repeated input/manifest branches, pretty
@@ -43,5 +43,5 @@ async function prepare(value,{scope,isCurrent,signal}={},artifact){
   if(artifact){text=artifact==='input'?source.input:JSON.stringify(artifact==='solution'?{kind:source.manifest?.module||source.kind,input:source.resultInput,result:source.result,manifest:source.manifest}:{manifest:source.manifest,input:source.resultInput,result:source.result},null,2);blob=new Blob([text],{type:'application/json'});url=URL.createObjectURL(blob);}else{targets=motifNavigationTargets(source.manifest,source.result);for(const target of targets)freeze(target);freeze(targets);}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});let released=false;
   const output=freeze({get targets(){return released?null:targets;},get text(){return released?null:text;},get blob(){return released?null:blob;},get url(){return released?null:url;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;controller.abort();cleanup();released=true;}});transferred=true;return output;
- }finally{finish(ticket);if(!transferred){controller.abort();cleanup();}}
+ }finally{descriptor=null;finish(ticket);if(!transferred){controller.abort();cleanup();}}
 }
