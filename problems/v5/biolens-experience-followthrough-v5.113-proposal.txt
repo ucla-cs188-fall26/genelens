@@ -1,0 +1,51 @@
+﻿V5.113 PROPOSAL: typed PRIVATE working-view historical prefixes
+2026-10-29. Additive qualification only. Original V5 experience specification,
+menu audit, all 26 families, 18 modes and AC01-25 remain authoritative.
+
+Original obligations
+S15 original historical input/result/artifact inspection and original DNA;
+OWNER01 actor/session/workspace identity; IMM05 protected working drafts;
+LOAD05 protected originals, LOAD12 accounting and LOAD13 cancellation.
+No cap, scientific algorithm, source certification, role or policy is changed.
+
+Actual block and narrow implementation
+A real native publication owner accepted an actual document-track response as
+its committed sourceQualified=false working view. Original replay produced a
+valid historical prefix, but the exclusively native historical constructor
+refused it: 0 PASS / 1 FAIL, 187.3673ms. The new dedicated
+readOwnedPrivateWorkspaceHistorySource accepts only that exact actual owner's
+committed native-frozen PRIVATE body and scope. prepareOwnedPrivateHistoricalWorkspace
+uses the SAME admitted replay, original action order, freezing and exact selected
+row membership algorithm as the native historical constructor. The latter still
+refuses this source. Neither replay DTOs nor clones acquire authority. No generic
+registrar, persisted copy, native promotion or network fallback is introduced.
+
+The private origin remains explicit through the historical descriptor. Prefix
+selection preserves original unknown metadata, completed and failed/null rows,
+absent IDs and original result/input artifacts. Selected research retains its
+sourceNull identity and readIndex zero. Existing historical session and original
+snapshot producers consume the typed prefix without changing their algorithms.
+
+Actual focused evidence
+New private-working-history.test.js has four passing tests covering actual
+sourceQualified=false response construction; viewer access; exact prefixes and
+row occurrences; sourceNull research and failed/null records; DTO/row clone
+refusal; original DNA snapshot; grant before initial clone; queued cancellation;
+unrelated newer native VIEW head; source/root/consumer cleanup; actor retirement
+and parent-governor disposal with physical debit held until final consumer ACK.
+The exact three-file cohort private-working-history.test.js,
+owned-workspace-run-reader.test.js and recorded-run-purpose-native.test.js passed
+54 tests, zero failures/skips/cancellations, 317.6739ms. Source commit 0e88220b.
+This is constructor evidence, not a native UI journey or timing benchmark.
+
+Remaining original work
+App and both panels are NOT activated by this packet. Saved/Recovered must await
+actual atomic admission and preserve the previous complete display and private
+raw/IME/numeric drafts while waiting or refused. App/result/geometry/export
+consumers require separate exact cleanup ACKs after panel Return. Actual history
+navigation, render-before-focus derivatives, JSON/Blob/export allocations and
+completion boundaries still require admission. The shared historical algorithm's
+conservative whole-workspace bounds, individual clone/string/native primitive
+work, LOAD04/17, GPU/physical limits, AT and all other original family acceptance
+gates remain open where not independently demonstrated. No overall resource,
+performance, physical or six-origin UI closure is claimed.
