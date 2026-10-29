@@ -70,7 +70,7 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   if(disposed)return;disposed=true;
   let failure;
   for(const resource of [...allResources])for(const sub of [...resource.subscribers])try{release(sub);}catch(error){failure??=error;}
-  for(const payload of [...payloads.values()])for(const handle of [...payload.handles])handle.release();
+  for(const payload of [...payloads.values()])for(const handle of [...payload.handles])if(!physicalHandles.has(handle))handle.release();
   resources.clear();waiting.length=0;
   if(failure)throw failure;
  }
@@ -79,7 +79,10 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   if(!payload.live||payload.references)return;
   payload.live=false;if(payloads.get(payload.token)===payload)payloads.delete(payload.token);refund(payload.cost);pump();
  }
- function retain(sub,{token,cost}={}){
+ // Explicit captured cleanup ownership survives disposal. Default logical
+ // handles keep their original owner-disposal semantics and qualifications.
+ const physicalHandles=new WeakSet();
+ function retain(sub,{token,cost}={},physical=false){
   assertLive();const resource=sub.resource;
   if(!sub.live||resource.status!=='admitted')throw Error('Payload transfer requires admitted resource reservation.');
   if(!token||typeof token!=='object')throw TypeError('Opaque immutable payload token required.');
@@ -96,7 +99,7 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   if(!resource.payloads.has(payload)){resource.payloads.add(payload);payload.references++;}
   payload.references++;let released=false;
   const handle={release(){if(released)return;released=true;payload.handles.delete(handle);if(!payload.live)return;payload.references--;releasePayload(payload);}};
-  payload.handles.add(handle);return handle;
+  payload.handles.add(handle);if(physical)physicalHandles.add(handle);return handle;
  }
  function request({key,subscriber,priority:category,reservation,onLastRelease}={}){
   assertLive();
@@ -113,7 +116,7 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   if(resource.status==='refused'){const error=Error('Resource reservation cannot fit explicit total capacity.');error.name='ResourceLimitError';settle(sub,error);}
   else if(resource.status==='admitted')settle(sub);
   pump();
-  return {ready,snapshot:()=>({status:sub.live?resource.status:'released',priority:priority(resource),reason:resource.status==='waiting'?'Waiting for explicit resource capacity.':resource.status==='refused'?'Reservation exceeds explicit resource capacity.':null}),release:()=>release(sub),retain:options=>retain(sub,options),finish(){
+  return {ready,snapshot:()=>({status:sub.live?resource.status:'released',priority:priority(resource),reason:resource.status==='waiting'?'Waiting for explicit resource capacity.':resource.status==='refused'?'Reservation exceeds explicit resource capacity.':null}),release:()=>release(sub),retain:options=>retain(sub,options),retainPhysical:options=>retain(sub,options,true),finish(){
    if(['finished','released'].includes(resource.status))return;
    if(!['admitted','retiring'].includes(resource.status))throw Error('Only an admitted or retiring reader may finish.');
    // This handle closes only its captured resource, even after disposal or key

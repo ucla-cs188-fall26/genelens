@@ -50,7 +50,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
  function dispose(){
   if(disposed)return;disposed=true;let failure;
   for(const group of [...all])for(const sub of [...group.subscribers])try{release(sub);}catch(error){failure??=error;}
-  for(const pin of [...pins])pin.release();
+  for(const pin of [...pins])if(!physicalPins.has(pin))pin.release();
   local.dispose();groups.clear();if(failure)throw failure;
  }
  function assertCurrent(){if(!current()){dispose();throw abort();}}
@@ -70,15 +70,18 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
    onLastRelease:()=>{if(!parent.current())dispose();}});
   group.parentHead??=sub.parent;
  }
- function retain(sub,{token,cost}={}){
+ // Paired local/aggregate cleanup pins survive both child and parent disposal;
+ // the captured consumer alone acknowledges physical cleanup by releasing.
+ const physicalPins=new WeakSet();
+ function retain(sub,{token,cost}={},physical=false){
   assertCurrent();const group=sub.group;
   if(!sub.live||!sub.granted||group.finished)throw Error('Combined admitted resource required for payload transfer.');
-  const amount=vector(cost),localPin=sub.local.retain({token,cost:amount});let parentPin;
+  const amount=vector(cost),localPin=physical?sub.local.retainPhysical({token,cost:amount}):sub.local.retain({token,cost:amount});let parentPin;
   try{
    let opaque=payloadTokens.get(token);if(!opaque){opaque=Object.freeze({});payloadTokens.set(token,opaque);}
-   parentPin=sub.parent.retain({token:opaque,cost:amount});
+   parentPin=physical?sub.parent.retainPhysical({token:opaque,cost:amount}):sub.parent.retain({token:opaque,cost:amount});
   }catch(error){localPin.release();throw error;}
-  let released=false;const pin=Object.freeze({release(){if(released)return;released=true;pins.delete(pin);try{localPin.release();}finally{parentPin.release();}}});pins.add(pin);return pin;
+  let released=false;const pin=Object.freeze({release(){if(released)return;released=true;pins.delete(pin);try{localPin.release();}finally{parentPin.release();}}});pins.add(pin);if(physical)physicalPins.add(pin);return pin;
  }
  function request({key,subscriber,priority,reservation,onLastRelease}={}){
   assertCurrent();if(onLastRelease!==undefined&&typeof onLastRelease!=='function')throw TypeError('Explicit cancellation callback required.');const amount=vector(reservation);let group=groups.get(key),fresh=false;
@@ -115,7 +118,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
     if(!sub.granted&&own.status!=='released')return {status:'waiting',priority:aggregate?.priority??own.priority,waitingFor:own.status==='waiting'?'local-capacity':aggregate?.status==='waiting'?'aggregate-capacity':'confirmation',reason:'Waiting for local and aggregate resource capacity.'};
     return own;
    },
-   release:()=>release(sub),retain:options=>retain(sub,options),
+   release:()=>release(sub),retain:options=>retain(sub,options),retainPhysical:options=>retain(sub,options,true),
    finish(){
     if(group.finished||group.unspentFinished)return;
     if(!group.combined)throw Error('Native finish requires combined ready admission.');

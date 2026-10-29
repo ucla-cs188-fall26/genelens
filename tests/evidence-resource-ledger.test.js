@@ -7,6 +7,11 @@ const vector=(readers=0,transientBytes=0,retainedBytes=0,rowSlots=0,keySlots=0)=
 const setup=(options={})=>{assert.equal(typeof api.createEvidenceResourceLedger,'function');return api.createEvidenceResourceLedger({actorId:'verified-actor',sessionToken:{},isCurrent:()=>true,capacity:vector(3,30,30,30,30),foregroundReserve:vector(1,10,10,10,10),...options});};
 const claim=(ledger,key,options={})=>ledger.request({key,subscriber:{},priority:'evidence',reservation:vector(1,10,10,10,10),...options});
 const observe=promise=>promise.then(value=>({value}),error=>({error}));
+test('explicit physical payload handle survives local disposal until exact consumer cleanup; logical default is unchanged',async()=>{
+ const ledger=setup();let ticket,pin,logical;
+ try{ticket=claim(ledger,'physical-payload');await ticket.ready;pin=ticket.retainPhysical({token:{},cost:vector(0,0,4,1,0)});logical=ticket.retain({token:{},cost:vector(0,0,3,1,0)});ticket.finish();assert.deepEqual(ledger.diagnostics().used,vector(0,0,7,2,0));ledger.dispose();assert.deepEqual(ledger.diagnostics().used,vector(0,0,4,1,0));logical.release();ticket.finish();assert.deepEqual(ledger.diagnostics().used,vector(0,0,4,1,0));pin.release();pin.release();pin=null;assert.deepEqual(ledger.diagnostics().used,vector());}
+ finally{logical?.release();pin?.release();ticket?.release();ticket?.finish();ledger.dispose();}
+});
 
 test('reservation formula includes actual native frame/chunk, canonical fingerprint scratch and separate row/key slots without raising wire limits',()=>{
  assert.equal(typeof api.evidenceReservationFromLimits,'function');const limits=EVIDENCE_PROGRESS_LIMITS,original={...limits},actual=api.evidenceReservationFromLimits(limits);
