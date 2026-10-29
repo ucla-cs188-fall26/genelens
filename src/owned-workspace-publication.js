@@ -28,7 +28,9 @@ function shapeOf(response,shapeHeader=header){
 }
 export function workspaceSourceReservation(shape,{following=false}={}){
  const C=sum(shape.objects,shape.arrays),K=integer(shape.totalOwnKeys),V=integer(shape.scalars),S=integer(shape.stringUnits),D=integer(shape.bytes),U=integer(shape.totalOwnKeyUnits);
- const retainedBytes=sum(2*D,2*S,64*K,128*C,32*V,2048),retainedRows=sum(8*C,2*K,V,32);
+ // Every native container can conservatively be a run member. Pay for the
+ // private weak membership entry and occurrence proof before native freeze.
+ const retainedBytes=sum(2*D,2*S,64*K,320*C,32*V,2048),retainedRows=sum(16*C,2*K,V,32);
  const follow=following?estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}):null;return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes,follow?.reservation.transientBytes??0),retainedBytes:sum(retainedBytes,follow?.reservation.retainedBytes??0),rowSlots:sum(retainedRows,2*K,4*C,32,follow?.reservation.rowSlots??0),keySlots:sum(K,64,follow?.reservation.keySlots??0)}),retained:freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}),...(follow?{following:follow.retainedCost}:{})});
 }
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
