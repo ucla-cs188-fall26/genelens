@@ -1,0 +1,30 @@
+Full integration 138, 2026-10-28 local / 2026-10-29 UTC
+
+Source snapshot: 5a406f59, no root source mutations during verification.
+Original user-owned dirty V4 inventory/socket files remained untouched.
+All original tests selected: node --test tests/*.test.js.
+Selected Python: C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe.
+Node22.23.4. No retry, test filtering, concurrency/deadline/performance threshold
+change, fake imports, scientific source substitution, or classifier prewarming.
+Stage/import/server-startup/preload diagnostic flags all explicitly0 and restored.
+
+Result: 6945 tests PASS, 0 fail/cancel/skip/todo, 105221.0748 ms.
+Launcher exit0, no signal, environmentRestored true.
+Original immutable output:
+D:/BioLens-Verification-Archive/audits/v5-hundred-thirty-eighth-integration-units-20261028-a/test.log
+D:/BioLens-Verification-Archive/audits/v5-hundred-thirty-eighth-integration-units-20261028-a/result.json
+
+Also integrated original auth initialization packet6ef44fe3 as5a406f59.
+Only private uncommitted native GET/CREATE/JOIN owner responses for truly empty
+sequence/events may enter explicit demonstration LOAD then original VIEW.
+No raw/committed/import/copy/viewer or subsequent phase can borrow that lineage.
+11-file focused auth/source/document/transport cohort:248PASS,0fail/cancel/skip/todo,
+2871.0185ms; v5-auth-bootstrap-root-20261028.txt in archive audits.
+
+Full138 does not retroactively green failed full137 or the later native browser
+classifier timeout. Intermittent classifier reliability is not fixed by this
+passing run. The isolated dependency experiment remains diagnostic, not runtime.
+Full-suite passing does not establish all original26families/18modes/AC01-25,
+native browser, physical devices, AT, moderated human, scientific and resource
+acceptance gates. Pending source origins and composed private draft inspection
+remain integration work. Whole V5 goal remains active and incomplete.
