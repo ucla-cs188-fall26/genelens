@@ -1,0 +1,22 @@
+Root integration checkpoint, 2026-10-28
+
+Integrated 5017336b as 4d5b39d7, 6433fcdd as ed969338, and
+0e67c3ed as 47dc56b7. Qualification proposals V5.84, V5.85 and V5.87
+are additive; they do not replace original V5 requirements or acceptance gates.
+
+Training and AlphaFold file-import callers now use the existing live dispatch
+ownership predicate. Retained old-account entry callbacks cannot start a file
+read, and pending old-account errors cannot publish into a replacement account.
+Current viewer-local imports retain exact supplied raw JSON/FASTA bytes.
+
+Sequencing interpretation now describes the existing inclusive relatedness
+threshold. Metabolic interpretation describes the existing weighted objective,
+including the product coefficient override. Neither solver/model changed.
+
+Root command:
+node --test tests/sequencing-coverage-reporting.test.js tests/metabolic-result-interpretation.test.js tests/model-protein-import-actor-mounted.test.js tests/scoped-file-import.test.js tests/optimizer-import-actor-mounted.test.js
+
+Result: 20 tests, 20 pass, 0 fail, 0 cancelled/skipped/todo, 596.4068 ms.
+This is focused Node/mounted-component evidence, not native browser, accessibility,
+physical-device, numerical-all-modes or whole-V5 acceptance evidence.
+The original classifier deadline failure remains unresolved.
