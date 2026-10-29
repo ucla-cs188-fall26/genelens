@@ -14,6 +14,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
   let actor=null,epoch=0;
   const actorListeners=new Set(),inputObservers=new Map();
+  const recordedSelectionListeners=new Set();let recordedSelection=null,recordedSelectionRevision=Object.freeze({});
   function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(!group||!entry.persist&&entry.draftIntent!=='user-edit')return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
   const legacyCaptures=new WeakMap();
   const receiptStates=new WeakMap(),receipts=new WeakMap();
@@ -125,6 +126,30 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     persist(entry);publishInput(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
     return token;
   }
+  // Presentation publication only. Typed source/session admission belongs to the
+  // caller, which must keep its construction grant through this preparation.
+  // No callback runs between the canonical panel and App selection assignments.
+  function prepareRecordedInspection(entry,value,expectedReceipt){
+    let selectionRevision=recordedSelectionRevision;
+    const valid=()=>recordedSelectionRevision===selectionRevision&&!!entry&&!entry.persist&&entry.field==='recordInspection'&&typeof entry.panel==='string'&&/^(optimization|research)(:replay:.*)?$/.test(entry.panel)&&current(entry)&&(!requireActor||actor!==null)&&fields.get(entry.key)===entry&&receiptStates.get(entry)?.token===expectedReceipt;
+    if(!valid())return null;
+    const bytes=weight(value);if(!valid())return null;
+    let pending=true;
+    const clear=()=>{pending=false;entry=null;value=null;expectedReceipt=null;selectionRevision=null;};
+    return Object.freeze({cancel:clear,commit(){
+      if(!pending||!valid()){clear();return null;}
+      const target=entry;rotateReceipt(target);const receipt=receiptStates.get(target).token;
+      target.value=value;target.bytes=bytes;target.touched=++serial;
+      const selection=Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt});
+      recordedSelection=selection;recordedSelectionRevision=Object.freeze({});clear();
+      // Reentrant subscribers can supersede this commit. Every subscriber reads
+      // the same canonical state; a returned receipt is not a currency promise.
+      let notificationError=null;
+      for(const listener of [...target.listeners,...recordedSelectionListeners])try{listener();}catch(error){notificationError??=error;}
+      sweep(target);
+      return Object.freeze({selection,receipt,notificationError});
+    }});
+  }
   return {
     captureLegacyDrafts,exportLegacyDraft,
     activateActor(next){
@@ -132,9 +157,11 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       if(next!==null&&(typeof next!=='string'||!next))throw new Error('A verified actor identity is required.');
       if(actor===next)return;
       actor=next;epoch++;
+      recordedSelection=null;recordedSelectionRevision=Object.freeze({});
       for(const entry of fields.values())entry.listeners.clear();
       statuses.clear();statusListeners.clear();inputObservers.clear();
       for(const listener of [...actorListeners])listener();
+      for(const listener of [...recordedSelectionListeners])listener();
     },
     actorVersion:()=>epoch,
     // Availability is separate from an epoch: null retires strict app authority.
@@ -168,6 +195,10 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     },
     set(entry,next){writeWithReceipt(entry,next);},
     setWithReceipt:(entry,next)=>writeWithReceipt(entry,next),
+    prepareRecordedInspection,
+    recordedSelection:()=>recordedSelection,
+    subscribeRecordedSelection(listener){recordedSelectionListeners.add(listener);return()=>recordedSelectionListeners.delete(listener);},
+    releaseRecordedSelection(expected){if(recordedSelection!==expected)return false;recordedSelection=null;recordedSelectionRevision=Object.freeze({});for(const listener of [...recordedSelectionListeners])listener();return true;},
     setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'user-edit'),
     setDerivedWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'derived'),
     draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
