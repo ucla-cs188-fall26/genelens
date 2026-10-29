@@ -72,7 +72,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     setDeclarationRead({owner:declarationOwner,status:'pending'});
     setDeclarationRetry(value=>value+1);
   }
-  const importSequence=useScopedFileImport({scope:JSON.stringify([work.id,replayKey]),readOnly,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>raw,onImport:raw=>{setSequenceLinked(false);writeWorkspaceToolUserDraft(setSequence,raw);},onError});
+  const importSequence=useScopedFileImport({scope:JSON.stringify([work.id,replayKey]),readOnly,isOwnerCurrent:ownsDispatch,maxBytes:250000,parse:raw=>raw,onImport:raw=>{setSequenceLinked(false);writeWorkspaceToolUserDraft(setSequence,raw);},onError});
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
   const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);

@@ -72,7 +72,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const result = historical ? historical.result : draftResult;
   const temperature = historical ? historical.temperature : draftTemperature;
   const trainingPreviewOwner=useMemo(()=>({}),[work.id,userId,readOnly,replaySnapshot?.key]);
-  const importDataset=useScopedFileImport({scope:JSON.stringify([work.id,'training-dataset',readOnly?replaySnapshot?.key:null]),readOnly,onImport:text=>writeWorkspaceToolUserDraft(setConfig,text),onError});
+  const importDataset=useScopedFileImport({scope:JSON.stringify([work.id,'training-dataset',readOnly?replaySnapshot?.key:null]),readOnly,isOwnerCurrent:ownsDispatch,onImport:text=>writeWorkspaceToolUserDraft(setConfig,text),onError});
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
