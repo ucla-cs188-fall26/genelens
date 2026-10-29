@@ -25,8 +25,9 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
   const current=()=>committed.current===owner;
   const steps=tutorialSteps(profile),setup=tutorialSetup(profile),currentStep=steps[step];
   const describe=value=>tutorialNavigationText(value,navigationPreferences,platform);
-  const matchingGoals=TUTORIAL_GOALS.filter(goal=>tutorialSearchMatches(taskQuery,goal.label,...tutorialSteps({level:profile.level,goals:[goal.id]}).flatMap(item=>[item.title,item.body])));
-  const matchingSteps=steps.filter(item=>tutorialSearchMatches(taskQuery,item.title,item.body,item.guidance?.lead||''));
+  function taskCommandLabels(item){return tutorialTaskCommands(item).flatMap(id=>{try{const command=commands?.resolve(id);return typeof command?.label==='string'?[command.label]:[];}catch{return [];}});}
+  const matchingGoals=TUTORIAL_GOALS.filter(goal=>tutorialSearchMatches(taskQuery,goal.label,...tutorialSteps({level:profile.level,goals:[goal.id]}).flatMap(item=>[item.title,item.body,...taskCommandLabels(item)])));
+  const matchingSteps=steps.filter(item=>tutorialSearchMatches(taskQuery,item.title,item.body,item.guidance?.lead||'',...taskCommandLabels(item)));
   // A held action from another reading location cannot launch a destination.
   const taskOwner=useMemo(()=>({}),[owner,phase,currentStep?.id,profile.level,profile.goals.join('|')]),taskCommitted=useRef(null);
   useLayoutEffect(()=>{taskCommitted.current=taskOwner;return()=>{if(taskCommitted.current===taskOwner)taskCommitted.current=null;};},[taskOwner]);
