@@ -1,6 +1,9 @@
 const persisted=new Set(['kind','input','config','modelId','sequence','partners','accession','name','type','seed','protein','email','sequenceLinked','accessionLinked','functionText','temperature','pretrainedMode','pretrainedPrompt','pretrainedMessages','ancestrySample','ancestryPanel']);
 const emptyStatus=Object.freeze({state:'ready',message:'Tool drafts are retained on this device; scientific runs use the durable server ledger.'});
-const weight=value=>{try{return new TextEncoder().encode(JSON.stringify(value)??'').length;}catch{return 262145;}};
+import {jsonStructureCounts} from './json-structure-counts.js';
+const weight=(value,observe)=>{let text,bytes;try{text=JSON.stringify(value)??'';bytes=new TextEncoder().encode(text);}catch{observe?.(null);return 262145;}if(observe)try{observe(text?Object.freeze({counts:jsonStructureCounts(text,bytes.length),digest:bytesToHex(sha256(bytes))}):null);}catch{observe(null);}return bytes.length;};
+const privateRunField=entry=>['result','runManifest','resultInput'].includes(entry.field)&&(entry.panel.startsWith('optimization:tool:')||entry.panel.startsWith('research:tool:'))&&!entry.panel.includes(':replay:');
+const entryWeight=entry=>weight(entry.value,privateRunField(entry)?measurement=>{entry.privateRunMeasurement=measurement;}:undefined);
 import {readToolDraftIntent,updateToolDraftWrapper} from './tool-draft-wrapper.js';
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
@@ -55,7 +58,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       const text=storage().getItem(entry.storageKey);entry.wrapperDigest=wrapperDigest(text);
       if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&Object.hasOwn(saved,'value')&&(typeof saved.value===typeof entry.value||typeof acceptSavedValue==='function'&&acceptSavedValue(saved.value)===true)){entry.draftIntent=readToolDraftIntent(saved);entry.value=saved.value;entry.saved=true;}else entry.draftIntent='unknown';}
     }catch(error){entry.storageError=error.message;}
-    rotateReceipt(entry);entry.bytes=weight(entry.value);fields.set(key,entry);sweep(entry);
+    rotateReceipt(entry);entry.bytes=entryWeight(entry);fields.set(key,entry);sweep(entry);
     if(entry.legacyQuarantined)refreshStatus(workspaceId);
     else if(entry.storageError||pressure)queueMicrotask(()=>refreshStatus(workspaceId));
     return entry;
@@ -118,7 +121,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     if(origin==='user-edit')entry.draftIntent='user-edit';
     else if(origin==='derived')entry.draftIntent=entry.draftIntent==='user-edit'?'user-edit':entry.draftIntent==='automatic'||entry.draftIntent===undefined&&!entry.saved?'automatic':entry.draftIntent??'unclassified';
     else if(!Object.is(previous,entry.value)&&['user-edit','automatic'].includes(entry.draftIntent))entry.draftIntent='unclassified';
-    entry.bytes=weight(entry.value);entry.touched=++serial;
+    entry.bytes=entryWeight(entry);entry.touched=++serial;
     persist(entry);publishInput(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
     return token;
   }
@@ -139,6 +142,17 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     actorAvailable:(expectedActor)=>!requireActor||(actor!==null&&(expectedActor===undefined||actor===expectedActor)),
     subscribeActor(listener){actorListeners.add(listener);return()=>actorListeners.delete(listener);},
     acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
+    // PRIVATE protected originals, never native source authority. Read existing
+    // exact entries/receipts without constructing fields or parsing raw drafts.
+    inspectPrivateRun(workspaceId,panel,kind){
+      if(!requireActor||actor===null||!['optimization','research'].includes(panel)||typeof kind!=='string'||!kind)return null;
+      const kindEntry=fields.get(keyFor(workspaceId,panel,'kind'));if(!kindEntry||!current(kindEntry)||kindEntry.value!==kind)return null;
+      const capturedActor=actor,capturedEpoch=epoch,kindToken=receiptStates.get(kindEntry)?.token,scope=`${panel}:tool:${kind}`,captured=[];
+      for(const name of ['runManifest','result','resultInput']){const entry=fields.get(keyFor(workspaceId,scope,name));if(!entry){if(name==='resultInput')continue;return null;}if(!current(entry)||!entry.privateRunMeasurement)return null;captured.push({entry,token:receiptStates.get(entry)?.token,value:entry.value,name,measurement:entry.privateRunMeasurement});}
+      const ownerCurrent=()=>actor===capturedActor&&epoch===capturedEpoch&&fields.get(kindEntry.key)===kindEntry&&current(kindEntry)&&kindEntry.value===kind&&receiptStates.get(kindEntry)?.token===kindToken;
+      const dataCurrent=()=>ownerCurrent()&&captured.every(item=>fields.get(item.entry.key)===item.entry&&current(item.entry)&&item.entry.value===item.value&&item.entry.privateRunMeasurement===item.measurement&&receiptStates.get(item.entry)?.token===item.token);
+      return Object.freeze({origin:'private-protected-fields',actorId:capturedActor,workspaceId,panel,kind,fields:Object.freeze(captured.map(item=>Object.freeze({name:item.name,value:item.value,counts:item.measurement.counts,digest:item.measurement.digest}))),isOwnerCurrent:ownerCurrent,isCurrent:dataCurrent});
+    },
     receipt:entry=>current(entry)?receiptStates.get(canonical(entry))?.token:null,
     receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
     // An unmount may follow actor retirement. Release only the exact original
