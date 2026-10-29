@@ -24,6 +24,20 @@ async function panel(run,{viewer=false,selection=null,receipt='actual',hold=fals
   return {state:work.state,range,strand:'+',mode,selectionIntent:intent,selectionScope:scope,selectionToken:commands.exactSelectionToken,onPreviewRange:receipt==='actual'?commands.previewExactRange:()=>receipt==='clone'?{...intent.capture()}:null,onRange:commands.prepareExactRange,onSelectIntervals:commands.selectIntervals,onAnnotation:payload=>commands.annotateExact(payload,{scope,selectionToken:commands.exactSelectionToken,propagateError:true}),onPin:commands.placePin,onClose(){},onError:error=>{throw error;}};
  }});
 }
+for(const viewer of [false,true])test('actual '+(viewer?'viewer':'editor')+' coordinate composition owns provisional text without changing the preview or issuing actions',()=>panel(async f=>{
+ const first=()=>field(f.env,'Selection first base'),last=()=>field(f.env,'Selection last base');
+ await act(async()=>last().props.onChange({target:{value:'6'}}));await act(async()=>first().props.onChange({target:{value:'2'}}));assert.deepEqual(f.current.range,{start:1,end:6});
+ const before=first(),oldSelect=button(f.env,'Select exact interval').props.onClick,oldSave=button(f.env,'Save highlight').props.onClick;const target={value:'3'};
+ await act(async()=>{before.props.onCompositionStart?.({target,currentTarget:target});before.props.onChange({target,currentTarget:target,isComposing:true,nativeEvent:{isComposing:true}});oldSelect();oldSave();});
+ assert.deepEqual(f.current.range,{start:1,end:6},'provisional composition must not publish a new numeric range');assert.deepEqual(f.actions,[]);assert.equal(String(first().props.value),'3');
+ for(const key of ['Enter','Escape']){const node=first();await act(async()=>node.props.onKeyDown({target:node,currentTarget:node,key,preventDefault(){}}));assert.equal(String(first().props.value),'3','the field composition marker must exclude even an unmarked terminal key');assert.deepEqual(f.current.range,{start:1,end:6});}
+ assert.equal(typeof first().props.onCompositionEnd,'function');await act(async()=>first().props.onCompositionEnd({target,currentTarget:target}));assert.deepEqual(f.current.range,{start:2,end:6},'settled valid whole pair enters the original preview receipt');assert.deepEqual(f.actions,[]);
+ const stale=first().props.onCompositionEnd;await act(async()=>f.current.commands.selectRange({start:0,end:4},false));await act(async()=>stale({target:{value:'5'},currentTarget:{value:'5'}}));assert.equal(first().props.value,1);assert.equal(last().props.value,4);assert.deepEqual(f.actions,[],'retired composition callback cannot adopt a new selected target');
+},{viewer}));
+test('actual composition start retires retained explicit Select and Save before the first input event',()=>panel(async f=>{
+ const first=field(f.env,'Selection first base'),select=button(f.env,'Select exact interval').props.onClick,save=button(f.env,'Save highlight').props.onClick;
+ await act(async()=>{first.props.onCompositionStart?.({target:first,currentTarget:first});select();save();});assert.deepEqual(f.actions,[],'IME owns pending text before React commits or an input event supplies a character');
+}));
 for(const viewer of [false,true])test('actual '+(viewer?'viewer':'editor')+' exact coordinate pair keeps raw blanks and Escape without Select or Save',()=>panel(async f=>{
  const first=()=>field(f.env,'Selection first base'),last=()=>field(f.env,'Selection last base'),type=async(input,value)=>act(async()=>input().props.onChange({target:{value}})),key=async(input,key,extra={})=>{const node=input();await act(async()=>node.props.onKeyDown({target:node,currentTarget:node,key,preventDefault(){},...extra}));};
  await type(last,'6');await type(first,'2');assert.deepEqual(f.current.range,{start:1,end:6});assert.deepEqual(f.actions,[]);
