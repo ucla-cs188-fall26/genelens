@@ -38,3 +38,10 @@ Second true RED: held Enter after pre-React variant selection restored v over w
 (1 FAIL, 424.04 ms); exact live fragment-record guard fixes it (1 PASS,394.3951 ms).
 Final focused mounted file: 15 PASS / 0 FAIL / no skips,1323.5644 ms.
 No build/browser/full/Python inference experiments were run for this packet.
+
+Standalone followup: actual mounted no-fragment sibling change followed by held
+Enter before React lost sibling '-' (1 FAIL,407.8752 ms). Retire the additive intent
+at every component change() entry, including identity/sibling inputs, before queueing
+the original local draft update. The production exact fragment-record guard remains.
+Final focused file including standalone sibling/variant negative:16 PASS,0 FAIL/no
+skips,1301.135 ms. This adds no standalone ACK inference or controlled-input carry.
