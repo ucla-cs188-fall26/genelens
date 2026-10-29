@@ -95,7 +95,8 @@ export function resolveWorkspaceContextAction(key,{context={},handlers={},onAnno
 // Dispatch/readCommand still enter through full resolveWorkspaceCommand above.
 function formatCurrentCommand(command,context,handlers){
  const id=command.id,declared=context.commandState?.[id],rowUnavailable=parseProfileSettingsId(id)&&context.profileSettingsCatalog?.rowTargetsReady!==true;
- const reason=command.dynamicUnavailableReason|| (rowUnavailable?'The exact verified profile checkbox destination is not connected in this presentation yet.':command.permission==='edit'&&(context.canEdit!==true||context.readOnly||context.replaying)?'Editing authority is unavailable or this construct is read-only. Return to live editing or create an editable copy.':declared?.enabled===false?(declared.reason||'This command is unavailable in the current context.'):typeof commandHandler(command,handlers)!=='function'?'This destination is not connected in this presentation yet.':null);
+ const transientEditReason=!context.readOnly&&!context.replaying&&typeof context.editUnavailableReason==='string'&&context.editUnavailableReason.trim()?context.editUnavailableReason:null;
+ const reason=command.dynamicUnavailableReason|| (rowUnavailable?'The exact verified profile checkbox destination is not connected in this presentation yet.':command.permission==='edit'&&(context.canEdit!==true||context.readOnly||context.replaying)?transientEditReason||'Editing authority is unavailable or this construct is read-only. Return to live editing or create an editable copy.':declared?.enabled===false?(declared.reason||'This command is unavailable in the current context.'):typeof commandHandler(command,handlers)!=='function'?'This destination is not connected in this presentation yet.':null);
  return {...command,enabled:reason===null,disabledReason:reason,checked:declared?.checked??command.checked??null};
 }
 export function searchWorkspaceCommands(query='',context={},handlers={}){
