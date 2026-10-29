@@ -18,9 +18,14 @@ function fixture(){
  const env={interactionMode:'highlight',readOnlyProject:false,historyIndex:null,sceneLevel:'sequence',hintsOpening:opening,hintsOwner:owner,committedHintsOwner:{current:owner},authIdentity:{current:session},commandSession:session,commandActor:'actor',workRef:{current:work},workspaceHasMember,settingsSourceGuard:createSettingsSourceGuard(work),isCurrentModalSession:token=>modal.isCurrent(token),isCommandOwnerCurrent:()=>env.authIdentity.current.phase==='verified'&&env.workRef.current.id==='source',setModal:value=>{calls.push(['modal',value]);modal.intent();},setHintOpen:value=>calls.push(['hints',value]),setNotice:value=>calls.push(['notice',value]),localStorage:{setItem:(key,value)=>calls.push(['storage',key,value])}};
  const context={ownerToken:commandOwner,canEdit:true},handlers={'view.head-on':()=>calls.push(['reset'])};
  env.workspaceCommands={readCommand:id=>resolveWorkspaceCommand(id,context,handlers),invoke:id=>dispatchWorkspaceCommand(id,{readContext:()=>context,readHandlers:()=>handlers,expectedOwner:commandOwner})};
+ env.highlightPlacement='drag';env.navigationPreferences={profile:'mouse',direction:'system'};
  return {env,modal,calls};
 }
 const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)===label);
+test('actual App passes current click placement and navigation profile into existing hints',async()=>{
+ const f=fixture();f.env.highlightPlacement='clicks';f.env.navigationPreferences={profile:'trackpad',direction:'reverse'};
+ await mountedChrome('NavigationHintsDialog',{},({env})=>{const shown=chromeText(env.nativeNodes().find(node=>node.props['aria-label']==='Schematic genome workspace guidance'));assert.match(shown,/Save highlight/);assert.match(shown,/Two-finger scroll pans the view; pinch zooms/);assert.match(shown,/scroll direction reversed/);assert.doesNotMatch(shown,/Release to submit/);assert.deepEqual(f.calls,[]);},{useProps:()=>bind(f.env)});
+});
 test('actual App hint props and callback close the owned hint before invoking the original command',async()=>{
  const f=fixture();await mountedChrome('NavigationHintsDialog',{},async({env})=>{
   assert.match(chromeText(env.nativeNodes().find(node=>node.props['aria-label']==='Schematic genome workspace guidance')),/Highlight interval/);

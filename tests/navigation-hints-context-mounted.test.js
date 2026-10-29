@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {act} from 'react';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 import {navigationHints} from '../shared/navigation-hints.js';
+import {navigationWheelHint} from '../shared/navigation-wheel.js';
 const readCommand=id=>({id,label:id==='view.head-on'?'Reset to head-on view':id,enabled:id!=='annotate.select',disabledReason:'Wait for the current operation.'});
 test('scope remains explicit when the active orbit tool supports read-only navigation',()=>{
  assert.equal(navigationHints({mode:'orbit',readOnly:true}).scopeLabel,'Editing unavailable in this context');assert.equal(navigationHints({mode:'orbit',replaying:true}).scopeLabel,'Historical replay');assert.equal(navigationHints({mode:'orbit'}).scopeLabel,'Live workspace');
@@ -13,6 +14,18 @@ for(const mode of ['highlight','pin','text','draw','view-sketch'])test(mode+' gu
 });
 test('highlight release guidance matches actual submit behavior instead of inventing an extra review',()=>{
  assert.match(navigationHints({mode:'highlight'}).interaction,/Release to submit/);assert.doesNotMatch(navigationHints({mode:'highlight'}).interaction,/Release to review/);
+});
+test('actual click-placement guidance names both clicks and explicit Save while original drag stays distinct',()=>{
+ const clicks=navigationHints({mode:'highlight',highlightPlacement:'clicks'}),drag=navigationHints({mode:'highlight',highlightPlacement:'drag'});
+ assert.match(clicks.interaction,/Click.*start.*end/i);assert.match(clicks.interaction,/Save highlight/);assert.doesNotMatch(clicks.interaction,/Release to submit/);assert.match(drag.interaction,/Release to submit/);
+ for(const blocked of [{readOnly:true},{replaying:true}])assert.match(navigationHints({mode:'highlight',highlightPlacement:'clicks',...blocked}).interaction,/creation is unavailable/);
+});
+test('actual hints dialog reflects selected trackpad and reversed navigation preferences',async()=>{
+ const preferences={profile:'trackpad',direction:'reverse'};
+ await mountedChrome('NavigationHintsDialog',{mode:'highlight',navigationPreferences:preferences,onClose(){},onDismiss(){}},({env})=>{
+  const shown=chromeText(env.nativeNodes().find(node=>node.props['aria-label']==='Schematic genome workspace guidance'));assert.ok(shown.includes(navigationWheelHint(preferences)));assert.doesNotMatch(shown,/use the wheel to zoom/);
+ });
+ assert.match(navigationHints({mode:'highlight',navigationPreferences:preferences,replaying:true}).wheel,/unavailable during historical replay/);
 });
 test('current-mode dialog links exact commands and rechecks scope before invoking',()=>{
  let current=true;const calls=[];
