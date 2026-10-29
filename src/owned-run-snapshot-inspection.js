@@ -17,7 +17,7 @@ export async function prepareOwnedRunSnapshotInspection(manifest,result,workspac
  const descriptor=readOwnedWorkspaceRunResult(manifest,result,workspace,scope);if(!descriptor)throw unavailable();
  const controller=new AbortController();let support,census,ticket,pin,inspection,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);stop();
- const current=()=>!controller.signal.aborted&&support?.isCurrent()===true&&isCurrent()===true&&!controller.signal.aborted&&support.isCurrent();
+ const current=()=>{if(controller.signal.aborted)return false;const ready=support?.isCurrent()===true&&isCurrent()===true&&!controller.signal.aborted&&support.isCurrent();if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current()){controller.abort();throw abort();}};
  const step=async()=>{if(++steps>=workQuantum){steps=0;check();await wait(schedule(freeze({phase:'original-run-census'})),controller.signal);check();}};
  try{

@@ -435,7 +435,7 @@ export function workspacePublicationScope(owner){return owners.get(owner)?.scope
  * There is deliberately no caller-facing proof registrar or ID-based promotion. */
 export function readOwnedWorkspaceRun(row,workspace,scope){
  const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope),proof=row&&typeof row==='object'?record?.nativeRuns?.get(row):null;
- if(!source||!proof||!proof.manifest||typeof proof.manifest!=='object'||!proof.result||typeof proof.result!=='object')return null;
+ if(!source||!proof)return null;
  const state=own(workspace,'state')?.value,rows=state&&own(state,proof.field)?.value;
  const current=()=>arrayIsArray(rows)&&own(state,proof.field)?.value===rows&&own(rows,String(proof.index))?.value===row&&own(row,'manifest')?.value===proof.manifest&&own(row,'result')?.value===proof.result;
  if(!current())return null;

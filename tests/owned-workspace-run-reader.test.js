@@ -7,10 +7,11 @@ import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-jso
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspaceRun,readOwnedWorkspaceRunResult} from '../src/owned-workspace-publication.js';
 import {prepareOwnedRunSnapshotInspection} from '../src/owned-run-snapshot-inspection.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
-async function fixture({spatial=false}={}){
+async function fixture({spatial=false,legacy=false}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:'A'}},loadRef={current:0},authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},sessionToken={};
  const owner=createWorkspacePublicationOwner({actorId:'u',sessionToken,authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),raw={id:'A',owner:'u',members:['u'],revision:0,events:[],state:{sequence:'ACGT',tracks:[],analyses:[{id:'saved',manifest:{id:'run',source:null},result:{raw:['original']}}],researchRuns:[{id:'research',manifest:{id:'research-run',source:null},result:{rows:[1,2]}}]}};
  if(spatial)raw.state.analyses[0]={id:'saved',manifest:{id:'run-old',workspaceId:'A',scope:'sequence',status:'completed',module:'motif',inputs:{sequence:'AACCGGTT',pattern:'CC'},source:{assembly:'custom',contig:'old',start0:100,end0:108,sequence:'AACCGGTT',revision:'old-revision',coordinateDomain:'project'}},result:{pattern:'CC',hits:[{start:2,end:4,strand:'+',sequence:'CC'}]}};
+ if(legacy)raw.state.analyses[0]={id:'legacy-failed',kind:'motif',input:{unknown:'preserve'},result:null};
  const previous=globalThis.fetch;globalThis.fetch=async()=>{const text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};
  let cap;
  try{cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const work=await api('/workspaces/A',undefined,{workspacePublication:cap}),accept=owner.prepareAccept(work);workRef.current=work;assert.equal(accept.commit(),true);return{owner,scope,work,governor,authRef,statusRef,workRef,loadRef,cleanup(){owner.retire();governor.dispose();}};}finally{if(cap)owner.finishRead(cap);globalThis.fetch=previous;}
@@ -19,6 +20,9 @@ for(const field of ['analyses','researchRuns'])test('native '+field+' exact memb
  const f=await fixture();let pin;
  try{const row=f.work.state[field][0],before={...f.governor.diagnostics().used},descriptor=readOwnedWorkspaceRun(row,f.work,f.scope);assert.equal(descriptor.field,field);pin=await descriptor.acquire();assert.equal(pin.row,row);assert.equal(pin.manifest,row.manifest);assert.equal(pin.result,row.result);assert.equal(pin.manifest.source,null);assert.ok(f.governor.diagnostics().used.retainedBytes>before.retainedBytes);assert.equal(pin.isCurrent(),true);f.owner.forgetCurrent();assert.equal(pin.isCurrent(),false);assert.equal(pin.retirementSignal.aborted,true);assert.ok(f.governor.diagnostics().used.retainedBytes>=before.retainedBytes,'captured physical backing remains funded');pin.release();pin.release();pin=null;assert.deepEqual(f.governor.diagnostics().used,zero);}
  finally{pin?.release();f.cleanup();}
+});
+test('native saved ownership preserves failed/legacy sourceNull rows without fabricating manifests or outputs',async()=>{
+ const f=await fixture({legacy:true});let pin;try{const row=f.work.state.analyses[0];pin=await readOwnedWorkspaceRun(row,f.work,f.scope).acquire();assert.equal(pin.row,row);assert.equal(pin.manifest,undefined);assert.equal(pin.result,null);assert.equal(readOwnedWorkspaceRunResult(null,null,f.work,f.scope),null);}finally{pin?.release();f.cleanup();}
 });
 const target=()=>({runId:'run-old',assembly:'custom',contig:'old',coordinateDomain:'project',revision:'old-revision',start0:102,end0:104});
 test('native result lookup needs exact manifest and result occurrences; admitted snapshot adds its own debit',async()=>{

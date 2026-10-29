@@ -17,7 +17,7 @@ export async function readNativeComputationRun({workspaceId,runId,scope,isCurren
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native run cancellation signal required.');
  if(!scope?.ledger?.owns(scope))throw unavailable();
  const controller=new AbortController(),stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
- const current=()=>!controller.signal.aborted&&scope.ledger.owns(scope)&&isCurrent()===true&&!controller.signal.aborted&&scope.ledger.owns(scope),check=()=>{if(!current()){controller.abort();throw abort();}};
+ const current=()=>{if(controller.signal.aborted)return false;const ready=scope.ledger.owns(scope)&&isCurrent()===true&&!controller.signal.aborted&&scope.ledger.owns(scope);if(!ready)controller.abort();return ready&&!controller.signal.aborted;},check=()=>{if(!current())throw abort();};
  const envelope=estimateEvidenceEnvelope({intentUnits:workspaceId.length+runId.length,aliasCount:4});let transport,ticket,metadata,pin,response,stream,reader,confirmed=false,buffer,text,snapshot,transferred=false;
  try{
   transport=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...envelope.reservation,readers:1}});await wait(transport.ready,controller.signal);check();metadata=transport.retain({token:freeze({}),cost:envelope.retainedCost});
