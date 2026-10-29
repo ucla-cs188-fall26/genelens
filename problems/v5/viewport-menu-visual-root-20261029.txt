@@ -1,0 +1,22 @@
+Actual viewport zoom text and menu visual review,2026-10-29
+User steer: actually inspect rendered UI, remove random prose in the middle during zoom, improve menus; preserve3D.
+Root captured and VIEWED actual production screenshots across Bases/Helix/Gene/Chromosome/Genome and3 wheel transitions, both layouts. Before chromosome and coarse sequence views put long explanatory paragraphs in moving world Html near viewport center. No scientific geometry defect was inferred.
+Source1a0f3d43: replace explanatory status/caveat Html with one shared current viewport information registry/disclosure; original exact wording, failures/retries/source-absence caveats retained; true gene/coordinate/annotation/peer labels and all geometry/interaction algorithms unchanged. Provider lives outsideCanvas, consumers returnnull; only fixed viewport DOM updates. Screenfixed lowerleft,44pxsummary, boundedscroll, ownpointer/wheelinput; cleanup removes old entries.
+Menu482fe3e8?81df8f04 and67a3c773?4f405ebb: charcoal hierarchy, quiet icon+label rows, categorychevrons,14pxprimarytext,44pxhitareas, shortcuts/disabledreasons preserved, scoped palette/contextmenu/lighttheme styles. All original command IDs/handlers/native details/roles remain.
+517460bb?6ddbfd48 adapts intentionally obsolete world-caption tests to actual registry/provider/subscription/cleanup with realMolecule; retains exact36/500/4000wording, helddraft/modelACK/memo and geometryidentity assertions; camera and portal changes now explicitly cannot move information DOM. New mounted2entries/update/remove/owner/cleanup proof.
+CSSentrypoint/pin/audit a905aaac: identical stylesheet imported in v5.css, not a renderer module; Scene blob79b526ec6a6d60606343bfde005e2efc102cfd86 reviewed (providerwrapper only); App pin remains unchanged.
+Root6file34PASS2332.3139ms; root9menu91PASS1229.5251ms. Prior fixture-only unknownCSS/changedimport/world-caption failures retained in stable-view-information-{a,b} and stable-information-canvas-a logs; repaired final actual behavior, not weakened scientific assertions.
+Builds: beforeviewport currentcode48.31s; firstUI34.65s; font/reason35.20s; FINALa905aaac33.94sPASS. Existing chunk-size advisory remains.
+Native evidence (all fresh D directories, original config120s/20s,1worker,0retry,traceoff,nativeGPU,selectedPython; actual classifierstage/import/serverstartup/socketdiagnostic flags0 forbrowser):
+1 sliderprecisionA0PASS8FAIL186873.014ms: seven hidden/scopeddisclosure locator failures plus immersive missingHUD.
+2 sliderprecisionB6PASS2FAIL157316.925ms: History+Research bothlayouts pass; studio seededHistory overlay intercepted dock for original120s deadline, immersive wrongHUDroute.
+Author-only57?df8506a3 opens structuralexactdisclosure via visible summary;19?a448309c uses canonical Open conventional sequence browser; e5?7b109a02 visibly closes seededHistory BEFORE numericbaseline, asserting exactly originalview/exploreACK+unchangedDNA, then same numeric0POST/events checks.
+3 sliderprecisionC8PASS16275.822ms.
+4 viewportvisualBEFORE2PASS21337.074ms, AFTERA2PASS25122.180ms, expandedmenusAFTERB2PASS30165.846ms.
+5 FINALcombined frozena905aaac,10PASS43666.898ms,0skip/flaky/unexpected. Two actual visual cases plus eight sliders; exact artifact preservation/readonly history/0scientificjobs tests are UI evidence, not numerical/provider acceptance. Infoanchoring/assertions cover realclosed/open caveats. ExpandedView/palette/context screenshots inspected by root and separate reviewer; root also viewed FINALStudiochromosome/menu and priorimmersiveviews.
+Evidence root:D:/BioLens-Verification-Archive/audits/
+ v5-viewport-menu-final-native-20261029-a/{report.json,artifacts/};adjacent.log
+ v5-viewport-visual-before-20261029-a/;v5-viewport-visual-after-20261029-{a,b}/
+ v5-slider-precision-native-20261029-{a,b,c}/
+ v5-stable-view-information-root-20261029-c.txt;v5-menu-chrome-root-20261029-a.txt;v5-viewport-menu-build-root-20261029-c.txt
+Earlier FAILEDfull142 remains failed: ancestryclassifier timeout unresolved, no newfullsuitepass inferred. This completes this scoped userUIpass, not original26families/18Designmodes/AC01-25, whole resource/GPU/science/provider/physicaldevice/AT/human acceptance. Resource/source donor packets remain independently queued.
