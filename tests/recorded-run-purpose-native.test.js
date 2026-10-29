@@ -9,11 +9,11 @@ import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,COMPUTATION_RUN_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceRunResult} from '../src/owned-workspace-publication.js';
 import {prepareOwnedSavedRunSession,prepareOwnedHistoricalRunSession,prepareOwnedRecoveredRunSession,prepareOwnedPrivateRunSession,prepareOwnedPrivateWorkingRunSession,prepareOwnedPrivateAppPurposeSession} from '../src/owned-recorded-run-session.js';
-import {prepareOwnedHistoricalWorkspace} from '../src/owned-historical-workspace.js';
-import {readNativeComputationRun} from '../src/owned-computation-run-source.js';
-import {prepareOwnedRecoveredRunManifest} from '../src/owned-recovered-run-manifest.js';
+import {prepareOwnedHistoricalWorkspace,readOwnedHistoricalRunResult} from '../src/owned-historical-workspace.js';
+import {readNativeComputationRun,readOwnedComputationRunSource} from '../src/owned-computation-run-source.js';
+import {prepareOwnedRecoveredRunManifest,readOwnedRecoveredRunManifest} from '../src/owned-recovered-run-manifest.js';
 import {prepareOwnedPrivateRunSource,readOwnedPrivateRunManifest,prepareOwnedPrivateRunAppPurpose,readOwnedPrivateRunAppPurpose} from '../src/owned-private-run-source.js';
-import {prepareOwnedPrivateWorkingRun} from '../src/owned-private-working-run.js';
+import {prepareOwnedPrivateWorkingRun,readOwnedPrivateWorkingRunCopyResult} from '../src/owned-private-working-run.js';
 import {prepareOwnedSessionRunSnapshotInspection} from '../src/owned-run-snapshot-inspection.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {prepareOwnedRecordedInspectionCandidate} from '../src/owned-recorded-inspection-candidate.js';
@@ -43,6 +43,11 @@ for(const origin of ['native','history','recovered','private-entry','private-wor
   }
   if(origin==='private-working'){
    const request={revision:1,format:'bed',text:'fixture\t1\t2'},next={...f.raw,revision:2,events:[...f.raw.events,{id:'import',revision:2,userId:'u',type:'batch',payload:{actions:[]}}]},cap=await f.owner.beginDocumentTrackImport({sourceId:'A',revision:1,source:f.work,request,isCurrent:()=>true,canPublish:()=>false});try{globalThis.fetch=async()=>f.response({workspace:next});const ack=await api('/workspaces/A/import-tracks',request,{workspacePublication:cap}),adopt=f.owner.prepareCanonicalAccept(ack.workspace);f.workRef.current=ack.workspace;assert.equal(adopt.commit(),true);assert.equal(readOwnedWorkspacePublication(ack.workspace,f.scope),null);const original=await prepareOwnedPrivateWorkingRun(ack.workspace.state.analyses[0],ack.workspace,options);upstream.push(original);session=await prepareOwnedPrivateWorkingRunSession(original.row,options);}finally{f.owner.finishRead(cap);}
+  }
+  if(origin!=='native'){
+   const value=session.value,descriptor=origin==='history'?readOwnedHistoricalRunResult(value.manifest,value.result,upstream[0].state,f.work,1,f.scope):origin==='recovered'?readOwnedRecoveredRunManifest(value.manifest,value.result,f.scope):origin==='private-entry'?readOwnedPrivateRunManifest(value.manifest,value.result,f.scope):readOwnedPrivateWorkingRunCopyResult(value.manifest,value.result,f.scope);
+   const borrowed=await descriptor.acquire();assert.equal(borrowed.manifest,value.manifest);assert.equal(borrowed.result,value.result);borrowed.release();
+   for(const field of ['row','manifest','result','resultInput'])if(field in borrowed)assert.equal(borrowed[field],null,origin+' released handle clears its own '+field+' before refund');assert.equal(session.isCurrent(),true);
   }
   const value=session.value,artifact=JSON.stringify({kind:value.kind,input:value.resultInput,result:value.result,manifest:value.manifest});session.completePublication();panel=purpose.commit(()=>{rootCleanup++;session.release();for(const handle of upstream.toReversed())handle.release();});assert.ok(panel);app=purpose.retain();candidate=false;assert.equal(purpose.isCurrent(),true,'own successful display input/kind change is transient request retirement only');assert.equal(session.isCurrent(),true);panel.release();panel=null;assert.equal(rootCleanup,0);assert.equal(app.isCurrent(),true);
   // The sixth SESSION origin is captured after panel Return. Its genuine value
@@ -137,4 +142,23 @@ test('actual native session grant spans atomic panel/App publication and indepen
   f.owner.retire();abortOwner.abort();f.governor.dispose();assert.equal(app.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
   assert.equal(workspaceFieldStore.releaseRecordedSelection(selection),true);app.release();app=null;assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{off?.();if(selection)workspaceFieldStore.releaseRecordedSelection(selection);candidate?.release();panel?.release();app?.release();if(purpose.phase==='pending')session?.release();f.close();}
+});
+
+for(const origin of ['private-entry','recovered-native','recovered-manifest'])test('queued '+origin+' borrowed reader keeps original backing through root and actor retirement until rejection cleanup',async()=>{
+ const f=await nativeFixture();let root,native,blocker,pending;
+ try{let descriptor;
+  if(origin==='private-entry'){root=(await privateSeed(f)).source;descriptor=readOwnedPrivateRunManifest(root.manifest,root.result,f.scope);}
+  else{const record={id:'queued-original',workspaceId:'A',userId:'u',action:'optimization',provider:'local-optimizer',input:{kind:'motif',input:{sequence:'AACCGGTT',pattern:'CC'}},context:f.raw.initial,status:'completed',output:{pattern:'CC',hits:[{start:2,end:4,strand:'+',sequence:'CC'}]}};globalThis.fetch=async()=>f.response(record,COMPUTATION_RUN_SHAPE_HEADER);native=await readNativeComputationRun({workspaceId:'A',runId:record.id,scope:f.scope,isCurrent:()=>true});
+   if(origin==='recovered-native'){root=native;descriptor=readOwnedComputationRunSource(root.snapshot,f.scope);}else{root=await prepareOwnedRecoveredRunManifest(native.snapshot,{scope:f.scope,isCurrent:()=>true});descriptor=readOwnedRecoveredRunManifest(root.manifest,root.result,f.scope);}
+  }
+  const capacity=f.scope.ledger.diagnostics().capacity,used=f.scope.ledger.diagnostics().used;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:capacity.transientBytes-used.transientBytes,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;
+  pending=descriptor.acquire();pending.catch(()=>{});assert.ok(f.scope.ledger.diagnostics().waiting>0);root.release();native?.release();f.owner.retire();f.governor.dispose();const held=f.governor.diagnostics().used.retainedBytes;await assert.rejects(pending,{name:'AbortError'});pending=null;blocker.release();blocker.finish();blocker=null;assert.ok(held>0,'captured '+origin+' source must stay physically charged until its own rejection cleanup');assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(pending)try{await pending;}catch{}blocker?.release();blocker?.finish();root?.release();native?.release();f.close();}
+});
+
+test('PRIVATE App-purpose borrowed handle clears payload before cleanup while independent original and session remain valid',async()=>{
+ const f=await nativeFixture();let source,fork,borrowed,session;
+ try{source=(await privateSeed(f)).source;fork=await prepareOwnedPrivateRunAppPurpose(source.manifest,source.result,{scope:f.scope});assert.equal(fork.commit(),true);session=await prepareOwnedPrivateAppPurposeSession(fork,{scope:f.scope,owner:{},isCurrent:()=>true});
+  borrowed=await readOwnedPrivateRunAppPurpose(fork,f.scope).acquire();assert.equal(borrowed.manifest,source.manifest);assert.equal(borrowed.result,source.result);borrowed.release();assert.equal(borrowed.manifest,null);assert.equal(borrowed.result,null);assert.equal(borrowed.resultInput,null);assert.equal(session.isCurrent(),true);assert.equal(source.isCurrent(),true);
+ }finally{borrowed?.release();session?.release();fork?.release();source?.release();f.close();}
 });

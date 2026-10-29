@@ -1,3 +1,4 @@
+import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {workspaceSourceReservation} from './owned-workspace-publication.js';
 
@@ -36,7 +37,7 @@ export async function readNativeComputationRun({workspaceId,runId,scope,isCurren
   const frames=[{value:snapshot,keys:keys(snapshot),index:0}];let steps=0;
   while(frames.length){check();if(++steps>=workQuantum){steps=0;await wait(schedule(freeze({phase:'native-computation-run-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=own(frame.value,frame.keys[frame.index++])?.value;if(value&&typeof value==='object')frames.push({value,keys:keys(value),index:0});}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
-  const record={snapshot,scope,shape,controller,current,pin,metadata,released:false,references:1,drop(){if(--record.references)return;record.released=true;controller.abort();sources.delete(record.snapshot);record.snapshot=null;pin.release();metadata.release();signal?.removeEventListener('abort',stop);}};sources.set(snapshot,record);
+  const record={snapshot,scope,shape,controller,current,pin,metadata,released:false,references:1,drop(){if(--record.references)return;record.released=true;controller.abort();sources.delete(record.snapshot);record.snapshot=null;snapshot=null;pin.release();metadata.release();signal?.removeEventListener('abort',stop);}};sources.set(snapshot,record);
   let rootReleased=false;
   transferred=true;return freeze({get snapshot(){return rootReleased?null:record.snapshot;},counts:shape,retirementSignal:controller.signal,isCurrent:()=>!rootReleased&&!record.released&&current(),release(){if(rootReleased)return;rootReleased=true;record.drop();}});
  }finally{
@@ -53,8 +54,8 @@ export function readOwnedComputationRunSource(snapshot,scope){
  if(!record||record.released||record.scope.ledger!==scope?.ledger||record.scope.actorId!==scope?.actorId||record.scope.sessionToken!==scope?.sessionToken||!record.current())return null;
  return freeze({counts:record.shape,isCurrent:()=>!record.released&&record.current(),async acquire({signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native source cancellation signal required.');
-  if(record.released||!record.current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});let pin;
-  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(record.released||!record.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({snapshot:record.snapshot,counts:record.shape,retirementSignal:record.controller.signal,isCurrent:()=>!released&&!record.released&&record.current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
+  if(record.released||!record.current())throw abort();record.references++;let ticket,pin,transferred=false;
+  try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(record.released||!record.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});const output=releasablePayloadHandle({snapshot:record.snapshot},{counts:record.shape,retirementSignal:record.controller.signal},()=>!record.released&&record.current(),()=>{pin.release();record.drop();});transferred=true;return output;}finally{finish(ticket);if(!transferred){pin?.release();record.drop();}}
  }});
 }
 

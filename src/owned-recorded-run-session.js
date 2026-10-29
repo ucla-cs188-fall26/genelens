@@ -62,10 +62,10 @@ async function prepareSession(descriptor,{scope,owner,isCurrent,signal,readOnly=
   pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:256,keySlots:0}});
   let publicationFinished=false;
   const completePublication=()=>{if(publicationFinished)return;publicationFinished=true;finish(ticket);};
-  const base={value,scope,field:descriptor.field,counts:shape,units,current,retirementSignal:controller.signal,references:1,released:false,drop(){if(--base.references)return;base.released=true;base.value=null;value=null;pin.release();source.release();source.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}};
+  const base={value,scope,field:descriptor.field,counts:shape,units,current,retirementSignal:controller.signal,references:1,released:false,drop(){if(--base.references)return;base.released=true;base.value=null;value=null;const held=source;source=null;held.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);pin.release();held.release();}};
   // Keep construction scratch admitted until the ORIGINAL store publication
   // (including its soft-quota stringify/encode) has completed or was abandoned.
-  const output=sessionHandle(value,base,{completePublication});transferred=true;return output;
+  descriptor=null;const output=sessionHandle(value,base,{completePublication});transferred=true;return output;
  }finally{if(!transferred){value=null;pin?.release();finish(ticket);source?.release();source?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}
 }
 

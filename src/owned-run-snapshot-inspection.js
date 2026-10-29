@@ -73,7 +73,7 @@ async function prepareSnapshot(descriptor,workspaceId,{scope,target,isCurrent,si
   check();
   if(inspection.status!=='available')throw Object.assign(Error(inspection.reason),{name:'UnpreparableInputError'});
   pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});check();
-  let released=false;const output=freeze({get inspection(){return released?null:inspection;},isCurrent:()=>!released&&current(),release(){if(released)return;released=true;inspection=null;pin.release();support.release();support.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}});
+  let released=false;const output=freeze({get inspection(){return released?null:inspection;},isCurrent:()=>!released&&current(),release(){if(released)return;released=true;inspection=null;descriptor=null;target=null;const held=support;support=null;held.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);pin.release();held.release();}});
   transferred=true;return output;
  }finally{try{work?.return();}finally{work=null;finish(ticket);finish(census);if(!transferred){inspection=null;pin?.release();support?.release();support?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}}
 }
