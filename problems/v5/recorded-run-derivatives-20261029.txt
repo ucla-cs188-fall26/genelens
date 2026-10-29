@@ -1,0 +1,68 @@
+Recorded-session admitted derivatives - bounded source packet,2026-10-29
+Base3372fe06; sourceb6ac695b. No App/panel/store activation or full-gate claim.
+
+Original producers inventoried:
+- OptimizationPanel export: JSON.stringify({kind:runManifest?.module||kind,
+  input:resultInput,result,manifest:runManifest},null,2).
+- ResearchPanel recorded export: JSON.stringify({manifest:runManifest,
+  input:currentInspection.resultInput,result},null,2).
+- Original recorded input: exact existing session.input string, unmodified.
+- Navigation: full original motifNavigationTargets(manifest,result), before the
+  panel display slice(0,20). Duplicate occurrences remain separate and ordered.
+- resultLayers/sceneAnalyses and SequenceProposal are STATE-SENSITIVE. They are
+  explicitly not implemented in this packet. Synthesizing original-source state
+  would alter current currency/reason/canApply. Actual admitted live-state owner
+  and real App/renderer/panel consumers remain separate unclosed work.
+
+API src/owned-recorded-run-derivatives.js:
+ prepareOwnedRecordedRunDerivatives(value,{scope,isCurrent,signal}) => handle with
+ targets (the complete original helper output),isCurrent,retirementSignal,release.
+ prepareOwnedRecordedRunExport(value,{scope,isCurrent,signal,artifact}) => handle
+ with text,blob,url,isCurrent,retirementSignal,release. Artifact enum input,
+ solution,research selects ONLY the original packet above; caller packets rejected.
+No DTO registrar/sourceQualified override/native source promotion is introduced.
+Both require readOwnedRecordedSessionRun actual WeakMap membership. Additional
+isCurrent is a presentation veto, never a substitute for typed source permission.
+
+Delegated bottom reader src/owned-recorded-run-session.js exposes actual immutable
+base field/kind/input/resultInput beside originalmanifest/result/counts. No source
+clone or new result copy. It increments existing base.references synchronously
+BEFORE wrapper grant waits; failure drops exactly that reference. Actual oldreader
+RED: queued selection then session+parentdispose refunded backing before queued
+consumer rejection cleanup (heldBytes0;1FAIL225.976ms). New capture retains backing
+until actual rejection/release. Existing source-current guards still revoke use.
+
+Funding BEFORE original helper/packet/stringify/Blob/URL:
+Let K=totalOwnKeys,U=stringUnits,Q=totalOwnKeyUnits,D=maxDepth and O/A/S the exact
+funded selected-row objects/arrays/scalars census; I=existing session.input.length.
+Export units=24U+24Q+64(S+O+A+K)+4(D+4)K+2I+8192. The factors cover JSON escaping,
+repeated input/manifest aliases, scalar spellings and original 2-space indentation.
+Retained bytes=8units+8192 pays UTF16 JSON, UTF8 Blob and URL/control metadata;
+transient bytes=16units+8192. Retained rows=8K+128, extra scratch16K+128,
+key slots=4K+128. Native integer overflow rejects before derivative allocation.
+Navigation retains1024K+16U+16384 bytes and64K+8(O+A)+512 rows; scratch follows
+original snapshot adapter bound, at most3feature wrappers/occurrence plus full
+original normalization strings and targets. No selected policy/caps were changed.
+All these are explicit conservative virtual accounting, not browser-heap proof.
+
+Every returned output retains a physical pin and its exact acquired source until
+explicit consumer release ACK. Logout/cancellation/owner retirement revokes
+permission immediately; it does not refund a still-owned output. URL is revoked
+at explicit release before its Blob/text/source pins are dropped. There is no
+one-second timer refund. Future actual download integration must call release
+at its real cleanup/settlement, and remain responsible for captured consumers.
+No callback or promise resolution is called a DOM/GPU/download ACK in this packet.
+
+Tests tests/recorded-run-derivatives.test.js use actual native full response with
+real header+census+private publication/session constructors, no caller DTO source.
+Initial new-module RED missing producer0P1F1973.7ms. Fixture governor priority
+omission was separately corrected; it was not product behavior or counted as RED.
+Final focused10PASS0FAIL/no skips289.6156ms (before additive field descriptor only).
+Proofs: full25duplicate motif targets exact original equality; input/solution/
+research text and Blob bytes exact (3x2 comparisons), actual Blob URL reads;
+actual research sourceNull/negativeflux/unknownfulloutput; copied DTO rejection;
+queued source physical hold after parentdispose then0 after rejection cleanup;
+logout permission revoked but Blob+source debit persists until release, then URL
+unavailable; queued payload grant cancellation creates0URLs and exact refund;
+original URL producer throw refunds every allocation. Tests directly invoke API;
+no UI/App/browsers/native download settlement or renderer coverage is claimed.
