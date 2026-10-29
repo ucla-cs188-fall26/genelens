@@ -14,7 +14,7 @@ async function production(name){
   const {parse}=require('@babel/parser'),declaration=parse(source,{sourceType:'module',plugins:['jsx']}).program.body.find(node=>node.type==='ExportDefaultDeclaration').declaration,returned=declaration.body.body.find(node=>node.type==='ReturnStatement').argument;
   source=source.slice(0,returned.start)+'(globalThis.__historyBoundaryTree=('+source.slice(returned.start,returned.end)+'),null)'+source.slice(returned.end);
  }
- source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
+ source=source.replace("import SliderPrecisionControl from './SliderPrecisionControl.jsx';",'const SliderPrecisionControl="test-precision";').replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-bookmarks";')
