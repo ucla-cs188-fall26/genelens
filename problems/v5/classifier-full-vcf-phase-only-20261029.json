@@ -1,0 +1,161 @@
+{
+  "rootSource": "fa91c15f18d7aecfa019ad1ba088ee0094d23c34",
+  "instrumentationSource": "1175bd1b (donor db0a2f4e)",
+  "test": "tests/ancestry-full-vcf-pipeline.test.js",
+  "stageDiagnostic": true,
+  "importDiagnostic": false,
+  "inferenceDeadlineMs": 30000,
+  "defaultRuntimeSelection": true,
+  "cwd": "original root workspace",
+  "outcome": "1 PASS",
+  "testHarnessDurationMs": 23186.5599,
+  "phaseObservation": {
+    "outcome": "completed",
+    "pid": 50204,
+    "host": [
+      {
+        "event": "spawn-issued",
+        "elapsedMs": 0.11459999999988213
+      },
+      {
+        "event": "spawned",
+        "elapsedMs": 30.835699999999633
+      },
+      {
+        "event": "first-verified-stage",
+        "elapsedMs": 366.9218000000001
+      },
+      {
+        "event": "process-close",
+        "elapsedMs": 16554.051399999997
+      }
+    ],
+    "stages": [
+      {
+        "stage": "startup",
+        "elapsedMs": 0.0075
+      },
+      {
+        "stage": "stdin-begin",
+        "elapsedMs": 4.1047
+      },
+      {
+        "stage": "stdin-end",
+        "elapsedMs": 4.9647
+      },
+      {
+        "stage": "import-numeric-begin",
+        "elapsedMs": 7.2009
+      },
+      {
+        "stage": "import-numeric-end",
+        "elapsedMs": 50.2658
+      },
+      {
+        "stage": "evidence-begin",
+        "elapsedMs": 50.3006
+      },
+      {
+        "stage": "evidence-end",
+        "elapsedMs": 55.6621
+      },
+      {
+        "stage": "array-load-begin",
+        "elapsedMs": 59.1058
+      },
+      {
+        "stage": "array-load-end",
+        "elapsedMs": 15742.1349
+      },
+      {
+        "stage": "predict-begin",
+        "elapsedMs": 15742.2148
+      },
+      {
+        "stage": "predict-end",
+        "elapsedMs": 15748.7478
+      },
+      {
+        "stage": "output-begin",
+        "elapsedMs": 15749.5582
+      },
+      {
+        "stage": "output-end",
+        "elapsedMs": 15749.6744
+      }
+    ],
+    "stageInvalid": false,
+    "stageOverflow": false,
+    "numeric": {
+      "records": [
+        {
+          "stage": "numpy-begin",
+          "elapsedMs": 59.1264
+        },
+        {
+          "stage": "numpy-end",
+          "elapsedMs": 356.2746
+        },
+        {
+          "stage": "sklearn-begin",
+          "elapsedMs": 356.3318
+        },
+        {
+          "stage": "sklearn-end",
+          "elapsedMs": 12098.2533
+        },
+        {
+          "stage": "libsvm-begin",
+          "elapsedMs": 12098.3823
+        },
+        {
+          "stage": "libsvm-end",
+          "elapsedMs": 15652.9457
+        },
+        {
+          "stage": "artifact-begin",
+          "elapsedMs": 15653.0845
+        },
+        {
+          "stage": "artifact-end",
+          "elapsedMs": 15719.8543
+        },
+        {
+          "stage": "npz-begin",
+          "elapsedMs": 15719.9723
+        },
+        {
+          "stage": "npz-end",
+          "elapsedMs": 15740.2693
+        },
+        {
+          "stage": "validation-begin",
+          "elapsedMs": 15740.4979
+        },
+        {
+          "stage": "validation-end",
+          "elapsedMs": 15741.8153
+        }
+      ],
+      "last": {
+        "stage": "validation-end",
+        "elapsedMs": 15741.8153
+      },
+      "invalid": false,
+      "overflow": false,
+      "complete": true
+    },
+    "stack": []
+  },
+  "intervalsMs": {
+    "numpy": 297.14820000000003,
+    "sklearn": 11741.9215,
+    "libsvm": 3554.563400000001,
+    "artifact": 66.76980000000003,
+    "npz": 20.29700000000048,
+    "validation": 1.3173999999999069,
+    "predict": 6.532999999999447,
+    "array_load_outer": 15683.0291,
+    "dependency_import_sum": 15593.633100000001
+  }
+}

@@ -39,3 +39,29 @@ skip/cancel/todo375.0219ms. Raw UTF8 receipt classifier-numeric-protocol-cohort-
 20261029.txt. Earlier newprotocol module-missing RED86.591ms, first11parser/mock
 PASS188.3375ms. These are controlled-boundary tests, NOT actual process/model
 phase evidence. Actual originalfullVCF pipeline phase-only run waits UI lease.
+
+ACTUAL original pipeline phase evidence (one run after UI heavy lease release):
+Root cwd/source fa91c15f18d7aecfa019ad1ba088ee0094d23c34, rootinstrument1175bd1b;
+STAGE_DIAGNOSTIC1/IMPORT_DIAGNOSTIC0, original default local .venv selection,
+original entire tests/ancestry-full-vcf-pipeline.test.js without edits/filtering,
+original30s inference timer unchanged. TERMINAL1PASS23186.5599ms. Same original
+23,770markers/VCF partition/archive/compact preparation and EUR/confidence>=.65
+assertions passed; actual result was not replaced by a mock or alternate model.
+Actual owned child50204 first verified stage received366.9218ms after spawn-issued,
+close16554.0514ms; child output-end15749.6744ms from its own stage origin.
+Numeric phase intervals: numpy297.1482ms,sklearn11741.9215ms,libsvm3554.5634ms,
+artifact read/hash/ZIP66.7698ms,npz20.2970ms,validation1.3174ms; actual predict6.533ms.
+Dependency imports sum15593.6331ms of outer array-load15683.0291ms (~99.4%).
+Actual isolated bottleneck is dependency import, not model arrays or PCA/SVC math.
+This does NOT establish the failed full146 loaded run's last phase, and does not
+close that original30s timeout. There is no claimed performance fix/causal result.
+No prior slower canonical isolation/prewarm experiment was repeated. No second
+inference job was started. Raw UTF8 TAP and extracted bounded phaseJSON are saved
+as classifier-full-vcf-phase-only-20261029.txt/.json. Full scientific output was
+not logged and no new scientific parity beyond original assertions is claimed.
+Potential NEXT diagnostic, requiring a separate heavy lease: existing opt-in
+importtime observer can identify completed module self/cumulative costs inside
+sklearn/libsvm, while unchanged30s remains authoritative. It perturbs timing;
+a loaded full-suite stage-only observation would be needed to attribute the
+recurring failure itself. No safe model/runtime-preserving optimization is yet
+proved; direct package stubs/bypassing imports/prewarm are not proposed.

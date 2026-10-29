@@ -1,0 +1,19 @@
+TAP version 13
+# {"vcfBytes":800361,"previewVariantsBytes":83627,"previewRecordsBytes":168152,"stateBytes":1042903,"stateNodes":211,"eventBytes":1041310,"archiveBytes":4181728,"compactBytes":48856}
+# BIOLENS_CLASSIFIER_STAGE_OBSERVATION {"stage":"output-end","elapsedMs":15749.6744}
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"completed","pid":50204,"host":[{"event":"spawn-issued","elapsedMs":0.11459999999988213},{"event":"spawned","elapsedMs":30.835699999999633},{"event":"first-verified-stage","elapsedMs":366.9218000000001},{"event":"process-close","elapsedMs":16554.051399999997}],"stages":[{"stage":"startup","elapsedMs":0.0075},{"stage":"stdin-begin","elapsedMs":4.1047},{"stage":"stdin-end","elapsedMs":4.9647},{"stage":"import-numeric-begin","elapsedMs":7.2009},{"stage":"import-numeric-end","elapsedMs":50.2658},{"stage":"evidence-begin","elapsedMs":50.3006},{"stage":"evidence-end","elapsedMs":55.6621},{"stage":"array-load-begin","elapsedMs":59.1058},{"stage":"array-load-end","elapsedMs":15742.1349},{"stage":"predict-begin","elapsedMs":15742.2148},{"stage":"predict-end","elapsedMs":15748.7478},{"stage":"output-begin","elapsedMs":15749.5582},{"stage":"output-end","elapsedMs":15749.6744}],"stageInvalid":false,"stageOverflow":false,"numeric":{"records":[{"stage":"numpy-begin","elapsedMs":59.1264},{"stage":"numpy-end","elapsedMs":356.2746},{"stage":"sklearn-begin","elapsedMs":356.3318},{"stage":"sklearn-end","elapsedMs":12098.2533},{"stage":"libsvm-begin","elapsedMs":12098.3823},{"stage":"libsvm-end","elapsedMs":15652.9457},{"stage":"artifact-begin","elapsedMs":15653.0845},{"stage":"artifact-end","elapsedMs":15719.8543},{"stage":"npz-begin","elapsedMs":15719.9723},{"stage":"npz-end","elapsedMs":15740.2693},{"stage":"validation-begin","elapsedMs":15740.4979},{"stage":"validation-end","elapsedMs":15741.8153}],"last":{"stage":"validation-end","elapsedMs":15741.8153},"invalid":false,"overflow":false,"complete":true},"stack":[]}
+# Subtest: all 23,770 public markers survive normal VCF parse, contig partition, recognition and compact preparation
+ok 1 - all 23,770 public markers survive normal VCF parse, contig partition, recognition and compact preparation
+  ---
+  duration_ms: 23018.5285
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23186.5599
