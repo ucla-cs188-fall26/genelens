@@ -8,12 +8,14 @@ import React,{act} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {geneColor} from '../src/scene-gene-color.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
 import {savedAnnotationCard} from '../src/saved-annotation-card.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
+const sharedContext=await actualJsxCompiler()(new URL('../src/ScenePresentationContext.jsx',import.meta.url));
 const source=await readFile(new URL('../src/SceneChromosomeRenderers.jsx',import.meta.url),'utf8');
-const isolated=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace("from '@react-three/fiber'",`from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)}`).replace("import * as THREE from 'three';",`import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};`).replace("import {Html} from './ScenePresentationContext.jsx';",'const Html="test-html";').replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands="test-atlas-bands";').replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`);
+const isolated=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace("from '@react-three/fiber'",`from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)}`).replace("import * as THREE from 'three';",`import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};`).replace("import {Html,SceneViewInformation} from './ScenePresentationContext.jsx';",`const Html="test-html";import {SceneViewInformation} from ${JSON.stringify(sharedContext)};`).replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands="test-atlas-bands";').replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`);
 // Actual presenter hooks execute inside React; captured child JSX remains a controlled output boundary.
 const presenterSource=isolated;
 const {code}=await transform(presenterSource,{loader:'jsx',format:'esm'}),{Chromosomes,ChromosomeOverview,ChromosomeGeneBands}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));

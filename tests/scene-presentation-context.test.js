@@ -60,7 +60,7 @@ test('scene budget context retains default identity and nearest provider',()=>{
 
 test('scene assembly uses shared singleton contexts without moving providers',async()=>{
   const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
-  assert.match(scene,/import \{Html,HtmlPortalContext,PresentationBudgetContext\} from '\.\/ScenePresentationContext\.jsx'/);
+  assert.match(scene,/import \{Html,HtmlPortalContext,PresentationBudgetContext,SceneViewInformationProvider\} from '\.\/ScenePresentationContext\.jsx'/);
   assert.doesNotMatch(scene,/createContext\(/);
   assert.equal((scene.match(/<HtmlPortalContext\.Provider value=\{htmlPortal\}>/g)||[]).length,1);
   assert.equal((scene.match(/<PresentationBudgetContext\.Provider value=\{presentationBudgets\[renderTier\]\}>/g)||[]).length,1);
