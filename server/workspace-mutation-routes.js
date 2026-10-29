@@ -10,7 +10,7 @@ import {sendActionAckJSON} from './workspace-json-publication.js';
 export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads}){
 const savedError=(req,res,status,message,options)=>durableReads?durableReads.error(req,res,status,message,options):res.status(status).json({error:message});
 const compactEventAck=req=>req.body.compact===true&&ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?.mode!=='workspace';
-const sendEventAck=(req,res,ack)=>ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?sendActionAckJSON(res,ack):res.json(ack);
+const sendEventAck=(req,res,ack)=>req.headers?.['x-biolens-owned-source']==='document-v1'||ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action'])?sendActionAckJSON(res,ack):res.json(ack);
 // Ephemeral original-save barriers only; identity and recovery live in events.
 const undoWrites=new Map();
 async function persistUndo(w,event){
@@ -21,7 +21,7 @@ async function persistUndo(w,event){
   try{return await pending;}finally{if(undoWrites.get(key)===pending)undoWrites.delete(key);}
 }
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
-  if(ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action']))res.json=function(value){return sendActionAckJSON(this,value);};
+  if(req.headers?.['x-biolens-owned-source']==='document-v1'||ownedWorkspaceActionHeader(req.headers?.['x-biolens-owned-action']))res.json=function(value){return sendActionAckJSON(this,value);};
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
   // These already-authorized durable writes retain their existing lifetime.

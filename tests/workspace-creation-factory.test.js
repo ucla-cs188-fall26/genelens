@@ -1,4 +1,7 @@
 import test from 'node:test';
+import {EventEmitter} from 'node:events';
+import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-routes.js';
+import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
@@ -48,14 +51,20 @@ test('App creator factory preserves canonical claim/ref and lazy preview initial
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),factory=app.indexOf('=createWorkspaceCreation('),preview=app.indexOf('const newSequencePreview=useMemo(');assert.ok(factory>=0&&factory<preview);assert.match(app,/readNewSequencePreview:\(\)=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef/);assert.match(app,/documentSubmissionRef=useRef\(null\)/);assert.match(source,/async function newDocument\(\) \{\s*let intent;\s*try \{\s*const newSequencePreview=readNewSequencePreview\(\);/);assert.doesNotMatch(source,/useState|useRef|useEffect|useMemo|createModalSession/);const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');assert.ok(science.includes('  function scientificToolError('));assert.ok(science.includes('  async function applySequenceProposal('));assert.doesNotMatch(app,/function (beginDocumentSubmission|captureDocumentIntent|prepareCreatedDocument|newDocument|importData|copyDocument|publishSimulation|openSequenceProposal)\(/);
 });
 
-for(const mode of ['dismiss','focus','actor','logout','same-actor-session'])test('actual native sequence birth '+mode+' preserves durable workflow and separates source intent',async()=>{
+for(const mode of ['current','proposal','simulation','dismiss','focus','actor','logout','same-actor-session'])test('actual native sequence birth '+mode+' preserves durable workflow and separates source intent',async()=>{
  const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},originalFetch=globalThis.fetch,controller=createWorkspacePublicationController({authRef,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()});controller.bindGovernor(governor);
  const state=initialState(),saved={id:'native-created',owner:'u',members:['u'],roles:{u:'owner'},initial:state,state:structuredClone(state),revision:0,events:[],unknown:{hash:'ORIGINAL_NATIVE'}};f.db.set(saved.id,saved);
- let headersSeen,releaseHeaders,born;const seen=new Promise(resolve=>headersSeen=resolve),hold=new Promise(resolve=>releaseHeaders=resolve),eventGate=f.hold(url=>url.endsWith('/events'));
- const publicationOwner={captureDocumentFunding:()=>controller.captureDocumentFunding(),discardReads:scope=>controller.discardReads(scope),readDocumentBirth:async(...args)=>{born=await controller.readDocumentBirth(...args);return born;}};
+ let headersSeen,releaseHeaders,releaseEvent,born;const nativeRequests=[],routes=[],seen=new Promise(resolve=>headersSeen=resolve),hold=new Promise(resolve=>releaseHeaders=resolve),eventHold=new Promise(resolve=>releaseEvent=resolve);
+ installWorkspaceMutationRoutes({post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},workspace:()=>saved,data:w=>w,save:async()=>{},broadcast(){}});
+ const publicationOwner={releaseDocumentResponse:value=>{const before=governor.diagnostics().used.retainedBytes;controller.releaseDocumentResponse(value);assert.ok(governor.diagnostics().used.retainedBytes<before,'completed replacement releases only the previous no-longer-consumed native body');},captureDocumentFunding:()=>controller.captureDocumentFunding(),discardReads:scope=>controller.discardReads(scope),readDocumentAction:(...args)=>controller.readDocumentAction(...args),readDocumentBirth:async(...args)=>{born=await controller.readDocumentBirth(...args);return born;}};
  try{
-  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/workspaces');assert.equal(options.headers['X-BioLens-Owned-Source'],'birth-v1');headersSeen();await hold;const text=JSON.stringify(saved);return new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};
-  const pending=f.create({publicationOwner}).newDocument();await seen;
+  globalThis.fetch=async(url,options)=>{
+   nativeRequests.push({url,body:JSON.parse(options.body)});
+   if(url==='/api/workspaces'){assert.equal(options.headers['X-BioLens-Owned-Source'],'birth-v1');headersSeen();await hold;const text=JSON.stringify(saved);return new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});}
+   assert.equal(url,'/api/workspaces/native-created/events');assert.equal(options.headers['X-BioLens-Owned-Source'],'document-v1');if(nativeRequests.length===2)await eventHold;
+   const req={params:{id:saved.id},auth:{userId:'u',user:{id:'u',name:'User',color:'#123456'}},headers:{'x-biolens-owned-source':'document-v1'},body:JSON.parse(options.body)},res=serializedWorkspaceResponse(Object.assign(new EventEmitter(),{statusCode:200,status(code){this.statusCode=code;return this;}}));await routes.find(r=>r.path.endsWith('/events')).handlers.at(-1)(req,res);return new Response(res.wireBody,{status:res.statusCode,headers:Object.fromEntries(res.headers)});
+  };
+  const baseAccept=f.input.accept,accept=value=>{const token=controller.prepareAccept(value);assert.ok(token,'final full native child source is certified only under original live presentation');baseAccept(value);assert.equal(token.commit(),true);},commands=f.create({publicationOwner,accept}),pending=mode==='simulation'?commands.publishSimulation({name:'Simulation',genome:'custom',chrom:'native',start:0,sequence:'ACGT',source:'SIMULATED',tracks:[{id:'full-native-track',kind:'genes',features:Array.from({length:5001},(_,i)=>({id:'gene-'+i,start:0,end:4,unknown:{hash:'RAW_CHILD_'+i}}))}],focus:{start0:0,end0:4}}):mode==='proposal'?commands.openSequenceProposal('ACGT','Candidate',{id:'original-run',workspaceId:'A'}):commands.newDocument();await seen;
   if(mode==='dismiss')f.session.intent();
   if(mode==='focus'){f.input.workRef.current={id:'other'};++f.input.loadGeneration.current;}
   if(mode==='actor')f.input.statusIdentity.current.userId='other';
@@ -63,12 +72,12 @@ for(const mode of ['dismiss','focus','actor','logout','same-actor-session'])test
   if(mode==='same-actor-session')authRef.current={phase:'verified',userId:'u'};
   controller.reconcilePendingActions();releaseHeaders();
   if(mode==='dismiss'||mode==='focus'){
-   await tick();assert.ok(born,'original native response completes under original durable actor request');assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.ok(governor.diagnostics().used.retainedBytes>0,'full native body remains funded while later durable LOAD is held');assert.equal(f.requests.at(-1).payload.type,'load');eventGate.resolve();
-  }else eventGate.resolve();
+   await tick();assert.ok(born,'original native response completes under original durable actor request');assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.ok(governor.diagnostics().used.retainedBytes>0,'full native body remains funded while later durable LOAD is held');assert.equal(nativeRequests.at(-1).body.type,'load');releaseEvent();
+  }else releaseEvent();
   await pending;
-  assert.equal(f.calls.some(row=>row[0]==='accept'),false,'obsolete presentation cannot take focus');
-  assert.deepEqual(saved.events.map(e=>e.type),mode==='dismiss'||mode==='focus'?['load','view']:[]);
-  if(saved.events.length)assert.equal(saved.state.sequence,'ACGT');
-  assert.equal(f.input.documentSubmissionRef.current,null);assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
- }finally{releaseHeaders();eventGate.resolve();controller.retire();globalThis.fetch=originalFetch;}
+  assert.equal(f.calls.some(row=>row[0]==='accept'),['current','proposal','simulation'].includes(mode),'only original presentation can take focus');
+  assert.deepEqual(saved.events.map(e=>e.type),mode==='proposal'?['load','analysis']:['current','simulation','dismiss','focus'].includes(mode)?['load','view']:[]);
+  if(saved.events.length)assert.equal(saved.state.sequence,'ACGT');if(mode==='simulation'){assert.equal(saved.state.tracks[0].features.length,5001);assert.equal(f.input.workRef.current.state.tracks[0].features[5000].unknown.hash,'RAW_CHILD_5000');assert.equal(Object.isFrozen(f.input.workRef.current.state.tracks[0].features[5000].unknown),true);}
+  assert.equal(f.input.documentSubmissionRef.current,null);if(['current','proposal','simulation'].includes(mode)){assert.ok(controller.readSupport(f.input.workRef.current));assert.equal(f.requests.length,0,'all original creation phase responses use native producers');controller.retire();}assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+ }finally{releaseHeaders();releaseEvent();controller.retire();globalThis.fetch=originalFetch;}
 });

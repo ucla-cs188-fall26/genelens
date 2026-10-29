@@ -15,6 +15,7 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     catch(error){releaseDocumentSubmission({submission:claim});throw error;}
   }
   function releaseDocumentSubmission(intent){
+    intent?.createdWorkspaces?.clear();
     if(intent?.birthReadScope)publicationOwner?.discardReads(intent.birthReadScope);
     if(intent?.submission&&documentSubmissionRef.current===intent.submission){documentSubmissionRef.current=null;setDocumentSubmission(null);}
   }
@@ -46,6 +47,9 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     if(url==='/workspaces'&&publicationOwner){
       intent.birthReadScope??=()=>documentActorCurrent(intent);
       result=await publicationOwner.readDocumentBirth(payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
+    }else if(publicationOwner&&intent.createdWorkspaces?.has(url.split('/')[2])&&url.endsWith('/events')){
+      result=await publicationOwner.readDocumentAction(intent.createdWorkspaces.get(url.split('/')[2]),payload,{isCurrent:intent.birthReadScope});
+      intent.createdWorkspaces.set(result.workspace.id,result.workspace);
     }else result=await api(url,payload);
     return documentActorCurrent(intent)?result:null;
   }
@@ -53,17 +57,21 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     return fetchWorkspaceList(intent.actor);
   }
   async function prepareCreatedDocument(intent,{name,load,view,analysis}){
-    const created=await documentRequest(intent,'/workspaces',{name});
-    if(!created)return null;
-    if(typeof created.id!=='string')throw new Error('The created workspace has no valid identity.');
-    let prepared=created;
+    let prepared=await documentRequest(intent,'/workspaces',{name});
+    if(!prepared)return null;
+    const createdId=prepared.id;
+    if(publicationOwner){intent.createdWorkspaces??=new Map();intent.createdWorkspaces.set(createdId,prepared);}
+    if(typeof createdId!=='string')throw new Error('The created workspace has no valid identity.');
     for(const [type,payload] of [['load',load],['view',view],['analysis',analysis]]){
       if(!payload)continue;
-      const result=await documentRequest(intent,`/workspaces/${created.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type,payload});
+      const result=await documentRequest(intent,`/workspaces/${createdId}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type,payload});
       if(!result)return null;
-      prepared=result.workspace||await documentRequest(intent,`/workspaces/${created.id}`);
+      // The complete next native response owns its own body. End the prior
+      // response borrow only after the caller and lineage map have replaced it.
+      const previous=prepared;prepared=result.workspace||await documentRequest(intent,`/workspaces/${createdId}`);
+      publicationOwner?.releaseDocumentResponse(previous);
       if(!prepared)return null;
-      if(prepared.id!==created.id)throw new Error('The prepared document does not match the created workspace.');
+      if(prepared.id!==createdId)throw new Error('The prepared document does not match the created workspace.');
     }
     return prepared;
   }
@@ -145,6 +153,7 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     if (format === "project") { await verifyProjectArchive(preview.project); prepared=await documentRequest(intent,"/workspaces/import", preview.project); }
     else if (format === "fasta") {
       for (const item of preview.sequences) {
+        if(prepared){intent.createdWorkspaces?.delete(prepared.id);publicationOwner?.releaseDocumentResponse(prepared);prepared=null;}
         prepared=await prepareCreatedDocument(intent,{name:item.id||name,load:{genome:'custom',chrom:item.id,start:0,sequence:item.sequence,source:'FASTA import',tracks:[]}});
         if(!prepared)return;
       }
@@ -168,6 +177,7 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
       if(newSequencePreview.error)throw new Error(newSequencePreview.error);
       const captured=structuredClone({preview:newSequencePreview,name:newName});intent=beginDocumentSubmission('Creating sequences');if(!intent)return;let prepared;
       for(const record of captured.preview.records){
+        if(prepared){intent.createdWorkspaces?.delete(prepared.id);publicationOwner?.releaseDocumentResponse(prepared);prepared=null;}
         prepared=await prepareCreatedDocument(intent,{name:captured.preview.fasta?record.id:captured.name,load:{sequence:record.sequence,genome:'custom',chrom:record.id,start:0,source:captured.preview.fasta?'FASTA import':'Custom sequence'},view:{center:Math.max(36,record.sequence.length/2),span:Math.max(12,Math.min(72,record.sequence.length))}});
         if(!prepared)return;
       }

@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {EventEmitter} from 'node:events';
+import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-routes.js';
 import assert from 'node:assert/strict';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
@@ -58,6 +60,29 @@ for(const mode of ['focus','logout'])test('durable birth pending grant '+mode+' 
   if(mode==='logout')await assert.rejects(pending,{name:'AbortError'});
   blocker.release();blocker.finish();blocker=null;
   if(mode==='focus'){const born=await pending;assert.equal(born.id,'native');assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.ok(governor.diagnostics().used.retainedBytes>0);await assert.rejects(controller.readWorkspaceAction(born,{id:'uncommitted-edit',revision:0,type:'edit',compact:true,payload:{start:0,end:0,sequence:'A'}},{isCurrent:()=>true}),{name:'UnpreparableInputError'});controller.discardReads(funding);assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});}
+ }finally{release();blocker?.release();blocker?.finish();sibling.dispose();controller.retire();globalThis.fetch=original;}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});
+
+test('actual durable document LOAD original full reply supplies census after original save',async()=>{
+ const state=initialState(),saved={id:'native',owner:'u',members:['u'],roles:{u:'owner'},initial:state,state:structuredClone(state),events:[],revision:0},routes=[],writes=[];
+ installWorkspaceMutationRoutes({post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},workspace:()=>saved,data:w=>w,save:async()=>writes.push('save'),broadcast:()=>writes.push('broadcast')});
+ const req={params:{id:'native'},auth:{userId:'u',user:{id:'u',name:'User',color:'#123456'}},headers:{'x-biolens-owned-source':'document-v1'},body:{id:'original-load',revision:0,type:'load',payload:{genome:'custom',chrom:'native',start:0,sequence:'ACGT'}}},res=serializedWorkspaceResponse(Object.assign(new EventEmitter(),{statusCode:200,status(code){this.statusCode=code;return this;},json(value){this.wireBody=JSON.stringify(value);this.body=value;return this;}}));
+ await routes.find(r=>r.path.endsWith('/events')).handlers.at(-1)(req,res);assert.deepEqual(writes,['save','broadcast']);assert.ok(res.headers.get('x-biolens-action-ack-shape'),'original durable full ACK allocation needs its actual census');assert.equal(res.body.workspace.state.sequence,'ACGT');assert.equal(res.body.event.id,'original-load');
+});
+
+for(const mode of ['focus','logout'])test('original durable child '+mode+' under full native response pressure preserves saved event and rejects stale source',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:null},loadRef={current:0},controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence,schedule:()=>Promise.resolve()}),original=globalThis.fetch,sibling=createGovernedEvidenceResourceLedger({governor,actorId:'other',sessionToken:{},isCurrent:()=>true,capacity:policy.aggregate.capacity,foregroundReserve:policy.aggregate.foregroundReserve}),routes=[];controller.bindGovernor(governor);
+ const state=initialState(),saved={id:'native',owner:'u',members:['u'],roles:{u:'owner'},initial:state,state:structuredClone(state),events:[],revision:0};installWorkspaceMutationRoutes({post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},workspace:()=>saved,data:w=>w,save:async()=>{},broadcast(){}});
+ let seen,release,response,blocker,publish=true,posts=0;const headers=new Promise(resolve=>seen=resolve),hold=new Promise(resolve=>release=resolve),funding=controller.captureDocumentFunding();
+ try{
+  globalThis.fetch=async(url,options)=>{posts++;if(url==='/api/workspaces'){const text=JSON.stringify(saved);return new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});}const req={params:{id:'native'},auth:{userId:'u',user:{id:'u',name:'User'}},headers:{'x-biolens-owned-source':'document-v1'},body:JSON.parse(options.body)},res=serializedWorkspaceResponse(Object.assign(new EventEmitter(),{statusCode:200,status(code){this.statusCode=code;return this;}}));await routes.find(r=>r.path.endsWith('/events')).handlers.at(-1)(req,res);response=new Response(res.wireBody,{status:res.statusCode,headers:Object.fromEntries(res.headers)});seen();await hold;return response;};
+  const born=await controller.readDocumentBirth({name:'New'},{isCurrent:funding,canPublish:()=>publish}),request={id:'actual-child-load',revision:0,type:'load',payload:{genome:'custom',chrom:'native',start:0,sequence:'ACGT'}};
+  await assert.rejects(controller.readDocumentAction(structuredClone(born),request,{isCurrent:funding}),{name:'UnpreparableInputError'});assert.equal(posts,1);
+  const pending=controller.readDocumentAction(born,request,{isCurrent:funding});await headers;assert.equal(saved.events.length,1);const aggregate=governor.diagnostics();blocker=sibling.request({key:sibling.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:0,retainedBytes:aggregate.capacity.retainedBytes-aggregate.used.retainedBytes,rowSlots:0,keySlots:0}});await blocker.ready;release();for(let i=0;i<80;i++)await Promise.resolve();assert.equal(response.bodyUsed,false);
+  publish=false;++loadRef.current;if(mode==='logout')authRef.current={phase:'pending',userId:null};controller.reconcilePendingActions();if(mode==='logout')await assert.rejects(pending,{name:'AbortError'});blocker.release();blocker.finish();blocker=null;
+  if(mode==='focus'){const ack=await pending;assert.equal(ack.workspace.state.sequence,'ACGT');assert.equal(ack.event.id,request.id);assert.equal(controller.hasCandidate(ack.workspace),false);assert.equal(controller.prepareAccept(ack.workspace),null);await assert.rejects(controller.readWorkspaceAction(ack.workspace,{id:'unowned-edit',revision:1,type:'edit',compact:true,payload:{start:0,end:1,sequence:'T'}},{isCurrent:()=>true}),{name:'UnpreparableInputError'});}
+  assert.equal(saved.events.length,1);assert.equal(posts,2);controller.discardReads(funding);assert.equal(workRef.current,null);
  }finally{release();blocker?.release();blocker?.finish();sibling.dispose();controller.retire();globalThis.fetch=original;}
  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });
