@@ -147,17 +147,21 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       const target=entry,previousPanelLease=recordedPanelLeases.get(target);rotateReceipt(target);const receipt=receiptStates.get(target).token;
       target.value=value;target.bytes=bytes;target.touched=++serial;
       recordedPanelLeases.set(target,panelLease);
-      const selection=Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt});
-      const previousLease=recordedSelectionLease;recordedSelectionLease=lease;lease=null;
-      recordedSelection=selection;recordedSelectionRevision=Object.freeze({});clear();
+      // Match original App inspectRun: absent/foreign manifests change only the
+      // panel. Their exact recorded artifacts remain inspectable and exportable.
+      const appChanged=value.manifest?.workspaceId===lease.workspaceId;
+      const selection=appChanged?Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt}):null;
+      const previousLease=appChanged?recordedSelectionLease:null;
+      if(appChanged){recordedSelectionLease=lease;lease=null;recordedSelection=selection;}
+      recordedSelectionRevision=Object.freeze({});clear();
       // Reentrant subscribers can supersede this commit. Every subscriber reads
       // the same canonical state; a returned receipt is not a currency promise.
       let notificationError=null;
       try{previousPanelLease?.release();}catch(error){notificationError=error;}
       try{previousLease?.release();}catch(error){notificationError=error;}
-      for(const listener of [...target.listeners,...recordedSelectionListeners])try{listener();}catch(error){notificationError??=error;}
+      for(const listener of [...target.listeners,...(appChanged?recordedSelectionListeners:[])])try{listener();}catch(error){notificationError??=error;}
       sweep(target);
-      return Object.freeze({selection,receipt,notificationError});
+      return Object.freeze({selection,receipt,appChanged,notificationError});
     }});
   }
   return {

@@ -19,31 +19,31 @@ function sessionHandle(value,base,{current=base.current,retirementSignal=base.re
 
 export async function prepareOwnedSavedRunSession(row,workspace,options={}){
  const descriptor=readOwnedWorkspaceRun(row,workspace,options.scope);if(!descriptor)throw unavailable();
- return prepareSession(descriptor,{...options,recovered:false});
+ return prepareSession(descriptor,{...options,workspaceId:workspace.id,recovered:false});
 }
 export async function prepareOwnedPrivateWorkingRunSession(row,options={}){
  const descriptor=readOwnedPrivateWorkingRunCopy(row,options.scope);if(!descriptor)throw unavailable();
- return prepareSession(descriptor,{...options,recovered:false});
+ return prepareSession(descriptor,{...options,workspaceId:descriptor.workspaceId,recovered:false});
 }
 export async function prepareOwnedRecoveredRunSession(manifest,result,options={}){
  const descriptor=readOwnedRecoveredRunManifest(manifest,result,options.scope);if(!descriptor||!descriptor.field)throw unavailable();
- return prepareSession(descriptor,{...options,recovered:true});
+ return prepareSession(descriptor,{...options,workspaceId:descriptor.workspaceId,recovered:true});
 }
 export async function prepareOwnedHistoricalRunSession(row,state,workspace,historyIndex,options={}){
  const descriptor=readOwnedHistoricalRun(row,state,workspace,historyIndex,options.scope);if(!descriptor)throw unavailable();
- return prepareSession(descriptor,{...options,readOnly:options.readOnly??true,recovered:false});
+ return prepareSession(descriptor,{...options,workspaceId:workspace.id,readOnly:options.readOnly??true,recovered:false});
 }
 export async function prepareOwnedPrivateRunSession(manifest,result,options={}){
  const descriptor=readOwnedPrivateRunManifest(manifest,result,options.scope);if(!descriptor)throw unavailable();
- return prepareSession(descriptor,{...options,privateSource:true,recovered:false});
+ return prepareSession(descriptor,{...options,workspaceId:descriptor.workspaceId,privateSource:true,recovered:false});
 }
 export async function prepareOwnedPrivateAppPurposeSession(purpose,options={}){
  const descriptor=readOwnedPrivateRunAppPurpose(purpose,options.scope);if(!descriptor)throw unavailable();
- return prepareSession(descriptor,{...options,privateSource:true,recovered:false});
+ return prepareSession(descriptor,{...options,workspaceId:descriptor.workspaceId,privateSource:true,recovered:false});
 }
 
 // Internal construction only: callers cannot register a DTO as a funded source.
-async function prepareSession(descriptor,{scope,owner,isCurrent,signal,readOnly=false,recovered,privateSource=false}){
+async function prepareSession(descriptor,{scope,owner,workspaceId,isCurrent,signal,readOnly=false,recovered,privateSource=false}){
  if(typeof isCurrent!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original session owner and native signal required.');
  const controller=new AbortController();let source,ticket,pin,value,transferred=false;
  const stop=()=>{if(signal?.aborted||source?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);stop();
@@ -62,7 +62,7 @@ async function prepareSession(descriptor,{scope,owner,isCurrent,signal,readOnly=
   pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:256,keySlots:0}});
   let publicationFinished=false;
   const completePublication=()=>{if(publicationFinished)return;publicationFinished=true;finish(ticket);};
-  const base={value,scope,field:descriptor.field,counts:shape,units,current,retirementSignal:controller.signal,references:1,released:false,drop(){if(--base.references)return;base.released=true;base.value=null;value=null;const held=source;source=null;held.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);pin.release();held.release();}};
+  const base={value,scope,workspaceId,field:descriptor.field,counts:shape,units,current,retirementSignal:controller.signal,references:1,released:false,drop(){if(--base.references)return;base.released=true;base.value=null;value=null;const held=source;source=null;held.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);pin.release();held.release();}};
   // Keep construction scratch admitted until the ORIGINAL store publication
   // (including its soft-quota stringify/encode) has completed or was abandoned.
   descriptor=null;const output=sessionHandle(value,base,{completePublication});transferred=true;return output;
@@ -95,7 +95,7 @@ export function readOwnedRecordedSessionRun(value,scope){
   // metadata. Releasing its presentation cannot refund a queued consumer alias.
   base.references++;let ticket,pin,transferred=false;
   try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,base.retirementSignal]):base.retirementSignal);if(record.released||base.released||!base.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});let released=false,readerBase=base,bodies={manifest:base.value.manifest,result:base.value.result,input:base.value.input,resultInput:base.value.resultInput};
-   const output=freeze({get manifest(){return released?null:bodies.manifest;},get result(){return released?null:bodies.result;},kind:base.value.kind,field:base.field,get input(){return released?null:bodies.input;},get resultInput(){return released?null:bodies.resultInput;},counts:base.counts,retirementSignal:base.retirementSignal,isCurrent:()=>!released&&!readerBase.released&&readerBase.current(),release(){if(released)return;released=true;bodies=null;const heldBase=readerBase,heldPin=pin;readerBase=null;pin=null;heldPin.release();heldBase.drop();}});transferred=true;return output;
+   const output=freeze({get manifest(){return released?null:bodies.manifest;},get result(){return released?null:bodies.result;},kind:base.value.kind,workspaceId:base.workspaceId,field:base.field,get input(){return released?null:bodies.input;},get resultInput(){return released?null:bodies.resultInput;},counts:base.counts,retirementSignal:base.retirementSignal,isCurrent:()=>!released&&!readerBase.released&&readerBase.current(),release(){if(released)return;released=true;bodies=null;const heldBase=readerBase,heldPin=pin;readerBase=null;pin=null;heldPin.release();heldBase.drop();}});transferred=true;return output;
   }finally{finish(ticket);if(!transferred){pin?.release();base.drop();}}
  }});
 }

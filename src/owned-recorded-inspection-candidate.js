@@ -15,7 +15,7 @@ export async function prepareOwnedRecordedInspectionCandidate(value,{scope,signa
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  const current=()=>{if(controller.signal.aborted||source?.isCurrent()!==true)return false;let allowed=false;try{allowed=isCurrent()===true;}catch{}return allowed&&!controller.signal.aborted&&source.isCurrent();};
  try{
-  source=await descriptor.acquire({signal:controller.signal});descriptor=null;if(!['analyses','researchRuns'].includes(source.field))throw TypeError('Original recorded panel membership required.');source.retirementSignal.addEventListener('abort',stop,{once:true});if(source.retirementSignal.aborted)stop();
+  source=await descriptor.acquire({signal:controller.signal});descriptor=null;if(!['analyses','researchRuns'].includes(source.field)||typeof source.workspaceId!=='string'||!source.workspaceId)throw TypeError('Original recorded panel membership required.');source.retirementSignal.addEventListener('abort',stop,{once:true});if(source.retirementSignal.aborted)stop();
   const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:8});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,controller.signal);if(!current())throw abort();
   pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
   const token=freeze({}),record={value,scope,source,controller,phase:'pending',rootReleased:false,captured:false,panelCaptured:false,references:1,
@@ -24,7 +24,7 @@ export async function prepareOwnedRecordedInspectionCandidate(value,{scope,signa
    drop(){if(--record.references)return;record.phase='released';candidates.delete(token);record.value=null;value=null;record.source=null;descriptor=null;isCurrent=null;const held=source;source=null;held.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);controller.abort();pin.release();held.release();}};
   candidates.set(token,record);transferred=true;
   return freeze({token,isCurrent:()=>!record.rootReleased&&record.current(),release(){if(record.rootReleased)return;record.rootReleased=true;if(record.phase==='pending')controller.abort();record.drop();}});
- }finally{finish(ticket);if(!transferred){value=null;pin?.release();source?.retirementSignal.removeEventListener('abort',stop);source?.release();signal?.removeEventListener('abort',stop);}}
+ }finally{if(!transferred){value=null;descriptor=null;isCurrent=null;const held=source;source=null;held?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);pin?.release();held?.release();}finish(ticket);}
 }
 
 // Only the actual application field-store configuration receives this reader.
@@ -36,7 +36,7 @@ export function acquireOwnedRecordedInspectionCandidate(token){
 }
 function capturedLease(record,canCommit){
  let held=record;
- return freeze({get value(){return held?.current()?held.value:null;},actorId:record.scope.actorId,workspaceId:record.value.manifest?.workspaceId,field:record.source.field,
+ return freeze({get value(){return held?.current()?held.value:null;},actorId:record.scope.actorId,workspaceId:record.source.workspaceId,field:record.source.field,
   isCurrent:()=>held?.current()===true,commit(){return !!held&&canCommit&&held.commit();},
   capturePanel(){if(!held||!canCommit||held.phase!=='committed'||held.panelCaptured||!held.current())return null;held.panelCaptured=true;held.references++;return capturedLease(held,false);},
   release(){if(!held)return;const previous=held;held=null;previous.drop();}});
