@@ -45,7 +45,7 @@ async function fixture(run){
   const child=React.Children.toArray(label.props.children).find(element=>React.isValidElement(element)&&['input','select'].includes(element.props.tag));assert.ok(child);return child.props;
  };
  const button=name=>{const node=[...nodes].find(node=>node.tag==='button'&&text(node.props.children)===name);assert.ok(node,`button ${name}`);return node.props;};
- const change=(name,value)=>act(async()=>field(name).onChange({target:{value,checked:value}}));
+ const change=(name,value)=>act(async()=>field(name).onChange({target:{value:String(value),checked:value}}));
  const click=name=>act(async()=>button(name).onClick());
  const close=async()=>{if(!closed){closed=true;await act(async()=>root.unmount());}};
  try{
