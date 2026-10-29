@@ -129,8 +129,8 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed platform-specific context-menu admission and framing legend only;
 // original Canvas registration/loss callbacks remain unchanged.
 // Reviewed guide draft owner/currentness props only; original Canvas lifetime unchanged.
-// Reviewed document creation publicationOwner injection; original Canvas lifetime unchanged.
-for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'8399ee3a79371ad12d886abc3c484517d578d2ff'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed document creation publicationOwner/readSavedWorkspace injections; original Canvas lifetime unchanged.
+for(const [source,pin]of[[sceneSource,'54fda3bbf4f1d425d7c038992774d759275ef2ea'],[appSource,'d9a15c3a1aa5f9e4f233890386144fe125e8fa61'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

@@ -1,0 +1,28 @@
+Root track import integration, 2026-10-28
+
+Integrated b2e55ef9 as 8e5365c1. Retained full saved-region copy path and
+copySavedAnnotationRegion command/argument while adding readSavedWorkspace.
+Merged test imports retain both createNavigationViewTiming and the new original
+import route fixture; original current VIEW/navigation assertions remain.
+
+Native tracks-v1 ACK body is funded before reading; original server revision
+checks, imported batch creation, durable-save barrier and complete workspace
+response remain. Actual current publication requires the original source and
+generation. A stale presentation can retain a funded canonical workspace without
+granting scientific READ/track/overview/typed-parent source authority.
+Late ACKs cannot overwrite a newer canonical revision or same-revision newer
+workspace. Ambiguous older metadata triggers the original saved reader only
+after releasing the ACK borrow, preserving the original deadline and avoiding
+concurrent full-body retention deadlock. No arbitrary DTO certification added.
+
+16-file root source/transport/auth/archive/saved-region/document cohort:
+268 PASS, 0 fail/cancel/skip/todo, 2535.0939 ms.
+D:/BioLens-Verification-Archive/audits/v5-track-import-root-20261028.txt
+
+Reviewed App delta is only readSavedWorkspace injection into document factory.
+App source pin d9a15c3a1aa5f9e4f233890386144fe125e8fa61; other pins unchanged.
+Original canvas lifecycle test: 6 PASS, 0 fail/cancel/skip/todo, 2600.2261 ms.
+
+This is focused Node evidence. Current native-browser/full-suite performance,
+classifier reliability, remaining origins/drafts and original V5 acceptance
+gates remain open. Earlier production build predates this track-import change.
