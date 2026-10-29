@@ -585,7 +585,7 @@ async function sequencing(input) {
     sampleCount:chosen.length,
     coverage:Object.fromEntries(requested.reduce((byId,c)=>{const previous=byId.get(c.id);byId.set(c.id,{required:previous?Math.max(number(previous.required),number(c.minimum)):c.minimum,actual:previous?.actual??chosen.reduce((sum,o)=>sum+(supplied(o.expectedCoverage,c.id)??0),0)});return byId;},new Map())),
     assumptions:
-      "Quality = 1 − exp(−depth / qualityScale); information is weighted incremental variant quality. Related pairs above the threshold cannot both be chosen. minSamples/maxSamples bound sample count. requiredCoverage (or coverage) maps variant IDs to minimum expected observations, summing presence probability × quality over selected individuals; an array of {variant,minCoverage} or targets {id,coverage} is also accepted. Coverage is expected, not guaranteed realized coverage.",
+      "Quality = 1 − exp(−depth / qualityScale); information is weighted incremental variant quality. Related pairs at or above the threshold cannot both be chosen. minSamples/maxSamples bound sample count. requiredCoverage (or coverage) maps variant IDs to minimum expected observations, summing presence probability × quality over selected individuals; an array of {variant,minCoverage} or targets {id,coverage} is also accepted. Coverage is expected, not guaranteed realized coverage.",
   };
 }
 async function variants(input) {
