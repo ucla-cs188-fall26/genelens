@@ -10,15 +10,15 @@ const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assi
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 
-export function prepareOwnedSavedRunSession(row,workspace,options={}){
+export async function prepareOwnedSavedRunSession(row,workspace,options={}){
  const descriptor=readOwnedWorkspaceRun(row,workspace,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,recovered:false});
 }
-export function prepareOwnedRecoveredRunSession(manifest,result,options={}){
+export async function prepareOwnedRecoveredRunSession(manifest,result,options={}){
  const descriptor=readOwnedRecoveredRunManifest(manifest,result,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,recovered:true});
 }
-export function prepareOwnedHistoricalRunSession(row,state,workspace,historyIndex,options={}){
+export async function prepareOwnedHistoricalRunSession(row,state,workspace,historyIndex,options={}){
  const descriptor=readOwnedHistoricalRun(row,state,workspace,historyIndex,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,readOnly:options.readOnly??true,recovered:false});
 }
@@ -51,3 +51,4 @@ async function prepareSession(descriptor,{scope,owner,isCurrent,signal,readOnly=
 }
 
 export function isOwnedRecordedRunSession(value,scope){const record=value&&typeof value==='object'?sessions.get(value):null;return !!record&&!record.released&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current();}
+
