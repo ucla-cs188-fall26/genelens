@@ -62,7 +62,7 @@ export function update(identity,change){
   if(new TextEncoder().encode(JSON.stringify(updated)).length>JOURNAL_LIMITS.bytes)throw new Error('Local recovery storage is full; the pending operation is preserved.');
   storage().setItem(key,JSON.stringify(entry));publishRecoveryJournalChange(entry.request);return entry;
 }
-async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatchers={}}){
+async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatchers={},releaseResponse}){
   if(!workspaceId||!userId||typeof send!=='function')throw new Error('Recovery replay needs a user, workspace and send function.');
   let acknowledged=0;
   const capturedKeys=new Set(list({workspaceId,userId}).map(entry=>entry.key));
@@ -100,8 +100,9 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
     }
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
     if(entry.status==='rejected')return {status:'pending',retryable:false,acknowledged,entry,error:entry.error};
+    let response;
     try{
-      const response=await dispatchRecoveryOperation(entry.request,()=>dispatch(structuredClone(entry.request)));
+      response=await dispatchRecoveryOperation(entry.request,()=>dispatch(structuredClone(entry.request)));
       if(response?.conflict||response?.status==='conflict'){
         const conflict=update(entry.request,{status:'conflict',error:response.error||'Document conflict',conflict:response.conflict||response});
         return {status:'conflict',acknowledged,entry:conflict};
@@ -113,12 +114,13 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
       // intent/dependency dispatch additionally verifies its exact ACK identity.
       remove(entry.request);acknowledged++;
     }catch(error){
+      response=error;
       if(error.status===409||error.conflict){const conflict=update(entry.request,{status:'conflict',error:error.message,conflict:error.conflict||{reason:error.message}});return {status:'conflict',acknowledged,entry:conflict};}
       const retryable=retryableRecoveryError(error);
       const permanent=Number.isInteger(error.status)&&error.status>=400&&error.status<500&&!retryable;
       const retained=update(entry.request,{status:permanent?'rejected':'queued',error:error.message});
       return {status:'pending',acknowledged,error:error.message,retryable,entry:retained};
-    }
+    }finally{try{releaseResponse?.(response);}catch{/* Cleanup cannot rewrite the original receipt/status. */}response=null;}
   }
   // A caller can join this drain after its entry snapshot was captured. Do not
   // report full recovery when a newer operation is still awaiting delivery.

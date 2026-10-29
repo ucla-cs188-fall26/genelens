@@ -4,7 +4,7 @@ import * as recoveryJournal from './recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
 import {createRecoveryRetryController} from '../shared/recovery-retry-controller.js';
 
-export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,readUndoDispatchers=()=>undefined,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration}){
+export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,readUndoDispatchers=()=>undefined,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration,publicationOwner,readFollowing}){
   const committedUndoReader=useRef(null);
   useLayoutEffect(()=>{
     const reader={read:readUndoDispatchers};committedUndoReader.current=reader;
@@ -20,8 +20,11 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
       try {
         setRecoveryCount(recoveryJournal.list(identity).length,identity);
         if (!canRun()) return {status:'paused'};
-        const replayOptions={ ...identity, dispatchers:committedUndoReader.current?.read(), shouldContinue:canRun, send: async request => {
-          const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
+        const replayOptions={ ...identity, releaseResponse:response=>{if(response?.workspace)publicationOwner?.releaseDocumentResponse(response.workspace);}, dispatchers:committedUndoReader.current?.read(), shouldContinue:canRun, send: async request => {
+          const current=workRef.current,generation=loadGeneration?.current,body={id:request.id,revision:request.revision,type:request.type,payload:request.payload};
+          const funding=()=>statusIdentity.current?.userId===identity.userId&&request.userId===identity.userId&&request.workspaceId===identity.workspaceId;
+          if(publicationOwner&&!funding())throw new DOMException('Original recovery account retired.','AbortError');
+          const response=publicationOwner?await publicationOwner.readRecoveryOperation(current,body,{isCurrent:funding,canPublish:()=>canRun()&&workRef.current===current&&loadGeneration?.current===generation,readFollowing}):await api(`/workspaces/${request.workspaceId}/events`,body);
           // Pausing cancels future dispatch, not an already-sent acknowledgment.
           if (workRef.current?.id === request.workspaceId && statusIdentity.current?.userId === identity.userId && response.workspace?.revision >= workRef.current.revision) accept(response.workspace);
           return response;
@@ -39,7 +42,7 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
             const readGeneration=loadGeneration?.current;
             if(readSavedWorkspace)await readSavedWorkspace({...identity,generation:readGeneration,isCurrent:currentOwner,reason:'conflict-inventory'});
             else {
-              const refreshed=await api(`/workspaces/${identity.workspaceId}`);
+              const refreshed=publicationOwner?await publicationOwner.read(`/workspaces/${identity.workspaceId}`,{isCurrent:currentOwner}):await api(`/workspaces/${identity.workspaceId}`);
               if(currentOwner()&&refreshed.revision>=workRef.current.revision)accept(refreshed);
             }
             if(currentOwner()&&(!loadGeneration||loadGeneration.current===readGeneration))setNotice("Recovered operations need conflict review. The original proposals remain saved locally.");

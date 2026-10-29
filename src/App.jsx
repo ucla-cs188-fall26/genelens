@@ -539,7 +539,7 @@ export default function App() {
     const current=workRef.current,actor=statusIdentity.current?.userId;
     return !!current&&!!actor&&committedDraftAcceptance.current?.historyIndex===null&&navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');
   }
-  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,readUndoDispatchers:()=>retainedUndo.readDispatchers(),workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration});
+  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,readUndoDispatchers:()=>retainedUndo.readDispatchers(),workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration,publicationOwner,readFollowing:()=>followingRef.current});
   const scientificDestinationEpoch=useRef(0),scientificDestinationLatest=useRef(null),[scientificDestinationRequest,setScientificDestinationRequest]=useState(null),scientificTaskPanelLatest=useRef(null),[scientificTaskPanel,setScientificTaskPanel]=useState(null);
   const scientificTaskOwner=useMemo(()=>({}),[user?.id,work?.id,historyIndex,authIdentity.current,loadGeneration.current]);
   const historyPresentationOwner=useMemo(()=>({}),[authIdentity.current,user?.id,work?.id,loadGeneration.current]);
