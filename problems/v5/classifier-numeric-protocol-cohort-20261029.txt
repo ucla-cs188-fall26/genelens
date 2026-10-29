@@ -1,0 +1,156 @@
+TAP version 13
+# Subtest: import observer retains bounded copied package timings across every split and CRLF
+ok 1 - import observer retains bounded copied package timings across every split and CRLF
+  ---
+  duration_ms: 4.7128
+  type: 'test'
+  ...
+# Subtest: import observer rejects invalid timings/paths and caps records/oversize lines without retaining private data
+ok 2 - import observer rejects invalid timings/paths and caps records/oversize lines without retaining private data
+  ---
+  duration_ms: 28.3083
+  type: 'test'
+  ...
+# BIOLENS_CLASSIFIER_IMPORT_OBSERVATION {"observed":1,"invalid":0,"overflow":false,"slowest":[{"module":"sklearn","selfUs":3,"cumulativeUs":9}]}
+# Subtest: actual default adapter args/result/input/deadline unchanged; opt-in adds only importtime
+ok 3 - actual default adapter args/result/input/deadline unchanged; opt-in adds only importtime
+  ---
+  duration_ms: 1.575
+  type: 'test'
+  ...
+# Subtest: actual opt-in timeout attaches sanitized import metadata only AFTER original owned cleanup
+ok 4 - actual opt-in timeout attaches sanitized import metadata only AFTER original owned cleanup
+  ---
+  duration_ms: 0.7602
+  type: 'test'
+  ...
+# Subtest: numeric phase capture separates exact dependency artifact NPZ and validation stages with bounded copies
+ok 5 - numeric phase capture separates exact dependency artifact NPZ and validation stages with bounded copies
+  ---
+  duration_ms: 1.7652
+  type: 'test'
+  ...
+# Subtest: numeric capture rejects extra data order invalid clocks and overlong lines without retaining values
+ok 6 - numeric capture rejects extra data order invalid clocks and overlong lines without retaining values
+  ---
+  duration_ms: 1.7342
+  type: 'test'
+  ...
+# Subtest: actual Python numeric diagnostic protocol is bounded optional and source files compile without numeric imports
+ok 7 - actual Python numeric diagnostic protocol is bounded optional and source files compile without numeric imports
+  ---
+  duration_ms: 257.1854
+  type: 'test'
+  ...
+# Subtest: bounded singleton cleanup waits for exit, not stop issuance, and removes listeners
+ok 8 - bounded singleton cleanup waits for exit, not stop issuance, and removes listeners
+  ---
+  duration_ms: 1.6207
+  type: 'test'
+  ...
+# Subtest: bounded cleanup observes synchronous exit and reports finite unconfirmed failure
+ok 9 - bounded cleanup observes synchronous exit and reports finite unconfirmed failure
+  ---
+  duration_ms: 0.574
+  type: 'test'
+  ...
+# Subtest: bounded cleanup preserves stop error and does not stop another owned child
+ok 10 - bounded cleanup preserves stop error and does not stop another owned child
+  ---
+  duration_ms: 0.2442
+  type: 'test'
+  ...
+# Subtest: cleanup deadline also bounds hung stop command and keeps exit scope explicit
+ok 11 - cleanup deadline also bounds hung stop command and keeps exit scope explicit
+  ---
+  duration_ms: 0.5704
+  type: 'test'
+  ...
+# Subtest: actual classifier timeout retains original cause but cannot settle before owned exit
+ok 12 - actual classifier timeout retains original cause but cannot settle before owned exit
+  ---
+  duration_ms: 1.4165
+  type: 'test'
+  ...
+# Subtest: actual classifier timeout reports bounded cleanup unconfirmed and overflow shares barrier
+ok 13 - actual classifier timeout reports bounded cleanup unconfirmed and overflow shares barrier
+  ---
+  duration_ms: 1.4197
+  type: 'test'
+  ...
+# Subtest: actual classifier cleanup error preserves original timeout and late close cannot resolve success
+ok 14 - actual classifier cleanup error preserves original timeout and late close cannot resolve success
+  ---
+  duration_ms: 0.753
+  type: 'test'
+  ...
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"timeout","pid":123,"host":[{"event":"spawn-issued","elapsedMs":0.02009999999999934},{"event":"first-verified-stage","elapsedMs":0.8879000000000019},{"event":"timeout-fired","elapsedMs":0.9830000000000041},{"event":"process-close","elapsedMs":1.2982000000000014},{"event":"cleanup-confirmed","elapsedMs":1.3085999999999984}],"stages":[{"stage":"startup","elapsedMs":0},{"stage":"stdin-begin","elapsedMs":1},{"stage":"stdin-end","elapsedMs":2}],"stageInvalid":false,"stageOverflow":false,"numeric":{"records":[],"last":null,"invalid":false,"overflow":false,"complete":false},"stack":[]}
+# BIOLENS_CLASSIFIER_STAGE_OBSERVATION {"stage":"startup","elapsedMs":0}
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"completed","pid":123,"host":[{"event":"spawn-issued","elapsedMs":0.0024999999999977263},{"event":"first-verified-stage","elapsedMs":0.04339999999999833},{"event":"process-close","elapsedMs":0.0677999999999983}],"stages":[{"stage":"startup","elapsedMs":0}],"stageInvalid":false,"stageOverflow":false,"numeric":{"records":[],"last":null,"invalid":false,"overflow":false,"complete":false},"stack":[]}
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"failed","pid":123,"host":[{"event":"spawn-issued","elapsedMs":0.0018999999999991246},{"event":"first-verified-stage","elapsedMs":0.0438000000000045},{"event":"process-close","elapsedMs":0.04690000000000083}],"stages":[{"stage":"startup","elapsedMs":0}],"stageInvalid":false,"stageOverflow":false,"numeric":{"records":[],"last":null,"invalid":false,"overflow":false,"complete":false},"stack":[]}
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"timeout","pid":123,"host":[{"event":"spawn-issued","elapsedMs":0.0031999999999996476},{"event":"first-verified-stage","elapsedMs":0.033799999999999386},{"event":"timeout-fired","elapsedMs":0.056999999999995055},{"event":"process-close","elapsedMs":0.11090000000000089},{"event":"cleanup-confirmed","elapsedMs":0.18439999999999657}],"stages":[{"stage":"startup","elapsedMs":0}],"stageInvalid":true,"stageOverflow":false,"numeric":{"records":[],"last":null,"invalid":false,"overflow":false,"complete":false},"stack":[]}
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"timeout","pid":123,"host":[{"event":"spawn-issued","elapsedMs":0.0011999999999972033},{"event":"first-verified-stage","elapsedMs":0.05519999999999925},{"event":"timeout-fired","elapsedMs":0.1389999999999958},{"event":"process-close","elapsedMs":0.2342999999999975},{"event":"cleanup-confirmed","elapsedMs":0.24259999999999593}],"stages":[{"stage":"startup","elapsedMs":0}],"stageInvalid":false,"stageOverflow":false,"numeric":{"records":[],"last":null,"invalid":false,"overflow":false,"complete":false},"stack":[{"file":"numeric-predictor.py","line":28,"function":"load_numeric_model"},{"file":"api.py","line":31,"function":"<module>","module":"pandas/io/api.py","origin":"site-packages"}]}
+# BIOLENS_CLASSIFIER_PHASE_OBSERVATION {"outcome":"timeout","pid":123,"host":[{"event":"spawn-issued","elapsedMs":0.0009999999999976694},{"event":"first-verified-stage","elapsedMs":0.1869999999999976},{"event":"timeout-fired","elapsedMs":0.20190000000000197},{"event":"process-close","elapsedMs":0.28359999999999985},{"event":"cleanup-confirmed","elapsedMs":0.2892999999999972}],"stages":[{"stage":"startup","elapsedMs":0}],"stageInvalid":false,"stageOverflow":false,"numeric":{"records":[],"last":null,"invalid":false,"overflow":false,"complete":false},"stack":[{"file":"<frozen importlib._bootstrap_external>","line":1,"function":"get_code"},{"file":"<frozen importlib._bootstrap_external>","line":2,"function":"get_code"},{"file":"<frozen importlib._bootstrap_external>","line":3,"function":"get_code"},{"file":"<frozen importlib._bootstrap_external>","line":4,"function":"get_code"},{"file":"<frozen importlib._bootstrap_external>","line":5,"function":"get_code"},{"file":"<frozen importlib._bootstrap_external>","line":6,"function":"get_code"},{"file":"<frozen importlib._bootstrap_external>","line":7,"function":"get_code"},{"file":"numeric-predictor.py","line":28,"function":"load_numeric_model","omittedBefore":3}]}
+# Subtest: default adapter keeps exact stdout result/input and30s deadline without diagnostic allocation
+ok 15 - default adapter keeps exact stdout result/input and30s deadline without diagnostic allocation
+  ---
+  duration_ms: 2.3496
+  type: 'test'
+  ...
+# Subtest: opt-in parser accepts only bounded ordered monotonic stage-only records and preserves ordinary stderr tail
+ok 16 - opt-in parser accepts only bounded ordered monotonic stage-only records and preserves ordinary stderr tail
+  ---
+  duration_ms: 2.2639
+  type: 'test'
+  ...
+# Subtest: opt-in timeout reports only last verified stage after exact owned cleanup, never extends inference deadline
+ok 17 - opt-in timeout reports only last verified stage after exact owned cleanup, never extends inference deadline
+  ---
+  duration_ms: 3.1894
+  type: 'test'
+  ...
+# Subtest: opt-in preserves exact scientific stdout and ordinary error while malformed stage cannot become timeout provenance
+ok 18 - opt-in preserves exact scientific stdout and ordinary error while malformed stage cannot become timeout provenance
+  ---
+  duration_ms: 1.0152
+  type: 'test'
+  ...
+# Subtest: opt-in Python watchdog frames are bounded metadata copies without parent path or locals
+ok 19 - opt-in Python watchdog frames are bounded metadata copies without parent path or locals
+  ---
+  duration_ms: 0.7088
+  type: 'test'
+  ...
+# Subtest: diagnostic timeout includes only sanitized observed Python frames after original owned cleanup
+ok 20 - diagnostic timeout includes only sanitized observed Python frames after original owned cleanup
+  ---
+  duration_ms: 0.6641
+  type: 'test'
+  ...
+# Subtest: all-frozen timeout head delivers one later script context with explicit observed gap after owned cleanup
+ok 21 - all-frozen timeout head delivers one later script context with explicit observed gap after owned cleanup
+  ---
+  duration_ms: 0.6509
+  type: 'test'
+  ...
+# Subtest: opt-in adapter emits all verified phases and host startup offsets only after exact owned close
+ok 22 - opt-in adapter emits all verified phases and host startup offsets only after exact owned close
+  ---
+  duration_ms: 0.463
+  type: 'test'
+  ...
+# Subtest: timeout freezes numeric and outer phase evidence before owned cleanup
+ok 23 - timeout freezes numeric and outer phase evidence before owned cleanup
+  ---
+  duration_ms: 0.5789
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 375.0219

@@ -1,3 +1,4 @@
+import {createClassifierNumericCapture} from '../server/classifier-numeric-diagnostic.js';
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
@@ -19,8 +20,8 @@ function fixture(enabled){
  const timers=new Map(),stops=[],spawns=[];let serial=0;
  const child=Object.assign(new EventEmitter(),{pid:31,exitCode:null,signalCode:null,stdout:new EventEmitter(),stderr:new EventEmitter(),stdin:Object.assign(new EventEmitter(),{end(value){this.value=value;}})});
  const start=source.indexOf(' return new Promise((resolve,reject)=>{',source.indexOf('const operation=execute||')),end=source.indexOf('\n });});',start);assert.ok(start>0&&end>start);
- const run=Function('spawn','trackPython','stopPython','stopOwnedPythonWithDeadline','setTimeout','clearTimeout','runtime','script','directory','body','process','createClassifierStageCapture','createClassifierImportCapture',source.slice(start,end)+'\n });');
- const body={dosages:[0,1,2],model:{id:'same-model'}},task=run((...args)=>{spawns.push(args);return child;},c=>c,async c=>stops.push(c),stopOwnedPythonWithDeadline,(fn,ms)=>{const id=++serial;timers.set(id,{fn,ms});return id;},id=>timers.delete(id),{exe:'same-python',args:['original-arg']},'same-script','same-dir',body,{env:enabled?{BIOLENS_CLASSIFIER_IMPORT_DIAGNOSTIC:'1'}:{}},()=>assert.fail('stage flag disabled'),createClassifierImportCapture);
+ const run=Function('spawn','trackPython','stopPython','stopOwnedPythonWithDeadline','setTimeout','clearTimeout','runtime','script','directory','body','process','createClassifierStageCapture','createClassifierImportCapture','createClassifierNumericCapture',source.slice(start,end)+'\n });');
+ const body={dosages:[0,1,2],model:{id:'same-model'}},task=run((...args)=>{spawns.push(args);return child;},c=>c,async c=>stops.push(c),stopOwnedPythonWithDeadline,(fn,ms)=>{const id=++serial;timers.set(id,{fn,ms});return id;},id=>timers.delete(id),{exe:'same-python',args:['original-arg']},'same-script','same-dir',body,{env:enabled?{BIOLENS_CLASSIFIER_IMPORT_DIAGNOSTIC:'1'}:{}},()=>assert.fail('stage flag disabled'),createClassifierImportCapture,createClassifierNumericCapture);
  const close=()=>{child.exitCode=0;child.emit('exit',0);child.emit('close',0);};return {child,task,timers,stops,spawns,body,close};
 }
 test('actual default adapter args/result/input/deadline unchanged; opt-in adds only importtime',async()=>{

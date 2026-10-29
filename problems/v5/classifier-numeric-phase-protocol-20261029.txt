@@ -1,0 +1,41 @@
+Classifier opt-in numeric phases - bounded diagnostic protocol,2026-10-29
+Source db0a2f4e (root1175bd1b), base1266d95b. Original full146 timeout remains
+failed; these protocol tests do not identify a runtime bottleneck or prove a fix.
+
+Original outer13-stage protocol and original timeout/error last-stage +sanitized
+stack remain unchanged. Existing STAGE_DIAGNOSTIC=1 additionally enables separate
+12-stage NUMERIC protocol: numpy begin/end,sklearn begin/end,libsvm begin/end,
+artifact begin/end (read/hash/ZIP bound),npz begin/end,validation begin/end.
+Original array-load phase spans ALL these operations; it is not model-I/O-only.
+Numeric observer is installed by the trusted original launcher only, never request
+JSON. Diagnostic0 executes identical scientific operations and emits no phase log.
+No deps/runtime/model arrays/math/marker order/validation evidence changes.
+
+Parent opt-in PHASE_OBSERVATION contains bounded full outer+numeric records,
+owned PID, spawn-issued/spawned/first-verified-stage/process-close/timeout-fired/
+cleanup-confirmed monotonic offsets, and existing sanitized stack. No source,
+input/sample/dosage/model values or installation paths are logged. Numeric
+snapshot is frozen when original30s timer fires, before original owned cleanup;
+observations during cleanup cannot be attributed to inference before deadline.
+Original30s timer and cleanup deadlines unchanged. No prewarm/import substitution.
+
+Python clocks have independent small origins for outer and numeric protocols;
+use within-protocol phase differences. Parent receipt offsets include process
+startup/stdio/eventloop scheduling, not isolated CPU time. Importtime remains a
+separate optional more-perturbing diagnostic and is OFF for the planned first run.
+
+Source tests retain all original assertions. Two extracted adapter fixtures now
+receive the real new diagnostic factory; no source patch accompanies this followup.
+New stdlib-only actual selected Python test checks12ordered fixedlabels/bounds,
+no diagnostic0 clock access, observer-sink failure isolation, exclusion of unknown
+label text and compile of all3actual Python sources WITHOUT numpy/sklearn/scipy
+imports. Unknown helper labels are ignored (original helper semantics), not
+scientific failure; one initial test expectation of terminal invalidation was
+corrected to that existing contract. It was not product failure or timing evidence.
+
+Selected original .venv Python explicit in isolated worktree; no dependency import
+or inference done. Five protocol/import/cleanup/mock-adapter files23PASS0FAIL/no
+skip/cancel/todo375.0219ms. Raw UTF8 receipt classifier-numeric-protocol-cohort-
+20261029.txt. Earlier newprotocol module-missing RED86.591ms, first11parser/mock
+PASS188.3375ms. These are controlled-boundary tests, NOT actual process/model
+phase evidence. Actual originalfullVCF pipeline phase-only run waits UI lease.
