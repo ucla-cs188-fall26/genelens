@@ -220,7 +220,9 @@
   overflow-y: auto; overscroll-behavior: contain; box-shadow: -10px 0 35px #0007;
   /* Leave the focused field and its label below the sticky close control. */
   scroll-padding-block-start: 96px;
+  scroll-padding-block-end: 32px;
 }
+.studio-app .tool-drawer :is(input,select,textarea) { scroll-margin-block: 16px; }
 .studio-app .tool-drawer-close { position: sticky; top: 0; z-index: 4; background: #454a54; margin-bottom: 12px; min-height: 44px; }
 .studio-app .tool-drawer .studio-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .studio-app .editor-panel, .studio-app .history-panel {
