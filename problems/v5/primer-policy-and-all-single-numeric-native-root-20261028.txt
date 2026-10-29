@@ -1,0 +1,37 @@
+Root native numeric verification, 2026-10-28 local
+
+Current production runtime a4688189, same as passing full141. Fresh build27.15s,
+existing chunk-size warning; intervening root changes only documentation/authors.
+D:/BioLens-Verification-Archive/audits/v5-primer-policy-build-root-20261028.txt
+
+New root v5-primer-policy-numeric.spec.js:6PASS16584.187ms,0unexpected/skip/flaky.
+Both layouts, primer+PCR valid step5->7 publishes immediately without Enter;
+invalid '-' leaves committed raw JSON unchanged, Ctrl+Escape leaves local raw,
+plainEscape restores7. Original unknown hugeinteger+duplicatekey bytes retained.
+Manual local policy in each layout preserves empty maxjobs and partial expiry,
+restores with Escape; automatic checkbox displays fixed1 while retaining manual7
+but is NEVER armed. Direct Authorize without Enter uses visible8 and2.5hours in
+actual POST, maxConcurrent1, no mode/confirmAutomatic. Actual ledger one accepted
+manual policy and zero runs; zero optimizer POSTs/pageerrors throughout.
+D:/BioLens-Verification-Archive/audits/v5-primer-policy-numeric-native-20261028-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-primer-policy-numeric-native-20261028-a.log
+
+Reviewed author d3f8fc17->2034e9d6 extends ONLY cases4->10 (both layouts20),
+preserving original eight case bodies/assertions. Exact remaining single cells:
+guide target coverage/off-target, metabolic constraint RHS/coefficient,
+sequencing objective weight/original coverage occurrence. Original requiredCoverage
+precedence/inactive aliases/additive declarations remain byte-exact outside target.
+Same runtime/build,20PASS36655.28ms,0unexpected/skip/flaky. All ten specialized
+single-value types individually prove invalid retention, Enter/Escape/modifier
+behavior, intended scalar-only JSON edit, hugeinteger/duplicate-key preservation,
+zero optimizer POSTs/pageerrors. Guide disclosure opened via actual summary.
+D:/BioLens-Verification-Archive/audits/v5-specialized-all-numeric-native-20261028-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-specialized-all-numeric-native-20261028-a.log
+
+Both runs real production server3111/nativeGPU1/selected .venv Python,1worker,
+0retry,original120s case/20s assertion deadlines,diagnostics/preload0.
+Qualified V5.98/99/100 and finite map retain earlier failed authors and source
+scope. No new scientific model, provider job, server limit or automatic execution.
+This is NOT grouped/structural/every-app-control, all-role/scientific, physical
+IME/Mac/AT/human/resource/performance closure. Those finite original V5 gates stay
+open, alongside remaining response origins and run/session/geometry ownership.
