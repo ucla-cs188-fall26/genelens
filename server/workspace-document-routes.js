@@ -1,3 +1,4 @@
+import {sendWorkspaceJSON} from './workspace-json-publication.js';
 import crypto from 'node:crypto';
 import {savedAnnotationRegionCopyRequest,savedAnnotationRegionCopyState} from './saved-annotation-region-copy.js';
 import {isDeepStrictEqual} from 'node:util';
@@ -22,7 +23,7 @@ app.post("/api/workspaces", authorize, async (req, res) => {
   const w = newWorkspace(req.auth.user, name || "Untitled genome");
   const ack=captureWorkspaceAck(w,data);
   await save({ workspaceIds: [w.id] });
-  res.status(201).json(ack);
+  if(req.headers?.['x-biolens-owned-source']==='birth-v1')sendWorkspaceJSON(res.status(201),ack);else res.status(201).json(ack);
 });
 app.get("/api/workspaces/:id", authorize, (req, res) =>
   durableReads.detail(req,res),
@@ -46,10 +47,10 @@ app.post("/api/join", authorize, limited, async (req, res) => {
   const w = Object.values(getDatabase().workspaces).find(
     (w) => w.invite && w.invite === req.body.invite,
   );
-  if (!w)
-    return res
-      .status(404)
-      .json({ error: "Invitation is invalid or was replaced." });
+  if (!w) {
+    res.status(404);const error={error:"Invitation is invalid or was replaced."};
+    return req.headers?.['x-biolens-owned-source']==='birth-v1'?sendWorkspaceJSON(res,error):res.json(error);
+  }
   if (!w.members.includes(req.auth.userId)) { w.members.push(req.auth.userId); w.roles = { ...(w.roles || {}), [req.auth.userId]: w.inviteRole || "editor" }; }
   const ack=captureWorkspaceAck(w,data),members=structuredClone(publicWorkspaceMembers(w,id=>getDatabase().users[id],publicUser));
   await save({ workspaceIds: [w.id] });
@@ -57,7 +58,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
     type: "members",
     members,
   });
-  res.json(ack);
+  if(req.headers?.['x-biolens-owned-source']==='birth-v1')sendWorkspaceJSON(res,ack);else res.json(ack);
 });
 }
 

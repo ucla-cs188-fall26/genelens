@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {initialState} from '../shared/model.js';
+import {installWorkspaceCollectionRoutes} from '../server/workspace-document-routes.js';
+import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {readOwnedWorkspaceTrack} from '../src/owned-workspace-publication.js';
+
+test('actual birth route emits native full-body census after durable save',async()=>{
+ const routes=[],saved={id:'native-id',members:['u']};let release;const barrier=new Promise(resolve=>release=resolve);
+ installWorkspaceCollectionRoutes({get(){},post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},newWorkspace:()=>saved,data:w=>w,save:()=>barrier});
+ const res=serializedWorkspaceResponse({status(){return this;},json(value){this.wireBody=JSON.stringify(value);return this;}}),pending=routes.find(r=>r.path==='/api/workspaces').handlers.at(-1)({auth:{user:{}},body:{name:'New'},headers:{'x-biolens-owned-source':'birth-v1'}},res);
+ assert.equal(res.wireBody,undefined);release();await pending;assert.ok(res.headers.get('x-biolens-workspace-shape'),'actual original birth response requires its exact body census');
+});
+
+for(const kind of ['create','join'])test('original '+kind+' POST funds unknown native identity before body and publishes full source',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:null},loadRef={current:1},controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence,schedule:()=>Promise.resolve(),workQuantum:31}),original=globalThis.fetch,routes=[];
+ const state=initialState();state.tracks=[{id:'native',features:Array.from({length:5001},(_,i)=>({id:'f'+i,unknown:{hash:'FULL_'+i}}))}];
+ const saved={id:'server-generated-id',owner:kind==='create'?'u':'owner',members:kind==='create'?['u']:['owner'],roles:kind==='create'?{u:'owner'}:{owner:'owner'},invite:'secret',inviteRole:'viewer',initial:structuredClone(state),state,events:[],revision:0,unknown:{hash:'ENTIRE_NATIVE_WORKSPACE'}};
+ let releaseSave,saving,requests=0,response;const savingStarted=new Promise(resolve=>saving=resolve),saveBarrier=new Promise(resolve=>releaseSave=resolve);
+ installWorkspaceCollectionRoutes({get(){},post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},limited(){},newWorkspace:()=>saved,data:w=>w,save:async()=>{saving();await saveBarrier;},getDatabase:()=>({workspaces:{[saved.id]:saved},users:{owner:{id:'owner'},u:{id:'u'}}}),publicUser:u=>u,broadcast(){},durableReads:{}});
+ controller.bindGovernor(governor);
+ try{
+  globalThis.fetch=async(url,options)=>{requests++;assert.equal(governor.diagnostics().used.readers,1);assert.equal(options.headers['X-BioLens-Owned-Source'],'birth-v1');const route=routes.find(r=>'/api'+(kind==='create'?'/workspaces':'/join')===r.path);assert.equal(url,route.path);const req={auth:{userId:'u',user:{id:'u'}},body:JSON.parse(options.body),headers:{'x-biolens-owned-source':options.headers['X-BioLens-Owned-Source']}},res=serializedWorkspaceResponse({statusCode:200,status(code){this.statusCode=code;return this;},json(value){this.wireBody=JSON.stringify(value);return this;}});await route.handlers.at(-1)(req,res);response=new Response(res.wireBody,{status:res.statusCode,headers:Object.fromEntries(res.headers)});return response;};
+  const request=kind==='create'?{name:'New'}:{invite:'secret'},pending=controller.readBirth(kind,request,{isCurrent:()=>true});await savingStarted;assert.equal(response,undefined,'save barrier precedes original native response');releaseSave();const born=await pending;
+  assert.equal(requests,1);assert.equal(born.id,saved.id);assert.equal(born.state.tracks[0].features.length,5001);assert.equal(born.state.tracks[0].features[5000].unknown.hash,'FULL_5000');assert.equal(born.unknown.hash,'ENTIRE_NATIVE_WORKSPACE');assert.equal(Object.isFrozen(born.state.tracks[0].features[5000].unknown),true);
+  const token=controller.prepareAccept(born);assert.ok(token);assert.equal(controller.prepareAccept(structuredClone(born)),null);workRef.current=born;++loadRef.current;assert.equal(token.commit(),true);const support=controller.readSupport(born);assert.ok(support);assert.ok(readOwnedWorkspaceTrack(born.state.tracks[0],born,support.scope));assert.equal(born.roles.u,kind==='create'?'owner':'viewer');
+ }finally{releaseSave();globalThis.fetch=original;controller.retire();}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});
+
+for(const mode of ['pressure','retired','wrong-actor','wrong-owner','bad-id'])test('native birth '+mode+' respects admission and original actor authority',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:null},loadRef={current:0},controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence,schedule:()=>Promise.resolve()}),original=globalThis.fetch;
+ const state=initialState(),born={id:mode==='bad-id'?'../untrusted':'native',owner:mode==='wrong-owner'?'other':'u',members:[mode==='wrong-actor'?'other':'u'],roles:{u:'owner'},initial:state,state,events:[],revision:0};
+ const text=JSON.stringify(born),response=new Response(text,{status:201,headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});let headersSeen,releaseHeaders,blocker,sibling;const seen=new Promise(resolve=>headersSeen=resolve),hold=new Promise(resolve=>releaseHeaders=resolve);controller.bindGovernor(governor);
+ try{
+  globalThis.fetch=async()=>{headersSeen();await hold;return response;};const pending=controller.readBirth('create',{name:'New'},{isCurrent:()=>true});await seen;
+  if(mode==='pressure'||mode==='retired'){
+   const aggregate=governor.diagnostics();sibling=createGovernedEvidenceResourceLedger({governor,actorId:'other',sessionToken:{},isCurrent:()=>true,capacity:policy.aggregate.capacity,foregroundReserve:policy.aggregate.foregroundReserve});blocker=sibling.request({key:sibling.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:0,retainedBytes:aggregate.capacity.retainedBytes-aggregate.used.retainedBytes,rowSlots:0,keySlots:0}});await blocker.ready;
+  }
+  releaseHeaders();
+  if(blocker){let settled=false;pending.then(()=>settled=true,()=>settled=true);for(let i=0;i<80;i++)await Promise.resolve();assert.equal(settled,false);assert.equal(response.bodyUsed,false,'native body is untouched before full unknown-id allocation');if(mode==='retired'){++loadRef.current;controller.reconcilePendingActions();await assert.rejects(pending,{name:'AbortError'});}else{blocker.release();blocker.finish();blocker=null;assert.equal((await pending).id,'native');}}
+  else await assert.rejects(pending,{name:'UnpreparableInputError'});
+  assert.equal(workRef.current,null);
+ }finally{releaseHeaders();blocker?.release();blocker?.finish();sibling?.dispose();globalThis.fetch=original;controller.retire();}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});

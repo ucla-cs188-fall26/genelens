@@ -1,0 +1,11 @@
+Native original workspace birth source checkpoint 2026-10-28
+
+Scope: original CREATE /api/workspaces and JOIN /api/join native full response admission, including unknown server-generated workspace ID. Auth transition actual callsites now use original POST producer. General multi-phase document creation is not wired yet: its original actor-qualified durable background workflow needs a separately qualified publication intent to avoid dropping later saved LOAD/VIEW phases after focus/modal changes.
+
+RED: node --test --test-name-pattern "actual birth route" tests/owned-workspace-birth-source.test.js failed on original CREATE route missing x-biolens-workspace-shape after its original save barrier. No synthetic DTO registration used.
+
+Implementation: source birth capability captures exact original POST path/body and actor/session/work object/generation. Census is emitted opt-in via X-BioLens-Owned-Source birth-v1 only after original detached ack/save barrier. Unknown ID binds only after full native shape grant, byte read, decode, JSON parse, safe ID/membership and CREATE ownership checks. JOIN viewer membership remains supported. All full native fields and 5001 rows preserved/frozen; source candidates remain private and caller clones cannot be accepted. Existing GET/action behavior and normal route fixtures preserved. Native birth shares original aggregate governor, bounded walker and source refund lifetimes.
+
+Validation: birth 8/8; combined birth + LOAD source + publication controller + document routes 32/32 in 1.83 s; auth-transition 17/17 including actual native CREATE/JOIN factory adoption with no compensating GET; existing creator/account-boundary/auth group 27/27 before two new auth tests. Native pressure proves bodyUsed false until full unknown-ID allocation, generation retirement abort/refund, wrong actor/owner/id rejection. git diff --check clean. Heavy browser/build/full/Python reserved for root.
+
+Remaining: general workspace-creation actor-qualified background durable workflow and source qualification split; other original mutation/import/copy origins not claimed covered. Bootstrap CREATE subsequently runs existing raw demonstration LOAD/VIEW and compensating GET if candidate changes; only original birth allocation is covered here. No broad performance, device, AT or human gate claim.

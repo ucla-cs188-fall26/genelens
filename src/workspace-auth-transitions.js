@@ -50,7 +50,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
       if(!list){setAuthDocumentError('Choose a verified workspace or retry workspace loading.');setBusy('');return;}
       let prepared,restoreContinuity=false;
       if(context.join){
-        prepared=await api('/join',{invite:context.join});
+        prepared=publicationOwner===undefined?await api('/join',{invite:context.join}):await publicationOwner.readBirth('join',{invite:context.join},{isCurrent:owns});
         context.readTargetId=prepared?.id;
         if(!owns())return;
         history.replaceState(null,'',location.pathname);
@@ -67,7 +67,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
         if(prepared?.id!==id)throw new Error('The workspace identity does not match the verified account.');
       }else{
         if(!owns())return;
-        prepared=await api('/workspaces',{name:'HBB · Human reference demonstration'});
+        prepared=publicationOwner===undefined?await api('/workspaces',{name:'HBB · Human reference demonstration'}):await publicationOwner.readBirth('create',{name:'HBB · Human reference demonstration'},{isCurrent:owns});
         context.readTargetId=prepared?.id;
         if(actorCurrent())fetchWorkspaceList(me.id).catch(()=>{});
       }
