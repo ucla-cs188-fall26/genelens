@@ -5,7 +5,7 @@ const preparedConflictResolutions=new WeakMap();
 const conflictFields=record=>[record?.id,record?.operationId,record?.parentRevision,record?.actor,record?.payload?.start,record?.payload?.end,record?.payload?.sequence];
 const sameConflict=(record,fields)=>record?.status==='open'&&conflictFields(record).every((value,index)=>Object.is(value,fields[index]));
 
-export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope,conflictAttempts,conflictReferences,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,publicationOwner,readFollowing,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope,conflictAttempts,conflictReferences,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
   const bookmarkRenderIntent=bookmarkNameIntent.current;
   const targetReady=!!selectionIntent&&!!exactSelectionScope&&['object','function'].includes(typeof exactSelectionScope)&&['capture','isCurrent','getSelectionSnapshot'].every(key=>typeof selectionIntent[key]==='function')&&typeof captureModalSession==='function'&&typeof isCurrentModalSession==='function';
   const originalTarget=targetReady?selectionIntent.capture():null,originalSource=targetReady?createSettingsSourceGuard(work):null,originalGeneration=loadGeneration?.current,originalRange=Object.freeze({start:range?.start,end:range?.end});
@@ -77,14 +77,17 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     const workspaceId=work.id,actor=user?.id,generation=loadGeneration.current;
     const owns=()=>isCurrentInteraction()&&!!workspaceId&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===null;
     const editable=()=>!navigationPreviewRef.current&&!(workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer');
+    let responseWorkspace;
     try {
       if(!owns()||!editable())return;
       await queue.current.catch(() => {});
       if(!owns()||!editable())return;
-      const result = await api(`/workspaces/${workspaceId}/undo`, { redo });
+      const current=workRef.current,body={redo};
+      const result = publicationOwner?await publicationOwner.readLegacyUndoAction(current,body,{isCurrent:()=>statusIdentity.current?.userId===actor,canPublish:()=>owns()&&editable()&&workRef.current===current,readFollowing}):await api(`/workspaces/${workspaceId}/undo`,body);
+      responseWorkspace=result.workspace;
       if(!owns())return;
       accept(result.workspace); setNotice(redo ? "Your change was redone." : "Your change was undone.");
-    } catch (error) { if(owns()){if (error.workspace) accept(error.workspace); fail(error.message);} }
+    } catch (error) { responseWorkspace=error.workspace;if(owns()){if (error.workspace) accept(error.workspace); fail(error.message);} }finally{if(responseWorkspace)publicationOwner?.releaseDocumentResponse(responseWorkspace);} 
   }
   function previewRestore() {
     if (historyIndex === null || readOnlyProject) return;

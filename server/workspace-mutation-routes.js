@@ -187,7 +187,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   sendEventAck(req,res,ack);
 });
 app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
-  if(req.headers?.['x-biolens-owned-action']==='retained-undo-v1')res.json=function(value){return sendActionAckJSON(this,value);};
+  if(['retained-undo-v1','legacy-undo-v1'].includes(req.headers?.['x-biolens-owned-action']))res.json=function(value){return sendActionAckJSON(this,value);};
   const w = workspace(req);
   try {
     const retained=req.body.payload!==undefined||req.body.id!==undefined;

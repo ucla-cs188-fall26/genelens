@@ -119,3 +119,5 @@ test('issued conflict history ABA suppresses late error and accepts current owne
   }
  }finally{globalThis.fetch=prior;}
 });
+
+test('actual legacy factory uses exact native original request and releases its original response after accept',async()=>{const f=fixture();f.input.historyIndex=null;const response={workspace:{id:'A',revision:6}},seen=[];f.input.publicationOwner={readLegacyUndoAction:async(...args)=>{seen.push(args);return response;},releaseDocumentResponse:value=>seen.push(['release',value])};f.input.readFollowing=()=> 'peer';await f.create().undo(true);assert.equal(seen[0][0],f.input.work);assert.deepEqual(seen[0][1],{redo:true});assert.equal(seen[0][2].isCurrent(),true);assert.equal(seen[0][2].canPublish(),true);assert.equal(seen[0][2].readFollowing(),'peer');assert.deepEqual(f.calls,[['accept',response.workspace],['setNotice','Your change was redone.']]);assert.deepEqual(seen[1],['release',response.workspace]);});
