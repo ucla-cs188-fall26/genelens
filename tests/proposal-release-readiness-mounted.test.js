@@ -20,7 +20,8 @@ const url=new URL('../src/SequenceProposal.jsx',import.meta.url),source=await re
 // Display-only original-input human target and native-envelope disclosure reviewed; command/science and
 // declared-release precedence are unchanged and independently remain pinned.
 // Reviewed localLayerEnabled extraction: the original layerPlan enabled expression is identical; proposal/apply/source precedence and every release oracle remain unchanged.
-for(const [file,pin]of[['../src/SequenceProposal.jsx','f195d0bf01149ecfb895e98380307ed57dca7797'],['../src/workspace-science.js','86991e6ebe57db8e74f9576db333e95d665621bd'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','e2c96c079c65ed97c4e5a3ccb128b47684e6dc34']]){
+// Reviewed only result Focus current-state and exact auth-session guards; original proposal applicability, apply, export, and creation bodies are unchanged.
+for(const [file,pin]of[['../src/SequenceProposal.jsx','f195d0bf01149ecfb895e98380307ed57dca7797'],['../src/workspace-science.js','cdaac101781e670c797028119cf4c9bbe68f5dcc'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','e2c96c079c65ed97c4e5a3ccb128b47684e6dc34']]){
  const bytes=Buffer.from((await readFile(new URL(file,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review real component/apply/source contract before changing pin');
 }
 const declarations={
