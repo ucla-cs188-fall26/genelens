@@ -1,0 +1,9 @@
+Staged inspection and payload cleanup root integration,2026-10-29
+
+Integrated donor0b840cf6,c66458e0,82f3860e,1a963c01 as e28f07b9,3e34f388,53626ece,1266d95b. Exact-scope opaque candidates; canonical panel and App assignments precede synchronous observers; actual stale receipt/cancellation/actor ABA/reentrancy cases retained. Non-native body getter cells/guards clear before existing backing release; queued original source references captured before waiting. Original root snapshot generator with work.next()/work.return() preserved during merge.
+
+Independent review found one canonical App lease could be released while a panel still retained the original. Donor2a8a2acf/root4897720d adds exact independent panel capture, clearing canonical entry before panel release on Return/write/eviction/actor reset, leaving App independent. Donor actualRED0P2F retained in agent evidence; root10actualfiles138PASS0FAIL/skip448.6092ms. Evidence D:/BioLens-Verification-Archive/audits/v5-staged-alias-foundation-root-20261029-b.txt. Earlier rootA136PASS was before these two new retention cases and cannot prove their fix.
+
+Exact files: recorded-run-purpose,recorded-run-purpose-native,recorded-run-derivatives,native-workspace-borrow-cleanup,owned-workspace-publication,owned-workspace-run-reader,owned-private-run-source,run-snapshot-inspection,recorded-inspection-publication-store,workspace-field-store.
+
+NOT App/panel activation: original inspectRecorded/inspectRun callers still unchanged. Legacy manifestless typed workspace binding, null/foreign manifest original App NO-OP semantics, separate actual React renderer lifetime acknowledgment, live-state geometry/export consumer wiring, descriptor/closure heap proof and original full V5 gates remain. V5.115 is an additive qualified execution specification, not a replacement of original26families/18modes/AC01-25. No broad completion claim.
