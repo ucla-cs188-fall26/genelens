@@ -1,6 +1,6 @@
 import {workspaceHasMember} from '../shared/workspace-membership.js';
 import {ownedWorkspaceActionProtocol,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
-import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
@@ -188,6 +188,9 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   },
   forgetCurrent(workspace){for(const {cap,entry} of [...staged.values()])if(!holdsJournalResponse(entry))closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
   readSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspacePublication(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},
+  // Inspection scope only; each selected origin must still prove its exact row,
+  // prefix or private field entry through its dedicated admitted constructor.
+  readRunInspectionSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),native=readOwnedWorkspaceHistorySource(workspace,scope);if(native)return Object.freeze({scope,origin:'native-history',descriptor:native});const privateSource=readOwnedPrivateWorkspaceHistorySource(workspace,scope);return privateSource?Object.freeze({scope,origin:privateSource.origin,descriptor:privateSource}):null;},
  });
  return api;
 }

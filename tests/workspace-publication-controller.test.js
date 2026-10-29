@@ -15,6 +15,16 @@ function fixture(){
  return {controller,governor,authRef,statusRef,workRef,loadRef,accept,cleanup(){controller.retire();governor.dispose();}};
 }
 
+test('recorded inspection scope admits exact native and PRIVATE working bodies without promoting clones or private source authority',async()=>{
+ const f=fixture(),previous=globalThis.fetch;try{f.controller.bindGovernor(f.governor);const raw={...workspace('A'),owner:'u',roles:{u:'owner'},initial:{sequence:'ACGT',tracks:[]},events:[{id:'one',revision:1,type:'view',payload:{}},{id:'two',revision:2,type:'view',payload:{}}]};globalThis.fetch=async()=>response(raw);const native=await f.controller.read('/workspaces/A',{isCurrent:()=>true});f.accept(native);
+  const nativeSupport=f.controller.readRunInspectionSupport(native);assert.equal(nativeSupport.origin,'native-history');assert.equal(nativeSupport.scope,f.controller.readSupport(native).scope);assert.equal(f.controller.readRunInspectionSupport({...native}),null);
+  const request={revision:2,format:'bed',text:'fixture\t1\t2'},next={...raw,revision:3,events:[...raw.events,{id:'import',revision:3,type:'batch',userId:'u',payload:{actions:[]}}]};globalThis.fetch=async()=>{f.workRef.current={...native};return response({workspace:next});};
+  const ack=await f.controller.readDocumentTrackImport(native,request,{isCurrent:()=>true}),accept=f.controller.prepareCanonicalAccept(ack.workspace);assert.ok(accept);f.workRef.current=ack.workspace;assert.equal(accept.commit(),true);assert.equal(f.controller.readSupport(ack.workspace),null);
+  const support=f.controller.readRunInspectionSupport(ack.workspace);assert.equal(support.origin,'private-working-history');assert.equal(support.scope.actorId,'u');assert.equal(support.scope,nativeSupport.scope);assert.equal(f.controller.readSupport(ack.workspace),null);
+  assert.equal(f.controller.readRunInspectionSupport(structuredClone(ack.workspace)),null);f.authRef.current={phase:'verified',userId:'u'};assert.equal(f.controller.readRunInspectionSupport(ack.workspace),null);
+ }finally{globalThis.fetch=previous;f.cleanup();assert.deepEqual(f.governor.diagnostics().used,zero);}
+});
+
 test('verified initial read waits for the committed shared parent and preserves its candidate through actual accept',async()=>{
  const f=fixture(),original=globalThis.fetch;let fetches=0;
  try{
