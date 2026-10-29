@@ -6,7 +6,7 @@ import {editBreedingPreparation} from '../shared/breeding-preparation-inputs.js'
 import {readLosslessJSONObject} from '../shared/lossless-json-object.js';
 const pageSize=20;
 export default function BreedingPreparationFields({input,owner,userId,sourceContext,inputScope,fragmentBuffer,presentationContext,isPresentationCurrent,readOnly=false,onChange}){
- const {local,current,save,change:changeDraft,publishInputDraft,available}=useStructuredOptimizerDraft({componentKey:'BreedingPreparationFields',input,owner,userId,sourceContext,inputScope,fragmentBuffer,presentationContext,isPresentationCurrent,readOnly,onChange});
+ const {local,current,save:saveDraft,change:changeDraft,publishInputDraft,available}=useStructuredOptimizerDraft({componentKey:'BreedingPreparationFields',input,owner,userId,sourceContext,inputScope,fragmentBuffer,presentationContext,isPresentationCurrent,readOnly,onChange});
  const uniformIntent=useRef({}),uniformOwner=useRef(null),uniformComposition=useRef(null),uniformAck=useRef(null),uniformStamp=uniformIntent.current;
  const {workingSequence:uniformSequence,...uniformSource}=sourceContext??{},uniformSourceKey=JSON.stringify(uniformSource),uniformContext=useMemo(()=>({}),[owner,userId,uniformSequence,uniformSourceKey,presentationContext,readOnly]);
  const uniformScope=useMemo(()=>({}),[uniformContext,inputScope?.owner]);
@@ -14,6 +14,7 @@ export default function BreedingPreparationFields({input,owner,userId,sourceCont
  function uniformRecordCurrent(){if(!fragmentBuffer)return true;const record=fragmentBuffer.read('BreedingPreparationFields');return record===local||!record&&Object.keys(local).every(key=>key==='owner');}
  const uniformCurrent=()=>current()&&uniformRecordCurrent()&&uniformOwner.current?.local===local&&uniformOwner.current.stamp===uniformStamp&&uniformIntent.current===uniformStamp;
  const uniformKeys=useOwnedNumericKeys(uniformCurrent,local);
+ function save(next){if(!current())return;uniformIntent.current={};saveDraft(next);}
  function change(patch){if(!current())return;uniformIntent.current={};changeDraft(patch);}
  function changeUniform(event){if(!uniformCurrent())return;uniformIntent.current={};change({uniformProbability:event.target.value});}
  function prepareUniform(){if(!uniformCurrent()||uniformComposition.current===uniformScope)return;const result=editBreedingPreparation(input,'set-uniform-recombination',{probability:local.uniformProbability??''});if(!uniformCurrent())return;uniformIntent.current={};if(!result.ok){save({...local,error:result.error});return;}save({...local,uniformPrepared:local.uniformProbability,uniformPreparedApplied:false,error:null});}
