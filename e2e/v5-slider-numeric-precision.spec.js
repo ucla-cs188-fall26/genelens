@@ -37,7 +37,16 @@ for(const layout of ['studio','immersive'])for(const surface of ['dock height','
  await page.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false,dockHeight:28},immersive:{dockOpen:false,dockHeight:28}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));},{actor:actor.user.id,id:work.id,layout});
  const posts=[],errors=[];let overflow=false;
  page.on('request',request=>{if(request.method()==='POST'){if(posts.length>=64)overflow=true;else posts.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});}});page.on('pageerror',error=>{if(errors.length>=16)overflow=true;else errors.push(error.message);});
- await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');const baseline=await json(await request.get(`/api/workspaces/${work.id}`));
+ await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');
+ // The deliberately seeded History panel is closed visibly during setup. Its
+ // original owner VIEW/explore command is a real acknowledged setup event;
+ // precision actions below still permit no shared event or POST.
+ if(surface==='dock height'){
+  const history=page.locator('.history-panel');await expect(history).toBeVisible();await history.getByRole('button',{name:'Close history panel',exact:true}).click();await expect(history).toBeHidden();
+  await expect.poll(async()=>(await json(await request.get(`/api/workspaces/${work.id}`))).events.length).toBe(work.events.length+1);
+  const closed=await json(await request.get(`/api/workspaces/${work.id}`));expect(closed.events.slice(work.events.length).map(({type,payload})=>({type,payload}))).toEqual([{type:'view',payload:{panel:'explore'}}]);expect(closed.state.sequence).toBe(work.state.sequence);expect(posts.map(({path,body})=>({path,type:body?.type,payload:body?.payload}))).toEqual([{path:`/api/workspaces/${work.id}/events`,type:'view',payload:{panel:'explore'}}]);posts.length=0;
+ }
+ const baseline=await json(await request.get(`/api/workspaces/${work.id}`));
  if(surface==='dock height'){
   await invokeWorkspaceCommand(page,'Open conventional sequence browser');const dock=page.locator('.studio-bottom-dock');await expect(dock).toBeVisible();const slider=dock.getByRole('slider',{name:'Conventional browser height',exact:true}),current=dock.locator('output[aria-label="Current conventional browser height"]');await expect(slider).toHaveValue('28');await expect(current).toHaveText('28%');
   const field=await openPrecision(dock,'Conventional browser height percent');await draftKeys(field,'28','35',async()=>{await expect(slider).toHaveValue('28');await expect(current).toHaveText('28%');});await expect(slider).toHaveValue('35');await expect(current).toHaveText('35%');await expect(field).toHaveValue('35');
