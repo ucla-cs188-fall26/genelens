@@ -1,4 +1,4 @@
-﻿Guide MENU10 focused numeric continuation — 2026-10-29
+Guide MENU10 focused numeric continuation — 2026-10-29
 Isolated branch feature/v5-guide-keyboard-20261029, based8d91ecb7.
 Ordered source:52b33620 then2c7d4919; parent integrated3c0ba724/5d1db8cb and reviewed OptimizationPanel pin d9768c30. Current follow-up contains tests/spec/receipt only; no additional production source.
 
@@ -8,4 +8,4 @@ Genuine RED: actual parent+actual component lacked numeric onKeyDown (undefined 
 
 Additional finite per-control positive authored tests (this evidence-only followup): maxGuides,spacing,gcMin,gcMax,maxOffTarget,lambda,gamma,populationCoverage,minEfficiency, each through actual OptimizationPanel parent/binding+real fragment, own Enter, unrelated raw sibling preserved, original other keys/arrays and exact9007199254740993 bytes retained,0scientificrequests. NOT EXECUTED by donor while rootfreshbuild67115/native8live; parent may run selected name pattern 'actual original guide numeric' after lease terminal. Do not count these9 as passed until execution.
 
-Additive qualified spec: specs/v5/guide-preparation-keyboard-addendum-20261029.txt. Original experience/menu specs remain unchanged. Controlled-host tests do not establish browser focus/native IME/device/AT. Root owns native8 (four kinds × two layouts) and built-source receipt; this does not close every numeric control combination or full V5 gate. No build/browser/Python/full job by donor, no main edits.
+Additive qualified spec: problems/v5/guide-preparation-keyboard-addendum-20261029.txt. Original experience/menu specs remain unchanged. Controlled-host tests do not establish browser focus/native IME/device/AT. Root owns native8 (four kinds × two layouts) and built-source receipt; this does not close every numeric control combination or full V5 gate. No build/browser/Python/full job by donor, no main edits.
