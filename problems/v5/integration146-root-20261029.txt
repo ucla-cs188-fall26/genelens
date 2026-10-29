@@ -1,0 +1,9 @@
+Full146 root verification, 2026-10-29
+
+Frozen tracked source: a5b72744. Original unfiltered unit launcher and original test deadlines/concurrency retained. Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-forty-sixth-integration-units-20261029-a/{result.json,test.log}. Terminal exit1, signal null, environmentRestored true. 7643 tests:7641 PASS,2 FAIL,0 skipped/cancelled/todo,106061.0455ms.
+
+Failures:
+1. ancestry-full-vcf-pipeline actual 23,770 marker pipeline: original Classifier inference timeout; total case48088.6607ms includes earlier pipeline work and does not identify inference phase. Remains unresolved. No deadline/dependency/concurrency changes or timing mitigation claim.
+2. pending-navigation-replay-ownership actual scientific source-navigation continuation extraction: ReferenceError authIdentity is not defined. Production optional exact auth session guard was already independently covered in actual factory tests; extraction environment omitted its new lexical binding. Harness now explicitly supplies authIdentity:undefined for its original no-auth fixture contract. Original live/replay success and rejection assertions remain unchanged; production guard unchanged.
+
+Post-fix three actual files pending-navigation-replay-ownership,workspace-science-factory,working-target-app-handlers:43PASS0FAIL/skip296.539ms. This focused result does not retroactively pass full146. Full next coherent integration run still required. All original V5 requirements remain active, including resource ownership activation, classifier reliability, native device/AT/human gates.
