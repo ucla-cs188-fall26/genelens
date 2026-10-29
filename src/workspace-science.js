@@ -4,7 +4,7 @@ import {proposalApplicability} from '../shared/analysis-binding.js';
 import {resolveResultNavigation} from '../shared/result-navigation.js';
 import {createRunSnapshotInspection} from '../shared/run-snapshot-inspection.js';
 
-export function createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory=()=>historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail}){
+export function createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory=()=>historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,authIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail}){
   async function recordAnalysis(type,payload,originId=work.id) {
     if(!user?.id||statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
     if(historyIndex!==null)throw new Error('Replay cannot submit or record scientific computation.');
@@ -53,7 +53,12 @@ export function createWorkspaceScience({work,user,state,historyIndex,readCommitt
     }
     if(historyIndex===null)activatePanel('explore');
   }
-  function inspectRun(manifest,result){if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}
+  const inspectionSession=authIdentity?.current;
+  function inspectRun(manifest,result){
+    if(!user?.id||statusIdentity.current?.userId!==user.id||workRef.current?.id!==work.id||manifest?.workspaceId!==work.id)return;
+    if(authIdentity&&(authIdentity.current!==inspectionSession||inspectionSession?.phase!=='verified'||inspectionSession.userId!==user.id))return;
+    setActiveAnalysis({manifest,result,actorId:user.id,...(authIdentity?{actorSession:inspectionSession}:{})});
+  }
   const guideGeneration=loadGeneration.current;
   async function showGuides(guides) {
     const actor=user?.id;

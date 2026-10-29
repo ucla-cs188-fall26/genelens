@@ -6,6 +6,12 @@ import {hasPendingWorkingDraft,currentSceneAnalyses,sceneAnalyses} from '../shar
 import {displayedGuideComplexes} from '../shared/guide-presentation.js';
 import {resultLayers} from '../shared/result-layers.js';
 
+test('private inspected scene alias cannot cross actor or authentication-session lifetime',async()=>{
+ const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'fixture',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),result={selected:[{id:'private-guide',position:20,sequence:state.sequence.slice(20,40),strand:'+'}]},manifest=finishAnalysisRun(await createAnalysisRun({module:'population-crispr',input:{sequence:state.sequence},state,workspaceId:'A'}),'completed',{output:result}),session={phase:'verified',userId:'u'},activeAnalysis={manifest,result,actorId:'u',actorSession:session},shared={manifest:{...manifest,id:'shared-run'},result:{selected:[]}},document={...state,analyses:[shared]};
+ assert.equal(sceneAnalyses(document,{activeAnalysis,workspaceId:'A',actorId:'u',actorSession:session})[0].result,result);
+ for(const owner of [{actorId:'other',actorSession:{phase:'verified',userId:'other'}},{actorId:'u',actorSession:{phase:'verified',userId:'u'}},{actorId:null,actorSession:{phase:'pending',userId:null}}])assert.deepEqual(sceneAnalyses(document,{activeAnalysis,workspaceId:'A',...owner}),[shared]);
+});
+
 test('pending native DNA immediately suppresses saved complexes before ack while preserving runs and measured evidence',async()=>{
   const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'fixture',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[{id:'measured',kind:'genes',features:[{id:'gene',start:0,end:90}]}]}});
   const result={selected:[{id:'g1',position:20,sequence:state.sequence.slice(20,40),strand:'+',chrom:'fixture'}]};

@@ -10,8 +10,10 @@ export function currentSceneAnalyses(records,state,{draftPending=false,historyIn
   return records.filter(record=>eligibleAnalysisRecord(record,state));
 }
 
-export function sceneAnalyses(state,{activeAnalysis,workspaceId,draftPending=false,historyIndex=null}={}) {
-  const selectedRun=historyIndex===null && activeAnalysis?.manifest?.workspaceId===workspaceId ? activeAnalysis : null;
+export function sceneAnalyses(state,{activeAnalysis,workspaceId,actorId,actorSession,draftPending=false,historyIndex=null}={}) {
+  const actorCurrent=actorId===undefined || !!actorId&&activeAnalysis?.actorId===actorId;
+  const sessionCurrent=actorSession===undefined || activeAnalysis?.actorSession===actorSession;
+  const selectedRun=actorCurrent && sessionCurrent && historyIndex===null && activeAnalysis?.manifest?.workspaceId===workspaceId ? activeAnalysis : null;
   const records=selectedRun ? [{id:selectedRun.manifest.id,kind:selectedRun.manifest.module,result:selectedRun.result,manifest:selectedRun.manifest}] : state.analyses;
   return currentSceneAnalyses(records,state,{draftPending,historyIndex});
 }

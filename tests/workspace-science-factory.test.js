@@ -10,6 +10,23 @@ const deferred=()=>{let resolve;const promise=new Promise(done=>resolve=done);re
 function fixture(){const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'construct',start:100,sequence:'AACCGGTT',tracks:[]}}),work={id:'A',owner:'u',state,revision:0,events:[]},calls=[],requests=[];let response=null;const input={work,user:{id:'u'},state,historyIndex:null,readOnlyProject:false,draftPending:false,actionStatus:{getSnapshot:()=>({pending:0})},workRef:{current:work},statusIdentity:{current:{userId:'u',workspaceId:'A'}},loadGeneration:{current:4},isCurrentModalSession:token=>token==='current',action:async(...args)=>calls.push(['action',...args]),editDNA:async(...args)=>calls.push(['edit',...args]),frameWorkingDNA:value=>calls.push(['frame',value]),navigate:async value=>{calls.push(['navigate',value]);input.loadGeneration.current++;},loadRegion:async(...args)=>calls.push(['load',...args]),fail:message=>calls.push(['error',message])};for(const name of ['activatePanel','setActiveAnalysis','setRunSnapshotInspection','setReplayView','setPanel','setMenuOpen','setContextMenu','setNotice'])input[name]=value=>calls.push([name,value]);setup({api:async(url,payload)=>{requests.push({url,payload});if(response)return response(url,payload);return payload?{id:'recorded'}:{id:'B',owner:'u',revision:3,roles:{}};}});return {input,calls,requests,create:patch=>createWorkspaceScience({...input,...patch}),set api(value){response=value;}};}
 async function runFor(f){return finishAnalysisRun(await createAnalysisRun({module:'motif',input:{pattern:'CC',sequence:f.input.state.sequence},state:f.input.state,workspaceId:'A'}));}
 
+test('retained actual inspection delegate cannot publish another actor result into the same workspace',()=>{
+ const f=fixture(),commands=f.create();f.input.statusIdentity.current.userId='other';commands.inspectRun({workspaceId:'A'},'private original actor result');assert.deepEqual(f.calls,[]);
+});
+
+test('actual inspection delegate binds exact verified session and preserves original artifacts across newer heads',()=>{
+ const f=fixture(),session={phase:'verified',userId:'u'},authIdentity={current:session},commands=f.create({authIdentity}),manifest={workspaceId:'A'},result={hits:[]};
+ f.input.workRef.current={...f.input.work,revision:12};commands.inspectRun(manifest,result);assert.deepEqual(f.calls,[['setActiveAnalysis',{manifest,result,actorId:'u',actorSession:session}]]);assert.equal(f.calls[0][1].manifest,manifest);assert.equal(f.calls[0][1].result,result);
+ for(const replacement of [{phase:'verified',userId:'other'},{phase:'verified',userId:'u'},{phase:'pending',userId:null}]){authIdentity.current=replacement;commands.inspectRun(manifest,result);assert.equal(f.calls.length,1);}
+});
+
+test('actual App binds inspection producer and scene consumer to the same authentication lifetime',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+ assert.match(app,/createWorkspaceScience\(\{[^\n]*statusIdentity,authIdentity,loadGeneration/);
+ assert.match(app,/sceneAnalyses\(state,\{activeAnalysis,workspaceId:work\?\.id,actorId:referenceAuthority\.actorId,actorSession:authIdentity\.current,/);
+ assert.match(app,/\[state,activeAnalysis,work\?\.id,referenceAuthority\.actorId,authIdentity\.current,draftPending,historyIndex\]/);
+});
+
 test('real science factory is inert and records current vs original job workspace through existing distinct authority paths',async()=>{
  const f=fixture(),first=f.create(),second=f.create();assert.notEqual(first.recordAnalysis,second.recordAnalysis);assert.equal(f.calls.length,0);assert.equal(f.requests.length,0);await first.recordAnalysis('analysis',{kind:'motif'});assert.deepEqual(f.calls,[['action','analysis',{kind:'motif'}]]);await second.recordAnalysis('analysis',{kind:'motif'},'B');assert.deepEqual(f.requests.map(r=>r.url),['/workspaces/B','/workspaces/B/events']);assert.equal(f.requests[1].payload.revision,3);assert.equal(f.requests[1].payload.type,'analysis');assert.equal(typeof f.requests[1].payload.id,'string');
 });
@@ -31,7 +48,7 @@ test('real result focus keeps live working frame and replay local view separate 
 });
 
 test('real reference focus, inspection and error delegates retain canonical source/modal/workspace guards',async()=>{
- const f=fixture(),commands=f.create();await commands.focusAnalysisResult({assembly:'hg38',contig:'chr7',start0:100,end0:120,coordinateDomain:'reference'},null,null);assert.equal(f.calls[0][0],'navigate');assert.equal(f.calls[0][1].genome,'hg38');assert.equal(f.calls[0][1].chrom,'chr7');assert.deepEqual(f.calls.at(-1),['activatePanel','explore']);f.calls.length=0;commands.inspectRun({workspaceId:'B'},{});commands.inspectRun({workspaceId:'A'},'visible');assert.deepEqual(f.calls,[['setActiveAnalysis',{manifest:{workspaceId:'A'},result:'visible'}]]);commands.scientificToolError('stale','old');assert.equal(f.calls.length,1);commands.scientificToolError('current','current');assert.deepEqual(f.calls.at(-1),['error','current']);f.input.statusIdentity.current.userId='other';commands.scientificToolError('wrong actor','current');assert.equal(f.calls.at(-1)[1],'current');
+ const f=fixture(),commands=f.create();await commands.focusAnalysisResult({assembly:'hg38',contig:'chr7',start0:100,end0:120,coordinateDomain:'reference'},null,null);assert.equal(f.calls[0][0],'navigate');assert.equal(f.calls[0][1].genome,'hg38');assert.equal(f.calls[0][1].chrom,'chr7');assert.deepEqual(f.calls.at(-1),['activatePanel','explore']);f.calls.length=0;commands.inspectRun({workspaceId:'B'},{});commands.inspectRun({workspaceId:'A'},'visible');assert.deepEqual(f.calls,[['setActiveAnalysis',{manifest:{workspaceId:'A'},result:'visible',actorId:'u'}]]);commands.scientificToolError('stale','old');assert.equal(f.calls.length,1);commands.scientificToolError('current','current');assert.deepEqual(f.calls.at(-1),['error','current']);f.input.statusIdentity.current.userId='other';commands.scientificToolError('wrong actor','current');assert.equal(f.calls.at(-1)[1],'current');
 });
 
 test('real guide display preserves genomic source validation and view-before-overlay recording order',async()=>{
