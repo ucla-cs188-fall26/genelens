@@ -33,7 +33,7 @@ export function createWorkspaceScience({work,user,state,historyIndex,readCommitt
     const actor=user?.id;
     const ownsContext=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===actor&&readCommittedHistory()===historyIndex;
     if(!ownsContext())return;
-    const plan=resolveResultNavigation({target,run,state:historyIndex===null?work.state:state,workspaceId:work.id,historyIndex,draftPending});
+    const plan=resolveResultNavigation({target,run,state:historyIndex===null?workRef.current.state:state,workspaceId:work.id,historyIndex,draftPending});
     if(plan.kind==='unavailable')return fail(plan.reason);
     if(plan.kind==='source-snapshot'){
       const inspection=createRunSnapshotInspection({manifest:run,result},target,work.id);
