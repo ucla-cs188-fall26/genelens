@@ -19,6 +19,7 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   const availability=displayAvailability(mutationAvailability,rangeAvailability),availabilityId=useId(),sharedReason=!availability.mutation.enabled&&!availability.range.enabled&&availability.mutation.reason===availability.range.reason,mutationReasonId=availabilityId+(sharedReason?'-common':'-mutation'),rangeReasonId=availabilityId+(sharedReason?'-common':'-range'),noticeId=availabilityId+'-notice';
   const scope=selectionScope??selectionIntent,subscribe=useCallback(listener=>selectionIntent?.subscribeSelections?.(scope,listener)??(()=>{}),[selectionIntent,scope]),readSnapshot=useCallback(()=>selectionIntent?.getSelectionSnapshot?.(scope)??emptySelections,[selectionIntent,scope]),outstanding=useSyncExternalStore(subscribe,readSnapshot,readSnapshot);
   const rangeSource=useMemo(()=>({}),[scope,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,mode]),rangeDraft=useRef(null),rangeSync=useRef(rangeSource);
+  const coordinateBaseline=useRef({owner:rangeSource,start:range.start+1,end:range.end});
   const disjoint=state.selection?.kind==='interval-set',pending=outstanding.some(record=>record.phase==='pending'),unconfirmed=outstanding.some(record=>record.phase==='unconfirmed');
   const separate=disjoint&&Array.isArray(state.selection.intervals)?state.selection.intervals:null;
   const knownSeparate=separate?.length>0&&separate.length<=100&&separate.every((row,index)=>Number.isSafeInteger(row.start)&&Number.isSafeInteger(row.end)&&row.start>=0&&row.end>row.start&&row.end<=state.sequence.length&&(!index||row.start>=separate[index-1].end));
@@ -41,24 +42,30 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   const receiptCurrent=token=>!!token&&readSelectionIntent(token)&&selectionIntent?.isCurrent(token)===true;
   function editCoordinate(first,event){
     if(!current())return;
-    const next=Number(event.target.value),previous=first?start:end;
+    const raw=event.target.value,next=raw.trim()!==''&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())?Number(raw):raw,previous=first?start:end;
     if(Object.is(next,previous))return;
     localIntent.current={};
     const nextStart=first?next:start,nextEnd=first?end:next,old=rangeDraft.current;
     const draft={source:rangeSource,receipt:old?.source===rangeSource&&receiptCurrent(old.receipt)?old.receipt:null,formToken:selectionToken,parentStart:range.start,parentEnd:range.end};rangeDraft.current=draft;
     if(first)setStart(next);else setEnd(next);
     if(Number.isInteger(nextStart)&&Number.isInteger(nextEnd)&&nextStart>=1&&nextEnd>=nextStart&&nextEnd<=state.sequence.length){
+      coordinateBaseline.current={owner:rangeSource,start:nextStart,end:nextEnd};
       draft.receipt=null;
       if(onPreviewRange&&availability.range.enabled){
         try{const token=onPreviewRange({start:nextStart-1,end:nextEnd});if(rangeDraft.current===draft&&receiptCurrent(token))draft.receipt=token;}catch(error){onError(error);}
       }
     }
   }
+  function coordinateKey(first,event){
+    if(!current()||event.defaultPrevented||event.target!==event.currentTarget||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.isComposing||event.keyCode===229||event.nativeEvent?.isComposing||event.nativeEvent?.keyCode===229)return;
+    if(event.key==='Enter'){event.preventDefault();return;}
+    if(event.key==='Escape'&&coordinateBaseline.current.owner===rangeSource){event.preventDefault();editCoordinate(first,{target:{value:String(first?coordinateBaseline.current.start:coordinateBaseline.current.end)}});}
+  }
   useEffect(() => {
     const sameSource=rangeSync.current===rangeSource;rangeSync.current=rangeSource;
     const draft=rangeDraft.current;
     if(sameSource&&draft?.source===rangeSource&&(receiptCurrent(draft.receipt)||draft.parentStart===range.start&&draft.parentEnd===range.end&&receiptCurrent(draft.formToken)))return;
-    rangeDraft.current=null;setStart(range.start + 1);setEnd(range.end);
+    rangeDraft.current=null;coordinateBaseline.current={owner:rangeSource,start:range.start+1,end:range.end};setStart(range.start + 1);setEnd(range.end);
   }, [range.start, range.end,rangeSource,selectionToken]);
   // A previous pin's late acknowledgement must not overwrite the next entry.
   function changeBoundary(value) {
@@ -110,8 +117,8 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
     </> : <details className="exact-precision" open={precisionOpen} onToggle={event=>setPrecisionOpen(event.currentTarget.open)}>
       <summary>Precision selection</summary>
       <div className="coordinate-fields">
-      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={event=>editCoordinate(true,event)}/></label>
-      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={event=>editCoordinate(false,event)}/></label>
+      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={event=>editCoordinate(true,event)} onKeyDown={event=>coordinateKey(true,event)}/></label>
+      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={event=>editCoordinate(false,event)} onKeyDown={event=>coordinateKey(false,event)}/></label>
       <button disabled={!validRange||pending||!availability.range.enabled} aria-describedby={!availability.range.enabled?rangeReasonId:availability.range.notice?noticeId:undefined} onClick={() => selectExact({ start: start - 1, end })}>Select exact interval</button>
       <output>{validRange ? `Bases ${start}-${end}; ${end-start+1} ${end===start?'base':'bases'}.` : "Choose an interval within the working sequence."}</output>
       </div>

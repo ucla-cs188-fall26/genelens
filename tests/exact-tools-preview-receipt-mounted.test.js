@@ -24,6 +24,18 @@ async function panel(run,{viewer=false,selection=null,receipt='actual',hold=fals
   return {state:work.state,range,strand:'+',mode,selectionIntent:intent,selectionScope:scope,selectionToken:commands.exactSelectionToken,onPreviewRange:receipt==='actual'?commands.previewExactRange:()=>receipt==='clone'?{...intent.capture()}:null,onRange:commands.prepareExactRange,onSelectIntervals:commands.selectIntervals,onAnnotation:payload=>commands.annotateExact(payload,{scope,selectionToken:commands.exactSelectionToken,propagateError:true}),onPin:commands.placePin,onClose(){},onError:error=>{throw error;}};
  }});
 }
+for(const viewer of [false,true])test('actual '+(viewer?'viewer':'editor')+' exact coordinate pair keeps raw blanks and Escape without Select or Save',()=>panel(async f=>{
+ const first=()=>field(f.env,'Selection first base'),last=()=>field(f.env,'Selection last base'),type=async(input,value)=>act(async()=>input().props.onChange({target:{value}})),key=async(input,key,extra={})=>{const node=input();await act(async()=>node.props.onKeyDown({target:node,currentTarget:node,key,preventDefault(){},...extra}));};
+ await type(last,'6');await type(first,'2');assert.deepEqual(f.current.range,{start:1,end:6});assert.deepEqual(f.actions,[]);
+ const oldSelect=button(f.env,'Select exact interval').props.onClick,oldSave=button(f.env,'Save highlight').props.onClick;
+ await act(async()=>{first().props.onChange({target:{value:''}});oldSelect();oldSave();});assert.equal(first().props.value,'','clearing first base is a raw blank, never zero');assert.deepEqual(f.actions,[]);assert.deepEqual(f.current.range,{start:1,end:6});
+ await key(first,'Enter');assert.deepEqual(f.actions,[]);assert.equal(first().props.value,'');
+ for(const extra of [{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{isComposing:true},{nativeEvent:{keyCode:229}}])await key(first,'Escape',extra);assert.equal(first().props.value,'');await key(first,'Escape');assert.equal(first().props.value,2);assert.equal(last().props.value,6);
+ await type(last,'-');assert.equal(last().props.value,'-');await key(last,'Enter');assert.deepEqual(f.actions,[]);await key(last,'Escape');assert.equal(last().props.value,6);
+ await type(first,'');await type(last,'');await key(first,'Escape');assert.equal(first().props.value,2);assert.equal(last().props.value,'','restoring one endpoint retains the other raw draft');await key(last,'Escape');assert.equal(last().props.value,6);assert.deepEqual(f.current.range,{start:1,end:6});assert.deepEqual(f.actions,[]);
+ await type(first,'3');assert.deepEqual(f.current.range,{start:2,end:6},'original valid pair still previews immediately');await key(first,'Enter');assert.deepEqual(f.actions,[],'field Enter never selects or annotates');
+ const stale=first().props.onKeyDown;await f.echo({start:0,end:4});await act(async()=>f.current.commands.prepareExactRange({start:0,end:3}));const node=first();await act(async()=>stale({target:node,currentTarget:node,key:'Escape',preventDefault(){}}));assert.equal(first().props.value,1,'retired pair keys cannot restore old coordinates');
+},{viewer}));
 for(const viewer of [false,true])test('actual '+(viewer?'viewer':'editor')+' preview receipt updates only local inspection',()=>panel(async f=>{
  await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'2'}}));
  assert.deepEqual(f.current.range,{start:1,end:2});assert.deepEqual(f.actions,[]);assert.deepEqual(f.socketMessages,[]);assert.equal(f.current.lens,false);assert.equal(f.current.properties,false);
