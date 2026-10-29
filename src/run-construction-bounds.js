@@ -30,9 +30,9 @@ export function typedRunConstructionBounds(shape){
 }
 export async function refineRunConstructionCounts(value,bounds,{ledger,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}){
  const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(32*bounds.totalOwnKeys+2*bounds.totalOwnKeyUnits+256*bounds.maxDepth+2048),retainedBytes:0,rowSlots:integer(4*bounds.totalOwnKeys+8*bounds.maxDepth+32),keySlots:integer(bounds.totalOwnKeys+32)}});
- const abort=()=>new DOMException('Original run construction owner retired.','AbortError');
+ let work;const abort=()=>new DOMException('Original run construction owner retired.','AbortError');
  const check=()=>{if(signal?.aborted||isCurrent()!==true)throw abort();};
  async function wait(promise){check();if(!signal)return promise;return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});Promise.resolve(promise).then(value=>{signal.removeEventListener('abort',stop);try{check();resolve(value);}catch(error){reject(error);}},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
- try{await wait(ticket.ready);check();const work=jsonConstructionWork(value,createProjectionWorkScope({workQuantum,isCurrent:()=>!signal?.aborted&&isCurrent()===true}));for(;;){const next=work.next();if(next.done){check();return next.value;}await wait(schedule(next.value));}}
- finally{const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
+ try{await wait(ticket.ready);check();work=jsonConstructionWork(value,createProjectionWorkScope({workQuantum,isCurrent:()=>!signal?.aborted&&isCurrent()===true}));for(;;){const next=work.next();if(next.done){check();return next.value;}await wait(schedule(next.value));}}
+ finally{work?.return();work=null;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
 }
