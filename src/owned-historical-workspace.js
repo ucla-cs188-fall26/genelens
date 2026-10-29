@@ -1,5 +1,5 @@
 import {applyAction} from '../shared/model.js';
-import {readOwnedWorkspacePublication,workspaceSourceReservation} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceHistorySource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const histories=new WeakMap(),freeze=Object.freeze,own=Object.getOwnPropertyDescriptor,keys=Reflect.ownKeys;
@@ -14,7 +14,7 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
  * clone, renderer/GPU allocation or the current App's separate history display. */
 export async function prepareOwnedHistoricalWorkspace(workspace,historyIndex,{scope,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(!Number.isSafeInteger(historyIndex)||historyIndex<0||typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact original historical prefix and bounded owner required.');
- const descriptor=readOwnedWorkspacePublication(workspace,scope),events=workspace&&own(workspace,'events')?.value,initial=workspace&&own(workspace,'initial')?.value;
+ const descriptor=readOwnedWorkspaceHistorySource(workspace,scope),events=workspace&&own(workspace,'events')?.value,initial=workspace&&own(workspace,'initial')?.value;
  if(!descriptor||!Array.isArray(events)||historyIndex>events.length||!initial||typeof initial!=='object')throw unavailable();
  const controller=new AbortController();let source,ticket,pin,state,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||source?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);stop();
@@ -30,7 +30,7 @@ export async function prepareOwnedHistoricalWorkspace(workspace,historyIndex,{sc
   for(let index=0;index<historyIndex;index++){await step('original-history-replay');check();state=applyAction(state,events[index]);check();}
   const runs=new WeakMap(),manifests=new WeakMap(),analyses=own(state,'analyses')?.value,research=own(state,'researchRuns')?.value,frames=[{value:state,keys:keys(state),index:0}];
   while(frames.length){await step('original-history-freeze');check();const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const key=frame.keys[frame.index++],value=own(frame.value,key)?.value;if(value&&typeof value==='object'){if(Array.isArray(frame.value)&&(frame.value===analyses||frame.value===research)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length){const manifest=own(value,'manifest')?.value;runs.set(value,freeze({field:frame.value===analyses?'analyses':'researchRuns',index:Number(key),manifest,result:own(value,'result')?.value}));if(manifest&&typeof manifest==='object')manifests.set(manifest,manifests.has(manifest)?null:value);}frames.push({value,keys:keys(value),index:0});}}
-  check();pin=ticket.retain({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});
+  check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});
   const counts=freeze({...source.counts,bytes:integer(4*source.counts.bytes+8192),objects:integer(4*source.counts.objects+128),arrays:integer(4*source.counts.arrays+128),scalars:integer(4*source.counts.scalars+128),stringUnits:integer(4*source.counts.stringUnits+4096),totalOwnKeys:integer(4*source.counts.totalOwnKeys+128),totalOwnKeyUnits:integer(4*source.counts.totalOwnKeyUnits+4096),maxOwnStringKeys:integer(4*source.counts.maxOwnStringKeys+128),maxOwnKeyUnits:integer(4*source.counts.maxOwnKeyUnits+4096),maxDepth:integer(source.counts.maxDepth+8)});
   const record={workspace,historyIndex,scope,state,source,counts,runs,manifests,current,controller,released:false,references:1,drop(){if(--record.references)return;record.released=true;histories.delete(record.state);record.state=null;state=null;pin.release();source.release();source.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}};histories.set(state,record);let rootReleased=false;
   transferred=true;return freeze({get state(){return rootReleased?null:record.state;},historyIndex,counts,retirementSignal:controller.signal,isCurrent:()=>!rootReleased&&!record.released&&current(),release(){if(rootReleased)return;rootReleased=true;record.drop();}});
@@ -44,7 +44,8 @@ export function readOwnedHistoricalRun(row,state,workspace,historyIndex,scope){
  if(!current())return null;
  return freeze({field:proof.field,counts:record.counts,async acquire({signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native historical cancellation signal required.');if(!current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});let pin;
-  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(!current()||signal?.aborted)throw abort();pin=ticket.retain({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({row,manifest:proof.manifest,result:proof.result,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
+  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(!current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({row,manifest:proof.manifest,result:proof.result,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
  }});
 }
 export function readOwnedHistoricalRunResult(manifest,result,state,workspace,historyIndex,scope){const record=state&&typeof state==='object'?histories.get(state):null,row=manifest&&typeof manifest==='object'?record?.manifests.get(manifest):null;if(!row||own(row,'result')?.value!==result)return null;return readOwnedHistoricalRun(row,state,workspace,historyIndex,scope);}
+

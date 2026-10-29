@@ -20,7 +20,7 @@ export async function readNativeComputationRun({workspaceId,runId,scope,isCurren
  const current=()=>{if(controller.signal.aborted)return false;const ready=scope.ledger.owns(scope)&&isCurrent()===true&&!controller.signal.aborted&&scope.ledger.owns(scope);if(!ready)controller.abort();return ready&&!controller.signal.aborted;},check=()=>{if(!current())throw abort();};
  const envelope=estimateEvidenceEnvelope({intentUnits:workspaceId.length+runId.length,aliasCount:4});let transport,ticket,metadata,pin,response,stream,reader,confirmed=false,buffer,text,snapshot,transferred=false;
  try{
-  transport=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...envelope.reservation,readers:1}});await wait(transport.ready,controller.signal);check();metadata=transport.retain({token:freeze({}),cost:envelope.retainedCost});
+  transport=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...envelope.reservation,readers:1}});await wait(transport.ready,controller.signal);check();metadata=transport.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
   // Await the ACTUAL native fetch settlement, including abort cleanup. Racing a
   // caller signal must not refund a still-running transport.
   response=await fetch(`/api/workspaces/${workspaceId}/computation-runs/${runId}`,{method:'GET',headers:{'X-BioLens-Owned-Source':'computation-run-v1'},signal:controller.signal});stream=apply(bodyOf,response,[]);check();
@@ -35,7 +35,7 @@ export async function readNativeComputationRun({workspaceId,runId,scope,isCurren
   // Freeze the native tree cooperatively; this is not a caller DTO registrar.
   const frames=[{value:snapshot,keys:keys(snapshot),index:0}];let steps=0;
   while(frames.length){check();if(++steps>=workQuantum){steps=0;await wait(schedule(freeze({phase:'native-computation-run-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=own(frame.value,frame.keys[frame.index++])?.value;if(value&&typeof value==='object')frames.push({value,keys:keys(value),index:0});}
-  check();pin=ticket.retain({token:freeze({}),cost:cost.retained});
+  check();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
   const record={snapshot,scope,shape,controller,current,pin,metadata,released:false,references:1,drop(){if(--record.references)return;record.released=true;controller.abort();sources.delete(record.snapshot);record.snapshot=null;pin.release();metadata.release();signal?.removeEventListener('abort',stop);}};sources.set(snapshot,record);
   let rootReleased=false;
   transferred=true;return freeze({get snapshot(){return rootReleased?null:record.snapshot;},counts:shape,retirementSignal:controller.signal,isCurrent:()=>!rootReleased&&!record.released&&current(),release(){if(rootReleased)return;rootReleased=true;record.drop();}});
@@ -54,6 +54,7 @@ export function readOwnedComputationRunSource(snapshot,scope){
  return freeze({counts:record.shape,isCurrent:()=>!record.released&&record.current(),async acquire({signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native source cancellation signal required.');
   if(record.released||!record.current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});let pin;
-  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(record.released||!record.current()||signal?.aborted)throw abort();pin=ticket.retain({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({snapshot:record.snapshot,counts:record.shape,retirementSignal:record.controller.signal,isCurrent:()=>!released&&!record.released&&record.current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
+  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(record.released||!record.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({snapshot:record.snapshot,counts:record.shape,retirementSignal:record.controller.signal,isCurrent:()=>!released&&!record.released&&record.current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
  }});
 }
+

@@ -60,7 +60,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  if(!authCurrent())throw unavailable();
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
- const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null,noticeControls:new Set()};
+ const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null,noticeControls:new Set(),runPurposes:new Set()};
  function drop(record){if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);releaseBacking(record.annotationBacking);for(const row of record.freeformBackings??[])releaseBranch(row);if(record.backing)releaseBacking(record.backing);else record.pin.release();for(const field of branchFields)releaseBranch(record.branchBackings?.[field]);releaseMetadataBackings(record.metadataBackings);record.wrapperPin?.release();record.metadata.release();record.followingPin?.release();record.cachePin?.release();record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cachePin=null;}
  async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision,nativeBirth}={}){
   if((!nativeBirth&&(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)))||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
@@ -71,7 +71,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority,reservation:{...estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).reservation,readers:1}});let metadata,handedOut=false;
   evictCachesForCapacity(ticket,state);
   try{
-   await wait(ticket.ready,controller.signal);if(!current())throw abort();metadata=ticket.retain({token:freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost});
+   await wait(ticket.ready,controller.signal);if(!current())throw abort();metadata=ticket.retainPhysical({token:freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost});
    const context={owner:state,workspaceId,nativeBirth,nativeLegacyUndo:null,nativeConflictResolution:null,gapOpaque:false,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,reusedRecord:null,retainIdenticalCurrent:retainIdenticalCurrent===true,readFollowing,fromRevision,closed:false,signal,stop};
    const cap=freeze({});context.cap=cap;contexts.set(cap,context);pending.add(context);
    handedOut=true;return cap;
@@ -186,7 +186,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   return freeze({following:record.following??null,commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
    const old=state.current;record.generation=generation;record.committed=true;record.context=null;state.current=record;if(old&&old!==record){retireRecord(old);drop(old);}return recordCurrent(record);
   }});
- },forgetCurrent(workspace){const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;if(old){retireRecord(old);drop(old);}},retire(){if(!alive)return;alive=false;for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;retireRecord(old);drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
+ },forgetCurrent(workspace){const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;if(old){retireRecord(old);drop(old);}},retire(){if(!alive)return;alive=false;for(const stop of state.runPurposes)stop();for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;retireRecord(old);drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
  owners.set(api,state);state.drop=drop;state.records=records;return api;
 }
 export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
@@ -293,8 +293,8 @@ async function prepareWorkspaceTypedAction(cap,data,type){
   // the original frozen native aliases under the shared payload backing pins.
   const frames=[{value:nextState,keys:ownKeys(nextState),index:0}];steps=0;
   while(frames.length){check();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-'+action.type+'-action-freeze'})),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object'&&!Object.isFrozen(value))frames.push({value,keys:ownKeys(value),index:0});}
-  freeze(nextEvents);freeze(next);check();let shape=(['removeAnnotation','updateAnnotation','restoreAnnotation'].includes(type)?overlayActionShape(anchoredShape,sum(parent.shape.maxOwnStringKeys,16),sum(parent.shape.maxOwnKeyUnits,256)):null)??anchoredShape??overlayShape??(isFreeform?freeformActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{})],freeformCount):null)??viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{}),ownKeys(nextState.selection??{})]);check();if(metadataAction(type))shape=overlayActionShape(shape,sum(metadataCount,payloadRootKeys,16),sum(arrayKeyUnits(metadataCount),ack.shape.maxOwnKeyUnits,512));pin=ticket.retain({token:freeze({}),cost:wrapperCost});branches={};
-  const retainBranch=(field,root,created,amount)=>{const previous=parent.branchBackings?.[field];if(previous&&previous.root===root){previous.references++;branches[field]=previous;}else if(created){branches[field]={root,references:1,pin:ticket.retain({token:freeze({}),cost:amount})};}else branches[field]=null;};
+  freeze(nextEvents);freeze(next);check();let shape=(['removeAnnotation','updateAnnotation','restoreAnnotation'].includes(type)?overlayActionShape(anchoredShape,sum(parent.shape.maxOwnStringKeys,16),sum(parent.shape.maxOwnKeyUnits,256)):null)??anchoredShape??overlayShape??(isFreeform?freeformActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{})],freeformCount):null)??viewActionShape(parent.shape,ack.shape,N,[ownKeys(next),ownKeys(nextState),ownKeys(nextState.view??{}),ownKeys(nextState.selection??{})]);check();if(metadataAction(type))shape=overlayActionShape(shape,sum(metadataCount,payloadRootKeys,16),sum(arrayKeyUnits(metadataCount),ack.shape.maxOwnKeyUnits,512));pin=ticket.retainPhysical({token:freeze({}),cost:wrapperCost});branches={};
+  const retainBranch=(field,root,created,amount)=>{const previous=parent.branchBackings?.[field];if(previous&&previous.root===root){previous.references++;branches[field]=previous;}else if(created){branches[field]={root,references:1,pin:ticket.retainPhysical({token:freeze({}),cost:amount})};}else branches[field]=null;};
   for(const field of ['name','browseLocation','versionBookmarks','analyses','researchRuns'])retainBranch(field,nextState[field],metadataField===field,metadataCost);
   retainBranch('view',nextState.view,['view','browse'].includes(type),viewCost);retainBranch('selection',nextState.selection,type==='selection',selectionCost);retainBranch('pinned',nextState.view?.pinnedCards,hasPinned,ackCost.retained);
   retainBranch('overlays',nextState.overlays,type==='overlay',overlayCost);
@@ -302,13 +302,13 @@ async function prepareWorkspaceTypedAction(cap,data,type){
   retainBranch('deletedAnnotations',nextState.deletedAnnotations,(type==='removeAnnotation'||type==='restoreAnnotation')&&nextState.deletedAnnotations!==state.deletedAnnotations,deletedRosterCost);
   retainBranch('freeformAnnotations',nextState.freeformAnnotations,isFreeform,freeformRosterCost);
   freeformBackings=isFreeform?[]:parent.freeformBackings??null;for(const row of parent.freeformBackings??[]){if(!isFreeform||nextState.freeformAnnotations.includes(row.root)){row.references++;if(isFreeform)freeformBackings.push(row);}}
-  if(type==='freeformAnnotation')freeformBackings.push({root:nextState.freeformAnnotations.at(-1),references:1,pin:ticket.retain({token:freeze({}),cost:freeformNodeCost})});
-  if(type==='annotation'||type==='updateAnnotation'||type==='restoreAnnotation'||type==='removeAnnotation'&&(nextState.deletedAnnotations?.length??0)>(state.deletedAnnotations?.length??0)){annotationBacking={pin:ticket.retain({token:freeze({}),cost:annotationNodeCost}),root:type==='updateAnnotation'?nextState.annotations.find(value=>value.id===event.payload.id):type==='annotation'||type==='restoreAnnotation'?nextState.annotations.at(-1):nextState.deletedAnnotations.at(-1),previous:parent.annotationBacking,references:1};if(parent.annotationBacking)parent.annotationBacking.references++;}else if(parent.annotationBacking){annotationBacking=parent.annotationBacking;annotationBacking.references++;}
+  if(type==='freeformAnnotation')freeformBackings.push({root:nextState.freeformAnnotations.at(-1),references:1,pin:ticket.retainPhysical({token:freeze({}),cost:freeformNodeCost})});
+  if(type==='annotation'||type==='updateAnnotation'||type==='restoreAnnotation'||type==='removeAnnotation'&&(nextState.deletedAnnotations?.length??0)>(state.deletedAnnotations?.length??0)){annotationBacking={pin:ticket.retainPhysical({token:freeze({}),cost:annotationNodeCost}),root:type==='updateAnnotation'?nextState.annotations.find(value=>value.id===event.payload.id):type==='annotation'||type==='restoreAnnotation'?nextState.annotations.at(-1):nextState.deletedAnnotations.at(-1),previous:parent.annotationBacking,references:1};if(parent.annotationBacking)parent.annotationBacking.references++;}else if(parent.annotationBacking){annotationBacking=parent.annotationBacking;annotationBacking.references++;}
   metadataBackings={bookmarks:['bookmark','removeBookmark'].includes(type)?[]:parent.metadataBackings?.bookmarks??[],analyses:parent.metadataBackings?.analyses??null,researchRuns:parent.metadataBackings?.researchRuns??null};
   for(const field of ['analyses','researchRuns'])if(metadataBackings[field])metadataBackings[field].references++;
   for(const row of parent.metadataBackings?.bookmarks??[])if(!['bookmark','removeBookmark'].includes(type)||nextState.versionBookmarks?.includes(row.root)){row.references++;if(['bookmark','removeBookmark'].includes(type))metadataBackings.bookmarks.push(row);}
-  if(type==='bookmark')metadataBackings.bookmarks.push({root:nextState.versionBookmarks.at(-1),references:1,pin:ticket.retain({token:freeze({}),cost:metadataNodeCost})});
-  if(type==='analysis'||type==='research'){const field=type==='analysis'?'analyses':'researchRuns',previous=metadataBackings[field];metadataBackings[field]={pin:ticket.retain({token:freeze({}),cost:metadataNodeCost}),previous,references:1};}
+  if(type==='bookmark')metadataBackings.bookmarks.push({root:nextState.versionBookmarks.at(-1),references:1,pin:ticket.retainPhysical({token:freeze({}),cost:metadataNodeCost})});
+  if(type==='analysis'||type==='research'){const field=type==='analysis'?'analyses':'researchRuns',previous=metadataBackings[field];metadataBackings[field]={pin:ticket.retainPhysical({token:freeze({}),cost:metadataNodeCost}),previous,references:1};}
   const backing={pin:ack.pin,previous:parent.backing,references:1};parent.backing.references++;
   // Only this admitted typed native ACK constructor can qualify a new run row.
   // Existing rows keep their original proof; an equal ID or caller DTO cannot mint one.
@@ -405,10 +405,10 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
    if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
    const frame=frames.at(-1);if(frame.index===frame.keys.length){freeze(frame.value);frames.pop();continue;}const key=frame.keys[frame.index++],value=frame.value[key];if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length){const manifest=own(value,'manifest')?.value;nativeRuns.set(value,freeze({field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest,result:own(value,'result')?.value}));if(manifest&&typeof manifest==='object')nativeRunManifests.set(manifest,nativeRunManifests.has(manifest)?null:value);}frames.push({value,keys:ownKeys(value),index:0});}
   }
-  if(!current())throw abort();pin=ticket.retain({token:freeze({}),cost:cost.retained});
+  if(!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}
-  const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retain({token:freeze({}),cost:cost.following});
-  if(cacheTicket)cachePin=cacheTicket.retain({token:freeze({}),cost:cacheCost});
+  const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retainPhysical({token:freeze({}),cost:cost.following});
+  if(cacheTicket)cachePin=cacheTicket.retainPhysical({token:freeze({}),cost:cacheCost});
   const record={owner,context,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.
@@ -424,12 +424,27 @@ export function readOwnedWorkspacePublication(workspace,scope){
  const record=sources.get(workspace);if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!recordCurrent(record))return null;
  return freeze({counts:record.shape,following:record.following??null,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),async acquire({signal}={}){
   if(!recordCurrent(record))throw abort();const owner=record.owner,estimate=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});let wrapper;
-  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retain({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
+  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!recordCurrent(record)||signal?.aborted)throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:estimate.retainedCost});record.references++;let released=false;
    return freeze({workspace:record.workspace,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:record.retirement.signal,isCurrent:()=>!released&&recordCurrent(record)&&!released,release(){if(released)return;released=true;wrapper.release();owner.drop(record);}});
   }finally{finish(ticket);}
  }});
 }
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
+// Acquisition is strict/current-native. Once acquired, immutable original run
+// backing has its OWN actor/workspace purpose lifetime: a newer VIEW/head does
+// not revoke a selected original snapshot or authorize it against live DNA.
+async function acquireOriginalRunPurpose(record,source,{signal}={}){
+ const support=await source.acquire({signal}),owner=record.owner,workspaceId=record.workspace.id,controller=new AbortController();let released=false;
+ const stop=()=>controller.abort();owner.runPurposes.add(stop);signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
+ const current=()=>{if(released||controller.signal.aborted)return false;let ready=false;try{const work=owner.workRef.current;ready=owner.authCurrent()&&work?.id===workspaceId&&workspaceHasMember(work,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current?.id===workspaceId;}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
+ const release=()=>{if(released)return;released=true;controller.abort();owner.runPurposes.delete(stop);signal?.removeEventListener('abort',stop);support.release();};
+ if(!current()){release();throw abort();}
+ return freeze({workspace:support.workspace,counts:support.counts,enumerationBounds:support.enumerationBounds,retirementSignal:controller.signal,isCurrent:current,release});
+}
+export function readOwnedWorkspaceHistorySource(workspace,scope){
+ const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);if(!record||!source)return null;
+ return freeze({counts:record.shape,acquire:options=>acquireOriginalRunPurpose(record,source,options)});
+}
 /** A native decoded (or admitted typed-ACK constructed) exact saved run row.
  * This borrows existing backing only; derivative allocations need their own admission.
  * There is deliberately no caller-facing proof registrar or ID-based promotion. */
@@ -440,7 +455,7 @@ export function readOwnedWorkspaceRun(row,workspace,scope){
  const current=()=>arrayIsArray(rows)&&own(state,proof.field)?.value===rows&&own(rows,String(proof.index))?.value===row&&own(row,'manifest')?.value===proof.manifest&&own(row,'result')?.value===proof.result;
  if(!current())return null;
  return freeze({counts:record.shape,field:proof.field,async acquire({signal}={}){
-  const support=await source.acquire({signal});
+  const support=await acquireOriginalRunPurpose(record,source,{signal});
   if(!support.isCurrent()||!current()){support.release();throw abort();}
   return freeze({row,manifest:proof.manifest,result:proof.result,counts:record.shape,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>support.isCurrent()&&current(),release:()=>support.release()});
  }});
@@ -486,5 +501,6 @@ function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
    ownsConstructionField(key,value){if(!['importDataset','vcfDataset','overflow'].includes(key)||!apply(weakSetHas,record.nativeTracks,[track]))return false;const field=own(track,key);return !!field&&Object.hasOwn(field,'value')&&field.value===value;},release:()=>support.release()});
  }});
 }
+
 
 

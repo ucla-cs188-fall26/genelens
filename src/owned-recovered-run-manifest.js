@@ -26,7 +26,7 @@ export async function prepareOwnedRecoveredRunManifest(snapshot,{scope,isCurrent
   // Do not race cancellation against the original digest promise: native digest
   // scratch remains charged until its ACTUAL completion/cleanup is acknowledged.
   manifest=await restoreComputationManifest(source.snapshot);check();
-  pin=ticket.retain({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});
+  pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});
   // Original restore adds bounded metadata and clones original input/context and
   // output. These are construction upper bounds, not new native wire metadata.
   const shape=source.counts,counts=freeze({...shape,bytes:integer(4*shape.bytes+8192),objects:integer(4*shape.objects+128),arrays:integer(4*shape.arrays+128),scalars:integer(4*shape.scalars+128),stringUnits:integer(4*shape.stringUnits+4096),totalOwnKeys:integer(4*shape.totalOwnKeys+128),totalOwnKeyUnits:integer(4*shape.totalOwnKeyUnits+4096),maxOwnStringKeys:integer(4*shape.maxOwnStringKeys+128),maxOwnKeyUnits:integer(4*shape.maxOwnKeyUnits+4096),maxDepth:integer(shape.maxDepth+8)});
@@ -39,11 +39,12 @@ export async function prepareOwnedRecoveredRunManifest(snapshot,{scope,isCurrent
 export function readOwnedRecoveredRunManifest(manifest,result,scope){
  const record=manifest&&typeof manifest==='object'?manifests.get(manifest):null;
  if(!record||record.released||record.result!==result||record.scope.ledger!==scope?.ledger||record.scope.actorId!==scope?.actorId||record.scope.sessionToken!==scope?.sessionToken||!record.current())return null;
- return freeze({counts:record.counts,isCurrent:()=>!record.released&&record.current(),async acquire({signal}={}){
+ return freeze({field:record.source.snapshot.action==='research'?'researchRuns':record.source.snapshot.action==='optimization'?'analyses':null,counts:record.counts,isCurrent:()=>!record.released&&record.current(),async acquire({signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native manifest cancellation signal required.');if(record.released||!record.current())throw abort();
   // The retained wrapper contains a bounded set of aliases to already owned
   // immutable originals; no clone or manifest regeneration occurs here.
   const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});let pin;
-  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(record.released||!record.current()||signal?.aborted)throw abort();pin=ticket.retain({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({manifest:record.manifest,result:record.result,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:()=>!released&&!record.released&&record.current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
+  try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(record.released||!record.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});record.references++;let released=false;return freeze({manifest:record.manifest,result:record.result,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:()=>!released&&!record.released&&record.current(),release(){if(released)return;released=true;pin.release();record.drop();}});}finally{finish(ticket);}
  }});
 }
+

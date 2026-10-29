@@ -51,9 +51,10 @@ async function prepareSnapshot(descriptor,workspaceId,{scope,target,isCurrent,si
   await wait(ticket.ready,controller.signal);check();
   inspection=createRunSnapshotInspection({manifest:support.manifest,result:support.result},target,workspaceId);check();
   if(inspection.status!=='available')throw Object.assign(Error(inspection.reason),{name:'UnpreparableInputError'});
-  pin=ticket.retain({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});check();
+  pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});check();
   let released=false;const output=freeze({get inspection(){return released?null:inspection;},isCurrent:()=>!released&&current(),release(){if(released)return;released=true;inspection=null;pin.release();support.release();support.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}});
   transferred=true;return output;
  }finally{finish(ticket);finish(census);if(!transferred){inspection=null;pin?.release();support?.release();support?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}
 }
+
 
