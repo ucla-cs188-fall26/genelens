@@ -12,19 +12,19 @@ const declarations=[
  ['removeTrack','beginCurrentWorkspaceAction','prepareWorkspaceActionWorkspace','readCurrentWorkspaceAction','workspace','current-request'],
  ['restore','beginCurrentWorkspaceAction','prepareWorkspaceActionWorkspace','readCurrentWorkspaceAction','workspace','current-request'],
  ['load','beginLoadAction','prepareWorkspaceActionWorkspace','readWorkspaceAction','workspace','current-request'],
- ['edit','beginWorkspaceAction','prepareWorkspaceActionWorkspace','readWorkspaceAction','workspace'],
- ['view','beginViewAction','prepareViewActionWorkspace','readViewAction'],
- ['selection','beginSelectionAction','prepareSelectionActionWorkspace','readSelectionAction'],
- ['annotation','beginAnnotationAction','prepareAnnotationActionWorkspace','readAnnotationAction'],
- ['overlay','beginOverlayAction','prepareOverlayActionWorkspace','readOverlayAction'],
- ['freeformAnnotation','beginFreeformAction','prepareFreeformActionWorkspace','readFreeformAction'],
- ['removeFreeformAnnotation','beginFreeformAction','prepareFreeformActionWorkspace','readFreeformAction'],
- ['removeAnnotation','beginRemoveAnnotationAction','prepareRemoveAnnotationActionWorkspace','readRemoveAnnotationAction'],
- ['updateAnnotation','beginAnnotationMutationAction','prepareAnnotationMutationWorkspace','readAnnotationMutationAction'],
- ['restoreAnnotation','beginAnnotationMutationAction','prepareAnnotationMutationWorkspace','readAnnotationMutationAction'],
+ ['edit','beginWorkspaceAction','prepareWorkspaceActionWorkspace','readWorkspaceAction','workspace','source-parent','current-full'],
+ ['view','beginViewAction','prepareViewActionWorkspace','readViewAction','compact','source-parent','current-full'],
+ ['selection','beginSelectionAction','prepareSelectionActionWorkspace','readSelectionAction','compact','source-parent','current-full'],
+ ['annotation','beginAnnotationAction','prepareAnnotationActionWorkspace','readAnnotationAction','compact','source-parent','current-full'],
+ ['overlay','beginOverlayAction','prepareOverlayActionWorkspace','readOverlayAction','compact','source-parent','current-full'],
+ ['freeformAnnotation','beginFreeformAction','prepareFreeformActionWorkspace','readFreeformAction','compact','source-parent','current-full'],
+ ['removeFreeformAnnotation','beginFreeformAction','prepareFreeformActionWorkspace','readFreeformAction','compact','source-parent','current-full'],
+ ['removeAnnotation','beginRemoveAnnotationAction','prepareRemoveAnnotationActionWorkspace','readRemoveAnnotationAction','compact','source-parent','current-full'],
+ ['updateAnnotation','beginAnnotationMutationAction','prepareAnnotationMutationWorkspace','readAnnotationMutationAction','compact','source-parent','current-full'],
+ ['restoreAnnotation','beginAnnotationMutationAction','prepareAnnotationMutationWorkspace','readAnnotationMutationAction','compact','source-parent','current-full'],
 ];
 const actions=Object.create(null),headers=Object.create(null);
-for(const [type,begin,prepare,read,mode='compact',origin='source-parent',fallback]of declarations){const entry=freeze({type,header:type+'-v1',begin,prepare,read,mode,origin,...(fallback?{fallback}:{})});actions[type]=entry;headers[entry.header]=entry;}
+for(const [type,begin,prepare,read,mode='compact',origin='source-parent',fallback]of declarations){const entry=freeze({type,header:type+'-v1',begin,prepare,read,mode,origin,fallback:fallback??null});actions[type]=entry;headers[entry.header]=entry;}
 freeze(actions);freeze(headers);
 export const OWNED_WORKSPACE_ACTION_TYPES=freeze(Object.keys(actions));
 export function ownedWorkspaceActionProtocol(type){return typeof type==='string'&&has(actions,type)?actions[type]:null;}

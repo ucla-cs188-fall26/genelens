@@ -21,3 +21,6 @@ test('unknown/legacy types and inherited names cannot opt into a native protocol
 });
 
 test('committed grouped inverse batches are read-only and cannot opt into a standard client mutation',()=>{const entry=ownedWorkspaceEventProtocol('batch');assert.equal(entry.mode,'workspace');assert.equal(Object.isFrozen(entry),true);assert.equal(ownedWorkspaceActionProtocol('batch'),null);assert.equal(ownedWorkspaceActionHeader('batch-v1'),null);for(const value of ['generation','training','__proto__',{},null])assert.equal(ownedWorkspaceEventProtocol(value),null);});
+
+
+test('optional native fallback metadata never reads inherited conversion hooks',()=>{let calls=0;const before=Object.getOwnPropertyDescriptor(Object.prototype,'fallback');try{Object.defineProperty(Object.prototype,'fallback',{configurable:true,get(){calls++;return 'current-full';}});assert.equal(ownedWorkspaceActionProtocol('load').fallback,null);assert.equal(ownedWorkspaceActionProtocol('track').fallback,null);assert.equal(ownedWorkspaceActionProtocol('view').fallback,'current-full');assert.equal(calls,0);}finally{if(before)Object.defineProperty(Object.prototype,'fallback',before);else delete Object.prototype.fallback;}});
