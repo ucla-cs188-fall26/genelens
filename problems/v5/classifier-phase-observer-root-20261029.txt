@@ -1,0 +1,5 @@
+Classifier phase observer root integration,2026-10-29
+
+Donordb0a2f4e/root1175bd1b preserves original13 stage protocol and introduces a separate fixed12 numeric marker protocol for numpy/sklearn/libsvm imports, artifact read/hash, NPZ loading and numeric validation. Parent opt-in observation retains bounded verified records and monotonic spawn/firststage/close/timeout/confirmedcleanup offsets. Default diagnostics0 remains silent; no test deadline, concurrency, pinned runtime, dependency, data, model or scientific calculation changed. Original30s timeout remains.
+
+Root actual3files classifier-stage-diagnostic,classifier-stage-crlf,classifier-numeric-diagnostic:16PASS0FAIL/skip151.7933ms. Evidence D:/BioLens-Verification-Archive/audits/v5-classifier-phases-root-20261029-a.txt. Deterministic protocol/mock adapter evidence only. Actual Python protocol/compile and original fullVCF inference phase campaign pending under serialized heavy lease. No timeout cause or mitigation established; full146 failure remains unresolved. Not a scientific accuracy, admixture or ancestry-percentage claim.
