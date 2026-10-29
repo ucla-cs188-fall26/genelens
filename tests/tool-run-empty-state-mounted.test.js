@@ -16,7 +16,9 @@ for(const action of ['optimization','research'])test(`actual ${action} empty-sta
   const manifest=scenario==='first-run'?null:finishAnalysisRun(original,status,{...(scenario==='completed-known'?{output:{status:'completed',marker:'retained-but-not-open'}}:{}),...(scenario==='completed-null'?{output:null}:{}),...(['failed','cancelled'].includes(scenario)?{error:'Original retained '+scenario}:{} )});
   const result=scenario==='open-result'?{status:'completed',metrics:{},marker:'already-open'}:null;
   activateWorkspaceFieldActor('actor');
-  setWorkspaceToolFields(workspaceId,panel,kind,{input:JSON.stringify(input),result,resultInput:input,runManifest:scenario==='busy'?null:manifest,inspecting:true},workspaceFieldStore.actorVersion());
+  setWorkspaceToolFields(workspaceId,panel,kind,{input:JSON.stringify(input),result,resultInput:input,runManifest:scenario==='busy'?null:manifest},workspaceFieldStore.actorVersion());
+  workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,panel,'kind',kind),kind);
+  if(action==='optimization')workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,panel,'ownership:'+kind,{}),{$dataset:'user-supplied'});
   // Canonical model actions explicitly admit absent/null legacy output. Replay
   // derives the same accepted record rather than inventing a result to render.
   const legacyOutput=scenario.endsWith('object')?{metrics:{observed:1}}:null;
@@ -24,7 +26,7 @@ for(const action of ['optimization','research'])test(`actual ${action} empty-sta
   const props={workspaceId,workspaceRevision:1,historyToken:{eventCount:1,headEventId:'original-source'},state:panelState,annotationUserId:'actor',actorId:'actor',readOnly:replay,replayRevision:1,onError:message=>assert.fail(message),onRecord:()=>effects.push('record'),onInspectRun:()=>effects.push('inspect'),onInputIntent:()=>effects.push('input-intent')};
   let release,reached,pending;
   const held=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{reached=resolve;});
-  const services={initialFields:{kind},api:async(path,body)=>{requests.push({path,body});if(scenario==='busy'&&path.endsWith('/computation-policies'))return {runs:[]};if(scenario==='busy'&&body&&(path.startsWith('/optimize/')||path.includes('/research/'))){reached();await held;return {status:'completed',matches:[],metrics:{}};}assert.equal(action,'research');assert.equal(path,'/research/artifacts');return [];},workspaceJobs:{async refresh(){effects.push('refresh');}},useWorkspaceJobs:()=>({computations:[],monitoringPaused:false})};
+  const services={realWorkspaceFields:true,api:async(path,body)=>{requests.push({path,body});if(scenario==='busy'&&path.endsWith('/computation-policies'))return {runs:[]};if(scenario==='busy'&&body&&(path.startsWith('/optimize/')||path.includes('/research/'))){reached();await held;return {status:'completed',matches:[],metrics:{}};}assert.equal(action,'research');assert.equal(path,'/research/artifacts');return [];},workspaceJobs:{async refresh(){effects.push('refresh');}},useWorkspaceJobs:()=>({computations:[],monitoringPaused:false})};
   await mountedProviderUI(action==='optimization'?'OptimizationPanel.jsx':'ResearchPanel.jsx',props,services,async f=>{
    if(scenario==='busy'){
     const run=f.find(node=>node.type==='button'&&text(node).replace(/\s+/g,' ').trim()===(action==='optimization'?'Run optimization':'Run research model'));assert.ok(run);assert.equal(run.props.disabled,false);

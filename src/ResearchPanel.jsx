@@ -257,7 +257,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         {researchProjects.map(([id, name]) => (
           <button
             key={id}
-            disabled={busy}
+            disabled={busy&&!currentInspection}
             className={kind === id ? "active" : ""}
             onClick={() => {
               if(!ownsDisplayedRun()||id===kind)return;

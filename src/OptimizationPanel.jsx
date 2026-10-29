@@ -351,7 +351,7 @@ export default function OptimizationPanel({
         {tools.map(([id, label]) => (
           <button
             key={id}
-            disabled={busy}
+            disabled={busy&&!currentInspection}
             className={kind === id ? "active" : ""}
             onClick={() => change(id)}
           >
