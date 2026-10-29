@@ -1,4 +1,3 @@
-import loadHighs from "highs";
 import { dna, reverseComplement } from "../shared/model.js";
 import { compatibility } from "./population.js";
 import {eligibleCoverGuide} from '../shared/guide-eligibility.js';
@@ -48,7 +47,7 @@ class Model {
   async solve() {
     if (!this.vars.length)
       throw new Error("No feasible candidates satisfy the input filters.");
-    highs ||= await loadHighs();
+    highs ||= await (await import("highs")).default();
     const lp = [
       this.max ? "Maximize" : "Minimize",
       " obj: " + expr(this.vars.map((x) => [x.cost, x.v])),
