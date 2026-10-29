@@ -3,6 +3,7 @@ import {readOwnedWorkspaceRun,workspaceSourceReservation} from './owned-workspac
 import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
 import {readOwnedHistoricalRun} from './owned-historical-workspace.js';
 import {readOwnedPrivateRunManifest} from './owned-private-run-source.js';
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const freeze=Object.freeze,sessions=new WeakMap();
 const abort=()=>new DOMException('Original recorded inspection session retired.','AbortError');
@@ -10,6 +11,10 @@ const unavailable=()=>Object.assign(Error('Original native recorded session sour
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Recorded session accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
+function sessionHandle(value,base,{current=base.current,retirementSignal=base.retirementSignal,completePublication,releaseWrapper=()=>{}}){
+ const record={value,scope:base.scope,base,current,released:false};sessions.set(value,record);
+ return freeze({get value(){return record.released?null:record.value;},retirementSignal,isCurrent:()=>!record.released&&current(),completePublication,release(){if(record.released)return;record.released=true;sessions.delete(record.value);record.value=null;completePublication();releaseWrapper();base.drop();}});
+}
 
 export async function prepareOwnedSavedRunSession(row,workspace,options={}){
  const descriptor=readOwnedWorkspaceRun(row,workspace,options.scope);if(!descriptor)throw unavailable();
@@ -46,15 +51,36 @@ async function prepareSession(descriptor,{scope,owner,isCurrent,signal,readOnly=
   value={owner,recordId:detached?manifest?.id??null:row.id??manifest?.id??null,kind,input:JSON.stringify(input,null,recovered&&kind==='ancestry-classifier'?0:2),result:source.result,resultInput:resultInput??input,manifest:manifest??null,...(descriptor.field==='researchRuns'?{readIndex:0}:{source:analysisResultSource(manifest)})};
   JSON.stringify(value);if(value.source)freeze(value.source);freeze(value);check();
   pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:256,keySlots:0}});
-  const record={value,scope,current,released:false};sessions.set(value,record);let publicationFinished=false;
+  let publicationFinished=false;
   const completePublication=()=>{if(publicationFinished)return;publicationFinished=true;finish(ticket);};
-  const release=()=>{if(record.released)return;record.released=true;sessions.delete(record.value);record.value=null;value=null;completePublication();pin.release();source.release();source.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);};
+  const base={value,scope,field:descriptor.field,counts:shape,units,current,retirementSignal:controller.signal,references:1,released:false,drop(){if(--base.references)return;base.released=true;base.value=null;value=null;pin.release();source.release();source.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}};
   // Keep construction scratch admitted until the ORIGINAL store publication
   // (including its soft-quota stringify/encode) has completed or was abandoned.
-  transferred=true;return freeze({get value(){return record.released?null:record.value;},retirementSignal:controller.signal,isCurrent:()=>!record.released&&current(),completePublication,release});
+  const output=sessionHandle(value,base,{completePublication});transferred=true;return output;
  }finally{if(!transferred){value=null;pin?.release();finish(ticket);source?.release();source?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}
 }
 
 export function isOwnedRecordedRunSession(value,scope){const record=value&&typeof value==='object'?sessions.get(value):null;return !!record&&!record.released&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current();}
+
+/** Original research timeline changes presentation only. Share the ONE original
+ * input/result/manifest backing; pay for its small wrapper and original store's
+ * full stringify/encode scratch before publishing the replacement read index. */
+export async function prepareOwnedResearchReadIndex(value,readIndex,{scope,isCurrent,signal}={}){
+ const record=value&&typeof value==='object'?sessions.get(value):null;
+ if(!isOwnedRecordedRunSession(value,scope)||record.base.field!=='researchRuns')throw unavailable();
+ const reads=value.result?.reads;if(!Number.isSafeInteger(readIndex)||readIndex<0||(Array.isArray(reads)&&reads.length?readIndex>=reads.length:readIndex!==0))throw TypeError('Original research read timeline index required.');
+ if(typeof isCurrent!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original timeline owner and native signal required.');
+ const base=record.base,controller=new AbortController();let ticket,pin,transferred=false,accepted=false;
+ const stop=()=>{if(signal?.aborted||base.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);base.retirementSignal.addEventListener('abort',stop);stop();
+ const current=()=>{if(controller.signal.aborted)return false;const ready=(accepted||!record.released)&&!base.released&&base.current()&&isCurrent()===true&&!controller.signal.aborted;if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
+ try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...envelope.reservation,transientBytes:integer(16*base.units+8192)}});await wait(ticket.ready,controller.signal);if(!current())throw abort();const next=freeze({...value,readIndex});pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});base.references++;let completed=false;const completePublication=()=>{if(completed)return;completed=true;finish(ticket);};const output=sessionHandle(next,base,{current,retirementSignal:controller.signal,completePublication,releaseWrapper(){pin.release();signal?.removeEventListener('abort',stop);base.retirementSignal.removeEventListener('abort',stop);}});accepted=true;transferred=true;return output;}
+ finally{if(!transferred){pin?.release();finish(ticket);signal?.removeEventListener('abort',stop);base.retirementSignal.removeEventListener('abort',stop);}}
+}
+
+export function readOwnedRecordedSessionRun(value,scope){
+ const record=value&&typeof value==='object'?sessions.get(value):null;if(!isOwnedRecordedRunSession(value,scope))return null;const base=record.base;
+ return freeze({counts:base.counts,async acquire({signal}={}){if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original session cancellation signal required.');if(record.released)throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});let pin;try{await wait(ticket.ready,signal?AbortSignal.any([signal,base.retirementSignal]):base.retirementSignal);if(record.released||base.released||!base.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});base.references++;let released=false;return freeze({manifest:base.value.manifest,result:base.value.result,counts:base.counts,retirementSignal:base.retirementSignal,isCurrent:()=>!released&&!base.released&&base.current(),release(){if(released)return;released=true;pin.release();base.drop();}});}finally{finish(ticket);}}});
+}
+
 
 
