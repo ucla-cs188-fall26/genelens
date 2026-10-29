@@ -88,8 +88,14 @@ export async function prepareOwnedResearchReadIndex(value,readIndex,{scope,isCur
 
 export function readOwnedRecordedSessionRun(value,scope){
  const record=value&&typeof value==='object'?sessions.get(value):null;if(!isOwnedRecordedRunSession(value,scope))return null;const base=record.base;
- return freeze({counts:base.counts,async acquire({signal}={}){if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original session cancellation signal required.');if(record.released)throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});let pin;try{await wait(ticket.ready,signal?AbortSignal.any([signal,base.retirementSignal]):base.retirementSignal);if(record.released||base.released||!base.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});base.references++;let released=false;return freeze({manifest:base.value.manifest,result:base.value.result,counts:base.counts,retirementSignal:base.retirementSignal,isCurrent:()=>!released&&!base.released&&base.current(),release(){if(released)return;released=true;pin.release();base.drop();}});}finally{finish(ticket);}}});
+ return freeze({counts:base.counts,async acquire({signal}={}){
+  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original session cancellation signal required.');
+  if(record.released||base.released||!base.current()||signal?.aborted)throw abort();
+  // Capture the already funded immutable source before waiting for new wrapper
+  // metadata. Releasing its presentation cannot refund a queued consumer alias.
+  base.references++;let ticket,pin,transferred=false;
+  try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,base.retirementSignal]):base.retirementSignal);if(record.released||base.released||!base.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});let released=false;
+   const output=freeze({manifest:base.value.manifest,result:base.value.result,kind:base.value.kind,field:base.field,input:base.value.input,resultInput:base.value.resultInput,counts:base.counts,retirementSignal:base.retirementSignal,isCurrent:()=>!released&&!base.released&&base.current(),release(){if(released)return;released=true;pin.release();base.drop();}});transferred=true;return output;
+  }finally{finish(ticket);if(!transferred){pin?.release();base.drop();}}
+ }});
 }
-
-
-
