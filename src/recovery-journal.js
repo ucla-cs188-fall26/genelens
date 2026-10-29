@@ -100,7 +100,7 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
     }
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
     if(entry.status==='rejected')return {status:'pending',retryable:false,acknowledged,entry,error:entry.error};
-    let response;
+    let response,errorResponse;
     try{
       response=await dispatchRecoveryOperation(entry.request,()=>dispatch(structuredClone(entry.request)));
       if(response?.conflict||response?.status==='conflict'){
@@ -114,13 +114,13 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
       // intent/dependency dispatch additionally verifies its exact ACK identity.
       remove(entry.request);acknowledged++;
     }catch(error){
-      response=error;
+      errorResponse=error;
       if(error.status===409||error.conflict){const conflict=update(entry.request,{status:'conflict',error:error.message,conflict:error.conflict||{reason:error.message}});return {status:'conflict',acknowledged,entry:conflict};}
       const retryable=retryableRecoveryError(error);
       const permanent=Number.isInteger(error.status)&&error.status>=400&&error.status<500&&!retryable;
       const retained=update(entry.request,{status:permanent?'rejected':'queued',error:error.message});
       return {status:'pending',acknowledged,error:error.message,retryable,entry:retained};
-    }finally{try{releaseResponse?.(response);}catch{/* Cleanup cannot rewrite the original receipt/status. */}response=null;}
+    }finally{for(const value of response===errorResponse?[response]:[response,errorResponse])if(value!==undefined)try{releaseResponse?.(value);}catch{/* Cleanup cannot rewrite the original receipt/status. */}response=null;errorResponse=null;}
   }
   // A caller can join this drain after its entry snapshot was captured. Do not
   // report full recovery when a newer operation is still awaiting delivery.
