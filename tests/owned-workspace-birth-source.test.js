@@ -158,3 +158,9 @@ test('original track import409 never certifies another sameactor import generate
  }finally{release();controller.retire();globalThis.fetch=original;}
  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });
+
+for(const mode of ['raw','nonempty','viewer','committed'])test('bootstrap initialization rejects '+mode+' input before native mutation dispatch',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:null},loadRef={current:0},controller=createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy:policy.evidence,schedule:()=>Promise.resolve()}),original=globalThis.fetch,state={...initialState(),sequence:mode==='nonempty'?'A':''},saved={id:'native',owner:mode==='viewer'?'other':'u',members:['u'],roles:{u:mode==='viewer'?'viewer':'owner'},initial:state,state,events:[],revision:0};controller.bindGovernor(governor);let requests=0;
+ try{globalThis.fetch=async()=>{requests++;const text=JSON.stringify(saved);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};let source=await controller.read('/workspaces/native',{isCurrent:()=>true});if(mode==='raw')source=structuredClone(source);if(mode==='committed'){const token=controller.prepareAccept(source);assert.ok(token);workRef.current=source;++loadRef.current;assert.equal(token.commit(),true);}await assert.rejects(controller.readBootstrapLoad(source,{id:'bootstrap',revision:0,type:'load',payload:{demonstration:true}},{isCurrent:()=>true}),{name:'UnpreparableInputError'});assert.equal(requests,1);}finally{controller.retire();globalThis.fetch=original;}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});

@@ -77,10 +77,10 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const born=await requestWorkspaceAPI('/workspaces/'+sourceId+'/copy',request,{workspacePublication:cap,signal:combined});if(!original.current())throw abort();entry.workspace=born;staged.set(born,{cap,entry});retained=true;return born;
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
  }
- async function readDocumentAction(workspace,request,{isCurrent,signal}={}){
+ async function readDocumentAction(workspace,request,{isCurrent,signal}={},bootstrapLoad=false){
   const original=await ownerFor({isCurrent,signal});let cap,retained=false;
   try{
-   cap=await original.owner.beginDocumentAction({workspace,request,isCurrent:original.current,signal});const entry={owner:original.owner,workspace:null,readScope:isCurrent,kind:'document-action',documentWorkflow:true};caps.set(cap,entry);
+   cap=await (bootstrapLoad?original.owner.beginBootstrapLoad:original.owner.beginDocumentAction)({workspace,request,isCurrent:original.current,signal});if(bootstrapLoad){const saved=staged.get(workspace);if(saved)saved.entry.documentWorkflow=true;}const entry={owner:original.owner,workspace:null,readScope:isCurrent,kind:'document-action',documentWorkflow:true};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);entry.workspace=next;staged.set(next,{cap,entry});retained=true;return ack;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
@@ -110,7 +110,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    return ()=>{if(binding===captured)retire();};
   },
   retire,retireSession,reconcilePendingActions,beginRead,finishRead:closeCap,whenForegroundIdle,async beginEventNoticeControl(options){const original=await ownerFor(options);return original.owner.beginEventNoticeControl({...options,isCurrent:original.current});},subscribePublication(listener){if(typeof listener!=='function')throw TypeError('Publication observer required.');publications.add(listener);return()=>publications.delete(listener);},readEventAction:(workspace,notice,options)=>readCommittedEvent(workspace,notice,options),readNextEventAction:(workspace,options)=>readCommittedEvent(workspace,null,options,true),
-  releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
+  releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readBootstrapLoad:(workspace,request,options)=>readDocumentAction(workspace,request,options,true),readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
   readBirth,readRetainedUndoAction,hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
   readWorkspaceAction:(workspace,request,options)=>request.type==='load'?readCurrentLoadAction(workspace,request,options):readTypedAction(workspace,request,options,request.type),

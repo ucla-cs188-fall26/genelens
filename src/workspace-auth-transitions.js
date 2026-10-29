@@ -73,14 +73,14 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
       }
       if(!owns())return;
       if(prepared.owner===me.id&&!prepared.state.sequence&&!prepared.events.length){
-        const loaded=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'load',payload:{demonstration:true}});
+        const loadRequest={id:crypto.randomUUID(),revision:prepared.revision,type:'load',payload:{demonstration:true}},loaded=publicationOwner===undefined?await api(`/workspaces/${prepared.id}/events`,loadRequest):await publicationOwner.readBootstrapLoad(prepared,loadRequest,{isCurrent:owns});
         if(!owns())return;
-        prepared=loaded.workspace||await readDocument('/workspaces/'+prepared.id);
+        const beforeLoad=prepared;prepared=loaded.workspace||await readDocument('/workspaces/'+prepared.id);publicationOwner?.releaseDocumentResponse(beforeLoad);
         if(!owns())return;
         const demo=prepared.state,gene=demo.tracks.find(track=>track.kind==='genes')?.features[0],exon=gene&&geneExons(gene)[0];
-        const viewed=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'view',payload:{center:exon?exon.start+Math.min(36,(exon.end-exon.start)/2):demo.start+demo.sequence.length/2,span:72,sceneLevel:'sequence'}});
+        const viewRequest={id:crypto.randomUUID(),revision:prepared.revision,type:'view',payload:{center:exon?exon.start+Math.min(36,(exon.end-exon.start)/2):demo.start+demo.sequence.length/2,span:72,sceneLevel:'sequence'}},viewed=publicationOwner===undefined?await api(`/workspaces/${prepared.id}/events`,viewRequest):await publicationOwner.readDocumentAction(prepared,viewRequest,{isCurrent:owns});
         if(!owns())return;
-        prepared=viewed.workspace||await readDocument('/workspaces/'+prepared.id);
+        const beforeView=prepared;prepared=viewed.workspace||await readDocument('/workspaces/'+prepared.id);publicationOwner?.releaseDocumentResponse(beforeView);
         if(!owns())return;
       }
       if(!owns())return;
