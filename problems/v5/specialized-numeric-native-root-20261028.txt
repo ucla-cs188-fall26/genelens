@@ -1,0 +1,35 @@
+Root specialized numeric integration/browser verification, 2026-10-28
+
+Reviewed/integrated f1698570->f6491561,dd585855->2892d72c,
+519bc6e3->6a687bf7,0d84287d->de791783 plus audit bd22a53a and V5.95.
+Single-value numeric fields in GuideDataset,Codon,Metabolic,Sequencing use
+original validated updates on owned plainEnter; Escape restores only selected
+local raw value. Local draft identity, selection, actor/source, readonly, IME,
+modifiers and stale handlers remain guarded. Group/append/Run/model/default and
+scientific semantics unchanged. Original raw/membership/pending plus actual
+composed private draft retention13-file cohort112PASS,0fail/cancel/skip/todo,
+2622.0998ms.
+D:/BioLens-Verification-Archive/audits/v5-specialized-numeric-root-20261028-b.txt
+
+Fresh production runtime build de791783 PASS25.29s, existing chunk-size warning;
+later HEAD81e1b96a adds only qualifications/isolated diagnostic docs, not runtime.
+D:/BioLens-Verification-Archive/audits/v5-specialized-keyboard-build-root-20261028.txt
+
+New root8-case author tests actual guide efficiency/codon preference/metabolic
+stoichiometry/sequencing probability keys in both layouts. Run A6PASS2FAIL4.2min:
+both guide cases timed out filling a hidden field because author omitted opening
+the existing closed Guide targets and candidate scores disclosure. Preserved full
+original120s timeouts, no product opening/state/force-action/deadline change.
+Author correction clicks actual visible summary and asserts original closed->open
+state. ALL8cases/invalid/Enter/Escape/modifier/raw-byte/no-science assertions stay.
+Same production UI, Run B8PASS14.2s,0retry,1worker,original120s/20s deadlines,
+actual server3111/nativeGPU1/selectedPython,diagnostics/preload0.
+Large integer+duplicate-key raw bytes remain exact except intended scalar token.
+Zero optimizer POSTs and pageerrors. This is UI ownership, not scientific execution.
+D:/BioLens-Verification-Archive/audits/v5-specialized-numeric-native-20261028-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-specialized-numeric-native-20261028-b/report.json
+Adjacent .log files retain original case failures and terminal results.
+
+Not physical IME/Mac/AT/human, all numeric producers, whole18-mode numerical or
+all V5 acceptance evidence. Primer/policy drafts and separately declared grouped
+controls remain distinct work. Full140 remains failed pending a new full run.

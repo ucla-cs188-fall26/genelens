@@ -1,3 +1,4 @@
+// Reviewed applyAction default wrapper and private metadata copy mode; original molecule/edit reducer paths unchanged.
 // Reviewed selected annotation header copy and restore roster routing; original edit/base effects retained.
 // Reviewed annotation-removal copy-on-write routing; original molecule/edit assertions retained.
 // Reviewed freeform create/remove copy-on-write dispatch; existing edit/base effects and lifecycle assertions retained.
@@ -46,7 +47,7 @@ const pins={
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.
- '../shared/model.js':'b0a29262248c8c7145cd2b12aa97ff31c59b7df2',
+ '../shared/model.js':'8a460c98e944a774db09865e85b414292865baf2',
  // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
  './static-scene-caption-mounted.test.js':'47b3f05cab68a3debe60a51d82d4134acfef8bb2',
 };
