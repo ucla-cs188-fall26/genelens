@@ -7,6 +7,8 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+const informationContext=await actualJsxCompiler()(new URL('../src/ScenePresentationContext.jsx',import.meta.url));
 const require=createRequire(import.meta.url);let serial=0;
 const nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x)?x.map(text).join(''):text(x?.children||[]);
@@ -19,7 +21,7 @@ async function mounted(run,{component='Chromosomes',extra={}}={}){
  try{
   const url=new URL('../src/SceneChromosomeRenderers.jsx',import.meta.url);let source=await readFile(url,'utf8');
   source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
-   if(path.endsWith('.jsx'))return path.includes('ScenePresentationContext')?'const Html="test-html";':`const ${binding}="test-child";`;
+   if(path.endsWith('.jsx'))return path.includes('ScenePresentationContext')?`const Html="test-html";import {SceneViewInformation} from ${JSON.stringify(informationContext)};`:`const ${binding}="test-child";`;
    return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
   });
   source+=`\nconst owner=globalThis.__atlasRecovery;function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted(props){owner.tree=${component}(props);return null;}`;

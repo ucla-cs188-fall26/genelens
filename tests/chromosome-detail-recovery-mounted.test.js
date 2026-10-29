@@ -10,6 +10,8 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {summarizeChromosomeGenes} from '../server/genome.js';
 import {validateChromosomeOverview} from '../src/use-chromosome-overview.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+const informationContext=await actualJsxCompiler()(new URL('../src/ScenePresentationContext.jsx',import.meta.url));
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),calls=[];
 function walk(node){if(!node||typeof node!=='object')return;if(node.type==='CallExpression'&&node.callee?.name==='useChromosomeOverview')calls.push(node);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(walk):walk(value);}
@@ -31,7 +33,7 @@ async function mounted(run){
  try{
   const url=new URL('../src/SceneChromosomeRenderers.jsx',import.meta.url);let source=await readFile(url,'utf8');
   source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
-   if(path.endsWith('.jsx'))return path.includes('ScenePresentationContext')?'const Html="test-html";':`const ${binding}="test-child";`;
+   if(path.endsWith('.jsx'))return path.includes('ScenePresentationContext')?`const Html="test-html";import {SceneViewInformation} from ${JSON.stringify(informationContext)};`:`const ${binding}="test-child";`;
    return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
   });
   source+=`\nimport {useChromosomeOverview} from ${JSON.stringify(new URL('../src/use-chromosome-overview.js',import.meta.url).href)};const {snapshot,api}=globalThis.__detailRecovery;function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted({state,historyIndex,wideTrackView,sceneLevel,user,work}){const overviewPublicationScope=undefined,chromosomes=[{name:state.chrom,size:100}],chromosomeOverviewRead=${call};const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;const matchingOverview=historyIndex===null&&chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom?chromosomeOverview:null;snapshot.loading=loadingOverview;snapshot.overview=matchingOverview;snapshot.read=chromosomeOverviewRead;const props={state,view:{center:2},chromosomes,chromosomeOverview:matchingOverview,chromosomeOverviewStatus:chromosomeOverviewRead.status,chromosomeOverviewError:chromosomeOverviewRead.error,onRetryChromosomeOverview:chromosomeOverviewRead.retry,onHover(){}},selectFeature=()=>{},forwarded=${forwarding};snapshot.tree=forwarded.type(forwarded.props);return null;}`;
