@@ -1,0 +1,6 @@
+Original native conflict resolution root integration
+Donor0dc56178 integrated26938134. Reviewed exact existing server keep-current resolution-only and apply-reviewed normalized-edit+resolution behavior; native funding validates original receipt/event prefix, never creates replacement IDs or changes payloads/default responses.
+Merge preserves current conflictReferences retain/claim/revalidation/abandon plus exact attempt settle-versus-abandon; native response cleanup runs afterward even if original cleanup throws.
+Root five-file88PASS,0fail/skip/cancel/todo,9467.3167ms: actual native5001rows, both resolutions/raw-native origins, old idempotent reply/newer tail/following, lost reply, quota-before-body, actor/viewer/clone/stale/metadata, actual App claim and literal confirmation guards.
+Evidence:D:/BioLens-Verification-Archive/audits/v5-native-conflict-resolution-root-20261029-a.txt
+This source is after failed full142, not a full/native browser pass. Separate recovery-effect/native navigation/socket origins and journal-storage failure cleanup remain pending; resource foundations remain unactivated.
