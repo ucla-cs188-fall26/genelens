@@ -2,7 +2,7 @@ import {api} from './api.js';
 import {applyAction,initialState} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 
-export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner}){
+export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner,readSavedWorkspace}){
   function beginDocumentSubmission(label){
     const previous=documentSubmissionRef.current;
     if(previous&&previous.actor===statusIdentity.current?.userId&&previous.workspaceId===workRef.current?.id&&previous.generation===loadGeneration.current&&isCurrentModalSession(previous.session)){
@@ -18,6 +18,14 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     intent?.createdWorkspaces?.clear();
     if(intent?.birthReadScope)publicationOwner?.discardReads(intent.birthReadScope);
     if(intent?.submission&&documentSubmissionRef.current===intent.submission){documentSubmissionRef.current=null;setDocumentSubmission(null);}
+    const refresh=intent?.refreshAfterRelease;
+    if(refresh&&typeof readSavedWorkspace==='function'){
+      intent.refreshAfterRelease=null;
+      const current=()=>documentActorCurrent(intent)&&workRef.current===refresh.workspace&&loadGeneration.current===refresh.generation;
+      // End the old native ACK borrow before asking the original saved reader
+      // for a newer membership/scientific head. Its original deadline remains.
+      if(current())void readSavedWorkspace({workspaceId:refresh.workspace.id,userId:intent.actor,generation:refresh.generation,isCurrent:current,reason:'import-membership-refresh',apply:fresh=>accept(fresh,{readOnlyRefresh:true,preservePresentation:true})});
+    }
   }
   function documentInputIntent(){
     const claim=documentSubmissionRef.current,owned=claim&&claim.actor===statusIdentity.current?.userId&&claim.workspaceId===workRef.current?.id&&claim.generation===loadGeneration.current&&isCurrentModalSession(claim.session);
@@ -44,7 +52,10 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     // browser account merely because an old creation workflow is still running.
     if(!documentActorCurrent(intent))return null;
     let result;
-    if(publicationOwner&&url==='/workspaces/import'){
+    if(publicationOwner&&url===`/workspaces/${intent.workspaceId}/import-tracks`){
+      intent.birthReadScope??=()=>documentActorCurrent(intent);
+      result=await publicationOwner.readDocumentTrackImport(workRef.current,payload,{isCurrent:intent.birthReadScope});
+    }else if(publicationOwner&&url==='/workspaces/import'){
       intent.birthReadScope??=()=>documentActorCurrent(intent);
       result=await publicationOwner.readDocumentImport(payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
     }else if(publicationOwner&&url===`/workspaces/${intent.workspaceId}/copy`){
@@ -168,7 +179,10 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
       if(!context||context.workspaceId!==workRef.current?.id||context.revision!==workRef.current.revision)throw new Error('Workspace changed. Preview this import again.');
       const result = await documentRequest(intent,`/workspaces/${context.workspaceId}/import-tracks`, { format, text, name, revision:context.revision, context });
       if(!result)return;
-      if(documentActorCurrent(intent)&&workRef.current?.id===context.workspaceId)accept(result.workspace);
+      if(documentActorCurrent(intent)&&workRef.current?.id===context.workspaceId){
+        if(publicationOwner?.nativeTrackCanonicalStatus?.(result.workspace)==='metadata-conflict')intent.refreshAfterRelease={workspace:workRef.current,generation:loadGeneration.current};
+        else accept(result.workspace);
+      }
       await refreshDocumentList(intent);
       if(documentIntentCurrent(intent)){setModal(null);setNotice('Import saved with its coordinate convention and source.');}return;
     }

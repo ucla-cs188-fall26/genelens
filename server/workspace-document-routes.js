@@ -64,6 +64,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
 
 export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads,getDatabase}){
 app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
+  if(req.headers?.['x-biolens-owned-source']==='tracks-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};
   const w = workspace(req);
   if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed. Preview this import again."):res.status(409).json({ error: "Workspace changed. Preview this import again." });
   const prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId:crypto.randomUUID()});

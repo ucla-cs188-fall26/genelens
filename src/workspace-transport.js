@@ -18,6 +18,8 @@ import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,readFollowing,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner}){
   function accept(w) {
     const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
+    const nativeCanonical=publicationOwner?.nativeTrackCanonicalStatus?.(w);
+    if(nativeCanonical==='newer-current'||nativeCanonical==='metadata-conflict')return false;
     const previousRevision=workRef.current?.revision;
     const sameWorkspace = workRef.current?.id === w.id;
     const preservePresentation=sameWorkspace&&arguments[1]?.preservePresentation===true;
@@ -27,7 +29,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
-      const publication=publicationOwner?.prepareAccept(w);
+      const publication=publicationOwner?.prepareAccept(w)??publicationOwner?.prepareCanonicalAccept?.(w);
       const cachedTarget=workingTargets.current.get(w.id);
       if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
       if (livePresentation && sameWorkspace && user && w.revision > workRef.current.revision) {

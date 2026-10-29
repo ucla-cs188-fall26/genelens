@@ -56,6 +56,13 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    if(!current()||!documentWorkflow&&!isWorkspacePublicationCandidate(born,cap))throw abort();entry.workspace=born;staged.set(born,{cap,entry});retained=true;return born;
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
  }
+ async function readDocumentTrackImport(workspace,request,{isCurrent,signal}={}){
+  const actor=authRef.current?.userId;if(workspace!==workRef.current||!workspaceHasMember(workspace,actor)||workspace.owner!==actor&&workspace.roles?.[actor]==='viewer'||typeof isCurrent!=='function')throw Object.assign(Error('Actual editable track-import source required.'),{name:'UnpreparableInputError'});
+  const sourceId=workspace.id,revision=workspace.revision,generation=loadRef.current,auth=authRef.current,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&isCurrent()===true,presentation=()=>current()&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer'),attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
+  try{const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal:combined});cap=await original.owner.beginDocumentTrackImport({sourceId,revision,source:workspace,request,isCurrent:original.current,canPublish:presentation,signal:combined});const entry={owner:original.owner,workspace:null,readScope:isCurrent,documentWorkflow:true};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+sourceId+'/import-tracks',request,{workspacePublication:cap,signal:combined});if(!original.current())throw abort();entry.workspace=ack.workspace;staged.set(ack.workspace,{cap,entry});retained=true;return ack;
+  }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
+ }
  async function readDocumentImport(request,{isCurrent,canPublish,signal}={}){
   if(typeof isCurrent!=='function'||typeof canPublish!=='function')throw TypeError('Original project import scope required.');
   const workspace=workRef.current,generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&isCurrent()===true,presentation=()=>workRef.current===workspace&&loadRef.current===generation&&canPublish()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
@@ -103,7 +110,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    return ()=>{if(binding===captured)retire();};
   },
   retire,retireSession,reconcilePendingActions,beginRead,finishRead:closeCap,whenForegroundIdle,async beginEventNoticeControl(options){const original=await ownerFor(options);return original.owner.beginEventNoticeControl({...options,isCurrent:original.current});},subscribePublication(listener){if(typeof listener!=='function')throw TypeError('Publication observer required.');publications.add(listener);return()=>publications.delete(listener);},readEventAction:(workspace,notice,options)=>readCommittedEvent(workspace,notice,options),readNextEventAction:(workspace,options)=>readCommittedEvent(workspace,null,options,true),
-  releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
+  releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
   readBirth,readRetainedUndoAction,hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
   readWorkspaceAction:(workspace,request,options)=>request.type==='load'?readCurrentLoadAction(workspace,request,options):readTypedAction(workspace,request,options,request.type),
@@ -127,6 +134,8 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   },
   hasCandidate(workspace){const saved=staged.get(workspace);return !!saved&&isWorkspacePublicationCandidate(workspace,saved.cap);},
   discardReads(readScope){for(const {cap,entry} of [...staged.values()])if(entry.readScope===readScope)closeCap(cap);},
+  nativeTrackCanonicalStatus(workspace){return currentOwner?.owner.nativeTrackCanonicalStatus(workspace)??null;},
+  prepareCanonicalAccept(workspace){const owner=currentOwner?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);return Object.freeze({commit(){try{return token.commit();}finally{if(saved)closeCap(saved.cap);}}});},
   prepareAccept(workspace){
    const owner=currentOwner?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
    const saved=staged.get(workspace);
