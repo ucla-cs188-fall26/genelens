@@ -2,7 +2,7 @@ export const tools = [
   [
     "population-crispr",
     "Population-aware CRISPR",
-    "Minimize a guide library usable by at least 99% of a variant-aware cohort.",
+    "Minimize a guide library meeting the supplied cohort coverage requirement.",
   ],
   [
     "crispr",
