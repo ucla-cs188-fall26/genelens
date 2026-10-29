@@ -1,6 +1,7 @@
 import {analysisResultSource} from '../shared/analysis-run.js';
 import {readOwnedWorkspaceRun,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
+import {readOwnedHistoricalRun} from './owned-historical-workspace.js';
 
 const freeze=Object.freeze,sessions=new WeakMap();
 const abort=()=>new DOMException('Original recorded inspection session retired.','AbortError');
@@ -16,6 +17,10 @@ export function prepareOwnedSavedRunSession(row,workspace,options={}){
 export function prepareOwnedRecoveredRunSession(manifest,result,options={}){
  const descriptor=readOwnedRecoveredRunManifest(manifest,result,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,recovered:true});
+}
+export function prepareOwnedHistoricalRunSession(row,state,workspace,historyIndex,options={}){
+ const descriptor=readOwnedHistoricalRun(row,state,workspace,historyIndex,options.scope);if(!descriptor)throw unavailable();
+ return prepareSession(descriptor,{...options,readOnly:options.readOnly??true,recovered:false});
 }
 
 // Internal construction only: callers cannot register a DTO as a funded source.
