@@ -2,297 +2,303 @@ TAP version 13
 # Subtest: released native workspace reader clears body getters while another exact hold remains current
 ok 1 - released native workspace reader clears body getters while another exact hold remains current
   ---
-  duration_ms: 28.4719
+  duration_ms: 27.0874
   type: 'test'
   ...
 # Subtest: released native history reader clears body getters while another exact hold remains current
 ok 2 - released native history reader clears body getters while another exact hold remains current
   ---
-  duration_ms: 4.5901
+  duration_ms: 4.1537
   type: 'test'
   ...
 # Subtest: released native run reader clears body getters while another exact hold remains current
 ok 3 - released native run reader clears body getters while another exact hold remains current
   ---
-  duration_ms: 9.1671
+  duration_ms: 7.7159
   type: 'test'
   ...
 # Subtest: released native track reader clears body getters while another exact hold remains current
 ok 4 - released native track reader clears body getters while another exact hold remains current
   ---
-  duration_ms: 3.0826
+  duration_ms: 3.0031
   type: 'test'
   ...
 # Subtest: released native overview reader clears body getters while another exact hold remains current
 ok 5 - released native overview reader clears body getters while another exact hold remains current
   ---
-  duration_ms: 3.1468
+  duration_ms: 2.9044
   type: 'test'
   ...
 # Subtest: released native overview-at reader clears body getters while another exact hold remains current
 ok 6 - released native overview-at reader clears body getters while another exact hold remains current
   ---
-  duration_ms: 2.9788
+  duration_ms: 2.6424
   type: 'test'
   ...
 # Subtest: released private working run reader clears exact row manifest result without native promotion
 ok 7 - released private working run reader clears exact row manifest result without native promotion
   ---
-  duration_ms: 7.1598
+  duration_ms: 7.5372
+  type: 'test'
+  ...
+# Subtest: queued strict-current native workspace reader holds physical backing through parent disposal until rejection cleanup
+ok 8 - queued strict-current native workspace reader holds physical backing through parent disposal until rejection cleanup
+  ---
+  duration_ms: 4.7188
   type: 'test'
   ...
 # Subtest: typed recorded derivatives preserve every original motif target and duplicate occurrence
-ok 8 - typed recorded derivatives preserve every original motif target and duplicate occurrence
+ok 9 - typed recorded derivatives preserve every original motif target and duplicate occurrence
   ---
-  duration_ms: 41.7419
+  duration_ms: 41.383
   type: 'test'
   ...
 # Subtest: typed recorded solution export preserves exact original packet and Blob bytes
-ok 9 - typed recorded solution export preserves exact original packet and Blob bytes
+ok 10 - typed recorded solution export preserves exact original packet and Blob bytes
   ---
-  duration_ms: 17.1372
+  duration_ms: 15.073
   type: 'test'
   ...
 # Subtest: typed recorded research export preserves exact original packet and Blob bytes
-ok 10 - typed recorded research export preserves exact original packet and Blob bytes
+ok 11 - typed recorded research export preserves exact original packet and Blob bytes
   ---
-  duration_ms: 9.1987
+  duration_ms: 10.7104
   type: 'test'
   ...
 # Subtest: typed recorded input export preserves exact original packet and Blob bytes
-ok 11 - typed recorded input export preserves exact original packet and Blob bytes
+ok 12 - typed recorded input export preserves exact original packet and Blob bytes
   ---
-  duration_ms: 7.9799
+  duration_ms: 6.6879
   type: 'test'
   ...
 # Subtest: copied caller session DTO cannot mint recorded derivatives or exports
-ok 12 - copied caller session DTO cannot mint recorded derivatives or exports
+ok 13 - copied caller session DTO cannot mint recorded derivatives or exports
   ---
-  duration_ms: 6.0113
+  duration_ms: 6.0756
   type: 'test'
   ...
 # Subtest: queued recorded source captures physical backing before wrapper grant and refunds after cancellation
-ok 13 - queued recorded source captures physical backing before wrapper grant and refunds after cancellation
+ok 14 - queued recorded source captures physical backing before wrapper grant and refunds after cancellation
   ---
-  duration_ms: 5.6534
+  duration_ms: 5.3302
   type: 'test'
   ...
 # Subtest: recorded export revokes permission at logout but retains actual Blob and source until consumer release
-ok 14 - recorded export revokes permission at logout but retains actual Blob and source until consumer release
+ok 15 - recorded export revokes permission at logout but retains actual Blob and source until consumer release
   ---
-  duration_ms: 6.6166
+  duration_ms: 6.5084
   type: 'test'
   ...
 # Subtest: queued derivative cancellation produces no Blob URL and restores the exact original accounting
-ok 15 - queued derivative cancellation produces no Blob URL and restores the exact original accounting
+ok 16 - queued derivative cancellation produces no Blob URL and restores the exact original accounting
   ---
-  duration_ms: 5.6762
+  duration_ms: 5.3791
   type: 'test'
   ...
 # Subtest: actual research session export preserves sourceNull and complete original result packet
-ok 16 - actual research session export preserves sourceNull and complete original result packet
+ok 17 - actual research session export preserves sourceNull and complete original result packet
   ---
-  duration_ms: 4.674
+  duration_ms: 4.2092
   type: 'test'
   ...
 # Subtest: original URL producer failure refunds every derivative and captured source allocation
-ok 17 - original URL producer failure refunds every derivative and captured source allocation
+ok 18 - original URL producer failure refunds every derivative and captured source allocation
   ---
-  duration_ms: 7.1721
+  duration_ms: 5.9308
   type: 'test'
   ...
 # Subtest: released recorded source reader clears every body alias before physical drop
-ok 18 - released recorded source reader clears every body alias before physical drop
+ok 19 - released recorded source reader clears every body alias before physical drop
   ---
-  duration_ms: 7.5948
+  duration_ms: 5.3833
   type: 'test'
   ...
 # Subtest: URL revocation failure preserves physical funding and allows exact consumer cleanup retry
-ok 19 - URL revocation failure preserves physical funding and allows exact consumer cleanup retry
+ok 20 - URL revocation failure preserves physical funding and allows exact consumer cleanup retry
   ---
-  duration_ms: 6.5884
+  duration_ms: 4.8743
   type: 'test'
   ...
 # Subtest: actual native constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
-ok 20 - actual native constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
+ok 21 - actual native constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
   ---
-  duration_ms: 38.4392
+  duration_ms: 36.2745
   type: 'test'
   ...
 # Subtest: actual history constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
-ok 21 - actual history constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
+ok 22 - actual history constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
   ---
-  duration_ms: 11.6797
+  duration_ms: 14.995
   type: 'test'
   ...
 # Subtest: actual recovered constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
-ok 22 - actual recovered constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
+ok 23 - actual recovered constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
   ---
-  duration_ms: 9.3254
+  duration_ms: 10.6815
   type: 'test'
   ...
 # Subtest: actual private-entry constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
-ok 23 - actual private-entry constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
+ok 24 - actual private-entry constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
   ---
-  duration_ms: 14.438
+  duration_ms: 14.0136
   type: 'test'
   ...
 # Subtest: actual private-working constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
-ok 24 - actual private-working constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
+ok 25 - actual private-working constructor keeps committed same-kind panel/App/SESSION snapshot consumers after transient request retirement
   ---
-  duration_ms: 11.907
+  duration_ms: 8.5396
   type: 'test'
   ...
 # Subtest: pending purpose is lifecycle only and cannot promote a cloned native DTO or publish partial constructor failure
-ok 25 - pending purpose is lifecycle only and cannot promote a cloned native DTO or publish partial constructor failure
+ok 26 - pending purpose is lifecycle only and cannot promote a cloned native DTO or publish partial constructor failure
   ---
-  duration_ms: 3.9259
+  duration_ms: 3.1704
   type: 'test'
   ...
 # Subtest: actual same-policy queued B constructor cancellation leaves committed A artifacts and independent consumers charged
-ok 26 - actual same-policy queued B constructor cancellation leaves committed A artifacts and independent consumers charged
+ok 27 - actual same-policy queued B constructor cancellation leaves committed A artifacts and independent consumers charged
   ---
-  duration_ms: 4.9609
+  duration_ms: 4.1161
   type: 'test'
   ...
 # Subtest: actual captured readonly PRIVATE App artifact outlives tool-kind while original preparation and minting retire
-ok 27 - actual captured readonly PRIVATE App artifact outlives tool-kind while original preparation and minting retire
+ok 28 - actual captured readonly PRIVATE App artifact outlives tool-kind while original preparation and minting retire
   ---
-  duration_ms: 7.1289
+  duration_ms: 6.9389
   type: 'test'
   ...
 # Subtest: PRIVATE fork pending kind retirement and copied/overridden capabilities cannot mint an App session
-ok 28 - PRIVATE fork pending kind retirement and copied/overridden capabilities cannot mint an App session
+ok 29 - PRIVATE fork pending kind retirement and copied/overridden capabilities cannot mint an App session
   ---
-  duration_ms: 4.4654
+  duration_ms: 4.9359
   type: 'test'
   ...
 # Subtest: committed PRIVATE App scope retires on actual owner-abort without polling or callback override
-ok 29 - committed PRIVATE App scope retires on actual owner-abort without polling or callback override
+ok 30 - committed PRIVATE App scope retires on actual owner-abort without polling or callback override
   ---
-  duration_ms: 3.6642
+  duration_ms: 4.3437
   type: 'test'
   ...
 # Subtest: committed PRIVATE App scope retires on actual workspace-ABA without polling or callback override
-ok 30 - committed PRIVATE App scope retires on actual workspace-ABA without polling or callback override
+ok 31 - committed PRIVATE App scope retires on actual workspace-ABA without polling or callback override
   ---
-  duration_ms: 4.5925
+  duration_ms: 6.2728
   type: 'test'
   ...
 # Subtest: queued PRIVATE fork keeps only existing funded backing, cancels on kind retirement and publishes no dormant identity
-ok 31 - queued PRIVATE fork keeps only existing funded backing, cancels on kind retirement and publishes no dormant identity
+ok 32 - queued PRIVATE fork keeps only existing funded backing, cancels on kind retirement and publishes no dormant identity
   ---
-  duration_ms: 3.3683
+  duration_ms: 4.0053
   type: 'test'
   ...
 # Subtest: released PRIVATE purpose cancels a queued new reader while an already captured App session remains owned
-ok 32 - released PRIVATE purpose cancels a queued new reader while an already captured App session remains owned
+ok 33 - released PRIVATE purpose cancels a queued new reader while an already captured App session remains owned
   ---
-  duration_ms: 5.1333
+  duration_ms: 3.0351
   type: 'test'
   ...
 # Subtest: PRIVATE App scope requires the exact actual workspace owner, not an equal scope DTO
-ok 33 - PRIVATE App scope requires the exact actual workspace owner, not an equal scope DTO
+ok 34 - PRIVATE App scope requires the exact actual workspace owner, not an equal scope DTO
   ---
-  duration_ms: 4.7737
+  duration_ms: 2.8137
   type: 'test'
   ...
 # Subtest: PRIVATE App handoff accepts actual committed private working-view scope without native source promotion
-ok 34 - PRIVATE App handoff accepts actual committed private working-view scope without native source promotion
+ok 35 - PRIVATE App handoff accepts actual committed private working-view scope without native source promotion
   ---
-  duration_ms: 3.5972
+  duration_ms: 4.1374
   type: 'test'
   ...
 # Subtest: PRIVATE research App fork preserves complete sourceNull output and timeline wrapper across current tool change
-ok 35 - PRIVATE research App fork preserves complete sourceNull output and timeline wrapper across current tool change
+ok 36 - PRIVATE research App fork preserves complete sourceNull output and timeline wrapper across current tool change
   ---
-  duration_ms: 4.2009
+  duration_ms: 5.767
   type: 'test'
   ...
 # Subtest: PRIVATE pending root cancellation retires already prepared B session but keeps committed A and private preparation
-ok 36 - PRIVATE pending root cancellation retires already prepared B session but keeps committed A and private preparation
+ok 37 - PRIVATE pending root cancellation retires already prepared B session but keeps committed A and private preparation
   ---
-  duration_ms: 2.907
+  duration_ms: 3.7429
   type: 'test'
   ...
 # Subtest: candidate rejection keeps committed A/export consumers intact and Return cancels only pending B
-ok 37 - candidate rejection keeps committed A/export consumers intact and Return cancels only pending B
+ok 38 - candidate rejection keeps committed A/export consumers intact and Return cancels only pending B
   ---
-  duration_ms: 1.7836
+  duration_ms: 1.0049
   type: 'test'
   ...
 # Subtest: successful commit detaches transient intent but exact owner abort is monotonic and backing waits actual consumer cleanup
-ok 38 - successful commit detaches transient intent but exact owner abort is monotonic and backing waits actual consumer cleanup
+ok 39 - successful commit detaches transient intent but exact owner abort is monotonic and backing waits actual consumer cleanup
   ---
-  duration_ms: 0.4791
+  duration_ms: 0.2568
   type: 'test'
   ...
 # Subtest: reentrant predicate retirement cannot commit and exact cleanup cannot release a successor twice
-ok 39 - reentrant predicate retirement cannot commit and exact cleanup cannot release a successor twice
+ok 40 - reentrant predicate retirement cannot commit and exact cleanup cannot release a successor twice
   ---
-  duration_ms: 1.302
+  duration_ms: 0.9128
   type: 'test'
   ...
 # Subtest: cleanup initiation callbacks cannot accidentally become acknowledged consumer cleanup
-ok 40 - cleanup initiation callbacks cannot accidentally become acknowledged consumer cleanup
+ok 41 - cleanup initiation callbacks cannot accidentally become acknowledged consumer cleanup
   ---
-  duration_ms: 0.9423
+  duration_ms: 0.4761
   type: 'test'
   ...
 # Subtest: asynchronous predicates never become truthy source or commit permission
-ok 41 - asynchronous predicates never become truthy source or commit permission
+ok 42 - asynchronous predicates never become truthy source or commit permission
   ---
-  duration_ms: 0.2885
+  duration_ms: 0.1641
   type: 'test'
   ...
 # Subtest: old unmapped project snapshot renders validated original geometry without reference identity
-ok 42 - old unmapped project snapshot renders validated original geometry without reference identity
+ok 43 - old unmapped project snapshot renders validated original geometry without reference identity
   ---
-  duration_ms: 2.7048
+  duration_ms: 2.2608
   type: 'test'
   ...
 # Subtest: snapshot rejects mismatched ownership, coordinates and malformed retained source
-ok 43 - snapshot rejects mismatched ownership, coordinates and malformed retained source
+ok 44 - snapshot rejects mismatched ownership, coordinates and malformed retained source
   ---
-  duration_ms: 0.5944
+  duration_ms: 0.3813
   type: 'test'
   ...
 # Subtest: snapshot preserves unknown legacy revision and typed boundary without guessing a mapping
-ok 44 - snapshot preserves unknown legacy revision and typed boundary without guessing a mapping
+ok 45 - snapshot preserves unknown legacy revision and typed boundary without guessing a mapping
   ---
-  duration_ms: 0.3084
+  duration_ms: 0.1902
   type: 'test'
   ...
 # Subtest: invalid recorded sequence geometry is not projected
-ok 45 - invalid recorded sequence geometry is not projected
+ok 46 - invalid recorded sequence geometry is not projected
   ---
-  duration_ms: 0.1967
+  duration_ms: 0.1145
   type: 'test'
   ...
 # Subtest: original primer sites and amplicon retain exact original geometry after unrelated current edits
-ok 46 - original primer sites and amplicon retain exact original geometry after unrelated current edits
+ok 47 - original primer sites and amplicon retain exact original geometry after unrelated current edits
   ---
-  duration_ms: 0.5559
+  duration_ms: 0.3355
   type: 'test'
   ...
 # Subtest: guide snapshot rejects unvalidated raw complexes and exposes only sequence-validated sites
-ok 47 - guide snapshot rejects unvalidated raw complexes and exposes only sequence-validated sites
+ok 48 - guide snapshot rejects unvalidated raw complexes and exposes only sequence-validated sites
   ---
-  duration_ms: 0.7296
+  duration_ms: 0.4884
   type: 'test'
   ...
 # Subtest: manual input from other DNA cannot borrow the recorded context for result navigation
-ok 48 - manual input from other DNA cannot borrow the recorded context for result navigation
+ok 49 - manual input from other DNA cannot borrow the recorded context for result navigation
   ---
-  duration_ms: 0.2299
+  duration_ms: 0.1676
   type: 'test'
   ...
-1..48
-# tests 48
+1..49
+# tests 49
 # suites 0
-# pass 48
+# pass 49
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 358.045
+# duration_ms 340.4377

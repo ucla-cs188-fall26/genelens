@@ -96,3 +96,9 @@ Original recorded-run-purpose-native,recorded-run-purpose,run-snapshot-inspectio
 plus both new files:48PASS0FAIL/no skip/cancel/todo358.045ms. Root should separately
 include original native publication/controller, metadata/view COW and journal
 cohorts at integration, because owner release helpers are shared by those paths.
+
+Additional strict-current native queued hold proof (same source9aedf736): actual
+old source39fc7044 RED1FAIL197.4494ms, parentdispose refunded native backing before
+captured waiting reader rejection. Existing preawait record hold fix passes.
+Final original+new five-file cohort49PASS0FAIL/no skips340.4377ms; raw cohort receipt
+updated. No source changes after9aedf736; this is additive proof only.
