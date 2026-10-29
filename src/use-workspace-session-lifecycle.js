@@ -3,7 +3,7 @@ import {useEffect} from 'react';
 import {api} from './api.js';
 import {applyAction} from '../shared/model.js';
 
-export function useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail}){
+export function useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,releaseAuthContinuity,setOrganisms,fail}){
   useEffect(() => {
     let dead = false;
     (async () => {
@@ -15,6 +15,7 @@ export function useWorkspaceBootstrap({authController,retireAuthWorkspace,finish
     api('/organisms').then(value=>{if(!dead)setOrganisms(value);}).catch(error=>{if(!dead)fail(error.message);});
     return () => {
       dead = true;
+      releaseAuthContinuity?.();
     };
   }, []);
 }

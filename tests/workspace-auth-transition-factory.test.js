@@ -1,4 +1,7 @@
 import test from 'node:test';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useWorkspaceBootstrap} from '../src/use-workspace-session-lifecycle.js';
 import {EventEmitter} from 'node:events';
 import {installWorkspaceCollectionRoutes} from '../server/workspace-document-routes.js';
 import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-routes.js';
@@ -26,6 +29,51 @@ function fixture(){const guest={id:'u',name:'Guest',guest:true},account={id:'v',
  input.readWorkspace=path=>api(path);
  return {input,calls,requests,session,original,db,create:patch=>createWorkspaceAuthTransitions({...input,...patch}),set meFailure(value){meFailure=value;},set listFailure(value){listFailure=value;},set readFailure(value){readFailure=value;},hold(path){const pending=deferred();gate=current=>current===path?pending.promise:undefined;return pending;}};
 }
+
+async function fundedAuthFixture(){
+ const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),previous=globalThis.fetch;for(const value of f.db.values())value.members=[{id:value.owner}];let failNative=false;
+ const publication=createWorkspacePublicationController({authRef:f.input.authIdentity,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()});publication.bindGovernor(governor);
+ globalThis.fetch=async url=>{if(String(url).endsWith('/organisms'))return new Response('[]',{headers:{'Content-Type':'application/json'}});if(failNative)throw Object.assign(Error('Saved workspace unavailable'),{status:503});const raw=f.db.get(String(url).split('/').at(-1)),text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};
+ const workspace=await publication.read('/workspaces/A',{isCurrent:()=>true}),token=publication.prepareAccept(workspace);f.input.accept(workspace);assert.equal(token.commit(),true);
+ return {f,policy,governor,publication,workspace,set failNative(value){failNative=value;},commands(observe=()=>{}){return f.create({publicationOwner:publication,accept:value=>{const token=publication.prepareAccept(value);assert.ok(token);observe(value);f.input.accept(value);assert.equal(token.commit(),true);}});},close(){f.create({publicationOwner:publication}).releaseAuthContinuity();publication.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});}};
+}
+
+test('actual unknown and503 auth retries share one continuity cell until fresh same-actor adoption without native promotion',async()=>{
+ const native=await fundedAuthFixture(),{f,publication,governor,workspace}=native;let sawFresh=false;
+ try{
+  const before={...governor.diagnostics().used};f.meFailure=true;await native.commands().retrySessionCheck();const original=f.input.authFlight.current,cell=original.continuity;assert.equal(f.input.authIdentity.current.phase,'unknown');assert.equal(cell.workspace,workspace);assert.equal(publication.readSupport(workspace),null);assert.deepEqual(governor.diagnostics().used,before);
+  f.meFailure=false;native.failNative=true;await native.commands().retrySessionCheck();assert.equal(f.input.authIdentity.current.phase,'verified');assert.equal(f.input.authFlight.current.continuity,cell);assert.equal(f.input.workRef.current,null);assert.ok(f.calls.some(call=>call[0]==='setAuthDocumentError'&&/Saved workspace unavailable/.test(call[1])));assert.deepEqual(governor.diagnostics().used,before);assert.equal(publication.readSupport(workspace),null,'same actor new session never qualifies the old body');
+  native.failNative=false;await native.commands(value=>{sawFresh=true;assert.notEqual(value,workspace);assert.equal(f.input.workRef.current,workspace,'original same-actor continuity identity is restored before fresh adoption');assert.equal(publication.readSupport(workspace),null);assert.ok(governor.diagnostics().used.retainedBytes>before.retainedBytes);}).retryWorkspaceLoading();assert.equal(sawFresh,true);assert.equal(cell.workspace,null);assert.equal(cell.actor,null);assert.equal(f.input.authFlight.current.continuity,undefined);assert.ok(publication.readSupport(f.input.workRef.current));const fresh={...governor.diagnostics().used};await native.commands().finishAuthSession(original.handle,original);assert.deepEqual(governor.diagnostics().used,fresh,'late old auth completion cannot refund the new native body');
+ }finally{native.close();}
+});
+
+test('actual verified different actor clears original continuity before opening their workspace',async()=>{
+ const native=await fundedAuthFixture(),{f,publication,governor,workspace}=native,gate=f.hold('/auth/me');let pending;
+ try{pending=native.commands(value=>{assert.equal(f.input.authIdentity.current.userId,'v');assert.equal(f.input.authFlight.current.continuity,undefined);assert.equal(publication.readSupport(workspace),null);assert.equal(value.id,'B');}).runAccountMutation('login',{});const cell=f.input.authFlight.current.continuity;assert.equal(cell.workspace,workspace);gate.resolve();await pending;assert.equal(cell.workspace,null);assert.equal(cell.actor,null);assert.equal(f.input.workRef.current.id,'B');assert.ok(publication.readSupport(f.input.workRef.current));const before={...governor.diagnostics().used};await native.commands().finishAuthSession({token:{}},{continuity:cell});assert.deepEqual(governor.diagnostics().used,before);}finally{gate.resolve();if(pending)await pending;native.close();}
+});
+
+test('actual bootstrap teardown clears native continuity before its held physical pin refunds a disposed App parent',async()=>{
+ const native=await fundedAuthFixture(),{f,governor,workspace}=native,gate=f.hold('/auth/me'),saved=Object.getOwnPropertyDescriptor(globalThis,'IS_REACT_ACT_ENVIRONMENT'),canvas={width:20,height:20},root=createRoot(canvas),commands=native.commands();let closed=false,handle;
+ function Harness(){useWorkspaceBootstrap({...f.input,...commands,setOrganisms(){},fail:message=>assert.fail(message)});return null;}
+ try{globalThis.IS_REACT_ACT_ENVIRONMENT=true;await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});const before={...governor.diagnostics().used};await act(async()=>root.render(React.createElement(Harness)));const cell=f.input.authFlight.current.continuity;handle=f.input.authFlight.current.handle;assert.equal(cell.workspace,workspace);assert.equal(f.input.workRef.current,null);assert.deepEqual(governor.diagnostics().used,before);governor.dispose();assert.deepEqual(governor.diagnostics().used,before);await act(async()=>root.unmount());closed=true;assert.equal(cell.workspace,null);assert.equal(cell.actor,null);assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});gate.resolve();await handle.promise;await Promise.resolve();assert.equal(f.input.workRef.current,null,'late bootstrap completion cannot republish a cleared continuity body');}
+ finally{gate.resolve();if(handle)await handle.promise;if(!closed)await act(async()=>root.unmount());native.close();if(saved)Object.defineProperty(globalThis,'IS_REACT_ACT_ENVIRONMENT',saved);else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+});
+test('actual App passes its original auth continuity consumer cleanup to bootstrap lifetime',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.match(app,/retryWorkspaceLoading,releaseAuthContinuity\}=createWorkspaceAuthTransitions/);assert.match(app,/useWorkspaceBootstrap\(\{authController,retireAuthWorkspace,finishAuthSession,releaseAuthContinuity,setOrganisms,fail\}\)/);
+});
+
+test('actual pending auth continuity retains native backing after permission retirement until exact continuity cleanup',async()=>{
+ const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),originalFetch=globalThis.fetch,gate=f.hold('/auth/me');for(const value of f.db.values())value.members=[{id:value.owner}];
+ const publication=createWorkspacePublicationController({authRef:f.input.authIdentity,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()});publication.bindGovernor(governor);let handle,commands;
+ try{
+  globalThis.fetch=async()=>{const text=JSON.stringify(f.db.get('A'));return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};
+  const workspace=await publication.read('/workspaces/A',{isCurrent:()=>true}),token=publication.prepareAccept(workspace);f.input.accept(workspace);assert.equal(token.commit(),true);assert.ok(publication.readSupport(workspace));const before={...governor.diagnostics().used};assert.ok(before.retainedBytes>0);
+  handle=f.input.authController.current.reconcile();commands=f.create({publicationOwner:publication});const context=commands.retireAuthWorkspace(handle,'reconcile');
+  assert.equal(context.continuity.workspace,workspace);assert.equal(context.continuity.workspace.state.sequence,'ACGTACGT');assert.equal(f.input.authIdentity.current.phase,'pending');assert.equal(f.input.workRef.current,null);assert.equal(publication.readSupport(workspace),null,'auth permission retires immediately');
+  assert.equal(governor.diagnostics().used.retainedBytes,before.retainedBytes,'actual auth continuity alias must keep its original funded backing');
+  const cell=context.continuity;governor.dispose();assert.equal(governor.diagnostics().used.retainedBytes,before.retainedBytes,'App parent disposal cannot refund a live continuity consumer');commands.releaseAuthContinuity();assert.equal(cell.workspace,null);assert.equal(cell.actor,null);assert.equal(context.continuity,undefined);assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});commands.releaseAuthContinuity();
+ }finally{gate.resolve();if(handle)await handle.promise;commands?.releaseAuthContinuity();publication.retire();governor.dispose();globalThis.fetch=originalFetch;}
+});
 
 test('actual verified auth transition loads native saved DNA through the shared source producer before exact adoption',async()=>{
  const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),originalFetch=globalThis.fetch,urls=[];

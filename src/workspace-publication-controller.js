@@ -146,6 +146,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   }finally{if(cap&&!retained)closeCap(cap);}
  }
  const api=Object.freeze({
+  captureAuthContinuity(workspace){const owner=currentOwner;if(!owner||!sessionCurrent(owner.auth,owner.auth.userId)||workRef.current!==workspace)return null;return owner.owner.captureAuthContinuity(workspace);},
   bindGovernor(governor){
    if(!governor)throw TypeError('Actual aggregate governor required.');
    if(binding)retire();if(!alive){alive=true;gate=deferred();epoch={};}

@@ -13,7 +13,8 @@ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 function extract(start,end){const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);}
 const authSource=await readFile(new URL('../src/workspace-auth-transitions.js',import.meta.url),'utf8');
 const listSource=await readFile(new URL('../src/workspace-list-controller.js',import.meta.url),'utf8');
-const bodies=listSource.slice(listSource.indexOf('  async function fetchWorkspaceList('),listSource.indexOf('  return {fetchWorkspaceList,'))+extract('  function pauseReadRetryRecovery(','  const {retireAuthWorkspace,')+authSource.slice(authSource.indexOf('  function retireAuthWorkspace('),authSource.indexOf('  return {retireAuthWorkspace,'))+extract('  async function signIn(','  async function share(');
+const authContinuitySource=authSource.slice(authSource.indexOf('const continuityFunding='),authSource.indexOf('// Per-render callbacks'));
+const bodies=authContinuitySource+listSource.slice(listSource.indexOf('  async function fetchWorkspaceList('),listSource.indexOf('  return {fetchWorkspaceList,'))+extract('  function pauseReadRetryRecovery(','  const {retireAuthWorkspace,')+authSource.slice(authSource.indexOf('  function releaseAuthContinuity('),authSource.indexOf('  return {retireAuthWorkspace,'))+extract('  async function signIn(','  async function share(');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(){
  const guest={id:'u',name:'Guest',guest:true},account={id:'v',name:'Other account',guest:false},calls=[],requests=[],session=createModalSession(modalOwnerKey('u','A')),db=new Map();let cookie=guest;
@@ -46,7 +47,7 @@ function fixture(){
  for(const name of ['setNavigationPreview','setPeers','setOnline','setPlaying','setHistoryIndex','setStream','setNotice','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.accept=w=>{const same=env.workRef.current?.id===w.id;calls.push(['accept',w.id,w.revision,same]);if(!same){env.loadGeneration.current++;env.invalidateModalOwner(env.statusIdentity.current.userId,w.id);}env.workRef.current=w;env.setWork(w);env.statusIdentity.current.workspaceId=w.id;};
  env.readSavedWorkspace=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:env.workRef,statusIdentity:env.statusIdentity,loadGeneration:env.loadGeneration,readAccept:()=>env.accept,setStatus(){},request:(...args)=>env.api(...args)}).readSavedWorkspace;
- const handlers=Function('env',`with(env){${bodies};return {retireAuthWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading,changeAuthField,changeAuthMode,changeWorkspace,signIn,signOut};}`)(env);
+ const handlers=Function('env',`with(env){${bodies};return {retireAuthWorkspace,finishAuthSession,releaseAuthContinuity,runAccountMutation,retrySessionCheck,retryWorkspaceLoading,changeAuthField,changeAuthMode,changeWorkspace,signIn,signOut};}`)(env);
  function hold(predicate){let release,held=false;const gate=new Promise(resolve=>{release=resolve;});env.gate=(...args)=>{if(!held&&predicate(...args)){held=true;return gate;}};return {release,ready:()=>held};}
  return {env,calls,requests,db,handlers,hold};
 }

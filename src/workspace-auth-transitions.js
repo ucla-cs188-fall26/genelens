@@ -5,16 +5,30 @@ import {geneExons} from '../shared/gene-annotation.js';
 import {activateWorkspaceFieldActor} from './workspace-field-owner.js';
 import {retireDocumentOpenRead} from './document-open-read.js';
 
+const continuityFunding=new WeakMap();
+function clearContinuity(cell){
+ if(!cell)return;const funding=continuityFunding.get(cell);continuityFunding.delete(cell);
+ // All reentry contexts share this original cell: clear every escaped payload
+ // alias before its exact old backing reference can be refunded.
+ cell.workspace=null;cell.actor=null;funding?.release();
+}
+
 // Per-render callbacks with canonical shared auth/session/transport owners.
 export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,documentOpenRead,readWorkspace=readSavedWorkspaceRequest,publicationOwner}){
+  function releaseAuthContinuity(){const context=authFlight.current;if(!context)return;clearContinuity(context.continuity);context.continuity=undefined;}
+  function releaseContextContinuity(context){if(authFlight.current!==context)return;clearContinuity(context.continuity);context.continuity=undefined;}
   function retireAuthWorkspace(handle,kind){
     if(!authController.current.isCurrent(handle))return null;
     if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
+    const current=workRef.current,previous=authFlight.current;
+    let continuity=previous?.continuity?.workspace?previous.continuity:undefined;
+    if(current&&(continuity?.workspace!==current||continuity.actor!==authIdentity.current.userId)){
+      continuity={workspace:current,actor:authIdentity.current.userId};
+      const funding=publicationOwner?.captureAuthContinuity?.(current);if(funding)continuityFunding.set(continuity,funding);
+    }
     publicationOwner?.retireSession();
     retireDocumentOpenRead(documentOpenRead);
     activateWorkspaceFieldActor(null);
-    const current=workRef.current,previous=authFlight.current;
-    const continuity=current?{workspace:current,actor:authIdentity.current.userId}:previous?.continuity;
     const modalWorkspaceId=current?.id??authIdentity.current.modalWorkspaceId;
     authIdentity.current={phase:'pending',userId:null,modalWorkspaceId};
     ++loadGeneration.current;workspaceListRequest.current=null;
@@ -25,7 +39,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
     setWork(null);setWorkspaces([]);setPeers([]);setOnline(false);setPlaying(false);
     setModal(value=>value);
     const context={handle,kind,continuity,generation:loadGeneration.current,session:captureModalSession(),join:kind==='bootstrap'?new URLSearchParams(location.search).get('invite'):null};
-    authFlight.current=context;setAuthPhase('pending');setAuthSessionError('');setAuthDocumentError('');setBusy('Verifying browser session');
+    authFlight.current=context;if(previous?.continuity!==continuity)clearContinuity(previous?.continuity);setAuthPhase('pending');setAuthSessionError('');setAuthDocumentError('');setBusy('Verifying browser session');
     return context;
   }
   async function loadAuthenticatedWorkspace(me,context){
@@ -42,7 +56,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
         if(workRef.current?.id!==prepared.id)pauseReadRetryRecovery({workspaceId:prepared.id,userId:me.id});
         if(context.continuity?.actor===me.id&&context.continuity.workspace.id===prepared.id)workRef.current=context.continuity.workspace;
         else setHistoryIndex(null);
-        accept(prepared,{readOnlyRefresh:true});authIdentity.current.modalWorkspaceId=null;setAuthDocumentError('');setBusy('');return;
+        accept(prepared,{readOnlyRefresh:true});releaseContextContinuity(context);authIdentity.current.modalWorkspaceId=null;setAuthDocumentError('');setBusy('');return;
       }
       list=await fetchWorkspaceList(me.id);
       if(!actorCurrent())return;
@@ -93,7 +107,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
         // Same-owner accept reconciles it without resetting scoped draft/context.
         workRef.current=context.continuity.workspace;
       }else setHistoryIndex(null);
-      accept(prepared);authIdentity.current.modalWorkspaceId=null;
+      accept(prepared);releaseContextContinuity(context);authIdentity.current.modalWorkspaceId=null;
       setAuthDocumentError('');setBusy('');
     }catch(error){if(owns()){setAuthDocumentError(error.message);setBusy('');}}finally{publicationOwner?.discardReads(owns);}
   }
@@ -105,6 +119,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
       setAuthPhase('unknown');setAuthSessionError(result.error.message);setBusy('');return;
     }
     const owned=isCurrentModalSession(context.session)&&context.generation===loadGeneration.current,me=result.user;
+    if(!me||context.continuity?.actor!==me.id)releaseContextContinuity(context);
     activateWorkspaceFieldActor(me?.id||null);
     authIdentity.current={...authIdentity.current,phase:'verified',userId:me?.id||null,user:me};
     statusIdentity.current={workspaceId:null,userId:me?.id||null};
@@ -135,5 +150,5 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
     const context={...previous,generation:++loadGeneration.current,session:captureModalSession(),allowFocus:true,readOnlyRetry:true,readRetryPending:true};authFlight.current=context;
     setAuthDocumentError('');setBusy('Reading saved workspace');try{await loadAuthenticatedWorkspace(me,context);}finally{context.readRetryPending=false;}
   }
-  return {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading};
+  return {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading,releaseAuthContinuity};
 }
