@@ -42,14 +42,16 @@ const pins={
  // matrices, edit buffers and canonical contexts unchanged.
  // Reviewed additive committed enabled-layer observers and their props only;
  // original staged gates, transcript callbacks and all base effects retained.
- '../src/SceneMolecularRenderers.jsx':'f87ef8c1dfe97822353e618edbff572aa6030218',
+ // Reviewed status/caption prose relocation only; all original BasePairs effects and geometry are unchanged.
+ '../src/SceneMolecularRenderers.jsx':'3e4b1f1c48a295d80195aea13b7262597937b61e',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.
  '../shared/model.js':'8a460c98e944a774db09865e85b414292865baf2',
  // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
- './static-scene-caption-mounted.test.js':'47b3f05cab68a3debe60a51d82d4134acfef8bb2',
+ // Reviewed actual registry/provider+stable DOM capture; geometry fixture/effect anchors and all lifecycle assertions retained.
+ './static-scene-caption-mounted.test.js':'7da432ae4d6025520f39d34fa5a8ec1dd69d272c',
 };
 for(const [path,expected] of Object.entries(pins)){
  const raw=await readFile(new URL(path,import.meta.url)),body=Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n'));
