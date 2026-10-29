@@ -5,7 +5,8 @@ import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-route
 import {serializedWorkspaceResponse} from './helpers/serialized-workspace-response.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {initialState,applyAction} from '../shared/model.js';
+import {createProjectArchive} from '../shared/project-archive.js';
+import {initialState,applyAction,inverseAction,replay} from '../shared/model.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
@@ -95,6 +96,22 @@ for(const mode of ['current','dismiss','logout'])test('actual native viewer COPY
   assert.equal(saved,true);assert.equal(f.requests.length,0);assert.equal(f.calls.some(row=>row[0]==='accept'),mode==='current');assert.equal(source.state.versionBookmarks.length,1);
   if(mode==='current'){assert.deepEqual(born.parentProject,{id:'A',revision:9});assert.equal(born.owner,'u');assert.equal(born.state.tracks[0].features.length,5001);assert.equal(born.state.tracks[0].features[5000].unknown.hash,'ORIGINAL_COPY_5000');assert.deepEqual(born.state.versionBookmarks,[]);assert.ok(controller.readSupport(born));}
   if(mode==='dismiss'){assert.ok(born);assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);assert.equal(f.input.workRef.current,source);}
+ }finally{release();controller.retire();globalThis.fetch=originalFetch;}
+ assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+});
+
+for(const mode of ['current','dismiss','checksum','history'])test('actual native project IMPORT '+mode+' preserves original verification replay inverse and inert jobs',async()=>{
+ const f=fixture(),initial=applyAction(initialState(),{id:'baseline',type:'load',payload:{genome:'custom',chrom:'imported',start:0,sequence:'ACGT',tracks:[{id:'imported-track',kind:'genes',features:Array.from({length:mode==='current'?5001:3},(_,i)=>({id:'feature-'+i,start:0,end:1,unknown:{hash:'ARCHIVE_RAW_'+i}}))}]}}),event={id:'original-rename',type:'rename',payload:{name:'Imported'},revision:1,userId:'archived-user',time:1,inverse:{type:'forged'}},state=applyAction(initial,event),source={id:'archived-source',initial,state:mode==='history'?{...state,name:'WRONG_REPLAY'}:state,events:[event],revision:1,proteinSearchJobs:[{id:'never-restart',status:'running'}]},bundle=structuredClone(await createProjectArchive(source));if(mode==='checksum')bundle.integrity.digest='0'.repeat(64);
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},controller=createWorkspacePublicationController({authRef,statusRef:f.input.statusIdentity,workRef:f.input.workRef,loadRef:f.input.loadGeneration,policy:policy.evidence,schedule:()=>Promise.resolve()}),originalFetch=globalThis.fetch,routes=[];controller.bindGovernor(governor);
+ let saves=0,born,seen,release;const started=new Promise(resolve=>seen=resolve),hold=new Promise(resolve=>release=resolve);
+ installWorkspaceImportRoutes({post:(path,...handlers)=>routes.push({path,handlers})},{authorize(){},data:w=>w,save:async()=>{saves++;},newWorkspace:(user,name)=>({id:'native-import',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state:{...initialState(),name},events:[],revision:0})});
+ const publicationOwner={captureDocumentFunding:()=>controller.captureDocumentFunding(),discardReads:scope=>controller.discardReads(scope),readDocumentImport:async(...args)=>{born=await controller.readDocumentImport(...args);return born;}},baseAccept=f.input.accept;
+ try{
+  globalThis.fetch=async(url,options)=>{assert.equal(url,'/api/workspaces/import');assert.equal(options.headers['X-BioLens-Owned-Source'],'import-v1');seen();await hold;const req={auth:{userId:'u',user:{id:'u'}},headers:{'x-biolens-owned-source':'import-v1'},body:JSON.parse(options.body)},res=serializedWorkspaceResponse({statusCode:201,status(code){this.statusCode=code;return this;}});try{await routes.find(r=>r.path==='/api/workspaces/import').handlers.at(-1)(req,res);}catch(error){res.status(400).json({error:error.message});}return new Response(res.wireBody,{status:res.statusCode,headers:Object.fromEntries(res.headers)});};
+  const pending=f.create({publicationOwner,accept:value=>{const token=controller.prepareAccept(value);assert.ok(token);baseAccept(value);assert.equal(token.commit(),true);}}).importData({format:'project',preview:{project:bundle}});await started;if(mode==='dismiss')f.session.intent();release();if(mode==='checksum'||mode==='history')await assert.rejects(pending,mode==='checksum'?/checksum/:/history does not match/);else await pending;
+  assert.equal(saves,mode==='checksum'||mode==='history'?0:1);assert.equal(f.requests.length,0);assert.equal(f.calls.some(row=>row[0]==='verify'),true);assert.equal(f.calls.some(row=>row[0]==='accept'),mode==='current');
+  if(mode==='current'){assert.equal(born.state.tracks[0].features.length,5001);assert.equal(born.state.tracks[0].features[5000].unknown.hash,'ARCHIVE_RAW_5000');assert.deepEqual(born.events[0].inverse,inverseAction(initial,event));assert.deepEqual(born.state,replay(born.initial,born.events));assert.deepEqual(born.importedFrom.project,'archived-source');assert.equal(born.importedFrom.revision,1);assert.equal(born.proteinSearchJobs,undefined);assert.ok(born.archivedSnapshots);assert.ok(controller.readSupport(born));}
+  if(mode==='dismiss'){assert.ok(born);assert.equal(controller.hasCandidate(born),false);assert.equal(controller.prepareAccept(born),null);}
  }finally{release();controller.retire();globalThis.fetch=originalFetch;}
  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });

@@ -76,6 +76,7 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   await save({ workspaceIds: [w.id] }); broadcast(w.id,packet); res.json(ack);
 });
 app.post("/api/workspaces/import", authorize, async (req, res) => {
+  if(req.headers?.['x-biolens-owned-source']==='import-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};
   const bundle = validateProjectBundle(req.body), source = archiveWorkspaceProjection(bundle);
   await verifyProjectArchive(bundle);
   const imported = { ...initialState(), ...structuredClone(source.state) };
@@ -104,6 +105,7 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   await save({ workspaceIds: [w.id] }); res.status(201).json(ack);
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
+  if(req.headers?.['x-biolens-owned-source']==='copy-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};
   const source = workspace(req),body=req.body??{};
   if(Object.hasOwn(body,'operationId')&&!Object.hasOwn(body,'savedAnnotationRegion'))throw Object.assign(new Error('The original saved-region copy is incomplete. Review its retained occurrence.'),{status:409});
   if(Object.hasOwn(body,'savedAnnotationRegion')){

@@ -44,7 +44,10 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
     // browser account merely because an old creation workflow is still running.
     if(!documentActorCurrent(intent))return null;
     let result;
-    if(publicationOwner&&url===`/workspaces/${intent.workspaceId}/copy`){
+    if(publicationOwner&&url==='/workspaces/import'){
+      intent.birthReadScope??=()=>documentActorCurrent(intent);
+      result=await publicationOwner.readDocumentImport(payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
+    }else if(publicationOwner&&url===`/workspaces/${intent.workspaceId}/copy`){
       intent.birthReadScope??=()=>documentActorCurrent(intent);
       result=await publicationOwner.readDocumentCopy(workRef.current,payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
     }else if(url==='/workspaces'&&publicationOwner){
