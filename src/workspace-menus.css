@@ -1,0 +1,102 @@
+/* Menu chrome only. Scene geometry, panel ownership and commands are unchanged. */
+.studio-app.spec2-app {
+ --menu-surface:#272a30; --menu-raised:#30343b; --menu-line:#414650;
+ --menu-text:#e3e6ec; --menu-muted:#a1a9b6; --menu-hover:#3b424e;
+ --menu-focus:#8bb9f4;
+}
+.studio-app.spec2-app[data-theme="light"] {
+ --menu-surface:#f5f6f8; --menu-raised:#fff; --menu-line:#cdd2da;
+ --menu-text:#252e3c; --menu-muted:#586477; --menu-hover:#e3eaf3;
+ --menu-focus:#255da9;
+}
+.studio-app.spec2-app .modal:has(.workspace-menu-content),
+.studio-app.spec2-app .modal:has(.command-list) {
+ background:var(--menu-surface); color:var(--menu-text); border:1px solid var(--menu-line);
+ border-radius:8px; box-shadow:0 20px 70px #0008; padding:20px;
+ width:min(680px,100%); max-height:calc(100dvh - 48px);
+}
+.studio-app.spec2-app .modal:has(.workspace-menu-content) > .panel-header,
+.studio-app.spec2-app .modal:has(.command-list) > .panel-header {
+ margin:0 0 16px; padding:0 0 14px; border-bottom:1px solid var(--menu-line);
+}
+.studio-app.spec2-app .modal:has(.workspace-menu-content) > .panel-header h2,
+.studio-app.spec2-app .modal:has(.command-list) > .panel-header h2 { font-size:17px; font-weight:600; letter-spacing:.01em; }
+.studio-app.spec2-app .modal:has(.workspace-menu-content) > .panel-header button,
+.studio-app.spec2-app .modal:has(.command-list) > .panel-header button {
+ background:transparent; border-color:transparent; min-width:44px; min-height:44px; color:var(--menu-muted);
+}
+.studio-app.spec2-app .workspace-menu-content { display:grid; gap:20px; }
+.studio-app.spec2-app .workspace-menu-section { min-width:0; margin:0; }
+.studio-app.spec2-app .workspace-menu-section > h3 {
+ margin:0 0 8px; color:var(--menu-muted); font-size:10px; font-weight:600;
+ letter-spacing:.11em; text-transform:uppercase;
+}
+.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions {
+ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:0;
+ padding:4px; border:1px solid var(--menu-line); border-radius:6px; background:var(--menu-raised);
+}
+.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-control { display:flex; min-width:0; position:relative; }
+.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions button {
+ display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:44px;
+ width:100%; padding:9px 10px 9px 35px; border:0; border-radius:4px; background:transparent;
+ color:var(--menu-text); font-size:12px; line-height:1.35; text-align:left; white-space:normal;
+}
+.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-icon { position:absolute; top:14px; left:11px; display:flex; color:var(--menu-muted); pointer-events:none; }
+.studio-app.spec2-app .workspace-menu-content .workspace-menu-actions .workspace-command-reason {
+ padding:0 10px 9px; color:var(--menu-muted); font-size:11px; line-height:1.45;
+}
+.studio-app.spec2-app .workspace-menu-categories .studio-menubar { border:1px solid var(--menu-line); border-radius:6px; overflow:hidden; }
+.studio-app.spec2-app .workspace-menu-categories .studio-menu + .studio-menu { border-top:1px solid var(--menu-line); }
+.studio-app.spec2-app .workspace-menu-categories .studio-menu > summary {
+ display:flex; align-items:center; justify-content:space-between; gap:12px;
+ min-height:44px; padding:10px 14px; border-radius:0; font-size:13px; font-weight:500;
+ background:var(--menu-raised); color:var(--menu-text);
+}
+.studio-app.spec2-app .workspace-menu-categories .studio-menu > summary::after {
+ content:""; width:6px; height:6px; flex:none; border-right:1.5px solid var(--menu-muted);
+ border-bottom:1.5px solid var(--menu-muted); transform:rotate(-45deg); margin-right:3px;
+}
+.studio-app.spec2-app .workspace-menu-categories .studio-menu[open] > summary::after { transform:rotate(45deg); }
+.studio-app.spec2-app .workspace-menu-categories .studio-menu[open] > summary { background:var(--menu-hover); }
+.studio-app.spec2-app .studio-popover,
+.studio-app.spec2-app .viewport-context-menu {
+ border:1px solid var(--menu-line); border-radius:6px; padding:5px;
+ background:var(--menu-surface); color:var(--menu-text); box-shadow:0 12px 32px #0007;
+}
+.studio-app.spec2-app .workspace-menu-content .studio-popover {
+ border:0; border-top:1px solid var(--menu-line); border-radius:0; padding:5px 7px;
+ box-shadow:none; max-height:min(360px,44dvh); overflow:auto; overscroll-behavior:contain;
+}
+.studio-app.spec2-app .studio-popover > button,
+.studio-app.spec2-app .viewport-context-menu > button {
+ display:flex; align-items:center; gap:9px; width:100%; min-height:44px;
+ padding:9px 10px; border:0; border-radius:4px; background:transparent;
+ color:var(--menu-text); font-size:13px; line-height:1.4; white-space:normal; text-align:left;
+}
+.studio-app.spec2-app :is(.studio-popover,.viewport-context-menu) button > svg { flex:none; color:var(--menu-muted); }
+.studio-app.spec2-app :is(.studio-popover,.viewport-context-menu) button > kbd {
+ margin-left:auto; padding:2px 4px; border:0; background:transparent; color:var(--menu-muted); font-size:10px; white-space:nowrap;
+}
+.studio-app.spec2-app :is(.studio-popover,.viewport-context-menu) small {
+ color:var(--menu-muted); font-size:11px; line-height:1.5; overflow-wrap:anywhere;
+}
+.studio-app.spec2-app .command-list { border:1px solid var(--menu-line); border-radius:6px; background:var(--menu-raised); overscroll-behavior:contain; }
+.studio-app.spec2-app .command-result + .command-result { border-top:1px solid var(--menu-line); }
+.studio-app.spec2-app .command-result > button {
+ display:block; width:100%; min-height:44px; padding:11px 13px; border:0; border-radius:0;
+ background:transparent; color:var(--menu-text); text-align:left; font-size:13px; line-height:1.45;
+}
+.studio-app.spec2-app .command-result > button small { color:var(--menu-muted); font-size:11px; margin-top:3px; }
+.studio-app.spec2-app .command-result > details { padding:0 13px 8px; color:var(--menu-muted); font-size:11px; }
+.studio-app.spec2-app .command-palette-status { color:var(--menu-muted); font-size:12px; line-height:1.5; margin:8px 0 13px; }
+.studio-app.spec2-app :is(.workspace-menu-content,.studio-popover,.viewport-context-menu,.command-list) button:hover,
+.studio-app.spec2-app .workspace-menu-categories .studio-menu > summary:hover { background:var(--menu-hover); color:var(--menu-text); }
+.studio-app.spec2-app :is(.workspace-menu-content,.studio-popover,.viewport-context-menu,.command-list) :is(button,summary):focus-visible {
+ outline:2px solid var(--menu-focus); outline-offset:-2px;
+}
+.studio-app.spec2-app :is(.workspace-menu-content,.studio-popover,.viewport-context-menu,.command-list) button[aria-disabled="true"] { color:var(--menu-muted); }
+@media(max-width:560px) {
+ .studio-app.spec2-app .workspace-menu-content .workspace-menu-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .studio-app.spec2-app .modal:has(.workspace-menu-content),.studio-app.spec2-app .modal:has(.command-list) { padding:14px; max-height:calc(100dvh - 24px); }
+}
+@media(max-width:360px) { .studio-app.spec2-app .workspace-menu-content .workspace-menu-actions { grid-template-columns:1fr; } }

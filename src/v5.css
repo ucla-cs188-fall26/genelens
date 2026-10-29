@@ -1,3 +1,4 @@
+@import "./workspace-menus.css";
 /* Actual Immersive composition. Geometry requires
    browser union measurement; these declarations are not a <=5% proof. */
 .studio-app.spec2-app.layout-immersive .immersive-topbar { position:absolute; top:8px; left:8px; right:auto; width:min(580px,calc(100% - 16px)); height:44px; min-height:44px; padding:0; gap:6px; z-index:45; border:0; background:transparent; box-shadow:none; pointer-events:none; }
