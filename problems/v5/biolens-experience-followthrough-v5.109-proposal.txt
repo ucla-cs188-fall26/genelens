@@ -103,3 +103,13 @@ Unactivated publisher obligations remain
 Source implementation packet: 7f2a4de1. No App, panel, renderer, export, model,
 server or source-policy activation is included. Original all-26-family source,
 resource, performance, physical and accessibility acceptance remains open.
+
+Independent-review followthrough: 2add6e78 is required after 7f2a4de1. Releasing
+an unpublished pending fork now revokes even an already prepared B session;
+committed A and the original private preparation remain current. Permission
+revocation does not refund B's physical debit before its session cleanup ACK.
+Committed fork-root release continues to preserve already acquired App consumers.
+The actual pending-session oracle failed 0 PASS / 1 FAIL, 189.6769ms, then that
+case plus both original committed-survival cases passed 3/3, 191.2707ms. This
+distinguishes cancelled preparation from a committed consumer-held purpose; it
+does not claim atomic App publication or a full-suite acceptance receipt.
