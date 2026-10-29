@@ -60,7 +60,8 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Reviewed haplotype assignment interpretation paragraph only; native result/exports unchanged.
 // Reviewed recorded inspection sessions and stable private preparation; full original outputs/exports retained.
 // Reviewed mode-strip busy lock exception during readonly recorded inspection only.
-const pins={ResearchPanel:'4c45cd42e082cd00daf9d7af15f8668501788895',OptimizationPanel:'ae256647e9480c35e3e1fd9a1bfcd94a4e7b1dd2'};
+// Reviewed GuidePreparationFields junction passes existing original presentation receipts only; no output/export expression changed.
+const pins={ResearchPanel:'4c45cd42e082cd00daf9d7af15f8668501788895',OptimizationPanel:'c07a5f4cd78cd2d3019ae107dadf0aacab1d2deb'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
