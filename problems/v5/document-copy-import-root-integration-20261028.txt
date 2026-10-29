@@ -1,0 +1,29 @@
+Root COPY/project IMPORT integration, 2026-10-28
+
+Integrated 0c31cafd as 5fb519f1 and c25df0ff as 8b10155e.
+Original complete COPY and verified project IMPORT responses are funded before
+native body use and can become source candidates only under current presentation.
+Their durable transport lifetime remains actor/session-bound when presentation
+retires. Returned native ownership/membership/safe identity are checked; COPY
+also requires the actual original source ID. The server's latest source revision
+remains authoritative rather than requiring an obsolete client revision.
+Neither origin can borrow uncommitted CREATE phase authority.
+
+Import bundle validation, checksums, replay/inverse verification, inert imported
+jobs, and full native scientific fields remain in the original server pipeline.
+Conflict resolution preserved the complete existing savedAnnotationRegion copy
+path and added only the opt-in copy response census wrapper before it.
+
+COPY-focused 6-file cohort: 85 PASS, 0 fail/cancel/skip/todo, 738.4984 ms.
+COPY+IMPORT 12-file cohort: 130 PASS, 0 fail/cancel/skip/todo, 1910.7549 ms.
+The latter includes original archive, saved-region, document intent, auth,
+publication and creation tests. Original Node outputs:
+D:/BioLens-Verification-Archive/audits/v5-document-copy-root-20261028.txt
+D:/BioLens-Verification-Archive/audits/v5-document-copy-import-root-20261028.txt
+
+Production build at 8b10155e PASS, Vite 34.02 s; existing chunk-size warning.
+D:/BioLens-Verification-Archive/audits/v5-copy-import-build-root-20261028.txt
+
+Focused source tests and a build do not establish native browser or full V5
+acceptance. Remaining workspace origins, unfinished draft inspection lifetime,
+classifier deadline failures and original full acceptance gates stay open.
