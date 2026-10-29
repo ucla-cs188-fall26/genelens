@@ -22,6 +22,8 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
         if (!canRun()) return {status:'paused'};
         const replayOptions={ ...identity, releaseResponse:response=>{if(response?.workspace)publicationOwner?.releaseDocumentResponse(response.workspace);}, dispatchers:committedUndoReader.current?.read(), shouldContinue:canRun, send: async request => {
           const current=workRef.current,generation=loadGeneration?.current,body={id:request.id,revision:request.revision,type:request.type,payload:request.payload};
+          // Bind the original endpoint once; issued ACK funding survives navigation.
+          if(publicationOwner&&current?.id!==request.workspaceId)throw new DOMException('Original recovery workspace retired.','AbortError');
           const funding=()=>statusIdentity.current?.userId===identity.userId&&request.userId===identity.userId&&request.workspaceId===identity.workspaceId;
           if(publicationOwner&&!funding())throw new DOMException('Original recovery account retired.','AbortError');
           const response=publicationOwner?await publicationOwner.readRecoveryOperation(current,body,{isCurrent:funding,canPublish:()=>canRun()&&workRef.current===current&&loadGeneration?.current===generation,readFollowing}):await api(`/workspaces/${request.workspaceId}/events`,body);
