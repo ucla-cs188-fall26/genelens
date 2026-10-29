@@ -1,0 +1,27 @@
+Root result interpretation and classifier diagnostic, 2026-10-28
+
+Integrated ea5a6bcb asae52fc9f and adbcdc2b ascd0a8cc7; additive V5.88/V5.90
+qualifications retained. Haplotype output explains original-read ordering,
+zero-based returned-haplotype indexes and ignored missing alleles. Population
+description now follows the supplied requirement rather than unconditional99%.
+Original solver/model/default/arrays/exports unchanged. Reviewed optimizer delta
+is one interpretation paragraph; source pinb6f2d3110bacf8fe8d2b0bd392c926275a5184d0.
+Eight-file related cohort:35PASS,0fail/cancel/skip/todo,642.9505ms.
+D:/BioLens-Verification-Archive/audits/v5-haplotype-population-interpretation-root-20261028.txt
+
+Separate controlled isolated canonical dependency experiment:
+Original selected .venv/Scripts/python.exe3.13.14, -I -S, real canonical pinned
+seven-package site, original check-numeric-parity.py, original reference identity,
+candidate and saved gold; no model/source/dependency check/tolerance changes.
+Original 752samples x3 missingness levels0/.1/.25:2256checks PASS.
+Maximum probability error1.6708856520608606e-14; maxPCerror7.105427357601002e-15.
+Original atol1e-10/rtol1e-8. All25percent missing cases UNKNOWN as original QC.
+Wrapper wall7141.7205ms/processCPU6187.5ms. Exit0, report verifiedtrue.
+D:/BioLens-Verification-Archive/experiments/classifier-canonical-20261028-a/isolated-original-parity-e.json
+D:/BioLens-Verification-Archive/experiments/classifier-canonical-20261028-a/isolated-original-parity-e.log
+
+This establishes internal numeric parity only, not ancestry mixture percentages,
+runtime/browser/full-suite acceptance or timeout mitigation. Prior isolated
+inference observed19417.5ms vs inherited16914.8ms; no startup improvement or
+pandas/pyarrow causation established. Application environment remains unchanged.
+Earlier full/native classifier failures remain real; all original V5 gates open.
