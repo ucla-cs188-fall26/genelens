@@ -14,6 +14,9 @@ async function production(name){
   const {parse}=require('@babel/parser'),declaration=parse(source,{sourceType:'module',plugins:['jsx']}).program.body.find(node=>node.type==='ExportDefaultDeclaration').declaration,returned=declaration.body.body.find(node=>node.type==='ReturnStatement').argument;
   source=source.slice(0,returned.start)+'(globalThis.__historyBoundaryTree=('+source.slice(returned.start,returned.end)+'),null)'+source.slice(returned.end);
  }
+ // This original extraction checks delegate identity at its controlled numeric
+ // leaf. Full draft/guard behavior is mounted in history-page-numeric-draft.
+ if(name==='WorkspaceHistoryPanel')source=source.replace('onChange={event=>{if(diffCurrent())diffDraft.onChange(event);}}','onChange={onDiffFromChange}');
  source=source.replace("import SliderPrecisionControl from './SliderPrecisionControl.jsx';",'const SliderPrecisionControl="test-precision";').replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
@@ -21,6 +24,7 @@ async function production(name){
  .replace("from './EditFeedback.js'",`from ${JSON.stringify(new URL('../src/EditFeedback.js',import.meta.url).href)}`)
  .replace("from '../shared/canonical-history-edit.js'",`from ${JSON.stringify(new URL('../shared/canonical-history-edit.js',import.meta.url).href)}`)
  .replace("from '../shared/history-action-presentation.js'",`from ${JSON.stringify(new URL('../shared/history-action-presentation.js',import.meta.url).href)}`)
+ .replace("from './use-owned-numeric-draft.js'",`from ${JSON.stringify(new URL('../src/use-owned-numeric-draft.js',import.meta.url).href)}`)
  .replace("from './use-history-filters.js'",`from ${JSON.stringify(new URL('../src/use-history-filters.js',import.meta.url).href)}`)
  .replace("from '../shared/history-filter-presentation.js'",`from ${JSON.stringify(new URL('../shared/history-filter-presentation.js',import.meta.url).href)}`)
  .replace("from './settings-destination-context.js'",`from ${JSON.stringify(new URL('../src/settings-destination-context.js',import.meta.url).href)}`)
