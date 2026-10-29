@@ -1,11 +1,11 @@
 import {runConstructionFrame,runConstructionField,finishRunConstructionFrame,refineRunConstructionCounts} from './run-construction-bounds.js';
 import {applyAction} from '../shared/model.js';
-import {readOwnedWorkspaceHistorySource,workspaceSourceReservation} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const histories=new WeakMap(),freeze=Object.freeze,own=Object.getOwnPropertyDescriptor,keys=Reflect.ownKeys;
 const abort=()=>new DOMException('Original historical source retired.','AbortError');
-const unavailable=()=>Object.assign(Error('Original native historical source is unavailable.'),{name:'UnpreparableInputError'});
+const unavailable=origin=>Object.assign(Error(origin==='private-working-history'?'Original private working-view historical source is unavailable.':'Original native historical source is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Historical source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
@@ -13,10 +13,18 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 /** Typed original history constructor, NOT a registrar for caller replay DTOs.
  * Scheduling bounds event traversal/freezing, not one huge original reducer
  * clone, renderer/GPU allocation or the current App's separate history display. */
-export async function prepareOwnedHistoricalWorkspace(workspace,historyIndex,{scope,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+export async function prepareOwnedHistoricalWorkspace(workspace,historyIndex,options={}){
+ return prepareHistoricalWorkspace(workspace,historyIndex,options,readOwnedWorkspaceHistorySource,'native-history');
+}
+export async function prepareOwnedPrivateHistoricalWorkspace(workspace,historyIndex,options={}){
+ return prepareHistoricalWorkspace(workspace,historyIndex,options,readOwnedPrivateWorkspaceHistorySource,'private-working-history');
+}
+// Both typed origins run the SAME original reducer/freezer and policy vector.
+// Only the actual native or PRIVATE input constructor supplies provenance.
+async function prepareHistoricalWorkspace(workspace,historyIndex,{scope,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},readSource,origin){
  if(!Number.isSafeInteger(historyIndex)||historyIndex<0||typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact original historical prefix and bounded owner required.');
- const descriptor=readOwnedWorkspaceHistorySource(workspace,scope),events=workspace&&own(workspace,'events')?.value,initial=workspace&&own(workspace,'initial')?.value;
- if(!descriptor||!Array.isArray(events)||historyIndex>events.length||!initial||typeof initial!=='object')throw unavailable();
+ const descriptor=readSource(workspace,scope),events=workspace&&own(workspace,'events')?.value,initial=workspace&&own(workspace,'initial')?.value;
+ if(!descriptor||!Array.isArray(events)||historyIndex>events.length||!initial||typeof initial!=='object')throw unavailable(origin);
  const controller=new AbortController();let source,ticket,pin,state,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||source?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);stop();
  const current=()=>{if(controller.signal.aborted)return false;const ready=source?.isCurrent()===true&&isCurrent()===true&&!controller.signal.aborted&&source.isCurrent();if(!ready)controller.abort();return ready&&!controller.signal.aborted;},check=()=>{if(!current())throw abort();};
@@ -33,8 +41,8 @@ export async function prepareOwnedHistoricalWorkspace(workspace,historyIndex,{sc
   while(frames.length){await step('original-history-freeze');check();const frame=frames.at(-1);if(frame.index===frame.keys.length){const counts=finishRunConstructionFrame(frame);if(frame.member){runs.set(frame.value,freeze({...frame.member,counts}));const manifest=frame.member.manifest;if(manifest&&typeof manifest==='object')manifests.set(manifest,manifests.has(manifest)?null:frame.value);}freeze(frame.value);frames.pop();continue;}const key=frame.keys[frame.index++],value=own(frame.value,key)?.value;runConstructionField(frame,key,value);if(value&&typeof value==='object'){let member;if(Array.isArray(frame.value)&&(frame.value===analyses||frame.value===research)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length)member={field:frame.value===analyses?'analyses':'researchRuns',index:Number(key),manifest:own(value,'manifest')?.value,result:own(value,'result')?.value};frames.push(runConstructionFrame(value,keys(value),frame,member));}}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});
   const counts=freeze({...source.counts,bytes:integer(4*source.counts.bytes+8192),objects:integer(4*source.counts.objects+128),arrays:integer(4*source.counts.arrays+128),scalars:integer(4*source.counts.scalars+128),stringUnits:integer(4*source.counts.stringUnits+4096),totalOwnKeys:integer(4*source.counts.totalOwnKeys+128),totalOwnKeyUnits:integer(4*source.counts.totalOwnKeyUnits+4096),maxOwnStringKeys:integer(4*source.counts.maxOwnStringKeys+128),maxOwnKeyUnits:integer(4*source.counts.maxOwnKeyUnits+4096),maxDepth:integer(source.counts.maxDepth+8)});
-  const record={workspace,historyIndex,scope,state,source,counts,runs,manifests,current,controller,schedule,workQuantum,released:false,references:1,drop(){if(--record.references)return;record.released=true;histories.delete(record.state);record.state=null;state=null;pin.release();source.release();source.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}};histories.set(state,record);let rootReleased=false;
-  transferred=true;return freeze({get state(){return rootReleased?null:record.state;},historyIndex,counts,retirementSignal:controller.signal,isCurrent:()=>!rootReleased&&!record.released&&current(),release(){if(rootReleased)return;rootReleased=true;record.drop();}});
+  const record={origin,workspace,historyIndex,scope,state,source,counts,runs,manifests,current,controller,schedule,workQuantum,released:false,references:1,drop(){if(--record.references)return;record.released=true;histories.delete(record.state);record.state=null;state=null;pin.release();source.release();source.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}};histories.set(state,record);let rootReleased=false;
+  transferred=true;return freeze({origin,get state(){return rootReleased?null:record.state;},historyIndex,counts,retirementSignal:controller.signal,isCurrent:()=>!rootReleased&&!record.released&&current(),release(){if(rootReleased)return;rootReleased=true;record.drop();}});
  }finally{finish(ticket);if(!transferred){state=null;pin?.release();source?.release();source?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);}}
 }
 
@@ -43,7 +51,7 @@ export function readOwnedHistoricalRun(row,state,workspace,historyIndex,scope){
  if(!record||!proof||record.released||record.workspace!==workspace||record.historyIndex!==historyIndex||record.scope.ledger!==scope?.ledger||record.scope.actorId!==scope?.actorId||record.scope.sessionToken!==scope?.sessionToken||!record.current())return null;
  const rows=own(state,proof.field)?.value,current=()=>!record.released&&record.current()&&Array.isArray(rows)&&own(state,proof.field)?.value===rows&&own(rows,String(proof.index))?.value===row&&own(row,'manifest')?.value===proof.manifest&&own(row,'result')?.value===proof.result;
  if(!current())return null;
- return freeze({field:proof.field,counts:proof.counts,async acquire({signal}={}){
+ return freeze({origin:record.origin,field:proof.field,counts:proof.counts,async acquire({signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native historical cancellation signal required.');if(!current())throw abort();record.references++;let ticket,pin;
   try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(!current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});const counts=await refineRunConstructionCounts(row,proof.counts,{ledger:scope.ledger,signal:signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal,isCurrent:current,schedule:record.schedule,workQuantum:record.workQuantum});let released=false;return freeze({row,manifest:proof.manifest,result:proof.result,counts,retirementSignal:record.controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;pin.release();record.drop();}});}catch(error){pin?.release();record.drop();throw error;}finally{finish(ticket);}
  }});

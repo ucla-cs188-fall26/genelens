@@ -488,6 +488,13 @@ export function readOwnedWorkspaceHistorySource(workspace,scope){
  const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);if(!record||!source)return null;
  return freeze({counts:record.shape,acquire:options=>acquireOriginalRunPurpose(record,options)});
 }
+// Separate PRIVATE history input: only the actual owner's committed immutable
+// working body, never caller replay state or native current-source promotion.
+export function readOwnedPrivateWorkspaceHistorySource(workspace,scope){
+ const record=sources.get(workspace);
+ if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!privateWorkingRecordCurrent(record))return null;
+ return freeze({origin:'private-working-history',counts:record.shape,acquire:options=>acquireOriginalRunPurpose(record,options,true)});
+}
 /** A native decoded (or admitted typed-ACK constructed) exact saved run row.
  * This borrows existing backing only; derivative allocations need their own admission.
  * There is deliberately no caller-facing proof registrar or ID-based promotion. */
