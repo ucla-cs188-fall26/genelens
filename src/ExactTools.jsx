@@ -44,7 +44,7 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   function coordinateCurrent(first){
     const composition=coordinateCompositions.current.get(first);
     if(!composition)return current();
-    return composition.lifetime===lifetime&&committed.current?.lifetime===lifetime&&composition.source===rangeSource&&localIntent.current===composition.stamp&&(target===composition.target||target===committed.current.target)&&(selectionIntent?receiptCurrent(composition.selectionToken):range.start===composition.parentStart&&range.end===composition.parentEnd);
+    return composition.lifetime===lifetime&&committed.current?.lifetime===lifetime&&composition.source===rangeSource&&localIntent.current===composition.stamp&&target===committed.current.target&&(selectionIntent?receiptCurrent(composition.selectionToken):range.start===composition.parentStart&&range.end===composition.parentEnd);
   }
   function retireCoordinateActions(){localIntent.current={};for(const composition of coordinateCompositions.current.values())composition.stamp=localIntent.current;}
   function applyCoordinate(first,raw,provisional=false){

@@ -116,3 +116,14 @@ test('actual older selection ACK cannot restore coordinates over a newer typed d
  await act(async()=>button(f.env,'Save highlight').props.onClick());
  assert.equal(f.actions.length,1);assert.equal(f.actions[0].type,'selection');
 },{hold:true}));
+for(const viewer of [false,true])test('actual '+(viewer?'viewer':'editor')+' retained composition end cannot overwrite a newer sibling coordinate',()=>panel(async f=>{
+ const first=()=>field(f.env,'Selection first base'),last=()=>field(f.env,'Selection last base');
+ await act(async()=>last().props.onChange({target:{value:'6'}}));await act(async()=>first().props.onChange({target:{value:'2'}}));
+ const original=first(),target={value:'3'},heldEnd=original.props.onCompositionEnd;
+ await act(async()=>{original.props.onCompositionStart({target,currentTarget:target});original.props.onChange({target,currentTarget:target,isComposing:true});});
+ await act(async()=>last().props.onChange({target:{value:'8'}}));
+ await act(async()=>heldEnd({target,currentTarget:target}));
+ assert.deepEqual(f.current.range,{start:1,end:6},'retained composition end must not publish its old sibling value');assert.equal(last().props.value,8);assert.deepEqual(f.actions,[]);
+ await act(async()=>first().props.onCompositionEnd({target,currentTarget:target}));
+ assert.deepEqual(f.current.range,{start:2,end:8},'current DOM completion previews the latest whole pair');assert.equal(last().props.value,8);assert.deepEqual(f.actions,[]);
+},{viewer}));
