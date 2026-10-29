@@ -1,0 +1,379 @@
+TAP version 13
+# Subtest: real local solver completion is independent of mathematical feasibility and preserves status
+ok 1 - real local solver completion is independent of mathematical feasibility and preserves status
+  ---
+  duration_ms: 666.3458
+  type: 'test'
+  ...
+# Subtest: untrusted provider fields cannot impersonate the local adapter completion proof
+ok 2 - untrusted provider fields cannot impersonate the local adapter completion proof
+  ---
+  duration_ms: 0.9501
+  type: 'test'
+  ...
+# Subtest: local timeout is failed only after worker termination is confirmed
+ok 3 - local timeout is failed only after worker termination is confirmed
+  ---
+  duration_ms: 21.4127
+  type: 'test'
+  ...
+# Subtest: failed termination and external HTTP failures remain unknown, not permission to retry
+ok 4 - failed termination and external HTTP failures remain unknown, not permission to retry
+  ---
+  duration_ms: 15.0019
+  type: 'test'
+  ...
+# Subtest: worker reported error is failed after confirmed stop and does not leak capacity
+ok 5 - worker reported error is failed after confirmed stop and does not leak capacity
+  ---
+  duration_ms: 1.6431
+  type: 'test'
+  ...
+# Subtest: durability rejection before execute is definitely failed with no worker submission
+ok 6 - durability rejection before execute is definitely failed with no worker submission
+  ---
+  duration_ms: 0.3024
+  type: 'test'
+  ...
+# Subtest: final ledger save failure preserves known execution and reconciles original output without rerun
+ok 7 - final ledger save failure preserves known execution and reconciles original output without rerun
+  ---
+  duration_ms: 130.7263
+  type: 'test'
+  ...
+# Subtest: population-crispr produces a solution with visible method and assumptions
+ok 8 - population-crispr produces a solution with visible method and assumptions
+  ---
+  duration_ms: 83.6908
+  type: 'test'
+  ...
+# Subtest: crispr produces a solution with visible method and assumptions
+ok 9 - crispr produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.5775
+  type: 'test'
+  ...
+# Subtest: minimal-guides produces a solution with visible method and assumptions
+ok 10 - minimal-guides produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.3006
+  type: 'test'
+  ...
+# Subtest: multiplex-crispr produces a solution with visible method and assumptions
+ok 11 - multiplex-crispr produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.4261
+  type: 'test'
+  ...
+# Subtest: primer produces a solution with visible method and assumptions
+ok 12 - primer produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.515
+  type: 'test'
+  ...
+# Subtest: multiplex-pcr produces a solution with visible method and assumptions
+ok 13 - multiplex-pcr produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.1622
+  type: 'test'
+  ...
+# Subtest: codon produces a solution with visible method and assumptions
+ok 14 - codon produces a solution with visible method and assumptions
+  ---
+  duration_ms: 4.9445
+  type: 'test'
+  ...
+# Subtest: assembly produces a solution with visible method and assumptions
+ok 15 - assembly produces a solution with visible method and assumptions
+  ---
+  duration_ms: 0.579
+  type: 'test'
+  ...
+# Subtest: haplotype produces a solution with visible method and assumptions
+ok 16 - haplotype produces a solution with visible method and assumptions
+  ---
+  duration_ms: 28.7474
+  type: 'test'
+  ...
+# Subtest: breeding produces a solution with visible method and assumptions
+ok 17 - breeding produces a solution with visible method and assumptions
+  ---
+  duration_ms: 40.8897
+  type: 'test'
+  ...
+# Subtest: knockout produces a solution with visible method and assumptions
+ok 18 - knockout produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.1456
+  type: 'test'
+  ...
+# Subtest: metabolic produces a solution with visible method and assumptions
+ok 19 - metabolic produces a solution with visible method and assumptions
+  ---
+  duration_ms: 2.3377
+  type: 'test'
+  ...
+# Subtest: sequencing produces a solution with visible method and assumptions
+ok 20 - sequencing produces a solution with visible method and assumptions
+  ---
+  duration_ms: 42.9431
+  type: 'test'
+  ...
+# Subtest: variant-panel produces a solution with visible method and assumptions
+ok 21 - variant-panel produces a solution with visible method and assumptions
+  ---
+  duration_ms: 1.1475
+  type: 'test'
+  ...
+# Subtest: regulatory produces a solution with visible method and assumptions
+ok 22 - regulatory produces a solution with visible method and assumptions
+  ---
+  duration_ms: 10.8313
+  type: 'test'
+  ...
+# Subtest: motif produces a solution with visible method and assumptions
+ok 23 - motif produces a solution with visible method and assumptions
+  ---
+  duration_ms: 0.7482
+  type: 'test'
+  ...
+# Subtest: ancestry produces a solution with visible method and assumptions
+ok 24 - ancestry produces a solution with visible method and assumptions
+  ---
+  duration_ms: 0.6787
+  type: 'test'
+  ...
+# Subtest: ancestry-classifier actual worker rejects unprepared placeholder as UNKNOWN with visible method
+ok 25 - ancestry-classifier actual worker rejects unprepared placeholder as UNKNOWN with visible method
+  ---
+  duration_ms: 237.2684
+  type: 'test'
+  ...
+# Subtest: minimal guide set enforces coverage, guide budget and spacing
+ok 26 - minimal guide set enforces coverage, guide budget and spacing
+  ---
+  duration_ms: 1.9141
+  type: 'test'
+  ...
+# Subtest: CRISPR rejects high risk and adds pair incompatibility and shared off-target constraints
+ok 27 - CRISPR rejects high risk and adds pair incompatibility and shared off-target constraints
+  ---
+  duration_ms: 1.3217
+  type: 'test'
+  ...
+# Subtest: 10,000 guide / 500 gene set-cover model uses HiGHS and meets every target
+ok 28 - 10,000 guide / 500 gene set-cover model uses HiGHS and meets every target
+  ---
+  duration_ms: 192.5266
+  type: 'test'
+  ...
+# Subtest: NGG guide discovery finds both strand candidates and local repeat risk
+ok 29 - NGG guide discovery finds both strand candidates and local repeat risk
+  ---
+  duration_ms: 0.4982
+  type: 'test'
+  ...
+# Subtest: primer cost and incompatible pools are constrained
+ok 30 - primer cost and incompatible pools are constrained
+  ---
+  duration_ms: 1.7797
+  type: 'test'
+  ...
+# Subtest: codon DP preserves translation, avoids cross-boundary motifs and enforces GC
+ok 31 - codon DP preserves translation, avoids cross-boundary motifs and enforces GC
+  ---
+  duration_ms: 2.7696
+  type: 'test'
+  ...
+# Subtest: assembly explains every read and minimum correction phasing agrees with reads
+ok 32 - assembly explains every read and minimum correction phasing agrees with reads
+  ---
+  duration_ms: 4.2377
+  type: 'test'
+  ...
+# Subtest: linked breeding uses generations and reproducible search
+ok 33 - linked breeding uses generations and reproducible search
+  ---
+  duration_ms: 78.5252
+  type: 'test'
+  ...
+# Subtest: flux balance and phenotype knockout satisfy biological input constraints
+ok 34 - flux balance and phenotype knockout satisfy biological input constraints
+  ---
+  duration_ms: 2.2879
+  type: 'test'
+  ...
+# Subtest: 200-individual sequencing design stays within budget and selects only one depth per person
+ok 35 - 200-individual sequencing design stays within budget and selects only one depth per person
+  ---
+  duration_ms: 106.5238
+  type: 'test'
+  ...
+# Subtest: variant panel distinguishes every sample pair
+ok 36 - variant panel distinguishes every sample pair
+  ---
+  duration_ms: 1.2025
+  type: 'test'
+  ...
+# Subtest: regulatory trajectory follows dynamics unless a clamp is applied
+ok 37 - regulatory trajectory follows dynamics unless a clamp is applied
+  ---
+  duration_ms: 7.7713
+  type: 'test'
+  ...
+# Subtest: motif scan overlaps and reverse-strand positions; ancestry requires comparable reference markers
+ok 38 - motif scan overlaps and reverse-strand positions; ancestry requires comparable reference markers
+  ---
+  duration_ms: 0.778
+  type: 'test'
+  ...
+# Subtest: CRISPR excludes explicit and locally repeated guides, while unknown genome-wide uniqueness is honest
+ok 39 - CRISPR excludes explicit and locally repeated guides, while unknown genome-wide uniqueness is honest
+  ---
+  duration_ms: 1.933
+  type: 'test'
+  ...
+# Subtest: multiplex PCR computes pool compatibility from primer sequences, ignoring spoofed Tm metadata
+ok 40 - multiplex PCR computes pool compatibility from primer sequences, ignoring spoofed Tm metadata
+  ---
+  duration_ms: 1.3978
+  type: 'test'
+  ...
+# Subtest: sequencing enforces sample bounds and requested expected variant coverage
+ok 41 - sequencing enforces sample bounds and requested expected variant coverage
+  ---
+  duration_ms: 3.7412
+  type: 'test'
+  ...
+# Subtest: breeding caps the complete route cross count and recognizes already achieved founders
+ok 42 - breeding caps the complete route cross count and recognizes already achieved founders
+  ---
+  duration_ms: 5.3739
+  type: 'test'
+  ...
+# Subtest: multiplex PCR maximizes distinct requested loci rather than the number of primer pairs
+ok 43 - multiplex PCR maximizes distinct requested loci rather than the number of primer pairs
+  ---
+  duration_ms: 1.3627
+  type: 'test'
+  ...
+# Subtest: actual primer export rejects zero step in owned child
+ok 44 - actual primer export rejects zero step in owned child
+  ---
+  duration_ms: 76.0946
+  type: 'test'
+  ...
+# {"case":"zero","pid":3388,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects negative step in owned child
+ok 45 - actual primer export rejects negative step in owned child
+  ---
+  duration_ms: 81.1934
+  type: 'test'
+  ...
+# {"case":"negative","pid":50428,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects fractional step in owned child
+ok 46 - actual primer export rejects fractional step in owned child
+  ---
+  duration_ms: 86.7527
+  type: 'test'
+  ...
+# {"case":"fractional","pid":24836,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects unsafe integer step in owned child
+ok 47 - actual primer export rejects unsafe integer step in owned child
+  ---
+  duration_ms: 78.1258
+  type: 'test'
+  ...
+# {"case":"unsafe integer","pid":7784,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects infinite step in owned child
+ok 48 - actual primer export rejects infinite step in owned child
+  ---
+  duration_ms: 85.2887
+  type: 'test'
+  ...
+# {"case":"infinite","pid":39228,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects NaN step in owned child
+ok 49 - actual primer export rejects NaN step in owned child
+  ---
+  duration_ms: 80.3125
+  type: 'test'
+  ...
+# {"case":"NaN","pid":31080,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects numeric string step in owned child
+ok 50 - actual primer export rejects numeric string step in owned child
+  ---
+  duration_ms: 79.1331
+  type: 'test'
+  ...
+# {"case":"numeric string","pid":30580,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects empty string step in owned child
+ok 51 - actual primer export rejects empty string step in owned child
+  ---
+  duration_ms: 81.9339
+  type: 'test'
+  ...
+# {"case":"empty string","pid":49096,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects boolean step in owned child
+ok 52 - actual primer export rejects boolean step in owned child
+  ---
+  duration_ms: 98.3572
+  type: 'test'
+  ...
+# {"case":"boolean","pid":43792,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects object step in owned child
+ok 53 - actual primer export rejects object step in owned child
+  ---
+  duration_ms: 93.8262
+  type: 'test'
+  ...
+# {"case":"object","pid":41952,"timedOut":false,"exitCode":0,"signal":null,"overflow":false}
+# Subtest: actual primer export rejects huge negative minimum amplicon bound in owned child
+ok 54 - actual primer export rejects huge negative minimum amplicon bound in owned child
+  ---
+  duration_ms: 89.3225
+  type: 'test'
+  ...
+# {"case":"huge negative minimum","pid":24368,"timedOut":false,"exitCode":0,"signal":null}
+# Subtest: actual primer export rejects negative minimum amplicon bound in owned child
+ok 55 - actual primer export rejects negative minimum amplicon bound in owned child
+  ---
+  duration_ms: 81.1531
+  type: 'test'
+  ...
+# {"case":"negative minimum","pid":24688,"timedOut":false,"exitCode":0,"signal":null}
+# Subtest: actual primer export rejects fractional minimum amplicon bound in owned child
+ok 56 - actual primer export rejects fractional minimum amplicon bound in owned child
+  ---
+  duration_ms: 74.7245
+  type: 'test'
+  ...
+# {"case":"fractional minimum","pid":48956,"timedOut":false,"exitCode":0,"signal":null}
+# Subtest: actual primer export rejects unsafe maximum amplicon bound in owned child
+ok 57 - actual primer export rejects unsafe maximum amplicon bound in owned child
+  ---
+  duration_ms: 74.1957
+  type: 'test'
+  ...
+# {"case":"unsafe maximum","pid":26032,"timedOut":false,"exitCode":0,"signal":null}
+# Subtest: actual primer export rejects negative maximum amplicon bound in owned child
+ok 58 - actual primer export rejects negative maximum amplicon bound in owned child
+  ---
+  duration_ms: 75.6631
+  type: 'test'
+  ...
+# {"case":"negative maximum","pid":13304,"timedOut":false,"exitCode":0,"signal":null}
+# Subtest: valid positive integer/default/nullish step preserve actual original candidate output
+ok 59 - valid positive integer/default/nullish step preserve actual original candidate output
+  ---
+  duration_ms: 30.1793
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1373.9992

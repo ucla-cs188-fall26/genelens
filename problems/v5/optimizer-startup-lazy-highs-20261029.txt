@@ -1,0 +1,47 @@
+Optimizer solver import boundary - bounded diagnostic, 2026-10-29
+Isolated base52400a98; original full145 primer fractional-step child watchdog failure
+(2623 ms) remains a failed receipt. This packet does not reclassify that failure.
+
+Change: move the exact installed HiGHS default-module import from module linkage
+to Model.solve's existing lazy initialized-instance expression. No model, LP text,
+constraints, filters, feasibility tolerances, solver options/time_limit25, defaults,
+algorithms, dependencies, runtime binary, test watchdog or concurrency change.
+Non-MILP exports such as primerCandidates no longer resolve/load/parse HiGHS JS.
+WASM initialization was already lazy and remains so. Actual solving still uses the
+same HiGHS LP/MILP implementation and existing cached initialized instance.
+
+Bounded observer: optimizer-startup-phase-20261029.mjs spawns one child at a time,
+records entry/actual dynamic module import/invalid fractional rejection/valid
+candidate phases; registerHooks observes actual loaded HiGHS module bytes. Five-
+second diagnostic child cleanup bound is separate from unchanged original tests.
+Each successful child exits0 without overflow. An initial diagnostic harness had
+an escaped-newline syntax error and was corrected before evidence capture; it was
+not a product failure or performance measurement.
+
+Raw records: optimizer-startup-phase-results-20261029.json retains initial C-root
+vs D-worktree results INCLUDING first cold D import462.465ms (slower). Different
+worktree/filesystem cache makes those timings unsuitable for speedup claims.
+optimizer-startup-same-directory-results-20261029.json compares a temporary exact
+static source copy beside candidate, sharing all original dependency paths. The
+copy was removed after the bounded diagnostic; recreate from base52400a98
+server/optimization.js as server/.optimization-static-diagnostic.mjs, then pass
+alternating absolute baseline/candidate paths to the observer.
+
+Same-directory static import27.4979/25.8058ms, candidate19.7474/19.1056ms; child
+wall124.5469/120.6690 vs109.3174/107.1113ms. Static loaded168088-byte highs.mjs;
+candidate loaded no highs module for invalid or valid primer candidates. Fractional
+step rejection itself remained0.24-0.30ms. These are small isolated observations,
+not controlled loaded-host performance evidence and NOT causal proof or a cure
+for the full1452623ms startup/watchdog failure. No import prewarm was introduced.
+
+Both variants expose exactly ancestry,discoverGuides,motifs,optimize,
+primerCandidates,translate. Four original valid seeded candidate arrays with
+step1/2/5/7 have counts123/65/25/20 and identical complete JSON SHA256
+410af3caedefc892fe3bb618f69ed3f19061686ef788b5a9df018d5093f5189d.
+
+Original entire tests/optimization.test.js, tests/primer-step-safety.test.js and
+tests/local-solver-execution.test.js:59PASS0FAIL/no skip/cancel/todo1373.9992ms.
+Raw receipt: optimizer-startup-focused-20261029.txt. This includes real HiGHS
+LP/MILP/model and solver outcomes (10k-guide case, feasibility, biological inputs),
+original all invalid owned-child/valid candidate cases and real local solver
+execution. No testcases or safety deadlines changed. No full/browser/build run.

@@ -1,0 +1,214 @@
+[
+  {
+    "path": "C:/Safe Room/Code/BioLens Example/server/optimization.js",
+    "pid": 7260,
+    "exitCode": 0,
+    "signal": null,
+    "overflow": false,
+    "wallMs": 124.165,
+    "phases": [
+      {
+        "phase": "entry",
+        "uptimeMs": 16.8415,
+        "observedMs": 55.1155
+      },
+      {
+        "phase": "import",
+        "durationMs": 28.973100000000002,
+        "highs": [
+          {
+            "url": "file:///C:/Safe%20Room/Code/BioLens%20Example/node_modules/highs/build/highs.mjs",
+            "bytes": 168088
+          }
+        ],
+        "observedMs": 84.8888
+      },
+      {
+        "phase": "reject",
+        "durationMs": 0.27309999999999945,
+        "message": "Primer step must be a positive safe integer.",
+        "observedMs": 85.1154
+      },
+      {
+        "phase": "parity",
+        "exports": [
+          "ancestry",
+          "discoverGuides",
+          "motifs",
+          "optimize",
+          "primerCandidates",
+          "translate"
+        ],
+        "counts": [
+          123,
+          65,
+          25,
+          20
+        ],
+        "sha256": "410af3caedefc892fe3bb618f69ed3f19061686ef788b5a9df018d5093f5189d",
+        "highs": [
+          {
+            "url": "file:///C:/Safe%20Room/Code/BioLens%20Example/node_modules/highs/build/highs.mjs",
+            "bytes": 168088
+          }
+        ],
+        "observedMs": 106.62149999999998
+      }
+    ],
+    "err": ""
+  },
+  {
+    "path": "D:/BioLens-Verification-Archive/worktrees/v5-optimizer-startup-20261029/server/optimization.js",
+    "pid": 29680,
+    "exitCode": 0,
+    "signal": null,
+    "overflow": false,
+    "wallMs": 556.3456,
+    "phases": [
+      {
+        "phase": "entry",
+        "uptimeMs": 22.0349,
+        "observedMs": 54.67320000000001
+      },
+      {
+        "phase": "import",
+        "durationMs": 462.465,
+        "highs": [],
+        "observedMs": 518.327
+      },
+      {
+        "phase": "reject",
+        "durationMs": 0.5022000000000162,
+        "message": "Primer step must be a positive safe integer.",
+        "observedMs": 518.8186000000001
+      },
+      {
+        "phase": "parity",
+        "exports": [
+          "ancestry",
+          "discoverGuides",
+          "motifs",
+          "optimize",
+          "primerCandidates",
+          "translate"
+        ],
+        "counts": [
+          123,
+          65,
+          25,
+          20
+        ],
+        "sha256": "410af3caedefc892fe3bb618f69ed3f19061686ef788b5a9df018d5093f5189d",
+        "highs": [],
+        "observedMs": 540.3377
+      }
+    ],
+    "err": ""
+  },
+  {
+    "path": "C:/Safe Room/Code/BioLens Example/server/optimization.js",
+    "pid": 12336,
+    "exitCode": 0,
+    "signal": null,
+    "overflow": false,
+    "wallMs": 122.78499999999997,
+    "phases": [
+      {
+        "phase": "entry",
+        "uptimeMs": 21.902,
+        "observedMs": 51.82650000000001
+      },
+      {
+        "phase": "import",
+        "durationMs": 31.6474,
+        "highs": [
+          {
+            "url": "file:///C:/Safe%20Room/Code/BioLens%20Example/node_modules/highs/build/highs.mjs",
+            "bytes": 168088
+          }
+        ],
+        "observedMs": 84.32420000000002
+      },
+      {
+        "phase": "reject",
+        "durationMs": 0.5386999999999986,
+        "message": "Primer step must be a positive safe integer.",
+        "observedMs": 84.8655
+      },
+      {
+        "phase": "parity",
+        "exports": [
+          "ancestry",
+          "discoverGuides",
+          "motifs",
+          "optimize",
+          "primerCandidates",
+          "translate"
+        ],
+        "counts": [
+          123,
+          65,
+          25,
+          20
+        ],
+        "sha256": "410af3caedefc892fe3bb618f69ed3f19061686ef788b5a9df018d5093f5189d",
+        "highs": [
+          {
+            "url": "file:///C:/Safe%20Room/Code/BioLens%20Example/node_modules/highs/build/highs.mjs",
+            "bytes": 168088
+          }
+        ],
+        "observedMs": 106.66999999999996
+      }
+    ],
+    "err": ""
+  },
+  {
+    "path": "D:/BioLens-Verification-Archive/worktrees/v5-optimizer-startup-20261029/server/optimization.js",
+    "pid": 37240,
+    "exitCode": 0,
+    "signal": null,
+    "overflow": false,
+    "wallMs": 105.87900000000002,
+    "phases": [
+      {
+        "phase": "entry",
+        "uptimeMs": 20.5286,
+        "observedMs": 49.94219999999996
+      },
+      {
+        "phase": "import",
+        "durationMs": 18.8253,
+        "highs": [],
+        "observedMs": 69.44899999999996
+      },
+      {
+        "phase": "reject",
+        "durationMs": 0.28529999999999944,
+        "message": "Primer step must be a positive safe integer.",
+        "observedMs": 69.7355
+      },
+      {
+        "phase": "parity",
+        "exports": [
+          "ancestry",
+          "discoverGuides",
+          "motifs",
+          "optimize",
+          "primerCandidates",
+          "translate"
+        ],
+        "counts": [
+          123,
+          65,
+          25,
+          20
+        ],
+        "sha256": "410af3caedefc892fe3bb618f69ed3f19061686ef788b5a9df018d5093f5189d",
+        "highs": [],
+        "observedMs": 90.76639999999998
+      }
+    ],
+    "err": ""
+  }
+]
