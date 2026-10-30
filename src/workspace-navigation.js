@@ -193,14 +193,14 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     finally{if(receipt&&navigationPreviewRef.current?.recordedDisplayReceipt!==receipt)receipt.abandon();if(!completed)finalReceipt?.abandon();finalRoot?.release();location?.release();root?.release();}
   }
   async function navigate(m,{preserveSelection=false,viewPatch={}}={}) {
+    if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    const ownsNavigation=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id;
+    if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
     if(typeof acquireRecordedDisplay==='function'){
       const keys=Reflect.ownKeys(viewPatch).filter(key=>Object.getOwnPropertyDescriptor(viewPatch,key)?.enumerable),gene=keys.length===5&&keys.every(key=>['center','span','sceneLevel','geneView','camera'].includes(key))&&viewPatch.center===(m.start+m.end)/2&&viewPatch.span===Math.max(72,(m.end-m.start)*1.2)&&viewPatch.sceneLevel==='sequence'&&viewPatch.geneView===true&&viewPatch.camera===null;
       if(keys.length===0||gene)return navigateRecorded(m,{preserveSelection,kind:gene?'frame-gene-browse':'browse'});
     }
     dispatchByController.set(navigationPreviewRef,{});
-    if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
-    const ownsNavigation=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id;
-    if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
     retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
     let destinationState=null;
     setMatches([]);
