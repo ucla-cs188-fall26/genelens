@@ -1,0 +1,26 @@
+Navigation continuation root verification, 2026-10-30
+
+Integrated cd3bee3a as 81c7d0c0 after reviewing its exact source diff and the
+two real finished/failed preview regression cases. Once the prior navigation
+finishes and its last App child releases, another request can borrow the
+actual owner's still-held current immutable body privately. Native source
+qualification remains retired. The reader requires the original source
+WeakMap record, exact scope, actual current workspace pointer, actor/member,
+ledger and authentication; it does not accept a caller DTO or promote IDs.
+
+node --test tests/recorded-navigation-intent.test.js tests/recorded-app-display-receiver.test.js
+36 PASS, 0 FAIL/skipped/cancelled/todo, 538.7536 ms.
+
+node --test tests/workspace-navigation-lifecycles.test.js tests/workspace-navigation-factory.test.js tests/transition-intent-handlers.test.js tests/working-target-app-handlers.test.js tests/pending-navigation-replay-ownership.test.js tests/chromosome-navigation-error-lifetime.test.js
+48 PASS, 0 FAIL/skipped/cancelled/todo, 485.9891 ms.
+
+Limits: exact callback installation in Main App remains unfinished; these
+checks are not a browser handoff certificate. Additional queued-grant and
+auth/session ABA qualification has been requested from the source owner.
+Full154 predates this patch and is not evidence for this changed source.
+
+Historical retained-input export was separately exercised by the UI reviewer
+in both layouts: 2 PASS, 10703.723 ms, no skipped/unexpected/flaky cases.
+Root independently viewed both historical-retained-export PNGs under
+D:/BioLens-Verification-Archive/audits/v5-recovery-history-retained-export-native-20261030-a.
+This is the existing allowed export path, not a product change or new defect.
