@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useState,useLayoutEffect,Suspense,startTransition} from 'react';
 import {createRoot} from '@react-three/fiber';
-import {projectEvidenceData,projectOverviewTracks,createAutomaticPublisher,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
+import {projectEvidenceData,readOriginalEvidenceProjectionOrigin,projectOverviewTracks,createAutomaticPublisher,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {originalEvidence,originalOverview} from './fixtures/automatic-projection-before.js';
 import {assembleTranscriptTemplate} from '../shared/transcript-primers.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
@@ -69,4 +69,14 @@ test('suspended React update rechecks a changed source release without relying o
   const a=result(fixture());a.source.sourceVersion='one';await act(async()=>publisher.publish(a,'ready'));assert.equal(committed,null);
   await act(async()=>{context={...context,sourceVersion:'two'};refresh();});blocked=false;await act(async()=>release());assert.equal(committed,null);
  }finally{await act(async()=>root.unmount());}
+});
+
+test('original projection provenance captures exact first source-track read without extra getter access',()=>{
+ const base=fixture(),first=base.state.tracks,later=[];let reads=0;const sourceData={...base.state};Object.defineProperty(sourceData,'tracks',{enumerable:false,get(){reads++;return reads===1?first:later;}});
+ const output=projectEvidenceData({...base,sourceData},null);assert.equal(reads,1,'metadata must not repeat the original first tracks read');assert.equal(readOriginalEvidenceProjectionOrigin(output.tracks).sourceTracks.deref(),first);assert.equal(output.tracks[0],first[0]);
+});
+
+test('original projection metadata cannot invoke or certify arbitrary state-tracks getter',()=>{
+ const base=fixture(),tracks=base.state.tracks,state={...base.state};let reads=0;Object.defineProperty(state,'tracks',{enumerable:false,get(){reads++;return tracks;}});const output=projectEvidenceData({...base,state},null);
+ assert.equal(reads,0,'original mapping never reads state.tracks; metadata must inspect only its own data descriptor');assert.equal(readOriginalEvidenceProjectionOrigin(output.tracks).stateTracks,null);
 });

@@ -13,7 +13,7 @@ export function readOriginalEvidenceProjectionOrigin(tracks){return evidenceProj
 /** Exact display projection, shared with coherent archive capture. No mutation. */
 export function projectEvidenceData(context,automaticResult,projectLayer=projectAutomaticLayer){
   const {sourceData,state,historyIndex,draftPending,workspaceId,analyses,evidenceTracks,hasEvidenceIntent}=context;
-  const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));let noAnalysis=true,automaticMask=0,automaticCompatible=true;
+  const sourceTracks=sourceData.tracks,tracks=new Map((sourceTracks||[]).map(track=>[track.id,track]));let noAnalysis=true,automaticMask=0,automaticCompatible=true;
   if(historyIndex===null&&!draftPending){
     // The installed owned path supplies derivatives prepared before render.
     // Absence preserves the original adapter; explicit unavailability must not
@@ -36,7 +36,7 @@ export function projectEvidenceData(context,automaticResult,projectLayer=project
     }
   }
   const output={...sourceData,tracks:projectImportedTracks([...tracks.values()],state)};
-  try{evidenceProjectionOrigins.set(output.tracks,Object.freeze({sourceTracks:Array.isArray(sourceData.tracks)?new WeakRef(sourceData.tracks):null,stateTracks:Array.isArray(state.tracks)?new WeakRef(state.tracks):null,live:historyIndex===null&&!draftPending,custom:state.genome==='custom'&&!state.browsingReference&&!sourceData.browsingReference,automaticMask,automaticCompatible,noAnalysis}));}catch{/* Metadata failure cannot change the original projection contract. */}return output;
+  try{const stateTrackField=Object.getOwnPropertyDescriptor(state,'tracks'),stateTracks=stateTrackField&&Object.hasOwn(stateTrackField,'value')?stateTrackField.value:null;evidenceProjectionOrigins.set(output.tracks,Object.freeze({sourceTracks:Array.isArray(sourceTracks)?new WeakRef(sourceTracks):null,stateTracks:Array.isArray(stateTracks)?new WeakRef(stateTracks):null,live:historyIndex===null&&!draftPending,custom:state.genome==='custom'&&!state.browsingReference&&!sourceData.browsingReference,automaticMask,automaticCompatible,noAnalysis}));}catch{/* Metadata failure cannot change the original projection contract. */}return output;
 }
 export function projectAutomaticLayer(key,layer,resultSource){
   if(key==='motifs')return {id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:layer.capped?'partial':'complete',source:'Local versioned motif scan',features:(layer.hits||[]).map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))};
