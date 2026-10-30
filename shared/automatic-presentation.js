@@ -4,16 +4,23 @@ import {recordDiagnosticTrigger} from './commit-diagnostic.js';
 import {recordPhasePublication} from './phase-diagnostic.js';
 import {projectImportedTracks} from './import-source-context.js';
 
+// Origin metadata only: no source authority, caller DTO registration, or strong
+// context hold. Accepted scientific identities are minted later by the admitted
+// canonical producer. Original outputs and serialization remain unchanged.
+const evidenceProjectionOrigins=new WeakMap();
+export function readOriginalEvidenceProjectionOrigin(tracks){return evidenceProjectionOrigins.get(tracks)??null;}
+
 /** Exact display projection, shared with coherent archive capture. No mutation. */
 export function projectEvidenceData(context,automaticResult,projectLayer=projectAutomaticLayer){
   const {sourceData,state,historyIndex,draftPending,workspaceId,analyses,evidenceTracks,hasEvidenceIntent}=context;
-  const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));
+  const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));let noAnalysis=true,automaticMask=0,automaticCompatible=true;
   if(historyIndex===null&&!draftPending){
     // The installed owned path supplies derivatives prepared before render.
     // Absence preserves the original adapter; explicit unavailability must not
     // reconstruct a result whose original consumer has retired or is waiting.
     const read=context.readRecordedResultLayers;
-    const layers=read===undefined?resultLayers(analyses.at(-1),state):typeof read==='function'?(read(analyses.at(-1),state)??[]):[];
+    const analysis=read===undefined||typeof read==='function'?analyses.at(-1):undefined;noAnalysis=analysis==null&&read===undefined;
+    const layers=read===undefined?resultLayers(analysis,state):typeof read==='function'?(read(analysis,state)??[]):[];
     for(const track of layers)tracks.set(track.id,track);
   }
   if(historyIndex===null&&hasEvidenceIntent&&state.genome!=='custom')for(const track of evidenceTracks)tracks.set(track.id,track);
@@ -22,10 +29,14 @@ export function projectEvidenceData(context,automaticResult,projectLayer=project
   if(automaticResult&&historyIndex===null&&automaticResult.owner===workspaceId&&resultSource?.sequence===resultInput.sequence&&resultSource?.start===resultInput.start&&resultSource?.genome===state.genome&&resultSource?.chrom===state.chrom&&!(resultSource.domain==='project'&&draftPending)){
     for(const key of ['motifs','orfs','guides','primers']){
       const layer=automaticResult[key];if(!layer)continue;
-      tracks.set(`automatic-${key}`,projectLayer(key,layer,resultSource));
+      const projected=projectLayer(key,layer,resultSource);tracks.set(`automatic-${key}`,projected);
+      automaticMask|=1<<['motifs','orfs','guides','primers'].indexOf(key);
+      try{const kind=Object.getOwnPropertyDescriptor(projected,'kind'),id=Object.getOwnPropertyDescriptor(projected,'id');
+       automaticCompatible&&=!!kind&&Object.hasOwn(kind,'value')&&kind.value!=='genes'&&!!id&&Object.hasOwn(id,'value')&&id.value===`automatic-${key}`;}catch{automaticCompatible=false;}
     }
   }
-  return {...sourceData,tracks:projectImportedTracks([...tracks.values()],state)};
+  const output={...sourceData,tracks:projectImportedTracks([...tracks.values()],state)};
+  try{evidenceProjectionOrigins.set(output.tracks,Object.freeze({sourceTracks:Array.isArray(sourceData.tracks)?new WeakRef(sourceData.tracks):null,stateTracks:Array.isArray(state.tracks)?new WeakRef(state.tracks):null,live:historyIndex===null&&!draftPending,custom:state.genome==='custom'&&!state.browsingReference&&!sourceData.browsingReference,automaticMask,automaticCompatible,noAnalysis}));}catch{/* Metadata failure cannot change the original projection contract. */}return output;
 }
 export function projectAutomaticLayer(key,layer,resultSource){
   if(key==='motifs')return {id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:layer.capped?'partial':'complete',source:'Local versioned motif scan',features:(layer.hits||[]).map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))};

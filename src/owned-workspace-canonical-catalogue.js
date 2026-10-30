@@ -1,3 +1,4 @@
+import {readOriginalEvidenceProjectionOrigin} from '../shared/automatic-presentation.js';
 import {readOwnedWorkspacePublication,readOwnedWorkspaceTranscriptSource} from './owned-workspace-publication.js';
 import {prepareOwnedWorkspaceImportProjection,prepareOwnedTranscriptWorkspaceImportProjection,prepareOwnedReferenceImportProjection} from './owned-reference-import-projection.js';
 import {readOwnedEvidencePreparationInput} from './use-owned-evidence-tracks.js';
@@ -109,7 +110,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   const retainedReferences=references;
   const release=()=>{if(--consumers||closed)return;closed=true;signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();for(const reference of retainedReferences){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}retainedSupport.release();};
   const available=()=>{let ready=false;try{ready=live&&current()&&isEvidencePayloadOwnership(retainedOwnership,scope);}catch{}if(!ready)controller.abort();return ready;};
-  const record={scope,models,counts,transcriptIdentity:input.identity,nativePlan:nativeWorkspace&&!referenceSources.length&&!referenceTrackGroups.length&&!overviewSupport?tracks:null,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
+  const record={scope,models,counts,transcriptIdentity:input.identity,originalPlan:nativeWorkspace&&!referenceSources.length&&!referenceTrackGroups.length&&!overviewSupport?originalNativePlan(source,projectionTracks):null,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
    if(!available())throw abort();const ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).reservation});let wrapper;
    try{await wait(ticket.ready,childSignal?AbortSignal.any([childSignal,controller.signal]):controller.signal);if(!available()||childSignal?.aborted)throw abort();wrapper=ticket.retain({token:Object.freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).retainedCost});consumers++;let released=false;return Object.freeze({models,counts,enumerationBounds:bounds,retirementSignal:controller.signal,isCurrent:()=>!released&&available()&&!childSignal?.aborted,release(){if(released)return;released=true;wrapper.release();release();}});}finally{finish(ticket);}
   }};
@@ -119,12 +120,18 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
 
 export function readOwnedCanonicalCatalogue(catalogue,scope){const record=publications.get(catalogue);return record&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current()?Object.freeze({models:record.models,counts:record.counts,enumerationBounds:record.enumerationBounds,acquire:record.acquire}):null;}
 
-// Comparison reads only two privately constructed, already funded plans. The
-// original projection constructor has validated caller plans before this point.
-export async function sameOwnedCanonicalNativePlan(left,right,{signal,schedule=()=>Promise.resolve(),workQuantum=2048}={}){
- const a=publications.get(left),b=publications.get(right);if(!a||!b||!a.nativePlan||!b.nativePlan||!a.transcriptIdentity||a.transcriptIdentity!==b.transcriptIdentity||a.nativePlan.length!==b.nativePlan.length)return false;
- const check=()=>{if(signal?.aborted||!a.current()||!b.current())throw abort();};check();
- for(let index=0;index<a.nativePlan.length;index++){check();if(a.nativePlan[index].id!==b.nativePlan[index].id)return false;if((index+1)%workQuantum===0){await wait(schedule(Object.freeze({phase:'canonical-native-plan-continuity'})),signal??a.signal);check();}}return true;
+// This recipe is minted only AFTER the original admitted constructor accepts
+// this exact original producer output. It contains no payload aliases.
+function originalNativePlan(workspace,projectionTracks){
+ const origin=readOriginalEvidenceProjectionOrigin(projectionTracks);if(!origin)return null;
+ const state=workspace.state;
+ if(!origin.live||!origin.custom||!origin.noAnalysis||!origin.automaticCompatible||state.genome!=='custom'||origin.sourceTracks?.deref()!==state.tracks||origin.stateTracks?.deref()!==state.tracks)return null;
+ return origin.automaticMask;
+}
+export function continuesOwnedCanonicalOriginalPlan(catalogue,workspace,scope,projectionTracks){
+ const record=publications.get(catalogue);if(record?.originalPlan==null||!record.current())return false;
+ const input=readOwnedWorkspaceTranscriptSource(workspace,scope);if(!input||input.identity!==record.transcriptIdentity)return false;
+ const next=originalNativePlan(workspace,projectionTracks);return next!==null&&next===record.originalPlan;
 }
 
 export async function prepareOwnedCanonicalViewport(catalogue,{scope,min,max,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
