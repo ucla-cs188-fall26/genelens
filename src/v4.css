@@ -58,7 +58,7 @@
 }
 .studio-app.layout-immersive .viewport-title { top:141px; }
 .studio-app.layout-immersive .scene-heading { top:199px; }
-.studio-app.layout-immersive .genome-context { top:223px; }
+@media(min-width:761px) { .studio-app.layout-immersive .genome-context { top:223px; } }
 /* Beat later studio.css base/narrow selectors without overriding the more
    specific exact-tools/dock split scrollports. Never layer over navigation. */
 .studio-app.layout-immersive .browser-layout > .inspector.open { top:90px; border-radius:8px; }
