@@ -1,0 +1,64 @@
+BioLens V5.151 additive followthrough: recorded tissue detection probability truth
+Date: 2026-10-30
+Status: implemented/source-tested; matching native browser proof PENDING
+
+Original authority and user override
+Preserve the original immutable V5 experience/menu specifications: all26 surface
+families, 18 Design modes, AC02-25 and applicable science/source/role/resource/
+performance/device/AT/human gates. The user's later classic Studio/Immersive
+restoration overrides original AC01 minimal composition. No layout redesign,
+3D geometry, model, dataset, solver, budget, threshold or permission change.
+
+Concrete original S17/R03 obligation
+Recorded Research tissue results must distinguish a supplied quantitative
+detection probability from an unavailable original value. Accepted legacy/import
+records remain inspectable and exactly exportable. A missing or unsupported
+probability must not become a number, a bar, a new gene label, or implied absence
+of disease. These are recorded model-output previews, not clinical diagnoses or
+new ancestry percentages. Full original result/source/provenance remain available.
+
+Actual accepted-record counterexample
+Original validateProjectBundle accepts and preserves researchRuns containing
+kind:tissue, original input/result/manifest and unknown metadata. ResearchPanel
+previously evaluated (p*100).toFixed(1) and width:p*100+'%' for each per_gene entry.
+Thus accepted null appeared0.0%, string'0.5' appeared50.0%, booleans appeared0/100,
+objects producedNaN, and out-of-range values received quantitative bars. Whole
+per_gene strings/arrays were enumerated as index-named genes; null/false/zero
+silently omitted any unavailable-preview explanation. Canonical Python tissue
+evaluate emits numeric probabilities; no canonical-model defect is claimed.
+
+Authentic source proof
+tests/research-recorded-detection-truth-mounted.test.js uses actual project JSON
+import followed by full original ResearchPanel and real private field store.
+Ten individual values: null, numeric string, negative, above one, false, true,
+object, zero, one-half, one; each has an independently valid companion gene.
+Five whole-field shapes: null, string, array, false, zero. Every accepted record
+is unchanged after import, and every successful inspection must export exact
+original result/input/manifest/unknown values with no computation dispatch.
+Original source RED:3 PASS /12 FAIL,1174.3637 ms. Three valid controls passed;
+invalid-value/shape cases independently demonstrated the presentation defects.
+
+Bounded repair
+Only finite numeric [0,1] values receive their original percentage and bar;
+valid0/.5/1 remain0.0%/50.0%/100.0%. Other per-gene values display exact text
+'Detection probability unavailable' and no quantitative bar. Each gene's
+availability is independent. A present whole per_gene field must be a nonarray
+object to enumerate gene entries; otherwise explicit status says 'Recorded
+detection-probability preview unavailable. Original values remain in Full run
+output and export.' An absent field remains absent. Nothing rewrites, coerces,
+normalizes, drops or merges the original stored result, input or manifest.
+
+Frozen source/tests c0b9baf2 then69396517; root integrated7c7c6a03/f9b7cea5 after
+reviewing the five-line result-presentation replacement. New Research source blob
+5646191cdad50b5b7a5596830e02f891d4e06b43. Four-file source cohort35 PASS,
+0 FAIL/skip/cancel/todo,1099.4503 ms: new15 plus original legacy manifest header,
+optimizer percentage truth, and research-output proofs. Controlled services are
+fixture HTTP/download boundaries, not a native-browser or numerical-model claim.
+
+Remaining evidence
+Matching fresh production build and root-authored both-layout native tissue
+recorded-result cases are PENDING. No native RED or GREEN is invented from this
+mounted proof. Original full1748152 PASS122148.1109 ms precedes this source change;
+it does not accept the new Research branch. Preserve original failed startup
+history and all separate source/physical/role/device/AT/human/full-scope gates.
+This repair does not close all Research projects, all result shapes, R03 or V5.
