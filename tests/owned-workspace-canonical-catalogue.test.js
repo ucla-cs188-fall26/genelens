@@ -11,7 +11,8 @@ import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,OVERVIEW_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import React,{act,useMemo,useLayoutEffect} from 'react';
+import React,{act,useMemo,useLayoutEffect,useState,Suspense} from 'react';
+import {useThree} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {browsingState} from '../shared/browsing.js';
 import {readOwnedWorkspacePublication} from '../src/owned-workspace-publication.js';
@@ -21,6 +22,8 @@ import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-tr
 import {prepareOwnedCanonicalTranscriptPresentation} from '../src/owned-canonical-transcript-presentation.js';
 import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
 import * as transcriptHooks from '../src/use-owned-transcript-presentation.js';
+import * as spanOwners from '../src/owned-canonical-transcript-presentation.js';
+import {bindAutomaticSceneGate} from '../shared/automatic-scene-gate.js';
 import {projectEvidenceData,projectOverviewTracks} from '../shared/automatic-presentation.js';
 import {loadOwnedChromosomeOverview} from '../src/owned-chromosome-overview.js';
 import {useChromosomeOverview,readOwnedChromosomeOverview} from '../src/use-chromosome-overview.js';
@@ -341,11 +344,64 @@ for(const change of ['exact','unknown-state','gene'])test('same-revision full na
  }finally{if(cap)f.owner.finishRead(cap);globalThis.fetch=originalFetch;catalogue.release();}
 },{count:2,withHistory:true}));
 
-test('actual numeric pan keeps admitted gene source spans while viewport details prepare without interactive old parts',()=>fixture(async f=>{
+test('actual numeric pan keeps admitted gene source spans across eight 40ms windows without interactive old parts',()=>fixture(async f=>{
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const root=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let prepared,old;const observations=[];
  function Probe({min,max}){const canonical=useOwnedWorkspaceCanonical({workspace:f.workspace,publicationOwner,min,max,scheduler,workQuantum:8});prepared=useOwnedTranscriptPresentation({canonical,geneView:true});const spans=transcriptHooks.useCanonicalTranscriptSpanScene?.(prepared);const snapshot=prepared,model=canonical.sourceModels[0];useLayoutEffect(()=>{observations.push({status:snapshot.status,spans:(spans===undefined?snapshot.displayed:spans??[]).length,current:old?.currentModel(model)!=null});});return null;}
  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Probe,{min:0,max:10})));assert.equal(prepared.status,'ready');old=prepared;observations.length=0;
-  for(let step=1;step<=4;step++)await act(async()=>root.render(React.createElement(Probe,{min:step,max:10+step})));
+  for(let step=1;step<=8;step++){await act(async()=>root.render(React.createElement(Probe,{min:step,max:10+step})));await new Promise(resolve=>setTimeout(resolve,40));}
   assert.ok(observations.some(value=>value.status==='pending'));assert.equal(observations.every(value=>value.spans===1),true,'genuine source-owned marker must not unmount between numeric pan windows');assert.equal(observations.filter(value=>value.status==='pending').every(value=>!value.current),true,'old window detail/count/inspection authority never carries with source spans');
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+const spanRootOptions={gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1};
+test('actual independent Canvas span ACK keeps physical native and derived parents through actor and governor disposal',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const app=createRoot({width:20,height:20}),scene=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let prepared,count;
+ function App(){const canonical=useOwnedWorkspaceCanonical({workspace:f.workspace,publicationOwner,min:0,max:10,scheduler,workQuantum:8});prepared=useOwnedTranscriptPresentation({canonical,geneView:true});return null;}
+ function Scene({value}){const models=transcriptHooks.useCanonicalTranscriptSpanScene(value);count=models?.length??0;return null;}
+ try{await app.configure(spanRootOptions);await scene.configure(spanRootOptions);await act(async()=>app.render(React.createElement(App)));assert.ok(prepared.spanCapsule);await act(async()=>scene.render(React.createElement(Scene,{value:prepared})));assert.equal(count,1);const token=prepared.spanCapsule;
+  await act(async()=>app.unmount());prepared=null;f.owner.retire();f.governor.dispose();assert.equal(spanOwners.canonicalSpanCurrent(token),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0,'source/span backing must survive producer and aggregate disposal while Canvas retains raw aliases');
+  await act(async()=>scene.unmount());assert.deepEqual(f.governor.diagnostics().used,zero,'only actual Canvas cleanup releases the last physical native/model/span parents');
+ }finally{await act(async()=>app.unmount());await act(async()=>scene.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+test('span scope ABA retires synchronously and actor abort hides current and late DOM gates without a frame',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:10,geneView:true}),scopeA={},scopeB={},borrow=spanOwners.takeCanonicalSpanCapsule(presentation.spanCapsule,null,scopeA),root=()=>{};let cleanup;
+ try{assert.ok(borrow);assert.equal(spanOwners.canonicalSpanRecords(borrow.value,root).length,1);spanOwners.setCanonicalSpanScope(borrow.presenter,scopeB);spanOwners.setCanonicalSpanScope(borrow.presenter,scopeA);assert.equal(spanOwners.canonicalSpanCurrent(borrow.value),false,'A?B?A cannot revive a capsule even without an intervening currentness poll');
+  const fresh=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:10,geneView:true}),next=spanOwners.takeCanonicalSpanCapsule(fresh.spanCapsule,null,{});
+  const element=()=>{const attrs=new Map();return{hidden:false,style:{display:'inline'},setAttribute:(key,value)=>attrs.set(key,value),getAttribute:key=>attrs.get(key)??null,removeAttribute:key=>attrs.delete(key)};},node=element(),object={visible:true},gate=spanOwners.canonicalSpanGate(next.value);let invalidations=0;
+  const first=bindAutomaticSceneGate(gate,{object,elements:[node],invalidate:()=>invalidations++});f.owner.retire();assert.equal(object.visible,false);assert.equal(node.hidden,true);assert.equal(node.style.display,'none');assert.ok(invalidations>1);const late=element(),second=bindAutomaticSceneGate(gate,{elements:[late]});assert.equal(late.hidden,true,'a late independent Html mount starts hidden after actor abort without useFrame');
+  first();second();next.release();spanOwners.closeCanonicalSpanPresenter(next.presenter);fresh.release();
+ }finally{cleanup?.();borrow?.release();spanOwners.acknowledgeCanonicalSpanRelease(borrow?.value,root);spanOwners.closeCanonicalSpanPresenter(borrow?.presenter);spanOwners.acknowledgeCanonicalSpanUnmount(borrow?.presenter,root);presentation.release();catalogue.release();}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+test('admitted source capsule preserves every mapped fragment and full original unknown metadata',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:10,geneView:true}),scope={},borrow=spanOwners.takeCanonicalSpanCapsule(presentation.spanCapsule,null,scope),root=()=>{};
+ try{const model=spanOwners.canonicalSpanRecords(borrow.value,root)[0],entry=spanOwners.canonicalSpanGeometry(borrow.value,model);assert.equal(entry.segments.length,37);assert.deepEqual(entry.segments.map(segment=>({start:segment.start,end:segment.end})),model.mappedSegments.map(segment=>({start:Number(segment.start),end:Number(segment.end)})));assert.equal(model.mappedSegments[0].unknownOriginal.retained,'WHOLE');assert.equal(model.fullUnknownGraph.values.length,1000);assert.equal(spanOwners.canonicalSpanRecords({...borrow.value},root),null);
+ }finally{borrow.release();spanOwners.acknowledgeCanonicalSpanRelease(borrow.value,root);spanOwners.closeCanonicalSpanPresenter(borrow.presenter);presentation.release();catalogue.release();}
+},{count:1,withHistory:true,configure(track){track.overflow=[];track.features[0].mappedSegments=Array.from({length:37},(_,index)=>({start:index*2,end:index*2+1,unknownOriginal:{retained:'WHOLE'}}));track.features[0].fullUnknownGraph={values:Array.from({length:1000},(_,index)=>({index,retained:'UNCHANGED'}))};}}));
+
+test('abandoned actual Canvas render keeps capsule parents until real root teardown',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const app=createRoot({width:20,height:20}),scene=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null},suspend=new Promise(()=>{});let prepared,reads=0;
+ function App(){const canonical=useOwnedWorkspaceCanonical({workspace:f.workspace,publicationOwner,min:0,max:10,scheduler,workQuantum:8});prepared=useOwnedTranscriptPresentation({canonical,geneView:true});return null;}
+ function Abandoned({token}){const root=useThree(state=>state.get),[held]=useState(()=>spanOwners.canonicalSpanRecords(token,root));if(held)reads++;throw suspend;}
+ function Surface({value}){transcriptHooks.useCanonicalTranscriptSpanScene(value);return React.createElement(Suspense,{fallback:null},React.createElement(Abandoned,{token:value.spanCapsule}));}
+ try{await app.configure(spanRootOptions);await scene.configure(spanRootOptions);await act(async()=>app.render(React.createElement(App)));await act(async()=>scene.render(React.createElement(Surface,{value:prepared})));assert.ok(reads>0);
+  await act(async()=>app.unmount());prepared=null;f.owner.retire();f.governor.dispose();assert.ok(f.governor.diagnostics().used.retainedBytes>0,'a suspended actual render cannot be acknowledged by producer/actor cleanup');await act(async()=>scene.unmount());assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{await act(async()=>app.unmount());await act(async()=>scene.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+test('old actual Canvas cleanup cannot acknowledge future published unclaimed span capsule',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const app=createRoot({width:20,height:20}),oldScene=createRoot({width:20,height:20}),nextScene=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let prepared,canonical,count;
+ function App({selected}){canonical=useOwnedWorkspaceCanonical({workspace:f.workspace,publicationOwner,min:0,max:10,scheduler,workQuantum:8});prepared=useOwnedTranscriptPresentation({canonical,geneView:true,selected});return null;}function Scene({value}){count=transcriptHooks.useCanonicalTranscriptSpanScene(value)?.length??0;return null;}
+ try{await app.configure(spanRootOptions);await oldScene.configure(spanRootOptions);await nextScene.configure(spanRootOptions);await act(async()=>app.render(React.createElement(App)));await act(async()=>oldScene.render(React.createElement(Scene,{value:prepared})));const old=prepared.spanCapsule;
+  await act(async()=>app.render(React.createElement(App,{selected:canonical.sourceModels[0]})));const future=prepared.spanCapsule;assert.notEqual(future,old);assert.equal(spanOwners.canonicalSpanCurrent(future),true);await act(async()=>oldScene.unmount());assert.equal(spanOwners.canonicalSpanCurrent(future),true,'cleanup for A cannot refund or retire not-yet-presented B');
+  await act(async()=>nextScene.render(React.createElement(Scene,{value:prepared})));assert.equal(count,1);await act(async()=>app.unmount());prepared=null;f.owner.retire();f.governor.dispose();assert.ok(f.governor.diagnostics().used.retainedBytes>0);await act(async()=>nextScene.unmount());assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{await act(async()=>app.unmount());await act(async()=>oldScene.unmount());await act(async()=>nextScene.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+test('mapped span descriptor grant precedes construction and cancels without releasing unrelated blocker',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),caller=new AbortController(),phases=[];let blocker,pending;
+ try{const status=f.scope.ledger.diagnostics(),retainedBytes=status.capacity.retainedBytes-f.policy.evidence.structureReserve.retainedBytes-status.used.retainedBytes-64000;blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes}});await blocker.ready;const before=f.governor.diagnostics().used;
+  pending=prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:10,geneView:true,signal:caller.signal,schedule:async receipt=>{phases.push(receipt.phase);}});const rejected=assert.rejects(pending,{name:'AbortError'});for(let index=0;index<5000&&f.scope.ledger.diagnostics().waiting===0;index++)await Promise.resolve();assert.equal(f.scope.ledger.diagnostics().waiting,1);assert.equal(phases.includes('source-span-descriptor'),false);caller.abort();await rejected;assert.deepEqual(f.governor.diagnostics().used,before);assert.equal(blocker.snapshot().status,'admitted');
+ }finally{caller.abort();await pending?.catch(()=>{});blocker?.release();blocker?.finish();catalogue.release();}
+},{count:1,withHistory:true,configure(track){track.overflow=[];track.features[0].mappedSegments=Array.from({length:1000},(_,index)=>({start:index*2,end:index*2+1}));}}));
