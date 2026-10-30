@@ -1,0 +1,135 @@
+BioLens V5.138 qualified followthrough - visible provenance repaired; R01 OPEN
+2026-10-30
+
+Current qualification supersedes ONLY the visible-disclosure omission below.
+Original26 families,18 modes,AC01-25 and all science/source/role/resource/performance/
+device/AT/human gates remain. Classic Studio/Immersive and geometry are unchanged.
+
+Visible repair6aaefbab (root integrated), actual hook composition920211c3:
+- No-details feature uses its exact original selected object in the existing
+  collapsed bounded navigator. Existing details remain separate and unchanged;
+  separate provenance uses its exact original subtree, never a merged DTO.
+- New exact-selection predicate retains actor/workspace/history/source/intent and
+  reentrant-reader fences. Existing array-only aggregation guard is unchanged.
+- Genuine composed baseline RED0P2F475.789ms; corrected four-file42PASS887.3788ms.
+
+Native C report: v5-inspector-and-collaborator-native-20261030-c/report.json,
+4PASS13873.718ms,0skip/unexpected/flaky. Two are the original Inspector cases,
+two unrelated S19 cases; do not call this four Inspector cases. Same production
+88579e93 normal build29.85s; C test-only822 fixes a proven asynchronous author
+branch race by awaiting the actual visible provenance button after summary open.
+Earlier B3PASS1FAIL is retained: Immersive root disclosure was open and provenance
+button present, but author checked count before React committed, skipped click,
+then waited for nested engine. This was not a missing product metadata disclosure.
+
+Reviewer independently opened BOTH C original-motif-provenance.png artifacts:
+Studio a4749 and Immersive a9960. Actual engine biolens-local-3 is readable through
+original provenance, classic dual layout controls remain, and original test keeps
+real Worker, source101-106, explicit Frame, same Canvas, preserved DNA/source,
+view-only events, zero server jobs and original Automatic reopening assertions.
+This closes the bounded visible-functional omission for these actual paths.
+It does not close all S05/S06/S13 or all roles/responsive/AT/human acceptance.
+
+Physical output/selection/provenance backing and metadata-key inventory admission
+R01 remain OPEN. Exact App-held references and current predicates are not an
+independent physical lease or native source certificate. Staged producer/controller
+source proofs and one separate native Worker protocol fixture remain uninstalled;
+they must not be conflated with this legacy Inspector presentation repair.
+
+--- Historical original OPEN requirement and authentic RED, retained verbatim ---
+
+BioLens V5.138 additive OPEN requirement - original Inspector provenance
+2026-10-30; proven omission, NOT FIXED
+
+Preserve original26 families,18 modes, AC01-25 and all source/science/roles/
+resource/performance/device/AT/human gates. Classic Studio/Immersive remains.
+Original S05/S06/S13 inspection/provenance requirements are not closed here.
+
+Actual RED evidence
+Actual runAutomaticAnalysis output -> original Automatic selection expression ->
+full original Inspector/metadata components:0 PASS1 FAIL447.1321ms. The producer's
+selected.provenance.source is the exact original result.source; selected.details
+is genuinely absent. Inspector uses selected.details only and omits provenance.
+Native genuine Worker -> list inspection -> scene card All source fields in both
+layouts:0 PASS2 FAIL53040.957ms, unchanged20s expectations. Correct source101-106,
+exposed Inspector and Frame center-hit pass first. No metadata/provenance disclosure
+exists. Reviewer opened BOTH captured PNGs. Scientific output and original
+Automatic disclosures/exports elsewhere are retained: no data-loss/science claim.
+Authored proof4eb584f5; no production metadata or source-lifetime fix implemented.
+
+Scoped actual source/ownership audit
+1. Active App aggregate/reference/evidence/workspace funding EXISTS:
+   App useRuntimeResourceOwner -> use-runtime-resource-owner.js -> governor and
+   workspace-publication-controller native readSupport. Active canonical catalogue,
+   viewport/parts/transcript geometry production is also integrated. This audit
+   does NOT label those globally absent or replace them with an ungoverned path.
+2. AutomaticAnalysis.jsx useAutomaticAnalysis builds input, sends the real Worker,
+   receives queue completion and sets workerCompleted. Source/task-owner predicates,
+   qualified reference input readers, cancellation and worker termination exist.
+   They establish current execution/input permission, not a selected-output hold.
+   workerCompleted, fullBaseline and boundResult retain output/source references;
+   hiding a panel does not itself remove these aliases.
+3. App automaticPublisher -> shared/automatic-presentation.js retains latest output
+   and separately schedules automaticResult presentation. reconcileContext invalidates
+   active overlays and may clear presentation, but deliberately retains latest for
+   original output access. isSceneLayerActive checks exact result/source/layer and
+   source compatibility; it has no retained selected/read-purpose lease API.
+4. automatic-projection-reader.js keeps up to four previous visited layer/source
+   entries and projected track copies. This is bounded reuse/current gating, not
+   physical backing admission. The original provenance.source sequence can be a
+   Worker clone; text equality with funded working DNA cannot establish shared
+   backing or grant a new native source identity.
+5. Actual selectionIntent.wrapWithReceipt(setSelected) gives same-event selection
+   invalidation. App committedOriginalSelection and useOriginalRecordsScope capture
+   exact selection pointer/intent, actor/session/workspace/history/generation and
+   source receipt. Its isCurrent additionally requires original-record array
+   membership. A separately named generic selection predicate could reuse those
+   checks; a fabricated array or DTO is not a substitute. These predicates alone
+   still do not fund independent selected/provenance physical lifetime.
+6. OriginalMetadataInspection pages original references without recursive stringify;
+   its navigation state can retain ancestor values until committed owner cleanup.
+   Existing selected.details rendering does not receive an actual source predicate
+   from Inspector. A new provenance route must not duplicate scoped aggregation
+   originals through an unrestricted whole-record fallback.
+7. resource-snapshot.js expressly counts automatic scene SUBSCRIBERS, field/job/cache
+   counters; it is not a census of output backing or selected aliases. In the
+   inspected Worker -> publisher -> projection -> selected -> Inspector path, no
+   genuine API was found returning an independently held output/selected metadata
+   consumer with backing debit and cleanup acknowledgment. Catalogue/parts funding
+   elsewhere is not evidence that this distinct Automatic output is held.
+
+Minimum safe contract before claiming funded provenance inspection
+- Preserve the original selected/provenance object reference. Use existing bounded
+  metadata navigation; no merged DTO, full-tree JSON stringify or inferred model.
+- Consume through the exact committed selection AND original intent receipt, opaque
+  auth/session/actor/workspace/history/generation and genuine source receipt. Retire
+  reads before React on selection/source/actor changes and preserve ABA rejection.
+- For strict physical acceptance, the actual Automatic output producer must supply
+  an admitted original-output/backing purpose before its first consumer publication;
+  selected and metadata navigation need genuine independent consumer holds. Include
+  existing publisher/latest, presentation, projection and selected aliases in the
+  real census. Do not refund on overlay invalidation, collapse, hiding or permission
+  revocation while another original consumer can still reach the same backing.
+- Cleanup must deny stale reads immediately and release aliases/ancestor paths via
+  actual committed consumer teardown/ACK. Reuse existing aggregate limits; no new
+  capacity/deadline or fake zero-cost selected lease. Native workspace DNA admission
+  cannot be relabeled as an Automatic Worker-output certificate.
+- Preserve original details/observed-record membership and exports, read-only
+  inspection, exact unknown fields and science. A presentation-qualified legacy
+  disclosure may be reviewed separately; it must explicitly leave physical selected-
+  backing lifetime OPEN and must not be reported as satisfying that requirement.
+
+Resource reviewer agrees a bounded presentation-qualified legacy disclosure can
+use the original App-held pointer with a separate exact-selection predicate, but
+also confirms that this does not prove funded selected-backing lifetime. Parent
+requested the physical-hold trace before production; no new metadata reads have
+been added by this packet. Source/current functional fix and physical acceptance
+must therefore be reviewed and qualified separately, not conflated.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-automatic-inspector-provenance-mounted-red-20261030-a.log
+v5-automatic-inspector-provenance-native-red-20261030-a/report.json and adjacent.log
+Native artifacts/*/card-source-handoff.png and original failure artifacts retained.
+Native120s/20s, one worker, zero retries, native GPU, selected Python, diagnostics0.
+No GREEN, source-lease, native-source qualification, latest typed App activation,
+all roles/devices/AT/human or overall original V5 completion is claimed.
