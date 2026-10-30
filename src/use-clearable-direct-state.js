@@ -23,5 +23,5 @@ export function useClearableDirectState(initialValue){
   return()=>queueMicrotask(()=>{if(lifetime.current===generation)queue.close();});
  },[queue]);
  // React memoizedState/baseState and queued/eager actions contain cells only.
- return [queue.read(cell),setDirect];
+ return [queue.read(cell),setDirect,cell,queue];
 }

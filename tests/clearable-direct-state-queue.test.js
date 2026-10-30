@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createClearableDirectStateQueue} from '../src/clearable-direct-state-queue.js';
+import {createClearableDirectStateQueue,captureClearableDirectStateWitness,readLatestClearableDirectStateWitness} from '../src/clearable-direct-state-queue.js';
 
 test('queued raw payload is cleared before cleanup and an old action retains no payload',()=>{
  const queue=createClearableDirectStateQueue();let released=0,a;
@@ -54,4 +54,15 @@ test('failed committed A cleanup cannot crash legitimate C commit or refund A de
  const c=queue.enqueue({raw:'C'});assert.equal(queue.commit(c),true);
  assert.equal(queue.read(a),null);assert.equal(queue.read(c).raw,'C');assert.equal(queue.hasPendingCleanup(),true);
  queue.retryCleanup();assert.equal(queue.hasPendingCleanup(),false);queue.close();
+});
+
+test('exact two-queue witness rejects older empty commits and any future publication in either field',()=>{
+ const preview=createClearableDirectStateQueue(),local=createClearableDirectStateQueue();
+ const empty=preview.enqueue(null),a=local.enqueue({raw:'A'}),old=captureClearableDirectStateWitness(empty,a);
+ assert.ok(readLatestClearableDirectStateWitness(old,preview,local));
+ const b=preview.enqueue({raw:'B'});assert.equal(readLatestClearableDirectStateWitness(old,preview,local),null);
+ const current=captureClearableDirectStateWitness(b,a);assert.ok(readLatestClearableDirectStateWitness(current,preview,local));
+ local.enqueue({raw:'C'});assert.equal(readLatestClearableDirectStateWitness(current,preview,local),null);
+ assert.equal(readLatestClearableDirectStateWitness({},preview,local),null);assert.equal(readLatestClearableDirectStateWitness(old,local,preview),null);
+ preview.close();local.close();
 });

@@ -2,6 +2,18 @@
 // certifies a payload's source. Its caller must prehold the actual source and
 // queue metadata before enqueue, and supply its exact cleanup acknowledgement.
 // React actions retain a cell, never a raw payload or an updater closing over it.
+const queues=new WeakSet(),cellQueues=new WeakMap(),witnesses=new WeakMap();
+export const isClearableDirectStateQueue=queue=>queues.has(queue);
+// This is ordering/cleanup metadata only. It grants no payload/source rights.
+export function captureClearableDirectStateWitness(previewCell,localCell){
+ const previewQueue=cellQueues.get(previewCell),localQueue=cellQueues.get(localCell);
+ if(!previewQueue||!localQueue)throw TypeError('Exact original queue cells required.');
+ const witness=Object.freeze({});witnesses.set(witness,Object.freeze({previewCell,localCell,previewQueue,localQueue}));return witness;
+}
+export function readLatestClearableDirectStateWitness(witness,previewQueue,localQueue){
+ const record=witnesses.get(witness);
+ return record&&record.previewQueue===previewQueue&&record.localQueue===localQueue&&previewQueue.isLatest(record.previewCell)&&localQueue.isLatest(record.localCell)?record:null;
+}
 export function createClearableDirectStateQueue(){
  const entries=new WeakMap(),cleanupPending=new Set();let latest=null,committed=null,closed=false;
  function clear(cell){
@@ -15,10 +27,11 @@ export function createClearableDirectStateQueue(){
   }
  }
  function enqueue(value,release){
-  if(closed)throw Error('Direct state queue is closed.');
+  if(closed)throw Object.assign(Error('Direct state queue is closed.'),{code:'DIRECT_STATE_QUEUE_CLOSED'});
   if(release!==undefined&&typeof release!=='function')throw TypeError('Exact cleanup callback required.');
   const cell=Object.freeze({});
   entries.set(cell,{value,release:release??null,cleared:false});
+  cellQueues.set(cell,queue);
   value=null;release=null;
   const previous=latest;latest=cell;
   // Ownership of the new cell is transferred even if old cleanup is pending.
@@ -54,5 +67,6 @@ export function createClearableDirectStateQueue(){
   for(const cell of new Set([last,shown,...cleanupPending])){const error=clear(cell);failure??=error;}
   if(failure)throw failure;
  }
- return Object.freeze({enqueue,read,action,commit,close,retryCleanup,hasPendingCleanup:()=>cleanupPending.size!==0});
+ const queue=Object.freeze({enqueue,read,action,commit,close,retryCleanup,hasPendingCleanup:()=>cleanupPending.size!==0,isLatest:cell=>!closed&&latest===cell&&entries.get(cell)?.cleared===false});
+ queues.add(queue);return queue;
 }

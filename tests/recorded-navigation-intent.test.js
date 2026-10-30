@@ -48,6 +48,23 @@ test('pre-admitted exact queue cleanup retains original display backing after ac
   group.userData.originalState=null;queue.release();queue.release();queue=null;assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{group.userData.originalState=null;queue?.release();receiver.retire();root?.release();}
 }));
+
+test('actual typed navigation transfers exact wrappers into preheld opaque queues without DTO fallback',()=>fixture(async f=>{
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),{createClearableDirectStateQueue}=await import('../src/clearable-direct-state-queue.js'),{enqueueOwnedOriginalNavigationPublication:enqueue,readOwnedOriginalNavigationQueueFrame:read,isOwnedOriginalNavigationQueuePublication:isQueued}=await import('../src/owned-navigation-queue-frame.js');
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true,queueRetention:true}),preview=createClearableDirectStateQueue(),local=createClearableDirectStateQueue(),n=await navigation(f);let finalCell;
+ preview.commit(preview.enqueue(null));local.commit(local.enqueue(null));n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
+ n.input.setNavigationPreview=wrapper=>{const cell=wrapper?enqueue(preview,wrapper,f.scope):preview.enqueue(null);preview.commit(cell);};
+ n.input.setLocalBrowse=wrapper=>{
+  assert.throws(()=>enqueue(local,{...wrapper},f.scope),{name:'AbortError'});
+  finalCell=enqueue(local,wrapper,f.scope);assert.equal(isQueued(finalCell,wrapper,f.scope),true);assert.equal(read(finalCell,local).receipt,wrapper.recordedDisplayReceipt);assert.equal(read({...finalCell},local),null);local.commit(finalCell);
+ };
+ try{
+  await createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20});assert.ok(finalCell);assert.equal(local.read(finalCell).location,null);
+  n.calls.length=0;n.input.viewRef.current=null;n.input.navigationPreviewRef.current=null;receiver.retire();f.session.release();f.authRef.current={phase:'guest',userId:null};f.owner.retire();f.governor.dispose();
+  assert.ok(f.governor.diagnostics().used.retainedBytes>0);assert.equal(local.read(finalCell).workspaceId,'A');
+  preview.close();local.close();assert.equal(local.read(finalCell),null);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{n.calls.length=0;n.input.viewRef.current=null;n.input.navigationPreviewRef.current=null;preview.close();local.close();receiver.retire();}
+}));
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run,{research=false,codon=false,privateState=false,longId=0,livePadding=0,assembly=false,featureCount=25,unknownView=false,viewer=false}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),previous=globalThis.fetch;let cap,session;
