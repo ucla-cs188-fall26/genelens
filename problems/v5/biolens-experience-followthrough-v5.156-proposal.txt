@@ -103,3 +103,43 @@ The earlier2native PASS proves the original motif journey only; it cannot certif
 new status visibility, focus, scroll or no-extra-dispatch behavior. Actual rendered
 review remains the next gate. This amendment does not close all S13, AUTO, R01,
 accessibility, responsiveness, human intuition or overall V5 acceptance.
+
+Terminal native followup - independently reviewed 2026-10-30
+The earlier native-pending section is historical. Root integrated the bounded
+source/author into primarya3aa68e4, completed a fresh normal production build
+PASS32.29s, then ran SAME original extended motif-resume two-layout cases.
+D:/BioLens-Verification-Archive/audits/v5-motif-status-native-20261030-a/
+report.json independently reads2 PASS10324.911ms,0skip/flaky/unexpected.
+No new native/browser job was launched by this reviewer.
+
+Personally opened ALL FOUR actual PNGs: automatic-motif-entry.png and
+automatic-motif-destination.png in the Studio f3631 and Immersive06b22 folders.
+Entry screenshots visibly show 'Motifs: current' with1 model/position prediction
+and the44px Show motif results action near the source/status entry. Destination
+screenshots show the actual original Motifs disclosure expanded, its summary
+focused with a visible ring and the original recognition-pattern/coverage/scope,
+comparison/grouping details retained. Classic layout options, chrome and3D remain.
+The ordinary clipped settings above a scrolled destination are not claimed to be
+all visible; the tested target is the actual summary/destination, not all panel
+content simultaneously. No screenshot-only geometry or binding-efficacy claim.
+
+Independently parsed BOTH destination receipts: summary rect x1021..1411,
+y529.359375..548.953125; ancestor/viewport clip x1007..1425,y173..906;
+whole=true,center-hit=true,focused=true. Transparent observed Worker dispatch
+count is3 in each journey and stays unchanged across the presentation jump.
+The new button's full-viewport and44px width/height assertions pass. Original
+no-model/paused/off states, actual explicit model selection, real Worker bound
+EcoRI result, pause/reload/resume, layer off/on,12px label gap, exact same Canvas
+through the jump, unchanged DNA and absence of scientific events/jobs/ledger
+runs remain passing. The test deliberately reloads earlier in the journey:
+Canvas identity is asserted through the jump, not across reload.
+
+This bounded native result closes the observed motif entry/count/destination
+case at the tested desktop dark Studio/Immersive size. Source state classifier
+coverage remains a separate4-test proof and original-adjacent17-test cohort;
+those counts are not aggregated into the2native result. No all-states native,
+all-S13, responsive/light-theme/AT/human, geometry/performance/resource funding,
+or full-product acceptance is inferred. Original full179 predates this source;
+a new full run for the current source has not been reported here. The larger
+isolated Main/typed ownership candidate remains on HOLD and is not activated or
+validated by this UI change. V5.157 checkbox association is separate/pending.
