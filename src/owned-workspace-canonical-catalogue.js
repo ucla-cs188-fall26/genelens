@@ -1,4 +1,4 @@
-import {readOwnedWorkspacePublication} from './owned-workspace-publication.js';
+import {readOwnedWorkspacePublication,readOwnedWorkspaceTranscriptSource} from './owned-workspace-publication.js';
 import {prepareOwnedWorkspaceImportProjection,prepareOwnedReferenceImportProjection} from './owned-reference-import-projection.js';
 import {readOwnedEvidencePreparationInput} from './use-owned-evidence-tracks.js';
 import {readOwnedChromosomeOverview} from './owned-chromosome-overview.js';
@@ -30,7 +30,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
  if(typeof isCurrent!=='function'||typeof onSourceAdmitted!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical source and bounded scheduler required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native canonical cancellation signal required.');
  if(!nativeWorkspace&&typeof readState!=='function')throw TypeError('Captured reference mapping required.');
- const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=nativeWorkspace?readOwnedWorkspacePublication(source,scope):readOwnedEvidencePreparationInput(source,scope);if(!input)throw unavailable();
+ const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=nativeWorkspace?readOwnedWorkspaceTranscriptSource(source,scope):readOwnedEvidencePreparationInput(source,scope);if(!input)throw unavailable();
  if(!Array.isArray(referenceSources)||!Array.isArray(referenceTrackGroups)||!nativeWorkspace&&(referenceSources.length||referenceTrackGroups.length))throw TypeError('Positional native reference-source inputs required.');
  if(projectionTracks!==undefined&&!Array.isArray(projectionTracks))throw TypeError('Actual projection track plan required.');
  const controller=new AbortController(),imports=[],references=[];let support,overviewSupport,overviewControlTicket,groupTicket,mappingState,controlTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;

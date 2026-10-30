@@ -221,3 +221,15 @@ test('genuine native neutral VIEW replacement retains the funded scientific cata
   assert.ok(readOwnedCanonicalCatalogue(catalogue,f.scope));
  }finally{if(cap)f.owner.finishRead(cap);globalThis.fetch=originalFetch;catalogue.release();}
 },{count:2,withHistory:true}));
+
+test('scientific continuation rejects a gene event and unowned replacement; actor retirement keeps only physical captured backing',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),descriptor=readOwnedCanonicalCatalogue(catalogue,f.scope),held=await descriptor.acquire();const originalFetch=globalThis.fetch;let cap;
+ try{
+  const event={id:'gene-track',type:'track',userId:'u',revision:2,payload:{...f.workspace.state.tracks[0],features:[{...f.workspace.state.tracks[0].features[0],name:'Changed gene'}]}};
+  const raw={...f.workspace,state:applyAction(f.workspace.state,event),revision:2,events:[...f.workspace.events,event]},text=JSON.stringify(raw);
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true});globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const next=await api('/workspaces/A',undefined,{workspacePublication:cap}),accepted=f.owner.prepareAccept(next);f.workRef.current=next;assert.equal(accepted.commit(),true);f.owner.finishRead(cap);cap=null;
+  assert.equal(catalogue.isCurrent(),false);assert.equal(held.isCurrent(),false);assert.equal(held.retirementSignal.aborted,true);assert.equal(readOwnedCanonicalCatalogue({...catalogue},f.scope),null);
+  assert.ok(f.governor.diagnostics().used.retainedBytes>0);catalogue.release();f.owner.retire();assert.ok(f.governor.diagnostics().used.retainedBytes>0,'captured scientific alias remains physically funded after actor retirement');
+ }finally{if(cap)f.owner.finishRead(cap);globalThis.fetch=originalFetch;catalogue.release();held.release();}
+ assert.deepEqual(f.governor.diagnostics().used,zero);
+},{count:2,withHistory:true}));
