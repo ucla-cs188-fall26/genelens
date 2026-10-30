@@ -1,0 +1,77 @@
+﻿BioLens Experience Specification v5.160 - readable original evidence lane titles over matching geometry
+2026-10-30. Actual visual/mesh diagnosis; bounded contrast source fix, native followup PENDING.
+
+Authority and preserved interface
+Original source/evidence identity, AUTO01 predictions-not-measurements and S05/S13
+readable scientific context remain. Preserve all26 original families,18 Design
+modes,AC02-25 and applicable source/role/science/resource/loading/performance/
+device/AT/human gates. The later user-requested classic Studio/Immersive override
+supersedes old minimal-composition AC01. No new panel, model, camera/mesh change,
+scientific annotation removal or Main ownership activation.
+
+Exact attribution of the reported floating text
+The small pale text below DNA is the ORIGINAL evidence lane identity, not an
+old world-space loading/status paragraph. shared/automatic-presentation.js
+projects the actual current motif output as automatic-motifs, kind custom,
+label 'Automatic motifs · predictions'. evidenceSpatialTitle prepends custom.
+SceneEvidenceRenderers EvidenceLane draws its Html at the original lane edge;
+its span and actual bars retain the original combined scientific/projection
+gates. v4.css intentionally limits the title to180px/ellipsis. Complete original
+identity remains available in existing Evidence legend details. Do not delete
+this legitimate scientific layer identity to remove a readability problem.
+
+Actual current paint/zoom counterexample
+Independently parsed and personally viewed ALL SIX before/Zoom in/Zoom out PNGs
+under v5-motif-lane-paint-native-20261030-a. BOTH layouts show washed-out text over
+the pale current motif bar at the original60bp view and after zooming out; when
+zooming to30bp that bar leaves the viewport and the same title is readable.
+Computed title foreground is rgb(180,190,206), transparent background,opacity1,
+font12px,no shadow. Original custom motif material uses the same hue family.
+This is a concrete paint collision, not random server prose or stale-source proof.
+
+The test uses the ORIGINAL camera snapshot matrices and actual scene raycaster,
+not DOM elementsFromPoint pretending to see WebGL. Each visible glyph center/
+corner is mapped through the actual inverse view/projection into that original
+picker. Before/out21 glyph CENTERS hit automatic-motifs; zoomed0. AllCorner count
+is0: do not claim a whole glyph is geometrically occluded or hidden by the mesh.
+Camera remains stable during each diagnostic. Actual title DOM box remains
+x68.51406860351562..248.51406860351562,y673.02783203125..689.82470703125.
+Representative overlapping glyph-box screenshot-pixel median ratios to computed
+foreground are1.193575559818069, while maxima7.708823798367355 include dark
+surrounding pixels. These are composited/antialiased/material-lit glyph boxes,
+NOT isolated background contrast samples, a blanket4.5:1 release oracle, or AT
+acceptance. A high maximum cannot certify legibility. Actual PNG review is required.
+
+Honest campaign qualification and author correction
+Entire A campaign is1PASS1FAIL131959.924ms. Studio completed; Immersive timed out
+at the added legend action AFTER all three paint receipts/PNGs were attached.
+Its ordinary evidence controls are intentionally hidden while Automatic owns the
+Immersive ordinary surface. This is an AUTHOR handoff error, not a proven product
+missing-legend defect. 56f450b5 uses the original visible command '3D evidence
+layer controls', performs the unchanged full legend oracle, then returns through
+Automatic local context. No force click, CSS visibility edit or hidden DOM action.
+Existing real Worker/source/model/pause/reload/layer toggles/Canvas/DNA/events/
+ledger and complete legend oracles remain. Diagnostic passes never certify paint.
+
+Bounded source repair
+8625f013 adds ONLY three backing properties to .scene-evidence-spatial-title:
+background#20262e, matching2px shadow and2px radius. Original inherited track hue,
+exact text, font,180px ellipsis, DOM dimensions/world anchor, gates, picking and
+geometry are unchanged. The existing label becomes a small intentional title
+backplate instead of pale text blending into a pale feature. No extra wrapper,
+control, panel, app state, scientific output or source authority is introduced.
+Four ORIGINAL evidence suites13PASS405.2201ms: legend, lane placement, scene
+boundary and lane pages. These preserve source/currentness/selection/geometry
+oracles but cannot certify CSS/native paint. No new resource/funding closure.
+
+Next actual rendered gate
+Author follows c76bd421→3fb78d49→bcfa2eb4→56f450b5; exact U+00B7 separators use
+explicit escapes after correcting PowerShell author encoding. 21b775ee also
+records real computed backing shadow/radius; no oracle relaxation. SAME three
+zooms must retain actual title/color/source, complete accessible legend and all
+original scientific/Canvas oracles. Compare actual PNGs/diagnostic metadata to
+the real old-paint A counterexample; do not hide text/mesh, fabricate rectangles,
+raise a generic numeric acceptance threshold or label a source-only pass native.
+No new browser/build job was launched by this reviewer. Fresh integrated build,
+complete corrected native campaign and manual PNG judgment remain pending.
+No all-label/all-theme/responsive/AT/human, performance, R01 or wholeV5 closure.
