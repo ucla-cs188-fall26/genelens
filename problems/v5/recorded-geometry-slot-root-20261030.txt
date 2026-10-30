@@ -1,0 +1,52 @@
+Recorded geometry slot source increment, 2026-10-30
+
+Source833413d1/d642e5c2 adds prepareOwnedRecordedGeometrySlot over actual private
+H membership and independent retainOwnedRecordedDisplayDerivative grants.
+Constructor success transfers the original H root; failure leaves caller H
+owned, readable and current. Three genuine metadata holds are ready before
+initial publish: root/read, App and Canvas. No caller biological DTO registrar,
+scope clone promotion, second scientific computation or adapter substitution.
+
+snapshot is an opaque receipt, read a clearable getter view; capture requires
+exact surface and Symbol consumer identity. Same identity replay is idempotent;
+another root cannot borrow its lease. Retire immediately denies canonical use,
+clears borrowed view/root aliases and releases its original producer root, but
+presented and published-unpresented holds remain until separate explicit cleanup
+ACKs. Unpublished prepared values never exposed body and can be abandoned.
+New Canvas incarnation while the old same-receipt scene lease is still presented
+currently FAILS CLOSED; independently admitted replacement capture remains needed
+before full Canvas integration. No reuse of a released/unowned surface lease.
+
+refresh accepts ONLY the same original immutable session and another genuine
+typed display token, runs the ORIGINAL derivative producer, preholds all three
+slots, then atomically replaces the opaque current receipt. Old presented bodies
+remain charged/readable until actual consumer alias clear. Copied session/bad
+display rejects without replacing current. One latest pending request; superseded
+pending work cancels. Completed refresh does not depend on its old pending marker
+or external waiter signal: cancellation after acceptance does not revoke shared
+current geometry. Constructor signal is the owning slot lifetime.
+
+ACK tightening: an older actual commit cannot clear a newer published receipt;
+acknowledge requires exact CURRENT snapshot (including actual empty snapshot).
+Unmount skip ACK is accepted only after family retirement, preventing old live
+Canvas-root cleanup from clearing future unclaimed slots. Presented lease release
+always addresses its exact preheld consumer. These are explicit source protocol
+inputs, NOT a native React queued-payload/Canvas cleanup certificate. Main adapters
+still must prove their raw aliases/queued cells clear BEFORE invoking ACK.
+
+Original native publication/session/display/governor fixture tests: exact shared
+complete25-feature arrays and proposal, two consumer ACKs across actor/global
+retirement, failed constructor returns original ownership, authentic token refresh,
+invalid identity refusal, published-unpresented independent cleanup and occupied
+capacity cancellation preserving previous receipt. Final source24PASS1504.3984ms
+before two small early-owner/subscription guards. Final original3-file live H/
+publisher/display cohort79PASS1803.7454ms on current d642 source,0fail/skip/cancel/
+todo. A preceding78PASS1508.5618ms predates the final pending-queue case.
+
+This module is UNACTIVATED: no publisher geometry slot transfer/read accessor or
+Main/Canvas geometry hooks are installed yet. No fresh browser/build/full-suite,
+heap/GPU/physical-device or complete-V5 claim. Root's latest native8 proof applies
+earlier e298 navigation product; full160 applies earlier94e20e8c. Private own-ACK
+head-change rebase RED ea7eec9d and raw-pose retention/queue proof remain open in
+the review lane, not imported as passing tests or assumed resolved by this slot.
+Original finite V5 requirements and classic Studio/Immersive override remain.
