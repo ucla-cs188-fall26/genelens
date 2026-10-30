@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
-const body=source.slice(source.indexOf('  function showInspectedProject(){'),source.indexOf('  async function browseInspectedReference(){'))+navigation.slice(navigation.indexOf('  function frameWorkingDNA('),navigation.indexOf('  function frameOpenedDNA()'));
+const navigationLifecycle=navigation.slice(navigation.indexOf('const preparedIntents='),navigation.indexOf('// Only original controller'));
+assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
+const body=navigationLifecycle+source.slice(source.indexOf('  function showInspectedProject(){'),source.indexOf('  async function browseInspectedReference(){'))+navigation.slice(navigation.indexOf('  function frameWorkingDNA('),navigation.indexOf('  function frameOpenedDNA()'));
 const names=['historyIndex','readCommittedDraftAcceptance','annotationInspection','loadGeneration','viewTimer','gestureSamples','navigationPreviewRef','setNavigationPreview','setBusy','setLocalBrowse','work','workRef','statusIdentity','user','state','restoreWorkingTarget','setStream','setLensOpen','viewRef','viewDirty','setView','action','fail'];
 const make=new Function('retireDocumentOpenRead','documentOpenRead',...names,body+';return showInspectedProject;').bind(null,retireDocumentOpenRead,{current:null});
 test('actual App annotation local-frame handler uses canonical construct view, supersedes pending B and never changes DNA',()=>{

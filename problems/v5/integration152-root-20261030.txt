@@ -1,0 +1,37 @@
+Full152 current ownership/recovery/header integration, 2026-10-30
+
+Frozen27e09a11. Original unfiltered node --test tests/*.test.js via unchanged
+run-unit-verification.mjs, explicit actualworkspace/.venv Python. Deployment
+classifier runtime envABSENT (shipped default), classifierstage/import flags0.
+No prewarm/retry/filter/deadline/concurrency or original assertion changes.
+Three pre-existing user-owned dirty v4 helper files preserved, not staged.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-second-integration-default-20261030-a/{test.log,result.json}.
+Terminal exit1,signalnull,passed=false,environmentRestored=true.
+7810tests:7804PASS6FAIL,zero skipped/cancelled/todo,133175.5283ms.
+This failed run remains failed; later selected checks do not retroactively pass it.
+
+Five failures: extracted original annotation browse2/frame1/loadRegion2 fixtures
+omitted new actual retirePreparedNavigation/private WeakMap bindings; errors were
+missing release/reject callbacks or ReferenceError before original action start.
+Fixed THREE fixtures by including actual original module prelude with presence
+assertion, not a no-op; loadRegion fixture also supplies original empty preview
+Ref now directly consumed by cancellation. Original selection/DNA/error/account/
+generation/copy/replay assertions unchanged. Same3files14PASS157.8642ms.
+Log sameauditroot:v5-navigation-extraction-followup-root-20261030-a.txt.
+
+Sixth failure: original startup-persistence interrupted-submission case exceeded
+its ORIGINAL5000ms listen deadline (case5256.3995ms including cleanup), empty
+captured stderr. This proves a startup-deadline miss, not its phase/cause. Keep
+deadline/persist-before-listen invariant. Existing opt-in server startup/preload
+stage instrumentation is already available; diagnose with it before a proposed
+mitigation. No new startup performance change or successful retry is claimed.
+Original classifier fullVCF passes at shipped default; no new classifier failure.
+
+Rootsource already has recovery bundle, actualcontroller bridge/rawpreview and
+truthful method header source with their own scoped proofs. Actual App/scene
+consumer activation, resume hook/writer and physical/human gates remain open.
+UI reviewer is testing a source-level history inventory readiness candidate132;
+no production defect/fix or native acceptance claimed for that candidate yet.
+Full V5 remains active with original26families/18modes/AC01-25/R01-R07 scope.
