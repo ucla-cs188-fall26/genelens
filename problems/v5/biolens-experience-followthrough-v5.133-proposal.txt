@@ -73,3 +73,18 @@ and artifacts/status-recovery-result.png under the audit root above. Original
 120s case/20s expectation, one worker, zero retries, native GPU, selected Python
 and all four diagnostic flags zero. No product changes or new specification.
 Viewer browser roles, AT, typed App activation and overall V5 remain independent.
+
+Historical retained-input export proof (2026-10-30)
+Author0e4c8d3c +9ddba528 checks original S25/S22 read-only recovery semantics
+in both layouts using the same actual live-to-history transition. No defect was
+found:2 PASS10703.723ms, zero skipped/unexpected/flaky, same f48c normal build.
+Open retained tool input is disabled with its original historical reason, while
+explicit keyboard export downloads the entire original stored wrapper byte for
+byte. Original local storage is unchanged, and Return to live restores exact raw
+input. Same Canvas, workspace events/sequence, empty durable run ledger and zero
+scientific requests remain unchanged; errors empty. Reviewer opened BOTH fresh
+retained-category screenshots with the original export focus ring.
+Evidence: v5-recovery-history-retained-export-native-20261030-a/report.json,
+adjacent.log and artifacts/*/historical-retained-export.png under audit root.
+Original native settings/deadlines remain as above. This is bounded evidence for
+existing behavior; no production fix, V5.134 defect or overall export acceptance.
