@@ -56,7 +56,7 @@ export default function ActivityPanel({workspaceId,actorId,readOnly=false,histor
           <h3>{row.label}</h3><p>{row.kind} · {row.status} · Original job {row.id}</p>
           <p>Owner: {row.owner??'Unavailable'}; input revision: {row.inputRevision??'Unavailable'}; source: {row.source??'Unavailable'}; started: {typeof row.startedAt==='string'||typeof row.startedAt==='number'?String(row.startedAt):'Unavailable'}.</p>
           <p>Recorded creation time: {typeof row.createdAt==='string'||typeof row.createdAt==='number'?String(row.createdAt):'Unavailable'}.</p>
-          {row.cancellation&&<p>Cancellation: {row.cancellation}. A request or unknown outcome is not confirmed cancellation.</p>}
+          {row.cancellation&&<p>Cancellation: {row.cancellation}.{row.cancellation!=='confirmed'&&' A request or unknown outcome is not confirmed cancellation.'}</p>}
           {onOpenOriginal&&<button onClick={event=>inspectOriginal(original,event.currentTarget)}>Open original {row.label}</button>}
           {cancellationAllowed?<button disabled={busy} onClick={()=>invoke(()=>{if(readOnly||historical||canCancel?.(original)!==true)throw Error('Cancellation is no longer available for this original job.');return onRequestCancellation(original);},'Requesting cancellation…')}>Request cancellation of {row.label}</button>:<p>Cancellation is unavailable here; inspect the original tool/provider for supported actions.</p>}
         </article>;})}
