@@ -79,3 +79,25 @@ predates it. New native/full evidence must be separately recorded before any
 post-copy browser claim. No allS19/provider, allroles/devices/AT/human, resource,
 loading/performance or entireV5 acceptance. Main activation stays isolated/HOLD.
 V5.160 is reserved only if the separate real lane-paint probe proves a defect.
+
+Actual post-copy native evidence - bounded subset of failed combined campaign
+Independently parsed v5-activity-and-lane-native-20261030-a/report.json and
+personally opened BOTH actual-model-cancelled.png images. Overall combined
+campaign remains3PASS5FAIL219230.218ms,0skip/flaky: do not label it green.
+Within it BOTH genuine live-model cancellation cases fully PASS all original
+model/firststep/inputHash/403/one owner POST/PID death/retained unknown ACK/no-repeat/
+Canvas/scientific/cleanup assertions AND the new copy assertions. Actual images
+show 'Cancellation: confirmed.' without the contradictory row caveat, and a
+separately named ORIGINAL acknowledgement unconfirmed status explaining current
+job inspection cannot reconstruct the original request acknowledgement.
+No browser/ML job was launched by this reviewer.
+
+The four controlled cancellation cases fail initial fixture workspace-publication
+header admission BEFORE UI; they do not prove or disprove new copy. The Studio
+motif case fails an unrelated added final panel toggle AFTER its paint probes;
+that also is not a model/copy failure. These failures remain historical and
+unresolved in this combined campaign. The two actual model positives are a
+bounded complete subset, not8green or all-provider/AF3/role acceptance.
+Original full181 still predates this copy; no new full-suite pass is claimed.
+The source45PASS scope and all original26/18/AC/role/source/resource/device/AT/
+human qualifications remain unchanged. Larger Main remains isolated/HOLD.
