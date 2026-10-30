@@ -1,0 +1,105 @@
+﻿BioLens Experience Specification v5.156 - discoverable current motif output in classic Automatic context
+2026-10-30. Additive, bounded implementation/source evidence; browser followup PENDING.
+
+Authority and preserved interface
+Original specs/v5/biolens-experience-spec-v5.txt AUTO01/AUTO02, MENU04 and the
+original menu audit S13 remain authoritative for truthful scope, freshness,
+counts and accessible result actions. S13 explicitly identifies the long panel
+and heavy settings/provenance before results, and requires concise layer status
+and count. The user's later classic Studio/Immersive restoration takes priority
+over the earlier minimal visual composition/AC01 control budget. Keep both
+existing direct layout options, menus, panel placement and 3D. This amendment
+changes no scientific model, collection default, scan algorithm or permission.
+All original26 families,18 Design modes,AC02-25 and applicable functional/source/
+role/science/resource/loading/performance/device/AT/human obligations remain.
+
+Actual current visual review
+Independently opened BOTH running and resumed whole-screen PNGs in:
+D:/BioLens-Verification-Archive/audits/v5-classic-motif-user-check-20261030/
+test-results/v5-automatic-motif-resume--f3631-al-worker-and-bound-results/
+test-results/v5-automatic-motif-resume--06b22-al-worker-and-bound-results/
+Files automatic-motif-running.png and automatic-motif-resumed.png were reviewed.
+The report independently reads2 PASS16726.107ms,0skip/flaky/unexpected. Its exact
+spacing attachments show12px between the independent motif toggle/collection
+labels in BOTH layouts. Do not reopen V5.139 from a scaled screenshot impression.
+Classic chrome and the actual Automatic motifs checkbox/collection are present.
+
+Concrete remaining problem
+The visible resumed panel shows aggregate 'ready', source, scientific caveats and
+settings. The actual Motifs count/result disclosure lies farther down the same
+scroll surface, beyond the visible settings area. A person checking whether
+motifs ran must search past configuration to find the layer's output. This is a
+result-discovery problem; it does NOT establish missing scans, missing results,
+missing 3D motifs, incorrect model output, or an incorrect aggregate ready state.
+Actual source has only generic analysis.status near the heading, with the Motifs
+result disclosure after the settings. Original S13 already requires layer status
+and count; no new workflow or redesigned panel is needed.
+
+Bounded requirement
+Inside the existing Automatic panel near its source/status entry, show a concise
+motif-specific state. A current count must come ONLY from the actual already-bound
+result and its layer state. Distinguish off, pending, paused, stale, failed,
+unavailable source/context and no selected compatible model. Preserve the actual
+model choice; enabling motifs must not infer a biological collection or force a
+scan. A capped/non-exhaustive result reports listed predictions and does not
+invent a total. Zero means zero in evaluated windows only; all-skipped or missing
+evaluated coverage does not establish absence. These are model/position
+predictions, not observed binding sites. An explicit one-time current result may
+coexist with paused automatic refresh; explain that distinction honestly.
+
+When a current actual result is rendered, Show motif results opens the SAME
+controlled Motifs disclosure and focuses its real summary. Keep this new target
+at least44px in both dimensions. It must remain reachable/readable in the actual
+panel scroll/clipping bounds, not merely mounted offscreen. The action changes
+presentation only: no new Worker task, Run, model choice, source handoff, DNA,
+annotation or scientific job. Preserve all existing settings, caveats, Why
+controls, frozen output and original result details/exports. Retained handlers
+must fail after actor/owner/source/result lifetime retirement.
+
+Actual source RED and implementation
+Isolated tree ui-motif-result-discoverability-20261030 is based on primary0ac9bdad.
+c85ab7de adds an actual mounted AutomaticAnalysis/controller test with the real
+runAutomaticAnalysis output behind the existing controlled Worker scheduler.
+It reaches an actual ready bound EcoRI result, then fails because the opened
+panel has no motif-specific status:0 PASS1 FAIL608.0593ms. This is a mounted
+source counterexample, NOT a native-browser RED or a real-Worker transport proof.
+
+f4cd3397 adds a bounded formatter and one status/result destination in the existing
+panel, plus the exact disclosure ref and44px button minimum. Counts read the
+original bound output; no merged DTO, stringified result, source membership or
+new scientific producer is created. The jump uses the original private
+controlled disclosure writer. Its committed intent checks exact result, owner,
+actor epoch/availability and original source-current predicate before touching
+that current DOM destination; cleanup retires it. All old result content and
+settings remain. The extra reference is presentation-qualified under the
+existing legacy Automatic lifetime; this does NOT establish a funded typed
+selection/output producer or close R01 physical/bootstrap accounting.
+
+Focused proof and limits
+Four new focused tests PASS477.249ms. They use actual computed positive, evaluated
+zero and all-ambiguous output, and explicit paused/pending/stale/failed/no-model/
+capped states. The actual mounted controller deliberately closes the original
+controlled result, then the jump reopens/focuses it without another Worker send.
+Original result identity remains; old actor handler is denied before React's
+commit, and old owner/unmounted handlers cannot focus a successor.
+Six-file new+original adjacent cohort17 PASS608.1434ms, no skip/cancel/todo:
+automatic-motif-status, automatic-motif-status-mounted, automatic-presentation-
+mounted, automatic-result-children-mounted, automatic-nested-evidence-mounted,
+automatic-result-command-navigation. These are source/mounted proofs, not DOM
+paint, GPU, timing/performance, resource-admission or native focus acceptance.
+An intermediate new-code attempt failed with an out-of-scope helper reference;
+that implementation error was corrected before the frozen source/green cohort.
+
+Native followup authored, NOT RUN
+The existing two-layout e2e/v5-automatic-motif-resume.spec.js is extended while
+retaining every original model/Worker/pause/reload/layer-off/label-spacing/DNA/
+events/ledger/error assertion. Added oracles require no-model/paused/off status,
+current count near entry, fully visible44px Show motif results, original closed
+result opened by keyboard, actual focused summary, viewport/ancestor clipping
+intersection plus center hit, exact same Canvas through the jump, and transparent
+Worker dispatch observation. PNGs/rect receipts attach before final assertions.
+No native launch, production build or fresh full run has occurred for this patch.
+The earlier2native PASS proves the original motif journey only; it cannot certify
+new status visibility, focus, scroll or no-extra-dispatch behavior. Actual rendered
+review remains the next gate. This amendment does not close all S13, AUTO, R01,
+accessibility, responsiveness, human intuition or overall V5 acceptance.
