@@ -1,3 +1,4 @@
+import RecordedSceneConsumer from './RecordedSceneConsumer.js';
 import WorkingMacroLayerTiming from './WorkingMacroLayerTiming.js';
 import {SceneAnnotationTimingProvider} from './scene-annotation-timing-context.js';
 import {EvidencePinProvider} from './evidence-pin-context.js';
@@ -241,6 +242,7 @@ export default function GenomeScene(props) {
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={onCanvasCreated}
     >
+      <RecordedSceneConsumer publishers={props.recordedInspectionPublishers}/>
       <RenderLoadGovernor onTier={setRenderTier}/>
       <NavigationFrameTiming measurement={props.navigationMeasurement}/>
       <ViewerProjection controls={controls} register={props.registerViewerProjection} owner={props.viewerNavigationOwner} view={props.view} strand={props.strand} level={level} state={props.state} chromosomes={props.chromosomes}/>
