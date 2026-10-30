@@ -1,5 +1,4 @@
 @import "./SceneViewInformation.css";
-@import "./workspace-menus.css";
 /* Actual Immersive composition. Geometry requires
    browser union measurement; these declarations are not a <=5% proof. */
 .studio-app.spec2-app.layout-immersive .immersive-topbar { position:absolute; top:8px; left:8px; right:auto; width:min(580px,calc(100% - 16px)); height:44px; min-height:44px; padding:0; gap:6px; z-index:45; border:0; background:transparent; box-shadow:none; pointer-events:none; }
@@ -43,7 +42,7 @@
 .studio-app.spec2-app .scene-controls-content .scene-bottom { position:static; display:flex; flex-wrap:wrap; gap:8px; pointer-events:auto; }
 @media(max-width:480px) { .studio-app.spec2-app .workspace-menu-actions { grid-template-columns:1fr; } .studio-app.spec2-app.layout-immersive .immersive-frame { right:8px; bottom:8px; } }
 
-.studio-app.spec2-app.layout-studio .studio-short-menu { display:none; }
+.studio-app.spec2-app .studio-short-menu { display:none; }
 .models-heading { flex-wrap:wrap; }
 .models-heading > div { min-width:0; flex:1 1 18rem; }
 .models-heading .model-task-chip { max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:11px; }

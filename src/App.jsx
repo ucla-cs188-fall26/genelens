@@ -146,7 +146,6 @@ import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
 import WorkspaceMenubar from './WorkspaceMenubar.jsx';
 import WorkspaceMenuDialog from './WorkspaceMenuDialog.jsx';
 import WorkspaceCommandButton from './WorkspaceCommandButton.jsx';
-import WorkspaceQuietStatus from './WorkspaceQuietStatus.jsx';
 import GenomeSearch from './GenomeSearch.jsx';
 import {workspaceLocationContext} from '../shared/workspace-location-context.js';
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
@@ -1304,9 +1303,7 @@ export default function App() {
     {...boundMenuCommands}/>;
   return endPhaseRender(phaseRender,(
     <WindowArrangementContext.Provider value={windowArrangement}><NavigationPreferencesContext.Provider value={navigationPreferences}><NavigationViewAdmissionContext.Provider value={viewerNavigation.wheelContext}><RecoveryOverviewProvider identity={{userId:recoveryReadActor,workspaceId:recoveryReadWorkspace}} scope={recoveryReadScope} events={work.events} conflicts={work.conflicts} savedCopy={savedRegionOriginal} syncPaused={syncPause.paused} readCurrentWork={()=>workRef.current}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
-      <header className={layout==='immersive'?'topbar immersive-topbar':'topbar'}>
-        {layout==='immersive'&&<WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/>}
-        {layout==='studio'&&<>
+      <header className="topbar">
         <span className="studio-short-menu"><WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/></span>
         <button
           className="mobile-menu"
@@ -1322,9 +1319,8 @@ export default function App() {
           <strong>BioLens</strong>
           <span className="brand-sub">STUDIO</span>
         </div>
-        {layout==='studio'&&workspaceMenubar}
-        <WorkspaceLayoutSwitch migrationAvailable={legacyMigration.available} onReviewLegacyLayout={()=>workspaceCommands.invoke('layout.arrange')} layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
-        </>}
+        {workspaceMenubar}
+        <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
         <GenomeSearch inputRef={contextMenuActions.searchRef} key="workspace-search" location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
             if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
@@ -1335,10 +1331,9 @@ export default function App() {
           onCompositionEnd={event=>{searchComposition.current=false;setSearchComposing(false);setSearch(event.currentTarget.value);}}
           onBlur={()=>{searchComposition.current=false;setSearchComposing(false);}}
           onChange={(e)=>setSearch(e.target.value)} onNavigate={navigate}/>
-        {layout==='studio'&&<WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>}
+        <WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>
       </header>
-      {layout==='immersive'&&<div className="immersive-frame"><WorkspaceCommandButton commandId="view.frame" commands={workspaceCommands} label="Frame view"/></div>}
-      {layout==='studio'&&<WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>}
+      <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
       {annotationDensity.report&&<aside className="annotation-density-fallback" data-annotation-layout-fallback="external" aria-label="Annotation display fallback" style={{padding:'4px 12px',fontSize:12}}><span role="status">{annotationDensity.report.eligible} locus annotations in view · {annotationDensity.report.markers} markers · {annotationDensity.report.labels} labels · {annotationDensity.report.collapsed} labels collapsed. {annotationDensity.report.reason}</span> <button type="button" onClick={()=>setModal('annotations')}>Open all locus annotations</button></aside>}
       <TranscriptContextFallback preparation={transcriptPreparation} report={transcriptPresentation.report} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={inspectTranscript}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
@@ -1365,7 +1360,7 @@ export default function App() {
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
           onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/></SettingsDestinationProvider>
         <main className="main" data-transcript-source={fundedTranscriptOrigin?'owned':'legacy'} data-transcript-preparation={transcriptPreparation?.status??'legacy'} data-working-overview-source={ownedWorkingOverviewCandidate?'owned':'legacy'} data-working-overview-preparation={ownedWorkingOverviewCandidate?ownedWorkingOverview.status:'legacy'}>
-          <WorkspaceHeaderNotices compact={layout==='immersive'} organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>workspaceCommands.invoke('workspace.rename')} renameCommand={workspaceCommands.resolve('workspace.rename')}
+          <WorkspaceHeaderNotices compact={false} organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>workspaceCommands.invoke('workspace.rename')} renameCommand={workspaceCommands.resolve('workspace.rename')}
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
@@ -1391,9 +1386,8 @@ export default function App() {
             <div className="browser-layout" style={{'--sequence-dock-height':`${Number.isFinite(shownView.dockHeight||28)&&(shownView.dockHeight||28)>0?Math.min(50,shownView.dockHeight||28):50}%`}}>
               <div className="browser-main">
                 <section className="browser-card">
-                  {layout==='studio'&&<ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>workspaceCommands.invoke('view.scene-controls')}/>}
-                  {layout==='studio'&&modal!=='scene-controls'&&React.cloneElement(sceneControlToolbar,{visibleToolIds:presentation.shelfPins})}
-                  {layout==='immersive'&&modal!=='scene-controls'&&presentation.shelfPins?.length>0&&<div className="optional-tool-shelf">{React.cloneElement(sceneControlToolbar,{visibleToolIds:presentation.shelfPins,shelfOnly:true})}</div>}
+                  <ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>workspaceCommands.invoke('view.scene-controls')}/>
+                  {modal!=='scene-controls'&&sceneControlToolbar}
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
@@ -1576,10 +1570,10 @@ export default function App() {
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                       lensAnchors={lensAnchors} lensAnchorScope={lensAnchorScope} sceneElement={sceneElement} onClose={()=>setLensOpen(false)}/>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
-                    {layout==='studio'&&sceneLegend}
+                    {sceneLegend}
                   </div>
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor sequenceLength={state.sequence.length} key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
-                  {layout==='studio'&&modal!=='scene-controls'&&sceneControlContext}
+                  {modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools highlightPlacement={highlightPlacement} onHighlightPlacementChange={value=>{if(!['drag','clicks'].includes(value))return;try{runLocalPresentation(()=>setHighlightPlacement(value));}catch(error){setNotice(error.message);}}} state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
                     key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
@@ -1601,7 +1595,7 @@ export default function App() {
                     <button onClick={() => setInteractionMode("orbit")}>Done</button>
                     <button onClick={()=>workspaceCommands.invoke('annotations.open')}>Manage saved viewport marks</button>
                   </div>}
-                  {layout==='studio'&&modal!=='scene-controls'&&sceneControlFooter}
+                  {modal!=='scene-controls'&&sceneControlFooter}
                   <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       editFeedback={editFeedback.descriptor} onEditFeedback={editFeedback.publish} onDismissEditFeedback={editFeedback.dismiss} readEditEvidence={editFeedback.readEvidence}
                       annotationFocusRequest={contextMenuActions.annotationFocusRequest} annotationInputRef={contextMenuActions.annotationRef} sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='dock'?sceneTyping:null}
@@ -1699,7 +1693,7 @@ export default function App() {
             </div>
         </main>
       </div>
-          {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps} commands={workspaceCommands}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
+          <WorkspaceStatusbar {...workspaceStatusProps} commands={workspaceCommands}/>
       <StudioContextMenu position={contextMenu} rootRef={workspaceRoot} scope={contextMenuActions.scope} readAction={contextMenuActions.readAction} onClose={contextMenuActions.close} onTab={contextMenuActions.prepareTab}
         onFrame={contextMenuActions.frame} onSelect={contextMenuActions.select} onEdit={contextMenuActions.edit}
         onHighlightClicks={contextMenuActions.highlightClicks} onAnnotate={contextMenuActions.annotate} onProperties={contextMenuActions.properties} onSearch={contextMenuActions.search}/>
