@@ -22,3 +22,11 @@
 .transcript-context-fallback:has(>details[open]) {z-index:15;}
 
 .transcript-context-fallback {pointer-events:auto;}
+
+/* In the crowded viewport, keep genuine error text above the footer rather
+   than painting it over the expanded transcript heading. No source is hidden. */
+@media(max-width:600px){
+ .studio-app .main:has(.transcript-context-fallback>details[open])>.toast.error {
+  top:auto;bottom:28px;
+ }
+}
