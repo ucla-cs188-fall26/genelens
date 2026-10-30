@@ -3,10 +3,44 @@ import {applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
 import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
 import {retireDocumentOpenRead} from './document-open-read.js';
+import {workspacePublicationScope,readOwnedWorkspaceNavigationSource} from './owned-workspace-publication.js';
+import {prepareOwnedNavigationDisplayIntent} from './owned-navigation-display-intent.js';
+
+const preparedIntents=new WeakMap(),pendingByController=new WeakMap();
+const retiredIntent=()=>new DOMException('Original navigation intent retired.','AbortError');
+const unavailableIntent=()=>Object.assign(Error('Original owned navigation request unavailable.'),{name:'UnpreparableInputError'});
+function retirePreparedNavigation(controller){const entry=controller&&pendingByController.get(controller);if(entry){pendingByController.delete(controller);entry.controller.abort();}}
+// Only original controller preparation below mints membership. Request metadata
+// is a fixed original literal, not a state/viewPatch DTO registration API.
+export function readOwnedOriginalNavigationIntent(value,scope){
+ const entry=value&&typeof value==='object'?preparedIntents.get(value):null;value=null;
+ if(!entry||entry.scope!==scope||entry.claimed||!entry.current())return null;
+ return Object.freeze({kind:entry.kind,get request(){return entry.request;},origin:entry.parent.origin,counts:entry.parent.counts,generation:entry.parent.generation,workspaceId:entry.parent.workspaceId,retirementSignal:entry.controller.signal,isCurrent:entry.current,isGenerationCurrent:entry.parent.isGenerationCurrent,acquire(options){if(entry.claimed||!entry.current())return Promise.reject(retiredIntent());entry.claimed=true;return entry.parent.acquire(options);},release(){entry.controller.abort();preparedIntents.delete(entry.value);if(pendingByController.get(entry.key)===entry)pendingByController.delete(entry.key);entry.request=null;entry.parent=null;entry.current=null;}});
+}
 
 // Fresh render snapshots; all navigation authority and resources remain supplied.
 export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,documentOpenRead,sourceIntentContextOwned=false,readCommittedDraftAcceptance,action,accept,publicationOwner,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
+  function prepareRecordedIntent(m,kind){
+    if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==null||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return Promise.reject(retiredIntent());
+    const scope=workspacePublicationScope(publicationOwner),parent=readOwnedWorkspaceNavigationSource(workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
+    const genome=m.genome||state.genome,chrom=m.chrom,start=m.start,end=m.end;
+    // The actual original producers supply scalar coordinates. Arbitrary raw
+    // viewPatch/object coercion remains the unchanged ordinary path; it never
+    // borrows this fixed-literal producer's source authority.
+    if([genome,chrom,start,end].some(value=>value!==null&&(typeof value==='object'||typeof value==='function')))return Promise.reject(unavailableIntent());
+    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
+    const controller=new AbortController(),value=Object.freeze({}),workspaceId=work.id,actor=user.id,entry={value,key:navigationPreviewRef,scope,parent,kind,request:Object.freeze({genome,chrom,start,end}),controller,claimed:false,current:null};
+    entry.current=()=>!controller.signal.aborted&&pendingByController.get(navigationPreviewRef)===entry&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
+    pendingByController.set(navigationPreviewRef,entry);preparedIntents.set(value,entry);
+    return prepareOwnedNavigationDisplayIntent(value,{scope});
+  }
+  // Source-only preparation. No POST, generation advance or UI publication.
+  // Eventual activation must prehold actual renderer ACKs and consume this exact
+  // request rather than re-entering ordinary navigate and canceling its nonce.
+  const prepareRecordedBrowseIntent=m=>prepareRecordedIntent(m,'browse');
+  const prepareRecordedFrameGeneIntent=m=>prepareRecordedIntent(m,'frame-gene-browse');
   function previewNavigation(generation, payload, type='load', preserveSelection=false) {
+    retirePreparedNavigation(navigationPreviewRef);
     if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range,{strand:viewRef.current?.strand??'+'}));
     const preview = { generation, workspaceId: workRef.current.id,
       state: applyAction(workRef.current.state, { type, payload }) };
@@ -54,7 +88,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   async function loadRegion(genome, chrom, start, end, span = end - start, onLoaded) {
     if(historyIndex!==null){setNotice('Return to the current revision before opening a sequence.');return;}
     if(readCommittedDraftAcceptance()?.historyIndex!==null||statusIdentity.current?.userId!==user?.id)return;
-    retireDocumentOpenRead(documentOpenRead);
+    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
     const controller=new AbortController();
     const actor=user?.id;let owner=workRef.current?.id,generation=++loadGeneration.current;
     const active=()=>!controller.signal.aborted&&generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
@@ -126,7 +160,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     const ownsNavigation=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id;
     if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
-    retireDocumentOpenRead(documentOpenRead);
+    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
     let destinationState=null;
     setMatches([]);
     setSearch("");
@@ -163,7 +197,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   function frameWorkingDNA(patch,{restoreTarget=true}={}){
     const current=workRef.current;
     if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==historyIndex||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
-    retireDocumentOpenRead(documentOpenRead);
+    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
     const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
     navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
     if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
@@ -180,5 +214,5 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     if(historyIndex!==null){setReplayView(previous=>({...working.view,...previous,...patch}));return;}
     frameWorkingDNA(patch);
   }
-  return {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA};
+  return {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA,prepareRecordedBrowseIntent,prepareRecordedFrameGeneIntent};
 }

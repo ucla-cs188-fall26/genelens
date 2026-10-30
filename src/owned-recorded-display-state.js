@@ -5,6 +5,7 @@ import {createProjectionWorkScope,projectionWorkControl} from '../shared/project
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
 import {resumePresentationPolicy} from '../shared/session-resume.js';
+import {readOwnedNavigationDisplayIntent} from './owned-navigation-display-intent.js';
 const displays=new WeakMap(),freeze=Object.freeze;
 const abort=()=>new DOMException('Recorded display state retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original typed recorded display state required.'),{name:'UnpreparableInputError'});
@@ -58,7 +59,7 @@ async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promi
  }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }
 export function readOwnedRecordedDisplayState(value,scope){
- const record=value&&typeof value==='object'?displays.get(value):null;value=null;
+ const record=value&&typeof value==='object'?displays.get(value):null;if(!record)return readOwnedNavigationDisplayIntent(value,scope);value=null;
  if(!record||record.scope!==scope||record.rootReleased||!record.current())return null;
  const current=()=>!record.rootReleased&&record.current();
  return freeze({origin:record.origin,kind:record.kind,sourceQualified:false,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:current,async acquire({signal}={}){

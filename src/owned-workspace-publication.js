@@ -474,6 +474,17 @@ export function readOwnedCanonicalWorkspaceStateSource(workspace,scope){
  if(!current())return null;
  return freeze({origin:privateWorking?'PRIVATE-CANONICAL-WORKING-STATE':'NATIVE-CANONICAL-STATE',sourceQualified:!privateWorking,counts:record.shape,retirementSignal:record.retirement.signal,isCurrent:current,acquire:options=>acquireOriginalRunPurpose(record,options,privateWorking)});
 }
+// Navigation captures the exact original canonical parent BEFORE its controller
+// advances load generation. Afterwards this metadata gate checks the actual
+// owner's generation; it grants no canonical/source promotion to the preview.
+export function readOwnedWorkspaceNavigationSource(workspace,scope){
+ const record=sources.get(workspace);workspace=null;
+ if(!record||record.owner.scope!==scope)return null;
+ const privateWorking=record.sourceQualified===false;if(!(privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record)))return null;
+ const owner=record.owner,workspaceId=record.workspace.id,generation=record.generation;
+ const generationCurrent=expected=>{try{return Number.isSafeInteger(expected)&&owner.authCurrent()&&owner.loadRef.current===expected&&owner.workRef.current?.id===workspaceId&&workspaceHasMember(owner.workRef.current,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.loadRef.current===expected;}catch{return false;}};
+ return freeze({origin:privateWorking?'PRIVATE-NAVIGATION-PARENT':'NATIVE-NAVIGATION-PARENT',counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire:options=>acquireOriginalRunPurpose(record,options,privateWorking)});
+}
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
 // actual owner refs and publication retirement detect workspace/actor ABA;
