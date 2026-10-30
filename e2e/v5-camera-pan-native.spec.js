@@ -64,3 +64,21 @@ for(const layout of ['studio','immersive'])test(`${layout}: genuine held VIEW AC
   if(buttonDown&&!page.isClosed())await page.mouse.up({button:'right'});releaseGate();if(heldDone)await heldDone.catch(()=>{});await page.unroute(eventURL);await canvasNode?.dispose();await testInfo.attach('native-held-camera-pan-attribution',{body:JSON.stringify({layout,workspaceId:work.id,held,trackEvents,samples,errors,routeErrors,scientific,qualification:'Real guest/workspace/load/overlay/track/events and real websocket source; only one genuine route.fetch VIEW response is delayed and then fulfilled unchanged. Supplied SIMULATED gene and six predeclared disabled rows enabled via actual metadata events; no fabricated ACK/body/header, forced UI, deadline/retry/concurrency changes or optimizer job. World marker continuity and original3px/15px/monotonic/reload gates retained; null source visibility is explicitly distinct from camera matrices/canvas layout. Native execution pending until root lease.'},null,2),contentType:'application/json'});
  }
 });
+
+for(const layout of ['studio','immersive'])test(`${layout}: transcript fallback appearance and removal preserve the actual viewport bounds`,async({page},testInfo)=>{
+ const {work}=await nativeFixture(page,layout),errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/');const canvas=page.locator('.scene canvas').first(),fallback=page.getByRole('complementary',{name:'Transcript context fallback',exact:true});
+ await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('main.main')).toHaveAttribute('data-transcript-preparation','ready');await expect(fallback).toBeVisible();
+ const node=await canvas.elementHandle();
+ await node.evaluate(canvas=>{const bounds=()=>{const r=canvas.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};const receipt={baseline:bounds(),samples:[],stopped:false,overflow:false};window.transcriptViewportReceipt=receipt;const frame=()=>{if(receipt.stopped)return;if(receipt.samples.length===600){receipt.overflow=true;return;}receipt.samples.push({bounds:bounds(),connected:canvas.isConnected,reportPresent:!!document.querySelector('.transcript-context-fallback'),preparation:document.querySelector('main.main')?.getAttribute('data-transcript-preparation')});requestAnimationFrame(frame);};requestAnimationFrame(frame);});
+ try{
+  for(const enabled of [false,true]){
+   const current=await json(await page.request.get('/api/workspaces/'+work.id));await json(await page.request.post('/api/workspaces/'+work.id+'/events',{data:{id:randomUUID(),revision:current.revision,type:'overlay',payload:{key:'native-camera-genes',enabled}}}));
+   await expect(page.locator('main.main')).toHaveAttribute('data-transcript-preparation','ready');if(enabled)await expect(fallback).toBeVisible();else await expect(fallback).toHaveCount(0);
+  }
+  const receipt=await page.evaluate(()=>{window.transcriptViewportReceipt.stopped=true;return window.transcriptViewportReceipt;});
+  await testInfo.attach('transcript-viewport-bounds',{body:JSON.stringify({layout,...receipt}),contentType:'application/json'});await page.screenshot({path:testInfo.outputPath('transcript-viewport-restored.png')});expect(receipt.overflow).toBe(false);expect(receipt.samples.some(sample=>!sample.reportPresent)).toBe(true);expect(receipt.samples.some(sample=>sample.reportPresent)).toBe(true);
+  for(const sample of receipt.samples){expect(sample.connected).toBe(true);for(const key of ['x','y','width','height'])expect(Math.abs(sample.bounds[key]-receipt.baseline[key]),`${layout} actual Canvas ${key} changed when transcript report changed`).toBeLessThan(.5);}
+  const final=await json(await page.request.get('/api/workspaces/'+work.id));for(const key of ['sequence','reference','tracks','annotations','freeformAnnotations'])expect(final.state[key]).toEqual(work.state[key]);expect(errors).toEqual([]);
+ }finally{await page.evaluate(()=>{if(window.transcriptViewportReceipt)window.transcriptViewportReceipt.stopped=true;});await node.dispose();}
+});
