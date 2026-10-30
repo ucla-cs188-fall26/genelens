@@ -1,0 +1,9 @@
+Original full integration161, frozen9d4c8bef, 2026-10-30
+
+Original unfiltered launcher/node --test tests/*.test.js, explicit .venv Python, classifier runtime override absent, all four singular diagnostics0. Terminalhandle93100 exit1 signalnull environmentRestoredtrue. 7980tests:7979PASS1FAIL0skip/cancel/todo,108496.015ms. No test filter/retry/concurrency/deadline/scientific-threshold/prewarm changes.
+
+Only failure: tests/server.test.js authentication/permissions/two-user collaboration/concurrency/rollback/durable restart case, server startup health100x100ms loop,11326.9532ms, 'Server did not start: ' with no stderr. This is not a proven classifier, geometry, port, antivirus or OS diagnosis. All remaining tests passed, but the full gate failed. Original unchanged isolated case afterwards with exactPython/all diagnostics0 passed1/1,2443.5928ms; that does not retroactively pass the full run or explain the startup miss. Startup attribution remains open.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-first-integration-default-20261030-a/{test.log,result.json}
+test.log SHA2566b775ab683e880ee761f0b2ea184b450a2f0ebf9dc64aa29d2e112ada1840bc8.
+User-owned three dirty problems/v4 files were untouched. Source geometry/main policy remains qualified by recorded-geometry-publisher-root-20261030.txt; no Main activation or full V5 completion claim.
