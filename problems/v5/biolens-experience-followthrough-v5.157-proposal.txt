@@ -93,3 +93,18 @@ behavior. No all-modal/all-responsive/light-theme/AT/human or wholeV5 completion
 is inferred. A fresh original full suite for this source remains pending here;
 V5.156's motif entry/destination is separately qualified, and the larger isolated
 Main ownership/status candidate stays on HOLD.
+
+Original default full181 followup - independent bounded verification
+Independently read result.json/test.log and recomputed logSHA256 at
+D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-first-integration-default-20261030-a/:
+exit0,passed=true,environmentRestored=true;8215 PASS,0FAIL/skip/cancel/todo,
+122589.3231ms. LogSHA256
+AE794A906E00B38DF8105FCEE83816E8B60DE658375791B65307600A9EBCFB67.
+Root reports the complete original default run held source6cef46fc, including
+the scoped checkbox correction. The launcher explicitly remains package-manifest
+identity only with acceptanceEligible=false; caller tree identity is separate.
+This supplements source37PASS and actual native2PASS, not all-modal/responsive/
+light-theme/AT/human or entireV5 acceptance. Failed full180 source-pin fixtures
+remain historical;181 is a separate successful run. The larger isolated Main
+activation is still on HOLD, and no runtime job was launched by this reviewer.
