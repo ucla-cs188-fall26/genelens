@@ -1,6 +1,6 @@
 BioLens V5.153 additive followthrough: classic Search location and keyboard focus clearance
 Date: 2026-10-30
-Status: actual native geometry RED -> bounded both-layout GREEN; integration full PENDING
+Status: actual geometry RED -> bounded both-layout GREEN; original default full176 PASS
 
 Original authority and visual constraint
 Preserve original26 families,18 Design modes,AC02-25 and all applicable scientific,
@@ -91,3 +91,16 @@ originalA prerequisite in this new campaign does not establish why it failed
 before. Independent native RED and fixed desktop geometry are distinct proof.
 No all-responsive/theme/zoom/device/AT/human clearance or default full result is
 inferred. Original full175 remains failed; matching full176 is PENDING at writing.
+
+Matching integration followup
+Independently checked original default full176 result/log:8177 PASS,0 FAIL/skip/
+cancel/todo,123933.4448 ms,exit0,passedtrue,environmentRestoredtrue. LogSHA256
+3ea4ad1c7d52a9230ef90db8ab38a356955cc98a69d13c3d1f10934edaf1a361 verified.
+Root frozeeb180626/production5c9318e1 plus protected dirty baseline, original
+unfiltered runner/deadlines/concurrency/selected Python, all four diagnostic
+flags/fixture observer0; only docs changed during run. Evidence at
+v5-hundred-seventy-sixth-integration-default-20261030-a. The explicit launcher
+acceptanceEligible:false/source-identity limits remain; this is default full-unit
+PASS plus the prior native rendered geometry, not all-V5/device/AT/human proof.
+Historical full175 and geometry-unreached A failures stay preserved. No broader
+responsive/theme clearance or altered original visual composition is claimed.

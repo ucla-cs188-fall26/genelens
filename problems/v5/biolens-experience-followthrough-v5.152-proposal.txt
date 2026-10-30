@@ -1,6 +1,6 @@
 BioLens V5.152 additive followthrough: accepted private presentation context
 Date: 2026-10-30
-Status: corrective controller predicate installed; bounded native PASS; default full PENDING
+Status: corrective controller predicate; bounded native and original default full176 PASS
 
 Authority
 Keep original26 families,18 Design modes,AC02-25 and all applicable source,
@@ -150,3 +150,24 @@ separate requirements. Original18 projection regressions must retain their
 oracles and matching default full176 is PENDING; no wider acceptance is inferred
 from this eight-case campaign or independent source reading. Original26/18 and
 all applicable scientific/source/role/physical/device/AT/human gates remain.
+
+Original default full176 terminal followup
+Independently read result.json/test.log in
+D:/BioLens-Verification-Archive/audits/v5-hundred-seventy-sixth-integration-default-20261030-a.
+Exit0/passedtrue/environmentRestoredtrue;8177 PASS,0 FAIL/skip/cancel/todo,
+123933.4448 ms. Independently computed logSHA256 exactly matches
+3ea4ad1c7d52a9230ef90db8ab38a356955cc98a69d13c3d1f10934edaf1a361.
+Root reports frozeneb180626 /production5c9318e1 plus protected dirty baseline,
+original unfiltered runner/deadlines/concurrency/selected Python, all four
+diagnostic flags and fixture observer disabled; only documentation changed
+during run. Launcher explicitly acceptanceEligible:false, so this records a
+default full-unit PASS, not independent all-V5 acceptance or source-tree proof.
+
+All15 original full-fallback projection cases and all3 native track-import
+canonical-adoption cases now PASS with their original oracles. Genuine refused
+commit/source-negative case also PASS. This satisfies the pending matching full
+regression scope; it does not retrospectively turn failed full175 or the earlier
+nativeA-prerequisite run green or establish their complete causal histories.
+Same-ID actor/session native replacement, complete generic failed-accept atomicity,
+metadata/backing admission, bootstrap/resume cleanup and original physical/device/
+AT/human/all-family/mode gates remain independently qualified requirements.
