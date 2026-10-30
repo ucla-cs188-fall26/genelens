@@ -1,0 +1,35 @@
+ANNOTATION DELETED-FILTER CHECKBOX: ROOT NATIVE RED/GREEN
+
+Bounded UI correction under classic Studio/Immersive. Integrated author45cae4ae
+as887073e0, source8753ea3e as875bca20 and spec034c60ea as60026efe. Exact source
+review: only one label class and three scoped CSS rules, preserving original
+checkbox, handler, filter, row details/retention and all scientific state.
+Generic modal width100% had stretched the checkbox across484px, placing text
+on another line. Scoped flex/8px gap/44px label, checkbox auto width/zero margin
+and keyboard-only associated label focus outline fix the actual local cause.
+
+Actual original tombstone native2 RED at original156 build:0PASS2FAIL6853.508ms,
+terminalexit1. Both fail actual checkbox/text sameLine=false (not an author
+locator, readonly/disabled, source or biological assertion failure).
+Evidence D:/BioLens-Verification-Archive/audits/v5-annotation-checkbox-native-20261030-a
+
+Root focused six annotation files44PASS540.7633ms,terminalexit0. Original handlers,
+permissions, draft guards and async error/owner behavior unchanged.
+Log D:/BioLens-Verification-Archive/audits/v5-checkbox-source-root-20261030-a.log
+
+Normal production build source875bca20 terminal54997 exit0,29.00s. Entry3123.32kB,
+separate GenomeScene444.83kB; existing bundle warning remains.
+Log D:/BioLens-Verification-Archive/audits/v5-annotation-checkbox-build-20261030-a.log
+
+Actual original tombstone native2 GREEN terminal89111 exit0:2PASS12915.104ms,
+0unexpected/flaky/skipped. Fresh real server/native D3D11 Chromium/SIMULATED data.
+Source60026efe includes only doc after875bca20. Root personally viewed BOTH layout
+PNGs: native checkbox is adjacent to actual text at left of existing dialog.
+Added oracles require same text row/4..16px gap/44px label; genuine text-label
+click and Space toggle twice, focus-visible evidence, same connected Canvas,
+unchanged server state/events. Every original stable segment/sourceAnchor/
+strand/provenance/hidden-state/native-insertion/restoration/reload oracle passes.
+Evidence D:/BioLens-Verification-Archive/audits/v5-annotation-checkbox-native-20261030-b
+
+Protected three problems/v4 tooling files retain their original SHA256 values.
+No pristine checkout, all-state/device/AT/human/performance or fullV5 claim.
