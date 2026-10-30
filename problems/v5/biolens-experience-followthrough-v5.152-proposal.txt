@@ -1,0 +1,68 @@
+BioLens V5.152 additive followthrough: accepted private presentation context
+Date: 2026-10-30
+Status: bounded source implementation and actual-controller proof; native journey PENDING
+
+Authority
+Keep original26 families,18 Design modes,AC02-25 and all applicable source,
+science,role,resource,performance,device,AT,human gates. The user's restored
+classic Studio/Immersive instruction overrides originalAC01 minimal composition.
+No visual redesign, scientific change or new permission is introduced here.
+
+Original user-facing requirement
+Private local camera/range/selection/browse/follow/unresolved-target state must
+not be inherited by a newly accepted actor/session or another workspace merely
+because document IDs match. Conversely, an ordinary same-owner native refresh,
+genuine PRIVATE working parent or current-navigation parent must retain its
+legitimate private presentation. A raw document shape, owner field, equality,
+identity stamp or uncommitted candidate cannot supply source authority.
+
+Bounded implementation reviewed independently
+Source d6ddeb8d integrated94f4bed0 captures OLD body genuine support before real
+commit can retire it. Its supported-parent union reads original navigation
+support (native/PRIVATE/current-navigation) or original native support. It checks
+NEW body genuine support only after original commit succeeds. The same-ID reset
+requires missing old support, successful publication and supported new body.
+That boundary clears inherited navigation preview/local browse/follow/stream,
+range/selection/unresolved target and pending local gesture state, then selects
+the exact new native view even if preservePresentation/old dirty flags existed.
+Normal supported parents retain original pose/selection preservation. The reset
+cannot then reapply old followed pose. Existing new-workspace branch separately
+clears inherited range and unresolved target alongside its original resets.
+
+Main integration bd45b748 adds only the existing setUnresolvedResume setter to
+createWorkspaceTransport. Original saved-read readAccept remains a one-argument
+workspace callback forwarding readOnlyRefresh:true. Source/action/source-retired
+VIEW exact-outcome logic and role/history semantics are unchanged by this patch.
+No complete resume-hook, bootstrap, field-producer or resource cutover is claimed.
+
+Actual tests and review
+Original actual-controller source counterexample2 PASS/3 FAIL248.9571 ms became
+5 PASS211.0284 ms after bounded repair: workspace switch, same-ID actor change,
+same-actor new session versus ordinary native refresh, genuine current-navigation
+parent, and genuine PRIVATE working parent. Tests compose original publication
+controller/transport/governor/API decoder and server-produced shape headers;
+Response transport is controlled, not a live server/browser/GPU claim.
+
+Independent sixth test uses the same original controller and genuine prepared
+native token. A thin scheduling wrapper replaces the actual auth session between
+preparation and original token.commit; it never fabricates a capability or false
+commit result. Original commit genuinely returnsfalse; both new support readers
+returnnull. The NEW same-ID reset leaves existing private view/range/selection/
+unresolved/browse references unchanged, so failed publication supplies no reset
+authority. All six PASS198.2233 ms,0 FAIL/skip/cancel/todo; original governor-zero
+teardown assertion remains. This was an added negative coverage proof, not a new
+product defect or additional production fix.
+
+Precise limits and next journey
+This is NOT proof that generic accept is atomic on failed publication: preexisting
+workRef/setWork and other accept-side behavior can still run, and the separate
+new-workspace legacy reset branch is not the same-ID guarded branch. Do not turn
+the sixth test into a blanket failed-accept no-op/privacy or physical cleanup
+claim. Genuine browser actor/session replacement and independent workspace switch
+with private pose/range/selection must still be judged in original MainApp; no
+matching native campaign is claimed here. The supported-parent union is proved
+only for actual constructed cases, not arbitrary imported DTOs or every origin.
+Full1748152 PASS122148.1109 ms predates this transport change, so it does not accept
+the new branch. Source/bootstrap admission debt, exact held aliases and renderer
+cleanup, resume producer and all original physical/device/AT/human gates remain
+OPEN where not independently evidenced. Classic layout and all commands remain.
