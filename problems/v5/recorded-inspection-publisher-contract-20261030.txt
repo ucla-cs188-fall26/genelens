@@ -94,3 +94,9 @@ Actual two-case parent RED 0P2F2068ms -> 2PASS574.7522ms after insertion policy
 token and real panel commit/unmount ACK. Final 53PASS1315.5938ms includes the two
 original fixture files (their scientific source/intent guards retained). See
 V5.123 for precise remaining App/scene/export/physical scope; App is unactivated.
+
+FOLLOWUP - PRESENTED PANEL POLICY CLEANUP (V5.129)
+Actual manifestless-parent early ACK RED 0P1F544.3485ms. Layout presentation mark,
+never-presented-only policy cleanup and exact Symbol consumer cohort retain real
+subtree ownership. Final three-file cohort55PASS1540.4172ms. See V5.129; no real
+App/scene activation or browser physical-cleanup claim follows.

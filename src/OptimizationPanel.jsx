@@ -116,8 +116,8 @@ export default function OptimizationPanel({
   const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
   const currentInspection=ownedInspectionRequired?admittedInspection:ownedInspection;
   useLayoutEffect(()=>{if(inspectionValue.current!==currentInspection){inspectionValue.current=currentInspection;inspectionReceipt.current=currentInspection?workspaceFieldStore.receipt(inspectionEntry):null;}},[currentInspection,inspectionEntry]);
-  useEffect(()=>{recordedInspection?.acknowledgePanelRender(dispatchOwner,inspectionEntry,currentInspection);},[recordedInspection,dispatchOwner,inspectionEntry,currentInspection]);
-  useEffect(()=>()=>recordedInspection?.acknowledgePanelUnmount(dispatchOwner,inspectionEntry),[recordedInspection,dispatchOwner,inspectionEntry]);
+  useEffect(()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelRender(dispatchOwner,inspectionEntry,currentInspection,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry,currentInspection]);
+  useEffect(()=>()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelUnmount(dispatchOwner,inspectionEntry,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry]);
   function acceptAdmitted(committed){const accepted=!!committed&&ownsDispatch()&&workspaceFieldStore.receiptCurrent(committed.receipt);if(accepted){inspectionReceipt.current=committed.receipt;inspectionValue.current=workspaceFieldStore.value(inspectionEntry);}return accepted;}
   function recordedSourceIntent(source){
     const context=historyIntent.capture();if(!recordedInspection?.ownsWorkspaceSource(source))throw Object.assign(Error('Original recorded source is unavailable.'),{name:'UnpreparableInputError'});const id=source?.id,genome=source?.state?.genome,chrom=source?.state?.chrom,start=source?.state?.start,sequence=source?.state?.sequence,revision=source?.state?.sequenceRevision?.id;

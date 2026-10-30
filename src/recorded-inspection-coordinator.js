@@ -5,7 +5,7 @@ import {workspaceFieldStore as store} from './workspace-field-owner.js';
 // full output. This has no compute busy/cancel state and changes no UI layout.
 export function createRecordedInspectionCoordinator({publisher,entry,owner,isCurrent,onStatus=()=>{},readOnly=false}={}){
  if(!isOwnedRecordedInspectionPublisher(publisher)||!entry||!owner||!Object.isFrozen(owner)||typeof isCurrent!=='function'||typeof onStatus!=='function')throw TypeError('Exact prepared publisher, panel entry and immutable dispatch owner required.');
- const ownedSessions=new WeakSet();let closed=false,pending=null;
+ const ownedSessions=new WeakSet(),consumerOwner=Symbol('recorded-panel-consumer');let closed=false,pending=null;
  const current=intent=>{if(closed||pending!==intent||intent.controller.signal.aborted)return false;let allowed=false;try{allowed=isCurrent()===true&&!closed&&publisher.isCurrent();}catch{}return allowed&&!closed&&pending===intent&&!intent.controller.signal.aborted;};
  const notify=status=>{try{onStatus(Object.freeze(status));}catch{/* Status observers cannot acquire source or undo a coherent publication. */}};
  function cancelPending(announce=true){const previous=pending;pending=null;if(previous)previous.controller.abort();if(announce&&previous&&!closed)notify({phase:'idle'});}
@@ -15,7 +15,7 @@ export function createRecordedInspectionCoordinator({publisher,entry,owner,isCur
   try{
    // Start exact native/private source capture BEFORE any wait/status observer.
    // Every public route is a dedicated typed constructor, not a DTO callback.
-   const preparation=publisher[route](...args,{owner,isCurrent:()=>current(intent)&&requestCurrent()===true,signal:intent.controller.signal,readOnly});args=null;preparation.catch(()=>{});
+   const preparation=publisher[route](...args,{owner,isCurrent:()=>current(intent)&&requestCurrent()===true,signal:intent.controller.signal,consumerOwner,readOnly});args=null;preparation.catch(()=>{});
    notify({phase:'waiting'});prepared=await preparation;
    if(!current(intent)||requestCurrent()!==true){prepared.cancel();return null;}
    const committed=prepared.commit(entry,receipt);
@@ -26,7 +26,7 @@ export function createRecordedInspectionCoordinator({publisher,entry,owner,isCur
   }catch(error){prepared?.cancel();if(current(intent))notify({phase:error?.name==='AbortError'?'idle':'refused',reason:error?.name==='AbortError'?undefined:error.message});return null;
   }finally{requestCurrent=null;if(pending===intent)pending=null;}
  }
- return Object.freeze({
+ return Object.freeze({consumerOwner,
   openSaved:(row,source,requestCurrent)=>open('prepareSaved',[row,source],requestCurrent),
   openHistory:(source,historyIndex,index,requestCurrent)=>open('prepareHistory',[source,historyIndex,index],requestCurrent),
   openRecovered:(runId,requestCurrent)=>open('prepareRecovered',[runId],requestCurrent),

@@ -1,0 +1,46 @@
+V5.129 PROPOSAL: actual presented-panel cleanup and exact consumer cohorts
+2026-10-30. Additive evidence only. Original V5 specification/menu audit, all
+26 families, 18 modes and AC01-25 remain authoritative, subject to the user's
+explicit classic-chrome restoration. No new resource cap or scientific scope.
+
+Original obligations
+S15 original outputs/Return; OWNER01 exact lifetime/ABA; LOAD05 protected originals;
+LOAD12 backing/consumer accounting; LOAD13 cancellation/cleanup. Original source,
+role, output, artifact, model, performance, physical and AT gates stay required.
+
+Actual confirmed failure
+A full actual Research parent was mounted with an authentic native manifestless
+Saved result, original publication controller/governor and real field store.
+Changing its live typed publisher left the old readonly panel visible until the
+old coordinator's passive clear triggered the next render. The old policy's broad
+panel ACK nevertheless released that PRESENTED lease during passive cleanup,
+before its actual subtree's own cleanup. An observer ran after real production
+effect cleanup, without changing its execution/order or scientific data. The
+readonly result was still present while its lease was already released:
+0 PASS / 1 FAIL, 544.3485 ms (presented-policy-ack-red.log).
+
+This confirms a presented-lease early-ACK bug. It does not claim the separate
+hypothesis that React allowed a reused publisher A->B->A new lease to be wiped
+before old passive effects; exact insertion-policy tests already fence stale
+commands. The related reentry risk is conservatively fenced by exact cohorts.
+
+Bounded fix
+The real panel renderer marks presentation in layout after an actual committed
+view. Presented leases are acknowledged only by their own actual passive subtree
+cleanup. Policy/unmount cleanup acknowledges NEVER-presented consumers only.
+Each real coordinator mints one primitive unique Symbol consumer identity under
+its already admitted publisher control lifetime. Requests and panel ACKs bind that
+exact identity as well as the original dispatch owner and exact entry. It carries
+no graph, source permission or DTO registration. A stale canonical snapshot cannot
+ACK a newer displayed panel. App, scene, snapshot and export consumers stay
+independent and are not released by panel ACK. Private preparation/raw/IME owners,
+full result JSX and original export packets remain unchanged.
+
+Evidence and limits
+The confirmed parent case passes with exact native-cohort tests; final combined
+publisher/actual-parent and original two scientific intent/invocation fixture files
+pass 55 cases in 1540.4172 ms. Main App/GenomeScene, navigation, focus handlers,
+scientific adapters, policy caps and defaults are untouched by this packet.
+This is controlled React/native-source evidence, not browser heap/GL/GPU cleanup,
+MainApp/Canvas integration, full loading/performance closure or completion of the
+remaining App/live/browsing/history/private-current/export admission work.
