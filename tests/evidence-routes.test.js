@@ -6,8 +6,9 @@ import {mkdtemp,mkdir,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {createStartupPhaseObservation} from './helpers/startup-phase-observation.js';
 
-test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coordinates', {timeout:20000}, async()=>{
+test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coordinates', {timeout:20000}, async t=>{
  const directory=await mkdtemp(path.join(os.tmpdir(),'biolens-evidence-route-'));
  await mkdir(path.join(directory,'cache'));
  const seed=async(endpoint,params,value)=>{
@@ -25,12 +26,13 @@ test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coor
  await seed('list/schema',{genome:'hg38',track:'assay',hubUrl},{columns:[{name:'value',description:'Unit unspecified'}]});
  await seed('getData/track',{genome:'hg38',track:'assay',hubUrl,chrom:'chr1',start:0,end:10000000,maxItemsOutput:5000},{assay:[{start:0,end:1,value:0}]});
  const port=5400+Math.floor(Math.random()*700),base=`http://127.0.0.1:${port}/api`;
- const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),BIOLENS_DATA:directory},stdio:'pipe'});
- let logs='';child.stderr.on('data',chunk=>logs+=chunk);
+ const observation=createStartupPhaseObservation({enabled:process.env.BIOLENS_STARTUP_FIXTURE_OBSERVATION==='1',fixtureId:'evidence',write:line=>t.diagnostic(line)}),environment={...process.env,PORT:String(port),BIOLENS_DATA:directory};observation?.spawn();
+ const child=spawn(process.execPath,['server/index.js'],{env:observation?observation.environment(environment):environment,stdio:'pipe'});observation?.attach(child);
+ let logs='';child.stderr.on('data',chunk=>{if(observation)observation.stderr(chunk);else logs+=chunk;});
  try {
   let ready=false;
-  for(let i=0;i<80;i++){if(child.exitCode!==null)throw new Error(logs);try{if((await fetch(base+'/health',{signal:AbortSignal.timeout(300)})).ok){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,50));}
-  assert.ok(ready,'server starts');
+  for(let i=0;i<80;i++){if(child.exitCode!==null)throw new Error(observation?'Observed evidence server exited; see phase observation.':logs);try{observation?.healthAttempt();if((await fetch(base+'/health',{signal:AbortSignal.timeout(300)})).ok){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,50));}
+  observation?.readiness(ready);assert.ok(ready,'server starts');
   const query='/track?genome=hg38&chrom=chr1&id=testSignal&start=0&end=10000000';
   const response=await fetch(base+query);assert.equal(response.status,200);
   const data=await response.json();assert.deepEqual(data.features.map(feature=>feature.value),[0,-3]);assert.equal(data.completeness.complete,true);
@@ -69,5 +71,5 @@ test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coor
   assert.equal(work.state.tracks.length,2);assert.equal(work.state.tracks.find(t=>t.id===added.id).sample,'explicit display sample');assert.equal(work.state.tracks.find(t=>t.id===added.id).pinned,true);assert.deepEqual(work.state.tracks.find(t=>t.id===added.id).scaleLock,[-2,5]);
   assert.equal((await event('track',{catalogSelection:true,id:'testSignal',catalogId:'testSignal',assembly:'hg38'})).status,400);
   assert.equal((await event('removeTrack',{id:added.id})).status,200);assert.deepEqual(work.state.tracks,[old]);
- } finally {if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}}
+ } finally {try{if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}}finally{observation?.finish();}}
 });

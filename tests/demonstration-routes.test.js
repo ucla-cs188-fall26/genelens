@@ -5,12 +5,12 @@ import {once} from 'node:events';
 import {mkdtemp,rm,readdir} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {createDemoStartupObservation} from './helpers/demo-startup-observation.js';
+import {createStartupPhaseObservation} from './helpers/startup-phase-observation.js';
 test('public demo and trusted load use bundled data and reject client replacements',async t=>{
  const directory=await mkdtemp(path.join(os.tmpdir(),'biolens-demo-route-'));
- const observation=createDemoStartupObservation({enabled:process.env.BIOLENS_DEMO_STARTUP_OBSERVATION==='1',write:line=>t.diagnostic(line)}),environment={...process.env,HOST:'127.0.0.1',PORT:'0',BIOLENS_DATA:directory};observation?.spawn();
+ const observation=createStartupPhaseObservation({enabled:process.env.BIOLENS_STARTUP_FIXTURE_OBSERVATION==='1',fixtureId:'demo',write:line=>t.diagnostic(line)}),environment={...process.env,HOST:'127.0.0.1',PORT:'0',BIOLENS_DATA:directory};observation?.spawn();
  const child=spawn(process.execPath,['server/index.js'],{env:observation?observation.environment(environment):environment,stdio:'pipe'});observation?.attach(child);
- let logs='',stdout='',base=null;child.stderr.on('data',chunk=>{if(observation)observation.stderr(chunk);else logs+=chunk;});child.stdout.on('data',chunk=>{observation?.stdout();stdout=(stdout+chunk).slice(-8192);const match=stdout.match(/BioLens server listening on http:\/\/127\.0\.0\.1:(\d+)/);if(match)base=`http://127.0.0.1:${match[1]}/api`;});
+ let logs='',stdout='',base=null;child.stderr.on('data',chunk=>{if(observation)observation.stderr(chunk);else logs+=chunk;});child.stdout.on('data',chunk=>{stdout=(stdout+chunk).slice(-8192);const match=stdout.match(/BioLens server listening on http:\/\/127\.0\.0\.1:(\d+)/);if(match)base=`http://127.0.0.1:${match[1]}/api`;});
  t.after(async()=>{try{if(child.exitCode===null){const exited=once(child,'exit');child.kill();await exited;}await rm(directory,{recursive:true,force:true});}finally{observation?.finish();}});
  let ready=false;
  for(let n=0;n<100;n++){try{if(base){observation?.healthAttempt();ready=(await fetch(base+'/health')).ok;}}catch{}if(ready)break;await new Promise(resolve=>setTimeout(resolve,50));}
