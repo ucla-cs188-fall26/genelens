@@ -1,0 +1,102 @@
+BioLens V5.142 - stable viewport feedback; native completion pending
+2026-10-30
+
+Explicit visual composition override
+The user's later request to restore the earlier Studio/Immersive interface takes
+precedence over original AC01's minimal composition/three persistent primary
+controls and its associated old minimal-chrome visual budget. Preserve the classic
+brand/direct menubar, direct Studio/Immersive choices, header actions, modebar and
+existing viewport tools. This is an explicit user override, not a silent scope
+waiver and not permission to reintroduce a redesign to satisfy the old AC01 text.
+Original26 families,18 modes,AC02-25, all applicable functional requirements and
+science/source/roles/resource/performance/device/AT/human gates remain unchanged.
+No full original AC01 minimal-composition/visual-budget acceptance is claimed.
+
+Actual visible defect and original evidence
+TranscriptContextFallback rendered a normal-flow aside directly before app-body.
+Actual real-server gene pan kept camera matrices constant but source pending/ready
+made the report disappear/reappear, moving Canvas bounds by the banner height.
+Root realA Immersive samples:Y244.1875/H707.8125 ->Y82/H870 ->back, pose unchanged.
+The genuine VIEW ACK/bodyhash and six actual track events distinguish this from
+a mocked workspace body or an inferred camera-math regression.
+
+Independent actual source disappearance/restoration browser regression:
+v5-transcript-viewport-toggle-native-20261030-b/report.json,
+0PASS2FAIL5561.536ms. Genuine server overlay off/on changes actual transcript
+preparation/report availability; measured Canvas bounds move184.984375px Studio,
+138.796875px Immersive. Original.5px bounds gate is retained. Initial author A used
+a non-crowded viewport with no fallback and failed its setup precondition; this is
+not product RED. Corrected B uses actual crowded300x700 viewport and proves it.
+
+Bounded presentation repair
+Source d91e2488 (root1531) plus Root-owned sceneElement prop:
+- Portal into the actual existing sceneElement.current DOM host. Resolve refs after
+  layout and passive commit, including a later-sibling first mount; no DOM query,
+  new Canvas, world-space position or camera/geometry mutation.
+- A default-collapsed44px Transcript context summary retains original status,
+  chooser, source/help details and exact authority/inspection behavior. The panel
+  scrolls within bounded viewport space. Held chooser rejects replaced/disconnected
+  host; original source membership, actor/scope and ordinary/Ctrl inspection remain.
+- Expanded panel z15 sits above viewport chrome, below Inspector and tool panels.
+  Help accurately says separate panel rather than outside the 3D viewport.
+Actual original transcript/parts/authority/ABA/wheel plus new late-host cohort:
+21PASS2751.3266ms. Controlled portal DOM boundary, not native geometry proof.
+
+Residual feedback row discovered by actual browser
+v5-transcript-portal-classic-native-20261030-c/report.json:
+4PASS2FAIL15245.727ms. Classic/motif4 pass; geometry2 still fail. Transcript banner
+flow is removed, but genuine SavedWorkspaceReadStatus reading/error rows still
+move Canvas by46.1875px. A Workspace source publication retired error is handled
+separately by the source reader owner. Do not hide genuine errors or call C green.
+
+Followup7f430420 (rootfb256 and Root-owned actual-workspace sceneElement prop):
+Saved read status uses the same actual viewport host, with fixed external fallback
+when no host exists. Early App return keeps full genuine error/Retry visible.
+Full text, status-versus-alert role, disabled reading Retry and original callback
+remain; held Retry cannot adopt a replacement host/status or survive unmount.
+Feedback never autofocuses or changes camera. New portal markup owns pointer/wheel
+input; this does not change the GET-only source/actor/request guards.
+Original saved-read/request/restore-preview, fallback and new status cohort:
+18PASS1703.9042ms. The manual source loader changes only react-dom resolution;
+original503/field identity/GET-only Retry assertions remain. Pure early status
+rendering remains compatible. No scientific/data/source-eligibility mutation.
+
+Native final bounds/chooser/reading/error proof remains PENDING. No full repair,
+all viewport/role/theme/AT/human, physical source backing or overall V5 completion
+is claimed until the actual final evidence is appended. Source cancellation and
+physical ownership corrections remain distinct from presentation placement.
+
+Parent-host and persistent error layering followthrough (native still PENDING)
+D:v5-transcript-status-portals-native-20261030-d,0PASS2FAIL245074ms under original
+120s case deadlines. Expanded chooser existed, but statusz38 obscured the moving
+summary so Close click never reached geometry assertions. This is an authentic
+control-occlusion failure, NOT a new camera-math result or a passing bounds case.
+The scene's isolation:isolate prevented all child z-index values from outranking
+its sibling viewport toolbar/window presets; raising Canvas itself is not a fix.
+
+Sourcee10a60dc and test-only9e4cfed9:
+- Portal into exact sceneElement.current.parentElement, not inside scene isolation.
+  Validate original scene/parent membership and connectivity, without DOM search.
+- Transparent pointer-none/z-auto placement layer uses real scene/parent rectangles,
+  parent borders/scroll and exact width/height. No guessed44px offset. The notices
+  alone own pointer input; the entire Canvas is never lifted above its controls.
+- Observe scene/parent resize. Scene identity key retires old DOM chooser even if
+  parent is reused; ordinary size changes retain existing source/UI ownership.
+- Saved status basez10 is above viewportchrome8; active Transcriptz15 is above it;
+  Inspector20/tools30 keep precedence. Explicit status focus may raise it to38.
+  No autofocus, hidden error, truncated source text or altered Retry request.
+Actual original saved-reader/request/restore-preview and presentation cohort:
+18PASS354.924ms; strengthened exact15px/44px parent-offset and same-parent scene
+replacement/source-guard proof gives19PASS403.0864ms. Controlled DOM geometry and
+portal boundary, not native browser/heap/physical-resource acceptance.
+Root separately retained genuine source-abort/scientific-continuity corrections.
+Neither a cancellation fix nor harmless source reuse substitutes for real report
+absence/restoration and persistent503/Retry presentation geometry proof.
+
+Planned native completion retains original held-pan thresholds, all four Canvas
+bounds within original.5px, genuine report absence/ready, explicit chooser->Inspector
+without camera movement, controlled GET503 with full error and actual server200
+Retry, classic two-layout/sameCanvas proof and genuine local Worker motif behavior.
+Final terminal results and independently reviewed PNGs must be appended; none of
+these planned outcomes is claimed passing here. All original scope and explicit
+classic-over-minimal-AC01 user override above remain in force.
