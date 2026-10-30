@@ -164,7 +164,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!==type||type==='selection'&&!!request.payload?.kind&&!['interval','boundary','interval-set'].includes(request.payload.kind)||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
   const current=()=>recordCurrent(parent)&&isCurrent()===true&&recordCurrent(parent);
   const cap=await beginRead({workspaceId:workspace.id,isCurrent:current,signal,readFollowing,fromRevision:workspace.revision}),context=contexts.get(cap);if(!current()){api.finishRead(cap);throw abort();}
-  parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true,fullWorkspace:ownedWorkspaceActionProtocol(type)?.mode==='workspace'};context.parentSignal=parent.retirement.signal;context.parentRetire=()=>{if(!context.gapOpaque&&context.record?.committed!==true)context.controller.abort();};context.parentSignal.addEventListener('abort',context.parentRetire,{once:true});if(context.parentSignal.aborted)context.parentRetire();return cap;
+  parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true,fullWorkspace:ownedWorkspaceActionProtocol(type)?.mode==='workspace'};context.parentSignal=parent.retirement.signal;context.parentRetire=()=>{if(!context.gapOpaque&&context.record?.committed!==true)context.controller.abort(abort());};context.parentSignal.addEventListener('abort',context.parentRetire,{once:true});if(context.parentSignal.aborted)context.parentRetire();return cap;
  }
  async function beginLoadAction({workspace,request,isCurrent,signal,readFollowing}={}){
   const generation=loadRef.current,revision=workspace?.revision;if(workspace!==workRef.current||!workspaceHasMember(workspace,actorId)||workspace.owner!==actorId&&workspace.roles?.[actorId]==='viewer'||request?.type!=='load'||request.compact!==true||typeof request.id!=='string'||!Number.isSafeInteger(revision)||revision<0||typeof isCurrent!=='function')throw unavailable();
@@ -533,6 +533,44 @@ export function readOwnedWorkspacePublication(workspace,scope){
 }
 
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
+
+// Confirmation only: no DTO registration or returned event/body alias. The
+// original issuer supplies its JSON request; actual native membership, original
+// session scope and a separately held current head are mandatory independently.
+export async function confirmOwnedWorkspaceViewOutcome(workspace,scope,request,{isCurrent}={}){
+ const record=sources.get(workspace);
+ if(!record||record.owner.scope!==scope||!recordCurrent(record)||request?.type!=='view'||typeof request.id!=='string'||typeof isCurrent!=='function')return false;
+ const descriptor=readOwnedWorkspacePublication(workspace,scope);if(!descriptor)return false;
+ let held,ticket,steps=0;
+ const check=()=>{actionEnvironment();if(!held?.isCurrent()||held.workspace!==workspace||!isCurrent())throw abort();};
+ try{
+  held=await descriptor.acquire();check();const owner=record.owner,shape=held.counts,K=sum(shape.totalOwnKeys,16),U=shape.totalOwnKeyUnits,F=sum(shape.maxDepth,4);
+  // Same census-based temporary-frame accounting as native idempotent ACK
+  // comparison. No stringify of a whole original payload or retained copy.
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(128*K),integer(2*U),integer(128*F),2048),retainedBytes:0,rowSlots:sum(integer(4*K),integer(4*F),32),keySlots:sum(integer(2*K),16)}});
+  evictCachesForCapacity(ticket,owner);await wait(ticket.ready,held.retirementSignal);check();
+  const step=async()=>{if(++steps<owner.workQuantum)return;steps=0;await wait(owner.schedule(freeze({phase:'native-confirmed-view-outcome'})),held.retirementSignal);check();};
+  const events=own(workspace,'events')?.value;if(!arrayIsArray(events))return false;let matched=null;
+  for(const event of events){check();if(own(event??{},'id')?.value===request.id){if(matched)return false;matched=event;}await step();}
+  if(!matched||own(matched,'type')?.value!=='view'||own(matched,'userId')?.value!==scope.actorId)return false;
+  const frames=[{left:own(matched,'payload')?.value,right:request.payload}];
+  while(frames.length){check();const {left,right}=frames.pop();if(left===right)continue;
+   if(left===null||right===null||typeof left!=='object'||typeof right!=='object'||arrayIsArray(left)!==arrayIsArray(right))return false;
+   if(arrayIsArray(left)){
+    if(left.length!==right.length)return false;
+    for(let index=0;index<left.length;index++){check();const a=own(left,String(index)),b=own(right,String(index));if(!a||!b||!Object.hasOwn(a,'value')||!Object.hasOwn(b,'value'))return false;if(a.value!==b.value)frames.push({left:a.value,right:b.value});await step();}
+   }else{
+    const keys=ownKeys(left);let count=0,visited=0;
+    // The issuer request is already JSON. Enumerate without allocating an
+    // unbounded second own-key array from a mismatching candidate object.
+    for(const key in right){if(++visited>shape.maxOwnStringKeys)return false;if(Object.hasOwn(right,key)&&++count>keys.length)return false;await step();}
+    if(count!==keys.length)return false;
+    for(const key of keys){check();const a=own(left,key),b=own(right,key);if(!a||!b||!Object.hasOwn(a,'value')||!Object.hasOwn(b,'value'))return false;if(a.value!==b.value)frames.push({left:a.value,right:b.value});await step();}
+   }
+  }
+  check();return true;
+ }catch{return false;}finally{finish(ticket);held?.release();}
+}
 // Exact canonical state only. Original historical purpose acquisition keeps its
 // broader immutable-source lifetime; this descriptor independently fences the
 // live head used by applicability/geometry producers.

@@ -4,7 +4,7 @@ import {workspacePublicationConflictResolutionTransport,workspacePublicationLega
 export async function api(url, body, options = {}) {
   const publication=Object.getOwnPropertyDescriptor(options,'workspacePublication')?.value;
   const sourceSignal=publication===undefined?null:workspacePublicationSignal(publication),transport=sourceSignal?new AbortController():null;
-  const abortHeaders=()=>transport.abort();
+  const abortHeaders=()=>transport.abort(sourceSignal.aborted?sourceSignal.reason:options.signal?.reason);
   if(transport){sourceSignal.addEventListener('abort',abortHeaders);options.signal?.addEventListener('abort',abortHeaders);if(sourceSignal.aborted||options.signal?.aborted)abortHeaders();}
   let r;
   try{if(publication!==undefined)beginWorkspacePublicationTransport(publication,{url,body});r = await fetch("/api" + url, {
