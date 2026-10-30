@@ -47,15 +47,15 @@ export async function prepareOwnedRecordedGeometrySlot(initial,session,display,{
  }
  let seed;
  try{
-  seed=await makeRecord(initial,display);if(!ownerCurrent()||seed.phase!=='prepared'||!seed.root?.isCurrent())throw abort();
+  if(!ownerCurrent())throw abort();seed=await makeRecord(initial,display);if(!ownerCurrent()||seed.phase!=='prepared'||!seed.root?.isCurrent())throw abort();
   const api=freeze({
-   subscribe(listener){if(typeof listener!=='function')throw TypeError('Geometry subscriber required.');listeners.add(listener);return()=>listeners.delete(listener);},
+   subscribe(listener){if(typeof listener!=='function')throw TypeError('Geometry subscriber required.');if(closed)return()=>{};listeners.add(listener);return()=>listeners.delete(listener);},
    snapshot(){return active?.phase==='published'&&ownerCurrent()&&active.root?.isCurrent()?active.receipt:null;},
    read(receipt){const record=records.get(receipt);return record===active&&record?.phase==='published'&&ownerCurrent()&&record.root?.isCurrent()?record.view:null;},
    publish(){if(published||!ownerCurrent()||seed.phase!=='prepared'||!seed.root?.isCurrent())return false;published=true;seed.phase='published';active=seed;notify();return true;},
    capture(receipt,kind,consumerOwner){if(!['app','scene'].includes(kind)||typeof consumerOwner!=='symbol')throw TypeError('Exact geometry surface and consumer identity required.');const record=records.get(receipt),slot=record?.slots[kind];if(record!==active||record?.phase!=='published'||!ownerCurrent()||!slot.hold?.isCurrent())return null;if(slot.status==='presented')return slot.owner===consumerOwner?slot.lease:null;if(slot.status!=='unclaimed')return null;slot.owner=consumerOwner;slot.status='presented';return slot.lease;},
-   acknowledge(receipt,kind){if(!['app','scene'].includes(kind))throw TypeError('Exact geometry surface required.');for(const record of records.values())if(record.receipt!==receipt&&record.phase!=='prepared')clear(record,kind);},
-   acknowledgeUnmount(kind){if(!['app','scene'].includes(kind))throw TypeError('Exact geometry surface required.');for(const record of records.values())if(record.phase!=='prepared')clear(record,kind);},
+   acknowledge(receipt,kind){if(!['app','scene'].includes(kind))throw TypeError('Exact geometry surface required.');const latest=active?.phase==='published'&&ownerCurrent()&&active.root?.isCurrent()?active.receipt:null;if(receipt!==latest)return false;for(const record of records.values())if(record.receipt!==receipt&&record.phase!=='prepared')clear(record,kind);return true;},
+   acknowledgeUnmount(kind){if(!['app','scene'].includes(kind))throw TypeError('Exact geometry surface required.');if(!closed)return false;for(const record of records.values())if(record.phase!=='prepared')clear(record,kind);return true;},
    async refresh(value,token,{signal:refreshSignal}={}){
     if(refreshSignal!==undefined&&!(refreshSignal instanceof AbortSignal))throw TypeError('Geometry refresh cancellation required.');
     if(!published||!ownerCurrent()||value!==session)throw unavailable();
