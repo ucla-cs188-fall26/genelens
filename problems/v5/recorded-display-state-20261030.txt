@@ -21,3 +21,10 @@ New cases:
 10 Copied scopes, raw projected state and copied workspace cannot acquire display backing.
 
 No native UI/rendering/heap/DOM/GPU/performance-completion claim. Proposal127 explicitly preserves pending local navigation/resume intent paths and original V5 gates.
+
+Resume followup source0f5ce544:
+Actual frozen predecessor source fc0fb737 +7newresume cases:10PASS7FAIL646.4642ms, absent resume export. Candidate source restored byte-exact after observation.
+Expanded tests21PASS463.8319ms. Related same3filecohort40PASS1059.1192ms (display21+original live15+originalPRIVATEhistory4).
+Added exact storage key and full unknown/escaped text preservation, parser observes actual admitted transient before execution, missing/invalid/falsy/SecurityError original fallback, no caller key/DTO authority, root+child full backing lifetime, newer original actor browse policy, absent-vs-explicit-null location, and queued payload abort with zero parse and exact refund.
+The queue test initially blocked the source wrapper before native text acquisition, so its expected key assertion failed. Fixture cleanup and blocker placement corrected; no production fix made for that failure. Current placement blocks at exact getItem boundary after source capture and before parse/output.
+No native UI/browser/storage access, recoverResumeTarget funding, navigation activation, broad performance or heap claim. Original native getItem remains an explicitly indivisible source acquisition.
