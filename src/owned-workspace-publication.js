@@ -480,15 +480,16 @@ async function neutralNativeTranscriptEvent(event,state,step){
  return true;
 }
 async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
- const prior=owner.current;
+ let prior=owner.current;
  if(!prior||!privateCurrentNavigationBody(prior)||prior.workspace.id!==workspace.id||prior.generation!==owner.loadRef.current)return Symbol('native-transcript-source');
- const before=prior.workspace.events,after=workspace.events,revision=prior.workspace.revision;
+ let before=prior.workspace.events,after=workspace.events;const revision=prior.workspace.revision;
  if(!arrayIsArray(before)||!arrayIsArray(after)||before.length!==revision||after.length!==workspace.revision||after.length<=before.length)return Symbol('native-transcript-source');
  prior.references++;let steps=0,ticket;const stop=new AbortController(),retire=()=>stop.abort();signal.addEventListener('abort',retire,{once:true});prior.retirement.signal.addEventListener('abort',retire,{once:true});
  const current=()=>{check();if(stop.signal.aborted||owner.current!==prior||!privateCurrentNavigationBody(prior))throw abort();};
  const step=async()=>{current();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-transcript-prefix'})),stop.signal);current();}};
  try{
-  current();const K=sum(prior.shape.totalOwnKeys,shape.totalOwnKeys,32),U=sum(prior.shape.totalOwnKeyUnits,shape.totalOwnKeyUnits),H=sum(prior.shape.maxDepth,shape.maxDepth,4);
+  current();for(let index=before.length;index<after.length;index++){await step();if(!await neutralNativeTranscriptEvent(after[index],prior.workspace.state,step))return Symbol('native-transcript-source');}
+  const K=sum(prior.shape.totalOwnKeys,shape.totalOwnKeys,32),U=sum(prior.shape.totalOwnKeyUnits,shape.totalOwnKeyUnits),H=sum(prior.shape.maxDepth,shape.maxDepth,4);
   // Full old/new unknown-key lists and comparison stack are admitted BEFORE
   // any enumeration. Both immutable parents already have physical backing.
   ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(64*K),integer(2*U),integer(128*H)),retainedBytes:0,rowSlots:sum(integer(2*K),integer(4*H)),keySlots:K}});
@@ -501,16 +502,17 @@ async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
   if(!await equal(prior.workspace.initial,workspace.initial))return Symbol('native-transcript-source');
   for(let index=0;index<after.length;index++){await step();const event=after[index];if(!event||event.revision!==index+1||typeof event.id!=='string')return Symbol('native-transcript-source');
    if(index<before.length){if(!await equal(before[index],event))return Symbol('native-transcript-source');}
-   else if(!await neutralNativeTranscriptEvent(event,prior.workspace.state,step))return Symbol('native-transcript-source');
+   
   }return prior.transcriptLineage;
- }finally{signal.removeEventListener('abort',retire);prior.retirement.signal.removeEventListener('abort',retire);finish(ticket);owner.drop(prior);}
+ }finally{signal.removeEventListener('abort',retire);prior.retirement.signal.removeEventListener('abort',retire);const held=prior;before=null;after=null;workspace=null;prior=null;finish(ticket);owner.drop(held);}
 }
 export function readOwnedWorkspaceTranscriptSource(workspace,scope){
  const record=sources.get(workspace);workspace=null;
  if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!(recordCurrent(record)||privateWorkingRecordCurrent(record)))return null;
+ if(!record.transcriptLineage)return readOwnedWorkspacePublication(record.workspace,scope);
  const owner=record.owner,lineage=record.transcriptLineage,generation=record.generation;
  const current=()=>!!lineage&&owner.current?.transcriptLineage===lineage&&owner.loadRef.current===generation&&privateCurrentNavigationBody(owner.current);
- return freeze({origin:'PRIVATE-NATIVE-TRANSCRIPT-LINEAGE',sourceQualified:false,identity:lineage,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),acquire:options=>acquireOriginalRunPurpose(record,{...options,transcriptLineage:lineage}),isCurrent:current});
+ return freeze({origin:'PRIVATE-NATIVE-TRANSCRIPT-LINEAGE',sourceQualified:false,identity:lineage,counts:record.shape,enumerationBounds:freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0}),acquire:options=>acquireOriginalRunPurpose(record,{...options,transcriptLineage:lineage},record.sourceQualified===false),isCurrent:current});
 }
 
 export function readOwnedWorkspacePublication(workspace,scope){

@@ -129,7 +129,7 @@ function originalNativePlan(workspace,projectionTracks){
  return origin.automaticMask;
 }
 export function continuesOwnedCanonicalOriginalPlan(catalogue,workspace,scope,projectionTracks){
- const record=publications.get(catalogue);if(record?.originalPlan==null||!record.current())return false;
+ const record=publications.get(catalogue);if(record?.originalPlan==null||!record.transcriptIdentity||!record.current())return false;
  const input=readOwnedWorkspaceTranscriptSource(workspace,scope);if(!input||input.identity!==record.transcriptIdentity)return false;
  const next=originalNativePlan(workspace,projectionTracks);return next!==null&&next===record.originalPlan;
 }
