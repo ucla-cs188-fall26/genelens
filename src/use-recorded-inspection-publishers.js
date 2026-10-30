@@ -24,5 +24,5 @@ export function useRecordedInspectionPublishers({owner,readWorkspace,publication
   })().catch(error=>{if(exact())callbacks.current?.onError?.(error);});
   return ()=>{controller.abort();publishers?.optimization.release();publishers?.research.release();publishers=null;};
  },[owner,geometrySlots]);
- return prepared?.owner===owner&&prepared.geometrySlots===geometrySlots?prepared.publishers:null;
+ return prepared&&prepared.owner===owner&&prepared.geometrySlots===geometrySlots?prepared.publishers:null;
 }

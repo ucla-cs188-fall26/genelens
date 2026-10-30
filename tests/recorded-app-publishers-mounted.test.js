@@ -29,6 +29,13 @@ import {useRecordedInspectionPublishers} from '../src/use-recorded-inspection-pu
 import {isOwnedRecordedInspectionPublisher} from '../src/owned-recorded-inspection-publisher.js';
 import {prepareOwnedCanonicalRecordedDisplayState} from '../src/owned-recorded-display-state.js';
 
+test('cold App publisher hook accepts an absent owner without reading workspace or exposing a cohort',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root;const observations=[];
+ function Host({owner}){const value=useRecordedInspectionPublishers({owner,readWorkspace:()=>{throw Error('An absent owner cannot read workspace payload.');},publicationOwner:null});useLayoutEffect(()=>{observations.push(value);},[value]);return React.createElement('group');}
+ try{const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Host,{})));assert.deepEqual(observations,[null]);await act(async()=>root.render(React.createElement(Host,{owner:null})));assert.deepEqual(observations,[null]);}
+ finally{if(root)await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
 test('actual publisher hook replaces an unchanged owner cohort when geometry admission policy changes',async()=>{
  const f=await fixture(),previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let root,committed;const observations=[],errors=[],displays=[],owner=Object.freeze({});
