@@ -1,0 +1,63 @@
+BioLens V5.135 additive qualification - exact current custom suggestion activation
+2026-10-30
+
+Original scope remains authoritative
+Preserve immutable original V5 experience/menu audits, all26 families,18 modes,
+AC01-25 and scientific/source/actor/role/resource/performance/device/AT/human gates.
+This bounded original search/navigation correction preserves the restored classic
+Studio/Immersive interface, source identity and existing browse event semantics.
+It does not change 3D geometry, reference naming, scientific models or deadlines.
+
+Actual counterexample
+The actual API accepts a custom working source named sample,alternate at start100
+with12bases. Existing location-preview tests intentionally support literal comma
+and colon names. Search correctly previews displayed101-106. Activating that
+actual suggestion with ArrowDown and Enter then throws Invalid browsing location
+in BOTH layouts:0 PASS2 FAIL7767.565ms. Reviewer opened both native RED PNGs.
+The query has been cleared but no destination is reached. This is activation,
+not the already-tested typing/submit preview and not inferred gene-name lookup.
+Cause: original navigate emits a legitimate browse event; original browseLocation
+applied a reference-style name regex to the exact known custom working identity.
+
+Bounded correction and limits
+browseLocation(value,workingState) accepts a literal custom contig name only when
+both domains are custom and value.chrom equals the actual nonempty string current
+workingState.chrom. Every original coordinate predicate and reference/default
+name validation remains. No supplied DTO/name establishes source authority.
+applyAction passes its original actual input state; project import validation
+passes the actual persisted state for roundtrip. Unknown/foreign custom literal
+names, reference punctuation and omitted actual-state context remain rejected.
+Normal browse history and local-viewer reducer behavior are preserved; this does
+not replace navigation with an unrelated frame-only action. Typed producers that
+already call original applyAction with genuinely held state inherit that context;
+no typed callback/App activation or source-funding completion is claimed.
+
+Actual verification
+New original reducer/validator/archive tests:RED1 PASS3 FAIL197.966ms. After fix,
+original browsing continuity/location preview plus new tests:19 PASS127.1541ms.
+Comma, colon, and an actual loaded long/spaced name preserve source identity and
+roundtrip through original validateProjectBundle and parseImport; original input
+state unchanged. Foreign/reference/unknown-name and coordinate negatives remain.
+Root independently reports its four-file49 PASS431.8001ms integration cohort.
+Fresh normal production10400c98 build:PASS40.59s,2881modules, unchanged CSS asset.
+SAME unchanged two native owner cases:2 PASS10163.852ms, zero skipped/unexpected/
+flaky. Original API read confirms exactly one accepted browse event with literal
+sample,alternate [100,106); working DNA/start/end/sequence revision/tracks/notes/
+analyses unchanged. Same Canvas DOM identity; no page errors, custom remote API,
+scientific POSTs or durable runs. Reviewer opened BOTH fresh GREEN whole-screen
+PNGs. The existing72bp browsing window behavior is retained, not redefined here.
+Archive roundtrip is actual unit evidence, not native archive upload acceptance.
+
+Original120s cases/20s expectations, one worker, zero retries, native GPU, selected
+existing Python and all four diagnostics0 remain. Controlled native source is our
+10400c98 tree, not latest typed App activation. All roles, reference navigation,
+full imported archive/resource handling, AT and overall V5 remain independent.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-custom-literal-suggestion-native-red-20261030-a/report.json and adjacent.log
+v5-custom-literal-browse-unit-red-20261030-a.log
+v5-custom-literal-browse-unit-green-20261030-a.log
+v5-custom-literal-browse-build-green-20261030-a.log
+v5-custom-literal-suggestion-native-green-20261030-a/report.json and adjacent.log
+Both native directories retain artifacts/*/literal-suggestion-navigation.png.
+Original RED remains retained; no fixture, timeout, retry or case weakening.
