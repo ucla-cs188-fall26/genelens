@@ -101,3 +101,14 @@ Root full172 atb91 is LIVE here, no terminal full result yet. Source18/root44,
 native6 and any later full outcome must stay distinct. Unknown/generic/external/
 deadline/session failure handling, other source origins and resource debt,
 physical inputs/AT/human/all26/18/global V5 gates remain independently qualified.
+
+Full172 terminal qualification (separate from native D)
+Original default full172 atb91 terminated8139PASS1FAIL/8140registered,
+134540.401ms. The sole failure is demonstration-routes.test.js public demo
+startup: its child did not reach the original100x50ms readiness observation;
+stderr logs were empty. Original deadline/concurrency/runner/diagnostics remain.
+This full run stays FAILED. No source-test failure or causal loading regression
+is established by that blank-stderr readiness failure, and no focused/native pass
+turns it into a green full receipt. Root retains exact failed run/hash and starts
+separate original default/opt-in diagnostic investigation. Native D6 positives
+and source18/root44 retain only their scoped evidence above.
