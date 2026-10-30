@@ -1,0 +1,10 @@
+Actual Main navigation queue integration, 2026-10-30
+
+Root4c89c310 through d26af560 integrate original direct-value queue, React hook, exact original-wrapper membership, pre-admitted cleanup slots, sealed producer handoff, and actual Main navigationPreview/localBrowse opaque state. Default legacy transport paths keep direct-value behavior. React queued/eager/base state contains opaque cells; actual raw consumers retain independent obligations. This does not activate the pending raw-retention frontier, geometry slots, Drawer bridges, full view writer or source certification for unsupported producers.
+
+Focused actual queues/mounted React/navigation/receiver:83 passed,714.7882ms. Main expression/actor owner/viewer navigation/classic shell:13 passed,339.6413ms. Includes StrictMode non-null seed, suspended B/urgent C replay, cleanup-failure retry, stale/future two-queue witness rejection, actor/session ABA and exact original publication guards.
+
+Fresh production build at5860712a passed33.69s. Original native GPU real-server cases:8 passed28.7s, terminalhandle95006 exit0. Both classic layouts, same connected Canvas, actual Worker motif pause/reload/resume/off/on, custom literal suggestion navigation, and original mouse/trackpad main+2D axis profiles pass without scientific mutations. No retries, deadline or threshold changes.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-main-opaque-navigation-native-20261030-a/{report.json,artifacts}.
+
+Independent native held-pan/transcript source/layout regressions remain open and are not overridden by these eight cases. Original26 families/18 modes/AC01-25/R01-R07 remain the full scope; physical heap/GPU, complete six-origin inspection, native Mac/AT and human acceptance are not certified here.
