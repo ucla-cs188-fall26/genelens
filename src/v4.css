@@ -42,6 +42,7 @@
 }
 .studio-app .window-resize { position:sticky; top:0; display:block; margin-left:auto; width:44px; min-height:44px; padding:2px; z-index:2; cursor:nwse-resize; touch-action:none; background:var(--panel,#303238); border:1px solid var(--border); }
 .studio-app .window-resize-left { margin-left:0; margin-right:auto; cursor:nesw-resize; }
+.studio-app .inspector { scroll-padding-block-start:52px; }
 .studio-app .window-resize-top { cursor:nesw-resize; }
 .studio-app .window-resize:focus-visible { outline:2px solid var(--studio-accent,#8bd6ff); outline-offset:2px; }
 .studio-app :is(.history-panel,.editor-panel,.sidebar) { box-sizing:border-box; max-width:calc(100vw - 16px); }
