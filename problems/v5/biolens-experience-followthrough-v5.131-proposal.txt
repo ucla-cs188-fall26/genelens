@@ -1,0 +1,48 @@
+BioLens V5.131 - Truthful recorded result method fallback
+2026-10-30; bounded original-header correction, no redesign or scientific change
+
+All original26 families/18 modes/AC01-25 and science/source/role/resource/performance,
+device/AT/human gates remain. Classic Studio/Immersive presentation is preserved.
+
+Actual finding and original contracts
+Root and reviewer observed historical Motif output without solver metadata labeled
+Population likelihood model in actual native screenshots. OptimizationPanel used that
+fallback for EVERY mode. Current native Motif producer explicitly supplies IUPAC
+sliding-window scan; original ancestry intentionally omits solver and really performs
+the documented reference-population likelihood calculation. Archived analysis result
+records may legitimately omit solver; absence is not authority to infer ancestry.
+
+Actual original-parent RED and minimal correction
+tests/optimizer-recorded-method-header-mounted.test.js mounts the FULL original
+OptimizationPanel and executes its original raw export callback. Corrected RED:
+2 PASS /2 FAIL477.5475ms: missing-method Motif and Assembly showed the ancestry label;
+ancestry's original fallback and an explicit supplied method were positive cases.
+An earlier0 PASS/4 FAIL542.0943ms reflected the mounted text helper's trailing-space
+measurement artifact; trimming only that measurement before production change fixed
+the oracle. It is not claimed as four product failures. Both original logs remain.
+
+62a698cf changes ONE original JSX expression: supplied result.solver is retained;
+ancestry alone keeps Population likelihood model; other missing methods display
+Solver/model not recorded. No scientific producer, model, result object, source,
+ownership, algorithm, unit or export builder changes. All four original-parent
+cases then passed470.4508ms, including exact original result/input export equality
+and preservation of whether the solver property was supplied or omitted.
+
+Actual native positive evidence
+Fresh normal controlled-base build27.73s PASS; unchanged CSS asset. Existing actual
+main historical Return cases are strengthened by de2a643f to require neutral copy
+and reject the ancestry label. Both layouts:2 PASS7426.312ms, zero skipped,
+unexpected or flaky. Original readonly state, visible Saved focus, exact same Canvas,
+raw input, no post-baseline events and zero computations remain verified. Reviewer
+opened BOTH fresh origin-return.png images: the historical Motif result visibly says
+Solver/model not recorded; surrounding classic chrome and 3D remain intact.
+This is a bounded legacy/main path proof, not latest typed App activation or all18
+native method-label cases. Physical AT and whole-V5 acceptance remain separate.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-optimizer-method-header-red-20261030-{a,b}.log
+v5-optimizer-method-header-green-20261030-a.log
+v5-recorded-method-header-native-build-20261030-a.log
+v5-recorded-method-header-native-20261030-a/report.json and artifacts
+Historical source/solver assertions remain; source pins require independent root
+review of the one header expression rather than bypassing result/export oracles.
