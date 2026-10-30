@@ -1,3 +1,4 @@
+import {useRecordedReturnFocus} from './use-recorded-return-focus.js';
 import {createRecordedInspectionCoordinator} from './recorded-inspection-coordinator.js';
 import {isOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers} from './owned-recorded-inspection-publisher.js';
 import {useOwnedRecordedPanelRenderer} from './use-owned-recorded-panel-renderer.js';
@@ -127,7 +128,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   function refuseAdmitted(error){if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status:{phase:'refused',reason:error?.message||'The original source is unavailable.'}});return false;}
   async function inspectAdmittedSaved(row,index){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{const source=readRecordedWorkspace();return acceptAdmitted(await(readOnly&&Number.isSafeInteger(replayRevision)?admittedCoordinator.openHistory(source,replayRevision,index,recordedSourceIntent(source)):admittedCoordinator.openSaved(row,source,recordedSourceIntent(source))));}catch(error){return refuseAdmitted(error);}}
   async function inspectAdmittedRecovered({runId,inspectionCurrent}){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{return acceptAdmitted(await admittedCoordinator.openRecovered(runId,inspectionCurrent));}catch(error){return refuseAdmitted(error);}}
-  function returnToDraft(){if(!ownsInspectionCommand())return;if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){clearPendingReadDraft();admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
+  const returnFocus=useRecordedReturnFocus({owner:dispatchOwner,policy:inspectionPolicy,source:state,inspection:currentInspection,isCurrent:ownsInspectionCommand,readInspection:()=>workspaceFieldStore.value(inspectionEntry),sourceCurrent:()=>{if(!recordedInspection||readOnly&&Number.isSafeInteger(replayRevision))return true;const live=readRecordedWorkspace();return recordedInspection.ownsWorkspaceSource(live)&&live?.id===workspaceId&&live.state?.genome===state.genome&&live.state?.chrom===state.chrom&&live.state?.start===state.start&&live.state?.sequence===state.sequence&&live.state?.sequenceRevision?.id===state.sequenceRevision?.id;}});
+  function returnToDraft(){if(!ownsInspectionCommand())return;if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){clearPendingReadDraft();admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;returnFocus.restore(currentInspection);}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;returnFocus.restore(currentInspection);}}
   useLayoutEffect(()=>()=>{const value=inspectionValue.current;if(value?.owner===dispatchOwner)workspaceFieldStore.releaseTransient(inspectionEntry,value);inspectionReceipt.current=null;inspectionValue.current=null;},[dispatchOwner,inspectionEntry]);
   function inspectRecorded(record){
     if(ownedInspectionRequired||!ownsInspectionCommand())return false;
@@ -349,7 +351,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           </label>
           <textarea
             readOnly={readOnly||!!currentInspection}
-            id="research-input"
+            ref={returnFocus.inputRef} id="research-input"
             className="json-editor"
             spellCheck="false"
             value={input}
@@ -575,11 +577,11 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
             <button
               key={r.id}
               disabled={ownedInspectionRequired&&!recordedInspection}
-              onClick={async() => {
-                if(!ownsInspectionCommand()||ownedInspectionRequired&&!recordedInspection)return;onInputIntent?.();
+              onClick={async(event) => {
+                if(!ownsInspectionCommand()||ownedInspectionRequired&&!recordedInspection)return;const focusInvoker=returnFocus.captureInvoker(event?.currentTarget);onInputIntent?.();
                 importJson.invalidate();
-                if(ownedInspectionRequired){await inspectAdmittedSaved(r,(state.researchRuns||[]).length-1-reverseIndex);return;}
-                if(inspectRecorded({id:r.id,kind:r.kind,input:r.input??r.manifest?.inputs,resultInput:readOnly?r.input??r.manifest?.inputs:r.manifest?.inputs??r.input,result:r.result,manifest:r.manifest}))onInspectRun?.(r.manifest||null,r.result);
+                if(ownedInspectionRequired){if(await inspectAdmittedSaved(r,(state.researchRuns||[]).length-1-reverseIndex))returnFocus.bindInvoker(focusInvoker,workspaceFieldStore.value(inspectionEntry));return;}
+                if(inspectRecorded({id:r.id,kind:r.kind,input:r.input??r.manifest?.inputs,resultInput:readOnly?r.input??r.manifest?.inputs:r.manifest?.inputs??r.input,result:r.result,manifest:r.manifest})){returnFocus.bindInvoker(focusInvoker,workspaceFieldStore.value(inspectionEntry));onInspectRun?.(r.manifest||null,r.result);}
               }}
             >
               {researchProjects.find((p) => p[0] === r.kind)?.[1]}
