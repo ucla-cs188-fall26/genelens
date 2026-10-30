@@ -584,6 +584,23 @@ export function readOwnedPrivateWorkingRun(row,workspace,scope){
   }catch(error){support.release();throw error;}
  }});
 }
+// PRIVATE immutable row from the actual current, physically owned client body
+// after only its native generation certificate retired. No ID matching, row
+// registration or renewal of native/canonical source qualification occurs.
+export function readOwnedPrivateCurrentRun(row,workspace,scope){
+ const record=sources.get(workspace);let proof=row&&typeof row==='object'?record?.nativeRuns?.get(row):null,state=workspace&&own(workspace,'state')?.value,rows=proof&&state&&own(state,proof.field)?.value;
+ if(!record||record.owner.scope!==scope||!privateCurrentNavigationBody(record)||!proof||!arrayIsArray(rows)||own(rows,String(proof.index))?.value!==row||own(row,'manifest')?.value!==proof.manifest||own(row,'result')?.value!==proof.result)return null;
+ const field=proof.field,index=proof.index,bounds=proof.counts,pointer=new WeakRef(row);row=null;workspace=null;proof=null;state=null;rows=null;
+ const member=()=>{const value=pointer.deref(),body=record.workspace,list=body&&own(body,'state')?.value?.[field],entry=value&&record.nativeRuns?.get(value);return value&&arrayIsArray(list)&&own(list,String(index))?.value===value&&entry?.field===field&&entry.index===index&&own(value,'manifest')?.value===entry.manifest&&own(value,'result')?.value===entry.result?value:null;};
+ return freeze({origin:'PRIVATE-CURRENT-WORKSPACE-RUN',sourceQualified:false,field,counts:bounds,async acquire({signal}={}){
+  let support,ticket,pin,selected=null;
+  try{support=await acquireOriginalRunPurpose(record,{signal},false,null,true);if(!support.isCurrent()||!member())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:8});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,support.retirementSignal]):support.retirementSignal);if(!support.isCurrent()||!member())throw abort();
+   selected=member();const counts=await refineRunConstructionCounts(selected,bounds,{ledger:scope.ledger,signal:signal?AbortSignal.any([signal,support.retirementSignal]):support.retirementSignal,isCurrent:()=>support?.isCurrent()===true&&!!member(),schedule:record.owner.schedule,workQuantum:record.owner.workQuantum});pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
+   let heldSupport=support,heldPin=pin,bodies={row:selected,manifest:own(selected,'manifest')?.value,result:own(selected,'result')?.value};selected=null;support=null;pin=null;
+   return freeze({origin:'PRIVATE-CURRENT-WORKSPACE-RUN',sourceQualified:false,get row(){return bodies?.row??null;},get manifest(){return bodies?bodies.manifest:null;},get result(){return bodies?bodies.result:null;},counts,retirementSignal:heldSupport.retirementSignal,isCurrent:()=>!!bodies&&heldSupport.isCurrent()&&!!member(),release(){if(!bodies)return;bodies=null;const bodyHold=heldSupport,metadataHold=heldPin;heldSupport=null;heldPin=null;metadataHold.release();bodyHold.release();}});
+  }finally{selected=null;pin?.release();support?.release();finish(ticket);}
+ }});
+}
 export function readOwnedWorkspaceRunResult(manifest,result,workspace,scope){
  const record=sources.get(workspace),row=manifest&&typeof manifest==='object'?record?.nativeRunManifests?.get(manifest):null;
  if(!row||own(row,'manifest')?.value!==manifest||own(row,'result')?.value!==result)return null;
