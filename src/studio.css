@@ -78,6 +78,12 @@
 .studio-popover > button { width: 100%; justify-content: flex-start; border: 0; background: none; padding: 8px 10px; }
 .studio-popover hr { border: 0; border-top: 1px solid #51555e; margin: 5px 0; }
 .studio-popover small { display: block; padding: 5px 10px; color: #9fa5b1; }
+/* Keep original direct menus reachable on short windows; dialog menus use
+   their existing modal scroll owner instead. */
+.studio-app .topbar > .studio-menubar .studio-popover {
+  box-sizing: border-box; max-height: calc(100dvh - 64px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
 .studio-app .search-form { height: 26px; max-width: 390px; border-radius: 3px; background: #25272c; border-color: #4e5159; margin-left: auto; }
 .studio-app .search-form input { background: transparent; font-size: 11px; padding: 4px 7px; }
 .studio-app .search-form button { min-height: 20px; }
