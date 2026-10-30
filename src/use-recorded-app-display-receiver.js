@@ -19,7 +19,7 @@ export function useRecordedAppDisplayReceiver(owner,isCurrent){
 // aliases. It is not a downstream worker or GPU deletion acknowledgement.
 export function useRecordedDisplayConsumer(receiver,receipt,kind){
  const activeRef=useRef(null);
- const read=()=>{const active=activeRef.current;if(active?.receiver===receiver&&active.receipt===receipt&&active.kind===kind)return active.lease?.isCurrent()?active.lease.state:null;return receipt?receiver.read(receipt):null;};
+ const read=()=>{const active=activeRef.current;if(active&&active.receiver===receiver&&active.receipt===receipt&&active.kind===kind)return active.lease?.isCurrent()?active.lease.state:null;return receipt?receiver.read(receipt):null;};
  const state=useSyncExternalStore(listener=>receipt?receiver.subscribe(receipt,listener):()=>{},read,()=>null);
  useLayoutEffect(()=>{
   if(!receipt)return;
@@ -36,7 +36,7 @@ export function useRecordedDisplayConsumer(receiver,receipt,kind){
  useLayoutEffect(()=>{
   if(!receipt||state!==null)return;
   const active=activeRef.current;
-  if(active?.receiver===receiver&&active.receipt===receipt&&active.kind===kind){active.lease?.release();active.lease=null;}
+  if(active&&active.receiver===receiver&&active.receipt===receipt&&active.kind===kind){active.lease?.release();active.lease=null;}
   receiver.abandon(receipt,kind);
  },[receiver,receipt,kind,state]);
  return state;
@@ -65,5 +65,5 @@ export function useRecordedResumeConsumer(receiver,receipt,kind){
   const generation=++active.generation;
   return()=>queueMicrotask(()=>{if(active.generation!==generation)return;active.lease?.release();active.lease=null;receiver.abandon(receipt,kind);if(activeRef.current===active)activeRef.current=null;});
  },[receiver,receipt,kind]);
- useLayoutEffect(()=>{if(!receipt||current)return;const active=activeRef.current;if(active?.receiver===receiver&&active.receipt===receipt&&active.kind===kind){active.lease?.release();active.lease=null;}receiver.abandon(receipt,kind);},[receiver,receipt,kind,current]);
+ useLayoutEffect(()=>{if(!receipt||current)return;const active=activeRef.current;if(active&&active.receiver===receiver&&active.receipt===receipt&&active.kind===kind){active.lease?.release();active.lease=null;}receiver.abandon(receipt,kind);},[receiver,receipt,kind,current]);
 }

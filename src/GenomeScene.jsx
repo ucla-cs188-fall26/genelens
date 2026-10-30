@@ -242,7 +242,7 @@ export default function GenomeScene(props) {
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={onCanvasCreated}
     >
-      <RecordedSceneConsumer publishers={props.recordedInspectionPublishers}/>
+      <RecordedSceneConsumer publishers={props.recordedInspectionPublishers} receiver={props.recordedDisplayReceiver} displayReceipt={props.recordedDisplayReceipt} resumeReceipt={props.recordedResumeReceipt}/>
       <RenderLoadGovernor onTier={setRenderTier}/>
       <NavigationFrameTiming measurement={props.navigationMeasurement}/>
       <ViewerProjection controls={controls} register={props.registerViewerProjection} owner={props.viewerNavigationOwner} view={props.view} strand={props.strand} level={level} state={props.state} chromosomes={props.chromosomes}/>

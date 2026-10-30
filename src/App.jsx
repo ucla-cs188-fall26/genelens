@@ -156,6 +156,8 @@ import {useOwnedRecordedAppSelection} from './use-owned-recorded-app-renderer.js
 import {createOwnedPrivateAppInspection} from './create-owned-private-app-inspection.js';
 import {createRecordedDisplayFrameReader} from './recorded-display-frame-reader.js';
 import {useOwnedRecordedDisplayCache} from './use-owned-recorded-display-cache.js';
+import {useRecordedAppDisplayReceiver,useRecordedDisplayConsumer,useRecordedLocationConsumer} from './use-recorded-app-display-receiver.js';
+import {createRecordedAppReceiverOwner} from './recorded-app-receiver-owner.js';
 import {useWorkspaceSurfaces} from './use-workspace-surfaces.js';
 import {keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {workspacePanelSurface} from '../shared/workspace-command-surfaces.js';
@@ -502,6 +504,11 @@ export default function App() {
   const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v2-selected',preparationSupport:true,workspaceRefs:{authRef:authIdentity,statusRef:statusIdentity,workRef,loadRef:loadGeneration}});
   const publicationOwner=runtimeResources.workspace;
   const recordedAppOwner=useMemo(()=>Object.freeze({}),[referenceAuthority]),recordedAppIntent=useRef(null);
+  const recordedReceiverIdentity=useMemo(()=>createRecordedAppReceiverOwner({actorId:user?.id,session:authIdentity.current,authRef:authIdentity,statusRef:statusIdentity}),[user?.id,authIdentity.current]);
+  const recordedDisplayReceiver=useRecordedAppDisplayReceiver(recordedReceiverIdentity,recordedReceiverIdentity.isCurrent);
+  const recordedNavigationReceipt=historyIndex===null?(navigationPreview?.workspaceId===work?.id?navigationPreview.recordedDisplayReceipt:localBrowse?.workspaceId===work?.id?localBrowse.recordedDisplayReceipt:null):null;
+  useRecordedDisplayConsumer(recordedDisplayReceiver,recordedNavigationReceipt,'app');
+  useRecordedLocationConsumer(recordedDisplayReceiver,localBrowse?.workspaceId===work?.id?localBrowse.recordedDisplayReceipt:null);
   useInsertionEffect(()=>{const current={owner:recordedAppOwner,intent:Symbol('recorded App intent')};recordedAppIntent.current=current;return()=>{if(recordedAppIntent.current===current)recordedAppIntent.current=null;};},[recordedAppOwner]);
   const recordedDisplayCacheRef=useRef(null),recordedDisplayFrameRef=useRef(null);
   useInsertionEffect(()=>{const frame={owner:recordedAppOwner,historyIndex,localBrowse};recordedDisplayFrameRef.current=frame;return()=>{if(recordedDisplayFrameRef.current===frame)recordedDisplayFrameRef.current=null;};},[recordedAppOwner,historyIndex,localBrowse]);
@@ -525,7 +532,7 @@ export default function App() {
   const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex,publicationOwner});
   const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner,readFollowing:()=>followingRef.current});
   useDocumentOpenReadLifetime(documentOpenRead);
-  const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({documentOpenRead,sourceIntentContextOwned:true,work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,publicationOwner,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
+  const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({documentOpenRead,sourceIntentContextOwned:true,selectionIntent,acquireRecordedDisplay:recordedDisplayReceiver.acquireRecordedDisplay,work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,publicationOwner,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const annotationInspection=useMemo(()=>work?resolveAnnotationInspection(selected,{workspaceId:work.id,documentState:inspectionDocument}):null,[selected,work,inspectionDocument]);
@@ -1493,7 +1500,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene recordedInspectionPublishers={recordedPublishers} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
