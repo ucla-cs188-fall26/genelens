@@ -1,0 +1,48 @@
+Full157 default-settings integration, 2026-10-30
+
+Frozen c3b735be. Original unfiltered node --test tests/*.test.js through the
+unchanged explicit workspace .venv Python launcher. Classifier runtime absent;
+classifier stage/import diagnostics0 and startup diagnostic/preload0. No case
+filter, retry, concurrency, deadline, threshold change or prewarm. Protected
+three user-owned dirty v4 helpers preserved, not staged or reverted.
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-seventh-integration-default-20261030-a/{test.log,result.json}.
+Terminal exit0,signalnull,passed=true,environmentRestored=true.
+7893PASS0FAIL/skipped/cancelled/todo,101847.9334ms.
+Log SHA256d7819a215fa9a05e8834565cdbece7350290d4169127e54034ab4813958c372d.
+
+Integrated in this freeze: exact display derivative prehold publisher25db73fd
+(root26f7fad5), private-current row Proxy admission-order fix, actual optional
+navigation receipt callback with original transport-AbortError and historical/
+retired-owner guards, and centralized Inspector handoff137. Root's original
+navigation/source/receiver/resume cohort137PASS835.2966ms followed five reviewed
+fixture lifecycle anchors, now starting at actual dispatchByController. Actual
+retirePreparedNavigation and every original oracle remain; initial108P2F was
+stale extraction, with retained narrow23-case failure log. Full157 now includes
+the repaired fixtures. Inspector/menu/focus/Canvas66PASS2709.9138ms; reviewed App
+identity02a357b71caa8404c2fb86137b916697d8feabfb, original Canvas subtree unchanged.
+
+Root recorded-download owner d27c6bcc/ccd6e746 preserves original prepared input,
+solution and research packets plus filename. Link cleanup must clear href/remove
+consumer/revoke URL before refund; cleanup failure retains backing for retry.
+There is no elapsed-time refund or native-download completion claim. Nine new
+cases cover exact bytes/name, stale/copied source, independent physical cleanup,
+failure retries, capacity cancellation and filename funding. Filename backing
+had a genuine8PASS1FAIL243.0725ms regression before its length joined the original
+pre-Blob reservation. The combined download/live/recovery cohort32PASS1131.3287ms
+preceded the final alias-clear-only cleanup; full157 verifies the final source.
+The first six fixture cases failed because author omitted mandatory foreground
+priority, corrected before behavior verification; that is not a product RED.
+
+Actual browser137 proof: fresh normal51f7a4ed build27.58s, original automatic2
+plus card2 allPASS11972.659ms. The card proof also deliberately reopens Automatic
+and verifies its original restriction collection/EcoRI output remains. Initial
+Studio overlap1P1F retained. UI reviewer viewed four relevant GREEN PNGs; earlier
+136 final scoped desktop/narrow/tiny6PASS remains a separate CSS-source receipt.
+
+Limits: download owner is not yet wired into panels; editable raw-input and full
+recovered-run exports require their own original sources. Main new hooks and
+full pose/scene/proposal/selection pipeline remain uninstalled. Typed resume,
+remaining navigation origins and original finite map R01-R07 remain incomplete.
+Full156 remains failed; neither its pin followup nor full157 retroactively
+changes that record. This full pass does not prove complete original V5 scope.
