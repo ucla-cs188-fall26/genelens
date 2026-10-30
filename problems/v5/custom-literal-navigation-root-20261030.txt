@@ -1,0 +1,29 @@
+Literal custom navigation root integration, 2026-10-30
+
+Integrated original native author36f2e161, shared/archive regression5ecfbb4e
+and production10400c98 as fbd499a9/1f11924e/4854c611. Reviewed the narrow
+model-domain correction: a literal contig name is accepted only when it
+exactly equals the actual current custom state's name. The original browse
+event and viewport behavior remain. Default/reference naming and all existing
+coordinate predicates remain; no remote source identity is inferred. Actual
+model and archive validators pass their original working/persisted state.
+
+node --test tests/custom-literal-browse.test.js tests/browsing-continuity.test.js tests/location-preview.test.js tests/recorded-navigation-intent.test.js
+49PASS,0FAIL/skipped/cancelled/todo,431.8001ms.
+An earlier command named nonexistent browsing.test.js; its46cases did not
+include original browsing continuity. Only the corrected49-case command above
+is used for that cohort's verification.
+
+Root then added four genuine typed controller/source/display-hold cases:
+native and PRIVATE parents, each with comma/colon literal names, preserve
+actual held custom DNA and decline foreign literal names. They never promote
+source qualification. Existing fixture default is unchanged.
+node --test tests/recorded-navigation-intent.test.js tests/custom-literal-browse.test.js
+38PASS,0FAIL/skipped/cancelled/todo,512.2318ms at428683da.
+
+UI owner's original native RED0PASS2FAIL7767.565ms remains retained: both
+ordinary selected suggestions threw Invalid browsing location. Fresh normal
+fixed build10400c98 passed40.59s with unchanged CSS asset. Exact original native
+cases are being run as owner session55859; no native GREEN claimed here.
+No Main App/CSS/3D source changed. Full155 predates this patch, and original
+remaining V5 requirements are not complete.
