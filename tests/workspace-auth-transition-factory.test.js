@@ -12,6 +12,7 @@ import {createAuthSessionController} from '../shared/auth-session-controller.js'
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
+import {createWorkspaceTransport} from '../src/workspace-transport.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
@@ -37,6 +38,26 @@ async function fundedAuthFixture(){
  const workspace=await publication.read('/workspaces/A',{isCurrent:()=>true}),token=publication.prepareAccept(workspace);f.input.accept(workspace);assert.equal(token.commit(),true);
  return {f,policy,governor,publication,workspace,set failNative(value){failNative=value;},commands(observe=()=>{}){return f.create({publicationOwner:publication,accept:value=>{const token=publication.prepareAccept(value);assert.ok(token);observe(value);f.input.accept(value);assert.equal(token.commit(),true);}});},close(){f.create({publicationOwner:publication}).releaseAuthContinuity();publication.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});}};
 }
+
+for(const kind of ['reconcile','login'])test('original auth continuity plus genuine transport '+kind+' preserves only the same actor private presentation',async()=>{
+ const native=await fundedAuthFixture(),{f,publication,workspace}=native,originalStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>null,setItem(){},removeItem(){}}});
+ const originalView={...workspace.state.view,center:4,span:24,privateOriginal:['KEEP',null]},viewRef={current:originalView},originalRange={start:2,end:4},originalSelected={name:'Original private selection',start:2,end:4};
+ const ui={view:originalView,range:originalRange,selected:originalSelected,unresolved:{workspaceId:'A',original:'retained'}},nothing=()=>{};
+ const accept=(value,...options)=>createWorkspaceTransport({...f.input,user:{id:f.input.authIdentity.current.userId},historyIndex:null,readCommittedHistory:()=>null,browsingReference:false,workingTargets:{current:new Map()},viewRef,viewDirty:{current:false},submittedActions:{current:new Set()},queue:{current:[]},setRange:value=>ui.range=value,setSelected:value=>ui.selected=value,setUnresolvedResume:value=>ui.unresolved=value,setView:value=>ui.view=value,setLocalDraft:nothing,setLocalBrowse:nothing,setFollowing:nothing,setStream:nothing,setPanel:nothing,setHover:nothing,setPropertiesOpen:nothing,setAdvancedEditing:nothing,setContextMenu:nothing,setInteractionMode:nothing,setLensOpen:nothing,setRecoveryCount:nothing,setPresentation:nothing,setPendingActions:nothing,fail:message=>assert.fail(message),publicationOwner:publication}).accept(value,...options);
+ try{
+  const commands=f.create({publicationOwner:publication,accept});
+  if(kind==='reconcile')await commands.retrySessionCheck();else await commands.runAccountMutation('login',{});
+  assert.ok(publication.readSupport(f.input.workRef.current),'fresh actual source must be committed independently of private continuity');
+  assert.equal(publication.readSupport(workspace),null,'the retired original body never becomes a fresh native source');
+  if(kind==='reconcile'){
+   assert.equal(f.input.authIdentity.current.userId,'u');assert.equal(f.input.workRef.current.id,'A');
+   assert.equal(ui.view,originalView,'actual original same-actor continuity preserves private view');assert.equal(viewRef.current,originalView);assert.equal(ui.range,originalRange);assert.equal(ui.selected,originalSelected);assert.equal(ui.unresolved.original,'retained');
+  }else{
+   assert.equal(f.input.authIdentity.current.userId,'v');assert.equal(f.input.workRef.current.id,'B');assert.equal(ui.view.privateOriginal,undefined);assert.deepEqual(ui.range,{start:0,end:1});assert.equal(ui.selected,null);assert.equal(ui.unresolved,null);
+  }
+ }finally{native.close();if(originalStorage)Object.defineProperty(globalThis,'localStorage',originalStorage);else delete globalThis.localStorage;}
+});
 
 test('actual unknown and503 auth retries share one continuity cell until fresh same-actor adoption without native promotion',async()=>{
  const native=await fundedAuthFixture(),{f,publication,governor,workspace}=native;let sawFresh=false;
