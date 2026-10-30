@@ -13,7 +13,7 @@ export function useOwnedRecordedDisplayCache({publisher,owner,readFrame}){
   prepareOwnedRecordedDisplayCache({publisher,signal:controller.signal,readFrame:()=>current()?committed.current.readFrame():null}).then(value=>{if(!current()){value.release();return;}cache=value;setPrepared({publisher,owner,cache:value});},()=>{});
   return()=>{controller.abort();cache?.release();cache=null;};
  },[publisher,owner]);
- const cache=prepared?.publisher===publisher&&prepared.owner===owner?prepared.cache:null;
+ const cache=prepared&&prepared.publisher===publisher&&prepared.owner===owner?prepared.cache:null;
  // Only the actual committed App frame acknowledges the old canonical pose.
  useLayoutEffect(()=>{const frame=readFrame?.();if(cache&&frame)cache.acknowledge(frame.key);});
  return cache;
