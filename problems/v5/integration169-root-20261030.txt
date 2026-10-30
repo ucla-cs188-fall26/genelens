@@ -1,0 +1,8 @@
+Original default full169, frozen4e1011d7, 2026-10-30
+
+Original unfiltered launcher/node --test tests/*.test.js; exact workspace .venv Python; runtime override absent; all four singular diagnostics0. Terminal31355 exit0 signalnull environmentRestoredtrue.8086 passed,0failed/cancelled/skipped/todo,124886.0914ms. No filters/retries/concurrency/deadline/threshold/prewarm changes. Original publisher capacity/deadline case now passes after optional proof no longer waits on foreground native reads. Historical168 remains failed.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-ninth-integration-default-20261030-a/{test.log,result.json}
+SHA256cb6391623e116a9185e81a5cf7b793d01fc9e28157d8c4450d1b32eb53285579.
+
+This current unit gate includes scientific metadata continuity, nonblocking proof prewarm, getter preservation and parent-relative feedback placement. Native E separately proves zero viewport movement through source absence/restoration; G proves persistent error/Retry controls. Continued-pan marker disappearance remains a REAL unresolved browser failure, original producer weak-origin metadata funding remains open, and complete V5 requirements are not certified by this unit pass.
