@@ -1,0 +1,68 @@
+BioLens V5.153 additive followthrough: classic Search location and keyboard focus clearance
+Date: 2026-10-30
+Status: actual native geometry RED; bounded CSS repair/source proof; native GREEN PENDING
+
+Original authority and visual constraint
+Preserve original26 families,18 Design modes,AC02-25 and all applicable scientific,
+source,role,resource,performance,device,AT,human gates. The user's later restored
+classic Studio/Immersive composition overrides originalAC01 minimal chrome.
+This is a small legibility correction inside existing Search, not a redesigned
+header, hidden control, new search owner or geometry/camera change.
+
+Actual original obligation and defect
+Current working/reference location remains associated with the same original
+Search input and accessible description. Its visible desktop text must remain
+inside the actual header/field and separate from query/focus paint. Keyboard
+Search requires a positive visible focus indication; removing focus paint alone
+cannot satisfy legibility. Preserve original commands, IME, controlled query,
+suggestion/selection identity, tiny responsive fallback and layout choices.
+
+Both actual workspace-switch native PNGs exposed current-location text across the
+Search top edge. First geometry author appended measurement after originalA-toB
+private-resume assertions. That run0 PASS/2 FAIL48451.855 ms never reached geometry:
+A retained range/selection but lost its unknown privateA view prerequisite. That
+is historical unresolved position-context evidence, NOT a header geometry RED.
+No originalA positive or position assertion was removed to make the test green.
+
+Independent actual counterexample
+Separate e2e/v5-search-location-label-geometry.spec.js creates a genuine API-loaded
+custom workspace at start100, normal MainApp/classic layout and current label.
+Actual native keyboard Search focus and readonly TextRange/DOM/style measurement
+attach all geometry and PNG before the guard. SameCanvas/scientific state,
+onlyviewevents, no jobs/ledger/page errors and aria-describedby positives remain.
+No fake coordinates, forced click, default-open override or deadline change.
+Actual independent A0 PASS/2 FAIL8000.239 ms, both layouts, all other positive
+oracles reached. Directory v5-search-location-independent-native-20261030-a.
+
+Personally viewed both actual PNGs and independently parsed geometry attachments:
+desktop form34px top4.5/bottom38.5; query38px top2.5/bottom40.5; input26px
+top14.5/bottom40.5; location line12px top2.5/bottom14.5; actual glyph13px
+top1.5/bottom14.5. Input keyboard outline2px/offset3 top9.5..11.5 crosses glyphs.
+Both exact issues: glyph vertically outside form, outside query, and intersecting
+Search focus outline. Horizontal ellipsis is intentional and not classified as
+lost source identity; this proof addresses vertical clipping/paint collisions.
+
+Bounded repair and guard
+fde9136c changes only four scoped topbar CSS rules: location line-height14px;
+Search input vertical padding0; positive keyboard focus outline around the same
+combined Search form; suppress duplicate input-only outline within that form.
+Desktop form34px/header44px, input horizontal padding/font, original layout/menus,
+Search DOM/state/handlers and3D remain. Tiny12244px controls and deliberately
+screen-reader-only location exception remain; no all-responsive claim is made.
+
+The native helper additionally requires actual keyboard :focus-visible and a
+positive nontransparent computed outline on input or form, records both actual
+focus-paint bands and rejects combined form-outline/text overlap. A missing ring
+therefore cannot fake GREEN. Original native geometry/original behavior guards
+remain unchanged; no opacity, clipping, visibility or paint-style probe is used.
+Four original Search source files14 PASS643.36 ms preserve current coordinate/
+strand description, stable same input/IME through layout switches, suggestion
+identity/reveal and popup bounds. This is source behavior, not rendered CSS proof.
+
+Remaining qualification
+Matching fresh production build/native GREEN and personally viewed fixed PNGs
+are PENDING. Existing tiny cases are appropriate regression coverage for the
+shared header selectors. Full175 remains8154 PASS19 FAIL119712.1788 ms, including
+genuine transport projection regression; this CSS does not fix or hide it. No
+native/full/physical/device/AT/human/all26/all18 closure follows from source tests
+or historical other UI passes. Preserve original scope and failed-run receipts.
