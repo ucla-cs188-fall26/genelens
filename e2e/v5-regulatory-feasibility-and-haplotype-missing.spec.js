@@ -30,6 +30,8 @@ for(const layout of ['studio','immersive'])for(const scenario of cases)test(`${l
    expect(mismatches).toEqual([0,1,0,0,0]);expect(mismatches.reduce((sum,count,index)=>sum+count*(input.weights[index]??1),0)).toBe(1);expect(result.objective).toBe(1);
   }else if(scenario.feasible){expect(result.objective).toBe(7);expect(result.trajectory).toEqual([{A:0},{A:1}]);expect(result.interventions).toEqual([{step:1,node:'A',value:1}]);}
   else{expect(result.trajectory).toEqual([]);expect(result.interventions).toEqual([]);await expect(panel.locator('.solver-status')).toHaveClass(/bad/);}
+  await panel.locator('.result-metric').scrollIntoViewIfNeeded();await expect(panel.locator('.result-metric strong')).toHaveText(scenario.feasible?result.objective.toFixed(4):'Unavailable');
+  await page.screenshot({path:testInfo.outputPath('actual-model-result.png')});
   await expect(panel.locator('.solver-status')).toContainText(result.status);const summary=panel.locator('summary').filter({hasText:/^Full result and solver model$/});await summary.click();expect(JSON.parse(await summary.locator('..').locator('pre').textContent())).toEqual(result);
   expect(jobs).toHaveLength(1);const {computation,...submitted}=jobs[0].body;expect(submitted).toEqual(input);expect(computation.workspaceId).toBe(work.id);
   await editor.fill(JSON.stringify({...input,unsubmittedNextDraft:true}));const downloading=page.waitForEvent('download');await panel.getByRole('button',{name:'Export solution',exact:true}).click();const artifact=JSON.parse(await readFile(await(await downloading).path(),'utf8'));
