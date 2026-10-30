@@ -1,0 +1,38 @@
+Full153 startup diagnostic integration, 2026-10-30
+
+Frozen9d950c28. Original unfiltered node --test tests/*.test.js through unchanged
+run-unit-verification.mjs, explicit actualworkspace/.venv Python. Classifier
+runtime envABSENT (shipped default), classifierstage/import flags0. Existing
+BIOLENS_SERVER_STARTUP_DIAGNOSTIC=1 and BIOLENS_SERVER_STARTUP_PRELOAD=1.
+The preload is the existing tiny fixed-stage observer, not a scientific/package
+prewarm. No retry/filter/deadline/concurrency/threshold changes. Protected three
+user-owned dirty v4 helpers preserved, not staged or reverted.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-third-integration-startup-diagnostic-20261030-a/{test.log,result.json}.
+Terminal exit0,signalnull,passed=true,environmentRestored=true.
+7815PASS/0FAIL/0skipped/cancelled/todo,114902.533ms.
+RawlogSHA256e6a83111556183c3395946dd52f37e7fde286b2bbcfc2dd0f386092ef0983fa9.
+Diagnostic-only run: does not replace a current default-flags integration gate.
+Full152's startup failure is retained; this run did not reproduce it and does
+not prove its cause or a startup mitigation.
+
+Actual original startup completed fixturePID47736:14validrecords,nonoverflow,
+preload69.812ms,lineage-begin1017.904ms,walk-end1085.643ms,hash-end2339.361ms,
+git-root2509.546ms,git-head2666.607ms,git-status2841.734ms,
+lineage-end2842.091ms,init-end2858.779ms,recovery-end2859.416ms,
+listen-request2873.652ms,listening2966.664ms.
+Actual interrupted-submission fixturePID16248:14validrecords,nonoverflow,
+preload97.168ms,lineage-begin1025.677ms,walk-end1078.649ms,hash-end1713.794ms,
+git-root1863.111ms,git-head1967.149ms,git-status2099.360ms,
+lineage-end2099.740ms,init-end2111.833ms,recovery-end2135.563ms,
+listen-request2152.934ms,listening2205.627ms.
+Original5000ms startup timer/2000ms health check and persist-before-listen
+assertions unchanged. These passing phase distributions locate work for these
+two children, not the unknown failed child's stopped phase or OS cause.
+
+Includes132history readiness timing fix plus actual original source/mode/scope
+and latest observer contracts. ActualApp/scene/PRIVATE-completion ownership,
+navigation continuation/resume writer, default-flags startup reliability,
+physical device/AT/moderated task and original completion audit remain open.
+Original26families18modesAC01-25/R01-R07 scope intact; V5 remains active.
