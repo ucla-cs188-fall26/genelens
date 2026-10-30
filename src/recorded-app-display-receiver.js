@@ -10,8 +10,9 @@ function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;
 // render refunds a slot which has already been presented.
 export function createRecordedAppDisplayReceiver({isCurrent}){
  if(typeof isCurrent!=='function')throw TypeError('Committed App owner required.');
+ let ownerCurrent=isCurrent;isCurrent=null;
  const receipts=new WeakMap(),pending=new Set();let retired=false,revoked=false;
- const current=()=>{if(retired||revoked)return false;try{if(isCurrent()===true)return true;}catch{}revoked=true;return false;};
+ const current=()=>{if(retired||revoked)return false;try{if(ownerCurrent?.()===true)return true;}catch{}revoked=true;return false;};
  async function acquireRecordedDisplay(root,{scope,signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('App display cancellation signal required.');
   let value=root?.value;root=null;
@@ -21,16 +22,17 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
   const controller=new AbortController();let cancellationTicket=null;const stop=()=>{controller.abort();cancellationTicket?.release();};
   signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
   let source=null,pin=null,ticket=null,transferred=false;
-  const sourcePromise=descriptor.acquire({signal:controller.signal});descriptor=null;
+  let sourcePromise=descriptor.acquire({signal:controller.signal});descriptor=null;
   try{
    const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:4});
    ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});cancellationTicket=ticket;if(controller.signal.aborted)ticket.release();
    // Always consume both outcomes, including abort/failure during the other
    // admission, so a late source grant cannot escape its cleanup owner.
-   const results=await Promise.allSettled([sourcePromise,ticket.ready]);
+   let results=await Promise.allSettled([sourcePromise,ticket.ready]);
    if(results[0].status==='fulfilled')source=results[0].value;
    if(results[0].status==='rejected')throw results[0].reason;
    if(results[1].status==='rejected')throw results[1].reason;
+   results=null;sourcePromise=null;
    if(controller.signal.aborted||!current()||!source.isCurrent())throw abort();
    pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
    const receipt=freeze({publish:()=>publish(receipt),abandon:()=>abandon(receipt)});
@@ -38,7 +40,7 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
    receipts.set(receipt,record);pending.add(receipt);transferred=true;return receipt;
   }finally{
    signal?.removeEventListener('abort',stop);cancellationTicket=null;descriptor=null;value=null;
-   if(!transferred){controller.abort();if(source)source.release();else await sourcePromise.then(held=>held.release(),()=>{});pin?.release();}
+   if(!transferred){controller.abort();if(source)source.release();else await sourcePromise?.then(held=>held.release(),()=>{});pin?.release();}
    finish(ticket);
   }
  }
@@ -58,6 +60,7 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
   record[kind]=lease;return lease;
  }
  function read(receipt){const record=receipts.get(receipt);return record&&record.phase==='published'&&current()&&record.source.isCurrent()?record.source.state:null;}
- function retire(){if(retired)return;retired=true;for(const receipt of [...pending])abandon(receipt);pending.clear();}
- return freeze({acquireRecordedDisplay,capture,read,abandon,retire});
+ function subscribe(receipt,listener){const record=receipts.get(receipt);if(!record)return()=>{};const signal=record.source.retirementSignal;signal.addEventListener('abort',listener);return()=>signal.removeEventListener('abort',listener);}
+ function retire(){if(retired)return;retired=true;ownerCurrent=null;for(const receipt of [...pending])abandon(receipt);pending.clear();}
+ return freeze({acquireRecordedDisplay,capture,read,subscribe,abandon,retire});
 }
