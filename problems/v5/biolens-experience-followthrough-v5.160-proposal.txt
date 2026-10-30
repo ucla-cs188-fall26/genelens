@@ -75,3 +75,28 @@ raise a generic numeric acceptance threshold or label a source-only pass native.
 No new browser/build job was launched by this reviewer. Fresh integrated build,
 complete corrected native campaign and manual PNG judgment remain pending.
 No all-label/all-theme/responsive/AT/human, performance, R01 or wholeV5 closure.
+
+Post-backing actual paint followup - complete campaign still pending
+Independently parsed v5-activity-and-lane-native-20261030-a/report.json and viewed
+ALL SIX actual lane before/Zoom in/Zoom out PNGs. New backing makes the intended
+track title visibly readable in both layouts at all three views, preserving its
+full original text and inherited rgb180/190/206 hue. Real computed backing is
+rgb32/38/46 with matching2px shadow. Actual original motif mesh-center hits remain
+21/0/21 through the three zooms, allCorner0, cameraStable=true; no source/geometry
+removal is substituted for the fix. Representative overlapping glyph-box median
+pixel ratios now8.125093747131867 versus old1.193575559818069. This is the same
+qualified composited/AA diagnostic, NOT isolated-background or blanket AT proof.
+All actual title DOM bounds remain unchanged across these zoom phases.
+
+Overall combined run is3PASS5FAIL219230.218ms,0skip/flaky. Immersive motif case
+fully PASS, including legitimate legend handoff, source/Worker/Canvas/DNA/nojobs
+oracles. Studio captured every paint phase but failed the final added return:
+Studio intentionally allows evidence+Automatic together, so blindly toggling
+Automatic closed its already visible panel. AUTHOR-only5b638104 now returns via
+the unchanged visible command/visibility assertion only when that panel is hidden.
+No product change, forceclick or original-oracle relaxation. Corrected Studio
+replay remains pending; no2layout-complete campaign pass is claimed here.
+Four controlled cancellation fixture-header failures are separate/pre-UI.
+The two real-model cancellation positives are separately qualified in V5.159.
+No new browser/ML job was launched by this reviewer; root's new user-reported
+navigation capacity issue has priority and is not closed by this caption repair.
