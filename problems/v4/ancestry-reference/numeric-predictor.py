@@ -7,6 +7,15 @@ import io
 
 # Trusted opt-in observer installed only by the original inference launcher.
 _classifier_numeric_stage=None
+_classifier_runtime='libsvm'
+
+
+def numpy_runtime():
+    import importlib.util
+    path=pathlib.Path(__file__).with_name('numpy_svc_runtime.py')
+    spec=importlib.util.spec_from_file_location('biolens_numpy_svc_runtime',path)
+    runtime=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime)
+    return runtime
 
 
 def unknown(reason):
@@ -25,16 +34,25 @@ def predict(artifact, report, dosages, assembly, ordered_markers):
 
 
 def load_numeric_model(artifact, report):
-    stage=_classifier_numeric_stage
+    # Original numeric-stage labels describe original sklearn/libsvm imports.
+    # The alternate path keeps outer stage diagnostics, without mislabeling its
+    # metadata-only version check as those imports.
+    stage=_classifier_numeric_stage if _classifier_runtime=='libsvm' else None
     if stage:stage('numpy-begin')
     import numpy as np
     if stage:stage('numpy-end');stage('sklearn-begin')
-    import sklearn
-    if stage:stage('sklearn-end');stage('libsvm-begin')
-    from sklearn.svm import _libsvm
-    if stage:stage('libsvm-end')
+    if _classifier_runtime=='numpy-v1':
+        from importlib.metadata import version
+        sklearn_version=version('scikit-learn')
+    elif _classifier_runtime=='libsvm':
+        import sklearn
+        sklearn_version=sklearn.__version__
+        if stage:stage('sklearn-end');stage('libsvm-begin')
+        from sklearn.svm import _libsvm
+        if stage:stage('libsvm-end')
+    else:raise ValueError('Unsupported classifier numeric runtime')
     dependencies=report.get('dependencies',{})
-    if dependencies.get('numpy')!=np.__version__ or dependencies.get('sklearn')!=sklearn.__version__:
+    if dependencies.get('numpy')!=np.__version__ or dependencies.get('sklearn')!=sklearn_version:
         raise ValueError('Pinned numeric dependency versions differ')
     if stage:stage('artifact-begin')
     artifact=pathlib.Path(artifact)
@@ -62,8 +80,12 @@ def load_numeric_model(artifact, report):
 
 def raw_numeric_prediction(arrays, values):
     import numpy as np
-    from sklearn.svm import _libsvm
     transformed=np.ascontiguousarray(((np.asarray(values,dtype=np.float64)-arrays['pca_mean'])@arrays['pca_components'].T/np.sqrt(arrays['pca_variance'])))
+    if _classifier_runtime=='numpy-v1':
+        labels,probabilities=numpy_runtime().predict_pcs(arrays,transformed)
+        return labels,probabilities,transformed
+    if _classifier_runtime!='libsvm':raise ValueError('Unsupported classifier numeric runtime')
+    from sklearn.svm import _libsvm
     arguments=(transformed,arrays['support_indices'].astype(np.int32),np.ascontiguousarray(arrays['support_vectors']),arrays['n_support'].astype(np.int32),np.ascontiguousarray(arrays['dual_coef']),arrays['intercept'],arrays['probA'],arrays['probB'])
     parameters={'svm_type':0,'kernel':'rbf','degree':3,'cache_size':200,'coef0':0,'gamma':float(arrays['gamma'])}
     probabilities=_libsvm.predict_proba(*arguments,**parameters)
@@ -85,4 +107,7 @@ def _predict(artifact, report, dosages, assembly, ordered_markers):
     labels,probabilities,_=raw_numeric_prediction(arrays,[dosages])
     classification=int(labels[0])
     confidence=assigned_confidence(probabilities[0],classification)
-    return {'classification':['AFR','AMR','EAS','EUR','SAS'][classification] if confidence>=.65 else 'UNKNOWN','classifierConfidence':confidence,'interpretation':'Class confidence is not an ancestry/admixture percentage.'}
+    output={'classification':['AFR','AMR','EAS','EUR','SAS'][classification] if confidence>=.65 else 'UNKNOWN','classifierConfidence':confidence,'interpretation':'Class confidence is not an ancestry/admixture percentage.'}
+    if _classifier_runtime=='numpy-v1':
+        output['numericRuntime']={'id':'biolens-numpy-svc-v1','implementationSha256':hashlib.sha256(pathlib.Path(__file__).with_name('numpy_svc_runtime.py').read_bytes()).hexdigest()}
+    return output

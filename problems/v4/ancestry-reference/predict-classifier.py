@@ -17,6 +17,10 @@ def infer(directory,payload,stage=None,numeric_stage=None):
     if stage:stage('import-numeric-begin')
     spec=importlib.util.spec_from_file_location('predictor',pathlib.Path(__file__).with_name('numeric-predictor.py'))
     numeric=importlib.util.module_from_spec(spec);spec.loader.exec_module(numeric)
+    # Deployment/test selection only; scientific request JSON cannot choose it.
+    runtime=os.environ.get('BIOLENS_CLASSIFIER_RUNTIME','libsvm')
+    if runtime not in ('libsvm','numpy-v1'):raise ValueError('Unsupported classifier numeric runtime')
+    numeric._classifier_runtime=runtime
     if numeric_stage is not None:numeric._classifier_numeric_stage=numeric_stage
     if stage:stage('import-numeric-end');stage('evidence-begin')
     manifest,_=read_json(directory/'model-manifest.json',65536)

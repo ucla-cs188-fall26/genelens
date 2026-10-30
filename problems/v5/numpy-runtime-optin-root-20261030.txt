@@ -1,0 +1,39 @@
+Opt-in classifier runtime integration, 2026-10-30
+
+BIOLENS_CLASSIFIER_RUNTIME=numpy-v1 selects the actual original private Python
+launcher and original numeric predictor with NumPy-only saved-SVC inference.
+Default remains libsvm. Unsupported selections fail; request JSON cannot choose
+the runtime. No dependencies, training, artifact, gold, timeout, concurrency or
+scientific threshold changes. Existing NumPy version pin remains; the original
+sklearn version pin is checked using installed package metadata without importing
+sklearn or SciPy. Original evidence chain, source/dosage/coverage rejection and
+all artifact size/digest/NPZ/finite/dimensional/index/class/variance/gamma gates
+are retained. Successful alternate output includes implementation id and SHA256.
+Original13 outer stage diagnostics remain. Original12 numeric diagnostic labels
+are not emitted for numpy-v1 because their sklearn/libsvm import labels would
+misdescribe this path. Default libsvm diagnostics are unchanged.
+
+Actual fresh-process opt-in server checks, Python explicitly .venv selected,
+both diagnostic flags0, original three test files:
+ancestry-full-vcf-pipeline, ancestry-classifier-adapter,
+classifier-numeric-python-protocol: 6PASS/0fail/skip/cancel,7726.3083ms.
+Original full23770marker VCF journey passed7528.0444ms including import/archive
+preparation and actual classification; its original30s child timer unchanged.
+Log D:/BioLens-Verification-Archive/audits/v5-numpy-runtime-server-optin-20261030-a.txt.
+This scoped pass is not a full-suite or repeated cold-load acceptance claim.
+
+Actual Python boundary runner:3PASS,0.384s. Includes actualHG00096 EUR result,
+runtimeSHA and no sklearn/SciPy modules imported; incompatible assembly/reversed
+markers/short dosages/missing coverage/bool/float/out-of-range dosages and missing
+validation/parity flags; wrong NumPy/sklearn versions and artifact digest; valid-
+digest malformed NPZ missing gamma,negative gamma,zero variance,reversed classes,
+NaN calibration,wrong intercept shape,support counts and negative indices.
+Log D:/BioLens-Verification-Archive/audits/v5-numpy-runtime-boundaries-20261030-a.txt.
+
+Actual implementation through original model loader/PCA/raw prediction passes
+original2256genotype/mask/PCA/confidence/QC parity, same exact dataset identity
+and per-row/batch hashes,tolerances1e-10/1e-8 and0.65decision unchanged.
+Log D:/BioLens-Verification-Archive/audits/v5-numpy-svc-actual-runtime-parity-20261030-a.json.
+ImplementationSHA25616face2b3ecad54fc8bd00e821af58234e4a35ab8ec779e3148ff9a3c02fa490.
+No default activation: full-suite opt-in, remaining boundary/provenance review
+and default-runtime switch validation are still required. Restored UI unchanged.
