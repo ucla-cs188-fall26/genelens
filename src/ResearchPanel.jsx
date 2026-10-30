@@ -101,21 +101,24 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const dispatchOwner=useMemo(()=>Object.freeze({}),[actorEpoch,workspaceId,panelScope,draftKind,kindIntent,readOnly]),committedDispatch=useRef(null);
   useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
   const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
-  const committedInspectionPolicy=useRef(null);
-  useInsertionEffect(()=>{const policy={required:ownedInspectionRequired,publisher:recordedInspection};committedInspectionPolicy.current=policy;return()=>{if(committedInspectionPolicy.current===policy)committedInspectionPolicy.current=null;};},[ownedInspectionRequired,recordedInspection]);
-  const ownsInspectionCommand=()=>ownsDispatch()&&committedInspectionPolicy.current?.required===ownedInspectionRequired&&committedInspectionPolicy.current?.publisher===recordedInspection;
+  const inspectionPolicy=useMemo(()=>Object.freeze({}),[ownedInspectionRequired,recordedInspection]),committedInspectionPolicy=useRef(null);
+  useInsertionEffect(()=>{committedInspectionPolicy.current=inspectionPolicy;return()=>{if(committedInspectionPolicy.current===inspectionPolicy)committedInspectionPolicy.current=null;};},[inspectionPolicy]);
+  const ownsInspectionCommand=()=>ownsDispatch()&&committedInspectionPolicy.current===inspectionPolicy;
   // Recorded inspection is transient and accounted by the original field store.
   // It never borrows the private input or ownership fields of the recorded mode.
   const inspectionEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspection',null),[actorEpoch,workspaceId,panelScope]);
   const inspection=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(inspectionEntry,listener),()=>workspaceFieldStore.value(inspectionEntry));
   const inspectionReceipt=useRef(null),inspectionValue=useRef(null);
   const [admissionStatus,setAdmissionStatus]=useState(null);
-  const admittedCoordinator=useMemo(()=>recordedInspection?createRecordedInspectionCoordinator({publisher:recordedInspection,entry:inspectionEntry,owner:dispatchOwner,isCurrent:ownsDispatch,readOnly,onStatus:status=>{if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status});}}):null,[recordedInspection,inspectionEntry,dispatchOwner]);
+  const admittedCoordinator=useMemo(()=>recordedInspection?createRecordedInspectionCoordinator({publisher:recordedInspection,entry:inspectionEntry,owner:dispatchOwner,isCurrent:ownsInspectionCommand,readOnly,onStatus:status=>{if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status});}}):null,[recordedInspection,inspectionEntry,dispatchOwner,inspectionPolicy]);
   useEffect(()=>()=>admittedCoordinator?.release(),[admittedCoordinator]);
   const ownedInspection=inspection?.owner===dispatchOwner?inspection:null;
   const admittedRenderers=recordedInspection&&ownedInspection?readOwnedRecordedInspectionRenderers(ownedInspection):null;
   const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
   const currentInspection=ownedInspectionRequired?admittedInspection:ownedInspection;
+  useLayoutEffect(()=>{if(inspectionValue.current!==currentInspection){inspectionValue.current=currentInspection;inspectionReceipt.current=currentInspection?workspaceFieldStore.receipt(inspectionEntry):null;}},[currentInspection,inspectionEntry]);
+  useEffect(()=>{recordedInspection?.acknowledgePanelRender(dispatchOwner,inspectionEntry,currentInspection);},[recordedInspection,dispatchOwner,inspectionEntry,currentInspection]);
+  useEffect(()=>()=>recordedInspection?.acknowledgePanelUnmount(dispatchOwner,inspectionEntry),[recordedInspection,dispatchOwner,inspectionEntry]);
   function acceptAdmitted(committed){const accepted=!!committed&&ownsDispatch()&&workspaceFieldStore.receiptCurrent(committed.receipt);if(accepted){inspectionReceipt.current=committed.receipt;inspectionValue.current=workspaceFieldStore.value(inspectionEntry);}return accepted;}
   function recordedSourceIntent(source){
     const context=historyIntent.capture();if(!recordedInspection?.ownsWorkspaceSource(source))throw Object.assign(Error('Original recorded source is unavailable.'),{name:'UnpreparableInputError'});const id=source?.id,genome=source?.state?.genome,chrom=source?.state?.chrom,start=source?.state?.start,sequence=source?.state?.sequence,revision=source?.state?.sequenceRevision?.id;

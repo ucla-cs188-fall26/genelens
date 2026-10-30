@@ -16,7 +16,7 @@ test('actual proposal/simulation source JSON input handlers consume user intent 
  }
 });
 
-test('actual simulation read choice signals deliberate intent while proposal itself remains immutable review',()=>{
+test('actual simulation read choice signals deliberate intent while proposal itself remains immutable review',async()=>{
  const calls=[],env={timelineCurrent:()=>true,onInputIntent:()=>calls.push(['intent']),setReadIndex:value=>calls.push(['read',value])};
  const declaration=research.match(/  function changeTimeline\(event\)\{[^\n]+\}/)?.[0];assert.ok(declaration);
  env.changeTimeline=Function(...Object.keys(env),declaration+';return changeTimeline;')(...Object.values(env));
@@ -24,7 +24,11 @@ test('actual simulation read choice signals deliberate intent while proposal its
  assert.doesNotMatch(proposal,/<(?:input|textarea)\b/,'Proposal is immutable prepared comparison, not an editable candidate field');assert.match(proposal,/onCreate\(proposal\.candidate,/);assert.match(proposal,/prepareSequenceProposal\(manifest,result,state\)/);
  // Saved run selection is a human replacement of the prepared proposal source;
  // source/manifest completion paths do not invoke this intent callback.
- assert.match(optimization,/key=\{a\.id\}[\s\S]*?onClick=\{\(\) => \{\s*onInputIntent\?\.\(\);/);
+ const selected={id:'recorded',kind:'motif',input:{sequence:'ACGT'},result:{hits:[]},manifest:null},savedCalls=[];let permitted=true;
+ const savedEnv={a:selected,state:{analyses:[selected]},reverseIndex:0,ownedInspectionRequired:false,recordedInspection:undefined,ownsInspectionCommand:()=>permitted,onInputIntent:()=>savedCalls.push('intent'),importJson:{invalidate:()=>savedCalls.push('json-import')},importAncestryPanel:{invalidate:()=>savedCalls.push('panel-import')},inspectRecorded:()=>{savedCalls.push('recorded');return true;},onInspectRun:()=>savedCalls.push('app')};
+ const saved=callback(attribute(optimization,'key={a.id}','onClick'),savedEnv);await saved();assert.deepEqual(savedCalls,['intent','json-import','panel-import','recorded','app'],'permitted original Saved selection consumes intent before replacing recorded source');
+ savedCalls.length=0;permitted=false;await saved();assert.deepEqual(savedCalls,[],'retired command cannot emit a new source intent');
+ permitted=true;await callback(attribute(optimization,'key={a.id}','onClick'),{...savedEnv,ownedInspectionRequired:true})();assert.deepEqual(savedCalls,[],'required admission waiting never falls back to legacy source replacement');
 });
 
 test('actual permitted human Run consumes newer producer intent before asynchronous computation starts',async()=>{

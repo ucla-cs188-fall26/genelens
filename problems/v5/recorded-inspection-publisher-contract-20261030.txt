@@ -88,3 +88,9 @@ Required pre-admission UI policy, authentic native/PRIVATE history parent,
 Research native recovered GET, exact per-coordinator cleanup/AbortSignals,
 malformed-source refusal and canceled-wait status are covered. V5.123 records
 actual prior-source REDs and limitations. Main App/scene activation is still off.
+
+FOLLOWUP - SKIPPED PANEL/POLICY ABA AND ORIGINAL FIXTURES
+Actual two-case parent RED 0P2F2068ms -> 2PASS574.7522ms after insertion policy
+token and real panel commit/unmount ACK. Final 53PASS1315.5938ms includes the two
+original fixture files (their scientific source/intent guards retained). See
+V5.123 for precise remaining App/scene/export/physical scope; App is unactivated.

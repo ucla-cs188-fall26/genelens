@@ -102,3 +102,32 @@ export settlement still require completion. Classic restoration supersedes the
 compact-only presentation assertions, while retained science/source/role/loading
 and performance gates remain required. No new cap, model or source certification
 is introduced by this qualified source-interface packet.
+
+FOLLOWUP: actual skipped React panel ACK and committed-policy ABA
+Two real Research-parent cases produced 0 PASS / 2 FAIL in 2068.4318 ms. With
+both native publishers still current, A->B->the SAME A capability revived an old
+Saved callback; it invalidated a newer pending read and left index 0 instead of
+1. Separately, a canonical subscriber cleared candidate B before React committed
+its panel: the following real private-view commit left B's preheld panel consumer
+alive because B never reached its own hook cleanup.
+
+Inspection commands and the pending coordinator now bind an exact memoized policy
+token committed in insertion phase, not required/publisher value equality. Private
+preparation ownership/lifetimes remain independent. Actual passive panel commit
+acknowledges superseded unpublished panel consumers only after its canonical
+snapshot still matches. Actual passive unmount acknowledges its exact owner/entry
+panel consumers. App/scene holders are independent and never released by this
+panel ACK. Obsolete local inspection references clear in layout before passive
+lease cleanup. The two actual parent cases then passed in 574.7522 ms.
+
+The two original full149 fixture failures are corrected without dropping their
+oracles: permitted Saved input intent is executed before source replacement,
+retired/waiting callbacks emit no intent, restored invocation A still wins over
+dispatch B, original pre/post restoration guards remain, and installed/retired
+legacy callbacks perform no restoration or field mutation. Those original files
+pass 8 cases in 234.8678 ms. Final combined publisher/real-panel plus those two
+files passes 53 cases in 1315.5938 ms. Result JSX is unchanged by this followup;
+no App source file, default model, deadline or scientific algorithm is changed.
+Main App/scene activation and the remaining original resource/physical/browser
+gates stay open. Component-native Return-focus evidence is a separate test-only
+fixture, not proof of MainApp/Canvas integration.

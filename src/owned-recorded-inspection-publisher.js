@@ -102,6 +102,13 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
 
   const api=freeze({scope,panel,workspaceId,isCurrent:()=>!rootClosed&&ownerCurrent(),
    ownsWorkspaceSource(source){return !rootClosed&&ownerCurrent()&&!!(readOwnedWorkspaceHistorySource(source,scope)||readOwnedPrivateWorkspaceHistorySource(source,scope));},
+   // Call only after the actual original panel committed this canonical view.
+   // Superseded render attempts never reached their own hook cleanup. A newer
+   // canonical pointer conservatively defers ACK until its real React commit.
+   acknowledgePanelRender(owner,entry,value){if(!entry||store.value(entry)!==value)return false;for(const request of requests)if(request.committed&&!request.closed&&request.entry===entry&&request.value?.owner===owner&&request.value!==value)request.renderers?.panelRenderer.release();return true;},
+   // Passive teardown acknowledges this exact original panel owner/entry only.
+   // App, scene, snapshot and export consumers are independent and untouched.
+   acknowledgePanelUnmount(owner,entry){for(const request of requests)if(request.committed&&!request.closed&&request.entry===entry&&request.value?.owner===owner)request.renderers?.panelRenderer.release();},
    cancelPending(){pending?.cancel();},
    prepareSaved(row,source,options){return prepare(async(config,request)=>{if(readOwnedWorkspaceRun(row,source,scope))return prepareOwnedSavedRunSession(row,source,config);if(!readOwnedPrivateWorkingRun(row,source,scope))throw unavailable();const original=await prepareOwnedPrivateWorkingRun(row,source,config);request.upstream.push(original);return prepareOwnedPrivateWorkingRunSession(original.row,config);},options);},
    prepareHistory(source,historyIndex,index,options){return prepare(async(config,request)=>{const field=panel==='research'?'researchRuns':'analyses';if(!Number.isSafeInteger(index)||index<0)throw unavailable();let original;if(readOwnedWorkspaceHistorySource(source,scope))original=await prepareOwnedHistoricalWorkspace(source,historyIndex,config);else if(readOwnedPrivateWorkspaceHistorySource(source,scope))original=await prepareOwnedPrivateHistoricalWorkspace(source,historyIndex,config);else throw unavailable();request.upstream.push(original);const row=original.state[field]?.[index];if(!row)throw unavailable();return prepareOwnedHistoricalRunSession(row,original.state,source,historyIndex,config);},options);},
