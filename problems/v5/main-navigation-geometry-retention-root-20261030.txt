@@ -1,0 +1,58 @@
+Main navigation activation and geometry retention, 2026-10-30
+
+Reviewed2e68e1fb integrated52705c85. Main passes the actual selection intent and
+typed display receiver into original navigation; real App and existing Canvas
+hold independent body aliases; localBrowse has its own location consumer. Actor/
+session registry permits genuine newly adopted workspace before React catches up;
+each actual typed source still supplies its own workspace permission. No Canvas
+key/camera/classic composition/Drawer change, no generic source override.
+
+Root found cold-null selector comparisons in App: undefined workspace IDs compared
+equal then dereferenced null preview/localBrowse. Exact original App-expression
+RED1P1F197.4522ms; require work?.id before either comparison. Six source files
+25PASS507.3848ms after fix. Reviewed exact Appa944ab69/Scenedd997ff6 and updated
+only lifecycle pins; original Canvas/auth/intent3files42PASS2129.1998ms.
+Actual consumer ownership bodies are separate from complete raw/GPU lifetime
+certification; peer has an additional real raw-pose retention counterexample and
+is repairing it. Functional browser GREEN below does not close that requirement.
+
+Fresh e2982b11 normal production buildPASS30.94s, terminal54061. Native8 on exact
+same production initially4PASS4FAIL126757.834ms, terminal46370. Both real reference
+native LOAD/overlay and real motif resume cases PASS. Four snapshot cases passed
+native geometry ray/setup then stopped at obsolete exact label CC · 2–4 · +.
+Actual source76b8295c/a8f55ec7 uses human bases3–4 plus explicit native disclosure.
+Root read full SnapshotRecordList/RunSnapshotInspection formatting, viewed actual
+failed Snapshot PNG and DOM showing human button and native coordinates intact.
+
+Test-only d84567b8 changes two obsolete locators to CC · bases 3–4 · + and ADDS
+visible native Zero-based, end-exclusive [2, 4). assertion. All original geometry
+ray, current-state/history isolation, exact camera, wheel/frame/reset/focus/Escape,
+failed-save retry identities/selection/raw draft and no science/request/write
+oracles retained. No product, deadline/retry/threshold change between runs.
+Same8cases8PASS39825.278ms,0skip/flaky/unexpected; terminal38101exit0. NativeGPU1,
+selected workspace .venv, actual stage/import/startup/socket diagnostics0, original
+120s/20s,1worker0retry, fresh isolated server data. Root viewed both final resumed
+motif PNGs: classic Studio/Immersive and139 label separation remain.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-main-navigation-activation-build-20261030-a.log (PowerShell UTF16LE),
+v5-main-navigation-activation-native-20261030-a/{report.json,artifacts} (4P4F),
+v5-main-navigation-activation-native-20261030-b/{report.json,artifacts} (8P).
+The source-only geometry retention change below follows this browser freeze.
+
+Root b357c3c6 adds retainOwnedRecordedDisplayDerivative to actual private H
+membership. Exact handle/session/display/scope only; no cloned DTO registrar or
+canonical fallback. Existing producer is now reference-counted. Root release
+immediately revokes canonical use and clears root getters; independently admitted
+metadata consumers keep original shared layers/proposal physically charged until
+their actual release. Capture precedes wrapper wait. Scope/member negatives,
+queued retirement cancellation and actual actor/governor retirement with TWO
+consumer ACKs tested. Three original source/publisher files74PASS1485.6212ms,
+0fail/skip/cancel/todo. Original no-consumer release behavior retained. This is the
+foundation for the pending/current geometry slot; no new Main geometry-slot or
+GPU disposal/whole-heap claim. Full160 predates this Main/H source integration.
+
+Original finite scope reviewer map aad4b9bf/501d7ad8 also integrated. Its160LIVE
+line is a historical checkpoint; root160 finished7957PASS112173.9009ms and is
+recorded separately. Original26families/18modes/AC01-25/R01-07 remain; resume writer,
+geometry refresh, Automatic provenance/ownership and acceptance gates keep V5 open.
