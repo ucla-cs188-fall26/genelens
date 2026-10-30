@@ -15,7 +15,7 @@ const listSource=await readFile(new URL('../src/workspace-list-controller.js',im
 const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
 // Preserve actual ordinary-navigation cancellation in the extracted fixture,
 // including its private original map rather than substituting a no-op guard.
-const navigationLifecycle=navExtract('const preparedIntents=','// Only original controller');
+const navigationLifecycle=navExtract('const dispatchByController=','// Only original controller');
 assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
 const bodies=navigationLifecycle+transport.slice(transport.indexOf('  function accept(w) {'),transport.indexOf('  function action('))+listSource.slice(listSource.indexOf('  async function fetchWorkspaceList('),listSource.indexOf('  async function refreshList()'))+navExtract('  function previewNavigation(','  async function loadRegion(')+science.slice(science.indexOf('  async function focusAnalysisResult('),science.indexOf('  const inspectionSession='))+navExtract('  function frameWorkingDNA(','  function frameOpenedDNA()');
 function fixture(chosenRange={start:2,end:4}){

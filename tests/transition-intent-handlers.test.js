@@ -13,7 +13,7 @@ const navigation=await readFile(new URL('../src/workspace-navigation.js',import.
 const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
 // Bind the original controller's private pending-intent map and cancellation
 // helper too. Ordinary navigation must execute its actual cancellation branch.
-const navigationLifecycle=navExtract('const preparedIntents=','// Only original controller');
+const navigationLifecycle=navExtract('const dispatchByController=','// Only original controller');
 assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
 const bodies=navigationLifecycle+extract('  async function changeWorkspace(','  async function browseTracks(')+navExtract('  function frameWorkingDNA(','  return {previewNavigation,')+appFunctionSource(source,'frameGene')+navExtract('  async function navigate(','  async function organismChange(');
 function fixture(){

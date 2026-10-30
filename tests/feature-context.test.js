@@ -54,7 +54,7 @@ test('actual ordinary inspector frames known local custom/project DNA without fe
  const missing=openFixture({selected:{genome:'custom',chrom:'B',start:1,end:3}});await missing.run();assert.deepEqual(missing.calls.map(x=>x[0]),['notice']);
 });
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
-const navigationLifecycle=navigation.slice(navigation.indexOf('const preparedIntents='),navigation.indexOf('// Only original controller'));
+const navigationLifecycle=navigation.slice(navigation.indexOf('const dispatchByController='),navigation.indexOf('// Only original controller'));
 assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
 const loadBody=navigationLifecycle+navigation.slice(navigation.indexOf('  async function loadRegion('),navigation.indexOf('  async function navigate('));
 function loadFixture(){
