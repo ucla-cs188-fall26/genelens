@@ -1,0 +1,60 @@
+BioLens V5.141 - accepted legacy recorded manifests without input hashes
+2026-10-30; source/mounted and bounded actual Main browser qualification
+
+Preserve all original26 families,18 modes,AC01-25 and all source/science/role/
+resource/performance/device/AT/human requirements. Classic Studio/Immersive,
+geometry, scientific execution, original archive acceptance and raw results remain.
+
+Concrete original failure
+Original project JSON import accepts inert analyses/researchRuns whose manifests
+lack inputHash. historicalToolSnapshot retains their original manifest/input/result.
+Both original panels dereferenced inputHash.slice in their status paragraph,
+crashing rendering before original recorded result inspection/export could proceed.
+Actual importer -> original readonly OptimizationPanel/ResearchPanel tests:
+2PASS2FAIL2396.436ms. Both missing-hash cases fail with undefined.slice; both valid
+hash controls pass with exact original exports. An initial setup passed in-memory
+state containing enumerableundefined to JSON validation and was rejected before
+panels; this is an author setup failure, not product defect evidence. Corrected
+proof uses actual JSON serialization/import and asserts exact retained record.
+
+Bounded repair dcacb95e
+Only the two original status paragraph expressions change. Nonempty string hashes
+keep the original16-character prefix and ellipsis. Missing/non-string values show
+not recorded. Never infer a hash, mutate the original manifest, reject an accepted
+legacy import, recompute scientific output or grant new source eligibility.
+Original manifest/input/result/unknown fields export unchanged; an absent inputHash
+stays absent. Existing owner/role/read-only/Return/renderer and action guards remain.
+Actual four new cases plus original131 method-header four cases:8PASS567.0962ms.
+This tests missing and valid hashes; it is not a blanket validation of all possible
+malformed manifests. Native actual Main four-case author00d5dc46 subsequently passed (details below).
+
+The source/mounted receipt above preceded the actual browser run below.
+No full-suite-after-repair, all-mode or overall V5 completion is claimed. Existing physical resource gates
+remain independent and OPEN where their producers/consumer cleanup are unproved.
+
+Actual Main native followthrough
+Fresh normal build at root28be8dce; evidence under
+v5-legacy-header-camera-inspector-native-20261030-a/report.json.
+Combined campaign6PASS1FAIL40691.808ms,0skip/flaky. ALL FOUR legacy-header
+cases pass:Studio optimization2398ms,research1739ms; Immersive optimization1684ms,
+research1734ms. Two Inspector regressions also pass. The unrelated camera test
+fails setup before math because its native publication fixture omitted the actual
+workspace census headers; that failure remains retained and is NOT retroactively
+counted as passing. The four-case durations are case times, not a separate run.
+
+The native cases use genuine guest/API workspace and original saved record, visible
+original command routes and full original panels. Original input/output/manifest
+and unknown fields are downloaded through the actual native Blob action unchanged;
+no inputHash is inserted. Run stays disabled during inspection; Return restores the
+exact private raw draft. Same original Canvas, unchanged state/events/revision,
+zero computation requests and zero ledger runs are asserted. This is current
+legacy Main inspection, not typed App activation or verified numerical computation.
+
+Reviewer independently viewed all four original-missing-hash-inspection.png images
+(3ab16,41a8f,73d4a,a690b). Both classic layouts remain; Design and Research statuses
+explicitly show Input SHA-256 not recorded and original results remain visible.
+These are synthetic original artifacts for inspection, not new scientific runs.
+Only the two header expressions changed. No layout,3D geometry,permissions,source
+certificate,scientific model,provider policy or archive acceptance was altered.
+Full original26/18/AC and all independent gates remain; this does not claim all
+legacy schema variants,roles,devices,AT/human or physical backing acceptance.
