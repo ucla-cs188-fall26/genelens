@@ -1,0 +1,68 @@
+BioLens V5.137 additive qualification - coherent owned Inspector handoff
+2026-10-30
+
+Original scope and presentation remain
+Preserve original26 families,18 modes, AC01-25 and all scientific/source/roles/
+resource/performance/device/AT/human gates. Classic Studio/Immersive restoration
+remains; this follows original S05/S06/S13 selected-item inspection and explicit
+framing. No new UI design, geometry, model, control inventory or permission rule.
+
+Actual remaining counterexample after V5.134
+The automatic-list inspection delegate had its bounded handoff, but scene-card
+All source fields called the original App Inspector setter directly. With actual
+current EcoRI output and Automatic context deliberately reopened, clicking that
+real scene-card button left Studio's selected Inspector covered by Automatic.
+Native RED1 PASS1 FAIL26737.851ms: Studio Frame center hit=false, covered by an
+Automatic result paragraph; actual button rect [1153,484.09]-[1413,515.69].
+Immersive's existing single-owner behavior passes. Original20s hit expectation,
+normal clicks and all source checks retained. Reviewer viewed Studio RED PNG.
+
+Bounded coherent correction
+Centralize the handoff in the existing setPropertiesOpen, removing its redundant
+automatic-only adapter. The original ordinarySurfaces.change admission runs first
+and resolves the actual boolean next value. Only true admission + actual open +
+still-current owner retire the previous settings destination and call the original
+Automatic close setter. False, denied, retired and ABA delegates do not do this.
+The left collection remains untouched. Existing owned annotation/evidence/card/
+menu/keyboard Inspector openings share the same behavior; transport/Escape/scene-
+only false paths retain their original behavior. No App renderer/typed publisher,
+source qualification, scientific dispatch, scene card/geometry or CSS changes.
+Automatic remains mounted with hidden presentation; no drafts/results are erased.
+Physical worker/resource lifetime acceptance is separate, not inferred from this.
+
+Actual verification and original-oracle preservation
+Actual App setter expression + ORIGINAL mounted useWorkspaceSurfaces:
+RED2 PASS2 FAIL311.0783ms -> combined command/surface21 PASS358.5762ms.
+Positive/functional opens, close-only, denied owner, retired callback and same-
+owner ABA are checked in both layouts with unrelated collection state retained.
+Adjacent first run36 PASS3 FAIL652.5852ms: three original Studio setups opened
+Automatic then Inspector and still expected both. Approved update adds an explicit
+assertion that Inspector hands off Automatic, then a deliberate Automatic reopen.
+EVERY original coexistence/Escape/layout/form/draft/pin/dock/collection assertion
+remains. No oracle was removed or simply changed to false. Final seven files:
+60 PASS788.8856ms. Original automatic-command proof now executes the actual shared
+App setter, not the removed one-off adapter; source/actor/history guards remain.
+
+Fresh normal product51f7a4ed build27.58s PASS,2881modules, unchanged CSS asset.
+Original automatic inspection/frame2 unchanged + card2 (all original failed hit/
+Frame/source assertions retained, additional retained-result reopen check):
+4 PASS11972.659ms, zero skipped/unexpected/flaky. Both real worker/current source
+routes show101-106, expose Frame, preserve original DNA/Canvas/analyses and permit
+only intended view events. No server scientific POSTs, durable runs or page errors.
+After Frame, deliberate reopening retains original restriction-v1 and EcoRI output.
+Reviewer opened BOTH handoff and BOTH retained-output GREEN PNGs. This does not
+prove every Inspector entry point in every role/device, native IME, AT, latest
+typed App activation, all resource leases or overall original V5 acceptance.
+
+Original native120s cases/20s expectations, one worker, zero retries, native GPU,
+selected existing Python and all four diagnostics0 remain. Controlled old-base
+native tree is explicitly separate from latest resource/source integration.
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-scene-card-source-handoff-native-red-20261030-a/report.json and adjacent.log
+v5-inspector-handoff-mounted-red-20261030-a.log
+v5-inspector-handoff-mounted-green-20261030-a.log
+v5-inspector-handoff-adjacent-green-20261030-a.log (original three failures)
+v5-inspector-handoff-all-green-20261030-a.log
+v5-inspector-handoff-build-green-20261030-a.log
+v5-inspector-handoff-native-green-20261030-a/report.json and adjacent.log
+Native directories retain original hit receipts and whole-screen PNGs.
