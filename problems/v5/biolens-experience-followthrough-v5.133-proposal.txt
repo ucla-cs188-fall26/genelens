@@ -54,3 +54,22 @@ v5-status-recovery-handoff-native-green-20261030-a/report.json and artifacts
 Native cases cover current owners in two layouts; readonly/retirement guards have
 separate mounted evidence. Viewer/history browser roles, AT, all inventory resource
 holds, latest typed App activation and overall V5 acceptance remain independent.
+
+Historical read-only native followthrough (2026-10-30)
+Author5d9e55d8 uses the genuine live-to-history slider transition after preparing
+an unfinished private input; it does not fabricate roles or replace native DTOs.
+Public invitation/join assigns an initial absent-member role and does not demote an
+existing editor, so genuine editor-to-viewer role change is not claimed here.
+SAME f48c controlled production build29.86s:2 PASS12503.386ms, zero skipped,
+unexpected or flaky. Both layouts prove Status dialog -> original Recovery via
+keyboard while historical input remains readonly and Run remains unavailable.
+Closing Recovery and Return to live recover the exact original private raw input
+with editability restored. Original Canvas identity, workspace events/sequence,
+empty run ledger and zero scientific requests remain unchanged; errors empty.
+Reviewer opened BOTH actual Recovery PNGs. Generic Needs attention arrival with
+Retained drafts:1 is intentional category routing, not a new defect claim.
+Evidence: v5-status-recovery-history-native-20261030-a/report.json, adjacent.log
+and artifacts/status-recovery-result.png under the audit root above. Original
+120s case/20s expectation, one worker, zero retries, native GPU, selected Python
+and all four diagnostic flags zero. No product changes or new specification.
+Viewer browser roles, AT, typed App activation and overall V5 remain independent.
