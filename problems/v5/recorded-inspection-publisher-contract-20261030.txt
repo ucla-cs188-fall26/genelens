@@ -82,3 +82,9 @@ Optimization/Research and recovered visual routing now have optional strict type
 capability branches. Main App remains unactivated. Actual eight mounted cases
 pass in 1154.5103 ms; see qualified V5.123 for exact scope and remaining journeys.
 No legacy fallback is used after an installed capability waits or refuses.
+
+FOLLOWUP - 43 PASS / 1243.2415 ms
+Required pre-admission UI policy, authentic native/PRIVATE history parent,
+Research native recovered GET, exact per-coordinator cleanup/AbortSignals,
+malformed-source refusal and canceled-wait status are covered. V5.123 records
+actual prior-source REDs and limitations. Main App/scene activation is still off.

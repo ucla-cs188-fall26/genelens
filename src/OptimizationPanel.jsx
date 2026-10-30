@@ -82,10 +82,11 @@ export default function OptimizationPanel({
   onInputIntent:notifyInputIntent,
   importedSourceTracks = [],
   annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,
-  recordedInspection,readRecordedWorkspace,
+  recordedInspection,readRecordedWorkspace,requireOwnedInspection=false,
 }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
-  if(recordedInspection!==undefined&&(!isOwnedRecordedInspectionPublisher(recordedInspection)||recordedInspection.panel!=='optimization'||recordedInspection.workspaceId!==workspaceId||typeof readRecordedWorkspace!=='function'))throw TypeError('Exact admitted optimization inspection capability required.');
+  const ownedInspectionRequired=requireOwnedInspection||recordedInspection!==undefined;
+  if(recordedInspection!=null&&(!isOwnedRecordedInspectionPublisher(recordedInspection)||recordedInspection.panel!=='optimization'||recordedInspection.workspaceId!==workspaceId||typeof readRecordedWorkspace!=='function'))throw TypeError('Exact admitted optimization inspection capability required.');
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
@@ -98,29 +99,33 @@ export default function OptimizationPanel({
   const dispatchOwner=useMemo(()=>Object.freeze({}),[actorEpoch,workspaceId,panelScope,draftKind,kindIntent,readOnly]),committedDispatch=useRef(null);
   useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
   const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const committedInspectionPolicy=useRef(null);
+  useInsertionEffect(()=>{const policy={required:ownedInspectionRequired,publisher:recordedInspection};committedInspectionPolicy.current=policy;return()=>{if(committedInspectionPolicy.current===policy)committedInspectionPolicy.current=null;};},[ownedInspectionRequired,recordedInspection]);
+  const ownsInspectionCommand=()=>ownsDispatch()&&committedInspectionPolicy.current?.required===ownedInspectionRequired&&committedInspectionPolicy.current?.publisher===recordedInspection;
   // Recorded inspection is transient and accounted by the original field store.
   // It never borrows the private input or ownership fields of the recorded mode.
   const inspectionEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspection',null),[actorEpoch,workspaceId,panelScope]);
   const inspection=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(inspectionEntry,listener),()=>workspaceFieldStore.value(inspectionEntry));
   const inspectionReceipt=useRef(null),inspectionValue=useRef(null);
   const [admissionStatus,setAdmissionStatus]=useState(null);
-  const admittedCoordinator=useMemo(()=>recordedInspection?createRecordedInspectionCoordinator({publisher:recordedInspection,entry:inspectionEntry,owner:dispatchOwner,isCurrent:ownsDispatch,readOnly,onStatus:status=>{if(ownsDispatch())setAdmissionStatus({owner:dispatchOwner,status});}}):null,[recordedInspection,inspectionEntry,dispatchOwner]);
+  const admittedCoordinator=useMemo(()=>recordedInspection?createRecordedInspectionCoordinator({publisher:recordedInspection,entry:inspectionEntry,owner:dispatchOwner,isCurrent:ownsDispatch,readOnly,onStatus:status=>{if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status});}}):null,[recordedInspection,inspectionEntry,dispatchOwner]);
   useEffect(()=>()=>admittedCoordinator?.release(),[admittedCoordinator]);
   const ownedInspection=inspection?.owner===dispatchOwner?inspection:null;
   const admittedRenderers=recordedInspection&&ownedInspection?readOwnedRecordedInspectionRenderers(ownedInspection):null;
   const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
-  const currentInspection=recordedInspection?admittedInspection:ownedInspection;
+  const currentInspection=ownedInspectionRequired?admittedInspection:ownedInspection;
   function acceptAdmitted(committed){const accepted=!!committed&&ownsDispatch()&&workspaceFieldStore.receiptCurrent(committed.receipt);if(accepted){inspectionReceipt.current=committed.receipt;inspectionValue.current=workspaceFieldStore.value(inspectionEntry);}return accepted;}
   function recordedSourceIntent(source){
-    const context=historyIntent.capture(),id=source?.id,genome=source?.state.genome,chrom=source?.state.chrom,start=source?.state.start,sequence=source?.state.sequence,revision=source?.state.sequenceRevision?.id;
-    return()=>{if(!ownsDispatch()||!context())return false;if(readOnly&&Number.isSafeInteger(replayRevision))return true;const live=readRecordedWorkspace();return live?.id===id&&live.state.genome===genome&&live.state.chrom===chrom&&live.state.start===start&&live.state.sequence===sequence&&live.state.sequenceRevision?.id===revision;};
+    const context=historyIntent.capture();if(!recordedInspection?.ownsWorkspaceSource(source))throw Object.assign(Error('Original recorded source is unavailable.'),{name:'UnpreparableInputError'});const id=source?.id,genome=source?.state?.genome,chrom=source?.state?.chrom,start=source?.state?.start,sequence=source?.state?.sequence,revision=source?.state?.sequenceRevision?.id;
+    return()=>{if(!ownsDispatch()||!context())return false;if(readOnly&&Number.isSafeInteger(replayRevision))return true;const live=readRecordedWorkspace();return recordedInspection.ownsWorkspaceSource(live)&&live?.id===id&&live.state?.genome===genome&&live.state?.chrom===chrom&&live.state?.start===start&&live.state?.sequence===sequence&&live.state?.sequenceRevision?.id===revision;};
   }
-  async function inspectAdmittedSaved(row,index){if(!ownsDispatch()||!admittedCoordinator)return false;const source=readRecordedWorkspace();return acceptAdmitted(await(readOnly&&Number.isSafeInteger(replayRevision)?admittedCoordinator.openHistory(source,replayRevision,index,recordedSourceIntent(source)):admittedCoordinator.openSaved(row,source,recordedSourceIntent(source))));}
-  async function inspectAdmittedRecovered({runId,inspectionCurrent}){if(!ownsDispatch()||!admittedCoordinator)return false;return acceptAdmitted(await admittedCoordinator.openRecovered(runId,inspectionCurrent));}
-  function returnToDraft(){if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
+  function refuseAdmitted(error){if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status:{phase:'refused',reason:error?.message||'The original source is unavailable.'}});return false;}
+  async function inspectAdmittedSaved(row,index){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{const source=readRecordedWorkspace();return acceptAdmitted(await(readOnly&&Number.isSafeInteger(replayRevision)?admittedCoordinator.openHistory(source,replayRevision,index,recordedSourceIntent(source)):admittedCoordinator.openSaved(row,source,recordedSourceIntent(source))));}catch(error){return refuseAdmitted(error);}}
+  async function inspectAdmittedRecovered({runId,inspectionCurrent}){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{return acceptAdmitted(await admittedCoordinator.openRecovered(runId,inspectionCurrent));}catch(error){return refuseAdmitted(error);}}
+  function returnToDraft(){if(!ownsInspectionCommand())return;if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
   useLayoutEffect(()=>()=>{const value=inspectionValue.current;if(value?.owner===dispatchOwner)workspaceFieldStore.releaseTransient(inspectionEntry,value);inspectionReceipt.current=null;inspectionValue.current=null;},[dispatchOwner,inspectionEntry]);
   function inspectRecorded(record){
-    if(!ownsDispatch())return false;
+    if(ownedInspectionRequired||!ownsInspectionCommand())return false;
     try{
       const value={owner:dispatchOwner,recordId:record.id??record.manifest?.id??null,kind:record.kind,input:JSON.stringify(record.input,null,record.spacing??2),result:record.result,resultInput:record.resultInput??record.input,manifest:record.manifest??null,source:analysisResultSource(record.manifest)};
       JSON.stringify(value); // Fail before publishing if an original is not serializable.
@@ -663,11 +668,12 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='waiting'&&<p role="status">Waiting to open recorded output?</p>}
+        {ownedInspectionRequired&&!recordedInspection&&<p role="status">Preparing recorded output inspection.</p>}
+        {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='waiting'&&<p role="status">Waiting to open recorded output.</p>}
         {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='refused'&&<p role="status">Recorded output could not be opened. The current draft and previous inspection are retained. {admissionStatus.status.reason}</p>}
         {originalStatusMessage&&<p role="status" aria-label="Original run status verification">{originalStatusMessage}</p>}
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onOpenRecorded={recordedInspection?inspectAdmittedRecovered:undefined} onRestore={async(record,{inspectionCurrent}={})=>{
-          if(recordedInspection)return;
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} inspectionWaiting={ownedInspectionRequired&&!recordedInspection} onOpenRecorded={ownedInspectionRequired?inspectAdmittedRecovered:undefined} onRestore={async(record,{inspectionCurrent}={})=>{
+          if(ownedInspectionRequired||!ownsInspectionCommand())return;
           const current=inspectionCurrent||historyIntent.begin();if(!current())return;
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
           if(!current()||!activeTool.current.matches(owner))return;
@@ -683,10 +689,11 @@ export default function OptimizationPanel({
           .map((a,reverseIndex) => (
             <button
               key={a.id}
+              disabled={ownedInspectionRequired&&!recordedInspection}
               onClick={async() => {
-                onInputIntent?.();
+                if(!ownsInspectionCommand()||ownedInspectionRequired&&!recordedInspection)return;onInputIntent?.();
                 importJson.invalidate();importAncestryPanel.invalidate();
-                if(recordedInspection){await inspectAdmittedSaved(a,state.analyses.length-1-reverseIndex);return;}
+                if(ownedInspectionRequired){await inspectAdmittedSaved(a,state.analyses.length-1-reverseIndex);return;}
                 if(inspectRecorded({id:a.id,kind:a.kind,input:a.input??a.manifest?.inputs,resultInput:a.manifest?.inputs??a.input,result:a.result,manifest:a.manifest}))onInspectRun?.(a.manifest||null,a.result);
               }}
             >

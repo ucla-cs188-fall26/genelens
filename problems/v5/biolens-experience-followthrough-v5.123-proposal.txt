@@ -60,3 +60,45 @@ download/renderer cleanup settlement remain required. Render allocation bounds,
 primitive clone/string slicing, GPU/heap/physical observations and LOAD04/17 are
 not closed. The uninstalled compatibility path is temporary implementation
 staging, never a waiver or final ungoverned fallback for an installed capability.
+
+FOLLOWUP: required waiting policy, exact coordinator cleanup and source refusal
+The UI-only requireOwnedInspection policy keeps null/undefined pre-admission
+publishers from temporarily entering legacy visual routes. It grants no source
+permission. Old uninstalled handlers reject after the committed policy changes.
+Default uninstalled App still uses its original routes. Typed publisher source
+membership is checked before source metadata, so unowned getter/Proxy graphs do
+not run. Missing/throwing source becomes local refusal, retaining exact raw and
+previous panel/App state. Waiting copy uses plain ASCII periods.
+
+An old coordinator originally cleared a newer same-frozen-owner session and its
+global cancelPending could cancel a newer same-publisher coordinator's request.
+Exact original 409d3cf9 coordinator source produced 0 PASS / 3 FAIL (707.2593 ms).
+Cleanup/Return now require WeakSet membership of that coordinator's actual
+committed session identity. Each pending intent uses its own native AbortSignal;
+typed publisher preparation binds it only while pending and detaches on commit.
+Old release/Return cancels only that exact intent. Owner revocation and physical
+cleanup remain independent. The three cases then passed in 360.0685 ms.
+
+Actual canceled-admission status was also reproduced: source blob
+87fd2355a6664494a49822f00717933e4261b90d left one 'Waiting' message after a raw
+edit canceled the request (0 PASS / 1 FAIL, 650.5945 ms). Public cancellation now
+retires its own quiet status; internal replacement does not emit a misleading
+intermediate status. Retired capability observers cannot replace a newer status.
+
+Native/PRIVATE historical real-parent prefix selection and Research recovered
+native GET/no DTO fallback/refusal are now exercised. Original 25fe71ae real
+panels produced 0 PASS / 2 FAIL (526.3208 ms) on the explicit required canonical
+publication assertion. This proves the older route lacked the new admitted
+interface; it is not a scientific/browser performance result. The full final
+constructor/coordinator/mounted-panel file passed 43 cases in 1243.2415 ms.
+One preliminary waiting-policy fixture incorrectly forbade the original Research
+artifact-catalog GET; the corrected oracle forbids computation GET only and keeps
+that original background feature. No product behavior was relaxed for it.
+
+Main App remains unactivated. Skipped/aborted React consumer handoff, independent
+App/scene real cleanup, all original native routes, private current-result
+editable presentation, live/browsing/history derivative integration and exact
+export settlement still require completion. Classic restoration supersedes the
+compact-only presentation assertions, while retained science/source/role/loading
+and performance gates remain required. No new cap, model or source certification
+is introduced by this qualified source-interface packet.

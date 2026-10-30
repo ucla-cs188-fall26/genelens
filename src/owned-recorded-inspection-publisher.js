@@ -41,14 +41,15 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
   controller=new AbortController();controller.signal.addEventListener('abort',()=>{for(const request of [...requests])request.cancel();});signal?.addEventListener('abort',stop,{once:true});owner.retirementSignal.addEventListener('abort',stop,{once:true});unsubscribeActor=store.subscribeActor(()=>{if(store.actorVersion()!==actorEpoch||!store.actorAvailable(scope.actorId))controller.abort();});
   if(signal?.aborted||owner.retirementSignal.aborted||!ownerCurrent())throw abort();
 
-  async function prepare(build,{owner:presentationOwner,isCurrent,readOnly=false}={}){
+  async function prepare(build,{owner:presentationOwner,isCurrent,readOnly=false,signal:candidateSignal}={}){
+   if(candidateSignal!==undefined&&!(candidateSignal instanceof AbortSignal))throw TypeError('Exact pending inspection signal required.');
    if(rootClosed||!ownerCurrent()||typeof isCurrent!=='function'||!presentationOwner||!Object.isFrozen(presentationOwner))throw abort();
    pending?.cancel();
    const request={purpose:null,value:null,session:null,candidate:null,targets:null,presentation:null,scene:null,upstream:[],fork:null,closed:false,ready:false,committed:false,cancel:null,entry:null,selection:null,panelHold:null,appHold:null,unsubscribePanel:null,unsubscribeApp:null};requests.add(request);references++;pending=request;
-   const candidateCurrent=()=>!rootClosed&&pending===request&&isCurrent()===true&&ownerCurrent();
+   const candidateCurrent=()=>{if(rootClosed||pending!==request||candidateSignal?.aborted)return false;let allowed=false;try{allowed=isCurrent()===true&&ownerCurrent();}catch{}return allowed&&!rootClosed&&pending===request&&!candidateSignal?.aborted;};
    request.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:ownerCurrent,isCandidateCurrent:candidateCurrent});request.dataPurpose=request.purpose;
    const options={scope,owner:presentationOwner,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal,readOnly};
-   function cleanup(){if(request.closed)return;request.closed=true;request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.selection=null;request.renderers=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;request.dataPurpose=null;requests.delete(request);if(pending===request)pending=null;drop();}
+   function cleanup(){if(request.closed)return;request.closed=true;candidateSignal?.removeEventListener('abort',cancelCandidate);request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.selection=null;request.renderers=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;request.dataPurpose=null;requests.delete(request);if(pending===request)pending=null;drop();}
    request.cancel=()=>{if(request.closed)return;if(request.committed){
     // Permission retirement is immediate. Physical backing still belongs to
     // independent renderer holders until their actual cleanup acknowledgement.
@@ -71,7 +72,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
     let canonical,panelRenderer,appRenderer,sceneRenderer,appCanonical,published=false;
     try{
      if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;
-     canonical=request.purpose.commit(cleanup);if(!canonical)return null;
+     canonical=request.purpose.commit(cleanup);if(!canonical)return null;candidateSignal?.removeEventListener('abort',cancelCandidate);
      panelRenderer=rendererHold(request.purpose.retain(),'panel');
      const changesApp=!request.panelOnly&&request.value.manifest?.workspaceId===workspaceId;
      if(changesApp){appCanonical=request.purpose.retain();appRenderer=rendererHold(request.purpose.retain(),'app');sceneRenderer=rendererHold(request.purpose.retain(),'scene');}
@@ -87,6 +88,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
      stage?.cancel();if(!published){request.purpose.retire();request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.panelHold=null;request.appHold=null;canonical?.release();appCanonical?.release();panelRenderer?.release();appRenderer?.release();sceneRenderer?.release();if(!canonical)cleanup();}
     }
    }
+   const cancelCandidate=()=>request.cancel();candidateSignal?.addEventListener('abort',cancelCandidate,{once:true});if(candidateSignal?.aborted){request.purpose.cancelPending();cleanup();throw abort();}
    try{
     request.session=await build(options,request);build=null;request.session.retirementSignal.addEventListener('abort',request.cancel,{once:true});if(!candidateCurrent())throw abort();request.value=request.session.value;
     if(request.value.kind==='motif')request.targets=await prepareOwnedRecordedRunDerivatives(request.value,{scope,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal});
@@ -99,6 +101,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
   }
 
   const api=freeze({scope,panel,workspaceId,isCurrent:()=>!rootClosed&&ownerCurrent(),
+   ownsWorkspaceSource(source){return !rootClosed&&ownerCurrent()&&!!(readOwnedWorkspaceHistorySource(source,scope)||readOwnedPrivateWorkspaceHistorySource(source,scope));},
    cancelPending(){pending?.cancel();},
    prepareSaved(row,source,options){return prepare(async(config,request)=>{if(readOwnedWorkspaceRun(row,source,scope))return prepareOwnedSavedRunSession(row,source,config);if(!readOwnedPrivateWorkingRun(row,source,scope))throw unavailable();const original=await prepareOwnedPrivateWorkingRun(row,source,config);request.upstream.push(original);return prepareOwnedPrivateWorkingRunSession(original.row,config);},options);},
    prepareHistory(source,historyIndex,index,options){return prepare(async(config,request)=>{const field=panel==='research'?'researchRuns':'analyses';if(!Number.isSafeInteger(index)||index<0)throw unavailable();let original;if(readOwnedWorkspaceHistorySource(source,scope))original=await prepareOwnedHistoricalWorkspace(source,historyIndex,config);else if(readOwnedPrivateWorkspaceHistorySource(source,scope))original=await prepareOwnedPrivateHistoricalWorkspace(source,historyIndex,config);else throw unavailable();request.upstream.push(original);const row=original.state[field]?.[index];if(!row)throw unavailable();return prepareOwnedHistoricalRunSession(row,original.state,source,historyIndex,config);},options);},

@@ -5,14 +5,14 @@ import JobMonitoringControls from './JobMonitoringControls.jsx';
 
 // Saved snapshots are available even if the original tab closed before receiving
 // its HTTP result. Inspect/export only reads the ledger; neither replays compute.
-export default function RecoveredComputationRuns({workspaceId,action,onRestore,onOpenRecorded,onInspectStart,onError,readOnly=false,actorId=null}) {
+export default function RecoveredComputationRuns({workspaceId,action,onRestore,onOpenRecorded,onInspectStart,onError,readOnly=false,actorId=null,inspectionWaiting=false}) {
   const monitored=useWorkspaceJobs(workspaceId);
   const owner=useMemo(()=>({}),[workspaceId,action,actorId,readOnly]),committed=useRef(null),[inspection,setInspection]=useState(null);
   const visualIntent=useRef(0);
   useLayoutEffect(()=>{committed.current=owner;return()=>{visualIntent.current++;if(committed.current===owner)committed.current=null;};},[owner]);
   const runs=readOnly?[]:monitored.computations.filter(run=>run.action===action);
   async function retrieve(run,exportOnly=false){
-   if(readOnly||committed.current!==owner)return;
+   if(readOnly||committed.current!==owner||exportOnly!==true&&inspectionWaiting)return;
    const visual=exportOnly!==true,serial=visual?++visualIntent.current:null;
    let consumerCurrent;
    const current=()=>committed.current===owner&&(!visual||visualIntent.current===serial)&&(!onInspectStart||!visual||typeof consumerCurrent==='function'&&consumerCurrent());
@@ -38,8 +38,8 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
     {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
       <button onClick={()=>retrieve(run,true)}>Export immutable run</button>
       {action==='generation'&&<button onClick={()=>retrieve(run,'preparation')}>Check archived original preparation</button>}
-      {run.status==='completed'&&<button onClick={()=>retrieve(run)}>Inspect recorded output</button>}
-      {['failed','cancelled'].includes(run.status)&&<button onClick={()=>retrieve(run)}>Inspect recorded status</button>}
+      {run.status==='completed'&&<button disabled={inspectionWaiting} onClick={()=>retrieve(run)}>Inspect recorded output</button>}
+      {['failed','cancelled'].includes(run.status)&&<button disabled={inspectionWaiting} onClick={()=>retrieve(run)}>Inspect recorded status</button>}
       {run.error&&<span>{run.error}</span>}
       <details><summary>Observed status history ({run.statusHistory?.length||0})</summary>
         <p>Recorded observations, not reconstructed provider event times. Latest snapshot: {run.snapshotObservedAt?new Date(run.snapshotObservedAt).toLocaleString():'unknown (legacy record)'}.</p>
