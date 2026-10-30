@@ -41,3 +41,15 @@ export function useRecordedDisplayConsumer(receiver,receipt,kind){
  },[receiver,receipt,kind,state]);
  return state;
 }
+
+// Canonical selected browse intent survives strict body/head replacement. Only
+// actual localBrowse replacement or this consumer unmount acknowledges it.
+export function useRecordedLocationConsumer(receiver,receipt){
+ const activeRef=useRef(null);
+ useLayoutEffect(()=>{
+  if(!receipt)return;let active=activeRef.current;
+  if(!active||active.receiver!==receiver||active.receipt!==receipt){active={receiver,receipt,lease:receiver.captureLocation(receipt),generation:0};activeRef.current=active;}
+  const generation=++active.generation;
+  return()=>queueMicrotask(()=>{if(active.generation!==generation)return;active.lease?.release();active.lease=null;receiver.abandonLocation(receipt);if(activeRef.current===active)activeRef.current=null;});
+ },[receiver,receipt]);
+}

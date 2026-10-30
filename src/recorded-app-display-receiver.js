@@ -1,4 +1,4 @@
-import {readOwnedRecordedDisplayState} from './owned-recorded-display-state.js';
+import {readOwnedRecordedDisplayState,readOwnedRecordedDisplayLocation} from './owned-recorded-display-state.js';
 import {readOwnedPreparedNavigationDisplay} from './owned-navigation-display-intent.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
@@ -27,37 +27,43 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
   // its own wrapper grant or the receiver control grant can wait.
   const controller=new AbortController();let cancellationTicket=null;const stop=()=>{controller.abort();cancellationTicket?.release();};
   const sourceSignal=descriptor.retirementSignal;signal?.addEventListener('abort',stop,{once:true});sourceSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||sourceSignal.aborted)stop();
-  let source=null,pin=null,ticket=null,transferred=false;
+  let source=null,location=null,pin=null,ticket=null,transferred=false;
+  let locationDescriptor=readOwnedRecordedDisplayLocation(value,scope),locationValue=locationDescriptor?.value??null;
+  let locationPromise=locationDescriptor?.descriptor.acquire({signal:controller.signal})??Promise.resolve(null);locationDescriptor=null;
   let sourcePromise=descriptor.acquire({signal:controller.signal});descriptor=null;
   try{
-   const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:4});
+   const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:6});
    ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});cancellationTicket=ticket;if(controller.signal.aborted)ticket.release();
    // Always consume both outcomes, including abort/failure during the other
    // admission, so a late source grant cannot escape its cleanup owner.
-   let results=await Promise.allSettled([sourcePromise,ticket.ready]);
+   let results=await Promise.allSettled([sourcePromise,ticket.ready,locationPromise]);
    if(results[0].status==='fulfilled')source=results[0].value;
+   if(results[2].status==='fulfilled')location=results[2].value;
    if(results[0].status==='rejected')throw results[0].reason;
    if(results[1].status==='rejected')throw results[1].reason;
-   results=null;sourcePromise=null;
+   if(results[2].status==='rejected')throw results[2].reason;
+   results=null;sourcePromise=null;locationPromise=null;
    if(controller.signal.aborted||!current()||!(source.isCurrent()||source.isPrepared?.()===true))throw abort();
    pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
    const receipt=freeze({publish:()=>publish(receipt),abandon:()=>abandon(receipt)});
-   const record={value,scope,owned:current,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed'};value=null;source=null;pin=null;
+   const record={value,scope,owned:current,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed',locationSource:location,locationValue,locationSlot:location?'unclaimed':null};value=null;source=null;location=null;locationValue=null;pin=null;
    receipts.set(receipt,record);displayReceipts.set(receipt,record);pending.add(receipt);transferred=true;return receipt;
   }finally{
    signal?.removeEventListener('abort',stop);sourceSignal.removeEventListener('abort',stop);cancellationTicket=null;descriptor=null;value=null;
-   if(!transferred){controller.abort();if(source)source.release();else await sourcePromise?.then(held=>held.release(),()=>{});pin?.release();}
+   if(!transferred){controller.abort();if(source)source.release();else await sourcePromise?.then(held=>held.release(),()=>{});if(location)location.release();else await locationPromise?.then(held=>held?.release(),()=>{});locationValue=null;pin?.release();}
    finish(ticket);
   }
  }
  function drop(receipt,record){
   if(record.app||record.scene)return;
+  record.value=null;const source=record.source;record.source=null;source?.release();
+  if(record.locationSlot)return;
+  const location=record.locationSource;record.locationSource=null;record.locationValue=null;location?.release();
   pending.delete(receipt);receipts.delete(receipt);displayReceipts.delete(receipt);record.value=null;record.scope=null;record.owned=null;
-  const source=record.source,pin=record.pin;record.source=null;record.pin=null;
-  source?.release();pin?.release();
+  const pin=record.pin;record.pin=null;pin?.release();
  }
  function publish(receipt){const record=receipts.get(receipt);if(!record||record.phase!=='pending'||!current()||!record.source.isCurrent())return false;record.phase='published';return true;}
- function abandon(receipt,kind){if(kind!==undefined&&kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene cleanup required.');const record=receipts.get(receipt);if(!record)return;if(kind!==undefined){if(record[kind]==='unclaimed')record[kind]=null;drop(receipt,record);return;}record.phase='retired';if(record.app==='unclaimed')record.app=null;if(record.scene==='unclaimed')record.scene=null;drop(receipt,record);}
+ function abandon(receipt,kind){if(kind!==undefined&&kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene cleanup required.');const record=receipts.get(receipt);if(!record)return;if(kind!==undefined){if(record[kind]==='unclaimed')record[kind]=null;drop(receipt,record);return;}record.phase='retired';if(record.locationSlot==='unclaimed')record.locationSlot=null;if(record.app==='unclaimed')record.app=null;if(record.scene==='unclaimed')record.scene=null;drop(receipt,record);}
  function capture(receipt,kind){
   if(kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene consumer required.');
   const record=receipts.get(receipt);if(!record||record.phase!=='published'||record[kind]!=='unclaimed'||!current()||!record.source.isCurrent())return null;
@@ -65,8 +71,14 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
   const lease=freeze({get value(){return held?.value??null;},get state(){return held?.source?.state??null;},isCurrent:()=>!released&&current()&&held?.source?.isCurrent()===true,release(){if(released)return;released=true;const previous=held;held=null;previous[kind]=null;drop(receipt,previous);}});
   record[kind]=lease;return lease;
  }
- function read(receipt){const record=receipts.get(receipt);return record&&record.phase==='published'&&current()&&record.source.isCurrent()?record.source.state:null;}
- function subscribe(receipt,listener){const record=receipts.get(receipt);if(!record)return()=>{};const signal=record.source.retirementSignal;signal.addEventListener('abort',listener);return()=>signal.removeEventListener('abort',listener);}
+
+ function captureLocation(receipt){
+  const record=receipts.get(receipt);if(!record||record.phase!=='published'||record.locationSlot!=='unclaimed'||!current()||!record.locationSource?.isCurrent())return null;
+  let held=record;const lease=freeze({get value(){return held?.locationValue??null;},get location(){return held?.locationSource?.location??null;},isCurrent:()=>!!held&&current()&&held.locationSource?.isCurrent()===true,release(){if(!held)return;const previous=held;held=null;previous.locationSlot=null;drop(receipt,previous);}});record.locationSlot=lease;return lease;
+ }
+ function abandonLocation(receipt){const record=receipts.get(receipt);if(record?.locationSlot==='unclaimed'){record.locationSlot=null;drop(receipt,record);}}
+ function read(receipt){const record=receipts.get(receipt);return record&&record.phase==='published'&&current()&&record.source?.isCurrent()?record.source.state:null;}
+ function subscribe(receipt,listener){const record=receipts.get(receipt);if(!record?.source)return()=>{};const signal=record.source.retirementSignal;signal.addEventListener('abort',listener);return()=>signal.removeEventListener('abort',listener);}
  function retire(){if(retired)return;retired=true;ownerCurrent=null;for(const receipt of [...pending])abandon(receipt);pending.clear();}
- return freeze({acquireRecordedDisplay,capture,read,subscribe,abandon,retire});
+ return freeze({acquireRecordedDisplay,capture,captureLocation,abandonLocation,read,subscribe,abandon,retire});
 }

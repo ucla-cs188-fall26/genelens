@@ -106,3 +106,25 @@ test('actual pending navigation is physically preheld before generation advance 
  f.loadRef.current=1;assert.equal(root.activate(1),true);assert.equal(receipt.publish(),true);app=receiver.capture(receipt,'app');scene=receiver.capture(receipt,'scene');assert.equal(isOwnedRecordedAppDisplayReceipt(receipt,root.value,f.scope),true);assert.equal(app.state,root.state);assert.equal(scene.state,root.state);
  }finally{app?.release();scene?.release();receipt?.abandon();receiver.retire();root.release();}
 }));
+
+test('canonical selected location survives strict display retirement and both independent display ACKs',()=>fixture(async f=>{
+ const nav=await navigation(f),root=await nav.controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20});
+ const {prepareOwnedNavigationLocation}=await import('../src/owned-navigation-display-intent.js');const {prepareOwnedCurrentNavigationDisplayState}=await import('../src/owned-recorded-display-state.js');
+ let location,display,receipt,app,scene,selected;const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});
+ try{location=await prepareOwnedNavigationLocation(root.value,{scope:f.scope});f.loadRef.current++;assert.equal(root.activate(f.loadRef.current),true);display=await prepareOwnedCurrentNavigationDisplayState(f.work,location.value,{scope:f.scope,isCurrent:()=>true});
+ receipt=await receiver.acquireRecordedDisplay(display,{scope:f.scope});assert.equal(receipt.publish(),true);selected=receiver.captureLocation(receipt);assert.ok(selected);assert.equal(selected.value,location.value);assert.equal(selected.location.chrom,'chr2');app=receiver.capture(receipt,'app');scene=receiver.capture(receipt,'scene');
+ display.release();display=null;location.release();location=null;app.release();app=null;scene.release();scene=null;assert.equal(receiver.read(receipt),null);assert.equal(selected.isCurrent(),true,'selected location is independent of strict display body');assert.equal(selected.location.chrom,'chr2');const next=await prepareOwnedCurrentNavigationDisplayState(f.work,selected.value,{scope:f.scope,isCurrent:()=>true});assert.equal(next.state.chrom,'chr2');next.release();
+ selected.release();assert.equal(selected.value,null);assert.equal(selected.location,null);selected=null;
+ }finally{selected?.release();app?.release();scene?.release();receipt?.abandon();receiver.retire();display?.release();location?.release();root.release();}
+}));
+
+test('actual localBrowse consumer ACK releases location only after its own committed replacement',()=>fixture(async f=>{
+ const React=await import('react'),{createRoot,extend}=await import('@react-three/fiber'),{Group}=await import('three'),{useRecordedLocationConsumer}=await import('../src/use-recorded-app-display-receiver.js');extend({Group});const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const nav=await navigation(f),root=await nav.controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20}),{prepareOwnedNavigationLocation,readOwnedNavigationLocation}=await import('../src/owned-navigation-display-intent.js'),{prepareOwnedCurrentNavigationDisplayState}=await import('../src/owned-recorded-display-state.js'),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});let location,display,receipt,mounted;
+ function Consumer({selected}){useRecordedLocationConsumer(receiver,selected);return React.createElement('group');}
+ try{location=await prepareOwnedNavigationLocation(root.value,{scope:f.scope});const token=location.value;f.loadRef.current++;root.activate(f.loadRef.current);display=await prepareOwnedCurrentNavigationDisplayState(f.work,token,{scope:f.scope,isCurrent:()=>true});receipt=await receiver.acquireRecordedDisplay(display,{scope:f.scope});receipt.publish();
+ const canvas={width:10,height:10};mounted=createRoot(canvas);await mounted.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await React.act(async()=>mounted.render(React.createElement(Consumer,{selected:receipt})));
+ display.release();display=null;location.release();location=null;root.release();receiver.abandon(receipt,'app');receiver.abandon(receipt,'scene');assert.ok(readOwnedNavigationLocation(token,f.scope),'actual localBrowse consumer independently owns the location');
+ await React.act(async()=>mounted.render(React.createElement(Consumer,{selected:null})));assert.equal(readOwnedNavigationLocation(token,f.scope),null,'actual replacement ACK clears the last selected location hold');await React.act(async()=>mounted.unmount());mounted=null;
+ }finally{if(mounted)await React.act(async()=>mounted.unmount());receipt?.abandon();receiver.retire();display?.release();location?.release();root.release();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+}));
