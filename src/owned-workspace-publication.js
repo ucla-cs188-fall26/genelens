@@ -15,6 +15,12 @@ const originalRunPurposeRecords=new WeakMap();
 const retainedUndoAction=action=>['retained-undo-post','native-current-retained-undo-post'].includes(action?.nativeOrigin);
 const eventReadAction=action=>action?.nativeOrigin==='committed-event-get'||action?.nativeOrigin==='committed-next-event-get';
 const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap(),scopeOwners=new WeakMap();
+const authContinuities=new WeakMap();
+// Private presentation continuity only: never a native/source certificate.
+export function preservesOwnedAuthContinuity(lease,workspace,previousAuth,actorId,workspaceId){
+ const held=authContinuities.get(lease),record=held?.record;
+ return !!held&&held.auth===previousAuth&&held.actorId===actorId&&record.live&&record.references>0&&record.workspace===workspace&&workspace?.id===workspaceId&&workspaceHasMember(workspace,actorId);
+}
 const publicationRetirements=new WeakSet();
 const abort=()=>{const error=new DOMException('Workspace source publication retired.','AbortError');apply(weakSetAdd,publicationRetirements,[error]);return error;};
 export function isWorkspaceSourceRetirement(error){return apply(weakSetHas,publicationRetirements,[error]);}
@@ -99,7 +105,10 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   // already admitted control metadata. Borrow the SAME funded backing without
   // a payload copy, new reservation, duplicate charge or source permission.
   record.references++;let released=false;
-  const lease=freeze({release(){if(released)return;released=true;if(authContinuityLease===lease)authContinuityLease=null;drop(record);}});authContinuityLease=lease;return lease;
+  const lease=freeze({release(){if(released)return;released=true;authContinuities.delete(lease);if(authContinuityLease===lease)authContinuityLease=null;drop(record);}});
+  // Membership plus one fixed witness fits this existing admitted continuity
+  // control slot. It aliases the same held backing; no body copy/registration.
+  authContinuities.set(lease,{record,auth,actorId});authContinuityLease=lease;return lease;
  }
  async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision,nativeBirth}={}){
   if((!nativeBirth&&(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)))||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');

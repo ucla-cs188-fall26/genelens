@@ -56,7 +56,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
         if(workRef.current?.id!==prepared.id)pauseReadRetryRecovery({workspaceId:prepared.id,userId:me.id});
         if(context.continuity?.actor===me.id&&context.continuity.workspace.id===prepared.id)workRef.current=context.continuity.workspace;
         else setHistoryIndex(null);
-        accept(prepared,{readOnlyRefresh:true});releaseContextContinuity(context);authIdentity.current.modalWorkspaceId=null;setAuthDocumentError('');setBusy('');return;
+        accept(prepared,{readOnlyRefresh:true,authContinuity:continuityFunding.get(context.continuity)});releaseContextContinuity(context);authIdentity.current.modalWorkspaceId=null;setAuthDocumentError('');setBusy('');return;
       }
       list=await fetchWorkspaceList(me.id);
       if(!actorCurrent())return;
@@ -107,7 +107,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
         // Same-owner accept reconciles it without resetting scoped draft/context.
         workRef.current=context.continuity.workspace;
       }else setHistoryIndex(null);
-      accept(prepared);releaseContextContinuity(context);authIdentity.current.modalWorkspaceId=null;
+      accept(prepared,restoreContinuity?{authContinuity:continuityFunding.get(context.continuity)}:undefined);releaseContextContinuity(context);authIdentity.current.modalWorkspaceId=null;
       setAuthDocumentError('');setBusy('');
     }catch(error){if(owns()){setAuthDocumentError(error.message);setBusy('');}}finally{publicationOwner?.discardReads(owns);}
   }

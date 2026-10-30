@@ -30,7 +30,8 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
-      const publication=publicationOwner?.prepareAccept(w)??publicationOwner?.prepareCanonicalAccept?.(w);
+      const authContinuity=arguments[1]?.authContinuity,acceptanceOptions=authContinuity===undefined?undefined:{authContinuity};
+      const publication=publicationOwner?.prepareAccept(w,acceptanceOptions)??publicationOwner?.prepareCanonicalAccept?.(w,acceptanceOptions);
       const cachedTarget=workingTargets.current.get(w.id);
       if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
       if (livePresentation && sameWorkspace && user && w.revision > workRef.current.revision) {
@@ -87,7 +88,8 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       // Only the original controller's successful actual session transition
       // authorizes this reset. Raw/canonical fallback in the SAME session must
       // preserve private/followed poses even when scientific support is absent.
-      const resetPresentationContext=sameWorkspace&&committedPublication&&publication.presentationContextChanged===true;
+      const preservedAuthContinuity=sameWorkspace&&committedPublication&&publication.presentationContextPreserved===true;
+      const resetPresentationContext=sameWorkspace&&committedPublication&&publication.presentationContextChanged===true&&!preservedAuthContinuity;
       if(resetPresentationContext){
         clearTimeout(viewTimer.current);gestureSamples.current=[];viewDirty.current=false;
         navigationPreviewRef.current=null;setNavigationPreview(null);setLocalBrowse(null);setFollowing(null);setStream(null);
@@ -98,7 +100,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       if (livePresentation && viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (resetPresentationContext || livePresentation && appliesPresentation && !preservePresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
+      if (resetPresentationContext || livePresentation && appliesPresentation && !preservePresentation && !preservedAuthContinuity && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
         // Preserve only the exact locally submitted view object after its own
         // matching ACK; canonical workspace publication above remains unchanged.
         const acceptedView=!resetPresentationContext&&acknowledgedLocalView?viewRef.current:w.state.view;
