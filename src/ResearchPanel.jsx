@@ -1,4 +1,5 @@
 import {useRecordedReturnFocus} from './use-recorded-return-focus.js';
+import {useRecordedRunDownload} from './use-recorded-run-download.js';
 import {createRecordedInspectionCoordinator} from './recorded-inspection-coordinator.js';
 import {isOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers} from './owned-recorded-inspection-publisher.js';
 import {useOwnedRecordedPanelRenderer} from './use-owned-recorded-panel-renderer.js';
@@ -117,6 +118,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const admittedRenderers=recordedInspection&&ownedInspection?readOwnedRecordedInspectionRenderers(ownedInspection):null;
   const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
   const currentInspection=ownedInspectionRequired?admittedInspection:ownedInspection;
+  const recordedDownloads=useRecordedRunDownload({owner:dispatchOwner,policy:inspectionPolicy,isCurrent:ownsInspectionCommand,readInspection:()=>workspaceFieldStore.value(inspectionEntry),onError});
   useLayoutEffect(()=>{if(inspectionValue.current!==currentInspection){inspectionValue.current=currentInspection;inspectionReceipt.current=currentInspection?workspaceFieldStore.receipt(inspectionEntry):null;}},[currentInspection,inspectionEntry]);
   useEffect(()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelRender(dispatchOwner,inspectionEntry,currentInspection,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry,currentInspection]);
   useEffect(()=>()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelUnmount(dispatchOwner,inspectionEntry,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry]);
@@ -292,7 +294,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           Python · Pyomo · HiGHS
         </span>
       </div>
-      {currentInspection&&<section aria-label="Recorded research run inspection"><p>Inspecting original recorded research input and output. Your current preparation and draft are retained; Return to current draft to continue editing.</p><button type="button" onClick={returnToDraft}>Return to current draft</button><button type="button" onClick={()=>{if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection)download(kind+'-input.json',input);}}>Export original run input</button></section>}
+      {currentInspection&&<section aria-label="Recorded research run inspection"><p>Inspecting original recorded research input and output. Your current preparation and draft are retained; Return to current draft to continue editing.</p><button type="button" onClick={returnToDraft}>Return to current draft</button><button type="button" disabled={recordedDownloads.waiting} onClick={()=>{if(ownedInspectionRequired)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'input',kind+'-input.json');if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection)download(kind+'-input.json',input);}}>Export original run input</button></section>}
+      {recordedDownloads.waiting&&<p role="status">Preparing download.</p>}
       <div className="tool-strip">
         {researchProjects.map(([id, name]) => (
           <button
@@ -375,12 +378,11 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               <button
                 aria-label="Export research result"
                 title="Export research result"
-                onClick={() => ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) &&
-                  download(
+                disabled={recordedDownloads.waiting}
+                onClick={() => {if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'research',kind+'-result.json');return ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) && download(
                     kind + "-result.json",
                     JSON.stringify({manifest:runManifest,input:currentInspection?currentInspection.resultInput:readOnly?historical.input:runManifest?.inputs,result}, null, 2),
-                  )
-                }
+                  );}}
               >
                 <Download size={15} />
               </button>

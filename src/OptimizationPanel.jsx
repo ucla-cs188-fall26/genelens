@@ -1,4 +1,5 @@
 import {useRecordedReturnFocus} from './use-recorded-return-focus.js';
+import {useRecordedRunDownload} from './use-recorded-run-download.js';
 import {createRecordedInspectionCoordinator} from './recorded-inspection-coordinator.js';
 import {isOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers} from './owned-recorded-inspection-publisher.js';
 import {useOwnedRecordedPanelRenderer} from './use-owned-recorded-panel-renderer.js';
@@ -115,6 +116,7 @@ export default function OptimizationPanel({
   const admittedRenderers=recordedInspection&&ownedInspection?readOwnedRecordedInspectionRenderers(ownedInspection):null;
   const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
   const currentInspection=ownedInspectionRequired?admittedInspection:ownedInspection;
+  const recordedDownloads=useRecordedRunDownload({owner:dispatchOwner,policy:inspectionPolicy,isCurrent:ownsInspectionCommand,readInspection:()=>workspaceFieldStore.value(inspectionEntry),onError});
   useLayoutEffect(()=>{if(inspectionValue.current!==currentInspection){inspectionValue.current=currentInspection;inspectionReceipt.current=currentInspection?workspaceFieldStore.receipt(inspectionEntry):null;}},[currentInspection,inspectionEntry]);
   useEffect(()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelRender(dispatchOwner,inspectionEntry,currentInspection,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry,currentInspection]);
   useEffect(()=>()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelUnmount(dispatchOwner,inspectionEntry,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry]);
@@ -362,7 +364,8 @@ export default function OptimizationPanel({
     <section className="optimization">
       {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
       <ToolDraftStatus workspaceId={workspaceId} />
-      {currentInspection&&<section aria-label="Recorded run inspection"><p>Inspecting original recorded input and output. Your current draft is retained.</p><button type="button" onClick={returnToDraft}>Return to current draft</button><button type="button" onClick={()=>{if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection)download('biolens-'+kind+'-input.json',input);}}>Export original run input</button></section>}
+      {currentInspection&&<section aria-label="Recorded run inspection"><p>Inspecting original recorded input and output. Your current draft is retained.</p><button type="button" onClick={returnToDraft}>Return to current draft</button><button type="button" disabled={recordedDownloads.waiting} onClick={()=>{if(ownedInspectionRequired)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'input','biolens-'+kind+'-input.json');if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection)download('biolens-'+kind+'-input.json',input);}}>Export original run input</button></section>}
+      {recordedDownloads.waiting&&<p role="status">Preparing download.</p>}
       <div className="section-title">
         <div>
           <span className="eyebrow">COMPUTATIONAL DESIGN</span>
@@ -506,16 +509,15 @@ export default function OptimizationPanel({
               <button
                 title="Export solution"
                 aria-label="Export solution"
-                onClick={() => ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) &&
-                  download(
+                disabled={recordedDownloads.waiting}
+                onClick={() => {if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'solution','biolens-'+kind+'.json');return ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) && download(
                     "biolens-" + kind + ".json",
                     JSON.stringify(
                       { kind:runManifest?.module||kind, input: resultInput, result,manifest:runManifest },
                       null,
                       2,
                     ),
-                  )
-                }
+                  );}}
               >
                 <Download size={15} />
               </button>
