@@ -30,3 +30,11 @@ test('skipped B clears exactly B while committed A and future C remain independe
  assert.equal(queue.commit(b),false);assert.equal(queue.read(a).raw,'A');assert.equal(queue.read(c).raw,'C');
  queue.commit(c);assert.deepEqual(released,['B','A']);queue.close();assert.deepEqual(released,['B','A','C']);
 });
+
+test('failed exact cleanup leaves no payload alias and remains retryable on close',()=>{
+ const queue=createClearableDirectStateQueue();let attempts=0;
+ const a=queue.enqueue({raw:'A'},()=>{if(++attempts===1)throw Error('cleanup pending');});queue.commit(a);
+ assert.throws(()=>queue.close(),/cleanup pending/);
+ assert.equal(queue.read(a),null);assert.equal(attempts,1);
+ queue.close();assert.equal(attempts,2);queue.close();assert.equal(attempts,2);
+});
