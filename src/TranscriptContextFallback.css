@@ -1,0 +1,20 @@
+/* Transcript fallback is viewport chrome, never a flex row above the canvas. */
+.transcript-context-fallback {
+ --transcript-fallback-bottom:60px;
+ position:fixed;right:12px;bottom:var(--transcript-fallback-bottom);z-index:7;
+ box-sizing:border-box;width:min(360px,calc(100vw - 24px));
+ max-height:min(360px,calc(100dvh - var(--transcript-fallback-bottom) - 96px));overflow:auto;overscroll-behavior:contain;
+ color:var(--studio-text,#ecedf0);background:var(--panel,#292e36);
+ border:1px solid var(--border,#505862);border-radius:4px;font-size:14px;line-height:1.45;
+}
+.transcript-context-fallback[data-transcript-panel-placement="viewport"] {
+ --transcript-fallback-bottom:42px;
+ position:absolute;width:min(360px,calc(100% - 24px));max-height:min(40vh,calc(100% - var(--transcript-fallback-bottom) - 12px));
+}
+.transcript-context-fallback:not(:has(>details[open])) {width:max-content;}
+.transcript-context-fallback>details>summary {position:sticky;top:0;z-index:1;min-height:44px;box-sizing:border-box;padding:10px 12px;cursor:pointer;background:var(--panel,#292e36);}
+.transcript-context-fallback-body {padding:0 12px 10px;overflow-wrap:anywhere;}
+.transcript-context-fallback :focus-visible {outline:2px solid var(--studio-accent,#eea35a);outline-offset:2px;}
+@media(max-width:600px){
+ .transcript-context-fallback,.transcript-context-fallback[data-transcript-panel-placement="viewport"]{--transcript-fallback-bottom:110px;right:12px;}
+}
