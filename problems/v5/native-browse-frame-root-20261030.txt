@@ -1,0 +1,5 @@
+Native persisted browse frame correction, 2026-10-30
+
+Reviewed b6e714f5 and integrated b340fdd8. Actual transport accept selects the native workspace's own browseLocation or null. The frame reader previously treated this as an unadmitted private override and refused display preparation. It now proves the exact current body through the original WeakMap descriptor before comparing that actual persisted member; an exact native choice routes the existing native/PRIVATE canonical constructor. A different local override still requires its genuine recordedLocation token. No raw UI DTO or renewed native source registration was added.
+
+Author genuine native-null/native-persisted ACK RED0PASS2FAIL385.99ms; seven frame/cache cases GREEN402.58ms. Root five-file current frame/cache-hook/publisher-display/App-publisher/navigation cohort88PASS exit0 wall1.00s. Original history/ABA/native/private-current/metadata/location rejection cases retained. No camera/style/Main source change; broad browser/performance/whole-heap qualification is separate. Root full161/162 predate this correction.
