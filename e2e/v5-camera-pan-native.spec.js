@@ -79,9 +79,11 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript fallback 
    const current=await json(await page.request.get('/api/workspaces/'+work.id));await json(await page.request.post('/api/workspaces/'+work.id+'/events',{data:{id:randomUUID(),revision:current.revision,type:'overlay',payload:{key:'native-camera-genes',enabled}}}));
    await expect(page.locator('main.main')).toHaveAttribute('data-transcript-preparation','ready');if(enabled)await expect(fallback).toBeVisible();else await expect(fallback).toHaveCount(0);
   }
+  const disclosure=fallback.locator('details').first(),summary=disclosure.locator(':scope > summary');await expect(disclosure).not.toHaveAttribute('open','');await summary.click();const chooser=fallback.getByRole('combobox',{name:'Inspect current transcript models (1)',exact:true});await expect(chooser).toBeVisible();await expect(chooser).toBeEnabled();await page.screenshot({path:testInfo.outputPath('transcript-viewport-expanded.png')});await summary.click();await expect(chooser).not.toBeVisible();
   const receipt=await page.evaluate(()=>{window.transcriptViewportReceipt.stopped=true;return window.transcriptViewportReceipt;});
   await testInfo.attach('transcript-viewport-bounds',{body:JSON.stringify({layout,...receipt}),contentType:'application/json'});await page.screenshot({path:testInfo.outputPath('transcript-viewport-restored.png')});expect(receipt.overflow).toBe(false);expect(receipt.samples.some(sample=>!sample.reportPresent)).toBe(true);expect(receipt.samples.some(sample=>sample.reportPresent)).toBe(true);
   for(const sample of receipt.samples){expect(sample.connected).toBe(true);for(const key of ['x','y','width','height'])expect(Math.abs(sample.bounds[key]-receipt.baseline[key]),`${layout} actual Canvas ${key} changed when transcript report changed`).toBeLessThan(.5);}
   const final=await json(await page.request.get('/api/workspaces/'+work.id));for(const key of ['sequence','reference','tracks','annotations','freeformAnnotations'])expect(final.state[key]).toEqual(work.state[key]);expect(errors).toEqual([]);
+  await summary.click();await chooser.selectOption('0');await expect(page.locator('.inspector.open')).toContainText('Camera fixture gene');
  }finally{await page.evaluate(()=>{if(window.transcriptViewportReceipt)window.transcriptViewportReceipt.stopped=true;});await node.dispose();}
 });
