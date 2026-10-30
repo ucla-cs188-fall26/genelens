@@ -35,10 +35,10 @@ const actualCompleteAppBody=appSource.slice(sourceStart,sourceEnd)+appSource.sli
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function gene(index){const start=index*16;return {id:'gene-'+index,name:'Synthetic test gene '+index,start,end:start+12,details:{name:'tx-'+index,genome:'custom',chrom:'seq',strand:'+',txStart:start,txEnd:start+12,exonStarts:start+','+(start+8)+',',exonEnds:(start+4)+','+(start+12)+',',cdsStart:start,cdsEnd:start+12}};}
-async function fixture(run,{count=12,configure=()=>{},tracks:configureTracks=tracks=>tracks,edit=false,genome='custom',chrom='seq'}={}){
+async function fixture(run,{count=12,configure=()=>{},tracks:configureTracks=tracks=>tracks,edit=false,genome='custom',chrom='seq',withHistory=false}={}){
  const track={id:'test-genes',kind:'genes',source:'Synthetic fixture, not biological annotation',sourceVersion:'test/v1',features:Array.from({length:count},(_,index)=>gene(index)),overflow:[gene(count)]};configure(track);
  const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome,chrom,start:0,sequence:'ACGT'.repeat(8*(count+1)),source:'Custom sequence',tracks:configureTracks([track])}}),state=edit?applyAction(initial,{id:'insert',type:'edit',payload:{start:4,end:4,sequence:'AA'}}):initial;
- const raw={id:'A',owner:'u',members:[{id:'u'}],revision:1,initial,state,events:[]},policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),originalFetch=globalThis.fetch;let cap;
+ const raw={id:'A',owner:'u',members:[{id:'u'}],revision:1,initial,state,events:withHistory?[{id:'load',type:'load',userId:'u',revision:1,payload:{genome,chrom,start:0,sequence:initial.sequence,tracks:initial.tracks}}]:[]},policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),originalFetch=globalThis.fetch;let cap;
  try{cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const workspace=await api('/workspaces/A',undefined,{workspacePublication:cap}),token=owner.prepareAccept(workspace);workRef.current=workspace;assert.equal(token.commit(),true);owner.finishRead(cap);cap=null;await run({workspace,owner,scope,governor,policy,workRef});}
  finally{if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=originalFetch;}
 }
@@ -206,3 +206,18 @@ test('actual enabled noncustom source ignores retry callback wrapper churn but r
  }finally{if(cap)f.owner.finishRead(cap);await act(async()=>root.unmount());f.owner.forgetCurrent();globalThis.fetch=originalFetch;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}assert.deepEqual(f.governor.diagnostics().used,zero);
 },{count:2,genome:'hg38',chrom:'chr11',configure(track){for(const feature of [...track.features,...track.overflow])Object.assign(feature.details,{genome:'hg38',chrom:'chr11'});}}));
 
+
+// An actual native decode/accept replaces every decoded object. This is not a
+// caller clone adoption or string-equality source certificate.
+test('genuine native neutral VIEW replacement retains the funded scientific catalogue without a pending display gap',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));let cap;const originalFetch=globalThis.fetch;
+ try{
+  const event={id:'camera-view',type:'view',userId:'u',revision:2,payload:{center:16,span:64,camera:null}};
+  const raw={...f.workspace,state:applyAction(f.workspace.state,event),revision:2,events:[...f.workspace.events,event]},text=JSON.stringify(raw);
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true});globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});
+  const next=await api('/workspaces/A',undefined,{workspacePublication:cap}),accepted=f.owner.prepareAccept(next);f.workRef.current=next;assert.equal(accepted.commit(),true);f.owner.finishRead(cap);cap=null;
+  assert.notEqual(next.state.tracks,f.workspace.state.tracks,'native full transport creates genuinely new decoded members');
+  assert.equal(catalogue.isCurrent(),true,'a proven neutral native tail must not erase the unchanged scientific presentation');
+  assert.ok(readOwnedCanonicalCatalogue(catalogue,f.scope));
+ }finally{if(cap)f.owner.finishRead(cap);globalThis.fetch=originalFetch;catalogue.release();}
+},{count:2,withHistory:true}));
