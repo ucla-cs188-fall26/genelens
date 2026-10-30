@@ -1,3 +1,4 @@
+import {createRecordedRunPurpose} from '../shared/recorded-run-purpose.js';
 import {readOwnedCanonicalCatalogue,assertCanonicalConstructionEnvironment} from './owned-workspace-canonical-catalogue.js';
 import {prepareOwnedCanonicalTranscriptParts} from './owned-canonical-transcript-parts.js';
 import {prepareOwnedCanonicalTranscriptGeometry} from './owned-canonical-transcript-geometry.js';
@@ -14,13 +15,56 @@ function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;
 function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 async function run(work,{check,signal,schedule}){try{for(;;){check();const next=work.next();check();if(next.done)return next.value;await wait(schedule(next.value),signal);}}finally{work.return();}}
 
+const spanCapsules=new WeakMap(),spanPresenters=new WeakMap();
+const spanCost=Object.freeze({readers:0,transientBytes:0,retainedBytes:4096,rowSlots:128,keySlots:0});
+function spanOwnerCurrent(record){return !!record.scope&&record.catalogue?.isCurrent()===true&&(!record.presenter||!record.presenter.closed&&record.presenter.scope===record.scopeToken);}
+// Private constructor, called only after original gene display selection and
+// BOTH source/metadata admission. It retains no viewport parts or count closure.
+function createSpanCapsule(record){
+ const value=Object.freeze({});record.value=value;record.taken=false;record.presenter=null;record.sceneHold=null;record.sceneRoot=null;
+ record.purpose=createRecordedRunPurpose({ownerSignal:record.catalogue.retirementSignal,isOwnerCurrent:()=>spanOwnerCurrent(record),isCandidateCurrent:()=>record.candidate?.()===true});
+ record.root=record.purpose.commit(()=>{
+  const pin=record.pin,source=record.source,presenter=record.presenter;record.displayed=null;record.catalogue=null;record.scope=null;record.source=null;record.pin=null;record.candidate=null;record.sceneRoot=null;record.presenter=null;presenter?.entries.delete(record);pin.release();source.release();
+ });record.candidate=null;
+ if(!record.root){record.displayed=null;record.pin.release();record.source.release();throw abort();}
+ spanCapsules.set(value,record);return value;
+}
+function releaseUntakenSpan(value){const record=spanCapsules.get(value);if(record&&!record.taken){const root=record.root;record.root=null;root?.release();}}
+export function setCanonicalSpanScope(presenter,scope){const record=spanPresenters.get(presenter);if(record&&!record.closed)record.scope=scope;}
+export function sameCanonicalSpanMembers(left,right){const a=spanCapsules.get(left),b=spanCapsules.get(right);if(!a?.purpose.isCurrent()||!b?.purpose.isCurrent()||a.catalogue!==b.catalogue||a.displayed.length!==b.displayed.length)return false;for(let index=0;index<a.displayed.length;index++)if(a.displayed[index]!==b.displayed[index])return false;return true;}
+export function takeCanonicalSpanCapsule(value,presenter,scope){
+ const record=spanCapsules.get(value);if(!record||record.taken||!record.purpose.isCurrent())return null;
+ let owner=spanPresenters.get(presenter);if(!owner){presenter=Object.freeze({});owner={scope,sequence:0,entries:new Set(),closed:false};spanPresenters.set(presenter,owner);}
+ if(owner.closed||owner.scope!==scope)return null;
+ const sceneHold=record.purpose.retain();if(!sceneHold)return null;
+ record.taken=true;record.presenter=owner;record.scopeToken=scope;record.sequence=++owner.sequence;record.sceneHold=sceneHold;owner.entries.add(record);
+ let root=record.root;record.root=null;
+ return Object.freeze({value,presenter,release(){if(!root)return;const held=root;root=null;held.release();if(!record.sceneRoot&&!record.purpose.isCurrent())releaseSceneSpan(record,null);}});
+}
+export function canonicalSpanMatchesSource(value,catalogue){const record=spanCapsules.get(value);return !!record&&record.catalogue===catalogue&&record.purpose.isCurrent();}
+export function canonicalSpanCurrent(value){return spanCapsules.get(value)?.purpose.isCurrent()===true;}
+export function canonicalSpanRecords(value,sceneRoot){
+ const record=spanCapsules.get(value);if(!record||!sceneRoot||!record.purpose.isCurrent())return null;
+ if(!record.sceneHold){record.sceneHold=record.purpose.retain();if(!record.sceneHold)return null;record.sceneRoot=null;}
+ const actual=record.sceneRoot?.deref();if(actual&&actual!==sceneRoot)return null;
+ if(sceneRoot&&!record.sceneRoot)record.sceneRoot=new WeakRef(sceneRoot);return record.displayed;
+}
+function releaseSceneSpan(record,root){if(!record?.sceneHold)return;const actual=record.sceneRoot?.deref();if(actual&&actual!==root)return;const hold=record.sceneHold;record.sceneHold=null;record.sceneRoot=null;hold.release();}
+export function acknowledgeCanonicalSpanCommit(value,root,empty=false){
+ const current=spanCapsules.get(value),owner=current?.presenter;if(!owner)return;
+ for(const record of [...owner.entries])if(record.sequence<current.sequence||record===current&&empty)releaseSceneSpan(record,root);
+}
+export function acknowledgeCanonicalSpanRelease(value,root){releaseSceneSpan(spanCapsules.get(value),root);}
+export function closeCanonicalSpanPresenter(presenter){const owner=spanPresenters.get(presenter);if(!owner||owner.closed)return;owner.closed=true;for(const record of [...owner.entries]){const root=record.root;record.root=null;root?.release();if(!record.sceneRoot)releaseSceneSpan(record,null);}}
+export function acknowledgeCanonicalSpanUnmount(presenter,root){const owner=spanPresenters.get(presenter);if(!owner)return;for(const record of [...owner.entries])if(owner.closed||record.sceneRoot?.deref()===root||record.scopeToken!==owner.scope)releaseSceneSpan(record,root);}
+
 /** Real complete part/count coordinator. Only the original 2/6 scene display
  * limits apply; the source chooser, counts and selected full parts stay whole. */
 export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope,min,max,center=(min+max)/2,geneView=false,selected,isCurrent,signal,onProgress=()=>{},schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(center)||typeof isCurrent!=='function'||typeof onProgress!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical presentation viewport required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native presentation cancellation signal required.');
  const input=readOwnedCanonicalCatalogue(catalogue,scope);if(!input)throw Object.assign(Error('Original owned canonical catalogue unavailable.'),{name:'UnpreparableInputError'});
- const controller=new AbortController();let support,ticket,pin,ownership,transferred=false,steps=0,released=false,models=empty,displayed=empty,counts=null;
+ const controller=new AbortController();let support,spanSource,spanPin,spanCapsule,ticket,pin,ownership,transferred=false,steps=0,released=false,models=empty,displayed=empty,counts=null;
  let members,keys,cache,geometries,heldParts,heldGeometry;
  const stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
  const current=()=>{assertCanonicalConstructionEnvironment();if(released||controller.signal.aborted||!support?.isCurrent())return false;const ready=isCurrent()===true;assertCanonicalConstructionEnvironment();return ready&&!controller.signal.aborted&&support.isCurrent();},check=()=>{if(!current()){controller.abort();throw abort();}};
@@ -31,12 +75,12 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
  const fullPartsFor=record=>{const model=modelFor(record),parts=model&&cache.get(model);return parts?.isCurrent()?Object.freeze({model,status:'ready',parts:parts.parts}):Object.freeze({model,status:'pending',parts:empty});};
  let token,membership;
  const snapshot=()=>Object.freeze({token,status:counts?'ready':'pending',models,sourceModels:input.models,displayed,counts,sectionFor,fullPartsFor,currentModel:modelFor,currentPart(record){const model=modelFor(record),parts=model&&cache.get(model);return parts?.isCurrent()?parts.parts.find(part=>part===record||part.id===record.id&&part.start===record.start&&part.end===record.end&&part.sourceRecordKey===record.sourceRecordKey)??null:null;},isCurrent:ready,
-  membership,
-  release(){if(released)return;released=true;controller.abort();signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);for(const geometry of heldGeometry)geometry.release();for(const parts of heldParts)parts.release();ownership.release();support.release();}
+  membership,spanCapsule,
+  release(){if(released)return;released=true;controller.abort();signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);geometries.clear();cache.clear();for(const geometry of heldGeometry)geometry.release();heldGeometry.clear();for(const parts of heldParts)parts.release();heldParts.clear();releaseUntakenSpan(spanCapsule);ownership.release();support.release();}
  });
  const publish=()=>{check();onProgress(snapshot());check();};
- try{support=await input.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);stop();check();const N=input.models.length,I=input.counts.identityUnits,retainedBytes=integer(2048*N+8*I+2048),retainedRows=integer(64*N+64);
-  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+16*I+16*input.counts.sourceBytes+8*input.counts.coercionUnits),retainedBytes,rowSlots:integer(retainedRows+64*N),keySlots:integer(32*N+64)}});await wait(ticket.ready,controller.signal);check();
+ try{support=await input.acquire({signal:controller.signal});if(geneView&&input.spanSupported)spanSource=await input.acquire({signal:controller.signal});support.retirementSignal.addEventListener('abort',stop);stop();check();const N=input.models.length,I=input.counts.identityUnits,retainedBytes=integer(2048*N+8*I+2048),retainedRows=integer(64*N+64);
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+16*I+16*input.counts.sourceBytes+8*input.counts.coercionUnits),retainedBytes:integer(retainedBytes+(geneView&&input.spanSupported?spanCost.retainedBytes:0)),rowSlots:integer(retainedRows+64*N+(geneView&&input.spanSupported?spanCost.rowSlots:0)),keySlots:integer(32*N+64)}});await wait(ticket.ready,controller.signal);check();
   token=Object.freeze({});members=new Set();keys=new Map();cache=new Map();geometries=new Map();heldParts=new Set();heldGeometry=new Set();
   const localGates=new WeakMap(),unavailableGate=Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}});
   membership=Object.freeze({gateFor(model,localGate){const canonical=modelFor(model);if(!canonical||!localGate||typeof localGate!=='object')return unavailableGate;let gates=localGates.get(localGate);if(!gates){gates=new WeakMap();localGates.set(localGate,gates);}let gate=gates.get(model);if(!gate){gate=Object.freeze({isCurrent:()=>modelFor(model)===canonical&&localGate.isCurrent()===true,subscribe(listener){const notify=()=>listener();controller.signal.addEventListener('abort',notify,{once:true});const unsubscribe=localGate.subscribe?.(notify);return()=>{controller.signal.removeEventListener('abort',notify);if(typeof unsubscribe==='function')unsubscribe();};}});gates.set(model,gate);}return gate;}});
@@ -44,7 +88,8 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
   const options=createProjectionWorkScope({workQuantum,isCurrent:()=>!controller.signal.aborted});
   if(geneView){const projected=await run(projectGeneStructureModelsWork(input.models,{min,max,center,selected},options),{check,signal:controller.signal,schedule});models=Object.freeze(projected.genes);displayed=Object.freeze(projected.displayed);}
   else{models=Object.freeze(await run(projectTranscriptContextModelsWork(input.models,{min,max},options),{check,signal:controller.signal,schedule}));const identity=selected&&transcriptSourceIdentity(selected);let selectedIndex=-1;for(let index=0;index<models.length;index++){await step('transcript-presentation-selection');if(identity!=null&&transcriptSourceIdentity(models[index])===identity){selectedIndex=index;break;}}displayed=Object.freeze(selectedIndex>=6?[models[selectedIndex],...models.slice(0,5)]:models.slice(0,6));}
-  pin=ticket.retain({token,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(ticket);ticket=null;publish();
+  if(geneView&&input.spanSupported){spanPin=ticket.retainPhysical({token:Object.freeze({}),cost:spanCost});spanCapsule=createSpanCapsule({catalogue,scope,displayed:[...displayed],source:spanSource,pin:spanPin,candidate:current});spanSource=null;spanPin=null;}
+  pin=ticket.retainPhysical({token,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(ticket);ticket=null;publish();
   const inspect=modelFor(selected);let total=0,boxes=0;
   // An inspected tail outside the viewport is a separate complete source demand.
   if(inspect&&!models.includes(inspect)){const parts=await prepareOwnedCanonicalTranscriptParts(catalogue,inspect,{scope,isCurrent:current,signal:controller.signal,schedule,workQuantum});heldParts.add(parts);cache.set(inspect,parts);publish();}
@@ -54,5 +99,5 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
    else if(model===inspect){cache.set(model,parts);publish();}else{heldParts.delete(parts);parts.release();}
   }
   counts=Object.freeze({models:models.length,displayedModels:displayed.length,parts:total,geometryParts:boxes});check();const result=snapshot();transferred=true;return result;
- }finally{pin?.release();finish(ticket);if(!transferred){released=true;controller.abort();signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);for(const geometry of heldGeometry??[])geometry.release();for(const parts of heldParts??[])parts.release();ownership?.release();support?.release();}}
+ }finally{spanPin?.release();spanSource?.release();pin?.release();finish(ticket);if(!transferred){released=true;controller.abort();signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);for(const geometry of heldGeometry??[])geometry.release();for(const parts of heldParts??[])parts.release();releaseUntakenSpan(spanCapsule);ownership?.release();support?.release();}}
 }

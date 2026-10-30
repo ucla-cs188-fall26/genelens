@@ -11,7 +11,7 @@ import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,OVERVIEW_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import React,{act,useMemo} from 'react';
+import React,{act,useMemo,useLayoutEffect} from 'react';
 import {readFile} from 'node:fs/promises';
 import {browsingState} from '../shared/browsing.js';
 import {readOwnedWorkspacePublication} from '../src/owned-workspace-publication.js';
@@ -20,6 +20,7 @@ import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.j
 import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-transcript-geometry.js';
 import {prepareOwnedCanonicalTranscriptPresentation} from '../src/owned-canonical-transcript-presentation.js';
 import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
+import * as transcriptHooks from '../src/use-owned-transcript-presentation.js';
 import {projectEvidenceData,projectOverviewTracks} from '../shared/automatic-presentation.js';
 import {loadOwnedChromosomeOverview} from '../src/owned-chromosome-overview.js';
 import {useChromosomeOverview,readOwnedChromosomeOverview} from '../src/use-chromosome-overview.js';
@@ -339,3 +340,12 @@ for(const change of ['exact','unknown-state','gene'])test('same-revision full na
   assert.notEqual(next.state,f.workspace.state);assert.equal(catalogue.isCurrent(),change==='exact','equal revision/event IDs alone cannot carry scientific permission');
  }finally{if(cap)f.owner.finishRead(cap);globalThis.fetch=originalFetch;catalogue.release();}
 },{count:2,withHistory:true}));
+
+test('actual numeric pan keeps admitted gene source spans while viewport details prepare without interactive old parts',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const root=createRoot({width:20,height:20}),scheduler=()=>Promise.resolve(),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null};let prepared,old;const observations=[];
+ function Probe({min,max}){const canonical=useOwnedWorkspaceCanonical({workspace:f.workspace,publicationOwner,min,max,scheduler,workQuantum:8});prepared=useOwnedTranscriptPresentation({canonical,geneView:true});const spans=transcriptHooks.useCanonicalTranscriptSpanScene?.(prepared);const snapshot=prepared,model=canonical.sourceModels[0];useLayoutEffect(()=>{observations.push({status:snapshot.status,spans:(spans===undefined?snapshot.displayed:spans??[]).length,current:old?.currentModel(model)!=null});});return null;}
+ try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Probe,{min:0,max:10})));assert.equal(prepared.status,'ready');old=prepared;observations.length=0;
+  for(let step=1;step<=4;step++)await act(async()=>root.render(React.createElement(Probe,{min:step,max:10+step})));
+  assert.ok(observations.some(value=>value.status==='pending'));assert.equal(observations.every(value=>value.spans===1),true,'genuine source-owned marker must not unmount between numeric pan windows');assert.equal(observations.filter(value=>value.status==='pending').every(value=>!value.current),true,'old window detail/count/inspection authority never carries with source spans');
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));

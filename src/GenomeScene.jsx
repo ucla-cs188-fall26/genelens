@@ -1,3 +1,4 @@
+import {useCanonicalTranscriptSpanScene} from './use-owned-transcript-presentation.js';
 import RecordedSceneConsumer from './RecordedSceneConsumer.js';
 import WorkingMacroLayerTiming from './WorkingMacroLayerTiming.js';
 import {SceneAnnotationTimingProvider} from './scene-annotation-timing-context.js';
@@ -47,6 +48,7 @@ function RenderLoadGovernor({onTier}) {
   useFrame(()=>{const now=performance.now(),active=now<activeUntil.current,frameMs=sampler.current?.frame(now,{active,hidden:document.hidden});if(frameMs==null)return;const next=observeRenderLoad(load.current,{frameMs,now,active,hidden:document.hidden});if(next.tier!==load.current.tier)onTier(next.tier);load.current=next;});
   return null;
 }
+function CanonicalTranscriptSpanConsumer({preparation}){useCanonicalTranscriptSpanScene(preparation);return null;}
 function CameraFraming({ level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
   const { camera, size, gl, scene } = useThree();
   useEffect(()=>attachCameraSnapshot(gl.domElement,()=>({camera,target:controls.current?.target,renderer:gl,scene})),[gl,camera,controls,scene]);
@@ -242,6 +244,7 @@ export default function GenomeScene(props) {
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={onCanvasCreated}
     >
+      <CanonicalTranscriptSpanConsumer preparation={props.transcriptPreparation}/>
       <RecordedSceneConsumer publishers={props.recordedInspectionPublishers} receiver={props.recordedDisplayReceiver} displayReceipt={props.recordedDisplayReceipt} resumeReceipt={props.recordedResumeReceipt}/>
       <RenderLoadGovernor onTier={setRenderTier}/>
       <NavigationFrameTiming measurement={props.navigationMeasurement}/>

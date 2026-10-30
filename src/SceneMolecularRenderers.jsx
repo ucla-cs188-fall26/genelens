@@ -1,3 +1,4 @@
+import {canonicalSpanRecords,canonicalSpanCurrent} from './owned-canonical-transcript-presentation.js';
 import {readOwnedWorkingGeneStyles} from './owned-working-gene-style-binding.js';
 import NavigationLayerTiming from './NavigationLayerTiming.jsx';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
@@ -38,12 +39,18 @@ const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
 function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hits.length;THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);if(this.userData.readyBases)for(let i=hits.length-1;i>=first;i--){const ready=this.userData.readyBases[Math.floor(hits[i].instanceId/2)];if(!(typeof ready==='function'?ready():ready))hits.splice(i,1);}}}
+function SourceGeneSpanLabel({capsule,children,...props}){
+ const node=useRef();useFrame(()=>{if(node.current&&capsule)node.current.hidden=!canonicalSpanCurrent(capsule);});
+ return <Html {...props}><span ref={node}>{children}</span></Html>;
+}
 function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerReaders,state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
   const stagedGenes=useStagedGeneStructure({owner:evidenceOwner,state,data,chromosomeOverview,min,max,center:view.center,selected:selectedFeature,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
-  const genes=providedTranscriptPreparation?.models??stagedGenes.genes,displayedGenes=providedTranscriptPreparation?.displayed??stagedGenes.displayed,geneStatus=providedTranscriptPreparation?.status??stagedGenes.status;
+  const spanRoot=useThree(value=>value.get),spanCapsule=providedTranscriptPreparation?.spanCapsule,sourceSpans=spanCapsule?canonicalSpanRecords(spanCapsule,spanRoot):undefined,spanGroup=useRef();
+  useFrame(()=>{if(spanGroup.current)spanGroup.current.visible=!spanCapsule||canonicalSpanCurrent(spanCapsule);});
+  const genes=providedTranscriptPreparation?.models??stagedGenes.genes,displayedGenes=sourceSpans===undefined?(providedTranscriptPreparation?.displayed??stagedGenes.displayed):(sourceSpans??[]),geneStatus=providedTranscriptPreparation?.status??stagedGenes.status;
   const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
   const tracks=stagedEvidence.tracks;
   const models=providedTranscriptPreparation?.models??canonicalTranscriptModels??genes;
@@ -60,16 +67,16 @@ function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerRe
     {geneStatus==='ready'&&!genes.length&&<SceneViewInformation title="Gene annotation">No gene annotation returned for this window · reference context remains below</SceneViewInformation>}
     <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} scheduler={projectionScheduler} preparation={transcriptPreparation} geneView/>
     {geneRegionStyles&&displayedGenes.length>0&&(!recordStyles||recordStyles.some(style=>!style))&&<SceneViewInformation title="Gene colors">Gene colors use names while source record colors {geneRegionStyles.status==='pending'?'are preparing':'are unavailable for some records'}.</SceneViewInformation>}
-    {displayedGenes.map((gene,index)=>{
+    <group ref={spanGroup}>{displayedGenes.map((gene,index)=>{
       const y=2-index*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=recordStyles?.[index]?new THREE.Color(recordStyles[index].color):geneColor(gene.name);
-      const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
+      const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);if(spanCapsule&&!spans.length)return null;
       const feature={...gene,kind:"Gene structure",description:`Transcript ${transcriptDisplayIdentity(gene)}. Thick CDS and thin UTR parts use declared coding bounds; outlined exons have unknown or noncoding status. Connecting line represents introns. If exon metadata is unavailable, only gene boundaries are shown.`};
       return <group key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
         {spans.map((segment,i)=><Line key={i} points={[[x(Math.max(min,segment.start)),0,0],[x(Math.min(max,segment.end)),0,0]]} color={color} lineWidth={2}/>)}
         <TranscriptParts gene={gene} projectionGate={modelGateFor(gene)} preparedParts={prepared?.status==='ready'?prepared.geometryParts:null} min={min} max={max} center={view.center} span={view.span} color={color} onSelect={onSelect} onHover={onHover} showControls={false}/>
-        <Html position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visibleExons==null?' · exon detail preparing':visibleExons>=128?" · exon detail capped at 128":""}</Html>
+        <SourceGeneSpanLabel capsule={spanCapsule} position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visibleExons==null?' · exon detail preparing':visibleExons>=128?" · exon detail capped at 128":""}</SourceGeneSpanLabel>
       </group>;
-    })}
+    })}</group>
     {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Reference evidence"><div data-gene-evidence-status={stagedEvidence.status}>Reference evidence: {stagedEvidence.status}. Ready sources remain available; pending or unavailable sources do not establish absence.</div></SceneViewInformation>}
     <EvidenceLanes tracks={tracks} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{

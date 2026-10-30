@@ -117,7 +117,7 @@ async function prepareImportProjection(inputValue,{scope:providedScope,readState
    Object.freeze(outputTrack.features);Object.freeze(outputTrack);
   }
   Object.freeze(tracks);check();
-  const output=Object.freeze({tracks,counts});pin=derivedTicket.retain({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
+  const output=Object.freeze({tracks,counts});pin=derivedTicket.retainPhysical({token:output,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
   ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(derivedTicket);derivedTicket=null;
   finish(censusTicket);censusTicket=null;finish(enumerationTicket);enumerationTicket=null;finish(controllerTicket);controllerTicket=null;finish(normalizationTicket);normalizationTicket=null;
   let released=false;const heldSupport=support,heldOwnership=ownership;
