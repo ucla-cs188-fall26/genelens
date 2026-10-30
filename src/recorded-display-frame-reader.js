@@ -1,3 +1,4 @@
+import {readOwnedCurrentWorkspaceDisplaySource} from './owned-workspace-publication.js';
 ﻿import {isOwnedRecordedInspectionPublisher} from './owned-recorded-inspection-publisher.js';
 const weak=value=>value&&typeof value==='object'?new WeakRef(value):value;
 const same=(held,value)=>held instanceof WeakRef?held.deref()===value:Object.is(held,value);
@@ -10,7 +11,12 @@ export function createRecordedDisplayFrameReader({publisher,readWorkspace,readHi
  return ()=>{
   if(!publisher.isCurrent())return null;
   const workspace=readWorkspace(),historyIndex=readHistory(),preview=readPreview(),local=readLocalBrowse(),generation=readGeneration(),resumeDisplay=readResumeDisplay();
-  const hasNavigationPreview=preview?.workspaceId===workspaceId,hasLocalBrowse=local?.workspaceId===workspaceId,navigationDisplay=hasNavigationPreview?preview.recordedDisplay:null,recordedLocation=hasLocalBrowse?local.recordedLocation:null;
+  const hasNavigationPreview=preview?.workspaceId===workspaceId,localMatches=local?.workspaceId===workspaceId;
+  // accept() selects the exact native body's own persisted browse value. The
+  // actual body proof precedes field access; this branch consumes no UI DTO.
+  const body=localMatches&&!local.recordedLocation?readOwnedCurrentWorkspaceDisplaySource(workspace,publisher.scope):null;
+  const nativeChoice=body?.isCurrent()===true&&local.location===(workspace.state.browseLocation||null);
+  const hasLocalBrowse=localMatches&&!nativeChoice,navigationDisplay=hasNavigationPreview?preview.recordedDisplay:null,recordedLocation=hasLocalBrowse?local.recordedLocation:null;
   if(!previous||!same(previous.workspace,workspace)||!same(previous.preview,preview)||!same(previous.local,local)||previous.historyIndex!==historyIndex||previous.generation!==generation||previous.navigationDisplay!==navigationDisplay||previous.recordedLocation!==recordedLocation||previous.resumeDisplay!==resumeDisplay){
    previous={workspace:weak(workspace),preview:weak(preview),local:weak(local),historyIndex,generation,navigationDisplay,recordedLocation,resumeDisplay,key:Symbol('recorded display pose')};
   }

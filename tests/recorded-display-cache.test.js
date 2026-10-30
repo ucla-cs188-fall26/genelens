@@ -66,3 +66,12 @@ test('Main frame reader rotates exact committed pose identity without promoting 
  publisher.release();assert.equal(read(),null);
  }finally{publisher?.release();f.close();}
 });
+
+for(const persistedBrowse of [false,true])test('actual native ACK '+(persistedBrowse?'persisted browse':'null browse')+' choice is not a fabricated private override',async()=>{
+ const f=await fixture();let publisher,cache,held;const owner=new AbortController();
+ try{if(persistedBrowse){const event={id:'native-browse',revision:3,type:'browse',userId:'u',payload:{genome:'hg38',chrom:'chr2',start:10,end:20}},next={...f.raw,revision:3,events:[...f.raw.events,event]};next.state=next.events.reduce(applyAction,next.initial);globalThis.fetch=async()=>response(next);const work=await f.publication.read('/workspaces/A',{isCurrent:()=>true}),accept=f.publication.prepareAccept(work);f.workRef.current=work;assert.equal(accept.commit(),true);}
+ publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});
+ // Exact original accept() publication: this is a UI choice, not a source token.
+ const local={workspaceId:f.work.id,location:f.work.state.browseLocation||null},readFrame=createRecordedDisplayFrameReader({publisher,readWorkspace:()=>f.work,readHistory:()=>null,readPreview:()=>null,readLocalBrowse:()=>local,readGeneration:()=>f.loadRef.current});cache=await prepareOwnedRecordedDisplayCache({publisher,readFrame,signal:owner.signal});const value=await cache.read();cache.acknowledge(readFrame().key);held=await readOwnedRecordedDisplayState(value,publisher.scope).acquire();const {browsingState}=await import('../shared/browsing.js');assert.deepEqual(held.state,browsingState(f.work.state));assert.equal(held.state.browsingReference,persistedBrowse);assert.equal(f.work.state.sequence,'AACCGGTT');
+ }finally{held?.release();cache?.release();owner.abort();publisher?.release();f.close();}
+});
