@@ -45,6 +45,12 @@
 @media(max-width:480px) { .studio-app.spec2-app .workspace-menu-actions { grid-template-columns:1fr; } .studio-app.spec2-app.layout-immersive .immersive-frame { right:8px; bottom:8px; } }
 
 .studio-app.spec2-app .studio-short-menu { display:none; }
+/* Fit the current-location line inside the unchanged classic Search header.
+   Keyboard focus surrounds the combined field instead of crossing its label. */
+.studio-app.spec2-app .topbar .search-location-summary { line-height:14px; }
+.studio-app.spec2-app .topbar .search-query input { padding-top:0; padding-bottom:0; }
+.studio-app.spec2-app .topbar .search-form:has(input:focus-visible) { outline:2px solid var(--studio-accent,#eea35a); outline-offset:2px; }
+.studio-app.spec2-app .topbar .search-form input:focus-visible { outline:none; }
 .models-heading { flex-wrap:wrap; }
 .models-heading > div { min-width:0; flex:1 1 18rem; }
 .models-heading .model-task-chip { max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:11px; }
