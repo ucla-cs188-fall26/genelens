@@ -1,6 +1,6 @@
 BioLens V5.154 additive followthrough: genuine same-actor auth reverify continuity
 Date: 2026-10-30
-Status: actual composed RED -> bounded source GREEN; matching native/full PENDING
+Status: actual composed RED -> source GREEN and genuine both-layout native PASS; full PENDING
 
 Authority
 Preserve original26 families,18 Design modes,AC02-25 and applicable science/source/
@@ -100,3 +100,37 @@ pending until blocker release. A generic larger constant or early settled
 publisher cannot satisfy that original waiting contract. Diagnosis/repair and a
 fresh original default full are required; no full177 PASS is inferred from
 bounded source/native regressions or fixture explanation. Historical runs stay.
+
+Actual same-actor native terminal followup
+Independently parsed report/attachments and personally viewed BOTH final PNGs in
+D:/BioLens-Verification-Archive/audits/v5-same-actor-auth-native-20261030-a.
+Two PASS16880.111 ms,0 skipped/unexpected/flaky, same matching d5ee production
+build23973. Real owner context creates/shares a workspace with a genuine guest
+viewer; the viewer uses actual Zoom and exact Select to prepare private36bp pose
+and range40..46, plus a partial original Research input draft. Visible Account
+registration genuinely upgrades that SAME guest id on the server and rotates
+the real session. Only its acknowledgement is origin-controlled503; the first
+automatic auth/me is503. Actual visible Retry session check obtains unmodified
+real me200 and a new genuine native workspace head. No fake cookie/auth ref/DOM
+session hook or scientific response is installed. Registration is issued once,
+me fault once, verified actor is unchanged and now registered, viewer role stays.
+
+Both actual attachments report sameactortrue, registrationPosts1,meFaults1,
+privateViewPreservedtrue,range40..46,scientificPosts0/jobs0. Full exact private
+view/range/selection and original partial draft are asserted after recovery;
+original scientific state/events/revision/ledger remain unchanged, no page error.
+Original Canvas is explicitly disconnected by the genuine auth gate and a new
+connected Canvas is asserted afterward. This is deliberate original teardown /
+recovery, NOT sameCanvas continuity through account verification. Actual PNGs
+show36bp/private selection mode, registered avatar and retained partial-input
+preview within the restored classic layouts. No overall aesthetic acceptance or
+all physical/source/AT/human closure is inferred from those bounded positives.
+
+The earlier sameactor-native PENDING scope is satisfied for these two genuine
+viewer upgrade/reverify cases; direct unrelated-session/crossactor negatives
+remain separately source-tested. Root fixture correctionad816970 derives exact
+native read headroom and additionally asserts publisher stays pending through
+head commit until blockerrelease; independent read-only review found no weakened
+original waiting oracle. Full177 remains failed, and a fresh original default
+full178 is PENDING at writing. Typed family/location continuation remains a
+separate producer/physical-holder requirement, never supplied by a boolean.
