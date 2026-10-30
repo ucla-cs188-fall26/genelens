@@ -22,7 +22,10 @@ export function readOwnedOriginalNavigationIntent(value,scope){
 export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,documentOpenRead,sourceIntentContextOwned=false,readCommittedDraftAcceptance,action,accept,publicationOwner,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
   function prepareRecordedIntent(m,kind){
     if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==null||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return Promise.reject(retiredIntent());
-    const scope=workspacePublicationScope(publicationOwner),parent=readOwnedWorkspaceNavigationSource(workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
+    // Actual App supplies its publication controller, not the private native
+    // owner. Treat bridge scope as a hint only: independently revalidate body
+    // and scope in the original private WeakMap, never trust caller descriptor.
+    const scope=publicationOwner?.readNavigationSupport?.(workRef.current)?.scope??workspacePublicationScope(publicationOwner),parent=readOwnedWorkspaceNavigationSource(workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
     const genome=m.genome||state.genome,chrom=m.chrom,start=m.start,end=m.end;
     // The actual original producers supply scalar coordinates. Arbitrary raw
     // viewPatch/object coercion remains the unchanged ordinary path; it never
