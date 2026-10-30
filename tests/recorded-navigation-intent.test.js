@@ -215,3 +215,7 @@ test('obsolete A ACK cannot retire still-visible A while B awaits its genuine pr
  try{a=controller.navigate({genome:'hg38',chrom:'chr2',start:10,end:20});while(!resolveA)await new Promise(done=>setImmediate(done));const previewA=n.input.navigationPreviewRef.current;holdB=true;b=controller.navigate({genome:'hg38',chrom:'chr3',start:20,end:40});while(!allowB)await new Promise(done=>setImmediate(done));resolveA();await a;assert.equal(n.input.navigationPreviewRef.current,previewA);assert.ok(receiver.read(previewA.recordedDisplayReceipt));assert.equal(n.calls.filter(item=>item[0]==='setLocalBrowse').length,0);allowB();await b;assert.equal(receiver.read(previewA.recordedDisplayReceipt),null);assert.equal(f.loadRef.current,2);
  }finally{resolveA?.();allowB?.();await a;await b;receiver.retire();}
 }));
+
+test('unowned Proxy workspace cannot run metadata traps before exact private-row admission',()=>fixture(async f=>{
+ const {readOwnedPrivateCurrentRun}=await import('../src/owned-workspace-publication.js');let traps=0;const foreign=new Proxy({},{getOwnPropertyDescriptor(){traps++;throw Error('unowned metadata read');}});assert.equal(readOwnedPrivateCurrentRun(f.work.state.analyses[0],foreign,f.scope),null);assert.equal(traps,0);
+}));

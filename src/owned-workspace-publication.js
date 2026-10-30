@@ -610,8 +610,8 @@ export function readOwnedPrivateWorkingRun(row,workspace,scope){
 // after only its native generation certificate retired. No ID matching, row
 // registration or renewal of native/canonical source qualification occurs.
 export function readOwnedPrivateCurrentRun(row,workspace,scope){
- const record=sources.get(workspace);let proof=row&&typeof row==='object'?record?.nativeRuns?.get(row):null,state=workspace&&own(workspace,'state')?.value,rows=proof&&state&&own(state,proof.field)?.value;
- if(!record||record.owner.scope!==scope||!privateCurrentNavigationBody(record)||!proof||!arrayIsArray(rows)||own(rows,String(proof.index))?.value!==row||own(row,'manifest')?.value!==proof.manifest||own(row,'result')?.value!==proof.result)return null;
+ const record=sources.get(workspace);let proof=row&&typeof row==='object'?record?.nativeRuns?.get(row):null;if(!record||record.owner.scope!==scope||!privateCurrentNavigationBody(record)||!proof)return null;let state=own(workspace,'state')?.value,rows=state&&own(state,proof.field)?.value;
+ if(!arrayIsArray(rows)||own(rows,String(proof.index))?.value!==row||own(row,'manifest')?.value!==proof.manifest||own(row,'result')?.value!==proof.result)return null;
  const field=proof.field,index=proof.index,bounds=proof.counts,pointer=new WeakRef(row);row=null;workspace=null;proof=null;state=null;rows=null;
  const member=()=>{const value=pointer.deref(),body=record.workspace,list=body&&own(body,'state')?.value?.[field],entry=value&&record.nativeRuns?.get(value);return value&&arrayIsArray(list)&&own(list,String(index))?.value===value&&entry?.field===field&&entry.index===index&&own(value,'manifest')?.value===entry.manifest&&own(value,'result')?.value===entry.result?value:null;};
  return freeze({origin:'PRIVATE-CURRENT-WORKSPACE-RUN',sourceQualified:false,field,counts:bounds,async acquire({signal}={}){
