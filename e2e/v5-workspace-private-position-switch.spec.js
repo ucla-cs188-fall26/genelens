@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
+import {searchLocationGeometry} from './helpers/search-location-geometry.js';
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 for(const layout of ['studio','immersive'])test(`${layout}: genuine workspace switch starts with its own private position`,async({page},testInfo)=>{
  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}})),works=[];
@@ -28,4 +29,5 @@ for(const layout of ['studio','immersive'])test(`${layout}: genuine workspace sw
  await page.screenshot({path:testInfo.outputPath('private-position-workspace-b.png')});
  for(const work of works){const after=await json(await page.request.get(`/api/workspaces/${work.id}`));for(const field of ['sequence','reference','sequenceRevision','annotations','tracks','analyses','researchRuns'])expect(after.state[field]).toEqual(work.state[field]);expect(after.events.slice(work.events.length).every(event=>event.type==='view')).toBe(true);expect((await json(await page.request.get(`/api/workspaces/${work.id}/computation-policies`))).runs).toEqual([]);}
  expect(errors).toEqual([]);expect(jobs).toEqual([]);await testInfo.attach('actual-private-position-writes',{body:JSON.stringify({layout,...observed}),contentType:'application/json'});
+ const geometry=await searchLocationGeometry(page);await testInfo.attach('actual-search-location-geometry',{body:JSON.stringify({layout,...geometry}),contentType:'application/json'});await page.screenshot({path:testInfo.outputPath('search-location-geometry.png')});expect(geometry.issues).toEqual([]);
 });
