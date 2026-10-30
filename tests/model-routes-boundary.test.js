@@ -16,7 +16,7 @@ test('installer retains six ordered route and middleware registrations without i
 });
 
 test('installed model list reconciles every progress result and persists only changed workspace',async()=>{
- const f=fixture();f.w.state.models.push({id:'second'});const {res}=await f.invoke('get','/api/workspaces/:id/models');assert.equal(res.body,f.w.state.models);assert.equal(f.calls.filter(c=>c[0]==='reconcile').length,2);assert.deepEqual(f.calls.at(-1),['save',{workspaceIds:['w']}]);const unchanged=fixture({reconcileComputationJob:()=>false});await unchanged.invoke('get','/api/workspaces/:id/models');assert.deepEqual(unchanged.calls,[]);
+ const f=fixture();f.model.unknown={complete:['original',null]};f.w.state.models.push({id:'second'});const {res}=await f.invoke('get','/api/workspaces/:id/models');assert.deepEqual(res.body,[{...f.model,userId:'submitter'},f.w.state.models[1]]);assert.notEqual(res.body[0],f.model);assert.equal(res.body[0].unknown,f.model.unknown);assert.equal(res.body[1],f.w.state.models[1]);assert.equal(Object.hasOwn(f.model,'userId'),false,'display ownership must not mutate the canonical model');assert.equal(f.calls.filter(c=>c[0]==='reconcile').length,2);assert.deepEqual(f.calls.at(-1),['save',{workspaceIds:['w']}]);const unchanged=fixture({reconcileComputationJob:()=>false});await unchanged.invoke('get','/api/workspaces/:id/models');assert.deepEqual(unchanged.calls,[]);
 });
 
 test('installed cancellation keeps absent/role/terminal gates and canonical cloned training callback',async()=>{

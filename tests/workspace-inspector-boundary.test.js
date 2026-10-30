@@ -12,7 +12,7 @@ const actualOriginalRecords=await actualJsxCompiler()(new URL('../src/ObservedOr
 const actualMetadata=await actualJsxCompiler()(new URL('../src/OriginalMetadataInspection.jsx',import.meta.url));
 let source=await readFile(new URL('../src/WorkspaceInspector.jsx',import.meta.url),'utf8');
 // Static tree boundary only; real useId/IDREF behavior is exercised by mounted intent tests.
-source=source.replace("import React,{useId} from 'react';","import React from 'react'; const useId=()=> 'static-inspector-action';").replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
+source=source.replace(/import React,\{useId(?:,useCallback)?\} from 'react';/,"import React from 'react'; const useId=()=> 'static-inspector-action'; const useCallback=callback=>callback;").replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';",'const MousePointer2="i-pointer",X="i-close",ArrowUpRight="i-link",GitBranch="i-history",ChevronRight="i-right";')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import AnnotationInspection from './AnnotationInspection.jsx';",'const AnnotationInspection="test-annotation-inspection";')
