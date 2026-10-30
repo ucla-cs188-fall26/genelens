@@ -569,10 +569,10 @@ export default function OptimizationPanel({
                 <div className="result-metric">
                   <span>
                     COHORT COVERED · REQUIRED{" "}
-                    {(result.requiredPopulationCoverage * 100).toFixed(1)}%
+                    {Number.isFinite(result.requiredPopulationCoverage)&&result.requiredPopulationCoverage>=0&&result.requiredPopulationCoverage<=1?`${(result.requiredPopulationCoverage*100).toFixed(1)}%`:'Unavailable'}
                   </span>
                   <strong>
-                    {(result.populationCoverage * 100).toFixed(1)}%
+                    {Number.isFinite(result.populationCoverage)&&result.populationCoverage>=0&&result.populationCoverage<=1?`${(result.populationCoverage*100).toFixed(1)}%`:'Unavailable'}
                   </strong>
                 </div>
               )}
@@ -633,10 +633,10 @@ export default function OptimizationPanel({
                 <div className="ancestry-row" key={s.population}>
                   <span>{s.population}</span>
                   <strong>
-                    {(s.relativeLikelihood * 100).toFixed(1)}% relative
+                    {Number.isFinite(s.relativeLikelihood)&&s.relativeLikelihood>=0&&s.relativeLikelihood<=1?`${(s.relativeLikelihood*100).toFixed(1)}%`:'Unavailable'} relative
                     likelihood
                   </strong>
-                  <div style={{ width: s.relativeLikelihood * 100 + "%" }} />
+                  {Number.isFinite(s.relativeLikelihood)&&s.relativeLikelihood>=0&&s.relativeLikelihood<=1&&<div style={{ width: s.relativeLikelihood * 100 + "%" }} />}
                 </div>
               ))}
               {[
