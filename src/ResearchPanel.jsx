@@ -43,32 +43,41 @@ const format = (x) =>
       ? x.toLocaleString(undefined, { maximumFractionDigits: 2 })
       : x.toFixed(4)
     : String(x ?? "—");
-function LinePlot({ rows, xKey, yKey, label }) {
-  const points = rows.filter(
-    (r) => Number.isFinite(r[xKey]) && Number.isFinite(r[yKey]),
-  );
-  if (!points.length) return null;
-  const xMax = Math.max(1, ...points.map((r) => r[xKey])),
-    yMax = Math.max(0.01, ...points.map((r) => r[yKey]));
+function LinePlot({ rows, xKey, yKey, label, probability=false }) {
+  const data=useMemo(()=>{
+    if(!Array.isArray(rows))return null;
+    const segments=[];let segment=null,count=0,missing=0,xMin=0,xMax=1,yMin=0,yMax=0.01;
+    for(const row of rows){
+      if(!row||typeof row!=='object'||Array.isArray(row)||!Number.isFinite(row[xKey])||!Number.isFinite(row[yKey])||probability&&(row[yKey]<0||row[yKey]>1)){missing++;segment=null;continue;}
+      if(!segment){segment=[];segments.push(segment);}segment.push(row);count++;
+      xMin=Math.min(xMin,row[xKey]);xMax=Math.max(xMax,row[xKey]);yMin=Math.min(yMin,row[yKey]);yMax=Math.max(yMax,row[yKey]);
+    }
+    return {segments,count,missing,xMin,xMax,yMin,yMax};
+  },[rows,xKey,yKey,probability]);
+  const availability=label+' data availability';
+  if(!data)return <p role="status" aria-label={availability}>Recorded chart preview unavailable. Original rows remain in Full run output and export.</p>;
+  if(!data.count)return <p role="status" aria-label={availability}>No available chart points. Original rows remain in Full run output and export.</p>;
+  const {xMin,xMax,yMin,yMax}=data;
+  // Normalize before subtraction so finite, opposite extreme values cannot
+  // overflow their axis span. No source value is coerced, sorted or replaced.
+  const fraction=(value,min,max)=>{const scale=Math.max(1,Math.abs(min),Math.abs(max));return Math.max(0,Math.min(1,(value/scale-min/scale)/(max/scale-min/scale)));};
+  const x=value=>35+fraction(value,xMin,xMax)*410,y=value=>135-fraction(value,yMin,yMax)*115;
   return (
     <div className="research-chart">
       <strong>{label}</strong>
+      <p role="status" aria-label={availability}>{data.count} available point{data.count===1?'':'s'}{data.missing?`; ${data.missing} unavailable row${data.missing===1?'':'s'} break the plotted line.`:'.'}</p>
       <svg viewBox="0 0 460 160" role="img" aria-label={label}>
-        <line x1="35" x2="445" y1="135" y2="135" stroke="#36515d" />
-        <line x1="35" x2="35" y1="12" y2="135" stroke="#36515d" />
-        <polyline
+        <line x1="35" x2="445" y1={y(0)} y2={y(0)} stroke="#36515d" />
+        <line x1={x(0)} x2={x(0)} y1="12" y2="135" stroke="#36515d" />
+        {data.segments.map((segment,index)=>segment.length===1?<circle key={index} cx={x(segment[0][xKey])} cy={y(segment[0][yKey])} r="3" fill="#66dfb1" />:<polyline
+          key={index}
           fill="none"
           stroke="#66dfb1"
           strokeWidth="2"
-          points={points
-            .map(
-              (r) =>
-                `${35 + (r[xKey] / xMax) * 410},${135 - (r[yKey] / yMax) * 115}`,
-            )
-            .join(" ")}
-        />
+          points={segment.map(row=>`${x(row[xKey])},${y(row[yKey])}`).join(' ')}
+        />)}
         <text x="35" y="154" fill="#7e9eaf" fontSize="10">
-          0
+          {xMin.toFixed(0)}
         </text>
         <text x="435" y="154" fill="#7e9eaf" fontSize="10">
           {xMax.toFixed(0)}
@@ -76,6 +85,7 @@ function LinePlot({ rows, xKey, yKey, label }) {
         <text x="4" y="16" fill="#7e9eaf" fontSize="9">
           {yMax.toFixed(2)}
         </text>
+        {yMin<0&&<text x="4" y="138" fill="#7e9eaf" fontSize="9">{yMin.toFixed(2)}</text>}
         <text x="200" y="154" fill="#7e9eaf" fontSize="10">
           {xKey}
         </text>
@@ -466,7 +476,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                     {Number.isFinite(p) && p >= 0 && p <= 1 && <div style={{ width: p * 100 + "%" }} />}
                   </div>
                 )) : <p role="status">Recorded detection-probability preview unavailable. Original values remain in Full run output and export.</p>)}
-              {result.monthly && (
+              {result.monthly !== undefined && (
                 <LinePlot
                   rows={result.monthly}
                   xKey="month"
@@ -474,11 +484,12 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                   label="Expected diagnostic benefit by month"
                 />
               )}
-              {result.trace && (
+              {result.trace !== undefined && (
                 <LinePlot
                   rows={result.trace}
                   xKey="time"
                   yKey="correct_posterior"
+                  probability
                   label="Posterior probability of the correct SV"
                 />
               )}
