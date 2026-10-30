@@ -13,9 +13,13 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 // No caller text/entry/Blob/URL, default field or result session can enter.
 export async function prepareOwnedEditableToolInputExport({workspaceId,panel,kind,receipt,scope,isCurrent,signal}={}){
  if(typeof workspaceId!=='string'||!['optimization','research'].includes(panel)||typeof kind!=='string'||!kind||typeof isCurrent!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Actual live tool input owner required.');
- let owner=readOwnedNavigationActorPurpose(scope,workspaceId);if(!owner)throw unavailable();
+ // Permission/abort/entry observers are fixed request scaffolding, as in
+ // native source admission. They carry no copied raw string before a grant;
+ // the control reservation funds their metadata once admitted. This is not a
+ // whole-heap pre-grant claim. Genuine actor authority precedes field reads.
+ let owner=readOwnedNavigationActorPurpose(scope,workspaceId);if(!owner)throw unavailable();if(signal?.aborted){owner.release();throw abort();}
  let capture=null,unsubscribe=null,control=null,ticket=null,metadata=null,pin=null,text=null,name=null,blob=null,url=null,transferred=false;
- const controller=new AbortController(),stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});owner.retirementSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||owner.retirementSignal.aborted)stop();
+ const controller=new AbortController(),stop=()=>{controller.abort();const held=capture;capture=null;unsubscribe?.();unsubscribe=null;held?.release();};signal?.addEventListener('abort',stop,{once:true});owner.retirementSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||owner.retirementSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=owner?.isCurrent()===true&&capture?.isCurrent()===true&&isCurrent?.()===true&&owner.isCurrent()&&capture.isCurrent();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
  const cleanup=()=>{
