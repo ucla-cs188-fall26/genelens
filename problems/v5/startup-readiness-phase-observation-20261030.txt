@@ -71,3 +71,33 @@ disabled/no-clock/no-listener/env identity; child-only preload; bounded allowlis
 parse/privacy/listener cleanup; fault-safe clocks/sink; unknown fixture denial.
 Actual original fixtures OFF/ON and under full contention remain UNRUN for this
 hook at this receipt. No new specification version or cause/acceptance claim.
+
+Actual original full-contention observation (diagnostic only)
+At9a7aa0fa, original unfiltered runner8145cases (including five new pure hook
+checks), original Python/TEMP/TMP/readiness/timeouts/concurrency:8143PASS2FAIL,
+143790.7653ms. Parent four diagnostics0; ONLY allowlisted demo/evidence children
+receive startup1+preload via the observer. This is DIAGNOSTIC ONLY regardless of
+any raw runner acceptance field. Default172/173 remain failed historical runs.
+
+Reviewer independently parsed exactly two fixture JSON profiles from
+v5-original-startup-full-observation-20261030-a/test.log. Evidence profile:
+parent lineagebegin1913.0986/walk2027.7064/hash4689.159/gitroot5031.1206/
+githead5327.9309/healthcutoff5604.45/childexit5631.9ms. No gitstatus-end,
+lineage-end, init or listening marker occurs before termination. Actual child
+uptime intervals: preload->lineage1770.3715ms; walk114.2676; hash2660.8016;
+gitroot343.1579; githead296.9968. Parent observed hash interval2661.4526ms.
+This observed child had not completed its required identity/listen sequence;
+its failure is not merely a ready server's late health response. It does not
+establish why those measured intervals were slow, nor historical172/173 causes.
+
+Demo succeeds in this same diagnostic run: parenthealthready3610.4257ms;
+child prelineage1627.5514/hash883.2841ms. Different child timings/load are not
+a controlled comparison of file-read APIs. The other failed import-source-routes
+readiness5269ms child was not observed; its cause remains unlocalized.
+
+Bounded optimization investigation remains pending. Original complete input
+set, sorted bytes/order/digest, four active/eight pending read limits, cleanup,
+Git metadata and readiness/deadlines/concurrency must remain. Callback-versus-
+Promise file-read measurement is a candidate experiment, not a proven cause or
+production fix. No skipped identity, cache/prewarm substitution, version/lineage
+shortcut, guessed deadline increase or default/full acceptance follows here.
