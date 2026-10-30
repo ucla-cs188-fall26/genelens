@@ -46,3 +46,8 @@ test('unrecognized source proxies cannot enumerate metadata or borrow source mem
 test('original string spread semantics retain every character key under whole-string bounds',()=>ownedResumeFixture(async f=>{
  let base,purpose,restored,merged;try{base=await prepareOwnedWorkspaceViewBase(f.work,options(f));purpose=await family(f);restored=await prepareOwnedResumePresentationView(purpose.value,options(f));merged=await prepareOwnedResumeViewMerge(base.value,restored.value,options(f));assert.deepEqual(merged.view,{...f.work.state.view,...restored.view});assert.equal(merged.view[5000],'Z');assert.equal(Object.keys(merged.view).filter(key=>/^\d+$/.test(key)).length,5001);}finally{merged?.release();restored?.release();purpose?.release();base?.release();}
 },{viewValue:'Z'.repeat(5001)}));
+
+
+test('actual Viewer membership can capture personal view metadata without mutation permission',()=>ownedResumeFixture(async f=>{
+ let base,purpose,restored,merged;try{assert.equal(f.work.roles.u,'viewer');base=await prepareOwnedWorkspaceViewBase(f.work,options(f));purpose=await family(f);restored=await prepareOwnedResumePresentationView(purpose.value,options(f));merged=await prepareOwnedResumeViewMerge(base.value,restored.value,options(f));assert.equal(purpose.commit(),true);assert.equal(merged.isCurrent(),true);assert.equal(merged.view.center,f.saved.view.center);assert.equal(merged.sourceQualified,false);assert.equal(f.work.events.length,0);}finally{merged?.release();restored?.release();purpose?.release();base?.release();}
+},{viewer:true}));
