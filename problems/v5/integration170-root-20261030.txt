@@ -27,6 +27,18 @@ from an application lifetime defect. Do not weaken the zero-resource assertion
 or infer release from permission loss. Any correction requires actual alias
 cleanup and the original real consumer acknowledgement before claiming zero.
 
+Resolved fixture classification (not a production lifetime patch): independent
+callsite review found the sole production GeneStructure is inside GenomeScene,
+with the real span consumer in the same Canvas. The direct palette Capture had
+omitted that consumer. 47f2673a mounts the actual hook and clears its captured JSX
+in an earlier layout cleanup before that hook acknowledges release. All original
+palette/source/zero assertions remain. A new actual mounted negative retires the
+producer, actor and governor while Capture remains alive: backing stays charged;
+real Capture teardown clears the JSX, then the actual consumer returns exactzero.
+Root seven original/new checks PASS1375.4002ms. Full171 was launched at47f2673a
+with the same default runner/Python/diagnostics; its outcome is pending and must
+not retroactively change this failed170 result.
+
 Current native held-pan C2PASS and B's four saved-fraction cases remain their
 own scoped evidence; neither makes this full run green. V5.146/147 preserve
 classic composition, original26families/18modes/AC02-25 and remaining gates.
