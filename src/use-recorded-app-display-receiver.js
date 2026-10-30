@@ -28,7 +28,16 @@ export function useRecordedDisplayConsumer(receiver,receipt,kind){
    active={receiver,receipt,kind,lease:receiver.capture(receipt,kind),generation:0};activeRef.current=active;
   }
   const generation=++active.generation;
-  return ()=>queueMicrotask(()=>{if(active.generation!==generation)return;active.lease?.release();active.lease=null;receiver.abandon(receipt);if(activeRef.current===active)activeRef.current=null;});
+  return ()=>queueMicrotask(()=>{if(active.generation!==generation)return;active.lease?.release();active.lease=null;receiver.abandon(receipt,kind);if(activeRef.current===active)activeRef.current=null;});
  },[receiver,receipt,kind]);
+ // A published source can retire before this consumer's first layout capture.
+ // Only this actual empty commit acknowledges its own unused/preheld slot;
+ // another root's scene commit is a separate acknowledgement.
+ useLayoutEffect(()=>{
+  if(!receipt||state!==null)return;
+  const active=activeRef.current;
+  if(active?.receiver===receiver&&active.receipt===receipt&&active.kind===kind){active.lease?.release();active.lease=null;}
+  receiver.abandon(receipt,kind);
+ },[receiver,receipt,kind,state]);
  return state;
 }

@@ -12,7 +12,7 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
  if(typeof isCurrent!=='function')throw TypeError('Committed App owner required.');
  let ownerCurrent=isCurrent;isCurrent=null;
  const receipts=new WeakMap(),pending=new Set();let retired=false,revoked=false;
- const current=()=>{if(retired||revoked)return false;try{if(ownerCurrent?.()===true)return true;}catch{}revoked=true;return false;};
+ const current=()=>{if(retired||revoked)return false;try{if(ownerCurrent?.()===true&&!retired&&!revoked)return true;}catch{}revoked=true;return false;};
  async function acquireRecordedDisplay(root,{scope,signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('App display cancellation signal required.');
   let value=root?.value;root=null;
@@ -51,7 +51,7 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
   source?.release();pin?.release();
  }
  function publish(receipt){const record=receipts.get(receipt);if(!record||record.phase!=='pending'||!current()||!record.source.isCurrent())return false;record.phase='published';return true;}
- function abandon(receipt){const record=receipts.get(receipt);if(!record)return;record.phase='retired';if(record.app==='unclaimed')record.app=null;if(record.scene==='unclaimed')record.scene=null;drop(receipt,record);}
+ function abandon(receipt,kind){if(kind!==undefined&&kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene cleanup required.');const record=receipts.get(receipt);if(!record)return;if(kind!==undefined){if(record[kind]==='unclaimed')record[kind]=null;drop(receipt,record);return;}record.phase='retired';if(record.app==='unclaimed')record.app=null;if(record.scene==='unclaimed')record.scene=null;drop(receipt,record);}
  function capture(receipt,kind){
   if(kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene consumer required.');
   const record=receipts.get(receipt);if(!record||record.phase!=='published'||record[kind]!=='unclaimed'||!current()||!record.source.isCurrent())return null;

@@ -58,14 +58,35 @@ test('actual queued receiver cancellation consumes the captured native source be
  controller.abort();await assert.rejects(pending,{name:'AbortError'});blocker.release();blocker.finish();receiver.retire();root.release();
 }));
 
-test('actual mounted App and scene consumers retain their fixed slots until real unmount',()=>fixture(async f=>{
+test('actual mounted App and scene consumers retain backing until the actual empty commit or unmount',()=>fixture(async f=>{
  const React=await import('react'),{createRoot,extend}=await import('@react-three/fiber'),{Group}=await import('three'),{useRecordedDisplayConsumer}=await import('../src/use-recorded-app-display-receiver.js');extend({Group});
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let mounted;
  const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});receipt.publish();const state=root.state;let layoutCommits=0,layoutCleanups=0;
  function Consumer({kind}){const value=useRecordedDisplayConsumer(receiver,receipt,kind);if(value!==null)assert.equal(value,state);React.useLayoutEffect(()=>{layoutCommits++;return()=>layoutCleanups++;},[]);return React.createElement('group');}
  try{const canvas={width:10,height:10};mounted=createRoot(canvas);await mounted.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
  await React.act(async()=>mounted.render(React.createElement(React.StrictMode,null,React.createElement(Consumer,{kind:'app'}),React.createElement(Consumer,{kind:'scene'}))));
- assert.equal(layoutCommits,2,'both actual consumer layout commits ran');assert.equal(layoutCleanups,0,'neither actual consumer cleaned up before unmount');assert.equal(receiver.read(receipt),state);await React.act(async()=>{root.release();f.session.release();f.owner.retire();f.governor.dispose();});assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+ assert.equal(layoutCommits,2,'both actual consumer layout commits ran');assert.equal(layoutCleanups,0,'neither actual consumer cleaned up before unmount');assert.equal(receiver.read(receipt),state);await React.act(async()=>{root.release();f.session.release();f.owner.retire();f.governor.dispose();assert.ok(f.governor.diagnostics().used.retainedBytes>0,'source retirement before the actual empty commit is not cleanup');});assert.deepEqual(f.governor.diagnostics().used,zero,'actual empty consumers acknowledge their separate slots');
  await React.act(async()=>mounted.unmount());mounted=null;assert.equal(layoutCleanups,2);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{if(mounted)await React.act(async()=>mounted.unmount());receiver.retire();root.release();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+}));
+
+test('actual empty App and scene commit acknowledges a source retired between publication and layout capture',()=>fixture(async f=>{
+ const React=await import('react'),{createRoot,extend}=await import('@react-three/fiber'),{Group}=await import('three'),{useRecordedDisplayConsumer}=await import('../src/use-recorded-app-display-receiver.js');extend({Group});
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let mounted;
+ const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});assert.equal(receipt.publish(),true);
+ root.release();f.session.release();f.owner.retire();f.governor.dispose();assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+ function Consumer({kind}){const value=useRecordedDisplayConsumer(receiver,receipt,kind);assert.equal(value,null);return React.createElement('group');}
+ try{const canvas={width:10,height:10};mounted=createRoot(canvas);await mounted.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await React.act(async()=>mounted.render(React.createElement(React.Fragment,null,React.createElement(Consumer,{kind:'app'}),React.createElement(Consumer,{kind:'scene'}))));
+ assert.deepEqual(f.governor.diagnostics().used,zero,'actual committed empty consumers do not keep unused old backing funded while the next display waits');
+ }finally{if(mounted)await React.act(async()=>mounted.unmount());receiver.retire();root.release();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+}));
+
+test('an empty App commit cannot acknowledge the independent scene slot before its actual root commits',()=>fixture(async f=>{
+ const React=await import('react'),{createRoot,extend}=await import('@react-three/fiber'),{Group}=await import('three'),{useRecordedDisplayConsumer}=await import('../src/use-recorded-app-display-receiver.js');extend({Group});
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const mounted=[];
+ const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});receipt.publish();root.release();f.session.release();f.owner.retire();f.governor.dispose();
+ function Consumer({kind}){assert.equal(useRecordedDisplayConsumer(receiver,receipt,kind),null);return React.createElement('group');}
+ try{for(const kind of ['app','scene']){const canvas={width:10,height:10},renderRoot=createRoot(canvas);mounted.push(renderRoot);await renderRoot.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await React.act(async()=>renderRoot.render(React.createElement(Consumer,{kind})));if(kind==='app')assert.ok(f.governor.diagnostics().used.retainedBytes>0,'the separate scene acknowledgement is still owed');}
+ assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{for(const renderRoot of mounted)await React.act(async()=>renderRoot.unmount());receiver.retire();root.release();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 }));

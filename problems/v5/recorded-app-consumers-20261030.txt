@@ -1,0 +1,39 @@
+﻿Recorded App consumers - 2026-10-30
+
+Scope: source/hook integration foundations on classic Studio/Immersive. Main
+App.jsx is not activated by these packets. Original V5 requirements are unchanged.
+
+Order: a2ea8225, f697be82, 0717da1a, then this corrective packet.
+
+0717da1a: actual three-file cohort 62 PASS, 2075.3643 ms:
+- recorded-inspection-publication-store.test.js
+- recorded-inspection-publisher.test.js
+- recorded-app-publishers-mounted.test.js
+New composed four-case cohort separately 4 PASS, 915.3633 ms.
+Actual native publication/controller/governor/store and real React consumer roots
+exercise authentic dual-panel prewarm, owner replacement, A presented while B is
+skipped, and typed PRIVATE App-only completion. PRIVATE completion does not write
+recordInspection or replace its recorded panel, raw draft, or private read index.
+Research uses original manifest inputs without adding a resultInput field.
+
+Receiver followup: actual source retirement after publish but before first layout
+capture left 570142 retained virtual bytes / 24132 row slots charged even after
+both empty consumer commits. Genuine RED 0 PASS / 1 FAIL, 487.877 ms; saved UTF-8
+receiver-retired-before-layout-red.log in the isolated author worktree.
+
+Fix: each actual empty App/scene commit acknowledges only its own unused slot.
+Its captured lease is released after that consumer actually commits empty.
+An App cleanup cannot acknowledge an independent scene root. Source retirement
+alone remains insufficient: the same governor stays charged before the actual
+empty commit. Two independent real React roots prove the scene debit remains
+until its separate empty commit. Final receiver file: 7 PASS, 569.4554 ms.
+
+No StrictMode replay, Main App/native journey, physical heap, worker/GPU deletion,
+or download-settlement qualification is inferred from these component roots.
+R3F's actual test root did not replay effects; this is explicitly not a replay
+receipt. Original PRIVATE result prewrite/POST parser allocations remain separate
+required gates. All-six actual typed origins and the existing full result JSX,
+null/foreign App NOOP, drafts, exports, camera and classic composition must be
+preserved by subsequent Main integration. Prepared navigation pre-generation
+capture additionally depends on its dedicated typed physical reader, not a
+caller allowPending flag or a generic DTO/source registration.
