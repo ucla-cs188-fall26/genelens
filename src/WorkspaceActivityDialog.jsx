@@ -66,7 +66,7 @@ function cancellationMessage(state){
  const original=`Original ${state.selection?.kind||'job'} ${state.selection?.id||'identity unavailable'}`;
  const safe='Do not send another cancellation. Use Refresh activity or Open original to inspect the current job status.';
  if(state.phase==='pending')return `${original}: requesting cancellation; termination is not confirmed.`;
- if(state.phase==='unconfirmed')return `Original cancellation acknowledgement unconfirmed. ${original}: ${state.message||'The original outcome is unavailable.'} ${safe}`;
+ if(state.phase==='unconfirmed')return `Original cancellation acknowledgement unconfirmed. ${original}: ${state.message||'The original outcome is unavailable.'} ${safe} Refreshing job status does not recover the original request acknowledgement.`;
  if(state.phase==='blocked')return `${original}: cancellation was not dispatched. ${state.message||'Current capability is unavailable.'}`;
  if(state.phase==='observed')return `${original}: provider status ${state.providerStatus}; cancellation ${state.cancellationStatus}. ${state.confirmed?'Cancellation confirmed. No repeat cancellation is needed.':'This observation does not confirm termination. '+safe}${state.message?' '+state.message:''}${state.refreshError?' Activity refresh failed: '+state.refreshError:''}`;
  return `${original}: cancellation state unavailable.`;

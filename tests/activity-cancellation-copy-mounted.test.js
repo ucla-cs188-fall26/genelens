@@ -6,7 +6,7 @@ test('actual unknown-request message distinguishes the original acknowledgement 
  const cancel=()=>{},canCancel=()=>false,cancellation={requestCancellation:cancel,canCancel,status:{phase:'unconfirmed',selection:{kind:'models',id:'original'},message:'SIMULATED lost acknowledgement'}};
  await mountedProviderUI('WorkspaceActivityDialog.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},sessionToken:{},isCurrent:()=>true,cancellation},{},async f=>{
   const message=f.find(node=>node.type==='p'&&node.props.role==='status'&&text(node).includes('Original models original'));
-  assert.ok(message);assert.match(text(message),/Original cancellation acknowledgement unconfirmed/);assert.match(text(message),/current job status/);assert.match(text(message),/Do not send another cancellation/);assert.doesNotMatch(text(message),/a refreshed observation alone does not prove termination/);
+  assert.ok(message);assert.match(text(message),/Original cancellation acknowledgement unconfirmed/);assert.match(text(message),/current job status/);assert.match(text(message),/Refreshing job status does not recover the original request acknowledgement/);assert.match(text(message),/Do not send another cancellation/);assert.doesNotMatch(text(message),/a refreshed observation alone does not prove termination/);
   const panel=f.find(node=>node.type?.name==='ActivityPanel');assert.equal(panel.props.onRequestCancellation,cancel);assert.equal(panel.props.canCancel,canCancel);assert.equal(panel.props.canCancel(),false,'copy does not reauthorize the issued request');
  });
 });
