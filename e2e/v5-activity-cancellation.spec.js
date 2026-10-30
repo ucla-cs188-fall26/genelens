@@ -76,7 +76,7 @@ for(const layout of ['studio','immersive'])for(const kind of ['models','jobs'])t
   await expect(dialog.getByRole('button',{name:cancelName,exact:true})).toHaveCount(0);
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();dialog=await open();
   await expect(dialog.getByRole('button',{name:cancelName,exact:true})).toHaveCount(0);
-  await expect(dialog).toContainText('Cancellation outcome unconfirmed');
+  await expect(dialog).toContainText('Original cancellation acknowledgement unconfirmed');
   await expect(dialog).toContainText('Do not send another cancellation.');
   await expect(dialog).toContainText('Use Refresh activity or Open original');
   await dialog.getByRole('button',{name:'Stop monitoring',exact:true}).click();
@@ -86,7 +86,7 @@ for(const layout of ['studio','immersive'])for(const kind of ['models','jobs'])t
   await expect(dialog).not.toContainText('Cancellation confirmed.');
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();dialog=await open();
   await expect(dialog.getByRole('button',{name:cancelName,exact:true})).toHaveCount(0);
-  await expect(dialog).toContainText('Cancellation outcome unconfirmed');
+  await expect(dialog).toContainText('Original cancellation acknowledgement unconfirmed');
   expect(posts).toEqual([{path:endpoint,body:{}}]);expect(unsafe).toEqual([]);expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);expect(work).toEqual(original);
   if(kind==='models')expect(metadata).toEqual([]);else expect(metadata.length).toBeGreaterThan(0);
  }finally{release();await testInfo.attach('bounded-native-cancellation-diagnostics',{body:JSON.stringify({errors,unsafe,unknown,posts,metadata,overflow,settled}),contentType:'application/json'});}
