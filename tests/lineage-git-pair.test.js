@@ -64,5 +64,5 @@ test('actual temporary Git repositories retain original complete lineage for cle
   const linked=path.join(temporary,'linked worktree');git(repo,'worktree','add','--detach',linked,'HEAD');assert.equal((await same(linked,'linked worktree')).revision,clean.revision);
   git(repo,'worktree','remove',linked);
   const plain=path.join(temporary,'not repository');await fixture(plain);const absent=await same(plain,'not repository');assert.equal(absent.revision,null);assert.equal(absent.sourceDirty,null);
- }finally{await rm(temporary,{recursive:true,force:true});}
+ }finally{assert.equal(path.dirname(path.resolve(temporary)),path.resolve(tmpdir()));assert.ok(path.basename(temporary).startsWith('biolens-git-pair-'));await rm(temporary,{recursive:true,force:true});}
 });
