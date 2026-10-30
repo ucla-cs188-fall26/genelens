@@ -1,0 +1,72 @@
+V5.149 - accepted likelihood formats and exact VIEW acknowledgement truth
+2026-10-30. Additive S08/S14/S24/DATA/LOAD result and saving qualification.
+Classic Studio/Immersive override persists. Original26families/18modes/AC02-25
+and applicable science/source/role/resource/performance/device/AT/human gates
+remain; neither diagnostic preview nor save confirmation grants source identity.
+
+Accepted recorded likelihood shape robustness
+Actual validateProjectBundle(JSON.parse(...))->original full panel accepted
+scores strings/objects, null rows and object population labels; original renderer
+failed4cases,0PASS4FAIL643.606ms. Roota01d66e2 changes only the original preview:
+readable original arrays keep fraction formatting; unsupported formats explicitly
+say preview unavailable and preserve Full result/exact original export. No empty
+array or new biological output is invented. Related35PASS1184.053ms retains
+objective/fraction/disclosure oracles. Native combined A2PASS2FAIL62562.833ms:
+both shape cases PASS (four unsupported originals plus valid50.0% control per
+layout, original exports/raw Return/sameCanvas/no science/no mutation); separate
+VIEW author failures do not erase these positives or make the whole run green.
+Reviewer personally viewed actual Studio recorded-format-0.png: unavailable
+explanation and original scores string/unknown JSON remain readable beside3D.
+Exact evidence: likelihood-shape-and-view-feedback-root-20261030.txt.
+
+VIEW counterexample and oracle qualifications
+Original composed API/native publication/controller/transport93977fff proves
+1PASS1FAIL256.9277ms: an actual source controller cancels its issued VIEW fetch;
+owned refresh confirms exact id/type/actor/full payload and clears pending/local
+dirty state, yet default-abort error feedback remains. The no-event negative
+keeps unsaved/error state and one POST. No AbortError is fabricated for this
+positive source trace; the actual original API transport signal reason propagates.
+Native A incorrectly held subsequent VIEW replies and deadlocked Syncing; that
+is an author failure. First-reply-only B2PASS31354.029ms is WEAK feedback evidence:
+awaited zero-toast can pass after12000ms automatic dismissal. It is not a fix.
+Strong read-only observer C0PASS2FAIL9289.159ms records BOTH actual messages
+'signal is aborted without reason' from before metadata delivery through exact
+saved-event proof. Original request id/type/user/full payload exactly once,
+sameCanvas/no-science/save/read gates were reached before failure. A later real
+VIEW may still be syncing; do not claim perpetual whole-workspace quiescence.
+
+Finite origin-specific repair, not generic cancellation suppression
+923104cb->9c4a6397->0d9f4c9f->8e62d773, rootthroughb91f413e:
+only typed VIEW parent retirement supplies the existing private abort reason.
+Actual API and owned body processing preserve the FIRST original action-signal
+reason; a broad retirement brand or an unrelated/replayed old error alone cannot
+qualify. Generic errors, external/default/deadline/control cancellations remain
+failures. Other action and Saved-reader cancellation/filter semantics stay intact.
+Transport captures original genuine native scope before issue. Only that cause
+can await a genuine owned saved-head refresh; current original actor/session,
+workspace/generation/history are rechecked after awaits. A separately held current
+native head under the SAME private scope must contain exactly one original
+id/type/user event and FULL serialized request payload, compared cooperatively
+under existing census-based native comparison accounting. No stringify copy,
+new witness Map, caller DTO registrar, camera-only/id-only acknowledgement,
+hidden POST retry, changed deadline or forced clearing of a newer draft occurs.
+Confirmed VIEW settles without a false failure; unknown outcomes retain failure.
+
+Required negative and source evidence
+Initial post-header external negative0PASS1FAIL276.3812ms exposed broad wait-brand
+ambiguity. Old-source replay of seven first-reason cases4PASS3FAIL459.1338ms
+exposed old-private-error replay. Final18 original composed cases include parent
+body-read positive, unknown, full-payload mismatch/wrong actor, generic/external
+before/during body, deadlines, old private errors, control/session/history/
+workspace retirement and wire JSON normalization. Undefined/nonfinite caller
+fields compare against the actual serialized issuer request, not guessed input.
+No local fields are forcibly marked saved. Leaf18PASS433.0063ms; adjacent40PASS
+649.8259ms; rootselected44PASS1286.5584ms. Earlier237PASS25432.8561ms predates
+the final first-reason followup and is not relabeled as its whole-suite result.
+
+Current fresh production/native/full validation PENDING
+Root matching build50018 atb91 and next strong-observer VIEW/shape/held-pan cases
+must reach their own terminal results. Full172 is PENDING; last broad full171
+predates this repair. Preserve every failed/weak historical run and all remaining
+physical-origin debt, other-family/control/role states, AT/human and performance
+requirements. No source-wide cancellation, all26/18 or overall V5 closure follows.
