@@ -1,0 +1,36 @@
+Default full integration175, 2026-10-30: FAILED, projection regression open
+
+8154PASS19FAIL/8173,119712.1788ms; no skipped/cancelled/todo. Original unfiltered
+node --test tests/*.test.js through run-unit-verification.mjs, exact workspace
+venv Python, all four diagnostics0, fixture observation0, no runtime override.
+Handle75556terminalexit1,signalnull,passedfalse,environmentRestoredtrue.
+Source8a1472d6 (productionfeb7f31f) plus unchanged protected dirty tooling; only
+documentation/e2e author changes during execution. No application-source mutation.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-fifth-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256e41a1c613496385225611830008e6b094e9e61b21c338cc6fff30ff2bd3936ec.
+
+EIGHTEEN REAL projection counterexamples in workspace-transport-factory:
+three native track import current/generation/work-clone canonical adoptions;
+fifteen original full fallback view/selection/annotation/bookmark/legacy-kind
+across following/private/withdrawn modes. Existing native replies can begin with
+an unregistered current body under the SAME actual actor/session. The new reset
+incorrectly inferred context replacement from absent source support, clearing
+follow state or overriding original75/999/private projections. Narrow new genuine
+actor cases did not cover this negative. Original projection oracles must stay.
+Affirmative original-controller actor/session replacement evidence is required;
+missing source support is insufficient. Source correction is in progress.
+
+Separate ONE extracted publication batching fixture failed ReferenceError:
+sameWorkspace binding was outside its actual extracted snippet. Root01120e5e
+supplies the original predicate computed before workRef changes, with no native
+candidate (original fixture scope). All existing one-render/newer-draft/owner
+assertions retained; actual original file6PASS227.269ms. This fixture repair does
+not explain or correct the eighteen product regressions above.
+
+Native885424PASS12508.587ms retains actual A->B ALLwriter proof and tissue2,
+not same-workspace fallback/actor/session acceptance. Earlier full174 predates
+these source changes and cannot certify this tree. Historical failed175 remains
+failed regardless of later fixes. Full V5, all source/physical/device/AT/human
+gates and generic failed-accept atomicity remain independently unfinished.
