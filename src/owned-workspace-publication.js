@@ -389,12 +389,12 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  const owner=context.owner,scope=owner.scope,controller=new AbortController();
  const stop=()=>controller.abort();context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
  const current=()=>!controller.signal.aborted&&context.current();
- let ticket,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin;
+ let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin;
  try{
   stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function'});
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
   evictCachesForCapacity(ticket,owner);
-  await wait(ticket.ready,controller.signal);if(!current())throw abort();buffer=new Uint8Array(shape.bytes);
+  await wait(ticket.ready,controller.signal);if(!current())throw abort();comparison=context.action&&!context.action.fullWorkspace&&!eventReadAction(context.action)?null:prewarmTranscriptComparison(owner,context.workspaceId,shape);buffer=new Uint8Array(shape.bytes);
   reader=apply(getReader,stream,[]);
   for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
   if(used!==shape.bytes)throw unavailable();let validUTF8=true;try{body=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{validUTF8=false;body=new TextDecoder('utf-8').decode(buffer);}transportBytes=buffer;buffer=null;
@@ -455,13 +455,13 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}
   const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retainPhysical({token:freeze({}),cost:cost.following});
   if(cacheTicket)cachePin=cacheTicket.retainPhysical({token:freeze({}),cost:cacheCost});
-  const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,controller.signal,()=>{if(!current())throw abort();});
+  const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,comparison,controller.signal,()=>{if(!current())throw abort();});
   const record={owner,context,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.
   if(context.action?.nativeOrigin==='durable-document-post'&&context.action.parentHeld){context.action.parentHeld=false;owner.drop(context.action.parent);context.action.parent=null;}return data;
  }finally{
-  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;transportBytes=null;body=null;pin?.release();followingPin?.release();cachePin?.release();finish(cacheTicket);ticket?.release();
+  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;transportBytes=null;body=null;pin?.release();followingPin?.release();cachePin?.release();finish(comparison?.ticket);comparison=null;finish(cacheTicket);ticket?.release();
   if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
   if(reader)try{apply(unlock,reader,[]);}catch{confirmed=false;}
   if(confirmed||!stream){ticket?.finish();finishTransport(context);}
@@ -479,21 +479,26 @@ async function neutralNativeTranscriptEvent(event,state,step){
  for(const track of state.tracks??[]){await step();if(track.kind==='genes'&&track.id===id)return false;}
  return true;
 }
-async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
+function prewarmTranscriptComparison(owner,workspaceId,shape){
+ let prior=owner.current;if(!prior||prior.workspace?.id!==workspaceId||!privateCurrentNavigationBody(prior)||prior.generation!==owner.loadRef.current)return null;
+ const before=prior.shape,parent=new WeakRef(prior);prior=null;
+ const K=sum(before.totalOwnKeys,shape.totalOwnKeys,32),U=sum(before.totalOwnKeyUnits,shape.totalOwnKeyUnits),H=sum(before.maxDepth,shape.maxDepth,4);
+ const reservation={readers:0,transientBytes:sum(integer(64*K),integer(2*U),integer(128*H)),retainedBytes:0,rowSlots:sum(integer(2*K),integer(4*H)),keySlots:K};
+ return {parent,shape:before,ticket:owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation})};
+}
+async function nativeTranscriptLineage(owner,workspace,shape,comparison,signal,check){
  let prior=owner.current;
- if(!prior||!privateCurrentNavigationBody(prior)||prior.workspace.id!==workspace.id||prior.generation!==owner.loadRef.current)return Symbol('native-transcript-source');
+ if(!prior||!comparison||comparison.parent.deref()!==prior||comparison.shape!==prior.shape||comparison.ticket.snapshot().status!=='admitted'||!privateCurrentNavigationBody(prior)||prior.workspace.id!==workspace.id||prior.generation!==owner.loadRef.current)return Symbol('native-transcript-source');
  let before=prior.workspace.events,after=workspace.events;const revision=prior.workspace.revision;
  if(!arrayIsArray(before)||!arrayIsArray(after)||before.length!==revision||after.length!==workspace.revision||after.length<before.length)return Symbol('native-transcript-source');
- prior.references++;let steps=0,ticket;const stop=new AbortController(),retire=()=>stop.abort();signal.addEventListener('abort',retire,{once:true});prior.retirement.signal.addEventListener('abort',retire,{once:true});
+ prior.references++;let steps=0;const ticket=comparison.ticket;comparison=null;const stop=new AbortController(),retire=()=>stop.abort();signal.addEventListener('abort',retire,{once:true});prior.retirement.signal.addEventListener('abort',retire,{once:true});
  const current=()=>{check();if(stop.signal.aborted||owner.current!==prior||!privateCurrentNavigationBody(prior))throw abort();};
  const step=async()=>{current();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-transcript-prefix'})),stop.signal);current();}};
  try{
   current();for(let index=before.length;index<after.length;index++){await step();if(!await neutralNativeTranscriptEvent(after[index],prior.workspace.state,step))return Symbol('native-transcript-source');}
-  const K=sum(prior.shape.totalOwnKeys,shape.totalOwnKeys,32),U=sum(prior.shape.totalOwnKeyUnits,shape.totalOwnKeyUnits),H=sum(prior.shape.maxDepth,shape.maxDepth,4);
-  // Full old/new unknown-key lists and comparison stack are admitted BEFORE
-  // any enumeration. Both immutable parents already have physical backing.
-  ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(64*K),integer(2*U),integer(128*H)),retainedBytes:0,rowSlots:sum(integer(2*K),integer(4*H)),keySlots:K}});
-  await wait(ticket.ready,stop.signal);current();
+  // The optional ticket was requested in parallel with ORIGINAL stream/freeze
+  // work. Only an ALREADY admitted ticket can reach this comparison; capacity
+  // and confirmation waiters never delay original foreground native adoption.
   const equal=async(left,right)=>{const stack=[{left,right}];while(stack.length){await step();const frame=stack.at(-1);
    if(!frame.keys){if(Object.is(frame.left,frame.right)){stack.pop();continue;}if(!frame.left||!frame.right||typeof frame.left!=='object'||typeof frame.right!=='object'||arrayIsArray(frame.left)!==arrayIsArray(frame.right))return false;
     frame.keys=ownKeys(frame.left);const other=ownKeys(frame.right);if(frame.keys.length!==other.length)return false;for(let n=0;n<other.length;n++){await step();if(frame.keys[n]!==other[n])return false;}frame.index=0;}
