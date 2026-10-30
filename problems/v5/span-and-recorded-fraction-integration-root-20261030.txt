@@ -1,0 +1,66 @@
+Continuous-pan spans and recorded fractions: current root evidence, 2026-10-30
+
+Production changes d1e4d1be/5dfcfc87/bfb6dc91 retain independently owned gene-span
+descriptors through numeric viewport preparation. Each original mapped segment
+is accounted before descriptor/point construction; stable Three line buffers use
+the original clipped numeric expression. Copied model lists are immutable. Scope
+changes retire purposes synchronously; DOM/scene gates hide revoked sources even
+without another frame. Independent physical source/metadata holds survive owner
+and governor disposal until the actual Canvas consumer acknowledges cleanup.
+No old viewport part/count/interaction authority is reused during preparation.
+This continuity path currently qualifies native custom supplied working genes;
+all other source origins and original producer metadata funding remain open.
+
+Root exact source cohort after first integration:88PASS5562.8903ms. After list
+immutability and scene-only hook extraction, canonical/line/Canvas57PASS2962.9852ms.
+These include actual two-root cleanup, Suspense-abandoned render, future capsule
+versus old cleanup, scope ABA, no-frame DOM revocation, all37 mapped fragments,
+queued1000-fragment cancellation, eight40ms commits and1000 numeric line checks.
+These controlled source tests do not prove physical GPU deletion or whole heap.
+
+The first build22841 at27856 passed27.99s but root observed a loading regression:
+Main-used presentation hook imported useThree, moving scene code into the entry.
+Followup bfb6dc91 keeps the Canvas hook in a scene-only module. Matching build9876
+at9c5bf0d5 passed28.16s. Entry3114.64kB versus regressed3292.83kB; lazy GenomeScene
+444.83kB versus271.69kB. The previous baseline entry was3108.34kB. Asset splitting
+restored the loading boundary; these sizes are not a latency/heap acceptance test.
+
+Actual native B: D:/BioLens-Verification-Archive/audits/v5-span-and-recorded-fractions-native-20261030-b.
+99802 terminalexit1:13PASS1FAIL38140.849ms, zero skipped/flaky. Both motif Worker
+cases, both classic layouts, both failed-refresh/Retry cases, both source-toggle
+viewport cases and all four saved-fraction cases passed. Studio held-pan passed.
+Immersive passed stationary and eight continued movement gates, then the test's
+generic summary selector matched both Transcript context and nested source details.
+Later assertions in that failed case were not reached. B remains failed.
+
+Author-only6c0c746c selects the original panel's direct details/summary, preserving
+all movement, visibility, original3px/15px, source, reload and inspection gates.
+No production change or rebuild followed. Corrected native C,73471 terminalexit0:
+2PASS17132.147ms, zero skipped/flaky. Both actual held VIEW responses, six genuine
+track events,24 stationary metadata/older-ACK samples, eight continued40ms moves,
+saved camera reload and real transcript inspection pass. Same genuine delayed
+response body/hash, no invented ACK, scientific calls or computation ledger entry.
+Root personally opened BOTH native-pan-after-reload.png images: known gene span
+remains visible in the saved panned pose; original classic controls are retained.
+C evidence: D:/BioLens-Verification-Archive/audits/v5-held-pan-exact-disclosure-native-20261030-c.
+
+Recorded fractions: native A0PASS4FAIL93834.951ms proved null values displayed as
+0.0%. Original accepted project records also preserved null/text/out-of-range
+fields in actual import/full-panel tests. ffd6d8a1 changes four formatting/bar
+expressions, never raw data or scientific models. Required/achieved cohort values
+are independent finite numeric fractions; unavailable relative likelihood has no
+quantitative bar. Valid0/.5 remain0.0%/50.0%, with relative-likelihood wording.
+All four native B cases preserve exact result/input/manifest exports and partial
+private draft Return, same Canvas, unchanged state/events/revision and zero jobs.
+Canonical numerical producers were independently audited; no canonical null bug
+was established. These diagnostic records are not measured biological evidence,
+ancestry percentages, admixture validation or a changed mathematical model.
+
+Full170 default unfiltered integration was launched at6c0c746c with exact venv
+Python and all four diagnostics0; its outcome must be recorded separately after
+terminal observation. Later changes so far are documentation only. Existing dirty
+three problems/v4 user tooling files were untouched. V5.146 preserves historical
+failures and bounded fraction positives. Original26 families/18 Design modes/
+AC02-25 and applicable science/source/resource/loading/device/AT/human gates remain.
+Actual raw Main/Scene admission and cleanup activation, geometry/all-origin paths,
+producer metadata funding and remaining release evidence are still open.
