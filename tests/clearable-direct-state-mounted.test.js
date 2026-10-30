@@ -6,6 +6,19 @@ import {Group} from 'three';
 import {useClearableDirectState} from '../src/use-clearable-direct-state.js';
 extend({Group});
 
+test('actual StrictMode keeps a non-null initial value through repeated initializer and effect setup',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const canvas={width:10,height:10},root=createRoot(canvas),commits=[];let setDirect,releases=0,renders=0;
+ function Consumer(){renders++;const [value,set]=useClearableDirectState({tag:'non-null seed'});setDirect=set;useLayoutEffect(()=>{commits.push(value?.tag);},[value]);return React.createElement('group',{name:value?.tag??'empty'});}
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
+  await React.act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(Consumer))));
+  assert.ok(renders>=2,'real StrictMode repeated render occurred');assert.equal(commits.at(-1),'non-null seed');
+  await React.act(async()=>setDirect({tag:'next'},()=>releases++));assert.equal(commits.at(-1),'next');assert.equal(releases,0);
+ }finally{await React.act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+ assert.equal(releases,1);
+});
+
 test('actual React suspended direct B and urgent C retain cell-only updates and exact final C',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const canvas={width:10,height:10},root=createRoot(canvas),released=[],commits=[];
