@@ -109,5 +109,5 @@ def _predict(artifact, report, dosages, assembly, ordered_markers):
     confidence=assigned_confidence(probabilities[0],classification)
     output={'classification':['AFR','AMR','EAS','EUR','SAS'][classification] if confidence>=.65 else 'UNKNOWN','classifierConfidence':confidence,'interpretation':'Class confidence is not an ancestry/admixture percentage.'}
     if _classifier_runtime=='numpy-v1':
-        output['numericRuntime']={'id':'biolens-numpy-svc-v1','implementationSha256':hashlib.sha256(pathlib.Path(__file__).with_name('numpy_svc_runtime.py').read_bytes()).hexdigest()}
+        output['numericRuntime']={'id':'biolens-numpy-svc-v1','numpyVersion':report['dependencies']['numpy'],'implementationSha256':hashlib.sha256(pathlib.Path(__file__).with_name('numpy_svc_runtime.py').read_bytes()).hexdigest()}
     return output

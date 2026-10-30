@@ -1,0 +1,27 @@
+Alternate runtime cap semantics and provenance, 2026-10-30
+
+Primary reference reviewed directly:
+https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/svm/src/libsvm/svm.cpp
+multiclass_probability lines1949-2008 computes at mostmax(100,k) iterations,
+logs at limit and leaves the last probability iterate. The initial experiment
+instead raised ValueError at the cap. No observed2256/1175case reached this
+branch; source review establishes a semantic difference, not an observed user
+classification failure. Runtime now returns the last iterate to match the
+reference. The original offline experiment file remains unchanged as evidence.
+Upstream main is a primary algorithm reference, not installed binary identity.
+
+Successful opt-in inference additionally records the actual validated pinned
+NumPy version alongside runtime id and implementationSHA256. Original model and
+validation hashes remain supplied by the original server chain; no request JSON
+chooses runtime. Default libsvm remains unchanged.
+
+Actual fresh boundary runner3PASS (including NumPyversion provenance and no
+sklearn/SciPy imports). Log D:/BioLens-Verification-Archive/audits/
+v5-numpy-runtime-boundaries-20261030-b.txt.
+Actual revised runtime2256original genotype/mask/PCA/label/probability/assigned
+confidence/coverage parityPASS,originaltolerances1e-10/1e-8 and0.65threshold.
+Maxprobabilityerror1.6764367671839864e-14. Log sameauditdir:
+v5-numpy-svc-actual-runtime-parity-20261030-b.json.
+ImplementationSHA25608fcffd5cc6f2f54757ccbb16675f2f031c3866ac4afebb7aca70783c76c58df.
+No direct finite-data cap-exhaustion behavioral test or new performance claim.
+Full149 remains failed as recorded; a corrected full run is pending.

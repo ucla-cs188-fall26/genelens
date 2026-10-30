@@ -1,0 +1,19 @@
+Resume display ownership integration, 2026-10-30
+
+Integrated agent0f5ce544/02cd2b39 as8f32f210/0baf4a59 after root5ab2621c.
+Root actual two-file check: recorded-display-state21 +recorded-live-derivatives15
+=36PASS,zero fail/skipped/cancelled/todo,1132.5719ms.
+Rawlog D:/BioLens-Verification-Archive/audits/v5-resume-display-root-20261030-a.txt.
+
+New resume source derives actual actor/workspace storage key from typed canonical
+parent. Native getItem is explicitly indivisible source acquisition; its raw text
+length and held parent census fund admission before original JSON.parse,
+resumePresentationPolicy and browsingState allocations. Unknown saved metadata
+and original fallback/absent-vs-null behavior are preserved. Presentation-only
+origin/sourceQualified=false never grants biological reference/current-DNA proof.
+Child/source physical lifetimes and cancellation/refund cases are exercised.
+
+Source-only integration: actual useWorkspaceResume hook wiring, recovery target
+allocation admission, navigation intents and App/scene consumer integration remain
+open. No native browser/localStorage/GPU/heap or full V5 completion claim.
+Restored Studio/Immersive interface is unchanged.

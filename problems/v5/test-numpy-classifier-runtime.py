@@ -36,6 +36,7 @@ class RuntimeChecks(unittest.TestCase):
         self.assertEqual(result['classification'], 'EUR')
         self.assertGreaterEqual(result['classifierConfidence'], .65)
         self.assertEqual(result['numericRuntime']['id'], 'biolens-numpy-svc-v1')
+        self.assertEqual(result['numericRuntime']['numpyVersion'], self.report['dependencies']['numpy'])
         self.assertEqual(result['numericRuntime']['implementationSha256'], hashlib.sha256((SOURCE / 'numpy_svc_runtime.py').read_bytes()).hexdigest())
         self.assertFalse(any(name == 'sklearn' or name.startswith('sklearn.') or name == 'scipy' or name.startswith('scipy.') for name in sys.modules))
 

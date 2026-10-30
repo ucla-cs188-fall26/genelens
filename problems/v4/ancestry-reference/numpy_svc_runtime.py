@@ -33,7 +33,9 @@ def couple(pairwise):
             for j in range(count):
                 qp[j] = (qp[j] + difference * q[t, j]) / denominator
                 p[j] /= denominator
-    raise ValueError('Probability coupling did not converge')
+    # LIBSVM keeps the last iterate when its fixed iteration budget is reached.
+    # Preserve that behavior rather than introducing a new rejection condition.
+    return p
 
 
 def predict_pcs(arrays, pcs):
