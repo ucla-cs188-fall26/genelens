@@ -1,0 +1,32 @@
+Current navigation display root integration, 2026-10-30
+
+Reviewed/integrated4e1938c0 as0eae8f12: genuine current privately held row access,
+never native certification. Navigation/publisher82PASS1452.4725ms at that stage.
+Reviewed/integratede633ef44 and3182a8b4 as3a51169f/1171f3b3: independently owned
+normalized location plus projection of the actual current ACK body, strict
+display-only head cancellation, sibling-grant failure cancellation, and producer
+handoff to independent actual consumer holds. Newer head metadata is preserved;
+an old immutable preview does not replace the latest body.
+
+Root review found that the donor common prepare baseline predated full resume
+recovery and that a failed sibling could otherwise wait for unrelated capacity.
+Owner added actual queued-failure proof/correction. Root manually merged the
+common prepare conflicts, retaining native raw-storage read/status, exact raw
+length reservation, original policy/full replay recovery, unknown metadata,
+freeze accounting, full recovery getter packet and consumer lookup.
+
+node --test tests/recorded-navigation-intent.test.js tests/recorded-app-display-receiver.test.js tests/owned-resume-recovery.test.js
+55PASS0FAIL/skipped/cancelled/todo,543.8352ms.
+node --test tests/recorded-display-state.test.js tests/recorded-live-derivatives.test.js tests/workspace-resume-hook.test.js
+46PASS0FAIL/skipped/cancelled/todo,1097.1402ms.
+
+UI spacing followup scopes new Immersive context offset to >=761px, preserving
+the original narrow-open position. Final same-source normal build25.12s and
+six native cases passed8931.483ms: desktop2/narrow-open2/existingtiny2. Original
+introduced narrow regression remains retained; V5.136 records exact scope.
+Root viewed both first desktop GREEN PNGs; UI reviewer viewed all8 final PNGs.
+
+These source and scoped browser checks do not install Main callbacks or close
+typed session-resume/export/scene/resource gates. Root export handoff work is
+still in progress. Full156 remains failed with its separate source-pin followup;
+no new unfiltered full pass or complete original V5 acceptance is claimed.
