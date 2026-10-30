@@ -1,0 +1,35 @@
+Genome drill-down reservation correction - 2026-10-30
+
+Base afa428a2; isolated user-bug fix, no new Main/Scene/ownership activation.
+Root traced actual chromosome hover-wheel zoomInto -> App onChromosome ->
+navigate({chrom,start:0,end:chromosome.size}) -> typed browse + final display.
+
+The actual default-policy native fixture has 376035 own keys, uses3008143 rows,
+and fits the unchanged4374304-row capacity. The old navigation reservation asked
+for18050320 rows; after correcting it, the old final display still asked for9025032.
+The first original40000-history-row regression failed with the exact user error
+(1 FAIL571.8194ms). A125000-row genuine native parent then proved the independent
+final-display refusal at owned-recorded-display-state.js77 (1 FAIL559.2704ms).
+
+Both shallow branches now capture the genuine private source before waiting,
+prepay enumeration scratch from its existing key bounds, count actual state/view
+header keys and key units, and reserve new header/view/location/control shells
+plus filtered annotation references. The original immutable source remains held;
+its scientific graph/history is neither copied nor registered as a caller DTO.
+The original applyAction/browsingState outputs are unchanged. Arbitrary original
+view fields survive, including string-view5001 character-index keys. A1000-row
+reference/project annotation mix preserves all500 original reference objects.
+
+load-preview still uses the unchanged original full structuredClone pricing.
+Resume parse/recovery/replay and historical display retain their old full prices.
+No governor capacities, policy caps, algorithms, coordinate conventions or visible
+controls changed. No error suppression, feature hiding or source fallback added.
+
+Six actual original source test files:128 PASS,0 fail,2296.8573ms. Final selected
+two regression cases:2 PASS606.5646ms with exact native/old reservation diagnostics.
+Full native whole-chromosome controller/default-receiver sequence asserts original
+browse payload/view, exact raw preview DNA/tracks, unknown view subtree identity,
+original reducer parity, final current display DNA and one original browse action.
+Controlled genuine native Response/shape headers and actual publication owner,
+governor and navigation controller; actual browser wheel verification remains the
+root integration gate. No R01/global heap/GPU/whole-goal closure claim.

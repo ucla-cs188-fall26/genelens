@@ -1,3 +1,4 @@
+import {estimateTranscriptEnumeration} from './owned-transcript-catalogue-preparation.js';
 import {readOwnedOriginalNavigationIntent} from './workspace-navigation.js';
 import {applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
@@ -23,7 +24,7 @@ export async function prepareOwnedNavigationDisplayIntent(value,{scope,signal,sc
  let descriptor=readOwnedOriginalNavigationIntent(value,scope);value=null;if(!descriptor)throw unavailable();
  const controller=new AbortController(),kind=descriptor.kind,origin='NAVIGATION-DISPLAY',parentOrigin=descriptor.origin,generation=descriptor.generation,workspaceId=descriptor.workspaceId;let nextGeneration;
  try{nextGeneration=integer(kind==='load-preview'?generation:generation+1);}catch(error){descriptor.release();descriptor=null;throw error;}
- let ownerCurrent=descriptor.isCurrent,generationCurrent=descriptor.isGenerationCurrent,commitIntent=descriptor.commit,releaseIntent=descriptor.release,intentSignal=descriptor.retirementSignal,request=descriptor.request,source=null,ticket=null,pin=null,payload=null,state=null,previewState=null,active=false,transferred=false;
+ let ownerCurrent=descriptor.isCurrent,generationCurrent=descriptor.isGenerationCurrent,commitIntent=descriptor.commit,releaseIntent=descriptor.release,intentSignal=descriptor.retirementSignal,request=descriptor.request,source=null,ticket=null,censusTicket=null,pin=null,payload=null,state=null,previewState=null,active=false,transferred=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});intentSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||intentSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=(active||ownerCurrent())&&source?.isCurrent()===true&&generationCurrent(active?nextGeneration:generation)&&(active||ownerCurrent());}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
@@ -32,8 +33,25 @@ export async function prepareOwnedNavigationDisplayIntent(value,{scope,signal,sc
   // Original parent ref is captured synchronously inside acquire before its
   // wrapper grant waits. Only the actual owner supplies generation authority.
   source=await descriptor.acquire({signal:controller.signal});descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
-  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=integer([request.genome,request.chrom,request.start,request.end].reduce((sum,item)=>sum+(typeof item==='string'?item.length:0),0)),retainedBytes=integer(512*K+16*U+32*N+16384),retainedRows=integer(32*K+512);
-  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+256*K+16*N+8192),retainedBytes,rowSlots:integer(retainedRows+16*K+128),keySlots:integer(K+128)}});await wait(ticket.ready,controller.signal);check();
+  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=integer([request.genome,request.chrom,request.start,request.end].reduce((sum,item)=>sum+(typeof item==='string'?item.length:0),0));
+  let retainedBytes=integer(512*K+16*U+32*N+16384),retainedRows=integer(32*K+512),scratchKeys=K;
+  // browse/view and working-clear copy headers; the immutable scientific graph
+  // remains physically held by source. load-preview still runs the original
+  // full structuredClone reducer and deliberately keeps its full-graph price.
+  if(kind!=='load-preview'){
+   const view=source.workspace.state.view,textKeys=typeof view==='string'?view.length:0,bound=integer(Math.max(counts.maxOwnStringKeys,textKeys)+128),units=integer(Math.max(counts.maxOwnKeyUnits,textKeys*String(textKeys).length)+2048);
+   censusTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimateTranscriptEnumeration({maxOwnStringKeys:bound,maxOwnKeyUnits:units,maxOwnSymbols:0})});await wait(censusTicket.ready,controller.signal);check();
+   const censusControl=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));
+   const own=async value=>{let keys=Reflect.ownKeys(Object(value)),keyUnits=0;try{for(const key of keys){keyUnits=integer(keyUnits+(typeof key==='string'?key.length:0));const marker=censusControl.step('navigation-header-census');if(marker)await wait(schedule(marker),controller.signal);}return {keys:keys.length,units:keyUnits};}finally{keys=null;}};
+   const header=await own(source.workspace.state),viewHeader=kind==='working-clear'?{keys:0,units:0}:await own(view),annotations=Array.isArray(source.workspace.state.annotations)?source.workspace.state.annotations.length:0;
+   // Three state spreads (including the temporary view reducer), two view
+   // shells, reference-annotation filtering, and fixed payload/location/control.
+   scratchKeys=integer(3*header.keys+2*viewHeader.keys+2*annotations+128);
+   const copiedKeyUnits=integer(3*header.units+2*viewHeader.units);
+   retainedBytes=integer(512*scratchKeys+16*copiedKeyUnits+32*N+16384);retainedRows=integer(4*scratchKeys+512);
+   finish(censusTicket);censusTicket=null;check();
+  }
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+256*scratchKeys+16*N+8192),retainedBytes,rowSlots:integer(retainedRows+(kind==='load-preview'?16:4)*scratchKeys+128),keySlots:integer(scratchKeys+128)}});await wait(ticket.ready,controller.signal);check();
   // Exact original navigate normalization/default view. FrameGene uses only
   // its ORIGINAL fixed literal; no arbitrary viewPatch metadata is whitelisted.
   payload={genome:request.genome,chrom:request.chrom,start:Math.max(0,Math.floor(request.start)),end:Math.max(Math.floor(request.start)+1,Math.ceil(request.end)),view:{center:(request.start+request.end)/2,span:Math.max(72,request.end-request.start),sceneLevel:request.end-request.start>=5e6?'chromosome':'sequence',camera:null}};
@@ -44,7 +62,7 @@ export async function prepareOwnedNavigationDisplayIntent(value,{scope,signal,sc
   const bounds=freeze({...counts,bytes:integer(counts.bytes+16*N+16384),objects:integer(counts.objects+16),arrays:integer(counts.arrays+16),scalars:integer(counts.scalars+128),stringUnits:integer(counts.stringUnits+4*N+2048),totalOwnKeys:integer(counts.totalOwnKeys+256),totalOwnKeyUnits:integer(counts.totalOwnKeyUnits+2048),maxOwnStringKeys:integer(counts.maxOwnStringKeys+128),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2048),maxDepth:integer(counts.maxDepth+4)}),token=freeze({});
   const record={scope,kind,origin,parentOrigin,workspaceId,counts:bounds,controller,current,get source(){return source;},get state(){return state;},get location(){return previewState?.browseLocation;},get active(){return active;},references:1,locationValue:null,locationHold:null,rootReleased:false,drop(){if(--record.references)return;intents.delete(token);const locationHold=record.locationHold;record.locationHold=null;record.locationValue=null;locationHold?.drop();cleanup();}};intents.set(token,record);displayOrigins.set(token,scope);let released=false;
   const output=freeze({value:token,scope,kind,origin,parentOrigin,sourceQualified:false,generation,nextGeneration,get payload(){return released?null:payload;},get state(){return released?null:state;},get previewState(){return released?null:previewState;},retire:stop,retirementSignal:controller.signal,isPrepared:()=>!released&&!active&&current(),isCurrent:()=>!released&&active&&current(),activate(actualGeneration){if(released||active||controller.signal.aborted||actualGeneration!==nextGeneration)return false;let ready=false;try{ready=ownerCurrent()&&source?.isCurrent()===true&&generationCurrent(nextGeneration)&&ownerCurrent();}catch{}if(!ready)return false;if(!commitIntent(token)){stop();return false;}intentSignal?.removeEventListener('abort',stop);intentSignal=null;ownerCurrent=null;commitIntent=null;active=true;return current();},completePublication(){if(released||!active||!current())return false;released=true;record.drop();return true;},release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
- }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
+ }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(censusTicket);finish(ticket);}
 }
 export function readOwnedNavigationDisplayIntent(value,scope){
  return readDisplay(value,scope,false);
