@@ -11,6 +11,7 @@ export function useClearableDirectState(initialValue){
  // StrictMode may call a lazy initializer twice. Enqueue exactly once for this
  // hook's stable ref; the React state initializer itself has no queue effects.
  const [cell,setCell]=useState(initialCell);
+ const dispatchPrepared=useCallback(next=>{if(!queue.owns(next))throw TypeError('Exact prepared queue cell required.');setCell(queue.action(next));return next;},[queue]);
  const setDirect=useCallback((value,release)=>{
   if(typeof value==='function')throw TypeError('Direct state value required.');
   const next=queue.enqueue(value,release);value=null;release=null;
@@ -23,5 +24,5 @@ export function useClearableDirectState(initialValue){
   return()=>queueMicrotask(()=>{if(lifetime.current===generation)queue.close();});
  },[queue]);
  // React memoizedState/baseState and queued/eager actions contain cells only.
- return [queue.read(cell),setDirect,cell,queue];
+ return [queue.read(cell),setDirect,cell,queue,dispatchPrepared];
 }

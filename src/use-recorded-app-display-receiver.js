@@ -3,8 +3,8 @@ import {createRecordedAppDisplayReceiver} from './recorded-app-display-receiver.
 
 // owner is an actual committed actor/session/workspace identity. Current mode,
 // raw tool input and unrelated panel Return do not replace this owner.
-export function useRecordedAppDisplayReceiver(owner,isCurrent){
- const receiver=useMemo(()=>createRecordedAppDisplayReceiver({isCurrent}),[owner]);
+export function useRecordedAppDisplayReceiver(owner,isCurrent,{queueRetention=false}={}){
+ const receiver=useMemo(()=>createRecordedAppDisplayReceiver({isCurrent,queueRetention}),[owner,queueRetention]);
  const lifetime=useRef(null);
  useLayoutEffect(()=>{
   const active=lifetime.current?.receiver===receiver?lifetime.current:{receiver,generation:0};

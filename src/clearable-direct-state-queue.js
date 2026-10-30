@@ -67,6 +67,6 @@ export function createClearableDirectStateQueue(){
   for(const cell of new Set([last,shown,...cleanupPending])){const error=clear(cell);failure??=error;}
   if(failure)throw failure;
  }
- const queue=Object.freeze({enqueue,read,action,commit,close,retryCleanup,hasPendingCleanup:()=>cleanupPending.size!==0,isLatest:cell=>!closed&&latest===cell&&entries.get(cell)?.cleared===false});
+ const queue=Object.freeze({enqueue,read,action,commit,close,retryCleanup,hasPendingCleanup:()=>cleanupPending.size!==0,owns:cell=>cellQueues.get(cell)===queue,isLatest:cell=>!closed&&latest===cell&&entries.get(cell)?.cleared===false});
  queues.add(queue);return queue;
 }

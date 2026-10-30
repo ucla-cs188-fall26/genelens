@@ -2,7 +2,12 @@ import {isClearableDirectStateQueue} from './clearable-direct-state-queue.js';
 import {readOwnedOriginalNavigationPublication} from './workspace-navigation.js';
 import {captureOwnedRecordedQueueCleanup} from './recorded-app-display-receiver.js';
 
-const frames=new WeakMap(),abort=()=>new DOMException('Original queued navigation retired.','AbortError');
+const frames=new WeakMap(),handlers=new WeakSet(),abort=()=>new DOMException('Original queued navigation retired.','AbortError');
+export const isOwnedOriginalNavigationQueueHandler=handler=>handlers.has(handler);
+export function createOwnedOriginalNavigationQueueHandler(queue,dispatchPrepared){
+ if(!isClearableDirectStateQueue(queue)||typeof dispatchPrepared!=='function')throw TypeError('Actual queue and opaque-cell dispatcher required.');
+ const handler=(wrapper,scope)=>{const cell=enqueueOwnedOriginalNavigationPublication(queue,wrapper,scope);dispatchPrepared(cell);return cell;};handlers.add(handler);return handler;
+}
 // Only this adapter's actual queue transfer mints metadata. Attaching a genuine
 // receipt to a caller DTO does not establish exact original-wrapper membership.
 export function enqueueOwnedOriginalNavigationPublication(queue,wrapper,scope){

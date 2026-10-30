@@ -12,8 +12,8 @@ import {prepareOwnedSavedRunSession,readOwnedRecordedSessionRun} from '../src/ow
 import {prepareOwnedRecordedRunDerivatives,prepareOwnedRecordedRunExport} from '../src/owned-recorded-run-derivatives.js';
 
 test('typed navigation mints exact frozen wrapper membership before both original setters',()=>fixture(async f=>{
- const {createWorkspaceNavigation,readOwnedOriginalNavigationPublication:read}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js');
- const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true,queueRetention:true}),n=await navigation(f),seen=[];
+ const {createWorkspaceNavigation,readOwnedOriginalNavigationPublication:read}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),{createClearableDirectStateQueue}=await import('../src/clearable-direct-state-queue.js'),{createOwnedOriginalNavigationQueueHandler}=await import('../src/owned-navigation-queue-frame.js');
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true,queueRetention:true}),n=await navigation(f),seen=[],preview=createClearableDirectStateQueue(),local=createClearableDirectStateQueue();
  n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
  for(const [setter,kind] of [['setNavigationPreview','preview'],['setLocalBrowse','local']])n.input[setter]=wrapper=>{
   n.calls.push([setter,wrapper]);if(!wrapper)return;
@@ -23,8 +23,10 @@ test('typed navigation mints exact frozen wrapper membership before both origina
   if(kind==='preview'){assert.equal(wrapper.state.sequence,f.work.state.sequence);assert.equal(receiver.read(entry.receipt).sequence,'','raw preview state remains distinct from reference projection');}
   seen.push(kind);
  };
+ n.input.enqueueRecordedPreview=createOwnedOriginalNavigationQueueHandler(preview,cell=>{n.input.setNavigationPreview(preview.read(cell));preview.commit(cell);});
+ n.input.enqueueRecordedLocal=createOwnedOriginalNavigationQueueHandler(local,cell=>{n.input.setLocalBrowse(local.read(cell));local.commit(cell);});
  try{await createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20});assert.deepEqual(seen,['preview','local']);}
- finally{receiver.retire();}
+ finally{n.calls.length=0;n.input.viewRef.current=null;preview.close();local.close();receiver.retire();}
 }));
 
 test('original default receiver creates no admitted queue wrapper sidecar',()=>fixture(async f=>{
@@ -50,14 +52,17 @@ test('pre-admitted exact queue cleanup retains original display backing after ac
 }));
 
 test('actual typed navigation transfers exact wrappers into preheld opaque queues without DTO fallback',()=>fixture(async f=>{
- const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),{createClearableDirectStateQueue}=await import('../src/clearable-direct-state-queue.js'),{enqueueOwnedOriginalNavigationPublication:enqueue,readOwnedOriginalNavigationQueueFrame:read,isOwnedOriginalNavigationQueuePublication:isQueued}=await import('../src/owned-navigation-queue-frame.js');
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),{createClearableDirectStateQueue}=await import('../src/clearable-direct-state-queue.js'),{enqueueOwnedOriginalNavigationPublication:enqueue,createOwnedOriginalNavigationQueueHandler:handler,readOwnedOriginalNavigationQueueFrame:read,isOwnedOriginalNavigationQueuePublication:isQueued}=await import('../src/owned-navigation-queue-frame.js');
  const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true,queueRetention:true}),preview=createClearableDirectStateQueue(),local=createClearableDirectStateQueue(),n=await navigation(f);let finalCell;
  preview.commit(preview.enqueue(null));local.commit(local.enqueue(null));n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
- n.input.setNavigationPreview=wrapper=>{const cell=wrapper?enqueue(preview,wrapper,f.scope):preview.enqueue(null);preview.commit(cell);};
- n.input.setLocalBrowse=wrapper=>{
+ n.input.setNavigationPreview=wrapper=>{assert.equal(wrapper,null);preview.commit(preview.enqueue(null));};
+ n.input.setLocalBrowse=()=>assert.fail('Typed publication cannot fall back to the legacy setter.');
+ n.input.enqueueRecordedPreview=handler(preview,cell=>preview.commit(cell));
+ n.input.enqueueRecordedLocal=handler(local,cell=>{
+  const wrapper=local.read(cell);
   assert.throws(()=>enqueue(local,{...wrapper},f.scope),{name:'AbortError'});
-  finalCell=enqueue(local,wrapper,f.scope);assert.equal(isQueued(finalCell,wrapper,f.scope),true);assert.equal(read(finalCell,local).receipt,wrapper.recordedDisplayReceipt);assert.equal(read({...finalCell},local),null);local.commit(finalCell);
- };
+  finalCell=cell;assert.equal(isQueued(finalCell,wrapper,f.scope),true);assert.equal(read(finalCell,local).receipt,wrapper.recordedDisplayReceipt);assert.equal(read({...finalCell},local),null);local.commit(finalCell);
+ });
  try{
   await createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20});assert.ok(finalCell);assert.equal(local.read(finalCell).location,null);
   n.calls.length=0;n.input.viewRef.current=null;n.input.navigationPreviewRef.current=null;receiver.retire();f.session.release();f.authRef.current={phase:'guest',userId:null};f.owner.retire();f.governor.dispose();
