@@ -26,3 +26,21 @@ for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`explicit local
 for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`zero start remains invalid with ${label} size without manufacturing a numeric bound`,()=>{
  const metadata=[{name:'chr11',size}];assert.deepEqual(locationPreview('chr11:0-10',metadata),[]);assert.deepEqual(locationPreviewIssue('chr11:0-10',metadata),{chrom:'chr11'});assert.equal(Object.hasOwn(locationPreviewIssue('chr11:0-10',metadata),'size'),false);
 });
+
+for(const chrom of ['SIMULATED-tiny','chrUn-KI270442.1','sample:segment','sample,alternate'])test('exact known contig name resolves without a chr-prefix assumption: '+chrom,()=>{
+ const metadata=[{name:chrom,size:12}];
+ assert.deepEqual(locationPreview(chrom+':1-6',metadata)?.map(({chrom,start,end})=>({chrom,start,end})),[{chrom,start:0,end:6}]);
+ assert.deepEqual(locationPreview(chrom,metadata)?.map(({chrom,start,end})=>({chrom,start,end})),[{chrom,start:0,end:12}]);
+ assert.deepEqual(locationPreview(chrom+':1-13',metadata),[]);
+ assert.equal(locationPreview('unknown-contig:1-6',metadata),null);
+});
+for(const chrom of ['chr1','SIMULATED-tiny'])test('custom preview uses the actual working interval rather than assuming zero origin: '+chrom,()=>{
+ const state={genome:'custom',chrom,start:100,sequence:'AACCGGTTAACC'};
+ // Even stale/missing assembly metadata cannot change this exact known extent.
+ assert.deepEqual(locationPreview(chrom+':101-106',[],state)?.map(({chrom,start,end})=>({chrom,start,end})),[{chrom,start:100,end:106}]);
+ assert.deepEqual(locationPreview(chrom,[],state)?.map(({chrom,start,end})=>({chrom,start,end})),[{chrom,start:100,end:112}]);
+ assert.deepEqual(locationPreview(chrom+':1-6',[],state),[]);
+ assert.deepEqual(locationPreviewIssue(chrom+':1-6',[],state),{chrom,size:112,start:100});
+ assert.equal(locationPreview('TP53',[],state),null,'no invented custom gene index');
+ assert.equal(locationPreview('other:101-106',[],state),null);
+});

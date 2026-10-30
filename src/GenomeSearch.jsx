@@ -7,6 +7,7 @@ import {useGenomeSearchPopup} from './use-genome-search-popup.js';
 
 export default function GenomeSearch({value,matches,suggestionIndex,searching,outcome,onSubmit,onKeyDown,onCompositionStart,onCompositionEnd,onBlur,onChange,onNavigate,decode,location,inputRef}) {
   const locationId=useId(),locationLabel=location?workspaceLocationLabel(location):null;
+  const coordinateFirstBase=Number.isSafeInteger(outcome?.start)&&outcome.start>=0?outcome.start+1:1;
   const anchorRef=useRef(null),listRef=useRef(null),options=useRef([]),active=matches[suggestionIndex]?suggestionIndex:-1;
   const popupStyle=useGenomeSearchPopup(anchorRef,listRef,matches);
   useLayoutEffect(()=>{const option=options.current[active];if(active>=0&&option?.match===matches[active])revealGenomeSearchOption(listRef.current,option.node);},[matches,active,popupStyle]);
@@ -32,7 +33,7 @@ export default function GenomeSearch({value,matches,suggestionIndex,searching,ou
       {searching ? <Loader2 size={14} className="spin" /> : <span className="keycap">↵</span>}
     </button>
     {outcome&&outcome.status!=='ready'&&<p className="search-status" role="status" aria-live="polite">
-      {outcome.status==='pending'?`Searching for “${outcome.query}” in ${outcome.assembly}…`:outcome.status==='invalid'?`Invalid coordinates “${outcome.query}” in ${outcome.assembly}. Use displayed 1-based inclusive coordinates${Number.isSafeInteger(outcome.size)&&outcome.size>0?` within ${outcome.chrom}:1–${outcome.size.toLocaleString()}`:''}, with start at least 1 and no greater than end.`:outcome.status==='failed'?`Search unavailable for “${outcome.query}” in ${outcome.assembly}: ${outcome.error}. Use Search to try again.`:`No matches for “${outcome.query}” in ${outcome.assembly}. This search result does not establish biological absence.`}
+      {outcome.status==='pending'?`Searching for “${outcome.query}” in ${outcome.assembly}…`:outcome.status==='invalid'?`Invalid coordinates “${outcome.query}” in ${outcome.assembly}. Use displayed 1-based inclusive coordinates${Number.isSafeInteger(outcome.size)&&outcome.size>0?` within ${outcome.chrom}:${coordinateFirstBase.toLocaleString()}–${outcome.size.toLocaleString()}`:''}, with start at least ${coordinateFirstBase.toLocaleString()} and no greater than end.`:outcome.status==='unsupported'?`Gene-name lookup is unavailable for this custom sequence (“${outcome.query}”). Enter ${outcome.chrom}${Number.isSafeInteger(outcome.size)&&outcome.size>=coordinateFirstBase?` or displayed coordinates within ${outcome.chrom}:${coordinateFirstBase.toLocaleString()}–${outcome.size.toLocaleString()}`:' or a displayed coordinate interval'}.`:outcome.status==='failed'?`Search unavailable for “${outcome.query}” in ${outcome.assembly}: ${outcome.error}. Use Search to try again.`:`No matches for “${outcome.query}” in ${outcome.assembly}. This search result does not establish biological absence.`}
     </p>}
     {matches.length > 0 && (
       <div ref={listRef} style={popupStyle} className="search-results" id="genome-suggestions" role="listbox">

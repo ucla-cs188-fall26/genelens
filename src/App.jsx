@@ -519,8 +519,12 @@ export default function App() {
     setMatches([]);setSuggestionIndex(-1);
     setSearchOutcome(null);
     if(searchComposing||search.trim().length<2){setSearching(false);return;}
-    const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
-    if(preview){setMatches(preview);setSearching(false);const issue=locationPreviewIssue(search,chromosomeAssembly===state.genome?chromosomes:[]);if(issue)setSearchOutcome({status:'invalid',query:search.trim(),assembly:state.genome,...issue});return;}
+    const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[],state);
+    if(preview){setMatches(preview);setSearching(false);const issue=locationPreviewIssue(search,chromosomeAssembly===state.genome?chromosomes:[],state);if(issue)setSearchOutcome({status:'invalid',query:search.trim(),assembly:state.genome,...issue});return;}
+    if(state.genome==='custom'){
+      const start=state.start,end=typeof state.sequence==='string'?start+state.sequence.length:null;
+      setSearching(false);setSearchOutcome({status:'unsupported',query:search.trim(),assembly:state.genome,chrom:state.chrom,...(Number.isSafeInteger(start)&&start>=0&&Number.isSafeInteger(end)&&end>start?{start,size:end}:{})});return;
+    }
     const timer=setTimeout(()=>{
       if(epoch!==searchEpoch.current)return;
       setSearching(true);
@@ -531,7 +535,7 @@ export default function App() {
         .finally(()=>{if(epoch===searchEpoch.current)setSearching(false);});
     },300);
     return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
-  },[search,searchComposing,state.genome,chromosomes,chromosomeAssembly]);
+  },[search,searchComposing,state.genome,chromosomes,chromosomeAssembly,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.start:null,state.genome==='custom'?state.sequence.length:null]);
   function canDispatchWorkspaceRecovery(){
     // Lazy: the hook runs before these existing layout-committed refs are
     // declared, but dispatch checks run only after the completed render.
@@ -876,8 +880,12 @@ export default function App() {
     if(suggestionIndex>=0&&matches[suggestionIndex]){navigate(matches[suggestionIndex]);return;}
     const epoch=++searchEpoch.current;
     setSearchOutcome(null);
-    const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
-    if(preview){setMatches(preview);setSearching(false);const issue=locationPreviewIssue(search,chromosomeAssembly===state.genome?chromosomes:[]);if(issue)setSearchOutcome({status:'invalid',query:search.trim(),assembly:state.genome,...issue});return;}
+    const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[],state);
+    if(preview){setMatches(preview);setSearching(false);const issue=locationPreviewIssue(search,chromosomeAssembly===state.genome?chromosomes:[],state);if(issue)setSearchOutcome({status:'invalid',query:search.trim(),assembly:state.genome,...issue});return;}
+    if(state.genome==='custom'){
+      const start=state.start,end=typeof state.sequence==='string'?start+state.sequence.length:null;
+      setSearching(false);setSearchOutcome({status:'unsupported',query:search.trim(),assembly:state.genome,chrom:state.chrom,...(Number.isSafeInteger(start)&&start>=0&&Number.isSafeInteger(end)&&end>start?{start,size:end}:{})});return;
+    }
     setSearching(true);
     setSearchOutcome({status:'pending',query:search.trim(),assembly:state.genome});
     try {

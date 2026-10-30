@@ -30,8 +30,8 @@ async function fixture(run){
   const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const Search=()=>null,Loader2=()=>null;':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
   source=source.replace('export default function GenomeSearch','function GenomeSearch');
   source+=`\nconst {locationPreview,locationPreviewIssue,workspaceLocationContext,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useEffect}=React;
- export function Mounted({assembly='SIMULATED',metadata=null}){
- const state={genome:assembly,chrom:'chr1',browsingReference:true},shownView={center:50,span:100},activeStrand='+',sceneLevel='sequence',historyIndex=null,chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
+ export function Mounted({assembly='SIMULATED',metadata=null,workingState=null}){
+ const state=workingState||{genome:assembly,chrom:'chr1',browsingReference:true},shownView={center:50,span:100},activeStrand='+',sceneLevel='sequence',historyIndex=null,chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
  ${names.map(name=>'const '+slice(declarations.get(name))+';').join('\n')}
  // Ref-only presentation dependency of the actual sole Search JSX. The full
  // App/controller ownership is exercised by workspace-context-menu-app-mounted.
@@ -99,4 +99,21 @@ test('valid local displayed interval retains exact half-open suggestion and ordi
 for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`invalid zero-start with ${label} size renders generic coordinate guidance without guessed bounds`,()=>fixture(async f=>{
  await f.render({metadata:[{name:'chr1',size}]});await act(async()=>f.input().props.onChange({target:{value:'chr1:0-20'}}));await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});await f.flush();
  assert.equal(f.reads.length,0);assert.deepEqual(f.navigations,[]);assert.deepEqual(f.errors,[]);assert.match(f.text(),/Invalid coordinates/);assert.match(f.text(),/chr1:0-20/);assert.match(f.text(),/SIMULATED/);assert.match(f.text(),/start at least 1 and no greater than end/);assert.doesNotMatch(f.text(),/within chr1:1|undefined|NaN|No matches|Search unavailable/);
+}));
+
+test('actual custom interval guidance and local navigation preserve a nonzero working origin',()=>fixture(async f=>{
+ const state={genome:'custom',chrom:'SIMULATED-tiny',start:100,sequence:'AACCGGTTAACC',browsingReference:false};await f.render({assembly:'custom',workingState:state});
+ await act(async()=>f.input().props.onChange({target:{value:'SIMULATED-tiny:1-6'}}));await f.flush();
+ assert.equal(f.reads.length,0);assert.match(f.text(),/within SIMULATED-tiny:101.*112/);assert.match(f.text(),/start at least 101/);assert.deepEqual(f.navigations,[]);
+ await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,0);
+ await act(async()=>f.input().props.onChange({target:{value:'SIMULATED-tiny:101-106'}}));await f.flush();const option=f.all().find(n=>n.props.role==='option');assert.ok(option);assert.match(content(option),/SIMULATED-tiny:101.*106/);assert.doesNotMatch(f.text(),/Invalid coordinates|Search unavailable/);
+ await act(async()=>option.props.onClick());assert.deepEqual(f.navigations.map(({chrom,start,end})=>({chrom,start,end})),[{chrom:'SIMULATED-tiny',start:100,end:106}]);assert.equal(f.reads.length,0);
+}));
+
+for(const route of ['preview','submit'])test('custom gene query gives local unsupported guidance without an unsupported server request: '+route,()=>fixture(async f=>{
+ const state={genome:'custom',chrom:'SIMULATED-tiny',start:100,sequence:'AACCGGTTAACC',browsingReference:false};await f.render({assembly:'custom',workingState:state});
+ await act(async()=>f.input().props.onChange({target:{value:'TP53'}}));
+ let submitted;if(route==='submit')await act(async()=>{submitted=f.form().props.onSubmit({preventDefault(){}});submitted?.catch(()=>{});});
+ await f.flush();assert.equal(f.reads.length,0);if(submitted)await act(async()=>{await submitted;});assert.equal(f.input().props.value,'TP53');assert.deepEqual(f.errors,[]);assert.deepEqual(f.navigations,[]);
+ assert.match(f.text(),/Gene-name lookup is unavailable for this custom sequence/);assert.match(f.text(),/SIMULATED-tiny/);assert.match(f.text(),/101.*112/);assert.doesNotMatch(f.text(),/No matches|biological absence|Searching for/);
 }));
