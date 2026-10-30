@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,OrthographicCamera,Object3D,Matrix4,Vector3} from 'three';
+import {PerspectiveCamera,OrthographicCamera,Object3D,Vector3} from 'three';
 import {originalReadScenePan} from './helpers/scene-pan-original.js';
-import {candidateReadScenePan} from './helpers/scene-pan-numeric-candidate.js';
+import {readScenePan as candidateReadScenePan} from '../shared/viewer-navigation.js';
 const rectangle={left:17,top:31,width:1170,height:730},from={x:320,y:280},to={x:392,y:324};
 function camera(type,variant){const c=type==='perspective'?new PerspectiveCamera(47,1.6,.07,1400):new OrthographicCamera(-13,11,8,-10,.07,1400);c.position.set(3,4,24);c.lookAt(new Vector3(1,.5,0));
  if(variant==='flags-mutated'){c.isPerspectiveCamera=type!=='perspective';c.isOrthographicCamera=type!=='orthographic';}
@@ -33,3 +33,6 @@ test('custom constructor clone behavior remains the unchanged original fallback'
  const setup=()=>{const c=new CustomCamera(47,1.6,.07,1400);c.position.set(3,4,24);c.lookAt(new Vector3(1,.5,0));c.updateMatrixWorld(true);return c;},options={view:{center:150,span:320,unknown:{full:['KEEP',null]}},cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};assert.deepEqual(candidateReadScenePan(setup(),rectangle,from,to,options),originalReadScenePan(setup(),rectangle,from,to,options));
 });
 test('an original custom clone method remains the unchanged fallback',()=>{const setup=()=>{const c=camera('perspective','plain');c.clone=function(){const copy=PerspectiveCamera.prototype.clone.call(this);copy.projectionMatrixInverse.elements[0]*=1.15;return copy;};return c;},options={view:{center:150,span:320},cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};assert.deepEqual(candidateReadScenePan(setup(),rectangle,from,to,options),originalReadScenePan(setup(),rectangle,from,to,options));});
+
+
+test('unused child clone failures no longer prevent the original numeric pan',()=>{const clean=camera('perspective','up-roll'),source=camera('perspective','up-roll');let calls=0;const child=new Object3D();child.clone=()=>{calls++;throw Error('irrelevant child clone');};source.add(child);const options={view:{center:150,span:320,unknown:{full:['KEEP',null]}},cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};assert.throws(()=>originalReadScenePan(source,rectangle,from,to,options),/irrelevant child clone/);assert.equal(calls,1);assert.deepEqual(candidateReadScenePan(source,rectangle,from,to,options),originalReadScenePan(clean,rectangle,from,to,options));assert.equal(calls,1,'numeric producer did not traverse or clone child metadata');});

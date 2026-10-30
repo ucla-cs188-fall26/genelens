@@ -1,3 +1,4 @@
+import {clonePanProjectionCamera} from './pan-projection-camera.js';
 import {Vector2,Vector3,Raycaster,Plane} from 'three';
 import {localXAtCoordinate,coordinateAtLocalX,sequenceDragPlaneNormal} from '../src/scene-targets.js';
 
@@ -63,7 +64,7 @@ export function keyboardViewIntent({key,view,projection,anchor,bounds}) {
 export function readScenePan(camera,rectangle,from,to,{view,strand='+',level='sequence',target=[0,0,0],cameraOverride}={}){
  if(!camera||!rectangle||!view||![rectangle.left,rectangle.top,rectangle.width,rectangle.height,from?.x,from?.y,to?.x,to?.y,view.center,view.span].every(Number.isFinite)||rectangle.width<=0||rectangle.height<=0||view.span<=0)return null;
  let sampled=camera,origin=target;
- if(cameraOverride?.position?.length===3&&cameraOverride?.target?.length===3&&[...cameraOverride.position,...cameraOverride.target].every(Number.isFinite)){sampled=camera.clone();sampled.position.fromArray(cameraOverride.position);sampled.lookAt(new Vector3().fromArray(cameraOverride.target));sampled.updateMatrixWorld();origin=cameraOverride.target;}
+ if(cameraOverride?.position?.length===3&&cameraOverride?.target?.length===3&&[...cameraOverride.position,...cameraOverride.target].every(Number.isFinite)){sampled=clonePanProjectionCamera(camera);sampled.position.fromArray(cameraOverride.position);sampled.lookAt(new Vector3().fromArray(cameraOverride.target));sampled.updateMatrixWorld();origin=cameraOverride.target;}
  if(!Array.isArray(origin))origin=origin?.toArray?.();if(origin?.length!==3||!origin.every(Number.isFinite))return null;
  const normal=sequenceDragPlaneNormal(sampled.getWorldDirection(new Vector3()).toArray());if(!normal)return null;
  const plane=new Plane(new Vector3(...normal),0),ray=new Raycaster(),point=pointer=>{ray.setFromCamera(new Vector2((pointer.x-rectangle.left)/rectangle.width*2-1,-(pointer.y-rectangle.top)/rectangle.height*2+1),sampled);return ray.ray.intersectPlane(plane,new Vector3());},before=point(from),after=point(to);if(!before||!after)return null;
