@@ -50,9 +50,9 @@ test('actual App publication lines batch acknowledged cleanup without a second p
  const snippet=normalized.slice(begin,end+ending.length);assert.ok(snippet.includes('setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));\n      setWork(w);'));
  // Execute the ACTUAL publication slice, including its optional source seam.
  // This original React-batching fixture intentionally has no native candidate.
- const publish=new Function('w','workRef','setLocalDraft','setWork','acknowledgedLocalDraft','publication','publicationOwner',snippet);
+ const publish=new Function('w','workRef','setLocalDraft','setWork','acknowledgedLocalDraft','publication','publicationOwner','sameWorkspace',snippet);
  let accept,setDraft,observed=[];const initial={...work,revision:1,state:{...work.state,sequence:'ACGT'}},ref={current:initial};
- function Harness(){const [current,setWork]=useState(initial),[local,setLocal]=useState(draft);setDraft=setLocal;accept=w=>{if(!ref.current||w.id!==ref.current.id||w.revision>=ref.current.revision)publish(w,ref,setLocal,setWork,acknowledgedLocalDraft);};observed.push({current,local});useEffect(()=>{if(local&&(local.owner!==current.id||acknowledgedLocalDraft(local,current)===null))setLocal(previous=>previous?.owner!==current.id?null:acknowledgedLocalDraft(previous,current));},[current,local]);return null;}
+ function Harness(){const [current,setWork]=useState(initial),[local,setLocal]=useState(draft);setDraft=setLocal;accept=w=>{if(!ref.current||w.id!==ref.current.id||w.revision>=ref.current.revision)publish(w,ref,setLocal,setWork,acknowledgedLocalDraft,undefined,undefined,ref.current?.id===w.id);};observed.push({current,local});useEffect(()=>{if(local&&(local.owner!==current.id||acknowledgedLocalDraft(local,current)===null))setLocal(previous=>previous?.owner!==current.id?null:acknowledgedLocalDraft(previous,current));},[current,local]);return null;}
  const canvas={width:10,height:10},root=createRoot(canvas);
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));observed=[];
   await act(async()=>accept(work));assert.equal(observed.length,1);assert.equal(observed[0].local,null);assert.equal(observed[0].current,work);
