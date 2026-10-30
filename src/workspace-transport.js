@@ -16,7 +16,7 @@ import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 import {isWorkspaceSourceRetirement,confirmOwnedWorkspaceViewOutcome} from './owned-workspace-publication.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
-export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,readFollowing,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner}){
+export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,readFollowing,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,setUnresolvedResume,fail,readSavedWorkspace,publicationOwner}){
   function accept(w) {
     const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
     const nativeCanonical=publicationOwner?.nativeTrackCanonicalStatus?.(w);
@@ -31,6 +31,8 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       w.revision >= workRef.current.revision
     ) {
       const publication=publicationOwner?.prepareAccept(w)??publicationOwner?.prepareCanonicalAccept?.(w);
+      // Capture the OLD body's genuine support before commit retires it.
+      const previousPresentationSupported=!!(publication&&(publicationOwner?.readNavigationSupport?.(workRef.current)??publicationOwner?.readSupport?.(workRef.current)));
       const cachedTarget=workingTargets.current.get(w.id);
       if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
       if (livePresentation && sameWorkspace && user && w.revision > workRef.current.revision) {
@@ -67,7 +69,9 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         gestureSamples.current = [];
         viewDirty.current = false;
         setPanel(w.state.view.panel || "explore");
+        setRange({start:0,end:Math.min(1,w.state.sequence?.length??0)});
         setSelected(null);
+        setUnresolvedResume?.(null);
         setHover(null);
         setPropertiesOpen(false);
         setLensOpen(false);
@@ -79,21 +83,32 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       const sameViewSource=sameWorkspace&&previousSource&&nextSource&&previousSource.genome===nextSource.genome&&previousSource.chrom===nextSource.chrom&&previousSource.start===nextSource.start&&previousSource.sequence===nextSource.sequence&&previousSource.reference===nextSource.reference&&previousSource.sequenceRevision?.id===nextSource.sequenceRevision?.id&&declaredSourceVersion(previousSource)===declaredSourceVersion(nextSource);
       const acknowledgedLocalView=livePresentation&&sameViewSource&&viewDirty.current&&lastEvent?.type==='view'&&lastEvent.userId===user?.id&&submittedActions.current.has(lastEvent.id)&&viewAcknowledged(viewRef.current,w.state.view)&&viewAcknowledged(w.state.view,viewRef.current);
       workRef.current = w;
-      if(publication){if(!publication.commit())publicationOwner.forgetCurrent(w);}
+      let committedPublication=false;
+      if(publication){committedPublication=publication.commit();if(!committedPublication)publicationOwner.forgetCurrent(w);}
       else publicationOwner?.forgetCurrent(w);
+      // Actor/session replacement at the same document ID has no readable old
+      // parent under the new owner. Validate only AFTER a successful real commit;
+      // ordinary Native, PRIVATE-working and current-navigation parents retain
+      // their existing presentation. No identity stamp or caller DTO authority.
+      const resetPresentationContext=sameWorkspace&&committedPublication&&!previousPresentationSupported&&!!(publicationOwner?.readNavigationSupport?.(w)??publicationOwner?.readSupport?.(w));
+      if(resetPresentationContext){
+        clearTimeout(viewTimer.current);gestureSamples.current=[];viewDirty.current=false;
+        navigationPreviewRef.current=null;setNavigationPreview(null);setLocalBrowse(null);setFollowing(null);setStream(null);
+        setRange({start:0,end:Math.min(1,w.state.sequence?.length??0)});setSelected(null);setUnresolvedResume?.(null);
+      }
       setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));
       setWork(w);
       if (livePresentation && viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (livePresentation && appliesPresentation && !preservePresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
+      if (resetPresentationContext || livePresentation && appliesPresentation && !preservePresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
         // Preserve only the exact locally submitted view object after its own
         // matching ACK; canonical workspace publication above remains unchanged.
-        const acceptedView=acknowledgedLocalView?viewRef.current:w.state.view;
+        const acceptedView=!resetPresentationContext&&acknowledgedLocalView?viewRef.current:w.state.view;
         viewRef.current = acceptedView;
         setView(acceptedView);
       }
-      const follow=publication?.following;if(livePresentation&&sameWorkspace&&follow&&follow.throughRevision>previousRevision&&typeof readFollowing==='function'&&follow.actor===readFollowing()){if(follow.browse)setLocalBrowse({workspaceId:w.id,location:follow.browse});if(follow.view){viewRef.current={...viewRef.current,...follow.view};setView(viewRef.current);}}
+      const follow=publication?.following;if(!resetPresentationContext&&livePresentation&&sameWorkspace&&follow&&follow.throughRevision>previousRevision&&typeof readFollowing==='function'&&follow.actor===readFollowing()){if(follow.browse)setLocalBrowse({workspaceId:w.id,location:follow.browse});if(follow.view){viewRef.current={...viewRef.current,...follow.view};setView(viewRef.current);}}
     }
   }
   function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null, issueTicket = null) {

@@ -1,0 +1,36 @@
+﻿Accepted workspace presentation-context privacy — 2026-10-30
+
+Bounded source increment, independent of staged resume-hook/receiver donors.
+Base actual root9a7aa0fa (b91f413e ancestor; transport last cda6245d).
+Only src/workspace-transport.js + new actual Controller/native-path unit test.
+No App/source API/cancellation-outcome code, policy, deadline or concurrency edits.
+
+Capture OLD genuine readNavigationSupport/readSupport truth BEFORE commit.
+Validate new actual support only AFTER successful publication.commit and before
+setWork/new view publication. A same-ID actor/session replacement has no supported
+old body under new owner, but the new committed native/PRIVATE body is supported.
+Reset its inherited view/range/selected, local private browse/follow state and
+optional unresolved-target state; force exact new native view even when old
+presentation-preserve/dirty flags existed. Ordinary same-owner Native, PRIVATE
+working and current-navigation parents remain supported and preserve their pose.
+No identity stamp/ref, document.owner heuristic, raw DTO/equality registrar or
+native certificate resurrection is introduced. Failed commit supplies no reset
+source authority. Workspace switch also resets previously inherited range and
+optional unresolved target to original empty/native defaults.
+
+The original action/cancellation/confirmed-outcome body is byte-identical to base.
+Optional setUnresolvedResume must be supplied by actual Main integration to clear
+that private field at the same boundary. The hook/receiver cutover remains staged.
+This UI privacy correction does NOT certify all-field resume writer resources or
+ordinary view patch origins. Original same-owner writer/gesture behavior remains.
+
+Tests use actual createWorkspacePublicationController + createWorkspaceTransport,
+real native api decoder/server shape-header producer + actual governor, with
+synthetic Response transport. Not live server/browser/GPU tests. Exact tests:
+- genuine native workspace switch resets inherited range/private defaults;
+- same-work actor replacement resets even with preservePresentation;
+- same-actor new session resets while same-owner native refresh preserves;
+- genuine current-navigation parent is not misclassified as actor replacement;
+- genuine PRIVATE working parent is not misclassified on native refresh.
+Original9a RED2PASS3FAIL248.9571ms -> bounded patch5PASS211.0284ms.
+No full/native/performance gate closure claim.
