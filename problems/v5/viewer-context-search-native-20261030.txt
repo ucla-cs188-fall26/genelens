@@ -1,0 +1,28 @@
+Actual viewer context search qualification - 2026-10-30
+
+Two original classic layouts, actual owner-created API workspace and genuine
+viewer invitation/join. Native response confirms distinct owner and viewer role.
+Known custom contig starts100 with12bases; ordinary viewport Shift+F10 opens the
+existing context menu. Find gene or location -> Enter focuses original Search.
+Typing then Enter preserves raw query and exact101-106 local-coordinate preview.
+No local gene index/model/assembly is inferred. Annotation mutation unavailable;
+same Canvas, native workspace events/DNA/source and viewer role remain unchanged.
+No remote custom search, HTTP writes, server science or durable runs; errors empty.
+
+Initial author686c95c0 result:0 PASS2 FAIL45389.139ms. The test incorrectly required
+Edit sequence to be disabled. That command intentionally opens Advanced range
+editor for readonly inspection; registry edit.advanced is not mutation permission.
+Also enabled context menu rows omit aria-disabled instead of using false. These
+are author assumptions, not product RED or permission defects. Evidence retained.
+Correctiondbc668a0 checks original mutation action Annotate selection unavailable
+and Find not aria-disabled=true. All original search/source/no-write assertions
+remain. SAME production22c3cc7e build28.75s, no product edits or new build:
+2 PASS4836.632ms, zero skipped/unexpected/flaky. Reviewer opened BOTH fresh PNGs.
+Original120s cases/20s expectations, one worker, zero retries, native GPU,
+selected existing Python and all four diagnostics0 remain. No new defect/spec
+version or overall V5/roles/AT/source/science acceptance claim.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-viewer-context-search-local-native-20261030-a/report.json and adjacent.log
+v5-viewer-context-search-local-native-20261030-b/report.json and adjacent.log
+B artifacts/*/viewer-context-search.png; A original failures remain retained.
