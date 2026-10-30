@@ -1,0 +1,23 @@
+Recorded display state focused receipt - 2026-10-30
+Isolated D:/BioLens-Verification-Archive/worktrees/v5-recorded-display-state-20261030
+Base f7c215820a787c7679a60b68776717b99fa4af46; source fc0fb737.
+No main mutation/build/browser/full/Python inference run in this packet.
+
+Actual RED: node --test tests/recorded-display-state.test.js;0PASS3FAIL1658.3345ms, new producer module absent.
+Actual focused GREEN10PASS0FAIL409.0837ms.
+Actual related cohort: node --test tests/recorded-display-state.test.js tests/recorded-live-derivatives.test.js tests/private-working-history.test.js
+29PASS0FAIL0SKIP0CANCEL0TODO1227.7455ms (new10, unchanged live15, unchanged PRIVATEhistory4).
+
+New cases:
+1 Persisted foreign/disjoint browsing full deep equality with original browsingState, including empty DNA/reference/null revision.
+2 Exact typed replay state/prefix accepts; copied replay and wrong prefix reject.
+3 Opaque display derivative membership; full original codon proposal deep equality under reference state, separate-open true/apply false, no caller token copy.
+4 Actual original reference-annotation filter observed after transient admission; reference record alias and all unknown fields retained, original array unchanged.
+5 New native head append preserves original historical state purpose but retires strict canonical display; explicit historical display-index veto retires permission.
+6 Acquired display child retains source+projection physical debit after root release and governor dispose; cleanup clears child state/refunds zero.
+7 Exact historical state captured before queued wrapper grant; root release then actor retirement holds original replay until rejection cleanup.
+8 Historical replay AACCGGTT emits all25 original motif features while edited canonical TACCGGTT emits none; historical display not substituted with current DNA.
+9 Actual original PRIVATE canonical fallback produces private provenance/sourceQualifiedfalse; no native promotion.
+10 Copied scopes, raw projected state and copied workspace cannot acquire display backing.
+
+No native UI/rendering/heap/DOM/GPU/performance-completion claim. Proposal127 explicitly preserves pending local navigation/resume intent paths and original V5 gates.

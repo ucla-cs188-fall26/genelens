@@ -1,0 +1,29 @@
+V5.127 - Exact persisted browsing and historical recorded display states
+Additive source-only stage, unactivated. Original26families/18modes/AC01-25 and all science/source/role/resource/deadline/performance/device/AT/human gates remain unchanged.
+
+Source packet fc0fb737, based f7c215820a787c7679a60b68776717b99fa4af46. New src/owned-recorded-display-state.js and exact historical WeakMap reader; no App/panel/navigation/session/shared scientific algorithm changes.
+
+API:
+prepareOwnedCanonicalRecordedDisplayState(actualWorkspace,{scope,signal,isCurrent,schedule,workQuantum})
+prepareOwnedHistoricalRecordedDisplayState(actualReplayState,actualWorkspace,exactPrefix,options)
+prepareOwnedRecordedDisplayDerivatives(actualTypedSession,display.value,options)
+
+The returned display.value is an opaque WeakMap identity. Caller DTOs, copied scopes, matching IDs, raw projected states, callbacks and manually replayed copies cannot mint its authority. Constructor parent identity is actual native/PRIVATE canonical source or the existing exact histories WeakMap state/workspace/prefix/scope. Incoming explicit state/workspace parameters are cleared after identity lookup. Historical state provenance remains explicitly historical; both display origins set sourceQualified=false. Neither reference projection nor history is promoted to native/canonical live source.
+
+Preserve exact original display semantics:
+- Current persisted browse uses ORIGINAL browsingState(actual canonical state), after admission. It preserves every original field/unknown value and original alias/duplicate behavior.
+- Foreign/disjoint reference browsing intentionally has empty sequence/reference, sequenceRevision:null, no working tracks/selection/deletedAnnotations, and only the original reference-domain annotation filter. No fetched tile bases are substituted as editable DNA.
+- Overlapping working browsing preserves the original short-circuit output; no fake reference domain is inferred.
+- Historical display uses the exact already admitted original replay state. App originally does NOT call browsingState for history; neither does this constructor.
+- Original resultLayersWork and prepareSequenceProposal run unchanged against this actual display state. Historical old-DNA geometry differs legitimately from newer working-DNA geometry. Reference-state sequence proposals may remain separately openable while canApply=false; source-null/scenario/legacy behavior is not blanket-blanked.
+
+Lifetimes remain distinct. Canonical persisted display revalidates strict exact current head/actor/session/generation. Historical purpose retains original valid same-workspace head-append lifetime; caller display-index retirement is an additional veto. It does not authorize historical state as live. The existing source purposes and all selected-record origin families remain separate. A root display release aborts its permission and refuses new acquisitions; already acquired child references retain physical body/projection debit until actual cleanup ACK.
+
+Admission:
+Parent body reference captured before queued wrapper grant. Projection grant before original browsingState object spread/filter and before freeze wrappers. K/U are actual funded whole-parent census ownkey/stringunit upper bounds; projection retained bytes256K+8U+8192, retained rows16K+128; transient adds128K+4096; request rows add8K+64 and keyslotsK+64. Safe-integer arithmetic and unchanged selected caps required. Exact display counts conservatively add projection wrapper/key/string bounds before derivative refinement. The common derivative producer captures selected session and display refs before first await and uses its existing actual-state census and full producer budget. No output truncation, parent-only speculative source substitution, alternate science math or dependency/deadline change.
+
+Freeze only new wrappers using original projection controller object/key steps and quantum yields. Native Object.keys/spread/filter and original synchronous clone/string/proposal operations remain indivisible, so no hard CPU/GPU/whole-heap guarantee is claimed. Body aliases are cleared before final physical backing refunds. Root getter-null alone is not a whole-heap certificate.
+
+Evidence receipt recorded-display-state-20261030.txt: missing producer RED3FAIL1658.3345ms; new10PASS409.0837ms; relevant original live15+PRIVATEhistory4+new10=29PASS1227.7455ms. Tests cover original bytes/arrays/null DNA/filter, exact prefix/DTO negatives, original codon proposal, different old/new DNA geometry, historical append validity vs canonical retirement, caller index retirement, PRIVATE provenance, queued capture and root/child cleanup.
+
+Still required before complete R01/App activation: exact original localBrowse/navigationPreview/viewer-navigation/frame-working/resume intent producers, grant before their original payload/reducer/policy/parser allocations, unknown-field preservation, original request identity/actor/generation/cancel semantics, panel/App/scene independent cleanup, actual rendered reference/history journeys and all remaining original gates. Raw localStorage or UI metadata is not a scientific source certificate. These future paths must be implemented, not rejected as a permanent product narrowing. No UI redesign or new fetched-DNA equivalence is proposed.
