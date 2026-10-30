@@ -1,0 +1,57 @@
+BioLens V5.132 - Recovery inventory history commit readiness
+2026-10-30; bounded functional correction, no save-status rewrite or redesign
+
+Preserve original26 families/18 modes/AC01-25, classic Studio/Immersive UI and all
+science/source/role/resource/performance/device/AT/human gates. Inventory completeness
+and acknowledged DNA-save status are different facts. Unknown recovery data must
+continue to show its original warning; no blanket All changes saved replacement.
+
+Actual cause and composed RED
+App's actual recovery read scope requires committedDraftAcceptance.historyIndex to
+match the current history owner. Original useEditorDraftAcceptance commits that ref
+in the PARENT layout effect. The CHILD collector checked readiness in its own layout
+effect first and retained null readiness for the new context. After the parent
+correctly committed history, an unrelated rerender did not resample readiness.
+ab8d9b58 composes the actual parent hook, extracted ORIGINAL App scope expression
+and original RecoveryOverviewProvider, with original verified actor/owned inventory.
+No manual already-current history ref shortcut: both live->history and history->live
+produced0 PASS /2 FAIL744.6013ms, despite correct parent committedHistory values and
+settled unrelated rerenders. Initial known-ready assertions passed.
+
+Actual main-App native counterexample, not fixture-only warning
+122cb687 uses real cookie/API workspaces and original History/revision controls in
+both layouts. Each clean baseline showed Live / all changes saved. After history
+DOM commit, Inventory incomplete / Inventory unavailable persisted through the FULL
+original20s expectation. Native RED:0 PASS /2 FAIL51907.552ms, zero skipped/flaky.
+Receipts show jobs/errors empty; reviewer inspected the actual RED whole-screen PNG.
+The incomplete footer and unavailable badge were mutually consistent; the defect
+was failed read readiness, not contradictory strings or intentionally excluded replay.
+
+Minimal ac5c2b12 correction
+Sample readiness with the existing useEffect AFTER all parent layout commits,
+instead of the child useLayoutEffect. EXACT owned()?context:null body, every current
+context/auth/actor/history/source predicate, source readers/holds and parent editor
+fence remain. Remove unused import; no timer, retry, mutation permission, warning
+copy, App composition, CSS, source DTO or scientific model changes. Independent
+resource reviewer found no source permission widening in this narrow diff.
+
+Actual GREEN and review
+Composed cases plus four original recovery source files:40 PASS900.8879ms,
+zero failed/canceled/skipped. Original actor retirement, malformed retained bytes,
+source/history ownership, inventory and scene-no-rerender oracles remain.
+Fresh controlled-base normal production build27.34s PASS, unchanged CSS asset.
+SAME two native cases:2 PASS7072.256ms, zero skipped/unexpected/flaky. Both history
+settlement AND Return to live preserve known-clean available inventory. Zero compute
+requests/page errors and no post-baseline workspace events/sequence changes.
+Reviewer opened ALL FOUR fresh settled-history/final-live PNGs and read actual phase
+receipts. Replay header and restored classic controls remain; no broad visual approval.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-recovery-history-order-red-20261030-a.log
+v5-recovery-history-order-green-20261030-a.log
+v5-recovery-history-readiness-native-red-20261030-a/report.json and artifacts
+v5-recovery-history-readiness-build-green-20261030-a.log
+v5-recovery-history-readiness-native-green-20261030-a/report.json and artifacts
+This proves the bounded clean-owner transitions only. Genuine storage/journal/source
+failures must still remain incomplete; physical AT, all inventory budgets, latest
+typed App activation and full-V5 acceptance remain separate obligations.
