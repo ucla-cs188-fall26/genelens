@@ -38,3 +38,14 @@ test-only opt-in parent collector at the original demo spawn/stdio/health points
 could then distinguish child uptime from parent scheduling, retaining100x50ms
 and avoiding an extra sibling server that changes the original load. No such
 additional collector/full diagnostic was run or implemented in this receipt.
+
+Filesystem/load qualification received after the single profile
+The original full runner redirects TEMP/TMP to its fresh D evidence/temp tree.
+The separate default demo and this uncontended observer used the restored caller
+TEMP/TMP. They are NOT matched full-run filesystem or scheduling conditions;
+no1.09s/1.01s comparison identifies or fixes the172/173 startup failures.
+The optional hooks on the actual original demo/evidence fixtures inherit the
+full runner's real TEMP/TMP and load, preserving their own original readiness
+loops. Those future traces, not the isolated profile, can localize a reproduced
+under-contention interval. IO/Git/module loading/parent scheduling/port behavior
+and the past failure causes remain unproven; no deadline or lineage change.
