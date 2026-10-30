@@ -1,0 +1,27 @@
+V5 root integration checkpoint, 2026-10-30
+
+Root integrated the qualified V5.133 Status dialog recovery command handoff.
+The production App change adds only the existing workspaceCommands prop to
+WorkspaceStatusDialog; that dialog forwards it to its existing statusbar.
+The restored Studio/Immersive composition and GenomeScene are unchanged.
+After reviewing this exact App diff, the Canvas lifecycle source identity
+was updated to a281d289b546d08d64a1fef53da1984aa0459bf0.
+
+Root command:
+node --test tests/status-dialog-recovery-handoff-mounted.test.js tests/workspace-statusbar-boundary.test.js tests/canvas-bridge-lifecycle-mounted.test.js
+Result: 12 passed, 0 failed/skipped/cancelled/todo; 2944.0236 ms.
+
+Root also integrated the frozen typed App receiver, independent App/scene
+consumer holds, publisher hooks, private App-only completion foundation,
+prepared navigation borrowing, exact current-parent continuation, and opaque
+receipt validation. Original dependency 49b18423 was integrated once.
+
+Root command:
+node --test tests/recorded-app-display-receiver.test.js tests/recorded-app-publishers-mounted.test.js tests/recorded-navigation-intent.test.js
+Result: 38 passed, 0 failed/skipped/cancelled/todo; 568.8792 ms.
+
+Limits: these modules/hooks are not yet installed in the main App. These
+focused checks do not prove complete V5 activation, every source/consumer,
+POST parsing allocation, native/GPU cleanup, or whole-suite acceptance.
+The previous full suite was diagnostic-enabled; a new default-flags full
+run remains required after coherent integration. Original V5 scope remains.
