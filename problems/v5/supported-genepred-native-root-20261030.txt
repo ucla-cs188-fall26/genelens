@@ -1,0 +1,47 @@
+Supported genePred native detail and pan evidence, 2026-10-30
+
+Separate additive author e2e/v5-supported-genepred-pan.spec.js uses the ORIGINAL
+supported details schema: txStart/txEnd, exonStarts/exonEnds and cdsStart/cdsEnd.
+Two supplied SIMULATED exons produce four current parts:5-prime UTR,CDS,CDS,
+3-prime UTR. This does not reinterpret the original camera fixture's unknown
+top-level exons array or change biological parsing. Native commands use the same
+production build9c5bf0d5 (28.16s); subsequent changes were tests/docs only.
+
+First A,24419 terminalexit1:1PASS1FAIL10335.382ms. Studio reached all geometry,
+pan and source-removal gates. Immersive's external metadata producer collided
+with a genuine pending physical camera VIEW: tracks0..3 committed revisions9..12,
+then VIEWrevision13 overtook track4's read revision. The actual409 remains an
+author concurrency failure; later Immersive gates did not run. No global retry,
+test deadline or runtime algorithm was changed to resolve it.
+
+Root personally opened A's Studio after-pan PNG and observed an error toast:
+signal is aborted without reason. That is a real visible observation even though
+the old geometric assertions passed. Its action/source cancellation origin is
+under separate review; do not claim the display or issued-action recovery fixed.
+
+Author-only61c9a488 arms an actual physical VIEW response before the first pan,
+verifies its original request/event ID and committed head, then waits for the
+actual save subscription BEFORE starting the six independent metadata operations.
+Pointer stays held, no forced interaction/modal, no409 retry/revision substitution.
+Root8144ec46 additionally requires zero visible error toasts after the pan.
+Both retain eight40ms stationary samples/original3px, eight40ms continuing moves/
+original15px and monotonicity, and original0.5px viewport bounds checks.
+
+Corrected B,33225 terminalexit0:2PASS12165.125ms, zero skipped/flaky. Both layouts
+show current4-part/4-box text AND original read-only camera rays hit actual four
+instanced evidence boxes at independently supplied coordinates. Instance IDs
+identify genuine instanced raycasts; UTR endpoints share one batch, CDS endpoints
+another. Known span stays visible across six real metadata events and physical
+pan; exact supplied details/committed feature and DNA/reference/annotations remain.
+Disabling the actual gene source removes its marker/inspection and all interactive
+CDS/UTR raycast hits. Same original Canvas, zero page errors/scientific jobs/ledger.
+Root personally opened BOTH B after-pan PNGs: visible thick CDS/thin UTR parts,
+four selected boxes and original classic Studio/Immersive composition; no toast.
+
+A remains1PASS1FAIL; B's deterministic saved-VIEW barrier avoids that race and
+does not repair A's separately observed generic abort notice. Native details
+evidence covers this native custom supplied genePred context only, not every
+source origin, exon model, reference assembly or measured biological annotation.
+Evidence D:/BioLens-Verification-Archive/audits/v5-supported-genepred-native-20261030-{a,b}/{report.json,artifacts}.
+Full1718118PASS at47f2673a is independent broad unit evidence. Original26families,
+18modes,AC02-25 and remaining source/resource/device/AT/human gates remain open.
