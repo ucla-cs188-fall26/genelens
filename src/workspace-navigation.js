@@ -23,8 +23,9 @@ export function readOwnedOriginalNavigationIntent(value,scope){
 
 // Fresh render snapshots; all navigation authority and resources remain supplied.
 export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,documentOpenRead,sourceIntentContextOwned=false,readCommittedDraftAcceptance,action,accept,publicationOwner,acquireRecordedDisplay,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
-  function prepareRecordedIntent(m,kind){
-    if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==null||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return Promise.reject(retiredIntent());
+  function prepareRecordedIntent(m,kind,loadRead=null){
+    const loading=kind==='load-preview'&&loadRead&&documentOpenRead?.current===loadRead&&loadRead.isCurrent(),requestWorkspaceId=loading?workRef.current?.id:work.id;
+    if(kind==='load-preview'&&!loading||historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==null||workRef.current?.id!==requestWorkspaceId||statusIdentity.current?.userId!==user?.id)return Promise.reject(retiredIntent());
     // Actual App supplies its publication controller, not the private native
     // owner. Treat bridge scope as a hint only: independently revalidate body
     // and scope in the original private WeakMap, never trust caller descriptor.
@@ -33,10 +34,10 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     // The actual original producers supply scalar coordinates. Arbitrary raw
     // viewPatch/object coercion remains the unchanged ordinary path; it never
     // borrows this fixed-literal producer's source authority.
-    if([genome,chrom,start,end].some(value=>value!==null&&(typeof value==='object'||typeof value==='function')))return Promise.reject(unavailableIntent());
-    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
-    const controller=new AbortController(),value=Object.freeze({}),workspaceId=work.id,actor=user.id,entry={value,key:navigationPreviewRef,scope,parent,kind,request:Object.freeze({genome,chrom,start,end}),controller,claimed:false,current:null};
-    entry.current=()=>{if(controller.signal.aborted)return false;const ready=pendingByController.get(navigationPreviewRef)===entry&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
+    if([genome,chrom,start,end,...(loading?[m.span]:[])].some(value=>value!==null&&(typeof value==='object'||typeof value==='function')))return Promise.reject(unavailableIntent());
+    retirePreparedNavigation(navigationPreviewRef);if(!loading)retireDocumentOpenRead(documentOpenRead);
+    const controller=new AbortController(),value=Object.freeze({}),workspaceId=requestWorkspaceId,actor=user.id,entry={value,key:navigationPreviewRef,scope,parent,kind,request:Object.freeze({genome,chrom,start,end,...(loading?{span:m.span}:{})}),controller,claimed:false,current:null};
+    entry.current=()=>{if(controller.signal.aborted)return false;const ready=pendingByController.get(navigationPreviewRef)===entry&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null&&(!loading||documentOpenRead?.current===loadRead&&loadRead.isCurrent());if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
     pendingByController.set(navigationPreviewRef,entry);preparedIntents.set(value,entry);
     return prepareOwnedNavigationDisplayIntent(value,{scope}).catch(error=>{controller.abort();preparedIntents.delete(value);if(pendingByController.get(navigationPreviewRef)===entry)pendingByController.delete(navigationPreviewRef);entry.request=null;entry.parent=null;entry.current=null;throw error;});
   }
@@ -101,7 +102,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     const actor=user?.id;let owner=workRef.current?.id,generation=++loadGeneration.current;
     const active=()=>!controller.signal.aborted&&generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
     const read={controller,isCurrent:active};if(documentOpenRead)documentOpenRead.current=read;
-    let auxiliaryStarted=false;
+    let auxiliaryStarted=false,recordedRoot=null,recordedReceipt=null,finalRoot=null,finalReceipt=null,recordedLocation=null,finalPublished=false,finalPreparation=null,retireFinalPreparation=null;
     try{
     // Opening an editable reference is deliberate, but must not replace another construct.
     if(workRef.current?.state.sequence.length||workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer'){
@@ -121,7 +122,11 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     gestureSamples.current = [];
     viewDirty.current = false;
     const destinationView = { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence", camera: null };
-    previewNavigation(generation, { genome, chrom, start: Math.max(0, Math.round(start)), sequence: "", tracks: [], source: "UCSC", view: destinationView });
+    if(typeof acquireRecordedDisplay==='function'){
+      recordedRoot=await prepareRecordedIntent({genome,chrom,start,end,span},'load-preview',read);recordedReceipt=await acquireRecordedDisplay(recordedRoot,{scope:recordedRoot.scope});
+      if(!active()||!recordedRoot.isPrepared()||!isOwnedRecordedAppDisplayReceipt(recordedReceipt,recordedRoot.value,recordedRoot.scope)||!recordedRoot.activate(generation)||!recordedReceipt.publish())throw retiredIntent();
+      const preview={generation,workspaceId:owner,state:recordedRoot.previewState,recordedDisplay:recordedRoot.value,recordedDisplayReceipt:recordedReceipt};navigationPreviewRef.current?.recordedDisplayReceipt?.abandon();navigationPreviewRef.current=preview;setNavigationPreview(preview);viewRef.current=preview.state.view;setView(preview.state.view);setStream(null);setSelected(null);setHover(null);setLensOpen(false);setRange({start:0,end:0});recordedRoot.completePublication();
+    }else previewNavigation(generation, { genome, chrom, start: Math.max(0, Math.round(start)), sequence: "", tracks: [], source: "UCSC", view: destinationView });
     setBusy("Streaming UCSC region");
       const r = await api(
         "/region?" +
@@ -138,7 +143,11 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       if (!active()) return;
       await action("load", { ...r, view: destinationView }, false, generation);
       if (!active()) return;
-      finishNavigation(generation);
+      if(recordedRoot){
+        const scope=recordedRoot.scope;finalPreparation=new AbortController();retireFinalPreparation=()=>{if(!finalPublished)finalPreparation.abort();};controller.signal.addEventListener('abort',retireFinalPreparation,{once:true});if(controller.signal.aborted)retireFinalPreparation();recordedLocation=await prepareOwnedCurrentWorkspaceNavigationLocation(workRef.current,{scope,signal:finalPreparation.signal});finalRoot=await prepareOwnedCurrentNavigationDisplayState(workRef.current,recordedLocation.value,{scope,signal:finalPreparation.signal,isCurrent:()=>generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null});finalReceipt=await acquireRecordedDisplay(finalRoot,{scope,signal:finalPreparation.signal});
+        if(!active()||!isOwnedRecordedAppDisplayReceipt(finalReceipt,finalRoot.value,scope)||!finalReceipt.publish())throw retiredIntent();finalPublished=true;
+        finishNavigation(generation,false,null,false,{recordedLocation:recordedLocation.value,recordedDisplay:finalRoot.value,recordedDisplayReceipt:finalReceipt});finalRoot.completePublication();finalPublished=true;
+      }else finishNavigation(generation);
       setStream(null);
       setSelected(null);
       setRange({ start: 0, end: 1 });
@@ -160,6 +169,8 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     } catch (e) {
       if(active()){finishNavigation(generation, true);fail(e.message);}
     } finally {
+      if(retireFinalPreparation)controller.signal.removeEventListener('abort',retireFinalPreparation);
+      if(recordedReceipt&&navigationPreviewRef.current?.recordedDisplayReceipt!==recordedReceipt)recordedReceipt.abandon();recordedRoot?.release();if(!finalPublished)finalReceipt?.abandon();finalRoot?.release();recordedLocation?.release();
       if (active()) setBusy("");
       if(!auxiliaryStarted&&documentOpenRead?.current===read)documentOpenRead.current=null;
     }
@@ -235,7 +246,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     const o = organisms.find((o) => o.id === id);
     await navigate({genome:id,chrom:o.defaultChrom,start:o.start,end:o.start+300});
   }
-  async function frameWorkingDNA(patch,{restoreTarget=true}={}){
+  async function frameWorkingRecorded(patch,{restoreTarget=true}={}){
     const current=workRef.current;
     if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==historyIndex||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     const request={},key=navigationPreviewRef;dispatchByController.set(key,request);
@@ -264,6 +275,21 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);});
     }catch(error){if(candidate()&&error.name!=='AbortError')throw error;}
     finally{receipt?.abandon();root?.release();if(!published)displayReceipt?.abandon();display?.release();location?.release();}
+  }
+  function frameWorkingDNA(patch,{restoreTarget=true}={}){
+    if(typeof acquireRecordedDisplay==='function')return frameWorkingRecorded(patch,{restoreTarget});
+    const current=workRef.current;
+    if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==historyIndex||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
+    const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
+    navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
+    if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
+    setLocalBrowse({workspaceId:current.id,location:null});
+    const prior=restoreTarget&&state.browsingReference?resolveWorkingTarget(workingTargets.current.get(current.id),current,actor):null;
+    const originalStrand=prior?.workspaceId===current.id&&prior?.userId===actor?(prior.selection?.strand||prior.strand):null;
+    const next={...current.state.view,...(['+','-'].includes(originalStrand)?{strand:originalStrand}:{}),...patch};
+    viewRef.current=next;viewDirty.current=true;setView(next);
+    action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);});
   }
   function frameOpenedDNA() {
     const working=historyIndex===null?workRef.current.state:inspectionDocument;
