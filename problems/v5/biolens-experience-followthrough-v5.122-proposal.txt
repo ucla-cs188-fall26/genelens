@@ -1,0 +1,40 @@
+BioLens V5.122 - Shared tiny-window classic header correction
+2026-10-30; evidence qualification, no new redesign
+
+The user-directed earlier interface with direct Studio/Immersive options remains
+authoritative. Original 26 families, 18 modes, AC01-25 and all scientific, source,
+role, resource, performance, device, AT and human gates remain independently required.
+
+Actual RED, not source inference
+Root fresh integrated build c386: 29.66s PASS. Native campaign
+v5-tiny-classic-native-red-20261030-a: 4 PASS / 2 FAIL, 34964.078ms,
+zero skipped/flaky. Four original direct-menu cases remained green. At390x320 the
+Studio-only tiny rule hid both direct layout buttons; Immersive search was26px high.
+Geometry/whole-screen PNGs are captured before target assertions; no hidden clicks
+or forced interaction. Existing author 6daf2baa -> 7ef862e1 became root bef6/c386;
+root strengthened every measured control to original >=44 width AND height.
+
+Minimal root-owned source correction
+Only the existing <=480px wide AND <=360px high block in src/v5.css changes:
+shared52px header for both layouts, existing Menu, two direct layout buttons,
+flexible original controlled Search and its submit button. Both layout choices and
+search targets remain44px. Existing location description becomes visually hidden
+at this size while GenomeSearch retains its original aria-describedby association.
+Larger classic chrome, scientific handlers, source ownership, HUD and 3D stay intact.
+
+Actual GREEN and independent review
+Fresh root build including coordinator ff94766e:25.78s PASS. SAME original menu4
+plus tiny2, with the added Search submit44px measurement:6 PASS10631.039ms,
+zero skipped/unexpected/flaky. Report read directly from
+D:/BioLens-Verification-Archive/audits/v5-tiny-classic-native-green-20261030-a/report.json.
+Both tiny cases prove full control intersection with every overflow ancestor,
+actual center hit, typed original Search draft, visible menu navigation to the other
+layout, identical connected Canvas and zero scientific requests/page errors.
+
+Independent reviewer opened BOTH tiny-classic-header.png images in GREEN artifact
+folders ending1cd77 andad5ed. Both show Menu, Studio and Immersive together with
+Search in one bounded row; no new visual direction is proposed. Source review
+confirms screen-reader location text is retained rather than deleted. No concrete
+blocker found for this bounded correction. This does not establish physical touch,
+screen-reader behavior, arbitrary zoom/viewport combinations or user visual approval.
+Historical RED remains preserved. Overall responsive/V5 acceptance is not claimed.
