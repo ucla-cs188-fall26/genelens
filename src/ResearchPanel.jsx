@@ -388,7 +388,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               </button>
             )}
           </div>
-          {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · simulated scenario · seed {runManifest.randomSeed??'not declared'}. Input SHA-256 {runManifest.inputHash.slice(0,16)}…. This scenario has no verified assembly mapping.</p>}
+          {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · simulated scenario · seed {runManifest.randomSeed??'not declared'}. Input SHA-256 {typeof runManifest.inputHash==='string'&&runManifest.inputHash?runManifest.inputHash.slice(0,16)+'\u2026':'not recorded'}. This scenario has no verified assembly mapping.</p>}
           {busy&&workspaceId&&runManifest&&<button disabled={mutationBlocked||cancelPending} onClick={cancel}>{cancelPending?'Cancelling experiment…':'Cancel experiment'}</button>}
           {!result ? (
             <div className="empty-solution">

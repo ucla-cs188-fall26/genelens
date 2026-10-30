@@ -523,7 +523,7 @@ export default function OptimizationPanel({
               </button>
             )}
           </div>
-          {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · {runManifest.valueKind}. Input SHA-256 {runManifest.inputHash.slice(0,16)}… · seed {runManifest.randomSeed??'not declared / deterministic method'}. {currency!=='current'&&'Results remain tied to their original inputs; rerun before applying.'}</p>}
+          {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · {runManifest.valueKind}. Input SHA-256 {typeof runManifest.inputHash==='string'&&runManifest.inputHash?runManifest.inputHash.slice(0,16)+'\u2026':'not recorded'} · seed {runManifest.randomSeed??'not declared / deterministic method'}. {currency!=='current'&&'Results remain tied to their original inputs; rerun before applying.'}</p>}
           {runManifest?.error && <p role="alert" className="assumption">{runManifest.error}</p>}
           {!result ? (
             <div className="empty-solution">
