@@ -11,8 +11,9 @@ export async function inspectMotifLanePaint(page,capture){
    if(r.width<=0||r.height<=0||r.left<Math.max(0,box.left)||r.right>Math.min(innerWidth,box.right)||r.top<Math.max(0,box.top)||r.bottom>Math.min(innerHeight,box.bottom))continue;
    glyphs.push({character:text.textContent[index],rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}});
   }
+  const paintAncestors=[];for(let parent=node;parent&&paintAncestors.length<12;parent=parent.parentElement){const paint=getComputedStyle(parent);paintAncestors.push({tag:parent.tagName,className:String(parent.className).slice(0,160),opacity:paint.opacity,background:paint.backgroundColor,filter:paint.filter,mixBlendMode:paint.mixBlendMode});if(parent.classList.contains('scene'))break;}
   const detail={point:[0,0,0]};canvas.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));
-  return {text:node.textContent,rect:{left:box.left,top:box.top,right:box.right,bottom:box.bottom},style:{color:style.color,background:style.backgroundColor,opacity:style.opacity,fontSize:style.fontSize,textShadow:style.textShadow,overflow:style.overflow,textOverflow:style.textOverflow},canvas:{left:c.left,top:c.top,width:c.width,height:c.height},glyphs,camera:detail.snapshot};
+  return {text:node.textContent,paintAncestors,rect:{left:box.left,top:box.top,right:box.right,bottom:box.bottom},style:{color:style.color,background:style.backgroundColor,opacity:style.opacity,fontSize:style.fontSize,textShadow:style.textShadow,overflow:style.overflow,textOverflow:style.textOverflow},canvas:{left:c.left,top:c.top,width:c.width,height:c.height},glyphs,camera:detail.snapshot};
  });
  const camera=measured.camera;
  if(!camera?.projectionMatrix||!camera?.matrixWorldInverse)throw Error('Existing actual camera snapshot is required for the lane probe.');
