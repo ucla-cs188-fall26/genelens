@@ -1,0 +1,57 @@
+BioLens V5.125 - Known custom contig search and honest local guidance
+2026-10-30; additive bounded qualification, no UI redesign
+
+Original 26 families, 18 modes, AC01-25 and every scientific/source/role/resource,
+performance/device/AT/human gate remain independent. Classic Studio/Immersive chrome,
+controlled Search identity, IME behavior and 3D geometry are preserved.
+
+Actual original defect evidence
+Old parser recognized only chr-prefixed names and assumed origin0. Custom working
+DNA can instead have an arbitrary exact contig name and nonzero state.start.
+The native four-case RED used chr1/SIMULATED-tiny x starts0/100 with sequence12,
+queries1-6/101-106, typed and explicitly submitted through the original UI:
+1 PASS / 3 FAIL13168.257ms, zero skipped/flaky. Separately the new unknown-gene
+case TP53 on SIMULATED-tiny/start100 ran against OLD production:0 PASS / 1 FAIL
+9341.493ms. Actual remote custom/search GETs occurred for typing and submit.
+This is independent native evidence, not an inference from server logging.
+
+Root correction739bb355
+shared/location-preview.js accepts optional current state, matches literal known
+names before parsing coordinate suffixes, and derives custom bounds exactly from
+[state.start,state.start+sequence.length). Displayed coordinates remain1-based
+inclusive; preview records remain half-open. Standard reference origin0 and existing
+null/empty sentinel contracts remain. No global chromosome metadata or gene index
+is fabricated. App passes state to all four helper calls and tracks actual custom
+start/length dependencies. Unknown custom queries get local unsupported gene-lookup
+guidance with actual current bounds, retain raw text and avoid the impossible remote
+custom lookup/fail toast. GenomeSearch invalid guidance uses the actual lower bound.
+
+Honest focused-test history
+Initial unsupported-query mounted RED was18 PASS / 1 FAIL / 1 CANCEL748ms: the old
+submit stub awaited an unresolved request. The fixture was corrected to measure
+requests before awaiting; this is not two clean unit failures. Final four files:
+44 PASS660.4371ms. Adjacent Canvas/shell/search reveal/popup/policy five files:
+16 PASS2353.2666ms with root-reviewed scene pin. Original six helper tests retained.
+
+Actual final GREEN and independent visual review
+Fresh integrated739bb build30.02s PASS. Native custom5 plus tiny-header2:
+7 PASS11288.433ms, zero skipped/unexpected/flaky. Same coordinate cases retain exact
+typed strings and display101-106 at start100; no silent origin reset, remote custom
+search, DNA events or scientific submissions. Unknown TP53 preserves the raw query,
+shows SIMULATED-tiny:101-112 guidance, makes no biological absence claim and retains
+an empty durable run ledger. Browser cases inspect preview text; committed navigation
+and invalid-bound guidance have separate actual mounted coverage, not a new browser
+navigation claim.
+
+Reviewer read all three JSON reports and opened GREEN submitted PNGs in artifact
+folders25529 (nonzero exact preview) and946fe (TP53 guidance). Visible source reads
+Local coordinate preview / Working construct coordinates; TP53 status explains the
+unsupported lookup and actual interval without an Unsupported organism toast.
+No new presentation direction or provider/scientific model behavior is claimed.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-custom-search-native-red-20261030-a/report.json
+v5-custom-unsupported-native-red-20261030-a/report.json
+v5-custom-search-native-green-20261030-a/report.json and artifacts
+Broader reference/provider search, physical IME, AT and overall V5 acceptance remain
+separate obligations. Historical failures and canceled mounted fixture remain retained.
