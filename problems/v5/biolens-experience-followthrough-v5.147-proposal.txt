@@ -1,0 +1,55 @@
+V5.147 - bounded known-source gene span continuity through numeric pan
+2026-10-30. Additive AUTO/DATA/LOAD/R01/R04 and V5.142-143 followthrough.
+Preserve classic Studio/Immersive user override, original26families/18modes,
+AC02-25 and all applicable functional/science/source/resource/performance gates.
+
+Exact supported origin and source-qualified implementation
+Current catalogue spanSupported requires genuine native workspace, custom genome,
+no browsing reference, no reference sources/track groups/overview support. This
+does not qualify every source origin, imported reference, PRIVATE/history or
+recorded analysis. The capsule is constructor-minted after source/metadata
+admission and original gene-display selection, never registered from a DTO or
+sequence equality. Frozen copied displayed-list entries still hold original
+models; an independent held catalogue source and physical pin remain attached.
+An admitted segment-count envelope precedes span descriptor/buffer allocation:
+retainedBytes4096+2048*segments,rowSlots128+64*segments plus declared transient/
+key reservation. These are explicit conservative accounting, not heap proof.
+
+App carries opaque capsule tokens; actual Canvas-root reads and commit/cleanup
+ACKs have distinct holds. Actor/catalogue/selection/gene-view/enabled scope loss
+revokes permission; late mount and group visibility use the source purpose gate.
+Pending span does not confer old transcript-part/count/inspection authority.
+Full part/count preparation and original biological interpretation stay separate.
+Existing source-origin metadata debt and broader physical producer gates remain
+OPEN; this patch does not establish full original R01 physical acceptance.
+
+Loading boundary and source evidence
+The first integrated build eagerly imported a scene hook into Main. The final
+scene-only module split restores lazy loading before native execution; frozen
+displayed-list and scene ACK changes are included. Root selected57 source checks
+PASS2962.9852ms, including separately authored root/cleanup/suspended ownership
+negatives. Those controlled source tests do not themselves establish all real
+renderer/Worker/physical-device lifetimes.
+
+Actual native evidence and retained history
+Matching source9c5bf0d5 build28.16s. Initial combined B13PASS1FAIL38140.849ms
+remains failed: its Immersive case reached stationary/continued pan checks, then
+an ambiguous helper summary locator matched nested disclosure. Root's test-only
+6c0c746c narrows to the original top-level details summary without changing any
+interaction threshold, model/source, worker/deadline/retry/concurrency condition.
+v5-held-pan-exact-disclosure-native-20261030-c/report.json:
+2PASS17132.147ms,0skip/unexpected/flaky, both layouts. Each trace has35 samples,
+zero missing marker samples, six genuine metadata track events, a genuine held
+VIEW ACK delivered with unchanged body hash, no page errors/scientific POSTs.
+Original stationary3px, continued motion15px/eight steps/monotonicity, released
+pose/reload3px and real transcript inspection gates remain and pass.
+Reviewer personally viewed BOTH actual native-pan-after-reload.png images: the
+supplied known gene span remains visible at the saved panned pose with classic
+chrome and source-detail controls available. This proves that declared native
+custom gene fixture, not general exon completeness or every biological origin.
+
+Still independent
+No all14 combined pass is invented from B plus C, and no overall V5 closure.
+Temporary dismissible error/legend masking, other26-family/18-mode/role/source
+states, source-origin debt, physical input/AT/human and performance thresholds
+remain separately reviewable. Original native tests and failed receipts remain.
