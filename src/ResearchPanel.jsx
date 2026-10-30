@@ -456,16 +456,16 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                 {onPublishSimulation&&result.hypotheses?.map((hypothesis,index)=><button key={index} disabled={currency!=='current'} onClick={()=>publishSimulation({hypothesisIndex:index})}>Focus simulated {hypothesis.kind} hypothesis · {hypothesis.start}–{hypothesis.end}</button>)}
               </section>}
               {onFocus&&[...(runManifest?.inputs?.cases||[]),...(runManifest?.inputs?.patient?.candidate_genes||[])].filter(suppliedResearchAnchor).map((item,index)=><button key={index} onClick={()=>onFocus(suppliedResearchAnchor(item),runManifest,result)}>Focus source anchor: {item.id||item.gene||index+1}</button>)}
-              {result.per_gene &&
-                Object.entries(result.per_gene).map(([gene, p]) => (
+              {result.per_gene !== undefined &&
+                (result.per_gene && typeof result.per_gene === 'object' && !Array.isArray(result.per_gene) ? Object.entries(result.per_gene).map(([gene, p]) => (
                   <div className="ancestry-row" key={gene}>
                     <span>{gene}</span>
                     <strong>
-                      {(p * 100).toFixed(1)}% detection probability
+                      {Number.isFinite(p) && p >= 0 && p <= 1 ? `${(p * 100).toFixed(1)}% detection probability` : 'Detection probability unavailable'}
                     </strong>
-                    <div style={{ width: p * 100 + "%" }} />
+                    {Number.isFinite(p) && p >= 0 && p <= 1 && <div style={{ width: p * 100 + "%" }} />}
                   </div>
-                ))}
+                )) : <p role="status">Recorded detection-probability preview unavailable. Original values remain in Full run output and export.</p>)}
               {result.monthly && (
                 <LinePlot
                   rows={result.monthly}
