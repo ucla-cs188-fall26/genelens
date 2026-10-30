@@ -8,7 +8,14 @@ import {projectImportedTracks} from './import-source-context.js';
 export function projectEvidenceData(context,automaticResult,projectLayer=projectAutomaticLayer){
   const {sourceData,state,historyIndex,draftPending,workspaceId,analyses,evidenceTracks,hasEvidenceIntent}=context;
   const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));
-  if(historyIndex===null&&!draftPending)for(const track of resultLayers(analyses.at(-1),state))tracks.set(track.id,track);
+  if(historyIndex===null&&!draftPending){
+    // The installed owned path supplies derivatives prepared before render.
+    // Absence preserves the original adapter; explicit unavailability must not
+    // reconstruct a result whose original consumer has retired or is waiting.
+    const read=context.readRecordedResultLayers;
+    const layers=read===undefined?resultLayers(analyses.at(-1),state):typeof read==='function'?(read(analyses.at(-1),state)??[]):[];
+    for(const track of layers)tracks.set(track.id,track);
+  }
   if(historyIndex===null&&hasEvidenceIntent&&state.genome!=='custom')for(const track of evidenceTracks)tracks.set(track.id,track);
   const resultSource=automaticResult?.source;
   const resultInput=resultSource?.domain==='reference'?sourceData:state;
