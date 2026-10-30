@@ -61,7 +61,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Reviewed recorded inspection sessions and stable private preparation; full original outputs/exports retained.
 // Reviewed mode-strip busy lock exception during readonly recorded inspection only.
 // Reviewed GuidePreparationFields junction passes existing original presentation receipts only; no output/export expression changed.
-const pins={ResearchPanel:'4c45cd42e082cd00daf9d7af15f8668501788895',OptimizationPanel:'c07a5f4cd78cd2d3019ae107dadf0aacab1d2deb'};
+// Reviewed optional typed inspection/pending-admission hooks and guarded Saved/
+// recovered routes. Original full/component disclosure and export JSX unchanged.
+const pins={ResearchPanel:'8a16a0abb0e2a178bdb10bafa2907ab3c520ac96',OptimizationPanel:'6cd7f355b1e2d546410f3014cf3b6101b83d672a'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');

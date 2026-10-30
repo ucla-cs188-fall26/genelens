@@ -1,0 +1,43 @@
+Full149 original unfiltered unit run, opt-in NumPy runtime, 2026-10-30
+
+Frozen base f87882d0. Existing three user-owned dirty v4 helper files retained;
+not staged/reverted. Original launcher/command/concurrency/deadlines unchanged:
+node problems/v4/run-unit-verification.mjs --repository actualworkspace
+ --python-executable actualworkspace/.venv/Scripts/python.exe --output freshD
+Inherited BIOLENS_CLASSIFIER_RUNTIME=numpy-v1, STAGE_DIAGNOSTIC=0,
+IMPORT_DIAGNOSTIC=0. No prewarm, retry, test filters or threshold changes.
+These flags supplement result.json, whose environment record excludes them.
+
+D:/BioLens-Verification-Archive/audits/
+v5-hundred-forty-ninth-integration-numpy-optin-20261030-a/{test.log,result.json}
+Terminal exit1,signalnull,environmentRestored=true.
+7762 tests:7751PASS,11FAIL,zero skipped/cancelled/todo,113786.9343ms.
+This is a failed full run; later focused checks do not retroactively pass it.
+
+Original23770marker fullVCF actual classification PASSED22760.8003ms including
+VCF/import/archive preparation under original unfiltered suite load. Existing
+30s classifier timer unchanged. Finite opt-in evidence, not default-runtime or
+repeat-cold acceptance. Default remains libsvm pending remaining work.
+
+Failures: document-producer-input-intents source regex now encounters added
+inspection policy guard before original input-intent call; extracted restored-
+run callback fixture lacks new ownedInspectionRequired binding; nine original
+tool-result-disclosure-mounted cases stop at old source blob pins. Agent owns
+first two fixture reviews; root owns disclosure review.
+
+Root reviewed optional typed inspection/coordinator policy delta. AST-extracted
+original full disclosure, component disclosure and export button subtrees in
+BOTH panels are byte-identical to prior pins after CRLF normalization. Initial
+audit command assumed optimizer export label 'Export analysis result', so found
+only two optimizer nodes; corrected to actual original 'Export solution' and
+both three-subtree comparisons passed. No product or test oracle changed for
+this audit correction.
+Pins updated to Research8a16a0abb0e2a178bdb10bafa2907ab3c520ac96 and
+Optimization6cd7f355b1e2d546410f3014cf3b6101b83d672a only.
+Original disclosure9cases PASS535.7099ms, same counters/native toggles/export
+payload/ABA/unmount/initial-open-flux assertions unchanged.
+Log: D:/BioLens-Verification-Archive/audits/v5-recorded-disclosure-pin-review-20261030-a.txt.
+
+Full V5 remains incomplete: full corrected suite, default runtime integration,
+recorded consumer cleanup/actualApp routes, navigation/resume ownership,
+remaining device/AT/human/science/resource gates and original requirement audit.
