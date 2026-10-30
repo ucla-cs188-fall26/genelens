@@ -1,0 +1,17 @@
+Current Inspector provenance and genuine collaborator Activity, 2026-10-30
+
+Inspector6aa→rootb4e4f484 uses exact selected/provenance refs in the original lazy metadata navigator and a separate strict current-selection guard. Original array/aggregation guard unchanged. Root four-file42PASS1.59swall; subsequent actual selection-hook composed tests920→7ef plus view-source/cell cohort69PASS1.35swall. Full physical source/key-inventory admission remains R01 OPEN, not solved by this presentation fix.
+
+Fresh88579e93 build29.85s. Original native omission case4eb imported intact initially. Combined B:3PASS1FAIL; Immersive test timed out waiting Inspect engine because its immediate optional locator.count raced asynchronous summary opening. Actual failure DOM shows the open root and Inspect provenance present. Test-only822a3295 branches on the actual summary label and awaits that nested button. No original science/coordinate/frame/source/Canvas/request oracle, deadline or retry removed. Same built product, fresh C:4PASS13873.718ms,0skip/unexpected/flaky (2Inspector +2Activity, not4Inspector). Root viewed actual source-engine PNG and Activity PNG. Independent reviewer viewed both C provenance PNGs; qualified V5.138 records visible-functional closure only.
+
+New Activity case uses two real guest members, actual server membership/ledger, numerical HiGHS capacities7/9 and a genuine workspace model job explicitly cancelled by its submitter. Browser idle timer alone is advanced60001ms; no provider/API output mocks. It proves later shared model discovery, actor-private computation isolation, local Stop/Resume polling semantics, no observing-actor scientific/cancel POST and no DNA/reference/annotation/track mutation. It does not claim a trained model, external-provider cancellation, physical60s latency, all S19 states or performance acceptance. Initial A0PASS2FAIL was an author error expecting another actor's private numerical ledger in Activity; actual actor filtering was correct. Public shared model and private ledger are now asserted separately; privacy was not weakened.
+
+Actual PNG exposed Owner:Unavailable for the shared model despite its authoritative training ledger knowing userId. Added exact API owner/UI assertions: dedicated owner A0PASS2FAIL, undefined userId,7.51swall. Backend65b3ff72 projects only the owning training-ledger submitter ID into existing public model observations; actor-private policy/run/input/email routes unchanged. Fresh7e19c30a build28.87s, same original Inspector + strengthened Activity D4PASS14868.893ms,0skip/unexpected/flaky,terminal96059exit0. Root opened both current Immersive PNGs; actual submitter and biolens-local-3 are readable. Sticky resize-handle overlap in scrolled metadata is a separate UI review, not declared solved by these checks.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+ v5-activity-collaborator-idle-native-20261030-a (original author/private-ledger mismatch)
+ v5-inspector-and-collaborator-native-20261030-b (original asynchronous author race)
+ v5-inspector-and-collaborator-native-20261030-c (same885 product, corrected author4PASS)
+ v5-shared-model-owner-native-20261030-a (actual missing-owner RED)
+ v5-shared-owner-and-inspector-native-20261030-d (current4PASS)
+Each contains original report.json/artifacts. NativeGPU1, exact .venv Python, all four singular diagnostics0, real fresh isolated server, original120s/20s deadlines, one worker, zero retries. Classic Studio / Immersive composition preserved.
