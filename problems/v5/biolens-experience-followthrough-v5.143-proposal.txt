@@ -46,3 +46,16 @@ If no eligible source is held, display honest pending/unavailable information.
 Existing TranscriptContextHelp already states missing counts do not establish
 absent annotation; preserve that distinction. This requirement does not mint a
 physical hold, fund an allocation or declare the Worker/source fix implemented.
+
+L bounded result, with newly observed adjacent-control obstruction
+v5-transcript-summary-paint-native-20261030-l/report.json:2PASS7353.64ms,
+0skip/unexpected/flaky. Both17-glyph Transcript summaries have0 covered glyphs;
+the opaque genuine toast is fully within viewport and its actual Dismiss works
+WHILE context remains expanded, followed by real Saved Retry and zero per-rAF
+Canvas bound deltas. This is not acceptance of all overlay legibility.
+Reviewer personally viewed the Immersive L PNG: the moved toast now overlaps
+View information. Actual toast y571.21875,height52.78125; original main bottom
+is652, not the initially estimated676. The footer-based placement assumption
+was incorrect. Preserve L as a bounded Transcript-positive result, and require
+an additional actual View information summary TextRange guard before another
+placement change. Candidate bottom4 remains unverified; no blanket143 closure.
