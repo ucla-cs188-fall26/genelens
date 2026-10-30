@@ -167,7 +167,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   async function navigateRecorded(m,{preserveSelection=false,kind='browse'}={}) {
     const request={},key=navigationPreviewRef;dispatchByController.set(key,request);
     const candidate=()=>dispatchByController.get(key)===request&&workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id&&readCommittedDraftAcceptance()?.historyIndex===null;
-    let root,receipt,location,finalRoot,finalReceipt,generation,completed=false;
+    let root,receipt,location,finalRoot,finalReceipt,generation,operationError=null,completed=false;
     const active=()=>candidate()&&generation===loadGeneration.current;
     try{
       root=await prepareRecordedIntent(m,kind);receipt=await acquireRecordedDisplay(root,{scope:root.scope});
@@ -180,7 +180,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       if(!state.browsingReference)workingTargets.current.set(work.id,captureWorkingTarget(workRef.current,user?.id,selected,range,{strand:viewRef.current?.strand??'+'}));
       const preview={generation,workspaceId:work.id,state:previewState,recordedDisplay:value,recordedDisplayReceipt:receipt};navigationPreviewRef.current?.recordedDisplayReceipt?.abandon();navigationPreviewRef.current=preview;setNavigationPreview(preview);viewRef.current=previewState.view;setView(previewState.view);setStream(null);if(!preserveSelection)setSelected(null);setHover(null);setLensOpen(false);
       root.completePublication();
-      await action('browse',payload,false,generation);if(!active())return;
+      try{await action('browse',payload,false,generation);}catch(error){operationError=error;throw error;}if(!active())return;
       const current=workRef.current,viewer=!!user&&current.owner!==user.id&&current.roles?.[user.id]==='viewer',destination=viewer?applyAction(current.state,{type:'browse',payload}):current.state;
       if(!viewer){location.release();location=await prepareOwnedCurrentWorkspaceNavigationLocation(current,{scope});}
       if(!active())return;
@@ -189,7 +189,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       finishNavigation(generation,false,viewer?destination:null,preserveSelection,{recordedLocation:location.value,recordedDisplay:finalRoot.value,recordedDisplayReceipt:finalReceipt});
       finalRoot.completePublication();location.release();location=null;receipt.abandon();receipt=null;completed=true;
       if(!preserveSelection&&(browsingState(destination).browsingReference||!workingTargets.current.has(current.id)))setSelected({...m,kind:'Search result'});
-    }catch(error){if(active())finishNavigation(generation,true,null,preserveSelection);if(error.name!=='AbortError')throw error;}
+    }catch(error){const stillActive=active();if(stillActive)finishNavigation(generation,true,null,preserveSelection);if(error===operationError){if(stillActive)throw error;}else if(candidate()&&error.name!=='AbortError')throw error;}
     finally{if(receipt&&navigationPreviewRef.current?.recordedDisplayReceipt!==receipt)receipt.abandon();if(!completed)finalReceipt?.abandon();finalRoot?.release();location?.release();root?.release();}
   }
   async function navigate(m,{preserveSelection=false,viewPatch={}}={}) {

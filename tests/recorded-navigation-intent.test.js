@@ -219,3 +219,8 @@ test('obsolete A ACK cannot retire still-visible A while B awaits its genuine pr
 test('unowned Proxy workspace cannot run metadata traps before exact private-row admission',()=>fixture(async f=>{
  const {readOwnedPrivateCurrentRun}=await import('../src/owned-workspace-publication.js');let traps=0;const foreign=new Proxy({},{getOwnPropertyDescriptor(){traps++;throw Error('unowned metadata read');}});assert.equal(readOwnedPrivateCurrentRun(f.work.state.analyses[0],foreign,f.scope),null);assert.equal(traps,0);
 }));
+
+test('actual issued POST AbortError retains original active navigation error semantics',()=>fixture(async f=>{
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),n=await navigation(f),error=new DOMException('original issued transport abort','AbortError');n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;n.input.action=async()=>{throw error;};
+ try{await assert.rejects(createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20}),value=>value===error);assert.equal(n.input.navigationPreviewRef.current,null);}finally{receiver.retire();}
+}));
