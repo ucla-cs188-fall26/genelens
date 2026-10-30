@@ -371,7 +371,12 @@ export default function App() {
   const setEvidenceControlsOpen = value => ordinarySurfaces.change('evidence',value,evidenceControlsOpen,setEvidenceControlsOpenRaw);
   const setDockOpen = value => {setKeepDraftDock(false);setPresentation(old => ({dockOpen: typeof value === 'function' ? value(old.dockOpen) : value}));};
   function toggleTracks(){if(!graphicsLost)setPresentation(old=>({tracksOpen:!old.tracksOpen}));}
-  const setPropertiesOpen = value => ordinarySurfaces.change('inspector',value,propertiesOpen,next=>setPresentation({propertiesOpen:next}));
+  const setPropertiesOpen = value => {
+    let opened=false;
+    const admitted=ordinarySurfaces.change('inspector',value,propertiesOpen,next=>{opened=next;setPresentation({propertiesOpen:next});});
+    if(admitted===true&&opened===true&&ordinarySurfaces.isCurrent()){retireSettingsDestination();setAutomationOpen(false);}
+    return admitted;
+  };
   function activeDockDraft(){return document.activeElement?.matches('textarea,input[type="text"],input:not([type])')&&document.activeElement.closest('.inline-sequence-editor');}
   function requestLayout(name){if(activeDockDraft()||editorDockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
   function openTutorial(){return ownedTutorial.open();}
@@ -1265,7 +1270,7 @@ export default function App() {
     selectRange(next,false);
   }
   const annotationManagerSelectionAvailable=!state.browsingReference&&!navigationPreview&&inspectionDocument.selection?.kind!=='interval-set';
-  const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen:value=>{const opened=setPropertiesOpen(value);if(value===true&&opened===true){retireSettingsDestination();setAutomationOpen(false);}return opened;},frameWorkingDNA,updateView,navigate,fail});
+  const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen,frameWorkingDNA,updateView,navigate,fail});
   const evidenceRecordCommands=createEvidenceRecordCommands({work,user,historyIndex,documentState:inspectionDocument,displayState:state,sourceTracks:trackData.tracks||[],workingStrand:dockEditorStrand,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readSceneCardContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',selectFeature,sceneSelectFeature,setSelected,setPropertiesOpen,setRange,setReplayView,frameWorkingDNA,updateView,navigate,fail});
   const canInspectTranscript=()=>!!readSceneCardContext();
   const inspectTranscript=(feature,options)=>evidenceRecordCommands.select(feature,options);
