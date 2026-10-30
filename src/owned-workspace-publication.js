@@ -512,7 +512,8 @@ export function readOwnedCurrentNavigationBodySource(workspace,scope){
  const record=sources.get(workspace);workspace=null;if(!record||record.owner.scope!==scope||!privateCurrentNavigationBody(record))return null;
  const owner=record.owner,workspaceId=record.workspace.id,generation=owner.loadRef.current;
  const generationCurrent=expected=>{try{return Number.isSafeInteger(expected)&&owner.authCurrent()&&owner.loadRef.current===expected&&owner.workRef.current?.id===workspaceId&&workspaceHasMember(owner.workRef.current,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.loadRef.current===expected;}catch{return false;}};
- return freeze({origin:'PRIVATE-CURRENT-NAVIGATION-PARENT',sourceQualified:false,counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire(options){if(!generationCurrent(generation)||!privateCurrentNavigationBody(record))return Promise.reject(abort());return acquireOriginalRunPurpose(record,options,false,null,true);}});
+ let retired=false;const current=()=>{if(retired)return false;const ready=generationCurrent(generation)&&privateCurrentNavigationBody(record);if(!ready)retired=true;return ready;};
+ return freeze({origin:'PRIVATE-CURRENT-NAVIGATION-PARENT',sourceQualified:false,counts:record.shape,generation,workspaceId,isCurrent:current,isGenerationCurrent:generationCurrent,acquire(options){if(!generationCurrent(generation)||!privateCurrentNavigationBody(record))return Promise.reject(abort());return acquireOriginalRunPurpose(record,options,false,null,true);}});
 }
 // Strict display projection of the actual current client body. Its PRIVATE
 // branch never renews a retired native publication certificate.
