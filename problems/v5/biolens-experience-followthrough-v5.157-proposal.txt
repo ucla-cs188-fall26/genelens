@@ -1,0 +1,65 @@
+﻿BioLens Experience Specification v5.157 - annotation deleted-filter label association
+2026-10-30. Actual native RED; bounded source fix; native GREEN PENDING.
+
+Authority and visual scope
+Original menu audit S10 requires a compact searchable annotation roster, truthful
+deleted/hidden states and explicit inspection/restoration. Keep all original26
+families,18 Design modes,AC02-25 and applicable source/scientific/role/resource/
+performance/device/AT/human gates. The later user-requested classic Studio and
+Immersive presentation overrides earlier minimal-composition AC01. This is a
+small original native checkbox/label repair, not a new dialog or layout design.
+
+Concrete observed defect
+Independently viewed actual Immersive tombstone screenshot:
+D:/BioLens-Verification-Archive/audits/v5-current-annotation-lifecycle-20261030-b/
+test-results/v4-annotation-tombstone-re-99742-table-coverage-after-reload/
+test-failed-1.png
+The Include deleted checkbox is centered on one line, while its label text starts
+at the left on the following line. The native input is correctly nested in the
+label, so this is visible association/target geometry, not a missing accessible
+name. The original B readonly-vs-disabled author mismatch is separate. Later
+corrected annotation lifecycle C4PASS does not itself establish label geometry.
+
+Exact source cause and bounded requirement
+AnnotationManager.jsx uses the original checkbox label. styles.css's broad
+.modal input:not([type="color"]) sets width100%/margin-bottom10px on it.
+spec2.css excludes checkbox from an extra width rule without cancelling the
+broader original rule. The filter's own checkbox and exact text must share a
+visually adjacent row with a usable44px associated label hit target and visible
+keyboard focus. Keep native checkbox/tab/Space/text-label activation and the
+original includeDeleted handler, filter state and editor-retention behavior.
+Do not change unrelated modal inputs, disable copying readonly interval fields,
+or change original compact roster/Edit details/Restore behavior.
+
+Actual native RED
+45cae4ae extends the original e2e/v4-annotation-tombstone-restore.spec.js in both
+layouts; root author copy887073e0 runs unchanged built a3aa production.
+Original setup and annotation roster are reached before new geometry guards.
+D:/BioLens-Verification-Archive/audits/v5-annotation-checkbox-native-20261030-a/
+report.json independently reads0 PASS2 FAIL6853.508ms,0skip/flaky. Both fail
+sameLine=false. Actual DOM receipts: checkbox width484px at x482..966;
+label491x42px; checkbox y394.921875..407.921875, actual text glyphs
+417.921875..435.921875; horizontal gap−488px. These are real Range/input boxes,
+not invented screenshot coordinates. PNG/rects attach before the assertion.
+
+Scoped fix and source verification
+8753ea3e in isolated ui-annotation-checkbox-association-20261030, basea3aa68e4:
+only add annotation-include-deleted class to the original label and scoped rules
+in spec2.css: flex/center/gap8px/min-height44px; actual checkbox width:auto,
+margin0/flex:0 0 auto; associated label outline on its native input focus-visible.
+No handler, permission, source, state, scientific action or geometry changes.
+Six ORIGINAL annotation suites37 PASS333.1618ms: manager permission, filter/focus,
+project commands, error ownership, browsing, tombstone restoration. These prove
+existing lifecycle behavior remains; they do not establish native CSS geometry.
+
+Native followup remains pending
+Same original two native cases additionally click actual label TEXT coordinates,
+use native Space and verify checked state, positive keyboard focus indication,
+unchanged server state/events and exact same Canvas through the filter changes.
+All original stable target, insertion, deleted mapping, sourceAnchor, restore,
+author/provenance, readonly-copyability, reload and scientific/event oracles remain.
+No original deadline, retry, forced click or fake rectangle is introduced.
+No new build/native run was launched by this author. Fresh integrated build,
+SAME geometry/native lifecycle cases and actual screenshots are the next gate.
+This does not establish all annotation/modal responsiveness, AT/human acceptance,
+or overall V5 completion. V5.156 motif discoverability is a separate packet.
