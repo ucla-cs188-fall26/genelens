@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React,{act,useLayoutEffect,useRef} from 'react';
+import {createRoot,extend} from '@react-three/fiber';
+import {Group} from 'three';
+extend({Group});
 import {api} from '../src/api.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
@@ -179,4 +183,33 @@ test('newer queued geometry refresh cancels its predecessor and cancelled waiter
   b=slot.refresh(f.value,second.value);b.catch(()=>{});await new Promise(setImmediate);assert.ok(f.scope.ledger.diagnostics().waiting>0);c=slot.refresh(f.value,third.value,{signal:cancel.signal});c.catch(()=>{});await assert.rejects(b,{name:'AbortError'});b=null;cancel.abort();await assert.rejects(c,{name:'AbortError'});c=null;assert.equal(slot.snapshot(),receipt);assert.equal(slot.read(receipt).layers[0].features.length,25);
   blocker.release();blocker.finish();blocker=null;assert.deepEqual(f.governor.diagnostics().used,before);
  }finally{cancel.abort();slot?.retire();await Promise.allSettled([b,c].filter(Boolean));slot?.acknowledgeUnmount('app');slot?.acknowledgeUnmount('scene');blocker?.release();blocker?.finish();root?.release();first?.release();second?.release();third?.release();}
+}));
+
+test('admitted replacement Canvas keeps geometry after old actual root cleanup and releases only its own aliases',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives}=await liveModule(),{prepareOwnedRecordedGeometrySlot}=await import('../src/owned-recorded-geometry-slot.js');let display,root,slot,oldLease,newLease,oldRoot,newRoot,oldGroup,newGroup;const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ function Surface({lease,onGroup}){const node=useRef();useLayoutEffect(()=>{const actual=node.current;onGroup(actual);return()=>{actual.userData={};lease.release();};},[lease]);return React.createElement('group',{ref:node,userData:{layers:lease.layers}});}
+ async function mount(lease,onGroup){const canvas={width:20,height:20},mounted=createRoot(canvas);await mounted.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>mounted.render(React.createElement(Surface,{lease,onGroup})));return mounted;}
+ try{
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});root=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});slot=await prepareOwnedRecordedGeometrySlot(root,f.value,display.value,{scope:f.scope,isCurrent:()=>true});root=null;slot.publish();const receipt=slot.snapshot(),oldOwner=Symbol('old Canvas'),newOwner=Symbol('new Canvas');oldLease=slot.capture(receipt,'scene',oldOwner);oldRoot=await mount(oldLease,node=>{oldGroup=node;});
+  const first=slot.prepareCapture(receipt,'scene',newOwner),second=slot.prepareCapture(receipt,'scene',newOwner);[newLease]=await Promise.all([first,second]);assert.equal(await second,newLease);assert.notEqual(oldLease,newLease);assert.equal(slot.capture(receipt,'scene',newOwner),newLease);assert.equal(newLease.layers,oldLease.layers);newRoot=await mount(newLease,node=>{newGroup=node;});
+  slot.retire();slot.acknowledgeUnmount('app');display.release();display=null;f.session.release();f.owner.retire();f.governor.dispose();assert.equal(oldLease.isCurrent(),false);assert.equal(newLease.isCurrent(),false);assert.equal(newGroup.userData.layers[0].features.length,25);
+  await act(async()=>oldRoot.unmount());oldRoot=null;oldLease=null;assert.deepEqual(oldGroup.userData,{});assert.equal(newGroup.userData.layers[0].features.length,25);assert.ok(f.governor.diagnostics().used.retainedBytes>0,'new actual root still owns its geometry after old cleanup');
+  await act(async()=>newRoot.unmount());newRoot=null;newLease=null;assert.deepEqual(newGroup.userData,{});slot.acknowledgeUnmount('scene');assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(oldRoot)await act(async()=>oldRoot.unmount());if(newRoot)await act(async()=>newRoot.unmount());oldLease?.release();newLease?.release();slot?.retire();slot?.acknowledgeUnmount('app');slot?.acknowledgeUnmount('scene');root?.release();display?.release();globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+}));
+
+test('cancelled queued replacement metadata leaves the old Canvas consumer current and fully owned',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives}=await liveModule(),{prepareOwnedRecordedGeometrySlot}=await import('../src/owned-recorded-geometry-slot.js');let display,root,slot,oldLease,newLease,blocker,pending;const controller=new AbortController();
+ try{
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});root=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});slot=await prepareOwnedRecordedGeometrySlot(root,f.value,display.value,{scope:f.scope,isCurrent:()=>true});root=null;slot.publish();const receipt=slot.snapshot(),oldOwner=Symbol('old'),newOwner=Symbol('new');oldLease=slot.capture(receipt,'scene',oldOwner);const before={...f.governor.diagnostics().used},diagnostics=f.scope.ledger.diagnostics();
+  blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:0,retainedBytes:diagnostics.capacity.retainedBytes-diagnostics.used.retainedBytes,rowSlots:0,keySlots:0}});await blocker.ready;pending=slot.prepareCapture(receipt,'scene',newOwner,{signal:controller.signal});pending.then(value=>{newLease=value;},()=>{});await new Promise(setImmediate);assert.ok(f.scope.ledger.diagnostics().waiting>0);controller.abort();await assert.rejects(pending,{name:'AbortError'});pending=null;
+  assert.equal(slot.capture(receipt,'scene',oldOwner),oldLease);assert.equal(slot.capture(receipt,'scene',newOwner),null);assert.equal(oldLease.isCurrent(),true);assert.equal(oldLease.layers[0].features.length,25);blocker.release();blocker.finish();blocker=null;assert.deepEqual(f.governor.diagnostics().used,before);
+ }finally{controller.abort();slot?.retire();if(pending)await pending.catch(()=>{});oldLease?.release();newLease?.release();slot?.acknowledgeUnmount('app');slot?.acknowledgeUnmount('scene');blocker?.release();blocker?.finish();root?.release();display?.release();}
+}));
+
+test('pre-aborted or unknown replacement cannot consume the prepared original surface hold',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives}=await liveModule(),{prepareOwnedRecordedGeometrySlot}=await import('../src/owned-recorded-geometry-slot.js');let display,root,slot,lease;
+ try{
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});root=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});slot=await prepareOwnedRecordedGeometrySlot(root,f.value,display.value,{scope:f.scope,isCurrent:()=>true});root=null;slot.publish();const receipt=slot.snapshot(),owner=Symbol('surface'),before={...f.governor.diagnostics().used},controller=new AbortController();controller.abort();await assert.rejects(slot.prepareCapture(receipt,'scene',owner,{signal:controller.signal}),{name:'AbortError'});await assert.rejects(slot.prepareCapture({},'scene',owner),{name:'AbortError'});assert.deepEqual(f.governor.diagnostics().used,before);lease=slot.capture(receipt,'scene',owner);assert.ok(lease);assert.equal(lease.layers[0].features.length,25);
+ }finally{lease?.release();slot?.retire();slot?.acknowledgeUnmount('app');slot?.acknowledgeUnmount('scene');root?.release();display?.release();}
 }));

@@ -13,7 +13,16 @@ export async function prepareOwnedRecordedGeometrySlot(initial,session,display,{
  const controller=new AbortController(),records=new Map(),listeners=new Set();let active=null,pending=null,closed=false,published=false;
  const ownerCurrent=()=>!closed&&!controller.signal.aborted&&isCurrent?.()===true;
  function notify(){let failure;for(const listener of [...listeners])try{listener();}catch(error){failure??=error;}if(failure)throw failure;}
- function dropIfClear(record){if(record.root||record.slots.app.hold||record.slots.scene.hold)return;records.delete(record.receipt);record.display=null;}
+ function dropIfClear(record){if(record.root||record.slots.app.hold||record.slots.scene.hold||record.extra.app.size||record.extra.scene.size||record.preparing.app.size||record.preparing.scene.size)return;records.delete(record.receipt);record.display=null;}
+ function consumerLease(record,slot,kind,extra=false){
+  return freeze({get layers(){return slot.hold?.layers??null;},get proposal(){return slot.hold?.proposal??null;},retirementSignal:slot.hold.retirementSignal,isCurrent:()=>record.phase==='published'&&ownerCurrent()&&slot.hold?.isCurrent()===true,release(){if(slot.status==='cleared')return;slot.status='cleared';const held=slot.hold;slot.hold=null;if(extra&&record.extra[kind].get(slot.owner)===slot)record.extra[kind].delete(slot.owner);held?.release();dropIfClear(record);}});
+ }
+ function capture(receipt,kind,consumerOwner){
+  if(!['app','scene'].includes(kind)||typeof consumerOwner!=='symbol')throw TypeError('Exact geometry surface and consumer identity required.');
+  const record=records.get(receipt);if(record!==active||record?.phase!=='published'||!ownerCurrent()||!record.root?.isCurrent())return null;
+  const extra=record.extra[kind].get(consumerOwner);if(extra?.hold?.isCurrent())return extra.lease;
+  const slot=record.slots[kind];if(!slot.hold?.isCurrent())return null;if(slot.status==='presented')return slot.owner===consumerOwner?slot.lease:null;if(slot.status!=='unclaimed')return null;slot.owner=consumerOwner;slot.status='presented';return slot.lease;
+ }
  function clear(record,kind){const slot=record.slots[kind];if(slot.status!=='unclaimed')return;slot.status='cleared';const held=slot.hold;slot.hold=null;held?.release();dropIfClear(record);}
  function retireRecord(record){
   if(record.phase==='retired')return;
@@ -36,9 +45,9 @@ export async function prepareOwnedRecordedGeometrySlot(initial,session,display,{
   try{
    const failed=settled.find(result=>result.status==='rejected');if(failed)throw failed.reason;
    if(!ownerCurrent()||combined.aborted||holds.some(hold=>!hold.isCurrent()))throw abort();
-   const record={receipt:freeze({}),display:token,root:holds[0],producer:null,phase:'prepared',slots:{app:{hold:holds[1],status:'unclaimed'},scene:{hold:holds[2],status:'unclaimed'}},unsubscribe:null,view:null};
+   const record={receipt:freeze({}),display:token,root:holds[0],producer:null,phase:'prepared',slots:{app:{hold:holds[1],status:'unclaimed'},scene:{hold:holds[2],status:'unclaimed'}},extra:{app:new Map(),scene:new Map()},preparing:{app:new Map(),scene:new Map()},unsubscribe:null,view:null};
    for(const kind of ['app','scene']){
-    const slot=record.slots[kind];slot.lease=freeze({get layers(){return slot.hold?.layers??null;},get proposal(){return slot.hold?.proposal??null;},isCurrent:()=>record.phase==='published'&&ownerCurrent()&&slot.hold?.isCurrent()===true,release(){if(slot.status==='cleared')return;slot.status='cleared';const held=slot.hold;slot.hold=null;held?.release();dropIfClear(record);}});
+    const slot=record.slots[kind];slot.lease=consumerLease(record,slot,kind);
    }
    record.view=freeze({get layers(){return record.root?.layers??null;},get proposal(){return record.root?.proposal??null;}});
    const retired=()=>{retireRecord(record);notify();};producer.retirementSignal.addEventListener('abort',retired,{once:true});record.unsubscribe=()=>producer.retirementSignal.removeEventListener('abort',retired);
@@ -53,7 +62,26 @@ export async function prepareOwnedRecordedGeometrySlot(initial,session,display,{
    snapshot(){return active?.phase==='published'&&ownerCurrent()&&active.root?.isCurrent()?active.receipt:null;},
    read(receipt){const record=records.get(receipt);return record===active&&record?.phase==='published'&&ownerCurrent()&&record.root?.isCurrent()?record.view:null;},
    publish(){if(published||!ownerCurrent()||seed.phase!=='prepared'||!seed.root?.isCurrent())return false;published=true;seed.phase='published';active=seed;notify();return true;},
-   capture(receipt,kind,consumerOwner){if(!['app','scene'].includes(kind)||typeof consumerOwner!=='symbol')throw TypeError('Exact geometry surface and consumer identity required.');const record=records.get(receipt),slot=record?.slots[kind];if(record!==active||record?.phase!=='published'||!ownerCurrent()||!slot.hold?.isCurrent())return null;if(slot.status==='presented')return slot.owner===consumerOwner?slot.lease:null;if(slot.status!=='unclaimed')return null;slot.owner=consumerOwner;slot.status='presented';return slot.lease;},
+   capture,
+   prepareCapture(receipt,kind,consumerOwner,{signal:consumerSignal}={}){
+    if(consumerSignal!==undefined&&!(consumerSignal instanceof AbortSignal))return Promise.reject(TypeError('Geometry consumer cancellation required.'));
+    if(consumerSignal?.aborted)return Promise.reject(abort());
+    let existing;try{existing=capture(receipt,kind,consumerOwner);}catch(error){return Promise.reject(error);}if(existing)return Promise.resolve(existing);
+    const record=records.get(receipt);if(record!==active||record?.phase!=='published'||!ownerCurrent()||!record.producer?.isCurrent())return Promise.reject(abort());
+    const preparing=record.preparing[kind],previous=preparing.get(consumerOwner);if(previous)return previous.promise;
+    const entry={promise:null,resolve:null,reject:null};entry.promise=new Promise((resolve,reject)=>{entry.resolve=resolve;entry.reject=reject;});preparing.set(consumerOwner,entry);
+    const combined=consumerSignal?AbortSignal.any([controller.signal,consumerSignal]):controller.signal;
+    (async()=>{
+     let hold=null;
+     try{
+      hold=await retainOwnedRecordedDisplayDerivative(record.producer,session,record.display,{scope,signal:combined});
+      if(combined.aborted||record!==active||record.phase!=='published'||!ownerCurrent()||!hold.isCurrent())throw abort();
+      const slot={owner:consumerOwner,hold,status:'presented',lease:null};slot.lease=consumerLease(record,slot,kind,true);record.extra[kind].set(consumerOwner,slot);hold=null;entry.resolve(slot.lease);
+     }catch(error){hold?.release();entry.reject(error);}
+     finally{if(preparing.get(consumerOwner)===entry)preparing.delete(consumerOwner);dropIfClear(record);entry.resolve=null;entry.reject=null;}
+    })();
+    return entry.promise;
+   },
    acknowledge(receipt,kind){if(!['app','scene'].includes(kind))throw TypeError('Exact geometry surface required.');const latest=active?.phase==='published'&&ownerCurrent()&&active.root?.isCurrent()?active.receipt:null;if(receipt!==latest)return false;for(const record of records.values())if(record.receipt!==receipt&&record.phase!=='prepared')clear(record,kind);return true;},
    acknowledgeUnmount(kind){if(!['app','scene'].includes(kind))throw TypeError('Exact geometry surface required.');if(!closed)return false;for(const record of records.values())if(record.phase!=='prepared')clear(record,kind);return true;},
    async refresh(value,token,{signal:refreshSignal}={}){
