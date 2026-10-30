@@ -26,7 +26,7 @@ async function fixture(run,{research=false,codon=false,privateState=false,longId
 
 
 
-import {createRecordedAppDisplayReceiver} from '../src/recorded-app-display-receiver.js';
+import {createRecordedAppDisplayReceiver,isOwnedRecordedAppDisplayReceipt} from '../src/recorded-app-display-receiver.js';
 import {prepareOwnedCanonicalRecordedDisplayState} from '../src/owned-recorded-display-state.js';
 test('actual typed App handoff preserves both consumers through source retirement and independent cleanup',()=>fixture(async f=>{
  const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});
@@ -102,7 +102,7 @@ async function navigation(f){const {createWorkspaceNavigation}=await import('../
 
 test('actual pending navigation is physically preheld before generation advance but cannot publish until exact activation',()=>fixture(async f=>{
  const {controller}=await navigation(f),root=await controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});let receipt,app,scene;
- try{receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});assert.equal(f.loadRef.current,0);assert.equal(receipt.publish(),false);assert.equal(receiver.read(receipt),null);assert.equal(receiver.capture(receipt,'app'),null);const {readOwnedRecordedDisplayState}=await import('../src/owned-recorded-display-state.js');assert.equal(readOwnedRecordedDisplayState(root.value,f.scope),null,'prepared physical borrow does not mint active display authority');
- f.loadRef.current=1;assert.equal(root.activate(1),true);assert.equal(receipt.publish(),true);app=receiver.capture(receipt,'app');scene=receiver.capture(receipt,'scene');assert.equal(app.state,root.state);assert.equal(scene.state,root.state);
+ try{receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});assert.equal(f.loadRef.current,0);assert.equal(isOwnedRecordedAppDisplayReceipt(receipt,root.value,f.scope),true);assert.equal(isOwnedRecordedAppDisplayReceipt({...receipt},root.value,f.scope),false);assert.equal(isOwnedRecordedAppDisplayReceipt(receipt,{},f.scope),false);assert.equal(isOwnedRecordedAppDisplayReceipt(receipt,root.value,{...f.scope}),false);assert.equal(receipt.publish(),false);assert.equal(receiver.read(receipt),null);assert.equal(receiver.capture(receipt,'app'),null);const {readOwnedRecordedDisplayState}=await import('../src/owned-recorded-display-state.js');assert.equal(readOwnedRecordedDisplayState(root.value,f.scope),null,'prepared physical borrow does not mint active display authority');
+ f.loadRef.current=1;assert.equal(root.activate(1),true);assert.equal(receipt.publish(),true);app=receiver.capture(receipt,'app');scene=receiver.capture(receipt,'scene');assert.equal(isOwnedRecordedAppDisplayReceipt(receipt,root.value,f.scope),true);assert.equal(app.state,root.state);assert.equal(scene.state,root.state);
  }finally{app?.release();scene?.release();receipt?.abandon();receiver.retire();root.release();}
 }));

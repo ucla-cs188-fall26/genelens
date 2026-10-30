@@ -2,7 +2,12 @@ import {readOwnedRecordedDisplayState} from './owned-recorded-display-state.js';
 import {readOwnedPreparedNavigationDisplay} from './owned-navigation-display-intent.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
-const freeze=Object.freeze;
+const freeze=Object.freeze,displayReceipts=new WeakMap();
+export function isOwnedRecordedAppDisplayReceipt(receipt,value,scope){
+ const record=displayReceipts.get(receipt);
+ if(!record||record.scope!==scope||record.value!==value||record.phase==='retired'||!record.app||!record.scene||!record.pin)return false;
+ try{if(record.owned()!==true)return false;const source=record.source;return !!source&&(source.isCurrent()||source.isPrepared?.()===true)&&displayReceipts.get(receipt)===record&&record.scope===scope&&record.value===value&&record.phase!=='retired'&&!!record.app&&!!record.scene&&!!record.pin;}catch{return false;}
+}
 const abort=()=>new DOMException('Recorded App display retired.','AbortError');
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
 
@@ -37,8 +42,8 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
    if(controller.signal.aborted||!current()||!(source.isCurrent()||source.isPrepared?.()===true))throw abort();
    pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
    const receipt=freeze({publish:()=>publish(receipt),abandon:()=>abandon(receipt)});
-   const record={value,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed'};value=null;source=null;pin=null;
-   receipts.set(receipt,record);pending.add(receipt);transferred=true;return receipt;
+   const record={value,scope,owned:current,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed'};value=null;source=null;pin=null;
+   receipts.set(receipt,record);displayReceipts.set(receipt,record);pending.add(receipt);transferred=true;return receipt;
   }finally{
    signal?.removeEventListener('abort',stop);sourceSignal.removeEventListener('abort',stop);cancellationTicket=null;descriptor=null;value=null;
    if(!transferred){controller.abort();if(source)source.release();else await sourcePromise?.then(held=>held.release(),()=>{});pin?.release();}
@@ -47,7 +52,7 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
  }
  function drop(receipt,record){
   if(record.app||record.scene)return;
-  pending.delete(receipt);receipts.delete(receipt);record.value=null;
+  pending.delete(receipt);receipts.delete(receipt);displayReceipts.delete(receipt);record.value=null;record.scope=null;record.owned=null;
   const source=record.source,pin=record.pin;record.source=null;record.pin=null;
   source?.release();pin?.release();
  }

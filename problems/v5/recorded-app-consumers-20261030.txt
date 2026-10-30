@@ -50,3 +50,9 @@ capacity was released. The receiver now listens to that exact source retirement
 signal and cancels its own queued control ticket, settling/cleaning both outcomes.
 Raw UTF-8 receiver-source-cancel-red.log retained in the isolated author worktree.
 Final actual receiver file including prepared-positive: 9 PASS, 479.3701 ms.
+
+Native producer handoff additionally uses isOwnedRecordedAppDisplayReceipt:
+PRIVATE WeakMap membership binds exact receipt, typed root token and scope,
+both still-owned fixed slots and a live physical pin. Genuine prepared ownership
+is accepted; no active read/publication permission is granted. Receipt, subject
+and scope clones are refused. Final same nine-case file: 9 PASS, 650.2878 ms.
