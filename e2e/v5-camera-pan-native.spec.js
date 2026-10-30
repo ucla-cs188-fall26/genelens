@@ -23,7 +23,7 @@ async function nativeFixture(page,layout){
  return {user,work};
 }
 async function inspectable(page){
- const fallback=page.getByRole('complementary',{name:'Transcript context fallback',exact:true}),summary=fallback.locator('summary');
+ const fallback=page.getByRole('complementary',{name:'Transcript context fallback',exact:true}),summary=fallback.locator(':scope > details > summary');
  if(await summary.count()&&await summary.isVisible()&&await summary.evaluate(node=>!node.parentElement.open))await summary.click();
  const button=page.getByRole('button',{name:/^Camera fixture gene/}).first(),choice=page.getByRole('combobox',{name:'Inspect current transcript models (1)',exact:true});
  await expect.poll(async()=>await button.count()&&await button.isVisible()&&await button.isEnabled()?'button':await choice.count()&&await choice.isVisible()&&await choice.isEnabled()&&await choice.locator('option').filter({hasText:'Camera fixture gene'}).count()===1?'select':null,{message:'The current supplied gene must remain available to its real transcript inspection control.'}).not.toBeNull();
