@@ -134,3 +134,16 @@ head commit until blockerrelease; independent read-only review found no weakened
 original waiting oracle. Full177 remains failed, and a fresh original default
 full178 is PENDING at writing. Typed family/location continuation remains a
 separate producer/physical-holder requirement, never supplied by a boolean.
+
+Full178 historical followup
+Independently checked original full178:8208 PASS/1 FAIL of8209,0 skip/cancel/todo,
+121867.5958 ms,exit1/environmentRestoredtrue. Sole e2e-auth-fixture-contract
+static guard rejects the new native author's deliberate503/passthrough auth
+route and readonly real200 response observer as unrecognized syntax. It does
+not report a product runtime failure, but full178 is FAILED nonetheless. Root
+owns an exact checker extension distinguishing error-only503/real passthrough /
+readonly observation while retaining every existing2xx-guest, nonliteral and
+glob negative. No blanket auth policy exception, generic error suppression,
+deadline/capacity/concurrency change or historical retro-green is authorized.
+Evidence: v5-hundred-seventy-eighth-integration-default-20261030-a. Native actual
+sameactor2P remains independently valid; fresh default full is still required.
