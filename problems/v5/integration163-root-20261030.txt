@@ -1,0 +1,9 @@
+Original default full163, frozenff5a0531, 2026-10-30
+
+Original unfiltered launcher/node --test tests/*.test.js; exact .venv Python, classifier runtime override absent, all four singular diagnostics0. Terminalhandle13407 exit1 signalnull environmentRestoredtrue.8004tests:7999PASS5FAIL0skip/cancel/todo,105014.5494ms. No filter/retry/deadline/concurrency/scientific threshold/prewarm changes. Original server collaboration/startup case passed in this run; this does not attribute or solve historical default161 startup failure.
+
+Failures: installed model-list boundary still required exact original array identity although65b3 intentionally adds authoritative submitter metadata without mutating original models (1); WorkspaceInspector static-tree fixture's literal React,{useId} stub no longer matched its useCallback import, so four plain component calls invoked real useId outside React (4). Actual mounted hook/native Inspector cases independently passed. Rootfd209860 updates only these test boundaries: preserves all original reconcile/persist/route/details/stats/library/URL/action/collaborator assertions; adds exact public owner, unchanged unknown descendant identity, unmodified canonical model and untouched unrelated model assertions. Static hook shims remain explicitly static; mounted tests use real hooks. Six-file55PASS exit0 wall1.03s after correction. Failed163 is retained, not retroactively passed.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-third-integration-default-20261030-a/{test.log,result.json}
+test.log SHA2565e32691ff6b0ec73ceb233289123142d3b864688755bb4be8c704ed89f69e245.
+Later975114dc Inspector scroll clearance is separately native-qualified; no whole current-source full pass from this receipt.
