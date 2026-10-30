@@ -15,9 +15,18 @@ import {prepareOwnedRecordedGeometrySlot} from './owned-recorded-geometry-slot.j
 import {isOwnedRecordedDisplayReadRetirement} from './owned-recorded-display-cache.js';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 
-const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap(),presentedPanels=new WeakSet(),presentedAppConsumers=new WeakSet(),publishers=new WeakSet();
+const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap(),geometryClaims=new WeakMap(),presentedPanels=new WeakSet(),presentedAppConsumers=new WeakSet(),publishers=new WeakSet();
 export function isOwnedRecordedInspectionPublisher(value){return publishers.has(value);}
 export function isOwnedRecordedInspectionRenderer(lease,surface){return rendererLeases.get(lease)===surface;}
+// A layout presentation flag alone cannot distinguish two roots which render
+// before either commits. Claim the preheld original once, even before layout.
+// An abandoned claim is NOT a cleanup ACK; another root admits its own lease.
+export function claimOwnedRecordedInitialGeometry(lease,surface,consumerOwner){
+ if(!['app','scene'].includes(surface)||typeof consumerOwner!=='symbol')throw TypeError('Exact geometry surface and primitive consumer required.');
+ if(!isOwnedRecordedInspectionRenderer(lease,surface))return null;
+ const claim=geometryClaims.get(lease);if(!claim?.geometry?.isCurrent()||claim.owner!==null&&claim.owner!==consumerOwner)return null;
+ claim.owner=consumerOwner;return claim.geometry;
+}
 export function acknowledgeOwnedRecordedPanelPresentation(lease){if(!isOwnedRecordedInspectionRenderer(lease,'panel'))throw TypeError('Exact original panel consumer required.');presentedPanels.add(lease);}
 export function acknowledgeOwnedRecordedAppPresentation(lease,surface){if(!['app','scene'].includes(surface)||!isOwnedRecordedInspectionRenderer(lease,surface))throw TypeError('Exact original App or scene consumer required.');presentedAppConsumers.add(lease);}
 // Typed lookup of PREHELD consumers, not a holder/source registrar. This is ready
@@ -75,7 +84,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
    function rendererHold(holder,surface){
     if(!holder)return null;let captured=request,held=holder,geometry=null;
     if(request.geometry&&surface!=='panel'){geometry=request.geometry.capture(request.geometry.snapshot(),surface,Symbol(surface));if(!geometry){holder.release();return null;}}
-    const lease=freeze({surface,get geometry(){return geometry;},retirementSignal:request.purpose.signal,get value(){return captured&&held.isCurrent()?captured.value:null;},isCurrent:()=>!!captured&&held.isCurrent(),release(){if(!captured)return;captured=null;const previous=held;held=null;const previousGeometry=geometry;geometry=null;previousGeometry?.release();previous.release();}});rendererLeases.set(lease,surface);return lease;
+    const lease=freeze({surface,get geometry(){return geometry;},retirementSignal:request.purpose.signal,get value(){return captured&&held.isCurrent()?captured.value:null;},isCurrent:()=>!!captured&&held.isCurrent(),release(){if(!captured)return;captured=null;const previous=held;held=null;const previousGeometry=geometry;geometry=null;geometryClaims.delete(lease);previousGeometry?.release();previous.release();}});rendererLeases.set(lease,surface);if(geometry)geometryClaims.set(lease,{owner:null,geometry});return lease;
    }
    function commit(entry,expectedReceipt){
     if(request.closed||request.committed||!request.ready||!candidateCurrent()||!request.candidate.isCurrent())return null;

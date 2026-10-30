@@ -13,7 +13,7 @@ import {createEvidenceResourceGovernor} from '../shared/evidence-resource-govern
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,COMPUTATION_RUN_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
-import {prepareOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers,readOwnedRecordedInspectionGeometry} from '../src/owned-recorded-inspection-publisher.js';
+import {prepareOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers,readOwnedRecordedInspectionGeometry,claimOwnedRecordedInitialGeometry} from '../src/owned-recorded-inspection-publisher.js';
 import {workspaceFieldStore as store} from '../src/workspace-field-owner.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function response(value,header=WORKSPACE_SHAPE_HEADER){const text=JSON.stringify(value);return new Response(text,{headers:{[header]:JSON.stringify(workspaceJSONShape(text))}});}
@@ -42,11 +42,17 @@ test('publisher geometry surfaces are admitted before canonical publication and 
   });
   try{committed=prepared.commit(entry,store.receipt(entry));}finally{stop();}
   assert.ok(committed);assert.equal(observed,1);assert.equal(readOwnedRecordedInspectionGeometry({...value}),null);
-  extra=await slot.prepareCapture(slot.snapshot(),'scene',Symbol('replacement actual Canvas'));
+  const firstOwner=Symbol('first pre-layout Canvas'),secondOwner=Symbol('second pre-layout Canvas');
+  assert.equal(claimOwnedRecordedInitialGeometry(committed.sceneRenderer,'scene',firstOwner),sceneGeometry);
+  assert.equal(claimOwnedRecordedInitialGeometry(committed.sceneRenderer,'scene',firstOwner),sceneGeometry,'same actual incarnation reuses its admitted original');
+  assert.equal(claimOwnedRecordedInitialGeometry(committed.sceneRenderer,'scene',secondOwner),null,'second root cannot borrow the first before either layout commit');
+  assert.equal(claimOwnedRecordedInitialGeometry({...committed.sceneRenderer},'scene',secondOwner),null);
+  assert.equal(claimOwnedRecordedInitialGeometry(committed.appRenderer,'scene',secondOwner),null);
+  extra=await slot.prepareCapture(slot.snapshot(),'scene',secondOwner);
   const layers=extra.layers;assert.equal(layers,sceneGeometry.layers);
   store.releaseTransient(entry,value);store.releaseRecordedSelection(store.recordedSelection());
   committed.panelRenderer.release();committed.appRenderer.release();assert.equal(appGeometry.layers,null);assert.equal(sceneGeometry.layers,layers);
-  committed.sceneRenderer.release();assert.equal(sceneGeometry.layers,null);assert.equal(readOwnedRecordedInspectionGeometry(value),null);
+  committed.sceneRenderer.release();assert.equal(sceneGeometry.layers,null);assert.equal(readOwnedRecordedInspectionGeometry(value),null);assert.equal(claimOwnedRecordedInitialGeometry(committed.sceneRenderer,'scene',firstOwner),null);
   assert.equal(extra.isCurrent(),false,'publisher cleanup retires use without pretending replacement aliases cleared');
   assert.equal(extra.layers,layers,'replacement retains its exact source backing until its own cleanup');
   publisher.release();publisher=null;display.release();display=null;f.publication.retire();store.activateActor(null);f.governor.dispose();
