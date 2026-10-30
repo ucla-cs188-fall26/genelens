@@ -72,10 +72,11 @@ test('actual typed navigation transfers exact wrappers into preheld opaque queue
  }finally{n.calls.length=0;n.input.viewRef.current=null;n.input.navigationPreviewRef.current=null;preview.close();local.close();receiver.retire();}
 }));
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
-async function fixture(run,{research=false,codon=false,privateState=false,longId=0,livePadding=0,assembly=false,featureCount=25,unknownView=false,viewer=false,unrelatedHistory=0,reference=false,viewText=null,annotationCount=0}={}){
+async function fixture(run,{research=false,codon=false,privateState=false,longId=0,livePadding=0,assembly=false,featureCount=25,unknownView=false,viewer=false,unrelatedHistory=0,reference=false,viewText=null,annotationCount=0,stateHeaderKeys=0}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),previous=globalThis.fetch;let cap,session;
  try{
   const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome:reference?'hg38':'custom',chrom:reference?'chr1':'fixture',start:100,sequence:'AACCGGTT',tracks:[]}}),result=assembly?{sequence:'AACCGGTT',unknown:{full:['a','b']}}:codon?{sequence:'ATGGCC',unknown:{full:['a','b']}}:research?{fluxes:{R:-2},unknown:{full:['a','b']}}:{pattern:'CC',hits:Array.from({length:featureCount},()=>({start:2,end:4,strand:'+',sequence:'CC',unknown:{preserved:true}})),unknown:{full:['a','b']}},manifest=finishAnalysisRun(await createAnalysisRun({module:assembly?'assembly':codon?'codon':research?'metabolic':'motif',scope:research?'scenario':undefined,input:{...(assembly?{reads:['AAC','CGG','TT']}:{}),sequence:initial.sequence,pattern:'CC',extra:'\u0001\ud83d\ude00'},state:initial,workspaceId:'A'}),'completed',{output:result,...(longId?{id:'R'.repeat(longId)}:{})}),event={id:'record',type:research?'research':'analysis',revision:1,userId:'u',payload:{kind:assembly?'assembly':codon?'codon':research?'metabolic':'motif',input:manifest.inputs,manifest,result}},raw={id:'A',owner:viewer?'other':'u',members:viewer?['u','other']:['u'],roles:viewer?{u:'viewer',other:'owner'}:{u:'owner'},revision:1,initial,state:applyAction(initial,event),events:[event]};
+  if(stateHeaderKeys)for(let index=0;index<stateHeaderKeys;index++)raw.state['nativeExtraHeader'+index]='FULL-'+index;
   if(viewText!==null)raw.state.view=viewText;
   if(annotationCount)raw.state.annotations=Array.from({length:annotationCount},(_,index)=>({id:'ann-'+index,start:100,end:101,anchor:{domain:index%2?'project':'reference'},unknown:{preserve:'WHOLE'}}));
   if(unrelatedHistory)raw.unrelatedHistory=Array.from({length:unrelatedHistory},(_,index)=>({id:'history-'+index,payload:'KEEP original unrelated history'}));
@@ -356,3 +357,30 @@ test('actual genome drilldown preserves original view with large unrelated nativ
 test('shallow navigation prices original string-view character keys and full reference-annotation filter',()=>fixture(async f=>{
  const {controller}=await navigation(f);let h;try{h=await controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20});assert.equal(h.previewState.view['0'],'V');assert.equal(h.previewState.view['5000'],'V');assert.equal(h.state.annotations.length,500);assert.notEqual(h.state.annotations,f.work.state.annotations);for(let index=0;index<500;index++)assert.equal(h.state.annotations[index],f.work.state.annotations[index*2]);assert.deepEqual(h.state,browsingState(h.previewState));}finally{h?.release();}
 },{viewText:'V'.repeat(5001),annotationCount:1000}));
+
+test('actual auth retirement during navigation header-census yield clears scratch without publication',()=>fixture(async f=>{
+ const {controller,calls}=await navigation(f),originalTimer=globalThis.setTimeout,originalFetch=globalThis.fetch;let pending,observed=0,requests=0,retainedDuringRetirement=0;
+ try{
+  globalThis.fetch=(...args)=>{requests++;return originalFetch(...args);};
+  globalThis.setTimeout=(callback,delay,...args)=>{
+   const stack=delay===0?new Error().stack:'';
+   // The original controller uses its default scheduler. Select its actual
+   // async header enumerator, rather than retiring at an earlier source wait
+   // or the later freeze traversal.
+   if(!observed&&delay===0&&stack.includes('at own (')&&stack.includes('owned-navigation-display-intent.js')){
+    observed++;return originalTimer(()=>{f.authRef.current={phase:'guest',userId:null};f.session.release();f.owner.retire();f.governor.dispose();retainedDuringRetirement=f.governor.diagnostics().used.retainedBytes;callback(...args);},delay);
+   }
+   return originalTimer(callback,delay,...args);
+  };
+  pending=controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:0,end:242193529});await assert.rejects(pending,{name:'AbortError'});assert.equal(observed,1,'retired at the actual new header census yield');assert.ok(retainedDuringRetirement>0,'source remains physically held through scratch cleanup');assert.equal(f.loadRef.current,0);assert.equal(requests,0);assert.deepEqual(calls,[]);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{globalThis.setTimeout=originalTimer;globalThis.fetch=originalFetch;await pending?.then(root=>root.release(),()=>{});}
+},{viewText:'V'.repeat(5001)}));
+
+test('actual auth retirement during current-display header-census yield clears scratch and source',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),originalFetch=globalThis.fetch;let observed=0,requests=0,retainedDuringRetirement=0,pending;
+ try{
+  globalThis.fetch=(...args)=>{requests++;return originalFetch(...args);};
+  pending=prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true,workQuantum:2048,schedule(marker){if(marker.phase==='recorded-display-header-census'){observed++;f.authRef.current={phase:'guest',userId:null};f.session.release();f.owner.retire();f.governor.dispose();retainedDuringRetirement=f.governor.diagnostics().used.retainedBytes;}return Promise.resolve();}});
+  await assert.rejects(pending,{name:'AbortError'});assert.equal(observed,1,'retired at the actual current-state header yield');assert.ok(retainedDuringRetirement>0);assert.equal(f.loadRef.current,0);assert.equal(requests,0);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{globalThis.fetch=originalFetch;await pending?.then(root=>root.release(),()=>{});}
+},{stateHeaderKeys:5001}));
