@@ -23,7 +23,7 @@ const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assi
 const sum=(...terms)=>integer(terms.reduce((total,value)=>total+integer(value),0));
 const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();};
 function finishTransport(context){if(context.transportFinished)return;context.transportFinished=true;context.nativeTicket.release();context.nativeTicket.finish();if(context.closed)contexts.delete(context.cap);}
-function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
+function wait(value,signal,cancel=abort){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(cancel());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(cancel());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(cancel()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 function shapeOf(response,shapeHeader=header){
  const text=response.headers.get(shapeHeader);if(typeof text!=='string'||text.length>1024)throw unavailable();
  const value=parse(text),keys=['bytes','objects','arrays','scalars','stringUnits','totalOwnKeys','totalOwnKeyUnits','maxOwnStringKeys','maxOwnKeyUnits','maxDepth'];
@@ -164,7 +164,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   const parent=sources.get(workspace);if(!parent||parent.owner!==state||!recordCurrent(parent)||request?.type!==type||type==='selection'&&!!request.payload?.kind&&!['interval','boundary','interval-set'].includes(request.payload.kind)||request.compact!==true||typeof request.id!=='string'||typeof isCurrent!=='function')throw unavailable();
   const current=()=>recordCurrent(parent)&&isCurrent()===true&&recordCurrent(parent);
   const cap=await beginRead({workspaceId:workspace.id,isCurrent:current,signal,readFollowing,fromRevision:workspace.revision}),context=contexts.get(cap);if(!current()){api.finishRead(cap);throw abort();}
-  parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true,fullWorkspace:ownedWorkspaceActionProtocol(type)?.mode==='workspace'};context.parentSignal=parent.retirement.signal;context.parentRetire=()=>{if(!context.gapOpaque&&context.record?.committed!==true)context.controller.abort(abort());};context.parentSignal.addEventListener('abort',context.parentRetire,{once:true});if(context.parentSignal.aborted)context.parentRetire();return cap;
+  parent.references++;context.action={parent,request,id:request.id,type,parentHeld:true,fullWorkspace:ownedWorkspaceActionProtocol(type)?.mode==='workspace'};context.parentSignal=parent.retirement.signal;context.parentRetire=()=>{if(!context.gapOpaque&&context.record?.committed!==true)context.controller.abort(type==='view'?abort():undefined);};context.parentSignal.addEventListener('abort',context.parentRetire,{once:true});if(context.parentSignal.aborted)context.parentRetire();return cap;
  }
  async function beginLoadAction({workspace,request,isCurrent,signal,readFollowing}={}){
   const generation=loadRef.current,revision=workspace?.revision;if(workspace!==workRef.current||!workspaceHasMember(workspace,actorId)||workspace.owner!==actorId&&workspace.roles?.[actorId]==='viewer'||request?.type!=='load'||request.compact!==true||typeof request.id!=='string'||!Number.isSafeInteger(revision)||revision<0||typeof isCurrent!=='function')throw unavailable();
@@ -387,31 +387,32 @@ async function prepareNativeFollowing(context,workspace,signal){
 export async function readWorkspacePublicationResponse(response,cap,{signal,onCancelledCleanup}={}){
  const context=contexts.get(cap);if(!context||!context.transportStarted)throw unavailable();
  const owner=context.owner,scope=owner.scope,controller=new AbortController();
- const stop=()=>controller.abort();context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
+ const typedView=context.action?.type==='view',cancellation=()=>typedView?(controller.signal.aborted?controller.signal.reason:new DOMException('Workspace VIEW source is no longer current.','AbortError')):abort();
+ const stop=()=>controller.abort(typedView?(context.controller.signal.aborted?context.controller.signal.reason:signal?.reason):undefined);context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
  const current=()=>!controller.signal.aborted&&context.current();
  let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin;
  try{
-  stream=apply(bodyOf,response,[]);if(!current())throw abort();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function'});
+  stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function'});
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
   evictCachesForCapacity(ticket,owner);
-  await wait(ticket.ready,controller.signal);if(!current())throw abort();comparison=context.action&&!context.action.fullWorkspace&&!eventReadAction(context.action)?null:prewarmTranscriptComparison(owner,context.workspaceId,shape);buffer=new Uint8Array(shape.bytes);
+  await wait(ticket.ready,controller.signal,cancellation);if(!current())throw cancellation();comparison=context.action&&!context.action.fullWorkspace&&!eventReadAction(context.action)?null:prewarmTranscriptComparison(owner,context.workspaceId,shape);buffer=new Uint8Array(shape.bytes);
   reader=apply(getReader,stream,[]);
-  for(;;){if(!current())throw abort();const next=await wait(apply(read,reader,[]),controller.signal);if(!current())throw abort();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
+  for(;;){if(!current())throw cancellation();const next=await wait(apply(read,reader,[]),controller.signal,cancellation);if(!current())throw cancellation();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
   if(used!==shape.bytes)throw unavailable();let validUTF8=true;try{body=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{validUTF8=false;body=new TextDecoder('utf-8').decode(buffer);}transportBytes=buffer;buffer=null;
   // Preserve a notification refresh's source epoch only after comparing the
   // ENTIRE actual valid-UTF8 native response with already-owned transport bytes.
   // No IDs/revisions or caller-supplied hashes can qualify an arbitrary clone.
   const previous=owner.current;
   if(response.ok&&context.retainIdenticalCurrent&&validUTF8&&previous?.validUTF8&&previous.rawBytes&&previous.shape.bytes===shape.bytes&&previous.workspace?.id===context.workspaceId&&previous.data===previous.workspace&&recordCurrent(previous)){
-   let identical=true;for(let offset=0;offset<transportBytes.length;){const end=Math.min(offset+owner.workQuantum,transportBytes.length);for(;offset<end;offset++)if(transportBytes[offset]!==previous.rawBytes[offset]){identical=false;break;}if(!identical)break;if(offset<transportBytes.length){await owner.schedule();if(!current()||!recordCurrent(previous))throw abort();if(!previous.rawBytes){identical=false;break;}}}
+   let identical=true;for(let offset=0;offset<transportBytes.length;){const end=Math.min(offset+owner.workQuantum,transportBytes.length);for(;offset<end;offset++)if(transportBytes[offset]!==previous.rawBytes[offset]){identical=false;break;}if(!identical)break;if(offset<transportBytes.length){await owner.schedule();if(!current()||!recordCurrent(previous))throw cancellation();if(!previous.rawBytes){identical=false;break;}}}
    if(identical&&current()&&recordCurrent(previous)){previous.references++;context.reusedRecord=previous;return previous.workspace;}
   }
   // Transport-byte retention is a separately funded, best-effort cache. It may
   // never wait on capacity or turn an otherwise fitting native read into error.
   const cacheCost={readers:0,transientBytes:0,retainedBytes:shape.bytes,rowSlots:16,keySlots:0};
-  if(!context.action&&response.ok&&validUTF8&&owner.retainTransportBytes){cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal);if(!current())throw abort();}else{finish(cacheTicket);cacheTicket=null;}}
+  if(!context.action&&response.ok&&validUTF8&&owner.retainTransportBytes){cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal,cancellation);if(!current())throw cancellation();}else{finish(cacheTicket);cacheTicket=null;}}
   if(!cacheTicket)transportBytes=null;
-  if(!current())throw abort();const data=parse(body);body=null;if(!current())throw abort();
+  if(!current())throw cancellation();const data=parse(body);body=null;if(!current())throw cancellation();
   // Original HTTP errors without a workspace retain their exact server message;
   // they never become source candidates or trigger an unbudgeted r.json fallback.
   if(!response.ok&&!own(data,'workspace')?.value)return data;
@@ -426,7 +427,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if(context.nativeConflictResolution&&response.ok){
    const original=context.nativeConflictResolution,request=original.request,conflicts=own(workspace,'conflicts')?.value,events=own(workspace,'events')?.value;let conflict=null,steps=0;
    if(!arrayIsArray(conflicts)||!arrayIsArray(events))throw unavailable();
-   for(const row of conflicts){if(own(row??{},'id')?.value===original.conflictId){if(conflict)throw unavailable();conflict=row;}if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-conflict-resolution-receipt'})),controller.signal);if(!current())throw abort();}}
+   for(const row of conflicts){if(own(row??{},'id')?.value===original.conflictId){if(conflict)throw unavailable();conflict=row;}if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-conflict-resolution-receipt'})),controller.signal,cancellation);if(!current())throw cancellation();}}
    const receipt=own(conflict??{},'resolutionReceipt')?.value,reviewed=request.resolution==='apply-reviewed',revision=request.revision+(reviewed?2:1),event=own(events,String(revision-1))?.value;
    if(own(conflict??{},'status')?.value!=='resolved'||own(conflict,'resolvedBy')?.value!==owner.actorId||own(conflict,'resolution')?.value!==request.resolution||own(receipt??{},'schema')?.value!==1||own(receipt,'actor')?.value!==owner.actorId||own(receipt,'requestRevision')?.value!==request.revision||own(receipt,'resolution')?.value!==request.resolution||own(receipt,'resolutionEventId')?.value!==own(event??{},'id')?.value||typeof own(event??{},'id')?.value!=='string'||own(event,'type')?.value!=='conflictResolution'||own(event,'userId')?.value!==owner.actorId||own(event,'revision')?.value!==revision||!Number.isSafeInteger(own(workspace,'revision')?.value)||workspace.revision<revision||own(event.payload??{},'id')?.value!==original.conflictId||own(event.payload??{},'resolution')?.value!==request.resolution||own(event.payload??{},'parentRevision')?.value!==own(conflict,'parentRevision')?.value)throw unavailable();
    if(reviewed){const edit=own(events,String(request.revision))?.value;if(own(edit??{},'id')?.value!==own(receipt,'editEventId')?.value||typeof own(edit??{},'id')?.value!=='string'||own(edit,'type')?.value!=='edit'||own(edit,'userId')?.value!==owner.actorId||own(edit,'revision')?.value!==request.revision+1||own(edit.payload??{},'conflictId')?.value!==original.conflictId||own(edit.payload??{},'start')?.value!==request.payload?.start||own(edit.payload??{},'end')?.value!==request.payload?.end)throw unavailable();}else if(own(receipt,'editEventId')?.value!==null)throw unavailable();
@@ -446,16 +447,16 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
   const nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),nativeRunManifests=new WeakMap(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value,frames=[runConstructionFrame(data,ownKeys(data))];let steps=0;
   while(frames.length){
-   if(!current())throw abort();
-   if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal);if(!current())throw abort();}
+   if(!current())throw cancellation();
+   if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal,cancellation);if(!current())throw cancellation();}
    const frame=frames.at(-1);if(frame.index===frame.keys.length){const counts=finishRunConstructionFrame(frame);if(frame.member){nativeRuns.set(frame.value,freeze({...frame.member,counts}));const manifest=frame.member.manifest;if(manifest&&typeof manifest==='object')nativeRunManifests.set(manifest,nativeRunManifests.has(manifest)?null:frame.value);}freeze(frame.value);frames.pop();continue;}
    const key=frame.keys[frame.index++],value=frame.value[key];runConstructionField(frame,key,value);if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);let member;if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length)member={field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest:own(value,'manifest')?.value,result:own(value,'result')?.value};frames.push(runConstructionFrame(value,ownKeys(value),frame,member));}
   }
-  if(!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
+  if(!current())throw cancellation();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}
   const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retainPhysical({token:freeze({}),cost:cost.following});
   if(cacheTicket)cachePin=cacheTicket.retainPhysical({token:freeze({}),cost:cacheCost});
-  const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,comparison,controller.signal,()=>{if(!current())throw abort();});
+  const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,comparison,controller.signal,()=>{if(!current())throw cancellation();});
   const record={owner,context,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.

@@ -1,6 +1,6 @@
 import {workspaceHasMember} from '../shared/workspace-membership.js';
 import {ownedWorkspaceActionProtocol,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
-import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,readOwnedWorkspaceNavigationSource,readOwnedCurrentNavigationBodySource,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
+import {isWorkspaceSourceRetirement,createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,readOwnedWorkspaceNavigationSource,readOwnedCurrentNavigationBodySource,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
@@ -47,7 +47,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const nativeRevision=own(ack,'revision')?.value;
    if(protocol.mode==='compact'&&Number.isSafeInteger(nativeRevision)&&nativeRevision>workspace.revision+1){original.owner.retainGapResponse(cap,ack);entry.gapAck=true;retained=true;return ack;}
    const next=await original.owner[protocol.prepare](cap,ack);if(!original.current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
-  }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}if(type==='view'&&signal?.aborted&&error?.name==='AbortError')throw signal.reason??error;throw error;
+  }catch(error){if(cap&&error?.workspace){if(original.current()&&isWorkspacePublicationCandidate(error.workspace,cap)){const entry=caps.get(cap);entry.workspace=error.workspace;staged.set(error.workspace,{cap,entry});retained=true;}else{error.workspace=undefined;error.conflict=undefined;}}if(type==='view'&&signal?.aborted&&error?.name==='AbortError'){const reason=signal.reason??error;throw isWorkspaceSourceRetirement(reason)?new DOMException(reason.message,'AbortError'):reason;}throw error;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
  async function readBirth(kind,request,{isCurrent,signal,canPublish}={},documentWorkflow=false){
