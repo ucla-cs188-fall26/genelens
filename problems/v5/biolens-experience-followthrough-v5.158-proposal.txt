@@ -1,0 +1,67 @@
+BioLens Experience Specification v5.158: actual running model cancellation
+2026-10-30. Bounded real-provider native proof; remaining work stays open.
+
+Authority: original S19/TOOL03-04/AC15/19 and original all26 families/all18 Design
+modes/AC02-25/applicable scientific/source/resource/performance/device/AT/human
+gates. Preserve user-requested classic Studio / Immersive, loading and small fixes.
+This does not replace those requirements with mock cancellation or local ML proof.
+
+Previous native cancellation controls used controlled recorded jobs; completed-job
+discovery used real server jobs. Neither proved cancelling a process that had
+actually executed a training step. New original-provider journey:
+e2e/v5-activity-live-model-cancellation.spec.js, both classic layouts.
+Real owner creates a synthetic workspace; distinct actual editor submits training;
+distinct viewer joins read-only. Cached pinned SmolLM2-135M runs genuine LoRA
+training, first step/finite loss/positive parameters/PID required before any cancel.
+Viewer POST is actually403; owner uses Activity's actual cancellation button.
+Exactly one actual provider cancellation POST is forwarded with empty body. Only
+its browser acknowledgement is replaced with503 AFTER the real response succeeds.
+This is an intentional transport-fault test, not fabricated successful provider data.
+
+Native A:0PASS2FAIL49484.785ms, both positive setup waits expired at20seconds before
+Python reported model-loading progress. Cleanup actually confirmed both cancelled;
+no cancellation-interface claim from A. Preserve its evidence:
+D:/BioLens-Verification-Archive/audits/v5-live-model-cancellation-native-20261030-a
+
+Separate startup diagnosis used the actual original ml/function_dna.py, same exact
+venv, pinned cached model, synthetic pairs and ONE actual training step. Diagnostic
+faulthandler stack dumps at20/40/60s showed dependency/file loading, then actual
+CUDA step1 and completed output,terminal42342 exit0. File timestamps approximately
+64seconds; not a controlled performance benchmark. An earlier import-only probe
+40335 was intentionally interrupted; replacement90008 exit0 measured transformers
+alone10.055s. No package/interpreter/model/science/configuration was changed.
+D:/BioLens-Verification-Archive/audits/v5-live-model-startup-diagnostic-20261030-a
+D:/BioLens-Verification-Archive/audits/v5-transformers-import-diagnostic-20261030-a.log
+
+AUTHOR CORRECTION, explicitly not an unchanged-deadline claim: this NEW journey's
+positive model-startup poll changed20s to90s inside its original120s case limit,
+after the measured diagnosis. All later UI/process-termination20s assertions and
+the application15-minute training timeout stay unchanged. No existing performance
+target or released test deadline was relaxed. Valid64hex inputHash and nonempty
+training events added; issued cleanup requires terminal state without another POST.
+
+Native B terminal68478 exit0:2PASS90136.497ms,0unexpected/flaky/skipped. Studio and
+Immersive each record step1/loss8.452828407287598/134975808 parameters; actual PID
+exists before cancellation then is absent after terminal statuscancelled plus
+cancellationconfirmed. Genuine returned ack wascancelling in Studio,cancelled in
+Immersive; the browser sees the deliberate503 in both. Exact inputHash retained.
+Refresh and dialog close/reopen expose current cancelled record, preserve the
+missing-original-ack state and never offer/reissue cancellation. Same Canvas,
+unchanged DNA/reference/revision/tracks/annotations/freeform annotations, zero page
+errors and exact real submitter attribution pass. Root personally viewed both
+final PNGs and confirmed no fixture Python process remained after terminal.
+D:/BioLens-Verification-Archive/audits/v5-live-model-cancellation-native-20261030-b
+Existing restricted auth-fixture source contract6PASS549.9588ms; no guard changes.
+
+Concrete next UI finding from both actual PNGs: current job row correctly says
+Cancellation: confirmed, but a generic Cancellation outcome unconfirmed notice
+does not clearly name the MISSING ORIGINAL ACKNOWLEDGEMENT. Clarify that wording
+without turning a later record into the missing response, inferring causality,
+clearing the issued tombstone or enabling another cancel. This remains separate
+from the achieved process/role/unknown-ack/no-repeat functional proof.
+
+No application source was changed for this journey. No general training quality,
+biological meaning, remote AF3/provider cancellation, all-role/source/outcome,
+performance/hardware/AT/human or fullV5 certification follows. The prior full181
+8215PASS applies to its frozen source; this later native author is separately
+qualified, not retroactively included in that source inventory.
