@@ -43,7 +43,9 @@ const pins={
  // Reviewed additive committed enabled-layer observers and their props only;
  // original staged gates, transcript callbacks and all base effects retained.
  // Reviewed status/caption prose relocation only; all original BasePairs effects and geometry are unchanged.
- '../src/SceneMolecularRenderers.jsx':'3e4b1f1c48a295d80195aea13b7262597937b61e',
+ // Reviewed constructor-owned GeneStructure span buffers/gates and label wrapper;
+ // original Molecule/BasePairs geometry, edits and lifecycle effects unchanged.
+ '../src/SceneMolecularRenderers.jsx':'570317a2444f429271d6ebdd89c2c8442f76c459',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
