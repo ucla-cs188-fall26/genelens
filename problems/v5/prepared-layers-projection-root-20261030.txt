@@ -1,0 +1,31 @@
+Prepared recorded layers projection integration, 2026-10-30
+
+Root843bd189 adds the agreed shared pure-projection contract:
+context.readRecordedResultLayers(selectedRecord,exactDisplayState).
+The original live/no-unsaved-draft branch and merge order remain. Undefined
+preserves the original resultLayers adapter; explicit null or a reader returning
+null emits no recorded layers, with no synchronous fallback. The automatic
+projection cache still rereads recorded currency each call. Original imported,
+recorded, evidence and automatic track collision behavior remains unchanged.
+
+Actual original source against the new first3 tests:1PASS2FAIL116.6346ms.
+One regression traps render-time result reconstruction; the other shows retired
+or unavailable prepared layers falling back to rebuilding the original record.
+The history/draft suppression case passed originally and remains unchanged.
+An additional warm-cache/collision parity case exercises the final implementation.
+
+node --test tests/recorded-layers-projection.test.js tests/automatic-presentation.test.js tests/automatic-projection-reader.test.js tests/automatic-presentation-mounted.test.js
+17PASS/0FAIL/skipped/cancelled/todo,423.0277ms.
+
+This callback is a projection input, not an admission/source certificate. Main
+must provide the genuine typed derivative reader with exact session/display/
+scope validation and independently held consumers; that wiring is still being
+implemented by the parallel owner. These pure tests do not certify funding or
+source identity. No Main App change or complete V5 activation is claimed.
+
+Root also integrated the qualified viewer context-search native proof and
+independently viewed both viewer-context-search PNGs in audit
+v5-viewer-context-search-local-native-20261030-b. The original readonly message,
+focused Search and local101-106 preview are visible in both classic layouts.
+The initial author permission assumption and corrected2PASS4836.632ms are
+retained separately in viewer-context-search-native-20261030.txt.
