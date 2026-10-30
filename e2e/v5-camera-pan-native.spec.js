@@ -65,6 +65,20 @@ for(const layout of ['studio','immersive'])test(`${layout}: genuine held VIEW AC
  }
 });
 
+for(const layout of ['studio','immersive'])test(`${layout}: a genuine failed saved refresh keeps transcript controls and explicit Retry accessible`,async({page},testInfo)=>{
+ await page.setViewportSize({width:300,height:700});const {work}=await nativeFixture(page,layout);
+ await page.goto('/');const canvas=page.locator('.scene canvas').first(),fallback=page.getByRole('complementary',{name:'Transcript context fallback',exact:true});await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(fallback).toBeVisible();await expectWorkspaceSaved(page,layout);
+ const original=await canvas.elementHandle(),before=await canvas.boundingBox(),path='/api/workspaces/'+work.id;let failReads=true,failedReads=0;
+ await page.route('**'+path,async route=>{if(route.request().method()==='GET'&&failReads){failedReads++;return route.fulfill({status:503,json:{error:'SIMULATED upstream read unavailable'}});}return route.continue();});
+ try{
+  const current=await json(await page.request.get(path));await json(await page.request.post(path+'/events',{data:{id:randomUUID(),revision:current.revision,type:'rename',payload:{name:'SIMULATED saved refresh retry'}}}));
+  const status=page.getByRole('region',{name:'Saved workspace read status',exact:true});await expect(status.getByRole('alert')).toContainText('SIMULATED upstream read unavailable');await expect(status.getByRole('button',{name:'Retry saved workspace',exact:true})).toBeEnabled();expect(failedReads).toBeGreaterThan(0);
+  const summary=fallback.locator('details > summary').first();await test.step('Open transcript controls beside a persistent read error',()=>summary.click());await expect(fallback.getByRole('combobox',{name:'Inspect current transcript models (1)',exact:true})).toBeVisible();await page.screenshot({path:testInfo.outputPath('transcript-and-real-read-error.png')});await test.step('Close transcript controls beside a persistent read error',()=>summary.click());
+  failReads=false;await status.getByRole('button',{name:'Retry saved workspace',exact:true}).click();await expect(status).toHaveCount(0);await expect(page.locator('main.main')).toHaveAttribute('data-transcript-preparation','ready');
+  const after=await canvas.boundingBox();for(const key of ['x','y','width','height'])expect(Math.abs(after[key]-before[key])).toBeLessThan(.5);expect(await canvas.evaluate((node,old)=>node===old&&node.isConnected,original)).toBe(true);const final=await json(await page.request.get(path));expect(final.name).toBe('SIMULATED saved refresh retry');for(const key of ['sequence','reference','tracks','annotations'])expect(final.state[key]).toEqual(work.state[key]);await testInfo.attach('saved-refresh-error-retry',{body:JSON.stringify({layout,failedReads,before,after,sameCanvas:true}),contentType:'application/json'});
+ }finally{await page.unroute('**'+path);await original.dispose();}
+});
+
 for(const layout of ['studio','immersive'])test(`${layout}: transcript fallback appearance and removal preserve the actual viewport bounds`,async({page},testInfo)=>{
  // A real narrow viewport exercises the crowded-space fallback independently
  // of camera gestures; normal desktop space can correctly keep controls in 3D.
