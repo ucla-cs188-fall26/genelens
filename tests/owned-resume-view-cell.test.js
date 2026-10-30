@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {ownedResumeFixture,zero} from './helpers/owned-resume-fixture.js';
 import {prepareOwnedResumeRecovery} from '../src/owned-recorded-display-state.js';
 import {prepareOwnedResumePresentation} from '../src/owned-resume-presentation.js';
-import {createOwnedResumeViewCell,prepareOwnedResumeViewCell,readOwnedResumeViewCell,captureOwnedResumeViewCellCleanup} from '../src/owned-resume-view-cell.js';
+import {createOwnedResumeViewCell,prepareOwnedResumeViewCell,readOwnedResumeViewCell,captureOwnedResumeViewCellCleanup,isOwnedResumeViewCell} from '../src/owned-resume-view-cell.js';
 const closeCell=cell=>{cell.release();for(const kind of ['view-ref','queued-view','app','scene'])cell.acknowledgeUnmount(kind);};
 const options=f=>({scope:f.scope,isCurrent:()=>true,schedule:()=>Promise.resolve()});
 async function family(f){const root=await prepareOwnedResumeRecovery(f.work,options(f));try{return await prepareOwnedResumePresentation(root.value,options(f));}finally{root.completePublication();root.release();}}
@@ -41,3 +41,8 @@ test('cell retirement cancels its queued candidate without refunding or waiting 
 test('old live scene-root cleanup cannot bulk ACK a future published unclaimed native B entry',()=>ownedResumeFixture(async f=>{
  const cell=createOwnedResumeViewCell();let a,b,oldView,nextView,oldScene;try{a=await prepareOwnedResumeViewCell(cell.value,f.work,null,{...options(f),readCurrentView:()=>f.work.state.view});assert.equal(a.commit(),true);oldView=a.view;oldScene=captureOwnedResumeViewCellCleanup(a.receipt,'scene');a.release();a=null;const workB=await f.openWorkspace('B');b=await prepareOwnedResumeViewCell(cell.value,workB,null,{...options(f),readCurrentView:()=>oldView});assert.equal(b.commit(),true);nextView=b.view;const futureReceipt=b.receipt;b.release();b=null;const before=f.governor.diagnostics().used.retainedBytes;assert.equal(cell.acknowledgeUnmount('scene'),false,'a live cell has no bulk cleanup authority over future B');assert.equal(f.governor.diagnostics().used.retainedBytes,before);const futureScene=captureOwnedResumeViewCellCleanup(futureReceipt,'scene');assert.ok(futureScene,'future B retains its independent unpublished scene obligation');oldView=null;oldScene.release();assert.ok(readOwnedResumeViewCell(cell.value,nextView,f.scope,'B'));nextView=null;futureScene.release();}finally{oldView=null;nextView=null;oldScene?.release();b?.release();a?.release();closeCell(cell);}
 }));
+
+
+test('constructor identity remains cleanup-recognizable after retirement without recognizing raw caller objects',()=>{
+ const cell=createOwnedResumeViewCell();let traps=0;const fake=new Proxy({},{get(){traps++;throw Error('metadata trap');},ownKeys(){traps++;throw Error('metadata trap');}});assert.equal(isOwnedResumeViewCell(cell.value),true);assert.equal(isOwnedResumeViewCell(fake),false);assert.equal(isOwnedResumeViewCell({...cell.value}),false);cell.release();assert.equal(isOwnedResumeViewCell(cell.value),true);assert.equal(readOwnedResumeViewCell(cell.value,null,undefined,'A'),null);assert.equal(traps,0);
+});

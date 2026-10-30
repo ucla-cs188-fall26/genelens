@@ -1,6 +1,6 @@
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {prepareOwnedWorkspaceViewBase,prepareOwnedResumePresentationView,prepareOwnedResumeViewMerge,readOwnedResumeViewSource} from './owned-resume-view-source.js';
-const cells=new WeakMap(),entryReceipts=new WeakMap(),freeze=Object.freeze,slots=freeze(['view-ref','queued-view','app','scene']);
+const cells=new WeakMap(),knownCells=new WeakSet(),entryReceipts=new WeakMap(),freeze=Object.freeze,slots=freeze(['view-ref','queued-view','app','scene']);
 const abort=()=>new DOMException('Controlled resume view retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Current view has no authentic controlled source.'),{name:'UnpreparableInputError'});
 
@@ -14,7 +14,8 @@ function clearEntry(entry){if(!entry.child)return;const held=entry.child,pin=ent
 function acknowledge(entry,kind){if(!entry.child||!entry.remaining.has(kind))return false;entry.remaining.delete(kind);if(!entry.remaining.size)clearEntry(entry);return true;}
 export function captureOwnedResumeViewCellCleanup(receipt,kind){const entry=receipt&&typeof receipt==='object'?entryReceipts.get(receipt):null;receipt=null;if(!entry?.child||!slots.includes(kind)||!entry.remaining.has(kind)||entry.ports.has(kind))return null;entry.ports.add(kind);let released=false;return freeze({release(){if(released)return;released=true;acknowledge(entry,kind);}});}
 
-export function createOwnedResumeViewCell(){const value=freeze({}),record={value,alive:true,controller:new AbortController(),current:null,entries:new Map()};cells.set(value,record);return freeze({value,release(){if(!record.alive)return;record.alive=false;record.controller.abort();record.current=null;if(!record.entries.size){cells.delete(value);record.value=null;}},acknowledgeUnmount(kind){if(record.alive||!slots.includes(kind))return false;for(const entry of record.entries.values())acknowledge(entry,kind);return true;}});}
+export function isOwnedResumeViewCell(value){return !!value&&typeof value==='object'&&knownCells.has(value);}
+export function createOwnedResumeViewCell(){const value=freeze({}),record={value,alive:true,controller:new AbortController(),current:null,entries:new Map()};knownCells.add(value);cells.set(value,record);return freeze({value,release(){if(!record.alive)return;record.alive=false;record.controller.abort();record.current=null;if(!record.entries.size){cells.delete(value);record.value=null;}},acknowledgeUnmount(kind){if(record.alive||!slots.includes(kind))return false;for(const entry of record.entries.values())acknowledge(entry,kind);return true;}});}
 /** Only exact native member pointers or this cell's previously owned view can
  * participate. The callback is an identity guard, never payload authority. */
 export async function prepareOwnedResumeViewCell(value,workspace,family,{scope,signal,isCurrent,readCurrentView,schedule,workQuantum}={}){
