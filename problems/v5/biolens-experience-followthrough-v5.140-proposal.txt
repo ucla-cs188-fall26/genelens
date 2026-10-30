@@ -1,0 +1,49 @@
+BioLens V5.140 - programmatic Inspector metadata focus clearance
+2026-10-30; bounded functional repair, classic interface preserved
+
+All original26 surface families,18 Design modes,AC01-25 and original source,
+science,roles,resource,performance,device,AT/human gates remain. This additive
+qualification neither redesigns Studio/Immersive nor changes 3D geometry.
+
+Concrete observed defect
+After the original real Worker motif -> All source fields -> provenance -> engine
+navigation, original metadata heading scroll/focus placed its explanatory paragraph
+under the existing sticky44px Resize properties button. Actual PNG review raised
+the issue; the native guard measures text Range line rectangles against the actual
+button rectangle. It does not fabricate dimensions or rely on class presence.
+Author bf21344c/root42a45464 preserves all original cases and scientific assertions.
+
+Actual native RED
+v5-inspector-resize-overlap-native-20261030-a/report.json:
+0PASS2FAIL8208.188ms,0skip/flaky. Both failures are actual paragraph/button overlap.
+Studio:handle140..184; first paragraph line166.296875..184.296875.
+Immersive:handle187..231; first paragraph line213.296875..231.296875.
+The first line and handle both start at x1153. JSON receipts and original PNG are
+captured before the overlap assertion; original source, real Worker and exact
+engine path remain, rather than a fake scroll fixture.
+
+Bounded repair and actual native GREEN
+Root975114dc adds only .studio-app .inspector scroll-padding-block-start:52px,
+reserving44px existing resize control plus8px gap for programmatic reveal.
+Resize DOM parent, drag/keyboard/persistence, original focus guard, metadata
+paging/unknown values, layout controls and geometry remain unchanged.
+Fresh normal build29.72s; same original two Inspector cases plus two independent
+S19 regressions:4PASS13521.947ms,0skip/unexpected/flaky at source975114dc.
+Evidence:v5-inspector-resize-clearance-native-20261030-b/report.json.
+Both Inspector covered-line arrays are empty. First paragraph top218.296875 /
+265.296875 versus handle bottom184 /231 gives34.296875px clearance in both.
+Reviewer independently viewed both original-motif-provenance.png artifacts,
+a4749Studio/a9960Immersive. Metadata heading/paragraph and enginebiolens-local-3
+are readable below the handle. Same Canvas, genuine source101-106, explicit Frame,
+preserved DNA/source, view-only events, zero jobs and Automatic reopen assertions
+remain in the original native cases. No cases, deadlines, retry or concurrency
+limits were weakened.
+
+Scope limits
+This closes only the proven programmatic metadata-navigation focus clearance for
+these two actual layouts. Earlier content/summary text can still pass behind the
+sticky handle during ordinary manual scrolling. This is not a blanket claim that
+all Inspector content, every manual scroll, viewport/theme/role/AT/human scenario
+is clear. V5.138 independent physical selected/provenance backing and metadata-key
+inventory admission R01 remain OPEN; this CSS is not a source or resource lease.
+The two S19 passes are regression evidence, not whole S19/all-mode completion.
