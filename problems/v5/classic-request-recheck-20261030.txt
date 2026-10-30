@@ -1,0 +1,8 @@
+User-requested classic interface and automatic motif recheck, 2026-10-30
+
+Verified root 5075191c already contains the ee4b6f06 Studio / Immersive restoration. No further broad UI changes were applied. Loading and smaller functional improvements remain. Production build passed in 43.69s.
+
+Fresh original browser cases v5-restored-workspace-chrome and v5-automatic-motif-resume: 4 passed, 21.7s, native GPU, real isolated server and actual automatic Worker. Both layouts switch while preserving the same connected Canvas; custom DNA obtains EcoRI [0,6) from the explicitly selected bundled restriction collection; pause/reload/resume and motif off/on pass. No scientific submissions or sequence changes. Root opened actual resumed-motif and restored-Studio screenshots.
+
+Evidence: D:/BioLens-Verification-Archive/audits/v5-classic-request-recheck-20261030-c
+Automatic scanning is enabled and unpaused by default; saved off/pause choices persist. Custom DNA requires a declared collection. Access: Tools > Automatic local context. This is a focused visual/function check, not complete V5 acceptance or a performance/whole-heap qualification.
