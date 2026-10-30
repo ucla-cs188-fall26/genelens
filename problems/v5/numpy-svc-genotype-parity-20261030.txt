@@ -1,0 +1,39 @@
+Offline original-input NumPy SVC parity, 2026-10-30
+
+Actual command: .venv/Scripts/python.exe
+ problems/v5/numpy-svc-genotype-parity.py
+ D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3
+ D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json
+ D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/classifier-seed42-v1
+ --output D:/BioLens-Verification-Archive/audits/v5-numpy-svc-genotype-parity-20261030-a.json
+
+Exit 0, originalInputParityVerified=true, activated=false.
+Runs the original reference inspector, independent sample identity validator,
+internal validation gate, declared holdout/mask protocol and per-batch/per-row
+input hashes without importing sklearn or replacing any import. Regenerates
+752 original holdout rows for each fraction 0, 0.1 and 0.25, applies the original
+PCA equation and experimental NumPy SVC, then compares saved original gold.
+Original atol=1e-10, rtol=1e-8 unchanged. Labels exact; every PC, probability and
+assigned-label confidence within tolerance; 0.65 confidence decisions identical.
+Coverage QC rejects none for 0/0.1 and all for 0.25, as originally required.
+
+Fraction 0: max PC error 7.105427357601002e-15,
+ probability error 1.5154544286133387e-14, PCA+prediction 0.5059038s.
+Fraction 0.1: max PC error 7.105427357601002e-15,
+ probability error 1.3766765505351941e-14, PCA+prediction 0.4161846s.
+Fraction 0.25: max PC error 6.661338147750939e-15,
+ probability error 1.6764367671839864e-14, PCA+prediction 0.4484524s.
+These timings exclude process startup, imports and validation; they do not prove
+cold/full-suite latency or replace the original 30-second acceptance deadline.
+
+Validation SHA256 23c3ec22ae9fcfd6156dc7407629430f89924b643a2408764da965ef7d5fea5a
+Identity SHA256 28a9fb872549fee43f5e7030aa9db20bcb1fbc2028636660b1f76c830b6ddee8
+Runner SHA256 6690faae657e81fde529d587041bf7cc9aa4e3a91c2548b3096b953410f5892e
+Inference module SHA256 481fbc5a68285dc0421c8b649b812f6178feea65e0536736201f50d54f147d80
+No model, gold artifact, training, dependency, production code or deadline edits.
+
+Remaining before production activation: original runtime invalid-input/model/
+source/boundary behavior, runtime provenance for alternate implementation,
+confidence/category edge cases, original cold full-VCF and full-suite performance,
+and integration review. Dataset parity does not establish all input boundaries,
+external population validation or admixture percentages. Full V5 remains active.
