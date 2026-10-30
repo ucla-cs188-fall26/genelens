@@ -1,0 +1,24 @@
+﻿Accepted presentation auth lifecycle followup — 2026-10-30
+
+Root208e247d supersedes d6's invalid support-absence inference. It remembers only
+one weak actual auth identity from a SUCCESSFUL original native/canonical commit.
+Unreadable raw/PRIVATE/current-generation bodies do not imply actor replacement.
+No old body/view reference, source registrar or payload authority is created.
+The data-free slot/getter metadata is not a whole control-heap funding certificate.
+
+Independent read review: first publication has no prior auth, so raw bootstrap
+preserves original private/followed presentation. Same-auth governor rebind keeps
+the same live weak target. Public retireSession BEFORE auth identity replacement
+preserves the prior successful identity. Changed actual accepted auth yields the
+readonly actual-token flag only after successful original commit under captured
+current owner/session. Refusal cannot consume it; one successful acceptance does.
+Token getters deny after actual session retirement and repeat failed commit.
+
+Actual Controller + native decoder/server shape-header/governor unit fixtures,
+synthetic Response transport (not live native browser): all original5 context
+positives plus public-retire-before-auth-replace, same-auth governor rebind,
+once-only and refused-commit/new-valid-candidate are9PASS271.2426ms.
+Root original raw/fullfallback/native-track projection oracles remain unchanged;
+root separately reports215PASS and matching real native8PASS on208+CSS.
+No scientific model, deadline, cap, test concurrency or original action suffix
+changed by this TEST-ONLY followup. No fullwriter/R01/heap closure claim.

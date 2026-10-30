@@ -37,3 +37,15 @@ test('genuine prepared commit refused after actual session replacement supplies 
  assert.equal(f.controller.readNavigationSupport(next),null);assert.equal(f.controller.readSupport(next),null);
  assert.equal(f.ui.view,view);assert.equal(f.ui.range,range);assert.equal(f.ui.selected,selected);assert.equal(f.ui.unresolved,unresolved);assert.equal(f.ui.localBrowse,browse);
 }));
+test('actual public retireSession before auth replacement preserves affirmative boundary through next successful commit',()=>fixture(async f=>{
+ f.controller.retireSession();f.authRef.current={phase:'verified',userId:'v'};f.statusRef.current={userId:'v'};const next=await f.read(raw()),token=f.controller.prepareAccept(next);assert.ok(token);assert.equal(token.presentationContextChanged,false);f.workRef.current=next;assert.equal(token.commit(),true);assert.equal(token.presentationContextChanged,true);f.controller.retireSession();assert.equal(token.presentationContextChanged,false);
+}));
+test('actual same-auth governor rebind does not invent a presentation boundary',()=>fixture(async f=>{
+ f.dirty();const view=f.ui.view,range=f.ui.range,policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),replacement=createEvidenceResourceGovernor(policy.aggregate);try{f.controller.bindGovernor(replacement);await f.accept(raw(),{preservePresentation:true});assert.equal(f.ui.view,view);assert.equal(f.ui.range,range);}finally{f.controller.retire();replacement.dispose();assert.deepEqual(replacement.diagnostics().used,zero);}
+}));
+test('affirmative boundary is consumed once only by the first actual successful accepted token',()=>fixture(async f=>{
+ f.authRef.current={phase:'verified',userId:'v'};f.statusRef.current={userId:'v'};const first=await f.read(raw()),a=f.controller.prepareAccept(first);f.workRef.current=first;assert.equal(a.commit(),true);assert.equal(a.presentationContextChanged,true);assert.equal(a.commit(),false);assert.equal(a.presentationContextChanged,false);const second=await f.read(raw()),b=f.controller.prepareAccept(second);f.workRef.current=second;assert.equal(b.commit(),true);assert.equal(b.presentationContextChanged,false);
+}));
+test('refused real token cannot consume the pending auth boundary for a later valid candidate',()=>fixture(async f=>{
+ f.authRef.current={phase:'verified',userId:'v'};f.statusRef.current={userId:'v'};const refused=await f.read(raw()),bad=f.controller.prepareAccept(refused);assert.ok(bad);assert.equal(bad.commit(),false,'original body was not adopted by workRef');assert.equal(bad.presentationContextChanged,false);const next=await f.read(raw()),good=f.controller.prepareAccept(next);assert.ok(good);f.workRef.current=next;assert.equal(good.commit(),true);assert.equal(good.presentationContextChanged,true);
+}));
