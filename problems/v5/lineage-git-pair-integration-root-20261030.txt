@@ -1,0 +1,29 @@
+Bounded startup Git integration, 2026-10-30
+
+Reviewed10cfd4b7 plus corrective1ded1efd integrated23bf7b68/cf072d07.
+Actual successful complete source identity now uses two Git processes instead
+of three; all file bytes, sorted hash, original4active/8pending scheduler and
+separate scoped status remain. Failed or ambiguous combined lookup falls back
+to original root/HEAD order, costing an extra failed lookup in those cases.
+Both diagnostic root/head markers describe combined completion, not separate
+subprocess timings. No readiness/deadline/concurrency limits changed.
+
+Root review caught actual malformed reply leakage in10c: BAD carriage-return
+HEAD survived the parser exception and skipped fallback HEAD.1ded assigns only
+validated local candidates; seven malformed forms now require original fallback.
+Genuine40/64hex IDs, scoped status failure preserving revision, no repo, unborn,
+parent mismatch, internal-newline identity, clean/dirty, detached and linked
+worktree differentials remain. Complete candidate identity equals original sync
+buildLineage on actual temporary Git repositories. Binary source bytes included.
+
+Root six-file cohort atcf072d07:18PASS0FAIL/skip/cancel/todo2174.876ms:
+build-lineage-async,lineage-git-pair,ordered-lineage-reads,startup-lineage-phases,
+build-lineage-single-read,build-lineage-dependencies. Later9b70969c adds only
+explicit minted-temp cleanup boundary checks; full next run will exercise it.
+
+Measured local warm Git medians121.9677ms separate vs86.5606ms combined justify
+the one-process reduction only. This does not prove the original full-load
+startup problem fixed. Default172/173 and diagnostic39017 remain failed history.
+Original-fixture/full validation of this production change is still pending.
+Classic Studio/Immersive, scientific inputs/results and remaining originalV5
+source/resource/device/AT/human gates remain independently required.
