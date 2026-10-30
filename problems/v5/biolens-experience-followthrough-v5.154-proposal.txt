@@ -1,6 +1,6 @@
 BioLens V5.154 additive followthrough: genuine same-actor auth reverify continuity
 Date: 2026-10-30
-Status: actual composed RED -> source GREEN and genuine both-layout native PASS; full PENDING
+Status: actual composed RED -> source/native PASS and original default full179 PASS
 
 Authority
 Preserve original26 families,18 Design modes,AC02-25 and applicable science/source/
@@ -147,3 +147,28 @@ glob negative. No blanket auth policy exception, generic error suppression,
 deadline/capacity/concurrency change or historical retro-green is authorized.
 Evidence: v5-hundred-seventy-eighth-integration-default-20261030-a. Native actual
 sameactor2P remains independently valid; fresh default full is still required.
+
+Original default full179 terminal followup
+Independently read result.json/test.log at
+D:/BioLens-Verification-Archive/audits/v5-hundred-seventy-ninth-integration-default-20261030-a.
+Exit0/passedtrue/environmentRestoredtrue;8211 PASS,0 FAIL/skip/cancel/todo,
+122471.915 ms. Independently computed logSHA256 exactly matches
+1af3e94244f3faf1c8377e22c25e5dfe97a3cdaa61d58260f4f2582a5668e0e6.
+Root reports frozenf4956(code), productiond5ee plus protected baseline; original
+runner/unfiltered suite/Python/deadlines/concurrency, all four diagnostic flags
+and fixture observer0, no root checkout/Git/FS mutation during run. Launcher
+explicit acceptanceEligible:false/source-identity limits remain: default full
+unit PASS is not independent whole-V5 acceptance or heap/source-tree certificate.
+
+The reviewed static fixture guard now recognizes only exact error503/passthrough
+auth fixtures plus readonly real200 observation; original2xx-guest/nonliteral/
+unknown-glob negatives stay, with added status200/noStatus/fakeUser/noContinue/
+duplicate/fakecallback negatives. The pressure fixture uses exact native costs
+and keeps the original pending-through-head-advance oracle. Full177/178 remain
+historical FAILED runs. Full179 satisfies the pending matching default regression
+scope without retrospectively changing those records or proving reliability.
+Recorded chart rendering155 independently shares this full-unit evidence; its
+specific native/chart assertions remain separate from sameactor continuity.
+Future Main/typed-family continuation/status presentation activation is NOT
+covered by this baseline. Physical/bootstrap/field/resource/device/AT/human and
+all original26/18/applicable acceptance gates remain independently qualified.
