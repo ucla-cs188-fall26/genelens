@@ -1,0 +1,29 @@
+Default full integration174, 2026-10-30
+
+8152PASS0FAIL/skip/cancel/todo122148.1109ms. Original unfiltered node --test
+tests/*.test.js through original run-unit-verification.mjs; exact workspace
+venv Python; classifier stage/import,startup,socket diagnostics0; optional
+fixture observation0; no test runtime override. Handle58854 terminalexit0,
+signalnull,passedtrue,environmentRestoredtrue.
+
+Source397283d6 (productioncf072d07 plus fixture boundary9b70969c) with original
+unchanged protected dirty tooling baseline; only spec150 documentation changed
+during execution. This is not a pristine checkout claim. Original readiness
+loops,request timeouts,test deadlines,concurrency and complete source identity
+were unchanged. All8152cases completed; no narrower selection substituted.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-fourth-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256d4a019a6883b5b302c6413469c466cf2d1372e89b2a1efcbee8a9085a6748a96.
+
+Preceding root source18PASS2174.876ms and original default startup-route
+cohort3PASS1462.8623ms support their own exact scopes. Production combines
+successful Git root/HEAD only; full bytes/hash and separate scoped status remain.
+This passing full run does not establish the causal fix or a reliability rate
+for the earlier intermittent readiness failures. Default172/173 and diagnostic
+39017 remain failed historical campaigns. No repeated run is warranted solely
+to replace them with more green samples absent new changes or an investigation.
+
+Main/Scene source and physical cleanup activation, original all26families/
+18modes/applicable acceptance/source/science/performance/device/AT/human gates
+remain unfinished. Classic Studio/Immersive visual override remains in force.

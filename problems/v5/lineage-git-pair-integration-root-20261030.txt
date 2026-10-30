@@ -27,3 +27,9 @@ startup problem fixed. Default172/173 and diagnostic39017 remain failed history.
 Original-fixture/full validation of this production change is still pending.
 Classic Studio/Immersive, scientific inputs/results and remaining originalV5
 source/resource/device/AT/human gates remain independently required.
+
+Later actual validation: original default demo/evidence/import routes3PASS
+1462.8623ms; defaultfull1748152PASS0FAIL122148.1109ms,terminalexit0. See
+integration174-root-20261030.txt for exact source/environment/evidence. These
+replace pending execution status, not historical failure attribution. No
+intermittent reliability, all-origin activation or whole-goal closure follows.
