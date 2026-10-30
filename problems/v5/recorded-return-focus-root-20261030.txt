@@ -1,0 +1,36 @@
+Recorded Return focus integration, 2026-10-30
+
+Root integrated testfixture1ab/b172/2a118/a19 plus focusfixe886fc71 and extracted-
+callback compatibility92b8a520. Original panels only, original Studio/Immersive
+composition/3D untouched. After successful Return's DOM commit, focus restores to
+original Saved invoker or original visible input fallback, guarded by exact
+dispatch/policy/source scope and empty canonical inspection. Retired/refused or
+replaced inspection commands cannot claim a newer focus destination.
+
+Actual original-panel nativeRED0P2F10719.14ms: body focus after successful raw
+restoration in both panels. FixturebuildA failed unsupported top-level await;
+fixture-only asyncIIFE fixed it with original target unchanged. That build failure
+is authoring evidence, not a product focus defect. Fresh GREENbuild9.22s, actual
+native2PASS4223.748ms. Stronger checks require full viewport/allancestorclip/
+centerhit and focus-visible outline, exact raw restoration/noDNA/jobs/ledger.
+Native fixture genuine authenticated API/native publication/typed capability;
+not mainApp activation or sameCanvas acceptance. mutationsAllowed=false deliberately
+blocks compute and causes original read-only banner despite fixtureowner role.
+
+Root personally viewed BOTH actual GREEN original-panel-return.png files at
+D:/BioLens-Verification-Archive/audits/v5-owned-recorded-return-native-green-20261030-a/
+artifacts/{v5-owned-recorded-return-f-e6b28-visible-editing-focus-owner,
+v5-owned-recorded-return-f-23b6b-visible-editing-focus-owner}/original-panel-return.png.
+Saved button focusring visible at bottom, no pagebody focus.
+
+Root AST comparison: all three original full/component disclosure/exportbutton
+subtrees byte-identical bothpanels; pinupdate only. Actual4file62PASS original
+publisher/sourceintent/invocation/disclosure cohort. Log sameauditroot:
+v5-recorded-focus-integration-root-20261030-a.txt.
+Original intent/source/retired callbacks retained; explicit focus delegates bind
+the real extracted callback environment, not alternate result rendering.
+
+Default classifier actual3file6PASS7439.8446ms with deployment runtime envREMOVED,
+diagnostics0, actual original23770markerVCF test/adapter/protocol unchanged.
+Log sameauditroot:v5-numpy-runtime-server-default-20261030-a.txt.
+Full151 default unfiltered run pending. FullV5 remains active.

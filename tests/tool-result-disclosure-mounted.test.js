@@ -65,7 +65,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // recovered routes. Original full/component disclosure and export JSX unchanged.
 // Reviewed exact committed-policy token, skipped-render/unmount ACK hooks and
 // obsolete local-ref cleanup. All three exercised JSX subtrees byte-identical.
-const pins={ResearchPanel:'76330a84cb593f6cc73c0d797ed1faf75310ec9a',OptimizationPanel:'8266f3817b6ba30ad0ace39eb59b1606bdc0e044'};
+// Reviewed post-Return focus hook/input ref/Saved invoker capture only; all three
+// exercised original disclosure/export JSX subtrees remain byte-identical.
+const pins={ResearchPanel:'536c20ed7d05c626a51c8327dfb4e9bca9688175',OptimizationPanel:'a13cce2079a15176907d07d6001daac2b162eeff'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
