@@ -27,6 +27,29 @@ async function fixture(){
 
 import {useRecordedInspectionPublishers} from '../src/use-recorded-inspection-publishers.js';
 import {isOwnedRecordedInspectionPublisher} from '../src/owned-recorded-inspection-publisher.js';
+import {prepareOwnedCanonicalRecordedDisplayState} from '../src/owned-recorded-display-state.js';
+
+test('actual publisher hook replaces an unchanged owner cohort when geometry admission policy changes',async()=>{
+ const f=await fixture(),previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ let root,committed;const observations=[],errors=[],displays=[],owner=Object.freeze({});
+ function Host({geometrySlots}){
+  const value=useRecordedInspectionPublishers({owner,geometrySlots,readWorkspace:()=>f.work,publicationOwner:f.publication,onError:error=>errors.push(error),readDisplay:async options=>{const display=await prepareOwnedCanonicalRecordedDisplayState(f.work,options);displays.push(display);return display.value;}});
+  useLayoutEffect(()=>{observations.push({geometrySlots,value});},[geometrySlots,value]);return React.createElement('group');
+ }
+ try{
+  const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>root.render(React.createElement(Host,{geometrySlots:false})));const first=observations.at(-1).value;assert.ok(first);
+  await act(async()=>root.render(React.createElement(Host,{geometrySlots:true})));const second=observations.at(-1).value;assert.ok(second);assert.notEqual(first,second);
+  assert.equal(first.optimization.isCurrent(),false);assert.equal(first.research.isCurrent(),false);
+  assert.ok(observations.some(item=>item.geometrySlots&&item.value===null),'old policy cannot flash as the new admitted cohort');
+  const entry=store.acquire('A','optimization','recordInspection',null,{persist:false}),pending=await second.optimization.prepareSaved(f.work.state.analyses[0],f.work,{owner:Object.freeze({}),isCurrent:()=>true});
+  committed=pending.commit(entry,store.receipt(entry));assert.ok(committed.appRenderer.geometry?.isCurrent());assert.equal(committed.appRenderer.geometry.layers,committed.sceneRenderer.geometry.layers);
+  store.releaseTransient(entry,committed.panelRenderer.value);store.releaseRecordedSelection(store.recordedSelection());
+  committed.panelRenderer.release();committed.appRenderer.release();committed.sceneRenderer.release();
+  await act(async()=>root.unmount());root=null;assert.equal(second.optimization.isCurrent(),false);assert.deepEqual(errors,[]);
+ }finally{if(root)await act(async()=>root.unmount());committed?.panelRenderer.release();committed?.appRenderer.release();committed?.sceneRenderer.release();for(const display of displays)display.release();f.close();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
 test('actual App publisher hook prewarms both authentic original panels and retires the old owner cohort',async()=>{
  const f=await fixture(),previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root;const observations=[],errors=[],a=Object.freeze({}),b=Object.freeze({});
  function Host({owner}){const value=useRecordedInspectionPublishers({owner,readWorkspace:()=>f.work,publicationOwner:f.publication,onError:error=>errors.push(error)});useLayoutEffect(()=>{observations.push({owner,value});},[owner,value]);return React.createElement('group');}

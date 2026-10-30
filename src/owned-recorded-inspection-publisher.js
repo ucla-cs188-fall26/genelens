@@ -133,8 +133,13 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
       try{
        // The callback supplies intent, not source authority. Every new attempt
        // still validates both genuine parents and pays the original admission.
-       request.scene=await prepareOwnedRecordedDisplayDerivatives(request.value,display,{scope,signal:request.purpose.signal,isCurrent:request.purpose.isCurrent});request.display=display;if(!candidateCurrent())throw abort();break;
+       request.scene=await prepareOwnedRecordedDisplayDerivatives(request.value,display,{scope,signal:request.purpose.signal,isCurrent:request.purpose.isCurrent});request.display=display;if(!candidateCurrent())throw abort();
+       // The metadata wait can cross the same authentic head retirement as
+       // the H build. Transfer only on success; failed attempts stay ours.
+       if(geometrySlots){request.geometry=await prepareOwnedRecordedGeometrySlot(request.scene,request.value,display,{scope,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal});request.scene=null;}
+       break;
       }catch(error){
+       request.scene?.release();request.scene=null;request.display=null;
        // Only a genuinely retired display may be rebased. Budget refusal,
        // malformed DTOs, cancelled input and revoked owners never retry.
        if(!original||!['AbortError','UnpreparableInputError'].includes(error?.name)||!candidateCurrent()||request.purpose.signal.aborted||readOwnedRecordedDisplayState(display,scope))throw error;
@@ -142,9 +147,6 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
       }
      }
     }
-    // Transfer the producer only after all three geometry metadata holders have
-    // been admitted. A failed preparation leaves request.scene caller-owned.
-    if(geometrySlots&&request.scene)request.geometry=await prepareOwnedRecordedGeometrySlot(request.scene,request.value,request.display,{scope,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal});
     request.candidate=await prepareOwnedRecordedInspectionCandidate(request.value,{scope,isCurrent:candidateCurrent,signal:request.purpose.signal});if(!candidateCurrent())throw abort();
     // Rendering admission and exact consumer ACK wiring are completed by the
     // publisher's commit stage; callers cannot register a substitute DTO.

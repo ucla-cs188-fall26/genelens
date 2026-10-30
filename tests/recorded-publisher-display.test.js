@@ -36,7 +36,7 @@ test('publisher geometry surfaces are admitted before canonical publication and 
   assert.equal(readOwnedRecordedInspectionGeometry(value),null,'pending preparation does not authorize a reader');
   let observed=0;const stop=store.subscribeRecordedSelection(()=>{
    const selected=store.recordedSelection()?.value;if(!selected)return;observed++;
-   slot=readOwnedRecordedInspectionGeometry(selected);assert.ok(slot?.snapshot());
+   slot=readOwnedRecordedInspectionGeometry(selected);assert.ok(slot?.snapshot());assert.equal(readOwnedRecordedInspectionDerivative(selected),null,'transferred producer is exposed only through independently owned geometry surfaces');
    const renderers=readOwnedRecordedInspectionRenderers(selected);appGeometry=renderers.appRenderer.geometry;sceneGeometry=renderers.sceneRenderer.geometry;
    assert.ok(appGeometry?.isCurrent());assert.ok(sceneGeometry?.isCurrent());assert.equal(appGeometry.layers,sceneGeometry.layers);assert.equal(appGeometry.layers[0].features.length,1);
   });
