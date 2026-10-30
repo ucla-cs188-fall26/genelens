@@ -41,3 +41,16 @@ Open source candidate: pending typed navigation vs unrelated canonical head appe
 at same generation needs actual parity review before UI activation, not assumed
 safe or defective from source alone. All original R01-R07/device/AT/human/science
 gates retained; full151 applies to its older frozen source only, not these edits.
+
+Followup: integrated qualified nav docs1581f70f/6fd523bf as c7824412/81607d20.
+Preserved BOTH resume and navigation127 appendices when resolving the EOF merge.
+Actual head-append parity tests show original immediate preview holds event-time
+metadata through same-workspace head append until finishNavigation; typed intent
+started at the same request event matches this behavior without overwriting new
+canonical state. This source candidate is not a demonstrated product defect.
+Actual App integration MUST retire that preview at original finish and consume
+current canonical display thereafter; preparation is request start, not precompute.
+Root expanded leaf16PASS,zero fail/skipped/cancelled/todo. Log sameauditroot:
+v5-navigation-head-append-root-20261030-a.txt.
+Fresh root production Vite build PASSED28.71s after nav integration; rawlog:
+v5-navigation-integration-build-root-20261030-a.txt. No full newer-source pass.
