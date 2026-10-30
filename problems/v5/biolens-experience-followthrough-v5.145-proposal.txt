@@ -1,0 +1,35 @@
+V5.145 - unavailable objective is not a feasible numerical zero
+2026-10-30; additive original R03/result-interpretation qualification.
+Keep classic Studio/Immersive and immutable26families/18modes/AC02-25 plus all
+applicable source/role/science/resource/performance/device/AT/human gates.
+User classic visual-composition override continues for minimal AC01 composition.
+
+Actual scientific UI counterexample
+v5-model-objective-truth-native-20261030-a/report.json:
+4PASS2FAIL62855.533ms,0skip/flaky. Both actual HiGHS infeasible regulatory cases
+returned original objective:null but the original visible metric showed0.0000,
+not required Unavailable. Source Number(result.objective).toFixed(4) coerced null
+to zero. This is a presentation error, not a corrected solver objective/model.
+The other four native cases remain their own scoped positives; the full six-case
+campaign stays failed. Post-failing-metric assertions are not invented as passed.
+
+Minimal display repair and current evidence
+Source c69e54b7 changes only the original objective strong's expression: format
+an actual finite number when feasible!==false; otherwise show Unavailable.
+Original objective===undefined continues to omit the row. Numeric0 remains
+0.0000; finite negative values are retained. No mutation of null/diagnostics,
+Full result, exact export, submitted model, manifest or scientific computation.
+
+Actual original full-panel tests e8b74b00:8PASS901.7954ms. Finite7/0/-2 controls,
+null and infeasible-null, infeasible finite diagnostic, numeric-looking legacy
+text and nonfinite diagnostic exercise the real historical result renderer and
+original JSON export; display never rewrites the supplied result. These direct
+diagnostic cases are not claims that every value is accepted by project import.
+Adjacent original headers/haplotype editor/viewer/replay plus new metrics:
+three files15PASS813.707ms. No provider/scientific job is claimed from mounted UI.
+
+Fresh production/native validation remains PENDING until a terminal matching
+build reruns the strengthened real numerical cases. Preserve positive objectives,
+valid feasible0, raw null and exact artifacts/ledger/noDNAchange. No fallback
+model, threshold, price, feasibility or solver-version change is authorized by
+this display repair, and no all18 scientific or overall V5 closure follows.
