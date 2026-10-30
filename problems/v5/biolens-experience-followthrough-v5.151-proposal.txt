@@ -1,6 +1,6 @@
 BioLens V5.151 additive followthrough: recorded tissue detection probability truth
 Date: 2026-10-30
-Status: implemented/source-tested; matching native browser proof PENDING
+Status: implemented/source-tested; bounded matching both-layout native proof PASS
 
 Original authority and user override
 Preserve the original immutable V5 experience/menu specifications: all26 surface
@@ -62,3 +62,29 @@ mounted proof. Original full1748152 PASS122148.1109 ms precedes this source chan
 it does not accept the new Research branch. Preserve original failed startup
 history and all separate source/physical/role/device/AT/human/full-scope gates.
 This repair does not close all Research projects, all result shapes, R03 or V5.
+
+Terminal native followup
+Independently read report.json and personally inspected BOTH actual native PNGs
+under D:/BioLens-Verification-Archive/audits/v5-recorded-tissue-native-20261030-a.
+Two PASS,13793.001 ms,0 skipped/unexpected/flaky. Matching root production build
+94972 completed30.20 s atba089477; entry3117.91 kB/lazy Scene444.83 kB retained.
+This evidence predates subsequent independent transport integration.
+
+Root-authored e2e/v5-recorded-tissue-probabilities.spec.js creates genuine API
+workspace/research records and opens the original MainApp Research panel in
+Studio and Immersive. The actual six null/string/out-of-range/boolean/object
+rows visibly say 'Detection probability unavailable' with no quantitative bars;
+0/.5/1 retain0.0%/50.0%/100.0% and corresponding original widths. Both PNGs show
+the restored direct layout options/chrome and unchanged3D presentation. Original
+Full run output JSON and exact downloaded manifest/input/result packet remain;
+Return preserves the current partial private draft, same Canvas reference and
+original stored state/events/revision. No computation POST, ledger run or page
+error was observed. This is genuine recorded-result inspection, not a newly run
+tissue numerical-model validation. Whole unsupported per_gene shape behavior
+remains mounted-source proof only; native supplied a nonarray object of mixed
+values. There was no native RED campaign for151, and none is claimed.
+
+The specific native PENDING scope above is now satisfied for those two cases.
+Original full174 precedes this Research source; no new integrated full pass is
+claimed. All remaining original family/mode/source/physical/device/AT/human and
+scientific gates remain separately required, with the explicit classic override.
