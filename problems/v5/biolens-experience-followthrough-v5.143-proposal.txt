@@ -1,0 +1,48 @@
+V5.143 - genuine feedback legibility and truthful pending transcript display
+2026-10-30; additive to immutable original V5 and V5.142.
+
+Scope and user direction
+Preserve restored classic Studio/Immersive, both direct layout choices, original
+commands and all scientific/source/role/resource/performance gates. The user's
+classic composition override supersedes AC01's minimal visual composition;
+original26 families,18 modes,AC02-25 and applicable functional obligations remain.
+No redesign, hidden error, camera/3D geometry change or relaxed native threshold.
+
+Proven bounded legibility defect
+Actual genuine saved-read failure at300x700, expanded Transcript context:
+v5-transcript-summary-paint-native-20261030-k/report.json,0PASS2FAIL5850.625ms.
+Both layouts expose17 non-whitespace summary glyphs;14 are covered by the
+separate visible global error toast (covered text 'nscriptcontext'). Toast
+rect{x:60,y:270,width:220,height:52.78125}, opacity1, visibility visible,
+background rgb(84,55,53),z-index38. This is actual text/paint coverage, not merely
+overlapping panel rectangles or a failure to click a control.
+
+Historical J2PASS is an insufficient oracle, not legibility acceptance:
+pointer-events:none omitted visible toast paint from elementsFromPoint. K probes
+only hit testing synchronously with pointer-events:auto!important, restores the
+exact original inline declaration in finally without yielding a frame, and
+records original/restored computed none plus identical before/after rectangles.
+Production pointer handling and paint styles remain unchanged by the probe.
+
+Candidate repair and required positive evidence
+4e983900 changes only crowded expanded-context error placement: top:auto,
+bottom:28px above the original footer. Full genuine error text, Dismiss, saved
+read Retry and original source guards remain. Native validation is PENDING:
+prove positive visible opaque toast within viewport, zero covered summary
+glyphs, visible/reachable Dismiss while expanded, actual Retry200, same Canvas
+and original per-frame all-four-bound.5px gate. Do not pass by hiding the toast,
+removing its message, weakening error preconditions or closing the context first.
+No claim beyond tested layouts/viewport, all focus/AT or overall V5 completion.
+
+Independent continuous-pan source/display obligation remains OPEN
+V5.142 E's held-pan marker failures persist independently of the repaired flow
+geometry: constant Canvas/camera pose does not prove continuous source display.
+The physical source producer is owned by the workspace/source lane. If an
+independently held, genuinely eligible known-source span remains current while
+part detail is pending, retain that honest span and expose detail-pending truth.
+Do not promote DTOs/sequence equality, infer biological absence, label missing
+detail ready, or bypass actor/source/overlay/replacement revocation and cleanup.
+If no eligible source is held, display honest pending/unavailable information.
+Existing TranscriptContextHelp already states missing counts do not establish
+absent annotation; preserve that distinction. This requirement does not mint a
+physical hold, fund an allocation or declare the Worker/source fix implemented.
