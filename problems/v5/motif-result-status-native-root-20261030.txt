@@ -1,0 +1,38 @@
+MOTIF RESULT DISCOVERABILITY: ROOT INTEGRATION AND NATIVE PROOF
+
+Original scope: AUTO01/02, S13 and current user request asking what happened to
+automatic motif scanning. Preserve classic Studio / Immersive and scientific
+settings; no new top-level panel or automatic collection/model inference.
+
+Reviewed/integrated c85ab7de,f4cd3397,7d7736bb,9e838e28 as
+81fcc10a,c67d4208,08fb2726,a3aa68e4. Root source cohort6PASS660.0881ms.
+Actual controller-mounted author RED0PASS1FAIL608.0593ms establishes missing
+motif-specific entry status. Formatter consumes existing bound output only:
+pending/off/paused/no compatible collection/stale/error remain distinct; capped
+or unknown totals are non-exhaustive; all-skipped windows do not mean no matches.
+Show motif results opens the original controlled disclosure and focuses its real
+summary. Held old owner/retired actor handlers cannot focus successor results.
+No scan/model/sequence/annotation/scientific configuration mutation is added.
+
+Normal root production build at a3aa68e4 terminalexit0,32.29s. Entry3123.28kB;
+GenomeScene remains separate444.83kB. Existing bundle-size warning retained.
+Build log: D:/BioLens-Verification-Archive/audits/v5-motif-status-root-build-20261030-a.log
+Source log: D:/BioLens-Verification-Archive/audits/v5-motif-status-root-source-20261030-a.log
+
+Extended ORIGINAL e2e/v5-automatic-motif-resume.spec.js retains all old assertions.
+Real production server, real automatic analysis Worker, native D3D11 Chromium,
+fresh isolated SIMULATED DNA, root exact venv Python. Terminal54022 exit0:
+2PASS10324.911ms,0unexpected/flaky/skipped. Root personally viewed Immersive entry
+and Studio destination PNGs: actual current1 prediction and visible44px results
+button, focused expanded actual Motifs summary in its existing scrolling panel.
+Native assertions require whole summary inside viewport/all clipping ancestors,
+center hit, original same connected Canvas and no new Worker dispatch from jump.
+Original pause/reload/resume/off/on, EcoRI result, no science/runs/annotation/edit,
+unchanged actual saved DNA and zero page errors remain required and pass.
+
+Evidence: D:/BioLens-Verification-Archive/audits/v5-motif-status-native-20261030-a
+
+Protected three preexisting problems/v4 tooling modifications remain unchanged;
+not a pristine checkout claim. This is bounded functional/UI evidence, not all
+motif model/scientific, source/backing admission, performance, physical device/AT,
+human usability or full-V5 acceptance. Larger scene integration remains isolated.
