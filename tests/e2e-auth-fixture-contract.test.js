@@ -6,13 +6,18 @@ import {readdir,readFile} from 'node:fs/promises';
 // A new route/response/user shape must be reviewed and added explicitly rather
 // than silently falling outside a loose regex that only finds valid fixtures.
 const flatUser=/\buser\s*=\s*(\{(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)|[^{}'"`])*\})/g;
+// Reviewed native fault injection has no successful user response: its only
+// substitute is this 503 error; the successful branch reaches the real server.
+const verificationErrorOnlyRoute="await page.route('**/api/auth/me',async route=>{if(faultNextMe){faultNextMe=false;meFaults++;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'SIMULATED verification unavailable'})});}else await route.continue();});";
 export function checkAuthFixture(source,label){
+ source=source.replace(verificationErrorOnlyRoute,'');
  let mocks=0,phasedGuest=false;
  const endpoints=[...source.matchAll(/(['"])\/api\/auth\/me\1/g)];
  assert.equal(endpoints.length,[...source.matchAll(/\/api\/auth\/me/g)].length,`${label}: unreviewed nonliteral/glob auth/me shape`);
  for(const match of endpoints){
-  const before=source.slice(Math.max(0,match.index-60),match.index),after=source.slice(match.index+match[0].length);
+  const before=source.slice(Math.max(0,match.index-120),match.index),after=source.slice(match.index+match[0].length);
   if(/\.request\.get\(\s*$/.test(before))continue; // Real server identity, not a fixture.
+  if(/\bpage\.waitForResponse\(response=>new URL\(response\.url\(\)\)\.pathname===\s*$/.test(before)&&after.startsWith('&&response.status()===200);'))continue; // Read-only real response observation.
   assert.match(before,/(?:path|p)\s*===\s*$/,`${label}: unreviewed auth/me call shape`);
   const phaseResponse="){const current=phase==='guest'?guest:phase==='signed-out'?null:user;bounded(authReads,{phase,userId:current?.id??null,name:current?.name??null,guest:current?.guest??null});data={user:current};}";
   if(after.startsWith(')value={user:authenticated?user:null};')){
@@ -63,6 +68,20 @@ async function sources(directory){const result=[];for(const entry of await readd
 
 test('every mocked e2e auth/me branch and helper uses reviewed publicUser guest contract',async()=>{
  let mocks=0;for(const path of await sources(new URL('../e2e/',import.meta.url)))mocks+=checkAuthFixture(await readFile(path,'utf8'),path.pathname);assert.ok(mocks>0,'auth fixture scan must not silently find no mocked identities');
+});
+
+test('auth fixture guard admits only reviewed error-only native verification faults with real success passthrough',()=>{
+ assert.equal(checkAuthFixture(verificationErrorOnlyRoute,'native 503'),0);
+ for(const invalid of [verificationErrorOnlyRoute.replace('status:503','status:200'),verificationErrorOnlyRoute.replace('status:503,',''),verificationErrorOnlyRoute.replace("{error:'SIMULATED verification unavailable'}",'{user}'),verificationErrorOnlyRoute.replace('route.continue()','route.fulfill({json:{user}})'),verificationErrorOnlyRoute+verificationErrorOnlyRoute])assert.throws(()=>checkAuthFixture(invalid,'unreviewed fault/success substitution'));
+ const user="const user={id:'u',name:'User',guest:false};if(path==='/api/auth/me')data={user};";
+ assert.equal(checkAuthFixture(verificationErrorOnlyRoute+user,'fault plus valid mock'),1);
+ assert.throws(()=>checkAuthFixture(verificationErrorOnlyRoute+user.replace(',guest:false',''),'fault cannot exempt a successful fixture'));
+});
+
+test('auth fixture guard distinguishes exact read-only native response observation from unreviewed callbacks',()=>{
+ const observer="const verified=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/auth/me'&&response.status()===200);";
+ assert.equal(checkAuthFixture(observer,'native response'),0);
+ for(const invalid of [observer.replace('===200','===201'),observer.replace('response.status()===200','(route.fulfill({json:{user}}),true)'),observer.replace('page.waitForResponse','fake.waitForResponse')])assert.throws(()=>checkAuthFixture(invalid,'unreviewed response observer'));
 });
 
 test('auth fixture guard rejects absent/nonboolean guest and unknown route, response or nested-user shapes',()=>{
