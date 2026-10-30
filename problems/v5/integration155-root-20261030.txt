@@ -1,0 +1,27 @@
+Full155 default-settings integration, 2026-10-30
+
+Frozen root6bc9e96c. Original unfiltered node --test tests/*.test.js through
+unchanged problems/v4/run-unit-verification.mjs, explicit workspace .venv
+Python. Classifier runtime env absent; classifier stage/import diagnostics0;
+startup diagnostic/preload flags0. No prewarm, retry, case filter, concurrency,
+deadline or threshold change. Three user-owned dirty v4 helpers preserved.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-fifth-integration-default-20261030-a/{test.log,result.json}.
+Terminal exit0, signalnull, passed=true, environmentRestored=true.
+7840 PASS/0FAIL/skipped/cancelled/todo; 101511.5858ms.
+Log SHA256 f3fc9e8e76c8b7516a5f384def088bffd8a760433fdf28531da72d5f484f4479.
+
+This freeze includes the corrected optional drawer forwarding, finished/failed
+navigation private-parent continuation, canonical selection payload clearing,
+private completion callback foundation, and admitted automatic Inspector
+handoff. Actual motif handoff additionally passed both original native cases
+on fresh normal build22c3cc7e:2PASS6542.213ms. Root inspected both frame PNGs;
+UI reviewer inspected all four inspection/frame PNGs. V5.134 scopes this proof.
+
+Scope limits: full suite passing is not complete V5 acceptance. Main App does
+not yet activate the new recorded hooks/callback bridge. Actual navigation
+handoff and session-resume read/write integration remain unfinished, alongside
+the original finite map's per-control/source/role/science/resource/performance,
+physical device/AT and moderated human gates. Full152's historical startup
+timeout is retained; this passing run proves neither its cause nor a remedy.
