@@ -20,3 +20,5 @@
 }
 
 .transcript-context-fallback:has(>details[open]) {z-index:15;}
+
+.transcript-context-fallback {pointer-events:auto;}
