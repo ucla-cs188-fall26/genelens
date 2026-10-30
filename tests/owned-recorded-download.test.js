@@ -9,6 +9,8 @@ import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-jso
 import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
 import {prepareOwnedSavedRunSession} from '../src/owned-recorded-run-session.js';
 import {prepareOwnedRecordedDownload} from '../src/owned-recorded-download.js';
+import {prepareOwnedPrivateRunDownload} from '../src/owned-private-run-download.js';
+import {workspaceFieldStore as privateStore} from '../src/workspace-field-owner.js';
 
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run,{research=false}={}){
@@ -29,6 +31,36 @@ function link(){
  const anchor={tagName:'A',click(){events.push('request');},removeAttribute(name){events.push('clear:'+name);attributes.delete(name);},remove(){events.push('remove');if(fail)throw Error('actual consumer cleanup failed');},set href(value){attributes.set('href',value);},get href(){return attributes.get('href');},set download(value){attributes.set('download',value);},get download(){return attributes.get('download');}};
  return {anchor,events,get fail(){return fail;},set fail(value){fail=value;}};
 }
+
+for(const research of [false,true])test('private '+(research?'research':'optimization')+' export reads protected original output without changing selection or raw draft',()=>fixture(async f=>{
+ const panel=research?'research':'optimization',kind=f.row.kind,raw=' {"unfinished": [',name=research?kind+'-result.json':'biolens-'+kind+'.json';let download;
+ privateStore.activateActor('u');
+ try{
+  privateStore.set(privateStore.acquire('A',panel,'kind',kind),kind);
+  for(const [field,value]of [['input',raw],['runManifest',f.row.manifest],['result',f.row.result],['resultInput',f.row.input]])privateStore.set(privateStore.acquire('A',panel+':tool:'+kind,field,value),value);
+  const before={...f.governor.diagnostics().used},selected=privateStore.recordedSelection(),originalFetch=globalThis.fetch;
+  download=await prepareOwnedPrivateRunDownload({workspaceId:'A',panel,kind,scope:f.scope,name,isCurrent:()=>true});
+  const dom=link();assert.equal(download.mount(dom.anchor),true);assert.equal(download.request(),true);
+  const packet=JSON.parse(await(await originalFetch(dom.anchor.href)).text());
+  assert.deepEqual(packet,research?{manifest:f.row.manifest,input:f.row.input,result:f.row.result}:{kind:f.row.manifest.module||kind,input:f.row.input,result:f.row.result,manifest:f.row.manifest});
+  assert.equal(dom.anchor.download,name);assert.equal(privateStore.recordedSelection(),selected);assert.equal(privateStore.inspectDeclaredField('A',panel+':tool:'+kind,'input').value,raw);
+  assert.ok(f.governor.diagnostics().used.retainedBytes>before.retainedBytes);
+  const held={...f.governor.diagnostics().used};dom.fail=true;assert.throws(()=>download.release(),/actual consumer cleanup failed/);assert.deepEqual(f.governor.diagnostics().used,held,'failed private export cleanup retains the complete source and permission chain');dom.fail=false;
+  download.release();download=null;assert.deepEqual(f.governor.diagnostics().used,before);
+ }finally{download?.release();privateStore.activateActor(null);}
+},{research}));
+
+test('private export waiting for capacity cancels on actual publication-owner retirement without a caller abort',()=>fixture(async f=>{
+ privateStore.activateActor('u');let blocker,pending,download;const create=URL.createObjectURL;let urls=0;
+ try{
+  const kind=f.row.kind;privateStore.set(privateStore.acquire('A','optimization','kind',kind),kind);
+  for(const [field,value]of [['runManifest',f.row.manifest],['result',f.row.result],['resultInput',f.row.input]])privateStore.set(privateStore.acquire('A','optimization:tool:'+kind,field,value),value);
+  const diagnostics=f.scope.ledger.diagnostics();blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:diagnostics.capacity.transientBytes-diagnostics.used.transientBytes,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;
+  URL.createObjectURL=blob=>{urls++;return create(blob);};
+  pending=prepareOwnedPrivateRunDownload({workspaceId:'A',panel:'optimization',kind,scope:f.scope,name:'private.json',isCurrent:()=>true});pending.then(value=>{download=value;},()=>{});await new Promise(setImmediate);
+  assert.ok(f.scope.ledger.diagnostics().waiting>0);f.owner.retire();await assert.rejects(pending,{name:'AbortError'});pending=null;assert.equal(urls,0);
+ }finally{if(pending)await pending.then(value=>{download=value;},()=>{});download?.release();blocker?.release();blocker?.finish();URL.createObjectURL=create;privateStore.activateActor(null);}
+}));
 
 for(const artifact of ['input','solution','research'])test('recorded '+artifact+' retains exact bytes and filename through link cleanup',()=>fixture(async f=>{
  const baseline={...f.governor.diagnostics().used},name=artifact==='research'?'metabolic-result.json':artifact==='input'?'original-input.json':'biolens-motif.json',expected=artifact==='input'?f.session.value.input:JSON.stringify(artifact==='solution'?{kind:f.row.manifest.module,input:f.row.input,result:f.row.result,manifest:f.row.manifest}:{manifest:f.row.manifest,input:f.row.input,result:f.row.result},null,2);

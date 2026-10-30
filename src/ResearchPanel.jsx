@@ -379,7 +379,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                 aria-label="Export research result"
                 title="Export research result"
                 disabled={recordedDownloads.waiting}
-                onClick={() => {if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'research',kind+'-result.json');return ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) && download(
+                onClick={() => {if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'research',kind+'-result.json');if(ownedInspectionRequired&&!readOnly)return recordedDownloads.exportPrivate({workspaceId,panel:'research',kind:draftKind,publisher:recordedInspection,name:kind+'-result.json'});return ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) && download(
                     kind + "-result.json",
                     JSON.stringify({manifest:runManifest,input:currentInspection?currentInspection.resultInput:readOnly?historical.input:runManifest?.inputs,result}, null, 2),
                   );}}

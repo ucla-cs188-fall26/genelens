@@ -510,7 +510,7 @@ export default function OptimizationPanel({
                 title="Export solution"
                 aria-label="Export solution"
                 disabled={recordedDownloads.waiting}
-                onClick={() => {if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'solution','biolens-'+kind+'.json');return ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) && download(
+                onClick={() => {if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'solution','biolens-'+kind+'.json');if(ownedInspectionRequired&&!readOnly)return recordedDownloads.exportPrivate({workspaceId,panel:'optimization',kind:draftKind,publisher:recordedInspection,name:'biolens-'+kind+'.json'});return ownsDispatch() && (!currentInspection||workspaceFieldStore.value(inspectionEntry)===currentInspection) && download(
                     "biolens-" + kind + ".json",
                     JSON.stringify(
                       { kind:runManifest?.module||kind, input: resultInput, result,manifest:runManifest },
