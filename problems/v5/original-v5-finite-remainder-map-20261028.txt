@@ -155,3 +155,156 @@ CURRENT USER VISUAL OVERRIDE/FULL147--2026-10-30: userrejects broadnewUI;restore
 CURRENT CLASSIC USABILITY/PUBLISHER/FULL148--2026-10-30: classiccolors/composition preserved. SixCSSline shortdesktopmenuscroll77f45, actual4nativePASS7861.973ms after2directRED; qualified121. Tiny52pxfallbacksharedbothlayouts+c730 retains2directchoices/Search44px: integratednative4P2FRED?6PASS10631.039ms,root/peeractualPNGs,qualified122. Currentsourceonlypublishera284/932+coordinatorff947 preservesall6origins/exactphysicalholds/realReactpassivecleanup/SESSIONtimelineAppNOOP;4file66PASS607ms,actualApp/panel/live-stateactivationstillOPEN. Full148stage1diagnostic-only932source7705PASS1FAIL/7706,110436.9413ms,actualVCFtimeoutinside sklearnimport/scipyNolan extension beforemodel/predict,confirmedcleanup. NoOS-cause/safefix/defaultacceptanceclaim. See integration148-root-20261030.txt,tiny-classic-header-root-20261030.txt,recorded-inspection-publisher-contract-20261030.txt. Allremainingoriginalfunctional/science/resource/physicalR01-R07retained;classicvisualuseroverrideonlysupersedesminimalchrome direction.
 
 CURRENT CUSTOM SEARCH/CANONICAL DERIVATIVES--2026-10-30:739bb355 fixesactualknownnonchrcontigsandnonzeroWorkingbounds,retainsraw/explicitnavigation andoriginalrefpredicates; native1P3FRED+selectedTP53RED?7PASS11288.433ms currentfresh30.02sbuild,rootviewedPNGs,44focusedPASS660.4371ms+16Canvas/searchcontractsPASS2353ms. No3D/classiclayoutredesign. Canonicalactualstateproducer9e/40b includesboundedquantumfreeze (real13P2FRED) androot4file94PASS1318ms;browsing/historydisplay/realrenderer/exports/AppactivationremainR01. See custom-contig-search-root-20261030.txt;classifier30sdependencyimportfailure remainsunresolved,full148diagnosticonly. Originalremainingfunctional/scientific/devicegatesunchanged.
+
+
+CURRENT FINITE REVIEWER CHECKPOINT -- 2026-10-30 / full159 LIVE
+Read-only original-scope review; source authorship below is distinguished from root
+integration and native evidence. Original specifications remain immutable. The user
+restored classic Studio/Immersive composition: minimum-chrome-only acceptance and
+obsolete compact-shell expectations are superseded. Functional route parity,
+loading/performance thresholds, roles/science/source/privacy, all26 families,
+all18 Design modes and AC01-25 remain. Do not reintroduce a visual redesign.
+
+Current terminal anchor: parent reports full158 frozen0f31ce23,7929PASS0fail/skip/
+cancel,108001.4844ms, default runtime/environment and diagnostics0. Root receipt
+22bd6aaf. Full159 frozen92e961ec is LIVE at this checkpoint; no outcome inferred.
+The recurring original classifier import timeout has a shipped, scientifically
+compared NumPy-only default and subsequent original full-suite passes (including
+151/154/155/157/158); do not continue labeling its former source implementation
+unfixed. Current cold/reliability and performance gates still require their own
+workload traces; one full pass does not close every timing/resource gate.
+
+R01 CURRENT IMPLEMENTATION, NOT GLOBAL CERTIFICATION
+- Native workspace birth/current/action/recovery/conflict/journal/undo and exact
+  physical-borrow foundations exist. Their actual source/read receipts are not
+  evidence that every downstream projection, Worker, DOM/GPU or native allocation
+  now has a complete lifetime. No duplicate DTO/native-ID source registrar.
+- Both-panel Saved/Recovered/history/PRIVATE/session preservation exists with
+  full original per-mode outputs, exact artifacts, independent private raw/IME/
+  numeric drafts and Return. Current source-only publisher and optional-panel
+  integration tests are not yet actual Main all-six-origin activation.
+- Main cache79ca and actual Canvas child6396 are root-integrated,26integration
+  casesPASS2374.9257ms. A genuine cold boot defect was then found by native2RED
+  and fixed d44c5965; original same2nativeGREEN7456.56ms/freshbuild31.24s. Preserve
+  the explicit prepared guard. This is a real corrected source defect, not an
+  author waiver or proof that the whole new Main path is complete.
+- Canonical selected-location independent source/body cleanup9b21 is integrated
+  b1c5; root71casesPASS575.603ms. Metadata-only resume presentation5e is integrated;
+  separate App/Canvas receiver6e7654 is frozen and root-review pending here.
+  Actual Main navigation handoff2e68 is frozen/uninstalled here: genuine
+  actor/session registry plus independently typed workspace permission, source
+  preholds before publication, separate App/Canvas/location ACK. Its22focused
+  casesPASS480.3184ms and new-workspace native-controller cases are U, not an
+  executed production-browser journey or all-six recorded inspection activation.
+- Root recorded solution/input/private-output/download handlers and full recovered
+  native archive source are now implemented with mounted/native-backed U evidence;
+  raw editable input export is installed. Keep exact packet/raw bytes/filenames,
+  no TTL refund, retry funding on failed URL cleanup. Native browser download
+  handoff is not OS completion or a whole native-byte/GPU certificate.
+- Automatic output has canonical real-Worker offer/grant admission and independent
+  exact-original member holding (native fixture1PASS9737ms). Binding and exact
+  selector wrappers now have admitted source prototypes/controlled tests. Actual
+  original publisher React latest/baseline/queued/presented and Inspector cutover
+  remain assigned to UI peer. Do not promote mapped wrapper membership by equality.
+- Remaining ordered Main work: static resume family receiver/hook handoff; actual
+  navigation/localBrowse production cases; preheld current geometry slot with
+  independent App/Canvas ACK and native-head refresh; original proposal/snapshot/
+  focus consumers; atomic Drawer publishers and private completion bridges; full
+  original all-six result/input/export/role/history/native journeys. First geometry
+  slot must be ready before canonical publication, not asynchronously after B's
+  visible commit. Original null/foreign manifest AppNOOP and SESSION panel-only
+  behavior remain. A result's immutable snapshot may survive unrelated head/view
+  updates, while current-canonical track currency remains strict.
+- Still separate: completion-boundary allocation before native/parser/field copies;
+  large primitive clone/string/JSON and DOM work not proved bounded by cooperative
+  adapter-row yielding; actual Worker input/cache/fatal-transfer settlement;
+  native RSS/heap/GPU/OS cleanup. Existing soft field quota is not a hard lease.
+
+R02 / ALL26 CURRENT FINITE CONTROL COVERAGE
+S01/S07 retain classic duplicate controls/shelf/layout/reset; run current nested
+menu/focus/escape/200percent/narrow/coarse and actor/follow/reset matrices. The
+superseded union-chrome/minimal-shell direction is not a release failure now.
+S02/S04 retain query/assembly/domain/IME and explicit Browse/Open; recent actual
+custom-contig literal/zero-vs-nonzero bounds and viewer Search passes close those
+specific defects, not every picker/long-list/stale-query/physical-input cell.
+S03/S06/S08 retain exact DNA priority, source identities/LOD/counts/independent
+retry/fallback; current source/partial/stale/error/resource/timing campaign remains.
+S05/S13 retain Inspector actions/real motif Worker and full scientific settings;
+actual Inspector provenance omission is reproduced and awaits Automatic owned
+selection cutover. Latest metadata UI must use original pointers and exact current
+selection, not merged DTO source certification. Actual panel obstruction/Return
+focus and recent spacing fixes are scoped successes, not all Inspector states.
+S09/S10/S11/S12 retain exact annotation/manager/notes/ink/editing; complete reverse/
+mapped/disjoint/history/source/remote-deleted/Undo/cancel/IME/touch/pen matrices.
+Physical native word deletion/selectall and VoiceOver remain distinct from tests.
+S14/S15/S18 retain every per-mode control/output/action/raw JSON, whole-construct
+versus separate/stale proposal semantics, exact original artifacts and readIndex;
+current all-origin Main admission still precedes new final-role/native claims.
+S16/S17 retain pretrained/train/generate and lookup/BLAST/AF3 distinctions; actual
+provider/model availability, numerical execution, mapping/large input/cancellation
+and original results remain separate from frontend recorded/recovery0-job passes.
+S19 retains policies/Activity/original uncertain-operation identity; genuine later
+collaborator work discovery after idle, cancel-vs-monitor and remote completion
+remain per-operation validation. No new retry/deadline/provider limit is authorized.
+S20/S21/S23/S24/S25 retain native birth/import/account/share/history/recovery;
+finish actual transport/reload/offline/role/token/follow/restore/unknown-outcome
+matrices. Existing source constructors are implementations, not absent features.
+S22 retains exact artifacts/full unknown metadata and mounted download lifetime;
+actual browser delivery, full archive roundtrip, provider/role/replay/unmapped/error
+cells and native platform edges remain. S26 help/hints retain task handoffs without
+running science; physical/AT/human task comprehension remains independent.
+
+R03 / ALL18 DISTINCT SCIENCE CELLS REMAIN FINITE
+population-crispr,crispr,minimal-guides,multiplex-crispr: each own objective,
+coverage/conflicts/PAM/source/strand/infeasibility; do not merge their evidence.
+primer,multiplex-pcr: each own candidate membership/pairs/pools/conflicts/units and
+source-bound immutable output; automatic-local primer choice is a distinct model.
+codon,assembly: verified whole-construct Apply versus comparison/separate construct,
+unknown/duplicate/read-order/orientation/boundary/stale/source/role/history outputs.
+haplotype,breeding,knockout: preserve actual weighted haplotype objective2 and tied
+assignment occurrence semantics, actual nonzero breeding and valid empty knockout
+proofs; remaining sparse/missing/duplicate/logic/no-route/infeasible cells stay own.
+metabolic: actual signed reverse=-10/out10/objective10 AND truly infeasible balance
+both layouts4N-sciencePASS12.0s already close that earlier missing numerical cell;
+other units/constraint occurrences/role/history/stale matrices remain.
+sequencing,variant-panel,regulatory,motif: each actual depth/distinguishing-pair/
+trajectory/sequence-match model, missing/duplicate/zero-obligation/source/failure/
+original-artifact states; matching does not prove binding or measured biology.
+ancestry-classifier,ancestry: original genotype/mask/PCA/QC/calibration/confidence
+and supplied relative-likelihood semantics remain. Confidence is not admixture;
+no new mixture estimator, tolerance, fake science or relaxed deadline is requested.
+All18 still need their distinct current/stale/failed/role/history control and exact
+result/input/export/applicability cells; recorded72 and full units do not combine
+into a fresh all18 numerical/browser acceptance certificate.
+
+R04-R07 AND AC01-25
+AC01/02/03: classic layout/route/switch/private-draft parity, current full inventory.
+AC04-09: actual viewer/native control routing, gestures/edit/Undo/word deletion.
+AC10-15: current history/diff/indel/dense/inputscope/share/account/source matrices.
+AC16-19: original rapid/reverse/slowoptional/cache/idle-job source/timing/fault cases.
+AC20-25: supported physical keyboard/VoiceOver/reducedmotion/non-drag/text selection,
+IME/long-list/structured-raw/nested-control task access across both layouts.
+Keep50/100/150ms thresholds,20foreground promotion/100kb containment/tenlocus
+release and second-consumer pressure/fairness tests. Present source/unit/native
+receipts separately from current p95/longtask/native memory/GPU measurements.
+R05 Mac Safari/Chrome natural-scroll/trackpad/mouse/modifier/IME/touch/pen/AT needs
+actual supported-device access; Windows/SwiftShader/synthetic events do not prove
+it. R06 needs actual newcomer and experienced human participants and original
+>=90percent unassisted targets; model simulation is not moderated user evidence.
+R07 is a final common-source freeze after remaining gates, with failed receipts
+retained. Full159 LIVE is not a pass, and no overall V5 closure is claimed.
+
+NEXT DISJOINT WORK AFTER THE THREE OWNERSHIP LANES
+1. S19/AC19 genuine two-actor delayed job discovery after idle + cancel/monitor/
+   unknown-completion test authorship on existing actual providers; leaf-only
+   fixes only after real counterexamples. No Automatic/Main/resume overlap.
+2. S10/S24 original manager deleted/reanchor/Undo and remote history/restore native
+   matrix authorship using real event transport; no new presentation, no reruns.
+3. R04 frozen workload trace authoring for cold/warm/adjacent/reverse exact-DNA
+   priority and optional-layer failure, preserving original thresholds/deadlines.
+   Root serializes runtime/performance jobs; parallel source-only authorship is safe.
+4. R03 per-mode missing-case enumeration and exact original artifact/role/history
+   authoring can run independently by model file; genuine heavy science scheduled
+   serially. External protein/model execution depends on real provider resources.
+5. Prepare R05/R06 device/AT/human protocol and receipt templates in parallel;
+   execution waits actual resources/participants, not an invented code workaround.
