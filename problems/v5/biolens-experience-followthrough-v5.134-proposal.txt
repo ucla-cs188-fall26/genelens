@@ -1,0 +1,62 @@
+BioLens V5.134 additive qualification - automatic result inspection handoff
+2026-10-30
+
+Original scope and restored interface remain authoritative
+Original immutable experience/menu audits, all26 families,18 modes, AC01-25 and
+all original source/science/role/resource/performance/device/AT/human gates remain.
+This bounded correction follows original S07 selected-item Inspect/Frame and S13
+automatic-result inspection/explicit framing. It does not restore the canceled
+minimal-chrome/redesign direction or change either classic Studio/Immersive layout.
+
+Actual counterexample
+The native original App loads a real custom sequence at offset100 with a known
+EcoRI recognition interval [100,106). The user explicitly chooses the shipped
+restriction-v1 collection through existing Automatic local context controls;
+there is no inferred custom biological model, fake worker or synthetic result.
+Plain keyboard Enter on the actual result inspects the correct source and shows
+bases101-106 without changing the view. In Studio, however, the still-open
+Automatic panel (v4.css z-index24) covers the selected Inspector (studio.css20).
+The enabled Frame working feature button cannot be clicked. The original120s
+case ends with repeated actual automation-panel pointer interceptions. Immersive
+passes the same case through its existing single-owner surface behavior.
+Native RED:1 PASS1 FAIL125677.231ms; no skipped/flaky. Reviewer and root viewed
+the actual Studio inspection screenshot. This is an ordinary action handoff gap,
+not absent motif output, a scientific discrepancy or a reason to change geometry.
+
+Bounded production correction
+Only the setPropertiesOpen delegate passed to automaticResultCommands changes.
+It first invokes the existing owned Inspector operation. Only value===true and
+an exact true admission retire the original settings destination and close the
+existing Automatic presentation through its original setter. The Automatic
+component stays mounted; settings/result/worker ownership and scientific logic
+are untouched. Rejected admission, stale actor or changed source do not close it.
+No CSS, geometry, command availability, DNA mutation or role authority changes.
+The exact original source/current guards run before reaching this delegate.
+
+Actual verification
+The original command-navigation file plus actual App-expression regression:
+RED7 PASS1 FAIL314.0728ms -> GREEN8 PASS280.214ms. Existing actual producer
+provenance, project/reference source, strand, draft, actor/history/source ABA and
+late-navigation tests remain; added proof checks admitted/blocked/retired handoff.
+Fresh normal production build at22c3cc7e:PASS28.75s,2881modules, SAME CSS asset.
+SAME unchanged two native cases:2 PASS6542.213ms, zero skipped/unexpected/flaky.
+Both plain inspections retain exact source/coordinates and view; explicit Frame
+opens the original sequence dock with center103/span12. Same Canvas DOM identity,
+DNA/source/analyses unchanged, only view events permitted, no scientific POSTs,
+empty durable run ledger and no page errors. Reviewer opened ALL FOUR fresh GREEN
+whole-screen inspection/frame PNGs. The Inspector and original Frame action are
+exposed in both classic layouts. This is not general motif/geometry acceptance.
+
+Native configuration unchanged:120s cases/20s expectations, one worker, zero
+retries, native GPU, explicitly selected existing Python, all four diagnostics0.
+Controlled old source base excludes newer typed App activation changes; no claim
+of integrated newest renderer/receiver activation, all roles, AT or overall V5.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-automatic-motif-inspect-frame-native-20261030-a/report.json and adjacent.log
+v5-automatic-motif-handoff-unit-red-20261030-a.log
+v5-automatic-motif-handoff-unit-green-20261030-a.log
+v5-automatic-motif-handoff-build-green-20261030-a.log
+v5-automatic-motif-inspect-frame-native-green-20261030-a/report.json and adjacent.log
+Both native directories retain artifacts/*/motif-ordinary-inspection.png;
+GREEN also retains artifacts/*/motif-explicit-frame.png. Original RED is retained.
