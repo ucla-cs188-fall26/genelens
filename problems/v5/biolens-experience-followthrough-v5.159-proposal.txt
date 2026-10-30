@@ -1,0 +1,81 @@
+﻿BioLens Experience Specification v5.159 - distinguish missing cancellation acknowledgement from job state
+2026-10-30. Actual composited UI finding; mounted RED -> bounded copy GREEN.
+
+Authority and preserved scope
+Original S19 Activity/cancellation, MENU04 truthful status and original source,
+role/issued-operation safeguards remain. Preserve all26 original families,
+18 Design modes,AC02-25 and applicable science/resource/performance/device/AT/
+human gates. The user's classic Studio/Immersive restoration overrides earlier
+minimal-composition AC01. No panel/layout redesign or new cancellation policy.
+
+Actual observed ambiguity
+Independently parsed and personally viewed BOTH actual-model-cancelled.png images
+under v5-live-model-cancellation-native-20261030-b. The SAME Activity dialog says
+'Cancellation: confirmed. A request or unknown outcome is not confirmed
+cancellation.' and 'Cancellation outcome unconfirmed ... a refreshed observation
+alone does not prove termination.' This makes the already correctly separate
+original request acknowledgement and current job metadata look contradictory.
+
+Root S19 evidence remains separately qualified by V5.158: B2PASS90136.497ms,
+0skip/flaky/unexpected, actual135M model134975808 parameters/firststep1/loss
+8.452828407287598, viewer403, one owner cancellation POST, real backend-confirmed
+terminal record and PID death, retained unknown original ACK/no repeat. Hash
+4ca3d27f816f4d43609cef692d409f55e27fcbdfbdf7bd67fdf59be6c23c7ae3 is preserved.
+These are PRE-copy-fix native results, not native acceptance of the new wording.
+The separate A first-step setup timeout/new-author90s setup adjustment is not a
+production startup/SLA repair. This amendment neither reruns nor reclassifies it.
+
+Bounded requirement
+An unknown original cancellation response remains visibly unconfirmed and cannot
+authorize another cancellation, even if current job metadata later reports a
+terminal cancellation. Label that missing ORIGINAL ACKNOWLEDGEMENT explicitly.
+Refreshing/opening a job can show its CURRENT JOB STATUS without reconstructing
+the original response. A row whose own cancellation field is confirmed must not
+append the generic 'not confirmed cancellation' caveat to that same statement.
+Requested/unknown row states retain their caution. An actually acknowledged but
+nonterminal response must NOT be mislabeled as missing its acknowledgement.
+Do not silence errors, promote a refreshed record to original issued authority,
+clear the issued tombstone, retry cancellation, or change actor/role/source rules.
+
+Actual mounted counterexamples and implementation
+Isolated ui-cancellation-ack-copy-20261030 is based on primary909cdd51.
+3ff629e0 tests the actual WorkspaceActivityDialog message and ActivityPanel row.
+Corrected fixture whitespace/row lookup first; final authentic original-source
+RED0PASS2FAIL358.9789ms reaches ambiguous ACK wording and the confirmed-row
+contradictory caveat. Earlier new-fixture whitespace failures are not product REDs.
+0f5c8bbc changes ONLY copy and the confirmed-row caveat condition; existing old
+message assertions follow the new literal wording. No cancellation controller,
+hook, monitor, auth, server, request, record or scientific data is changed.
+
+A provisional shared-copy string also reached acknowledged/nonterminal responses.
+This was caught BEFORE integration: actual new observed-negative0PASS1FAIL
+411.0688ms. REQUIRED followups2cb0b479+c1030701 scope the missing-ACK explanation
+ONLY to phase unconfirmed; acknowledged/requested still says termination is not
+confirmed, without claiming its response is missing. All frozen historical
+commits remain; the provisional source alone is not the completed packet.
+Final unknown copy names original acknowledgement, current job status and no
+repeat; exact original backend/request error details remain visible unchanged.
+
+Final focused proof
+Six-file45PASS531.5966ms,0skip/cancel/todo: new activity-cancellation-copy-mounted
+plus original workspace-activity-dialog-mounted, activity-panel-mounted,
+activity-cancellation-controller, activity-cancellation-capability and workspace-
+activity-cancellation-hook. Original owner/session/actor/readonly/currentness,
+one-dispatch, held ACK, modal close/reopen and monitor separation remain tested.
+New mounted cases prove unknown ACK is distinct, confirmed-row caution is omitted,
+requested/unknown-row caution remains, and acknowledged nonterminal is distinct.
+No raw records/metadata are changed and rendering does not dispatch anything.
+This is source/mounted copy proof, not native process-termination proof.
+
+Native/full followup pending for the new copy
+1b6279da and required followups update ONLY literal text assertions in the original
+Activity cancellation and genuine live-model cancellation browser cases. Keep
+all original real model/inputHash/firststep/403/PID death/one POST/retained unknown
+ACK/no-repeat/Canvas/scientific/event/cleanup oracles; add explicit current-job/
+original-ACK wording and absence of the contradictory confirmed-row caveat.
+Both author files syntax PASS. No browser/build/ML job was launched by this
+reviewer. Root V5.158 native B predates the copy; original default full181 also
+predates it. New native/full evidence must be separately recorded before any
+post-copy browser claim. No allS19/provider, allroles/devices/AT/human, resource,
+loading/performance or entireV5 acceptance. Main activation stays isolated/HOLD.
+V5.160 is reserved only if the separate real lane-paint probe proves a defect.
