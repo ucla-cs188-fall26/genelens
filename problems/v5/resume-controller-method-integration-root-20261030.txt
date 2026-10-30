@@ -1,0 +1,39 @@
+Resume, controller bridge and truthful method integration, 2026-10-30
+
+Integrated original full resume recoverye0a49b43 as71cbfb09 and qualified127
+addendum42e86c5e. Preserved BOTH existing navigation/resume appendices in EOF
+merge. Original recoverResumeTarget executes after conservative full parent/raw
+grant, unchanged replay/remapping/unknown metadata. Exact consumer handle holds
+saved/raw/policy/recovered/state until final cleanup. This is logical accounting,
+not whole-heap/GC/cooperative replay proof or actual useWorkspaceResume activation.
+
+Integrated genuine actualApp publication-controller bridgec7f236ff as308c87b9.
+Earlier helper accepted private nativeOwner but actualApp supplies controller;
+scope was unavailable. New controller bridge returns scope hint, and original
+private WeakMap independently revalidates exact workspace/scope. Native/PRIVATE,
+fake-descriptor/copiedscope/session negative cases retained. Root actual28cases
+pass,zero fail/skip/cancel/todo in navigation-intent+publication-controller tests;
+rawlog D:/BioLens-Verification-Archive/audits/v5-navigation-controller-bridge-root-20261030-a.txt.
+Following eedca834 as37e038c6 exposes ORIGINAL raw previewState separately from
+original projected state, avoiding double-browsing source-flag changes on actual
+future App handoff. Permission-only retire retains physical payloads until ACK.
+Peer actual22PASS360.7ms includes2newraw/retirement cases; newer full run pending.
+
+Header bug actual full-parent Motif/Assembly missing-method RED2P2F477.5475ms;
+ancestry fallback and supplied method labels positive controls pass. Initial
+4fail observation was text-helper trailing-space artifact, corrected before
+product change. ONE expression now uses neutral missing-method copy for other
+kinds; preserves ancestry fallback and supplied methods, raw result/exports.
+4GREEN470.4508ms; actualnativehistory2PASS7426.312ms,freshnormalbuild27.73s.
+Root personally VIEWED both actual historical PNGs at
+v5-recorded-method-header-native-20261030-a/artifacts: neutral method label,
+readonly source and Saved focusring correct. Original classic UI/3D unchanged.
+Qualified131 a8ed2d2e; original full/component/export JSX subtrees byte-identical
+under reusable AST audit; reviewed optimizer pin updated only afterward.
+
+Root actual11file resume/display/navigation/recovery/header/disclosure cohort:
+100PASS,zero fail/skipped/cancelled/todo,1288.7292ms. Rawlog sameauditroot:
+v5-resume-method-integration-root-20261030-a.txt. This preceded the small bridge/
+rawpreview followups; no whole current-source claim. Full152 is required next.
+ActualApp/scene consumer activation, full origin-bound resume writer, device/AT/
+human and original clause audit remain open; full V5 objective stays active.
