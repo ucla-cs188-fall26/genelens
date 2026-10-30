@@ -1,0 +1,29 @@
+DEFAULT FULL181: PASS ON FROZEN CURRENT CLASSIC SOURCE
+
+8215PASS0FAIL/skip/cancel/todo,122589.3231ms. Original unfiltered
+node --test tests/*.test.js through problems/v4/run-unit-verification.mjs;
+exact root venv Python; classifier stage/import/startup/socket diagnostics0;
+fixture observation0; no runtime override. Terminal28870 exit0,signalnull,
+passedtrue,environmentRestoredtrue. No selection/deadline/retry/policy/capacity
+or scientific assertion changed. Both formerly guarded transcript files execute
+their original nine tests after review; full180 remains historically FAILED.
+
+PrimaryHEAD6cef46fcf7301e29c6bd0bf0ef1062f824c47650 fixed through ENTIRE run.
+Product build875bca20 includes the bounded motif status/result jump and scoped
+annotation checkbox fix, preserving classic Studio/Immersive. Root source/index
+and protected three preexisting problems/v4 dirty files unchanged throughout.
+An agent reported isolated worktree checkout IO during the run; no native/build/
+heavy source cohort was authorized concurrently. This is functional full-suite
+evidence, not an isolated performance benchmark or pristine-checkout claim.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-eighty-first-integration-default-20261030-a
+test.log SHA256ae794a906e00b38df8105fcee83816e8b60de658375791b65307600a9ebcfb67.
+Launcher acceptanceEligiblefalse/package-manifest-only identity scope remain
+explicit. Root Git freeze supplies the independently observed revision; the
+launcher does not certify the whole source/interpreter version/heap/device/AT/
+human or original all26/all18/AC02-25 and applicable fullV5 release obligations.
+
+Separate actual production browser evidence remains scoped: motif lifecycle2
+PASS10324.911ms, checkbox+original stable-target restore2PASS12915.104ms. Source
+cohorts and native results do not replace source/physical/rendering obligations
+of the larger unactivated scene ownership candidate, which remains isolated.
