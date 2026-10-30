@@ -19,3 +19,18 @@ canvas identity, direct View / Sequence dock action, original chrome visibility,
 absence of immersive floaters/quiet attention bar and zero scientific requests.
 Syntax checked only; browser and visual review are UNRUN at author freeze. Root
 owns fresh final build/native execution and whole-screen screenshot judgment.
+
+Terminal restoration qualification, 2026-10-30
+Native B at product ee4b6f06: 2 PASS, 5632.854ms, zero skipped/unexpected/flaky,
+per v5-restored-chrome-native-20261030-b/report.json. Root corrected the author's
+desktop HUD visibility assumption: the original responsive CSS intentionally hides
+that mounted HUD; the real visible viewer toolbar is asserted instead. Original
+layout switching, same-canvas identity, direct menu/dock and zero-job checks remain.
+Campaign A failures remain historical author failures, not retroactive passes.
+
+Independent reviewer opened BOTH B screenshots in artifact folder ending 4d25b:
+restored-studio.png and restored-immersive.png. Both show the persistent BioLens
+brand, direct menu labels, Studio/Immersive choices, mode navigation, scene controls
+and sequence editor. Immersive retains its original different spacing/composition;
+no new beautification is proposed. This supports the requested restoration only,
+not user visual approval, all tool forms, all responsive layouts or full V5 acceptance.
