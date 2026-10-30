@@ -1,0 +1,21 @@
+Additional actual classifier source boundaries, 2026-10-30
+
+Expanded actual Python runner5PASS in0.400s; exit0.
+Log D:/BioLens-Verification-Archive/audits/v5-numpy-runtime-boundaries-20261030-c.txt.
+Prior3cases retained with all original artifact/input/dependency/provenance/no-
+sklearn/SciPy-import assertions. Two added behavioral cases:
+
+1. Original23770marker dosage input with exactly21393called markers (90percent)
+enters actual inference and returns assigned confidence; one fewer called marker
+returns original Insufficient nonmissing genotype coverage UNKNOWN. No numeric
+output mocking, threshold or science model changes.
+2. Actual predict-classifier.infer reads original bundled model/validation/parity
+chain with selected deployment environment numpy-v1. Request runtime=libsvm and
+untrusted numericRuntime fields cannot override it; actual public sample is EUR
+with genuine NumPy runtime provenance. Unsupported deployment selection raises
+before inference. No scientific module/import substitution; environment selection
+is temporarily patched only in the standalone test and automatically restored.
+
+These checks do not pass the failed full149 or activate the default runtime.
+Pending full150 must retain original unfiltered command/concurrency/deadlines.
+Original V5 and restored classic interface requirements remain unchanged.

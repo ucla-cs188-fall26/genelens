@@ -7,6 +7,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'problems/v4/ancestry-reference'
@@ -51,6 +52,34 @@ class RuntimeChecks(unittest.TestCase):
         for field in ('validated', 'numericRuntimeParityVerified'):
             report = {**self.report, field: False}
             self.assertEqual(self.predict(report=report)['classification'], 'UNKNOWN')
+
+    def test_original_exact_coverage_boundary(self):
+        values = self.sample.copy()
+        values[21393:] = [3] * (23770 - 21393)
+        accepted = self.predict(dosages=values)
+        self.assertIn('classifierConfidence', accepted)
+        self.assertNotIn('reason', accepted)
+        values[21392] = 3
+        rejected = self.predict(dosages=values)
+        self.assertEqual(rejected['classification'], 'UNKNOWN')
+        self.assertEqual(rejected['reason'], 'Insufficient nonmissing genotype coverage')
+
+    def test_actual_launcher_runtime_selection_is_not_request_controlled(self):
+        import os
+        spec = importlib.util.spec_from_file_location('actual_classifier_launcher', SOURCE / 'predict-classifier.py')
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+        manifest = json.loads((BUNDLE / 'model-manifest.json').read_text())
+        payload = {'model': manifest['model'], 'dosages': self.sample,
+                   'runtime': 'libsvm', 'numericRuntime': {'id': 'untrusted'}}
+        with patch.dict(os.environ, {'BIOLENS_CLASSIFIER_RUNTIME': 'numpy-v1'}):
+            result = launcher.infer(BUNDLE, payload)
+        self.assertEqual(result['classification'], 'EUR')
+        self.assertEqual(result['numericRuntime']['id'], 'biolens-numpy-svc-v1')
+        with patch.dict(os.environ, {'BIOLENS_CLASSIFIER_RUNTIME': 'unsupported'}):
+            with self.assertRaisesRegex(ValueError, 'Unsupported classifier numeric runtime'):
+                launcher.infer(BUNDLE, payload)
+        self.assertFalse(any(name == 'sklearn' or name.startswith('sklearn.') or name == 'scipy' or name.startswith('scipy.') for name in sys.modules))
 
     def test_artifact_and_dependency_rejections(self):
         import numpy as np
