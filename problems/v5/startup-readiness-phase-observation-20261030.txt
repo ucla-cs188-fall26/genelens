@@ -1,0 +1,40 @@
+Demo startup observation - diagnostic evidence only, 2026-10-30
+Original full172 remains8139PASS1FAIL134540.401ms; demo readiness failed its
+unchanged100x50ms loop with empty stderr. Root's separate default original demo
+1PASS1092.6908ms does not establish cause or retroactively pass the full run.
+
+ONE uncontended opt-in observer, ee7c4a13 observe-demo-startup.mjs, executed in
+actual root cwd using original Node executable/child argv ['server/index.js'],
+original temporary empty server data and exact100x50ms readiness loop. Existing
+startup diagnostic1 plus its existing preload; socket/classifier-stage/import0.
+Selected original .venv path was explicit; no Python/scientific job was started.
+No deadline/concurrency/retry/lineage/source identity/cache shortcut or app/test
+source change. Child stdout address is used internally exactly to discover the
+ephemeral port; only allowlisted phase names and monotonic times are persisted.
+Raw child logs/bodies/paths/port/account/workspace data are never written.
+
+Actual profile: audits/v5-demo-startup-observation-20261030-a/phase-profile.json.
+Observer completed exit0 in1.2115s; this is NOT an original-case PASS.
+Parent monotonic milliseconds relative to spawn observation:
+process-start16.603; firststderr51.781; preload52.663(childuptime21.125);
+lineagebegin536.030; walkend558.893; hashend724.680; gitroot767.442;
+githead806.926; gitstatus861.722; lineageend861.898;
+initbegin862.010/initend863.730; recoverybegin863.784/end863.862;
+listenrequest871.184; listening896.110; firststdout896.274;
+firsthealthattempt961.031; healthready1008.152; childexit1018.430.
+These are interval observations, not attribution of CPU/IO/import/git delay.
+First health-attempt-to-ready also includes caller/fetch/network scheduling.
+
+Interpretation and finite next evidence
+This establishes a single current uncontended startup profile only. Empty
+default172 stderr cannot locate delay before imports, lineage, init, listen,
+pipe delivery or parent polling, because diagnostics were disabled there.
+No speedup, cold-timeout fix, full-suite acceptance or past-failure cause follows.
+Another original default full run is separate acceptance evidence; its outcome
+must remain qualified independently from diagnostic observations.
+If contention diagnosis is needed, first observe an unchanged original
+unfiltered run with ONLY existing startup/preload diagnostics. A separate
+test-only opt-in parent collector at the original demo spawn/stdio/health points
+could then distinguish child uptime from parent scheduling, retaining100x50ms
+and avoiding an extra sibling server that changes the original load. No such
+additional collector/full diagnostic was run or implemented in this receipt.
