@@ -59,3 +59,23 @@ is652, not the initially estimated676. The footer-based placement assumption
 was incorrect. Preserve L as a bounded Transcript-positive result, and require
 an additional actual View information summary TextRange guard before another
 placement change. Candidate bottom4 remains unverified; no blanket143 closure.
+
+M/N final bounded control clearance, with temporary legend overlap retained
+M's unchanged28px-placement counterexample records actual View information
+letters/badge covered in both layouts while Transcript remains clear; its
+additional positive glyph guard prevents a false all-controls claim from L.
+N v5-transcript-summary-paint-native-20261030-n/report.json:
+2PASS7559.557ms,0skip/unexpected/flaky. The root's one-field bottom28-to4 change
+puts the fully visible opaque error toast at y595.21875..648. Both layouts:
+Transcript17 glyphs/0covered; View information17 glyphs/0covered. Actual Dismiss
+works while context remains expanded, and Saved Retry reaches the real server.
+Per-rAF all-four-bound maximum delta remains0px: Studio33frames/24error frames,
+Immersive28frames/21error frames. Root personally viewed BOTH actual N PNGs.
+
+This closes only the proven two-summary/control obstruction for tested300x700
+Studio/Immersive genuine-error flows. The temporary dismissible error still masks
+part of the A/T/G/C legend; preserve that as an OPEN visual review candidate.
+No all-labels-clear, all-responsive/AT, continuous-pan source, physical ownership
+or overall V5 completion claim follows. Do not keep moving the notice by guessed
+offsets or suppress genuine errors. The known-source pending-span obligation
+above remains independently OPEN with the source implementation lane.
