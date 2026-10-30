@@ -1,0 +1,26 @@
+Recorded selection lifetime root followthrough, 2026-10-30
+
+Integrated d26f1b6d as e2b0622f after inspecting canonical field-store and
+publisher diffs. Canonical selections now expose their payload through a
+clearable cell. Replacement, explicit release and actor reset clear the old
+cell before releasing its old lease. A retained selection wrapper therefore
+cannot expose the retired biological payload after the final funding refund.
+PRIVATE App-only publication compares the original opaque prior receipt,
+rather than retaining the previous selection's payload across its await.
+The independent panel lease and still-presented renderer lifetimes remain.
+
+Root verification at e2b0622f:
+node --test tests/workspace-field-store.test.js tests/recorded-inspection-publisher.test.js tests/recorded-app-publishers-mounted.test.js
+57 PASS, 0 FAIL/skipped/cancelled/todo; 1468.4216 ms.
+Includes the genuine native canonical selection alias regression, independent
+App/panel replacement, source retirement and original private draft cases.
+
+An initial command named nonexistent owned-recorded-inspection-publisher.test.js;
+Node executed only the existing App file (5 cases). That command is not used
+as the publisher-cohort receipt. The exact three discovered files above were
+then executed and their 57-case terminal result was inspected.
+
+This fixes a lifetime gap; it does not install the new hooks in Main App or
+prove all original V5 memory, numerical, browser, device or human gates.
+Full154 predates this patch. Main activation remains active work, alongside
+the actual session-resume hook's typed read/write integration.
