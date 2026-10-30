@@ -1,0 +1,35 @@
+Classic Search location clipping, root2026-10-30
+
+Root personally observed working-location glyphs crossing the focused Search
+input top edge in actual workspaceB Studio/Immersive PNGs. First dd50 extended
+original position author did not reach geometry: old-build privateA restoration
+prerequisite failed in both layouts,0PASS2FAIL48451.855ms. That run is retained
+at v5-search-location-geometry-native-20261030-a and is NOT a geometry RED.
+
+Separate genuine native author2b7ffe91 integrated7e8662c0 removes only the unrelated
+fixture dependency, not original position assertions. Independent actual product
+RED0PASS2FAIL8000.239ms: BOTH labels vertically outside actual form/query and
+intersect actual keyboard focus paint. Every independent sameCanvas/science/
+source/accessibility/nojobs positive reached before geometry assertion. Root
+personally viewed actual RED ImmersivePNG. Evidence
+D:/BioLens-Verification-Archive/audits/v5-search-location-independent-native-20261030-a.
+
+Reviewed fde9136c integrated5c9318e1: four scoped classic-header rules only.
+Label line14px, input vertical padding0, positive keyboard outline around combined
+form instead of through label; unchanged form34/header44px and tiny exceptions.
+No global theme, dimensions, renderer or massive UI redesign. Guard positively
+requires visible focus paint; simply removing focus indication cannot pass.
+
+Matching build80957PASS29.42s entry3118.87kB/lazyScene444.83kB. Native58694
+8PASS19108.711ms0skip/unexpected/flaky: independentheader2 +originalA/B2 with
+same geometry +tiny2 +tissue2. Independent review parses all four desktop receipts
+issues=[]; form34/header44, glyph5.5..18.5,input19.5..37.5; positive2px/offset2
+form outline bands0.5..2.5/40.5..42.5. Tiny controls retain original44px hit/whole
+visibility/switch+sameCanvas oracles. Root personally opened BOTH fixed independent
+headerPNGs; label/focus/3D/classic chrome readable. NativeA/B also preserves exact
+source and ALL B position writes; no claim of same-ID native auth or every device.
+Evidence D:/BioLens-Verification-Archive/audits/v5-auth-boundary-search-native-20261030-a.
+
+Full176 is pending; full175 remains failed historical projection regression,
+fixed by208 selected215PASS and separate auth10PASS, not by this CSS. All original
+V5/physical/source/device/AT/human gates remain, with classic visual override.

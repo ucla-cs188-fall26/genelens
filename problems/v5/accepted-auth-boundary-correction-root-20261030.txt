@@ -35,3 +35,22 @@ legacy accept/workRef mutation after refused token, all-source physical cleanup,
 typedresume baseline/fullwriter, device/AT/human/alloriginalV5 gates remain open.
 Full175 stays failed history; earlier narrow native4 and full174 do not certify
 this corrective source. Header geometry is an independent visual defect.
+
+Later bounded verification
+Independent test-onlydc3d86de integratedb0187fb2; append conflict resolved by
+retaining BOTH root's genuine refused-session sixth case and all four additional
+original-controller lifecycle cases. Root10PASS225.2255ms: retireSession before
+auth replacement, same-auth governor rebind, once-only/repeated-token behavior,
+and refused token not consuming the boundary. No product change was needed.
+
+Matching build80957 at5c9318e1(208+SearchCSS)PASS29.42s; later root changes only
+tests/docs. Native58694terminalexit0:8PASS19108.711ms,0skip/flaky/unexpected.
+Original A-positive/B-ALLwriter journey remains unchanged and passes in both
+layouts, now including true Search text/focus geometry after switching; independent
+header2, originaltiny2 and originaltissue2 also pass their exact separate oracles.
+Root personally viewed BOTH fixed independent header PNGs. This does not assign
+a cause to earlier A-prerequisite loss on old build; that historical run remains
+failed and its geometry was never reached. Native same-ID auth/session transition
+and generic refused-accept atomicity remain separately open.
+Evidence D:/BioLens-Verification-Archive/audits/v5-auth-boundary-search-native-20261030-a.
+Full176 at eb180626 (production5c9318e1) is LIVE here; full175 stays failed.
