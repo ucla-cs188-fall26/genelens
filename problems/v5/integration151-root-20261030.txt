@@ -1,0 +1,33 @@
+Full151 default classifier and recorded focus integration, 2026-10-30
+
+Frozen bc1d82a2. Original unfiltered node --test tests/*.test.js through unchanged
+problems/v4/run-unit-verification.mjs, selected actualworkspace/.venv Python,
+original concurrency/deadlines/assertions, no filters/retries/prewarm.
+BIOLENS_CLASSIFIER_RUNTIME explicitly ABSENT; STAGE_DIAGNOSTIC=0 and
+IMPORT_DIAGNOSTIC=0. Supplementary flag record because launcher result.json
+records only interpreter/temp environment. Three pre-existing user-owned dirty
+v4 helper files preserved, not staged/reverted.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-first-integration-default-20261030-a/{test.log,result.json}.
+Terminal exit0,signalnull,passed=true,environmentRestored=true.
+7775PASS/0FAIL/0skipped/cancelled/todo,105513.8496ms.
+This verifies actual default runtime selection, not only opt-in deployment.
+Original fullVCF scientific test passed, original30s classifier timer unchanged.
+Prior full149 failure retained; full150 passing opt-in receipt remains separate.
+
+Includes integrated original-panel Return focus code, original disclosure/source
+fixtures and unchanged runtime diagnostic/protocol cases. Native original-panel
+focus proof remains its own2PASS/source-qualified receipt and128 proposal;
+full units do not certify actual mainApp typed activation, GPU/heap or physical
+device/AT/human use. Studio/Immersive visual user override remains preserved.
+
+R04 classifier import-timeout mitigation now has exact saved model2256 original
+genotype/PCA/QC and1175actualLIBSVM comparison proofs, invalid-input/artifact/source
+boundary checks, successful original fullVCF under full150opt-in and151default.
+No universal cold-latency/OS cause or new ancestry percentage claim. Remaining
+R04 navigation/load budgets and original R01-R07 clauses stay open.
+Remaining major implementation: actualApp/scene independent consumer activation,
+all navigation/resume original payload producers and consumer cleanup, export
+lifetimes, source completion funding; final device/AT/moderated usability and
+original26families/18modes/AC01-25 completion audit. Goal remains active.
