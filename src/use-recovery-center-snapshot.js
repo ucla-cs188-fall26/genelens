@@ -1,4 +1,4 @@
-import {useEffect,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {useEffect,useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 import * as journal from './recovery-journal.js';
 import {subscribeRecoveryJournal,recoveryJournalSnapshot,recoveryArchiveSnapshot} from './recovery-journal-observation.js';
@@ -42,7 +42,9 @@ export function useRecoveryCenterSnapshot({identity,scope,events=[],conflicts,sa
  const owned=()=>{try{return passive()&&scope?.isCurrent(scope.owner)===true&&passive();}catch{return false;}};
  const current=()=>ready===context&&owned();
  useInsertionEffect(()=>{committed.current=context;return()=>{if(committed.current===context)committed.current=null;};},[context]);
- useLayoutEffect(()=>{setReady(owned()?context:null);},[context]);
+ // Parent layout effects commit the editor/history read owner. Sample only
+ // afterward; a child layout check observes the previous history index.
+ useEffect(()=>{setReady(owned()?context:null);},[context]);
  const fieldOwner=JSON.stringify([actor,workspace]);
  const numeric=useExpectedPreparation({kind:'numeric-points',panel:'sketch-preparation:numeric-points',fieldOwner,actor,epoch,context,ready,current});
  const viewport=useExpectedPreparation({kind:'viewport-note',panel:'sketch-preparation:viewport-note',fieldOwner,actor,epoch,context,ready,current});
