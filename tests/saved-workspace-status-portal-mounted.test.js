@@ -6,9 +6,9 @@ function sceneHost(){const parent={nodeType:1,isConnected:true,clientLeft:0,clie
 let serial=0;
 // Portal insertion alone is controlled; real DOM bounds are browser duties.
 async function fixture(run,{scene=true,late=false}={}){
- const key='__savedStatusPortal'+(++serial),host=sceneHost(),sceneElement={current:late?null:host},calls=[],retries=[];globalThis[key]={portal:(element,target)=>{calls.push(target);return element;}};
+ const key='__savedStatusPortal'+(++serial),host=sceneHost(),sceneElement={current:late?null:host},calls=[],retries=[];globalThis[key]={portal:(element,target,key)=>{calls.push(target);return React.cloneElement(element,{key});}};
  function LateHost({Component,props}){useLayoutEffect(()=>{sceneElement.current=host;return()=>{sceneElement.current=null;};},[]);return React.createElement(Component,props);}
- try{return await mountedChrome('SavedWorkspaceReadStatus',{status:{status:'unavailable',message:'Original read failure retained.'},onRetry:()=>retries.push('retry'),...(scene?{sceneElement}:{})},async ui=>run({...ui,host,sceneElement,calls,retries}),{wrap:late?(Component,props)=>React.createElement(LateHost,{Component,props}):undefined,sourceTransform:(source,url)=>url.pathname.endsWith('/SavedWorkspaceReadStatus.jsx')?source.replace("import {createPortal} from 'react-dom';",'const createPortal=(element,target)=>globalThis['+JSON.stringify(key)+'].portal(element,target);'):source});}
+ try{return await mountedChrome('SavedWorkspaceReadStatus',{status:{status:'unavailable',message:'Original read failure retained.'},onRetry:()=>retries.push('retry'),...(scene?{sceneElement}:{})},async ui=>run({...ui,host,sceneElement,calls,retries}),{wrap:late?(Component,props)=>React.createElement(LateHost,{Component,props}):undefined,sourceTransform:(source,url)=>url.pathname.endsWith('/SavedWorkspaceReadStatus.jsx')?source.replace("import {createPortal} from 'react-dom';",'const createPortal=(element,target,portalKey)=>globalThis['+JSON.stringify(key)+'].portal(element,target,portalKey);'):source});}
  finally{delete globalThis[key];}
 }
 test('early no-scene status keeps full genuine error and enabled Retry in fixed external presentation',()=>fixture(async f=>{
