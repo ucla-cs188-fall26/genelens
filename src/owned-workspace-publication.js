@@ -483,7 +483,7 @@ async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
  let prior=owner.current;
  if(!prior||!privateCurrentNavigationBody(prior)||prior.workspace.id!==workspace.id||prior.generation!==owner.loadRef.current)return Symbol('native-transcript-source');
  let before=prior.workspace.events,after=workspace.events;const revision=prior.workspace.revision;
- if(!arrayIsArray(before)||!arrayIsArray(after)||before.length!==revision||after.length!==workspace.revision||after.length<=before.length)return Symbol('native-transcript-source');
+ if(!arrayIsArray(before)||!arrayIsArray(after)||before.length!==revision||after.length!==workspace.revision||after.length<before.length)return Symbol('native-transcript-source');
  prior.references++;let steps=0,ticket;const stop=new AbortController(),retire=()=>stop.abort();signal.addEventListener('abort',retire,{once:true});prior.retirement.signal.addEventListener('abort',retire,{once:true});
  const current=()=>{check();if(stop.signal.aborted||owner.current!==prior||!privateCurrentNavigationBody(prior))throw abort();};
  const step=async()=>{current();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-transcript-prefix'})),stop.signal);current();}};
@@ -503,7 +503,9 @@ async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
   for(let index=0;index<after.length;index++){await step();const event=after[index];if(!event||event.revision!==index+1||typeof event.id!=='string')return Symbol('native-transcript-source');
    if(index<before.length){if(!await equal(before[index],event))return Symbol('native-transcript-source');}
    
-  }return prior.transcriptLineage;
+  }
+  if(after.length===before.length&&!await equal(prior.workspace.state,workspace.state))return Symbol('native-transcript-source');
+  return prior.transcriptLineage;
  }finally{signal.removeEventListener('abort',retire);prior.retirement.signal.removeEventListener('abort',retire);const held=prior;before=null;after=null;workspace=null;prior=null;finish(ticket);owner.drop(held);}
 }
 export function readOwnedWorkspaceTranscriptSource(workspace,scope){

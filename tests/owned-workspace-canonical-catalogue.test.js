@@ -331,3 +331,11 @@ for(const boundary of ['same-ID raw body','generation ABA'])test('continued scie
   if(boundary==='same-ID raw body')f.workRef.current=f.workspace;else f.loadRef.current--;assert.equal(held.isCurrent(),false);assert.equal(catalogue.isCurrent(),false,'a retired purpose cannot borrow restored fields after ABA');
  }finally{catalogue.release();held.release();}
 },{count:2,withHistory:true}));
+
+for(const change of ['exact','unknown-state','gene'])test('same-revision full native refresh '+change+' uses exact whole-state proof',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),originalFetch=globalThis.fetch;let cap;
+ try{const raw=structuredClone(f.workspace);if(change==='unknown-state')raw.state.unknownNativeMetadata={full:['changed',null]};if(change==='gene')raw.state.tracks[0].features[0].details.unknownGeneMetadata={retained:'changed'};const text=JSON.stringify(raw);
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true});globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const next=await api('/workspaces/A',undefined,{workspacePublication:cap}),accepted=f.owner.prepareAccept(next);f.workRef.current=next;assert.equal(accepted.commit(),true);f.owner.finishRead(cap);cap=null;
+  assert.notEqual(next.state,f.workspace.state);assert.equal(catalogue.isCurrent(),change==='exact','equal revision/event IDs alone cannot carry scientific permission');
+ }finally{if(cap)f.owner.finishRead(cap);globalThis.fetch=originalFetch;catalogue.release();}
+},{count:2,withHistory:true}));
