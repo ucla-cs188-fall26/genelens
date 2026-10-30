@@ -1,0 +1,61 @@
+import {readOwnedRecordedSessionRun} from './owned-recorded-run-session.js';
+import {readOwnedCanonicalWorkspaceStateSource} from './owned-workspace-publication.js';
+import {refineRunConstructionCounts} from './run-construction-bounds.js';
+import {resultLayersWork,RESULT_ADAPTERS} from '../shared/result-layers.js';
+import {prepareSequenceProposal} from '../shared/sequence-proposal.js';
+import {createProjectionWorkScope} from '../shared/projection-work.js';
+
+const freeze=Object.freeze;
+const abort=()=>new DOMException('Canonical recorded derivative owner retired.','AbortError');
+const unavailable=()=>Object.assign(Error('Exact recorded session and canonical workspace required.'),{name:'UnpreparableInputError'});
+const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Canonical derivative accounting exceeds capacity.'),{name:'ResourceLimitError'});return value;};
+function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
+function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
+// Original adapters emit at most three wrappers per selected occurrence. Census
+// includes every nested array slot, including duplicate selections. ID text is
+// repeated per wrapper, so it must be multiplied rather than counted once.
+function budget(record,state,manifest,result){
+ const K=integer(record.totalOwnKeys+state.totalOwnKeys),U=integer(record.stringUnits+state.stringUnits),C=integer(record.objects+record.arrays+state.objects+state.arrays);
+ const module=typeof manifest?.module==='string'?manifest.module:null,adapter=module?RESULT_ADAPTERS[module]:null,length=value=>Array.isArray(value)?value.length:0;
+ let features=0;
+ if(module==='motif')features=length(result?.hits);
+ else if(module==='primer'||module==='multiplex-pcr')features=integer(3*length(result?.selected));
+ else if(adapter==='oriented-guide-sites')features=integer(2*length(result?.selected));
+ else if(adapter==='declared-source-anchors')features=module==='rare'?length(manifest?.inputs?.cases):module==='tissue'?length(manifest?.inputs?.patient?.candidate_genes):module==='regulatory'?length(result?.interventions):length(result?.selected);
+ const idUnits=typeof manifest?.id==='string'?manifest.id.length:integer(record.stringUnits+32*record.totalOwnKeys+128);
+ const retainedBytes=integer(2048*K+64*U+8*features*idUnits+32768),retainedRows=integer(96*K+16*C+1024);
+ return {retainedBytes,retainedRows,reservation:{readers:0,transientBytes:integer(retainedBytes+64*U+512*K+16384),retainedBytes,rowSlots:integer(retainedRows+32*K+256),keySlots:integer(32*K+256)}};
+}
+/** Canonical state producer only; no browsing/history projection or UI
+ * activation. The caller releases after its actual consumer cleanup ACK. */
+export async function prepareOwnedRecordedLiveDerivatives(value,workspace,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048,browsing=false}={}){
+ if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Canonical derivative owner required.');
+ if(browsing!==false)throw unavailable();
+ let recorded=readOwnedRecordedSessionRun(value,scope),canonical=readOwnedCanonicalWorkspaceStateSource(workspace,scope);value=null;workspace=null;
+ if(!recorded||!canonical){recorded=null;canonical=null;throw unavailable();}
+ const origin=canonical.origin,sourceQualified=canonical.sourceQualified,controller=new AbortController();
+ let source=null,live=null,ticket=null,pin=null,layers=null,proposal=null,work=null,strict=canonical.isCurrent,headSignal=canonical.retirementSignal,transferred=false;
+ const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal.aborted)stop();
+ const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&live?.isCurrent()===true&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
+ const check=()=>{if(!current())throw abort();};
+ const cleanup=()=>{work?.return();work=null;layers=null;proposal=null;recorded=null;canonical=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const heldSource=source,heldLive=live,heldPin=pin;source=null;live=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);heldLive?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();heldLive?.release();};
+ try{
+  // Both async acquire functions capture physical backing synchronously before
+  // their first wrapper grant wait. Settle both before failure cleanup.
+  const captures=[recorded.acquire({signal:controller.signal}),canonical.acquire({signal:controller.signal})].map(promise=>Promise.resolve(promise).catch(error=>{stop();throw error;}));
+  recorded=null;canonical=null;const settled=await Promise.allSettled(captures);source=settled[0].status==='fulfilled'?settled[0].value:null;live=settled[1].status==='fulfilled'?settled[1].value:null;
+  const failed=settled.find(item=>item.status==='rejected');if(failed)throw failed.reason;
+  source.retirementSignal.addEventListener('abort',stop,{once:true});live.retirementSignal.addEventListener('abort',stop,{once:true});check();
+  if(source.workspaceId!==live.workspace.id)throw unavailable();
+  const stateCounts=await refineRunConstructionCounts(live.workspace.state,live.counts,{ledger:scope.ledger,signal:controller.signal,isCurrent:current,schedule,workQuantum});check();
+  const cost=budget(source.counts,stateCounts,source.manifest,source.result);ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});await wait(ticket.ready,controller.signal);check();
+  work=resultLayersWork({manifest:source.manifest,result:source.result},live.workspace.state,createProjectionWorkScope({workQuantum,isCurrent:current}));
+  for(;;){check();const next=work.next();if(next.done){layers=next.value;work=null;break;}await wait(schedule(next.value),controller.signal);}
+  check();proposal=prepareSequenceProposal(source.manifest,source.result,live.workspace.state);check();
+  // Only new derivative wrappers are frozen. Immutable source aliases already
+  // belong to the held parents and are never copied or recursively re-frozen.
+  let pending=[layers,proposal];try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;for(const key of Object.keys(item))pending.push(item[key]);freeze(item);await wait(schedule({kind:'projection-work',phase:'canonical-derivative-freeze'}),controller.signal);}}finally{pending=null;}
+  check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes:cost.retainedBytes,rowSlots:cost.retainedRows,keySlots:0}});let released=false;
+  const output=freeze({origin,sourceQualified,get layers(){return layers;},get proposal(){return proposal;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;stop();cleanup();}});transferred=true;return output;
+ }finally{recorded=null;canonical=null;if(!transferred){stop();cleanup();}finish(ticket);}
+}

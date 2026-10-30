@@ -464,6 +464,16 @@ export function readOwnedWorkspacePublication(workspace,scope){
 }
 
 export function workspacePublicationScope(owner){return owners.get(owner)?.scope??null;}
+// Exact canonical state only. Original historical purpose acquisition keeps its
+// broader immutable-source lifetime; this descriptor independently fences the
+// live head used by applicability/geometry producers.
+export function readOwnedCanonicalWorkspaceStateSource(workspace,scope){
+ const record=sources.get(workspace);
+ if(!record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken)return null;
+ const privateWorking=record.sourceQualified===false,current=()=>privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
+ if(!current())return null;
+ return freeze({origin:privateWorking?'PRIVATE-CANONICAL-WORKING-STATE':'NATIVE-CANONICAL-STATE',sourceQualified:!privateWorking,counts:record.shape,retirementSignal:record.retirement.signal,isCurrent:current,acquire:options=>acquireOriginalRunPurpose(record,options,privateWorking)});
+}
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
 // actual owner refs and publication retirement detect workspace/actor ABA;
