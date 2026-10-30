@@ -1,0 +1,42 @@
+Full158 default integration, 2026-10-30
+
+Frozen0f31ce23; unchanged full node --test tests/*.test.js via original explicit
+workspace .venv launcher. Classifier runtime and operative diagnostic environment
+switches absent (default off). Root command additionally set unused plural
+DIAGNOSTICS variables0; these are not the actual singular diagnostic switches.
+No case filter, retry, deadline, concurrency, threshold change or prewarm.
+Original three user-owned dirty v4 helpers were preserved, not staged/reverted.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-eighth-integration-default-20261030-a/{test.log,result.json}.
+Actual24552 terminal exit0/signalnull; passed/environmentRestored true.
+7929PASS0FAIL/skip/cancel/todo;108001.4844ms.
+LogSHA256e7b8fa5b227afbf1ba1ee2a6c2ef853ea7f047a69218e93f5f9562b486241374.
+
+Root integrated original932ef9ae/806230a3/d9d40800/22cc4fe4 in order as
+b11eeed1/7150b5e0/a8bcf1df/b6a4ccb0. Genuine typed clear-location frames and
+load-preview/current-load-ACK preserve original actions, generations and auxiliary
+track flow. Exact current-body generation predicate does not renew native proof.
+Genuine selection-intent bridge fences pending publication, not committed data.
+Original10-file navigation/display/resume/handler cohort144PASS803.7767ms.
+
+Pose cache9cddaa3e integrated0f31ce23, preserving all root full resume recovery
+and current-navigation display source code during the import/function conflict.
+One committed plus one pending pose, independent canceled waiter, canonical,
+historical and explicit PRIVATE current sources; missing local token refuses.
+Root found stale dynamic import of prepareOwnedCurrentNavigationDisplayState:
+it resides in owned-recorded-display-state, not owned-navigation-display-intent.
+New genuine positive local-location case RED3P1F379.5104ms TypeError, then actual
+static source import corrected. Five-file cohort138PASS1501.1728ms. Test verifies
+local chr2 projected empty sequence and unchanged original AACCGGTT source DNA.
+
+An accidental test invocation while cherry-pick still had conflict markers caused
+2PASS87FAIL556.7206ms SyntaxError Unexpected token '<<'. That is an integration
+command error, not a product counterexample. Resolved both imports/functions;
+node --check and diff --check clean before the genuine tests/full run above.
+
+App/CSS/GenomeScene unchanged. Full158 includes prior private cold-initialization,
+exact raw tool input producers and download cleanup, but does not prove their
+pending panel UI activation. Main/Scene bridge, typed resume installation,
+Automatic ownership/provenance cutover and original V5 acceptance gates remain.
+No browser/physical-device/whole-heap/complete-V5 claim follows from unit GREEN.
