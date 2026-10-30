@@ -67,7 +67,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // obsolete local-ref cleanup. All three exercised JSX subtrees byte-identical.
 // Reviewed post-Return focus hook/input ref/Saved invoker capture only; all three
 // exercised original disclosure/export JSX subtrees remain byte-identical.
-const pins={ResearchPanel:'536c20ed7d05c626a51c8327dfb4e9bca9688175',OptimizationPanel:'a13cce2079a15176907d07d6001daac2b162eeff'};
+// Reviewed exact consumer-cohort ACK effects only; reusable source audit confirms
+// all three exercised disclosure/export JSX subtrees remain byte-identical.
+const pins={ResearchPanel:'45a4289e41e8cfee3306b6797f3603390c0edff2',OptimizationPanel:'4c009289d618e294a83354057506f242e8a61e2c'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');

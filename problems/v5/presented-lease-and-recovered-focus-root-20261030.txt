@@ -1,0 +1,39 @@
+Presented-result lifetime and recovered focus integration, 2026-10-30
+
+Integrated actual early-ACK fix8a9b8887 as060cfca7, retaining previously integrated
+focus/nav/search source. Actual reviewer manifestless original-parent RED0P1F
+544.35ms: policy cleanup acknowledged a still-presented old panel before its own
+subtree cleanup. Corrected actual layout presentation marker and exact Symbol
+consumer cohort: policy cleanup only releases never-presented consumers in its
+own cohort; presented consumers stay held through their actual hook cleanup.
+App/scene/snapshot/export holders remain independent. Exact hypothetical oldA /
+newA wipe was not reproduced and is not claimed. Qualified129 retained.
+
+Root source review and reusable review-tool-disclosure-pins.mjs confirm all3
+original full/component disclosure/exportbutton JSX subtrees byte-identical in
+each panel across this change. Original test pins updated after this audit only;
+original output/count/toggle/export/ABA/unmount/flux assertions retained.
+Reusable audit refactors earlier repeated read-only AST commands; it is not whole
+panel/role/browser approval and never updates pins or evaluates source modules.
+
+Root actual7files159PASS/0FAIL/0skipped/cancelled/todo4162.0402ms: publisher,
+publication-store,source-intents,invocation-recovery,disclosure,research draft,
+optimizer draft. Log D:/BioLens-Verification-Archive/audits/
+v5-presented-lease-focus-integration-root-20261030-a.txt. Functional cohort,
+not a performance benchmark or newer full-source acceptance.
+
+Recovered/history mainApp native followup integrated6fdd/2a574/45f30 plus130:
+campaignA2P2F13715.917ms only author nested summary selector; fixed :scope summary.
+CampaignB2P2F12516.480ms actual recovered text editor focused but bottom clipped.
+ONE hook line now performs native nearest scroll after original guarded focus;
+no CSS/geometry/science changes. Fresh normalbuildC28.63s, SAME4casesC4PASS
+13581.289ms with stronger rect/allancestorclip/hit/2px outline proof.
+Each recovered case seeds ONE genuine tiny Motif computation, then verifies ZERO
+additional jobs/ledger/events/sequence changes during inspection/Return. History
+cases retain readonly/zero compute. All retain same connected actual mainCanvas.
+
+Root personally viewed ALL4 origin-return.png files in audit
+v5-main-return-origins-native-20261030-c/artifacts; full fallback editor and ring
+are visible, historical Saved invoker rings visible. Built main7be6 plus hookfix:
+this proves current legacy App focus, not new typed App/scene consumer activation.
+Original R01-R07 and full26families/18modes/AC01-25 scope remain active.
