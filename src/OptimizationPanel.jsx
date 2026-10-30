@@ -544,7 +544,7 @@ export default function OptimizationPanel({
                 <div>
                   <strong>{result.status}</strong>
                   <span>
-                    {result.solver || "Population likelihood model"}
+                    {result.solver || (kind==='ancestry' ? "Population likelihood model" : "Solver/model not recorded")}
                     {result.optimal ? " · optimality proven" : ""}
                   </span>
                 </div>
