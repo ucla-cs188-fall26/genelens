@@ -1,0 +1,61 @@
+BioLens V5.136 additive qualification - readable classic locus/preset spacing
+2026-10-30
+
+Original scope and user direction
+Preserve all26 original families,18 modes, AC01-25, source/science/roles/resource/
+performance/device/AT/human gates. The user's classic Studio/Immersive restoration
+remains authoritative; this is a small visible-overlap correction, not redesign.
+Original G4 object/scope clarity, S01 header and S06 navigation/context obligations
+remain. No 3D geometry, command, model, control target or source permission changes.
+
+Actual default-view defect
+Fresh actual custom source screenshots showed its breadcrumb partly underneath
+the ordinary Window presets row. Native original App measurements confirm:
+Studio breadcrumb top165, presets bottom173 =>8px overlap; Immersive top210,
+presets bottom219 =>9px overlap. Actual baseline2 FAIL5519.352ms, errors/jobs empty.
+Reviewer opened BOTH RED PNGs. Followup neighbor measurement on SAME build:
+2 FAIL4906.701ms, also retaining full title/heading/context rectangles. Studio
+title165-217.80, heading235-251.80, context261-293.80. Immersive title210-262.80,
+heading268-284.80, context261-293.80. Blindly shifting only the title would create
+another overlap below; original Immersive heading/context already intersected.
+
+Bounded correction
+Only existing CSS top offsets change. Studio title83->95. Immersive title128->141,
+heading186->199 and desktop context179->223. Presets/toolbars/menu/switch/control
+positions and styles remain. Desktop source block follows presets by4px and stays
+clear of the molecular heading/context. Native guards retain all clipping bounds
+and assert title->heading->context nonoverlap; screenshots/geometry precede asserts.
+
+Introduced narrow cascade retained and corrected
+First CSS e09 desktop2 PASS4252.029ms/build27.98s; original tiny2 PASS4825.471ms.
+These tiny cases hide the ordinary context surface and did not prove its opened
+position. Root's specificity concern was correct: new all-width Immersive context
+top223 overrode the original narrow165px. Actual narrow720x900 old-build probe:
+1 PASS1 FAIL4271.467ms, Immersive expected165px received223px. This is our initial
+fix regression, not an original defect or an author failure. e3059c33 scopes ONLY
+the new context offset to min-width761px, preserving existing <=760 positioning.
+Original native assertions/deadlines and failure artifacts remain retained.
+
+Final actual evidence
+Fresh normal final build25.12s PASS,2881modules. SAME desktop2 plus new narrow-open2
+and unmodified tiny2:6 PASS8931.483ms, zero skipped/unexpected/flaky. Reviewer opened
+ALL EIGHT final PNGs: two default desktop, two original narrow-open positions and
+four tiny header/final states. Desktop source text is exposed; narrow context
+keeps165px and tiny Menu/two direct layout choices/Search remain usable. Events/
+DNA unchanged, errors/jobs empty. Root separately reports original five-file18
+PASS427.7726ms source/layout cohort before the final narrow scoping followup.
+No all-responsive/open-disclosure/AT or full V5 completion claim. Deliberately
+opened narrow overlays retain original behavior; their general readability is
+not established by a position-preservation test. Latest typed App activation is
+not exercised by this controlled old-base native build.
+
+Native configuration remains120s cases/20s expectations, one worker, zero retries,
+native GPU, explicitly selected existing Python, all four diagnostic flags0.
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-classic-locus-presets-native-red-20261030-{a,b}/report.json and adjacent.log
+v5-classic-locus-presets-build-green-20261030-{a,b}.log
+v5-classic-locus-presets-native-green-20261030-a/report.json
+v5-classic-locus-tiny-regression-20261030-a/report.json
+v5-classic-narrow-context-native-red-20261030-a/report.json
+v5-classic-locus-final-native-green-20261030-a/report.json and adjacent.log
+Native directories retain all geometry attachments and original whole-screen PNGs.
