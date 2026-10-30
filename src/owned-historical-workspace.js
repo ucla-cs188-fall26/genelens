@@ -59,3 +59,16 @@ export function readOwnedHistoricalRun(row,state,workspace,historyIndex,scope){
 }
 export function readOwnedHistoricalRunResult(manifest,result,state,workspace,historyIndex,scope){const record=state&&typeof state==='object'?histories.get(state):null,row=manifest&&typeof manifest==='object'?record?.manifests.get(manifest):null;if(!row||own(row,'result')?.value!==result)return null;return readOwnedHistoricalRun(row,state,workspace,historyIndex,scope);}
 
+// Historical display state is the actual admitted original replay. Its original
+// purpose survives same-workspace head appends; it is never canonical live DNA.
+export function readOwnedHistoricalWorkspaceStateSource(state,workspace,historyIndex,scope){
+ const record=state&&typeof state==='object'?histories.get(state):null;
+ if(!record||record.released||record.state!==state||record.workspace!==workspace||record.historyIndex!==historyIndex||record.scope!==scope||!record.current())return null;
+ state=null;workspace=null;
+ const current=()=>!record.released&&record.state!==null&&record.historyIndex===historyIndex&&record.current();
+ return freeze({origin:record.origin,kind:'historical-display-state',sourceQualified:false,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:current,async acquire({signal}={}){
+  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Historical display cancellation signal required.');if(signal?.aborted||!current())throw abort();record.references++;let ticket,pin;
+  try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(signal?.aborted||!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});return releasablePayloadHandle({state:record.state},{workspaceId:record.workspace.id,historyIndex,counts:record.counts,retirementSignal:record.controller.signal},current,()=>{pin.release();record.drop();});}catch(error){pin?.release();record.drop();throw error;}finally{finish(ticket);}
+ }});
+}
+

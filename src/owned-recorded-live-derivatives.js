@@ -1,3 +1,4 @@
+import {readOwnedRecordedDisplayState} from './owned-recorded-display-state.js';
 import {readOwnedRecordedSessionRun} from './owned-recorded-run-session.js';
 import {readOwnedCanonicalWorkspaceStateSource} from './owned-workspace-publication.js';
 import {refineRunConstructionCounts} from './run-construction-bounds.js';
@@ -30,10 +31,14 @@ function budget(record,state,manifest,result){
 }
 /** Canonical state producer only; no browsing/history projection or UI
  * activation. The caller releases after its actual consumer cleanup ACK. */
-export async function prepareOwnedRecordedLiveDerivatives(value,workspace,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048,browsing=false}={}){
+export function prepareOwnedRecordedLiveDerivatives(value,workspace,options={}){return prepare(value,workspace,options,readOwnedCanonicalWorkspaceStateSource);}
+// The opaque display purpose comes only from original typed replay/canonical
+// projection constructors. It cannot promote projected reference or history DNA.
+export function prepareOwnedRecordedDisplayDerivatives(value,display,options={}){return prepare(value,display,options,readOwnedRecordedDisplayState);}
+async function prepare(value,workspace,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048,browsing=false}={},readStateSource){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Canonical derivative owner required.');
  if(browsing!==false)throw unavailable();
- let recorded=readOwnedRecordedSessionRun(value,scope),canonical=readOwnedCanonicalWorkspaceStateSource(workspace,scope);value=null;workspace=null;
+ let recorded=readOwnedRecordedSessionRun(value,scope),canonical=readStateSource(workspace,scope);value=null;workspace=null;
  if(!recorded||!canonical){recorded=null;canonical=null;throw unavailable();}
  const origin=canonical.origin,sourceQualified=canonical.sourceQualified,controller=new AbortController();
  let source=null,live=null,ticket=null,pin=null,layers=null,proposal=null,work=null,strict=canonical.isCurrent,headSignal=canonical.retirementSignal,transferred=false;
@@ -48,12 +53,12 @@ export async function prepareOwnedRecordedLiveDerivatives(value,workspace,{scope
   recorded=null;canonical=null;const settled=await Promise.allSettled(captures);source=settled[0].status==='fulfilled'?settled[0].value:null;live=settled[1].status==='fulfilled'?settled[1].value:null;
   const failed=settled.find(item=>item.status==='rejected');if(failed)throw failed.reason;
   source.retirementSignal.addEventListener('abort',stop,{once:true});live.retirementSignal.addEventListener('abort',stop,{once:true});check();
-  if(source.workspaceId!==live.workspace.id)throw unavailable();
-  const stateCounts=await refineRunConstructionCounts(live.workspace.state,live.counts,{ledger:scope.ledger,signal:controller.signal,isCurrent:current,schedule,workQuantum});check();
+  if(source.workspaceId!==(live.workspaceId??live.workspace?.id))throw unavailable();
+  const stateCounts=await refineRunConstructionCounts((live.state??live.workspace?.state),live.counts,{ledger:scope.ledger,signal:controller.signal,isCurrent:current,schedule,workQuantum});check();
   const cost=budget(source.counts,stateCounts,source.manifest,source.result);ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});await wait(ticket.ready,controller.signal);check();
-  work=resultLayersWork({manifest:source.manifest,result:source.result},live.workspace.state,createProjectionWorkScope({workQuantum,isCurrent:current}));
+  work=resultLayersWork({manifest:source.manifest,result:source.result},(live.state??live.workspace?.state),createProjectionWorkScope({workQuantum,isCurrent:current}));
   for(;;){check();const next=work.next();if(next.done){layers=next.value;work=null;break;}await wait(schedule(next.value),controller.signal);}
-  check();proposal=prepareSequenceProposal(source.manifest,source.result,live.workspace.state);check();
+  check();proposal=prepareSequenceProposal(source.manifest,source.result,(live.state??live.workspace?.state));check();
   // Only new derivative wrappers are frozen. Immutable source aliases already
   // belong to the held parents and are never copied or recursively re-frozen.
   let pending=[layers,proposal];const freezeControl=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const objectMarker=freezeControl.step('canonical-derivative-freeze');if(objectMarker)await wait(schedule(objectMarker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const marker=freezeControl.step('canonical-derivative-freeze');if(marker)await wait(schedule(marker),controller.signal);}freeze(item);}}finally{pending=null;}
