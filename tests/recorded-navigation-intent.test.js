@@ -10,6 +10,22 @@ import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-jso
 import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
 import {prepareOwnedSavedRunSession,readOwnedRecordedSessionRun} from '../src/owned-recorded-run-session.js';
 import {prepareOwnedRecordedRunDerivatives,prepareOwnedRecordedRunExport} from '../src/owned-recorded-run-derivatives.js';
+
+test('typed navigation mints exact frozen wrapper membership before both original setters',()=>fixture(async f=>{
+ const {createWorkspaceNavigation,readOwnedOriginalNavigationPublication:read}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js');
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),n=await navigation(f),seen=[];
+ n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
+ for(const [setter,kind] of [['setNavigationPreview','preview'],['setLocalBrowse','local']])n.input[setter]=wrapper=>{
+  n.calls.push([setter,wrapper]);if(!wrapper)return;
+  const entry=read(wrapper,f.scope);assert.equal(entry.kind,kind);assert.equal(entry.receipt,wrapper.recordedDisplayReceipt);assert.equal(Object.isFrozen(wrapper),true);
+  assert.equal(read({...wrapper},f.scope),null);assert.equal(read(wrapper,{...f.scope}),null);
+  let traps=0;assert.equal(read(new Proxy(wrapper,{get(){traps++;throw Error('untrusted wrapper');},ownKeys(){traps++;throw Error('untrusted wrapper');}}),f.scope),null);assert.equal(traps,0);
+  if(kind==='preview'){assert.equal(wrapper.state.sequence,f.work.state.sequence);assert.equal(receiver.read(entry.receipt).sequence,'','raw preview state remains distinct from reference projection');}
+  seen.push(kind);
+ };
+ try{await createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20});assert.deepEqual(seen,['preview','local']);}
+ finally{retireReceiver(receiver,f);}
+}));
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run,{research=false,codon=false,privateState=false,longId=0,livePadding=0,assembly=false,featureCount=25,unknownView=false,viewer=false}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),previous=globalThis.fetch;let cap,session;
