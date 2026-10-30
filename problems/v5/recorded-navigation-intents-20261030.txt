@@ -1,0 +1,15 @@
+Recorded original navigation intent producer - 2026-10-30
+Worktree D:/BioLens-Verification-Archive/worktrees/v5-recorded-navigation-intent-20261030
+Base5ab2621c; chronological source4963f7e4 ->43053088.
+
+Actual native source fixture obtains full body through original API/headercensus/owner accept. Actual createWorkspaceNavigation methods create pending controller intents. No DTO certificate, fake server response token, route event ID or retry invented.
+RED:4FAIL0PASS2588.2908ms missing new owned-navigation-display-intent module (cold initialprocess longer than expected, retained observation not performance proof).
+Initial GREEN4PASS223.5366ms, before read-display fallback added. Fallback was explicitly UNRUN during full150/151; no verification claimed then.
+Final full leaf14PASS345.085ms after all source changes, including actual fallback membership/child acquisition.
+Adjacent original cohort command:
+node --test tests/recorded-navigation-intent.test.js tests/workspace-navigation-factory.test.js tests/workspace-navigation-lifecycles.test.js tests/pending-navigation-replay-ownership.test.js tests/chromosome-navigation-error-lifetime.test.js
+47PASS0FAIL0SKIP0CANCEL0TODO599.7996ms.
+
+Cases: original effective payload/state parity with zero POST/UI/generation sideeffects; original frameGene literal; blocked actual sameevent requests latest-wins; ordinary navigation action intact and oldnonce retired; pending membership unavailable until actualowner+1; returned/DTO tokens cannot mint originalrequest; child physical body acrossroot/logout/dispose untilcleanupzero; fake caller loadref cannot advance actualowner; actualgeneration ABA irreversible; actualPRIVATE parent remainsprivate; originalunknownview arrays retainidentity; queuedactor disposal retains/refunds physicalparent; ordinary arbitrary viewPatch fullmetadata delegate intact; observedactor/history/session ABA cannot revive; original reducer/reference-filter runs after actual transient admission.
+
+No App/React publication, real navigation POST, native browser rendering, full heap/GC/GPU proof, all rawmetadata source closure or final V5 completion. Original supported paths must receive proper typedproducer/handoff before eventualactivation; ordinary paths are preserved, not declared permanently unsupported. Proposal127 additive navigation section retains all originalgates.
