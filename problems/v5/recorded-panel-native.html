@@ -6,10 +6,10 @@
 <script type="module">
 import {mountOwnedRecordedPanelFixture} from '/e2e/fixtures/owned-recorded-panel-native-bootstrap.jsx';
 const query=new URLSearchParams(location.search),panel=query.get('panel'),workspaceId=query.get('workspaceId');
-try{
+(async()=>{try{
  if(!['optimization','research'].includes(panel)||!workspaceId)throw Error('An original panel and actual workspace are required.');
  await mountOwnedRecordedPanelFixture({element:document.getElementById('recorded-panel-root'),panel,workspaceId});
-}catch(error){const target=document.getElementById('fixture-error');target.setAttribute('role','alert');target.textContent=error?.message||String(error);}
+}catch(error){const target=document.getElementById('fixture-error');target.setAttribute('role','alert');target.textContent=error?.message||String(error);}})();
 </script>
 </body>
 </html>
