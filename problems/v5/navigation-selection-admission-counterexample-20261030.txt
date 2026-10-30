@@ -1,0 +1,58 @@
+Actual new counterexample, source d9d40800. Append this exact case temporarily to tests/recorded-navigation-intent.test.js and run node --test --test-name-pattern="AUDIT same-event newer selection" tests/recorded-navigation-intent.test.js. Original acceptance cases remain unchanged. Optional callback is not installed in App.
+
+// AUDIT ONLY: this new counterexample is not an acceptance oracle or a skipped
+// original case. It compares original synchronous vs optional funded framing.
+test('AUDIT same-event newer selection survives frame admission exactly as original',()=>controllerFixture(async f=>{
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),{captureWorkingTarget}=await import('../shared/working-target.js'),{browsingState}=await import('../shared/browsing.js'),{createSelectionIntent}=await import('../shared/selection-intent.js');
+ for(const installed of [false,true]){const n=await navigation(f),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),intent=createSelectionIntent();let selected={kind:'Selection',start:102,end:104};const newer={kind:'Newer ordinary selection',id:'B'};n.input.state=browsingState({...f.workRef.current.state,browseLocation:{genome:'hg38',chrom:'chr2',start:0,end:20}});n.input.workingTargets.current.set(f.work.id,captureWorkingTarget(f.workRef.current,'u',selected,{start:2,end:4}));n.input.setSelected=intent.wrapWithReceipt(value=>{selected=value;});n.input.setRange=intent.wrap(()=>{});if(installed)n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
+ try{const pending=createWorkspaceNavigation(n.input).frameWorkingDNA({center:104,span:72});n.input.setSelected(newer);await pending;assert.equal(selected,newer,installed?'funded async admission overwrote the newer selection':'original synchronous behavior');}finally{receiver.retire();}}
+}));
+
+ACTUAL TERMINAL OUTPUT
+TAP version 13
+# Subtest: AUDIT same-event newer selection survives frame admission exactly as original
+not ok 1 - AUDIT same-event newer selection survives frame admission exactly as original
+  ---
+  duration_ms: 39.8796
+  type: 'test'
+  location: 'D:\\BioLens-Verification-Archive\\worktrees\\v5-navigation-handoff-current-20261030\\tests\\recorded-navigation-intent.test.js:267:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    funded async admission overwrote the newer selection
+    + actual - expected
+    
+      {
+    +   end: 104,
+    +   kind: 'Selection',
+    +   start: 102
+    -   id: 'B',
+    -   kind: 'Newer ordinary selection'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    kind: 'Newer ordinary selection'
+    id: 'B'
+  actual:
+    kind: 'Selection'
+    start: 102
+    end: 104
+  operator: 'strictEqual'
+  stack: |-
+    file:///D:/BioLens-Verification-Archive/worktrees/v5-navigation-handoff-current-20261030/tests/recorded-navigation-intent.test.js:270:141
+    async controllerFixture (file:///D:/BioLens-Verification-Archive/worktrees/v5-navigation-handoff-current-20261030/tests/recorded-navigation-intent.test.js:81:1866)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 278.4426
+
+EXIT 1
