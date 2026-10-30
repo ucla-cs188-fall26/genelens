@@ -190,3 +190,5 @@
 .exact-tools .highlight-placement-choice { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0; padding:6px; min-width:0; border:1px solid var(--panel-border); }
 .exact-tools .highlight-placement-choice button { flex:1 1 110px; min-height:44px; white-space:normal; }
 .exact-tools .highlight-placement-choice button[aria-pressed="true"] { outline:2px solid #66dfb1; outline-offset:-2px; }
+
+.studio-app .automatic-analysis .automatic-motif-results-jump { min-width:44px; min-height:44px; }
