@@ -5,6 +5,7 @@ import {originalReadScenePan} from './helpers/scene-pan-original.js';
 import {candidateReadScenePan} from './helpers/scene-pan-numeric-candidate.js';
 const rectangle={left:17,top:31,width:1170,height:730},from={x:320,y:280},to={x:392,y:324};
 function camera(type,variant){const c=type==='perspective'?new PerspectiveCamera(47,1.6,.07,1400):new OrthographicCamera(-13,11,8,-10,.07,1400);c.position.set(3,4,24);c.lookAt(new Vector3(1,.5,0));
+ if(variant==='flags-mutated'){c.isPerspectiveCamera=type!=='perspective';c.isOrthographicCamera=type!=='orthographic';}
  if(variant==='up-roll'){c.up.set(.2,.8,.6);c.rotation.set(.3,-.2,.7,'YXZ');}
  if(variant==='parent'){const parent=new Object3D();parent.position.set(8,-3,2);parent.rotation.set(.3,.2,-.4);parent.scale.set(1.3,.8,2);parent.add(c);parent.updateMatrixWorld(true);}
  if(variant==='scale')c.scale.set(-1.2,.7,1.8);
@@ -18,10 +19,17 @@ function camera(type,variant){const c=type==='perspective'?new PerspectiveCamera
  if(variant==='stale-projection'){c.zoom=3.9;c.near=.21;c.far=1900;c.projectionMatrix.elements[8]+=.11;}
  return c;
 }
-const variants=['plain','up-roll','parent','scale','zero-scale','zoom-offset','matrix-auto-off','world-auto-off','both-auto-off','custom-projection','stale-projection'];
+const variants=['plain','up-roll','parent','scale','zero-scale','zoom-offset','matrix-auto-off','world-auto-off','both-auto-off','custom-projection','stale-projection','flags-mutated'];
 for(const type of ['perspective','orthographic'])for(const variant of variants)test(`original exact pan parity ${type} ${variant}`,()=>{
  const view={center:150,span:320,camera:{position:[2,4,21],target:[1,-2,0]},unknown:{whole:['X'.repeat(5001),null,{preserved:true}]},duplicates:[2,2,1]},options={view,strand:'-',level:'sequence',target:[4,2,0],cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};
  const expected=originalReadScenePan(camera(type,variant),rectangle,from,to,options),actual=candidateReadScenePan(camera(type,variant),rectangle,from,to,options);assert.deepEqual(actual,expected);if(actual){assert.equal(actual.view.unknown,view.unknown);assert.equal(actual.view.duplicates,view.duplicates);}
 });
 for(const override of [undefined,{position:[1,2],target:[0,0,0]},{position:[1,2,NaN],target:[0,0,0]}])test('omitted/invalid override retains original direct-camera behavior '+String(override?.position),()=>{const options={view:{center:150,span:320,unknown:{all:['KEEP',null]}},level:'chromosome',target:[0,0,0],cameraOverride:override};assert.deepEqual(candidateReadScenePan(camera('perspective','parent'),rectangle,from,to,options),originalReadScenePan(camera('perspective','parent'),rectangle,from,to,options));});
 for(const type of ['perspective','orthographic'])test('irrelevant clone metadata failure correction '+type,()=>{const clean=camera(type,'parent'),source=camera(type,'parent'),cycle={};cycle.self=cycle;source.userData=cycle;const child=new Object3D();child.clone=()=>{throw Error('irrelevant child clone');};source.add(child);const options={view:{center:150,span:320,unknown:{whole:['KEEP',null]}},target:[0,0,0],cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};assert.throws(()=>originalReadScenePan(source,rectangle,from,to,options),/circular|cyclic/i);const actual=candidateReadScenePan(source,rectangle,from,to,options);assert.deepEqual(actual,originalReadScenePan(clean,rectangle,from,to,options));assert.equal(actual.view.unknown,options.view.unknown);});
+
+
+test('custom constructor clone behavior remains the unchanged original fallback',()=>{
+ class CustomCamera extends PerspectiveCamera{getWorldDirection(target){return super.getWorldDirection(target).applyAxisAngle(new Vector3(0,1,0),.1);}}
+ const setup=()=>{const c=new CustomCamera(47,1.6,.07,1400);c.position.set(3,4,24);c.lookAt(new Vector3(1,.5,0));c.updateMatrixWorld(true);return c;},options={view:{center:150,span:320,unknown:{full:['KEEP',null]}},cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};assert.deepEqual(candidateReadScenePan(setup(),rectangle,from,to,options),originalReadScenePan(setup(),rectangle,from,to,options));
+});
+test('an original custom clone method remains the unchanged fallback',()=>{const setup=()=>{const c=camera('perspective','plain');c.clone=function(){const copy=PerspectiveCamera.prototype.clone.call(this);copy.projectionMatrixInverse.elements[0]*=1.15;return copy;};return c;},options={view:{center:150,span:320},cameraOverride:{position:[4,-2,27],target:[.5,1.3,-1]}};assert.deepEqual(candidateReadScenePan(setup(),rectangle,from,to,options),originalReadScenePan(setup(),rectangle,from,to,options));});
