@@ -1,0 +1,38 @@
+CLASSIC UI AND AUTOMATIC MOTIFS: CURRENT BROWSER CHECK
+
+Primary source: c7d033ff on v5; production build application source d5ee4a84.
+The three preexisting modified problems/v4 verification scripts remain untouched.
+This is not a pristine-checkout or whole-V5 completion claim.
+
+Latest user override preserves the classic Studio / Immersive composition and
+loading/small fixes; larger UI replacement must not supersede that instruction.
+Both layout buttons are present in the rendered screenshots personally inspected
+by root. No product source was changed for this verification.
+
+Original e2e/v5-automatic-motif-resume.spec.js ran with the actual automatic
+analysis Worker, production server, native D3D11 GPU and isolated synthetic data.
+Terminal exit 0: 2 passed, 0 unexpected/flaky/skipped, 16726.107 ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-classic-motif-user-check-20261030
+
+The original cases verify default motifs enabled/unpaused, explicit custom-DNA
+collection setup, real EcoRI result, pause/reload/resume and layer off/on recovery,
+unchanged DNA, and no scientific training/run submissions. A compatible collection
+must be selected for custom DNA; the software must not infer a biological model.
+These tests establish that lifecycle, not all motif models, scientific validity,
+all-source ownership, device/accessibility coverage or whole-feature acceptance.
+
+Larger scene integration remains ONLY in the isolated root review worktree:
+D:/BioLens-Verification-Archive/worktrees/v5-root-main-cutover-review-20261030
+HEAD 9fbc99b6. Original prerequisite packet composed with current root auth pricing
+and continuation fixes; conflicts resolved preserving the two separate prepaid
+16-alias auth controls. Focused original source cohort: 83 passed, 0 failed,
+1242.2271 ms, terminal exit 0. Log:
+D:/BioLens-Verification-Archive/audits/v5-root-isolated-core-composition-20261030-a.log
+
+DO NOT ACTIVATE: reviewer identified a new physical retention interval for foreign
+reference/automatic/evidence/legacy analysis graphs when an entire old Scene element
+is retained during preparation. Base-body/resume-family receipts do not cover those
+graphs. Existing top-of-viewport preparation overlays also remain unacceptable under
+the latest UI override. Pending isolated status-bridge work is not merged or ready.
+Focused passing tests do not discharge these missing obligations. No candidate
+production build/native activation or full-suite completion is claimed.
