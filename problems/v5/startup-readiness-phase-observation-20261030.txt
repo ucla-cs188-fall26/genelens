@@ -49,3 +49,25 @@ full runner's real TEMP/TMP and load, preserving their own original readiness
 loops. Those future traces, not the isolated profile, can localize a reproduced
 under-contention interval. IO/Git/module loading/parent scheduling/port behavior
 and the past failure causes remain unproven; no deadline or lineage change.
+
+Second original default full and optional original-fixture hook
+Full173 at unchanged application source:8139PASS1FAIL/8140registered,
+159223.4696ms. Demo passes there; evidence-routes.test.js instead fails its
+original 'server starts' readiness assertion after6007.658ms with child alive.
+Evidence retains80x50ms health polls, AbortSignal.timeout(300),20s test timeout.
+Neither default full passes. The changed failing fixture does not establish
+ESM/lineage/Git/IO/scheduler/port causation or fix the prior demo failure.
+
+Optional test-only packet362f3a67->07889260 adds a common bounded phase hook
+allowlisted to fixture IDs demo/evidence. BIOLENS_STARTUP_FIXTURE_OBSERVATION=1
+instruments ONLY those existing child spawn environments with startup1+existing
+preload; no global NODE_OPTIONS, extra sibling server or app-source change.
+Default OFF preserves original child argv/environment, stdio/readiness and
+semantic assertions, with no observer clock reads or listeners. On mode emits
+safe fixture ID/phase/time diagnostics, not raw child stderr/body/paths/userdata.
+Existing poll counts/delays/request and test timeouts are unchanged independently
+for each fixture. Five pure-helper tests PASS226.0378ms (no server/Python/browser):
+disabled/no-clock/no-listener/env identity; child-only preload; bounded allowlist
+parse/privacy/listener cleanup; fault-safe clocks/sink; unknown fixture denial.
+Actual original fixtures OFF/ON and under full contention remain UNRUN for this
+hook at this receipt. No new specification version or cause/acceptance claim.
