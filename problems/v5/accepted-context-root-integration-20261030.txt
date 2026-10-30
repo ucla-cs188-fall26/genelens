@@ -1,0 +1,22 @@
+Private presentation accept boundary, root2026-10-30
+
+Bounded donor d6ddeb8d integrated94f4bed0 independently of unactivated typed
+resume/receiver donors. Actual Main adds existing setUnresolvedResume to original
+transport arguments inbd45b748; no renderer/chrome/layout change. Reviewed only
+that one-argument Appdiff before changing lifecycle pin to27fd0e0d5bb7049aa50fefb49cbb6166491482a3.
+
+Capture genuine old Native/PRIVATE/current-navigation support before publication
+retires it. Only successful genuine new publication with denied old support
+resets same-ID actor/session view/range/selected/unresolved/local-follow state.
+Ordinary supported refresh preserves its private presentation. Cross-workspace
+accept now also resets inherited range/unresolved targets. This does not grant
+authority from caller DTOs, disable the original writer, or activate full source
+and writer funding. Original action/cancellation/outcome suffix remains unchanged.
+
+Actual controller/transport/native-header decoder with synthetic Response
+RED2PASS3FAIL248.9571ms ->5PASS211.0284ms. Root selected5-file cohort33PASS
+2863.4422ms: five accept cases, original18exactVIEW outcome negatives/positives,
+actualCanvas lifecycle6, queued inspection2 and replay/error2. No browser proof
+for this new transport/Main build is claimed at this checkpoint. Tissue native
+matchingba089477 predates it; defaultfull174 also predates it. Typed resume
+baseline/full writer, actual Main/Scene receiver and all-original gates remain.

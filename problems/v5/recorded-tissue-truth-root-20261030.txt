@@ -1,0 +1,32 @@
+Accepted recorded tissue probability truth, root2026-10-30
+
+Reviewed original import/full-panel authorc0b9baf2 and minimal ResearchPanel
+69396517 integrated7c7c6a03/f9b7cea5. Actual accepted imported null,string,
+boolean,object,out-of-range values previously produced quantitative claims;
+whole unsupported shapes also produced missing/index-based previews. Authentic
+mountedRED3PASS12FAIL1174.3637ms; author adjacent35PASS1099.4503ms.
+
+Only finite numeric[0,1] entries now get a probability/bar. Unsupported entries
+say Detection probability unavailable; unsupported whole per_gene fields show
+explicit preview unavailable. Absent fields remain absent. Original Full run
+output, input, manifest, unknown JSON and downloads are unchanged. No canonical
+model/scientific algorithm/default was changed. Root reviewed exact5line JSX
+diff and updated sole disclosure source pin to5646191cdad50b5b7a5596830e02f891d4e06b43.
+Root selected actual import/disclosure/research-output26PASS1107.8009ms.
+
+Root native author6d43ccf1 uses genuine saved research events, same current panel,
+six invalid and three valid original values, both layouts. Matching build94972
+ba089477PASS30.20s; entry3117.91kB/lazyScene444.83kB. Native57135terminalexit0:
+2PASS13793.001ms,0skip/unexpected/flaky. Exact source/view save precedes baseline;
+invalid rows have no quantitative bars; valid0/.5/1 retain widths and percentages;
+Full JSON and exact original manifest/input/result export pass. Current partial
+draft Return, same connectedCanvas, exact state/events/revision, zero scientific
+POSTs and zero computation runs all pass. Root personally opened BOTH actual
+recorded-tissue-values.png images; independent reviewer did likewise. Classic
+Studio/Immersive and 3D remain. Whole invalid shapes have mounted proof only;
+no nativeRED or whole-goal completion is invented.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-recorded-tissue-native-20261030-a/
+{report.json,test-results}. Full174 predates this source and later transport fix.
+Subsequent94f4bed0/bd45b748 transport/Main argument changes are outside this
+matching native build. Their own verification and all originalV5 gates remain.
