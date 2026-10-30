@@ -146,3 +146,17 @@ test('private current body row remains exact and funded after native navigation 
  root.release();f.session.release();f.authRef.current={phase:'guest',userId:null};f.owner.retire();f.governor.dispose();assert.equal(child.isCurrent(),false);assert.equal(child.row,row);assert.ok(f.governor.diagnostics().used.retainedBytes>0);child.release();assert.equal(child.row,null);assert.equal(child.result,null);assert.equal(child.manifest,null);child=null;assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{child?.release();root.release();}
 }));
+
+test('owned location survives preview cleanup while final display uses exact current ACK body',()=>fixture(async f=>{
+ const {prepareOwnedNavigationLocation,readOwnedNavigationLocation}=await import('../src/owned-navigation-display-intent.js'),{prepareOwnedCurrentNavigationDisplayState}=await import('../src/owned-recorded-display-state.js'),{browsingState}=await import('../shared/browsing.js'),{controller}=await navigation(f),root=await controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20});let location,display;
+ try{f.loadRef.current=1;assert.equal(root.activate(1),true);location=await prepareOwnedNavigationLocation(root.value,{scope:f.scope});const expectedLocation=root.previewState.browseLocation;root.release();assert.equal(readOwnedNavigationLocation({...location.value},f.scope),null);assert.equal(readOwnedNavigationLocation(location.value,{...f.scope}),null);
+ const next=await appendNativeAnnotationHead(f);display=await prepareOwnedCurrentNavigationDisplayState(next,location.value,{scope:f.scope,isCurrent:()=>true,schedule:()=>Promise.resolve()});assert.deepEqual(display.state,browsingState({...next.state,browseLocation:expectedLocation}));assert.deepEqual(display.state.headOnly,{unknown:['NEW HEAD']});assert.equal(display.sourceQualified,false);assert.equal(location.isCurrent(),true);
+ f.loadRef.current++;assert.equal(display.isCurrent(),false);assert.equal(location.isCurrent(),true);assert.ok(display.state.headOnly);display.release();display=null;
+ }finally{display?.release();location?.release();root.release();}
+}));
+
+test('private current body display and location stay physical until independent child cleanup',()=>fixture(async f=>{
+ const {prepareOwnedNavigationLocation}=await import('../src/owned-navigation-display-intent.js'),{prepareOwnedCurrentNavigationDisplayState,readOwnedRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{controller}=await navigation(f),root=await controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20});let location,display,child;
+ try{f.loadRef.current=1;assert.equal(root.activate(1),true);location=await prepareOwnedNavigationLocation(root.value,{scope:f.scope});root.release();display=await prepareOwnedCurrentNavigationDisplayState(f.work,location.value,{scope:f.scope,isCurrent:()=>true,schedule:()=>Promise.resolve()});child=await readOwnedRecordedDisplayState(display.value,f.scope).acquire();assert.equal(child.state,display.state);assert.equal(display.origin,'PRIVATE-CURRENT-WORKSPACE-STATE');display.release();location.release();f.session.release();f.owner.retire();f.governor.dispose();assert.equal(child.isCurrent(),false);assert.equal(child.state.browseLocation.chrom,'chr2');assert.ok(f.governor.diagnostics().used.retainedBytes>0);child.release();assert.equal(child.state,null);child=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{child?.release();display?.release();location?.release();root.release();}
+}));

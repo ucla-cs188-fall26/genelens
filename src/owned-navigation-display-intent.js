@@ -4,8 +4,8 @@ import {browsingState} from '../shared/browsing.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
-import {readOwnedWorkspaceNavigationContinuation} from './owned-workspace-publication.js';
-const intents=new WeakMap(),freeze=Object.freeze;
+import {readOwnedWorkspaceNavigationContinuation,readOwnedNavigationActorPurpose} from './owned-workspace-publication.js';
+const intents=new WeakMap(),locations=new WeakMap(),freeze=Object.freeze;
 const abort=()=>new DOMException('Original navigation display retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Actual original navigation controller intent required.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Navigation display accounting exceeds capacity.'),{name:'ResourceLimitError'});return value;};
@@ -39,8 +39,8 @@ export async function prepareOwnedNavigationDisplayIntent(value,{scope,signal,sc
   let pending=[state,previewState,payload];const control=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const marker=control.step('navigation-display-freeze');if(marker)await wait(schedule(marker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const next=control.step('navigation-display-freeze');if(next)await wait(schedule(next),controller.signal);}freeze(item);}}finally{pending=null;}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
   const bounds=freeze({...counts,bytes:integer(counts.bytes+16*N+16384),objects:integer(counts.objects+16),arrays:integer(counts.arrays+16),scalars:integer(counts.scalars+128),stringUnits:integer(counts.stringUnits+4*N+2048),totalOwnKeys:integer(counts.totalOwnKeys+256),totalOwnKeyUnits:integer(counts.totalOwnKeyUnits+2048),maxOwnStringKeys:integer(counts.maxOwnStringKeys+128),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2048),maxDepth:integer(counts.maxDepth+4)}),token=freeze({});
-  const record={scope,kind,origin,parentOrigin,workspaceId,counts:bounds,controller,current,get source(){return source;},get state(){return state;},get active(){return active;},references:1,rootReleased:false,drop(){if(--record.references)return;intents.delete(token);cleanup();}};intents.set(token,record);let released=false;
-  const output=freeze({value:token,kind,origin,parentOrigin,sourceQualified:false,generation,nextGeneration,get payload(){return released?null:payload;},get state(){return released?null:state;},get previewState(){return released?null:previewState;},retire:stop,retirementSignal:controller.signal,isPrepared:()=>!released&&!active&&current(),isCurrent:()=>!released&&active&&current(),activate(actualGeneration){if(released||active||controller.signal.aborted||actualGeneration!==nextGeneration)return false;let ready=false;try{ready=ownerCurrent()&&source?.isCurrent()===true&&generationCurrent(nextGeneration)&&ownerCurrent();}catch{}if(!ready)return false;if(!commitIntent(token)){stop();return false;}intentSignal?.removeEventListener('abort',stop);intentSignal=null;ownerCurrent=null;commitIntent=null;active=true;return current();},release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
+  const record={scope,kind,origin,parentOrigin,workspaceId,counts:bounds,controller,current,get source(){return source;},get state(){return state;},get location(){return previewState?.browseLocation;},get active(){return active;},references:1,rootReleased:false,drop(){if(--record.references)return;intents.delete(token);cleanup();}};intents.set(token,record);let released=false;
+  const output=freeze({value:token,scope,kind,origin,parentOrigin,sourceQualified:false,generation,nextGeneration,get payload(){return released?null:payload;},get state(){return released?null:state;},get previewState(){return released?null:previewState;},retire:stop,retirementSignal:controller.signal,isPrepared:()=>!released&&!active&&current(),isCurrent:()=>!released&&active&&current(),activate(actualGeneration){if(released||active||controller.signal.aborted||actualGeneration!==nextGeneration)return false;let ready=false;try{ready=ownerCurrent()&&source?.isCurrent()===true&&generationCurrent(nextGeneration)&&ownerCurrent();}catch{}if(!ready)return false;if(!commitIntent(token)){stop();return false;}intentSignal?.removeEventListener('abort',stop);intentSignal=null;ownerCurrent=null;commitIntent=null;active=true;return current();},release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
  }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }
 export function readOwnedNavigationDisplayIntent(value,scope){
@@ -58,4 +58,31 @@ function readDisplay(value,scope,prepared){
 export function readOwnedNavigationParent(value,workspace,scope){
  const record=value&&typeof value==='object'?intents.get(value):null;value=null;if(!record||record.scope!==scope||record.rootReleased||!record.active||!record.current())return null;
  return readOwnedWorkspaceNavigationContinuation(workspace,scope,record.source);
+}
+// Exact normalized location from the ORIGINAL browse reducer. Its independent
+// actor/workspace purpose survives later generations, as original localBrowse
+// intent does. It never certifies a captured whole state as the latest state.
+export async function prepareOwnedNavigationLocation(value,{scope,signal}={}){
+ const parent=value&&typeof value==='object'?intents.get(value):null;value=null;
+ if(!parent||parent.scope!==scope||parent.rootReleased||!parent.active||!parent.current())throw unavailable();
+ parent.references++;let ticket,pin,authority,input=null,location=null,transferred=false;
+ try{
+  input=parent.location;const N=integer((typeof input?.genome==='string'?input.genome.length:0)+(typeof input?.chrom==='string'?input.chrom.length:0)),envelope=estimateEvidenceEnvelope({intentUnits:N,aliasCount:8});
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,parent.controller.signal]):parent.controller.signal);
+  if(!parent.current()||signal?.aborted)throw abort();authority=readOwnedNavigationActorPurpose(scope,parent.workspaceId);if(!authority?.isCurrent())throw abort();
+  // Existing frozen four-field object, independently charged BEFORE its old
+  // containing family's debit can be released. No clone or dropped metadata.
+  location=input;pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});const token=freeze({}),controller=new AbortController();let released=false;
+  const current=()=>{if(controller.signal.aborted)return false;if(authority?.isCurrent()!==true)controller.abort();return !controller.signal.aborted;};
+  const counts=freeze({bytes:integer(6*N+256),objects:1,arrays:0,scalars:4,stringUnits:integer(N+19),totalOwnKeys:4,totalOwnKeyUnits:19,maxOwnStringKeys:4,maxOwnKeyUnits:19,maxDepth:1});
+  const record={scope,workspaceId:parent.workspaceId,controller,current,counts,references:1,get location(){return location;},drop(){if(--record.references)return;locations.delete(token);location=null;const heldPin=pin,heldAuthority=authority;pin=null;authority=null;heldPin.release();heldAuthority.release();}};locations.set(token,record);
+  const output=freeze({value:token,scope,workspaceId:record.workspaceId,get location(){return released?null:location;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;record.drop();}});transferred=true;return output;
+ }finally{input=null;if(!transferred){location=null;pin?.release();authority?.release();}parent.drop();finish(ticket);}
+}
+export function readOwnedNavigationLocation(value,scope){
+ const record=value&&typeof value==='object'?locations.get(value):null;value=null;if(!record||record.scope!==scope||!record.current())return null;
+ return freeze({counts:record.counts,workspaceId:record.workspaceId,retirementSignal:record.controller.signal,isCurrent:record.current,async acquire({signal}={}){
+  if(signal?.aborted||!record.current())throw abort();record.references++;let ticket,pin;
+  try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(!record.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});return releasablePayloadHandle({location:record.location},{workspaceId:record.workspaceId,counts:record.counts,retirementSignal:record.controller.signal},record.current,()=>{pin.release();record.drop();});}catch(error){pin?.release();record.drop();throw error;}finally{finish(ticket);}
+ }});
 }

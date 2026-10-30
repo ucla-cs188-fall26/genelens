@@ -1,11 +1,11 @@
-import {readOwnedCanonicalWorkspaceStateSource,workspaceSourceReservation} from './owned-workspace-publication.js';
+import {readOwnedCanonicalWorkspaceStateSource,readOwnedCurrentWorkspaceDisplaySource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {readOwnedHistoricalWorkspaceStateSource} from './owned-historical-workspace.js';
 import {browsingState} from '../shared/browsing.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
 import {resumePresentationPolicy,recoverResumeTarget} from '../shared/session-resume.js';
-import {readOwnedNavigationDisplayIntent} from './owned-navigation-display-intent.js';
+import {readOwnedNavigationDisplayIntent,readOwnedNavigationLocation} from './owned-navigation-display-intent.js';
 const displays=new WeakMap(),freeze=Object.freeze;
 const abort=()=>new DOMException('Recorded display state retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original typed recorded display state required.'),{name:'UnpreparableInputError'});
@@ -18,6 +18,14 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 export function prepareOwnedCanonicalRecordedDisplayState(workspace,options={}){
  const descriptor=readOwnedCanonicalWorkspaceStateSource(workspace,options.scope);workspace=null;
  return prepare(descriptor,options,false);
+}
+/** Current exact body plus an independently owned original normalized location.
+ * The location carries intent, while all other fields come from the actual
+ * current body; a captured old preview is never substituted for an ACK head. */
+export function prepareOwnedCurrentNavigationDisplayState(workspace,location,options={}){
+ const descriptor=readOwnedCurrentWorkspaceDisplaySource(workspace,options.scope),locationDescriptor=readOwnedNavigationLocation(location,options.scope);workspace=null;location=null;
+ if(!locationDescriptor)return Promise.reject(unavailable());
+ return prepare(descriptor,options,false,locationDescriptor);
 }
 /** Exact admitted replay, with original historical head-append lifetime. */
 export function prepareOwnedHistoricalRecordedDisplayState(state,workspace,historyIndex,options={}){
@@ -38,25 +46,27 @@ export function prepareOwnedResumeRecovery(workspace,options={}){
  const descriptor=readOwnedCanonicalWorkspaceStateSource(workspace,options.scope);workspace=null;
  return prepare(descriptor,options,'resume-recovery');
 }
-async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},historical){
+async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},historical,locationDescriptor=null){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact recorded display owner required.');
  if(!descriptor)throw unavailable();
  const recovery=historical==='resume-recovery',resume=historical==='resume'||recovery,isHistory=historical===true,parentOrigin=descriptor.origin,origin=resume?'RESUME-PRESENTATION':parentOrigin,kind=recovery?'resume-recovery':resume?'resume-browsing-display':isHistory?'historical-display':'canonical-browsing-display',sourceQualified=false,controller=new AbortController();
- let strict=descriptor.isCurrent,headSignal=descriptor.retirementSignal,source=null,state=null,ticket=null,pin=null,transferred=false,rawText=null,saved=null,resumePolicy=null,recovered=null,readStatus=null,restoredBrowse=false;
- const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal.aborted)stop();
- const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
+ let strict=descriptor.isCurrent,headSignal=descriptor.retirementSignal,source=null,locationSource=null,state=null,ticket=null,pin=null,transferred=false,rawText=null,saved=null,resumePolicy=null,recovered=null,readStatus=null,restoredBrowse=false;
+ const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal?.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal?.aborted)stop();
+ const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&(!locationDescriptor||locationSource?.isCurrent()===true)&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{descriptor=null;state=null;rawText=null;saved=null;resumePolicy=null;recovered=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const held=source,heldPin=pin;source=null;pin=null;held?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();held?.release();};
+ const cleanup=()=>{descriptor=null;state=null;rawText=null;saved=null;resumePolicy=null;recovered=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const held=source,heldLocation=locationSource,heldPin=pin;source=null;locationSource=null;locationDescriptor=null;pin=null;heldLocation?.release();held?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();held?.release();};
  try{
-  source=await descriptor.acquire({signal:controller.signal});descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
+  const bodyPending=descriptor.acquire({signal:controller.signal}),locationPending=locationDescriptor?.acquire({signal:controller.signal});
+  const acquired=await Promise.allSettled([bodyPending,locationPending]);source=acquired[0].status==='fulfilled'?acquired[0].value:null;locationSource=acquired[1].status==='fulfilled'?acquired[1].value:null;
+  const failed=acquired.find(item=>item.status==='rejected');if(failed)throw failed.reason;descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
   if(resume){try{const storage=globalThis.localStorage;rawText=storage.getItem(`biolens:resume:${scope.actorId}:${source.workspace.id}`);if(rawText!==null&&typeof rawText!=='string')throw TypeError('Native storage text required.');readStatus=rawText===null?'missing':'captured';}catch{rawText=null;readStatus='unavailable';}check();}
-  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=rawText?.length??0,original=recovery?workspaceSourceReservation(counts):null,retainedBytes=integer(256*K+8*U+256*N+8192+8*(original?.retained.retainedBytes??0)),retainedRows=integer(16*K+32*N+128+8*(original?.retained.rowSlots??0));
+  const counts=locationSource?freeze(Object.fromEntries(Object.entries(source.counts).map(([key,value])=>[key,key.startsWith('max')?Math.max(value,locationSource.counts[key]||0):integer(value+(locationSource.counts[key]||0))]))):source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=rawText?.length??0,original=recovery?workspaceSourceReservation(counts):null,retainedBytes=integer(256*K+8*U+256*N+8192+8*(original?.retained.retainedBytes??0)),retainedRows=integer(16*K+32*N+128+8*(original?.retained.rowSlots??0));
   // Original replay can hold old/new state plus recovery snapshots, annotation
   // clones and output wrappers. Hold full native construction backing for those
   // copies in addition to the complete raw local JSON bound, before any clone.
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+128*K+512*N+4096+12*(original?.reservation.transientBytes??0)),retainedBytes,rowSlots:integer(retainedRows+8*K+32*N+64+8*(original?.reservation.rowSlots??0)),keySlots:integer(K+N+64+8*(original?.reservation.keySlots??0))}});await wait(ticket.ready,controller.signal);check();
   if(resume){if(rawText!==null){try{saved=JSON.parse(rawText)??null;readStatus='ready';}catch{saved=null;readStatus='invalid';}}resumePolicy=saved?resumePresentationPolicy(saved,source.workspace,scope.actorId):null;check();if(recovery&&saved){recovered=recoverResumeTarget(saved,source.workspace);check();}restoredBrowse=!!(resumePolicy?.browse&&'browseLocation' in saved);state=browsingState(restoredBrowse?{...source.workspace.state,browseLocation:saved.browseLocation}:source.workspace.state);}
-  else state=isHistory?source.state:browsingState(source.workspace.state);check();
+  else state=isHistory?source.state:browsingState(locationSource?{...source.workspace.state,browseLocation:locationSource.location}:source.workspace.state);check();
   // Preserve all original fields and arrays. Freeze only new projection nodes;
   // native/replay aliases already belong to the physically held source.
   let pending=[state,saved,resumePolicy,recovered];const control=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const marker=control.step('recorded-display-freeze');if(marker)await wait(schedule(marker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const next=control.step('recorded-display-freeze');if(next)await wait(schedule(next),controller.signal);}freeze(item);}}finally{pending=null;}

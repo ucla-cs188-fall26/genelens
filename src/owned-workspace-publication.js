@@ -514,6 +514,14 @@ export function readOwnedCurrentNavigationBodySource(workspace,scope){
  const generationCurrent=expected=>{try{return Number.isSafeInteger(expected)&&owner.authCurrent()&&owner.loadRef.current===expected&&owner.workRef.current?.id===workspaceId&&workspaceHasMember(owner.workRef.current,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.loadRef.current===expected;}catch{return false;}};
  return freeze({origin:'PRIVATE-CURRENT-NAVIGATION-PARENT',sourceQualified:false,counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire(options){if(!generationCurrent(generation)||!privateCurrentNavigationBody(record))return Promise.reject(abort());return acquireOriginalRunPurpose(record,options,false,null,true);}});
 }
+// Strict display projection of the actual current client body. Its PRIVATE
+// branch never renews a retired native publication certificate.
+export function readOwnedCurrentWorkspaceDisplaySource(workspace,scope){
+ const native=readOwnedCanonicalWorkspaceStateSource(workspace,scope);if(native)return native;
+ const source=readOwnedCurrentNavigationBodySource(workspace,scope),record=sources.get(workspace);workspace=null;if(!source||!record)return null;
+ const current=()=>privateCurrentNavigationBody(record)&&record.owner.loadRef.current===source.generation;
+ return freeze({origin:'PRIVATE-CURRENT-WORKSPACE-STATE',sourceQualified:false,counts:source.counts,isCurrent:current,acquire:source.acquire});
+}
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
 // actual owner refs and publication retirement detect workspace/actor ABA;
@@ -522,7 +530,17 @@ export function readOwnedPrivateRunConsumerOwner(scope,workspaceId){
  const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
  if(!owner||owner.scope!==scope||typeof workspaceId!=='string')return null;
  {const record=owner.current;if(!record||record.workspace?.id!==workspaceId||!(recordCurrent(record)||privateWorkingRecordCurrent(record)))return null;}
- const controller=new AbortController();let released=false;const stop=()=>controller.abort(),purpose={workspaceId,stop};owner.runPurposes.add(purpose);
+ return privateActorWorkspacePurpose(owner,workspaceId);
+}
+// Permission only, called after the navigation metadata control grant. No body
+// or scientific source is registered by this actor/workspace purpose.
+export function readOwnedNavigationActorPurpose(scope,workspaceId){
+ const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
+ if(!owner||owner.scope!==scope||owner.current?.workspace?.id!==workspaceId||!privateCurrentNavigationBody(owner.current))return null;
+ return privateActorWorkspacePurpose(owner,workspaceId);
+}
+function privateActorWorkspacePurpose(owner,workspaceId){
+ const scope=owner.scope,controller=new AbortController();let released=false;const stop=()=>controller.abort(),purpose={workspaceId,stop};owner.runPurposes.add(purpose);
  const current=()=>{if(released||controller.signal.aborted)return false;let ready=false;try{const work=owner.workRef.current;ready=owner.authCurrent()&&work?.id===workspaceId&&workspaceHasMember(work,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.workRef.current?.id===workspaceId;}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
  return freeze({retirementSignal:controller.signal,isCurrent:current,release(){if(released)return;released=true;controller.abort();owner.runPurposes.delete(purpose);}});
 }
