@@ -110,3 +110,13 @@ test('App playback/bookmark callbacks retain write order and original head/histo
  assert.match(app,/keyedPanelIdentity=\{historyIndex===null\?'live-'\+work\.id:historyPosition\(work,historyIndex\)\.key\}/);assert.match(app,/panelWorkspace=\{\{\.\.\.work,state:historyIndex===null\?work\.state:state\}\} panelState=\{historyIndex===null\?work\.state:state\}/);
  assert.equal((app.match(/onSaveBookmark=\{saveNamedVersion\}|onSave=\{saveNamedVersion\}/g)||[]).length,2);
 });
+
+test('production drawer omitted inspection props preserve legacy controls while explicit null stays fail-closed',async()=>{
+ for(const [shownPanel,type,file]of [['analysis','test-optimization','OptimizationPanel'],['research','test-research','ResearchPanel']]){
+  const original=await readFile(new URL(`../src/${file}.jsx`,import.meta.url),'utf8'),expression=original.match(/const ownedInspectionRequired=([^;]+);/)[1],required=Function('recordedInspection','requireOwnedInspection',`return (${expression});`);
+  for(const [extra,expectedCapability,expectedRequired]of [[{},undefined,false],[{recordedInspections:null},null,true],[{requireOwnedInspection:true},undefined,true]]){
+   const tree=await drawerTree({open:true,shownPanel,workspaceId:'w',annotationUserId:'u',panelState:{sequence:'ACGT'},...extra}),panel=nodes(tree).find(node=>node.type===type);
+   assert.equal(panel.props.recordedInspection,expectedCapability,'actual optional prop forwarding');assert.equal(required(panel.props.recordedInspection,panel.props.requireOwnedInspection),expectedRequired,'actual original panel policy receives the intended omission/null distinction');
+  }
+ }
+});

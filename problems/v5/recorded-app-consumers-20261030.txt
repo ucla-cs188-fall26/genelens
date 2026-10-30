@@ -56,3 +56,12 @@ PRIVATE WeakMap membership binds exact receipt, typed root token and scope,
 both still-owned fixed slots and a live physical pin. Genuine prepared ownership
 is accepted; no active read/publication permission is granted. Receipt, subject
 and scope clones are refused. Final same nine-case file: 9 PASS, 650.2878 ms.
+
+Uninstalled Main compatibility correction: 0717 originally defaulted the drawer
+bundle to null, accidentally forcing the panels' explicit-null admission policy
+when the original Main supplied no inspection capability props. Actual production
+Drawer/provider JSX plus original panel policy expression RED: 0 PASS / 1 FAIL,
+425.2185 ms (null forwarded instead of undefined). Correct omission forwards
+undefined; explicit null and requireOwnedInspection=true remain fail-closed.
+Original Drawer/playback/roles/App callbacks plus this case: 5 PASS, 357.4927 ms.
+This restores the original uninstalled Main path; it does not certify activation.
