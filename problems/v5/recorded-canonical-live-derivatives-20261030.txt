@@ -1,0 +1,29 @@
+Canonical live recorded derivatives - focused evidence, 2026-10-30
+Worktree: D:/BioLens-Verification-Archive/worktrees/v5-recorded-live-derivatives-20261030
+Base: 9323210a1a88809564af57e061d80cc679d655f8
+First source commit: f240359a
+Command: node --test tests/recorded-live-derivatives.test.js
+
+Setup attempt initially failed missing @noble/hashes because new worktree had no node_modules junction; setup corrected by junction to existing main node_modules. This was not product RED.
+Actual initial producer absence RED:3FAIL0PASS241.7399ms (missing new producer module).
+First complete focused GREEN:8PASS0FAIL344.1225ms.
+Expanded GREEN15PASS0FAIL1136.6134ms.
+Freeze scheduling regression RED against exact frozen f240 source/helper, with expanded tests:13PASS2FAIL1424.0094ms. Both 25- and1000-feature schedule-count assertions failed original per-object scheduling. Restored exact candidate source afterward. No main edits.
+
+Actual tests (all native body admission through original API+shape census+owner commit, no DTO certification):
+1 Original25duplicate motif outputs exactly equal original resultLayers; full frozen output and release getters.
+2 Copied session/workspace DTO negatives and unchanged accounting.
+3 Exact canonical head replacement/ABA rejects despite caller true.
+4 Codon proposal exactly original actual-live applicability/difference/validation.
+5 Logout/owner+governor dispose retains actual source+derivative debit until explicit cleanup, then zero.
+6 Both source wrappers queued before first await under capacity blocker; physical backing survives owner dispose until rejection cleanup.
+7 Actual original track-import canonical fallback remains sourceQualified=false and native reader rejects it; prior saved typed session remains usable with exact current PRIVATE state.
+8 Research scenario/null remains original nonspatial/no-proposal output.
+9 4000-character original run ID repeated across all25 features/descriptions without truncation.
+10 Actual canonical-only100000-character unknown payload absent from selected session contributes to admission; full unknown data unchanged.
+11 Assembly original structuredClone executes after actual transient admission and exact full sourceSequences/validation/difference match original.
+12 Cloned scope cannot mint canonical source authority.
+13-14 25/1000 complete features schedule only within quantum-derived bounds, no wall-time performance assertion.
+15 Current-head replacement at first freeze yield rejects partial output and refunds to exact baseline.
+
+These deterministic tests do not establish browser rendering, full heap/GPU safety, all scientific adapter boundary parity, hard CPU/deadline performance, broader display projections, App activation or V5 gate completion. See additive proposal124.

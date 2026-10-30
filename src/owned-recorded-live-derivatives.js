@@ -3,7 +3,7 @@ import {readOwnedCanonicalWorkspaceStateSource} from './owned-workspace-publicat
 import {refineRunConstructionCounts} from './run-construction-bounds.js';
 import {resultLayersWork,RESULT_ADAPTERS} from '../shared/result-layers.js';
 import {prepareSequenceProposal} from '../shared/sequence-proposal.js';
-import {createProjectionWorkScope} from '../shared/projection-work.js';
+import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 
 const freeze=Object.freeze;
 const abort=()=>new DOMException('Canonical recorded derivative owner retired.','AbortError');
@@ -17,7 +17,9 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 function budget(record,state,manifest,result){
  const K=integer(record.totalOwnKeys+state.totalOwnKeys),U=integer(record.stringUnits+state.stringUnits),C=integer(record.objects+record.arrays+state.objects+state.arrays);
  const module=typeof manifest?.module==='string'?manifest.module:null,adapter=module?RESULT_ADAPTERS[module]:null,length=value=>Array.isArray(value)?value.length:0;
- let features=0;
+ // Legacy JSON array module names can coerce in the original adapter lookup.
+ // Do not normalize/change those outputs or assume they emit no wrappers.
+ let features=module===null?integer(3*record.totalOwnKeys):0;
  if(module==='motif')features=length(result?.hits);
  else if(module==='primer'||module==='multiplex-pcr')features=integer(3*length(result?.selected));
  else if(adapter==='oriented-guide-sites')features=integer(2*length(result?.selected));
@@ -54,7 +56,7 @@ export async function prepareOwnedRecordedLiveDerivatives(value,workspace,{scope
   check();proposal=prepareSequenceProposal(source.manifest,source.result,live.workspace.state);check();
   // Only new derivative wrappers are frozen. Immutable source aliases already
   // belong to the held parents and are never copied or recursively re-frozen.
-  let pending=[layers,proposal];try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;for(const key of Object.keys(item))pending.push(item[key]);freeze(item);await wait(schedule({kind:'projection-work',phase:'canonical-derivative-freeze'}),controller.signal);}}finally{pending=null;}
+  let pending=[layers,proposal];const freezeControl=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const objectMarker=freezeControl.step('canonical-derivative-freeze');if(objectMarker)await wait(schedule(objectMarker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const marker=freezeControl.step('canonical-derivative-freeze');if(marker)await wait(schedule(marker),controller.signal);}freeze(item);}}finally{pending=null;}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes:cost.retainedBytes,rowSlots:cost.retainedRows,keySlots:0}});let released=false;
   const output=freeze({origin,sourceQualified,get layers(){return layers;},get proposal(){return proposal;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;stop();cleanup();}});transferred=true;return output;
  }finally{recorded=null;canonical=null;if(!transferred){stop();cleanup();}finish(ticket);}
