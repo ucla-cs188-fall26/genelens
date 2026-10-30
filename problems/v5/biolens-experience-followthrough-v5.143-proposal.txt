@@ -64,7 +64,7 @@ M/N final bounded control clearance, with temporary legend overlap retained
 M's unchanged28px-placement counterexample records actual View information
 letters/badge covered in both layouts while Transcript remains clear; its
 additional positive glyph guard prevents a false all-controls claim from L.
-N v5-transcript-summary-paint-native-20261030-n/report.json:
+N v5-notice-and-both-controls-native-20261030-n/report.json:
 2PASS7559.557ms,0skip/unexpected/flaky. The root's one-field bottom28-to4 change
 puts the fully visible opaque error toast at y595.21875..648. Both layouts:
 Transcript17 glyphs/0covered; View information17 glyphs/0covered. Actual Dismiss
