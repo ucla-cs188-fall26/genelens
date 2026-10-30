@@ -131,7 +131,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed guide draft owner/currentness props only; original Canvas lifetime unchanged.
 // Reviewed document creation publicationOwner/readSavedWorkspace injections; original Canvas lifetime unchanged.
 // Reviewed retained undo native-response routing; original Canvas lifetime unchanged.
-for(const [source,pin]of[[sceneSource,'79b526ec6a6d60606343bfde005e2efc102cfd86'],[appSource,'68c32949de0565be2e27b9592a89836aaeb0f1c8'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed classic dual-layout restoration: only chrome gates changed; the keyed
+// Search and original SceneBoundary/Suspense/GenomeScene subtree stay intact.
+for(const [source,pin]of[[sceneSource,'79b526ec6a6d60606343bfde005e2efc102cfd86'],[appSource,'2d24dcfe35c65a2647af41c16ba5ad722be2ea93'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
