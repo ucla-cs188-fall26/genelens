@@ -142,7 +142,7 @@ function reduceAction(state, action, ownedMetadata) {
     p = action.payload || {};
   switch (action.type) {
     case 'browse': {
-      s.browseLocation = browseLocation(p);
+      s.browseLocation = browseLocation(p, state);
       s.view = applyAction(s, { type: 'view', payload: p.view || { center: (p.start + p.end) / 2, span: p.end - p.start, camera: null } }).view;
       break;
     }

@@ -1,6 +1,9 @@
 // Browsing identity is deliberately independent of the editable construct.
-export function browseLocation(value) {
-  if (!value || !['genome','chrom'].every(key => typeof value[key] === 'string' && /^[\w.-]{1,80}$/.test(value[key])) || !Number.isSafeInteger(value.start) || !Number.isSafeInteger(value.end) || value.start < 0 || value.end <= value.start || value.end > 5e9) throw new Error('Invalid browsing location.');
+export function browseLocation(value, workingState) {
+  // A current custom construct can have a literal FASTA/source name. This is
+  // identity matching against the actual working state, not reference naming.
+  const currentCustom = workingState?.genome === 'custom' && value?.genome === 'custom' && typeof workingState.chrom === 'string' && workingState.chrom.length > 0 && value.chrom === workingState.chrom;
+  if (!value || !['genome','chrom'].every(key => typeof value[key] === 'string' && (key === 'chrom' && currentCustom || /^[\w.-]{1,80}$/.test(value[key]))) || !Number.isSafeInteger(value.start) || !Number.isSafeInteger(value.end) || value.start < 0 || value.end <= value.start || value.end > 5e9) throw new Error('Invalid browsing location.');
   return { genome: value.genome, chrom: value.chrom, start: value.start, end: value.end };
 }
 export function browsingState(state) {

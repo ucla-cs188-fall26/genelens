@@ -48,7 +48,7 @@ export function validateProjectBundle(bundle){
     }
   }
   const hydrated = { ...initialState(), ...state };
-  if (state.browseLocation) browseLocation(state.browseLocation);
+  if (state.browseLocation) browseLocation(state.browseLocation, state);
   if(state.view!==undefined){
     if(!state.view||typeof state.view!=='object'||Array.isArray(state.view))fail('Invalid project view.');
     if(state.view.span!==undefined&&(!Number.isFinite(state.view.span)||state.view.span<12||state.view.span>5e9))fail('Invalid project view span.');
