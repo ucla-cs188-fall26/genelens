@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useRef,useLayoutEffect} from 'react';
+import {useOriginalRecordsScope} from '../src/use-original-records-scope.js';
+import {initialState} from '../shared/model.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 
 function taggedHost(){const types=new Map(),nodes=new Set();function native(tag){if(!types.has(tag))types.set(tag,function Host(props){const ref=useRef({tag});ref.current.props=props;useLayoutEffect(()=>{nodes.add(ref.current);return()=>nodes.delete(ref.current);},[]);return React.createElement(React.Fragment,null,...React.Children.toArray(props.children).filter(React.isValidElement));});return types.get(tag);}return {create:(type,props,...children)=>React.createElement(typeof type==='string'?native(type):type,props,...children),snapshot:()=>({children:[...nodes].map(node=>({type:node.tag,props:node.props}))}),get nodes(){return [...nodes];}};}
@@ -87,14 +90,15 @@ test('actual selected-owner retirement invalidates an earlier open observation; 
 
 for(const hasDetails of [false,true])test('Inspector exposes exact provenance with '+(hasDetails?'existing details':'no details')+' and retires disclosure callbacks',async()=>{
  const provenance={engine:'original engine',source:{unknown:'exact source'}},selected={id:'original',name:'SIMULATED',start:0,end:6,provenance,...(hasDetails?{details:{existing:1}}:{})};let allowed=true;
- const scope={isSelectionCurrent:value=>allowed&&value===selected};
- await mountedChrome('WorkspaceInspector',{open:true,selected,originalRecordsScope:scope,tracks:[],isLive:false,decode:value=>value,assembly:'custom',chrom:'SIMULATED',annotationLibrary:[],sequenceLength:40,gcContent:'50',annotationCount:0,user:{id:'actor',name:'SIMULATED actor'},peers:[]},async({all,render})=>{
+ const state=initialState(),work={id:'original-work',state,initial:state,revision:0,events:[]},owner={},selectionIntent=createSelectionIntent();
+ const useProps=props=>({...props,originalRecordsScope:useOriginalRecordsScope({owner,work,historyIndex:null,selected:props.selected,selectionIntent,readWork:()=>work,readHistory:()=>null,readSelected:()=>props.selected,isCurrent:()=>allowed})});
+ await mountedChrome('WorkspaceInspector',{open:true,selected,tracks:[],isLive:false,decode:value=>value,assembly:'custom',chrom:'SIMULATED',annotationLibrary:[],sequenceLength:40,gcContent:'50',annotationCount:0,user:{id:'actor',name:'SIMULATED actor'},peers:[]},async({all,render})=>{
   let nodes=all;const label=hasDetails?'Original provenance':'Source feature details';
   const disclosure=nodes.find(node=>node.type==='details'&&chromeText(node).includes(label));assert.ok(disclosure,'original provenance must be reachable');
   await act(async()=>disclosure.props.onToggle({currentTarget:{open:true}}));nodes=await render({});
   const key=hasDetails?'Inspect source':'Inspect provenance';assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)===key));
   const held=nodes.find(node=>node.type==='button'&&chromeText(node)===key).props.onClick;allowed=false;await act(async()=>held());nodes=await render({});assert.equal(nodes.some(node=>node.type==='button'&&chromeText(node)==='Inspect unknown'),false);
   assert.equal(selected.provenance,provenance);assert.equal(provenance.source.unknown,'exact source');
- },{hostFactory:taggedHost});
+ },{hostFactory:taggedHost,useProps});
 });
 
