@@ -1,0 +1,36 @@
+Full160 default integration, 2026-10-30
+
+Frozen94e20e8c. Original unchanged/unfiltered node --test tests/*.test.js via
+explicit workspace .venv Python launcher. Classifier runtime override absent;
+actual classifier stage/import/startup/socket diagnostic switches0. No case
+filter, retries, deadline/concurrency/assertion/threshold changes or prewarm.
+Three user-owned dirty v4 helpers preserved, not staged/reverted.
+
+Handle14474 terminal exit0/signalnull; passedtrue/environmentRestoredtrue.
+7957PASS0FAIL/skip/cancel/todo;112173.9009ms.
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-sixtieth-integration-default-20261030-a/{test.log,result.json}.
+LogSHA2564edceb0125ea5bd8cdf103570288c1e08fe31c0ba1cec73c0b8d56f5079ae7f6.
+More cases than failed159 because original transcript source gates now admit
+their seven underlying cases. Failed159 remains retained and is not retro-passed.
+
+Complete actual source-pin review and explicit original legacy disclosure fixture
+context recorded in integration159-root-20261030.txt. All original disclosure,
+full export, nested-toggle, actor/owner-ABA and auth assertions remain. Recorded
+wrapper authentication is additionally checked beside original legacy binding.
+
+Current freeze includes actual recorded/private/raw/full-native-recovered export
+handlers in optional tool capability mode. Full archive producer preserves full
+job/context/status/recovery/unknown fields; prepared actual control uses native
+GET and real Blob URL, not reconstructed manifest/session subset. Generation
+source cases pass but generation UI capability remains uninstalled. Construction
+scratch for private export-only sessions ends when complete; immutable and real
+link backing remains until consumer cleanup, including failed revoke retry.
+
+Resume-family receiver6f4b509c and independent location source/consumer are tested
+but actual resume hook and next Main navigation callback remain uninstalled.
+Geometry current-pose refresh and Automatic ownership/provenance still require
+implementation/activation; root is taking the geometry slot lane next. Original
+26families/18modes/AC01-25/R01-07 and physical/AT/human/performance gates remain.
+Classic Studio/Immersive persists;139 only added a measured motif-label margin.
+This full unit GREEN is not browser/allocation/GPU/device/human/full-V5 acceptance.
