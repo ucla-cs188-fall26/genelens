@@ -10,7 +10,7 @@ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
 const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
-const navigationLifecycle=navExtract('const dispatchByController=','// Only original controller');
+const navigationLifecycle=navExtract('const dispatchByController=','// Only original controller').replace(/^export /gm,'');
 assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
 const bodies=navigationLifecycle+navExtract('  function previewNavigation(','  async function loadRegion(')+extract('  async function browseInspectedReference(){','  function openLens(')+navExtract('  async function navigate(','  async function organismChange(');
 const names=['historyIndex','statusIdentity','readCommittedDraftAcceptance','annotationInspection','state','work','workRef','user','selected','range','workingTargets','setMatches','setSearch','loadGeneration','navigationPreviewRef','setNavigationPreview','viewRef','setView','setStream','setSelected','setHover','setLensOpen','setRange','viewDirty','setLocalBrowse','setBusy','viewTimer','gestureSamples','action','applyAction','browsingState','fail'];

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
-const navigationLifecycle=navigation.slice(navigation.indexOf('const dispatchByController='),navigation.indexOf('// Only original controller'));
+const navigationLifecycle=navigation.slice(navigation.indexOf('const dispatchByController='),navigation.indexOf('// Only original controller')).replace(/^export /gm,'');
 assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
 const body=navigationLifecycle+source.slice(source.indexOf('  function showInspectedProject(){'),source.indexOf('  async function browseInspectedReference(){'))+navigation.slice(navigation.indexOf('  function frameWorkingDNA('),navigation.indexOf('  function frameOpenedDNA()'));
 const names=['historyIndex','readCommittedDraftAcceptance','annotationInspection','loadGeneration','viewTimer','gestureSamples','navigationPreviewRef','setNavigationPreview','setBusy','setLocalBrowse','work','workRef','statusIdentity','user','state','restoreWorkingTarget','setStream','setLensOpen','viewRef','viewDirty','setView','action','fail'];

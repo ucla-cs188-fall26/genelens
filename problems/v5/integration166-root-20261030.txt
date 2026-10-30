@@ -1,0 +1,11 @@
+Original default full166, frozen a635994f, 2026-10-30
+
+Unfiltered original launcher/node --test tests/*.test.js, exact workspace .venv Python, runtime override absent, all four singular diagnostics0. Terminal83662 exit1;8048 total,8028 passed,20 failed,0cancelled/skipped/todo;112381.9344ms. No retries, filters, concurrency, deadline or threshold changes.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-sixth-integration-default-20261030-a/{test.log,result.json}
+SHA2564b2b3b0eb0f1cf9772399961b8fd87bfb1308998e0a1187cefe3c2241ef0861f.
+
+Failures: five original extracted-handler fixture files parse an ESM export inside new Function after the exact original navigation lifecycle gained an exported private membership reader;19 failed rows/files. One Canvas lifecycle fixture rejects its original reviewed App blob pin after the Main opaque queue and transcript existing-ref portal prop changes. No product defect is inferred from these fixture failures.
+
+Bounded fixture correction strips only ESM export syntax from those extracted lifecycle bodies; original behavioral assertions stay intact. Five files29PASS307.6558ms. Reviewed exact App changes and updated pin87c72c710665a1dbb8b875893132e4d5f5d2bc3d, preserving original scene/layout pins and every lifetime oracle:6PASS2356.5752ms. This does not retroactively pass full166; a fresh complete run is required.
+
+Separate actual browser evidence remains open: transcript portal combinedC4PASS2FAIL15.2s. Fallback-row movement is removed, but genuine saved-workspace read/error status still adds46.1875px in both layouts. Actual held-pan portalB0PASS2FAIL retains Studio initial loading-row movement/no VIEW and Immersive source preparation gap. Neither fixture correction closes those native failures or full V5 acceptance.
