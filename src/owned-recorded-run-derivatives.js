@@ -17,14 +17,15 @@ export function prepareOwnedRecordedRunExport(value,options={}){
  if(!['input','solution','research'].includes(options.artifact))throw TypeError('Original recorded export artifact required.');
  return prepare(value,options,options.artifact);
 }
-async function prepare(value,{scope,isCurrent,signal}={},artifact){
+async function prepare(value,{scope,isCurrent,signal,downloadName}={},artifact){
  if(typeof isCurrent!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact recorded derivative owner and cancellation signal required.');
+ if(downloadName!==undefined&&typeof downloadName!=='string')throw TypeError('Original filename text required.');
  let descriptor=readOwnedRecordedSessionRun(value,scope);value=null;if(!descriptor)throw unavailable();
  const controller=new AbortController();let source,ticket,pin,targets,text,blob,url,transferred=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;const ready=source?.isCurrent()===true&&isCurrent()===true&&!signal?.aborted&&source.isCurrent();if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{if(url)URL.revokeObjectURL(url);url=null;targets=null;text=null;blob=null;descriptor=null;isCurrent=null;const heldSource=source,heldPin=pin;source=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();};
+ const cleanup=()=>{if(url)URL.revokeObjectURL(url);url=null;targets=null;text=null;blob=null;downloadName=null;descriptor=null;isCurrent=null;const heldSource=source,heldPin=pin;source=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();};
  try{
   source=await descriptor.acquire({signal:controller.signal});descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
   const shape=source.counts;let retainedBytes,retainedRows,transientBytes,keySlots;
@@ -32,7 +33,7 @@ async function prepare(value,{scope,isCurrent,signal}={},artifact){
    // JSON escaping (six code units), repeated input/manifest branches, pretty
    // indentation and scalar spelling. This bound uses already funded census and
    // existing string length only, before packet/JSON/Blob/URL construction.
-   const units=integer(24*shape.stringUnits+24*shape.totalOwnKeyUnits+64*(shape.scalars+shape.objects+shape.arrays+shape.totalOwnKeys)+4*(shape.maxDepth+4)*shape.totalOwnKeys+2*(source.input?.length??0)+8192);
+   const units=integer(24*shape.stringUnits+24*shape.totalOwnKeyUnits+64*(shape.scalars+shape.objects+shape.arrays+shape.totalOwnKeys)+4*(shape.maxDepth+4)*shape.totalOwnKeys+2*(source.input?.length??0)+2*(downloadName?.length??0)+8192);
    retainedBytes=integer(8*units+8192);retainedRows=integer(8*shape.totalOwnKeys+128);transientBytes=integer(16*units+8192);keySlots=integer(4*shape.totalOwnKeys+128);
   }else{
    // Same original adapter bound as original snapshot preparation: at most

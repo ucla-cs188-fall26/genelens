@@ -7,7 +7,7 @@ import {prepareOwnedRecordedRunExport} from './owned-recorded-run-derivatives.js
 export async function prepareOwnedRecordedDownload(value,options={}){
  let name=options.name;
  if(typeof name!=='string'||!name)throw TypeError('Original download filename required.');
- const preparing=prepareOwnedRecordedRunExport(value,options);value=null;options=null;
+ const preparing=prepareOwnedRecordedRunExport(value,{scope:options.scope,artifact:options.artifact,isCurrent:options.isCurrent,signal:options.signal,downloadName:name});value=null;options=null;
  let packet=await preparing,anchor=null,released=false,requested=false,releasing=false;
  return Object.freeze({
   isCurrent:()=>!released&&packet.isCurrent(),

@@ -64,3 +64,26 @@ test('retiring the source does not refund a captured download before its actual 
   download.release();assert.equal(consumer.anchor.href,undefined);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{download.release();}
 }));
+
+test('queued export capacity cancels before Blob URL creation without releasing other work',()=>fixture(async f=>{
+ const controller=new AbortController(),create=URL.createObjectURL;let pending,download,blocker,urls=0,ordinaryPeak=0;
+ try{
+  URL.createObjectURL=blob=>{urls++;ordinaryPeak=Math.max(ordinaryPeak,f.scope.ledger.diagnostics().used.transientBytes);return create(blob);};
+  const ordinary=await prepareOwnedRecordedDownload(f.session.value,{scope:f.scope,artifact:'input',name:'x.json',isCurrent:()=>true});ordinary.release();assert.equal(urls,1);urls=0;
+  const diagnostics=f.scope.ledger.diagnostics();
+  blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:diagnostics.capacity.transientBytes-diagnostics.used.transientBytes-ordinaryPeak-128000,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;
+  pending=prepareOwnedRecordedDownload(f.session.value,{scope:f.scope,artifact:'input',name:'x'.repeat(200000)+'.json',signal:controller.signal,isCurrent:()=>true});
+  pending.then(value=>{download=value;},()=>{});await new Promise(setImmediate);
+  assert.ok(f.scope.ledger.diagnostics().waiting>0);assert.equal(urls,0);
+  controller.abort();await assert.rejects(pending,{name:'AbortError'});pending=null;
+ }finally{controller.abort();if(pending)await pending.then(value=>{download=value;},()=>{});download?.release();URL.createObjectURL=create;blocker?.release();blocker?.finish();}
+}));
+
+test('the original filename retained by the anchor has its own accounting before mounting',()=>fixture(async f=>{
+ let short,long;
+ try{
+  short=await prepareOwnedRecordedDownload(f.session.value,{scope:f.scope,artifact:'input',name:'x.json',isCurrent:()=>true});short.mount(link().anchor);const ordinary=f.governor.diagnostics().used.retainedBytes;short.release();
+  long=await prepareOwnedRecordedDownload(f.session.value,{scope:f.scope,artifact:'input',name:'x'.repeat(200000)+'.json',isCurrent:()=>true});long.mount(link().anchor);
+  assert.ok(f.governor.diagnostics().used.retainedBytes>ordinary,'a large original filename must not be an uncharged anchor copy');
+ }finally{short?.release();long?.release();}
+}));
