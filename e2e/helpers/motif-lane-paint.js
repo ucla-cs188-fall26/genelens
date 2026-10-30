@@ -3,7 +3,7 @@
 // Read-only diagnosis of the original composited page and existing mesh picker.
 // No DOM visibility/style edits, added mesh, renderer call or source authority.
 export async function inspectMotifLanePaint(page,capture){
- const title=page.locator('.scene-evidence-spatial-title').filter({hasText:'custom · Automatic motifs · predictions'});
+ const title=page.locator('.scene-evidence-spatial-title').filter({hasText:'custom \u00b7 Automatic motifs \u00b7 predictions'});
  const measured=await title.evaluate(node=>{
   const box=node.getBoundingClientRect(),style=getComputedStyle(node),canvas=document.querySelector('.scene canvas'),c=canvas.getBoundingClientRect(),walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),glyphs=[];let text;
   while((text=walker.nextNode()))for(let index=0;index<text.length&&glyphs.length<48;index++){
