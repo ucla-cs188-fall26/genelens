@@ -71,3 +71,28 @@ All native pan/GPU/physical user interaction acceptance remains parent-owned.
 Ordered donor chain
 25dfefe5 -> 1d0f86c7 -> 6a695fa4 -> 6302a990 -> 60653fe5 -> 93601d97.
 Review the final aggregate: intermediate 6302 retention behavior is superseded.
+
+Same-revision and optional-admission followups
+46cbad62 rejects raw same-ID body replacement and observed generation ABA.
+eb681dc5 additionally permits equal revisions ONLY with complete whole STATE,
+initial and original prefix equality. Exact refresh RED2P1F347.6426ms became
+3P349.553ms; changed unknown state and gene metadata still retire.
+
+Full168 found a genuine regression: an additional comparison grant could block
+the original native READ while a saved inspection held scarce capacity. The
+UNCHANGED original publisher case reproduced0P1F20451.2415ms. d6215412 requests
+optional comparison metadata at EVIDENCE priority only AFTER the original native
+body grant, then continues stream/parse/freeze without awaiting that ticket. It
+captures only a WeakRef to the original record and data-free numeric bounds.
+At comparison, the exact original prior must still be actual/current and the
+ticket must ALREADY be admitted. Every non-admitted state (including confirmation)
+or head replacement declines reuse and cancels/finishes its own optional ticket;
+original native adoption proceeds with a fresh lineage. No visible DNA eviction,
+extra retry, capacity change, or deadline extension is introduced. Compact ACKs
+that cannot construct a full workspace do not request the optional grant.
+
+Final original canonical+entire original publisher cohort:90P1540.0487ms.
+Current genuine governor confirmation is microtask-only; no authentic externally
+held-confirmation fixture was available, and no fake-governor proof is claimed.
+The new original producer metadata allocation debt described above remains OPEN.
+Native real-server pan qualification still belongs to the parent campaign.
