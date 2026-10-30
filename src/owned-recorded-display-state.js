@@ -1,4 +1,4 @@
-import {readOwnedCanonicalWorkspaceStateSource,readOwnedCurrentWorkspaceDisplaySource,workspaceSourceReservation} from './owned-workspace-publication.js';
+import {readOwnedCanonicalWorkspaceStateSource,readOwnedCurrentWorkspaceDisplaySource,readOwnedCurrentNavigationBodySource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {readOwnedHistoricalWorkspaceStateSource} from './owned-historical-workspace.js';
 import {browsingState} from '../shared/browsing.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
@@ -26,6 +26,13 @@ export function prepareOwnedCurrentNavigationDisplayState(workspace,location,opt
  const descriptor=readOwnedCurrentWorkspaceDisplaySource(workspace,options.scope),locationDescriptor=readOwnedNavigationLocation(location,options.scope);workspace=null;location=null;
  if(!locationDescriptor)return Promise.reject(unavailable());
  return prepare(descriptor,options,false,locationDescriptor,locationDescriptor.value);
+}
+/** Current owned body after its canonical generation retired; PRIVATE only. */
+export function prepareOwnedPrivateCurrentRecordedDisplayState(workspace,options={}){
+ const source=readOwnedCurrentNavigationBodySource(workspace,options.scope);workspace=null;
+ if(!source||typeof source.isCurrent!=='function')return Promise.reject(unavailable());
+ const descriptor={origin:'PRIVATE-CURRENT-BROWSING-STATE',sourceQualified:false,counts:source.counts,isCurrent:source.isCurrent,retirementSignal:options.signal??new AbortController().signal,acquire:source.acquire};
+ return prepare(descriptor,options,false);
 }
 /** Exact admitted replay, with original historical head-append lifetime. */
 export function prepareOwnedHistoricalRecordedDisplayState(state,workspace,historyIndex,options={}){

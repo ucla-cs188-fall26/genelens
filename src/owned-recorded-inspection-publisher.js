@@ -129,7 +129,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
    }catch(error){request.purpose.cancelPending();cleanup();throw error;}
   }
 
-  const api=freeze({scope,panel,workspaceId,isCurrent:()=>!rootClosed&&ownerCurrent(),
+  const api=freeze({scope,panel,workspaceId,retirementSignal:controller.signal,isCurrent:()=>!rootClosed&&ownerCurrent(),
    ownsWorkspaceSource(source){return !rootClosed&&ownerCurrent()&&!!(readOwnedWorkspaceHistorySource(source,scope)||readOwnedPrivateWorkspaceHistorySource(source,scope)||readOwnedCurrentNavigationBodySource(source,scope));},
    // Call only after the actual original panel committed this canonical view.
    // Superseded render attempts never reached their own hook cleanup. A newer

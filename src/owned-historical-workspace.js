@@ -1,7 +1,7 @@
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
 import {runConstructionFrame,runConstructionField,finishRunConstructionFrame,refineRunConstructionCounts} from './run-construction-bounds.js';
 import {applyAction} from '../shared/model.js';
-import {readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,workspaceSourceReservation} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,readOwnedCurrentNavigationBodySource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const histories=new WeakMap(),freeze=Object.freeze,own=Object.getOwnPropertyDescriptor,keys=Reflect.ownKeys;
@@ -20,12 +20,16 @@ export async function prepareOwnedHistoricalWorkspace(workspace,historyIndex,opt
 export async function prepareOwnedPrivateHistoricalWorkspace(workspace,historyIndex,options={}){
  return prepareHistoricalWorkspace(workspace,historyIndex,options,readOwnedPrivateWorkspaceHistorySource,'private-working-history');
 }
+export async function prepareOwnedPrivateCurrentHistoricalWorkspace(workspace,historyIndex,options={}){
+ return prepareHistoricalWorkspace(workspace,historyIndex,options,readOwnedCurrentNavigationBodySource,'private-current-history');
+}
 // Both typed origins run the SAME original reducer/freezer and policy vector.
 // Only the actual native or PRIVATE input constructor supplies provenance.
 async function prepareHistoricalWorkspace(workspace,historyIndex,{scope,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},readSource,origin){
  if(!Number.isSafeInteger(historyIndex)||historyIndex<0||typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact original historical prefix and bounded owner required.');
- const descriptor=readSource(workspace,scope),events=workspace&&own(workspace,'events')?.value,initial=workspace&&own(workspace,'initial')?.value;
- if(!descriptor||!Array.isArray(events)||historyIndex>events.length||!initial||typeof initial!=='object')throw unavailable(origin);
+ const descriptor=readSource(workspace,scope);if(!descriptor)throw unavailable(origin);
+ const events=workspace&&own(workspace,'events')?.value,initial=workspace&&own(workspace,'initial')?.value;
+ if(!Array.isArray(events)||historyIndex>events.length||!initial||typeof initial!=='object')throw unavailable(origin);
  const controller=new AbortController();let source,ticket,pin,state,transferred=false,steps=0;
  const stop=()=>{if(signal?.aborted||source?.retirementSignal.aborted)controller.abort();};signal?.addEventListener('abort',stop);stop();
  const current=()=>{if(controller.signal.aborted)return false;const ready=source?.isCurrent()===true&&isCurrent()===true&&!controller.signal.aborted&&source.isCurrent();if(!ready)controller.abort();return ready&&!controller.signal.aborted;},check=()=>{if(!current())throw abort();};
