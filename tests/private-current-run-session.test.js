@@ -36,3 +36,14 @@ test('PRIVATE current-session wrapper refuses unknown Proxy body before metadata
  const f=await fixture();let publisher,root;try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});root=await retireNativeGeneration(f);const row=f.work.state.analyses[0],scope=publisher.scope;let traps=0;const fake=new Proxy({},{getOwnPropertyDescriptor(){traps++;throw Error('unowned metadata');},get(){traps++;throw Error('unowned field');}});assert.equal(publisher.ownsWorkspaceSource(fake),false);await assert.rejects(prepareOwnedPrivateCurrentRunSession(row,fake,{scope,owner:Object.freeze({}),isCurrent:()=>true}),{name:'UnpreparableInputError'});assert.equal(traps,0);await assert.rejects(publisher.prepareSaved({...row},f.work,{owner:Object.freeze({}),isCurrent:()=>true}),{name:'UnpreparableInputError'});assert.equal(f.publication.readSupport(f.work),null);
  }finally{publisher?.release();root?.release();f.close();}
 });
+
+test('inspection publishers can initialize after navigation generation retirement and prepare the actual private result',async()=>{
+ const f=await fixture();let publisher,root,pending;
+ try{
+  f.seedPrivate();root=await retireNativeGeneration(f);assert.equal(f.publication.readSupport(f.work),null);
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});
+  assert.equal(publisher.isCurrent(),true);pending=await publisher.preparePrivate('motif',{owner:Object.freeze({}),isCurrent:()=>true});
+  assert.deepEqual(pending.value.manifest,f.work.state.analyses[0].manifest);assert.deepEqual(pending.value.result,f.work.state.analyses[0].result);
+  assert.equal(f.publication.readSupport(f.work),null,'private initialization cannot renew native source qualification');
+ }finally{pending?.cancel();publisher?.release();root?.release();f.close();}
+});

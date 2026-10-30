@@ -191,7 +191,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   readNavigationSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspaceNavigationSource(workspace,scope)??readOwnedCurrentNavigationBodySource(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},
   // Inspection scope only; each selected origin must still prove its exact row,
   // prefix or private field entry through its dedicated admitted constructor.
-  readRunInspectionSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),native=readOwnedWorkspaceHistorySource(workspace,scope);if(native)return Object.freeze({scope,origin:'native-history',descriptor:native});const privateSource=readOwnedPrivateWorkspaceHistorySource(workspace,scope);return privateSource?Object.freeze({scope,origin:privateSource.origin,descriptor:privateSource}):null;},
+  readRunInspectionSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),native=readOwnedWorkspaceHistorySource(workspace,scope);if(native)return Object.freeze({scope,origin:'native-history',descriptor:native});const privateSource=readOwnedPrivateWorkspaceHistorySource(workspace,scope)??readOwnedCurrentNavigationBodySource(workspace,scope);return privateSource?Object.freeze({scope,origin:privateSource.origin,descriptor:privateSource}):null;},
  });
  return api;
 }

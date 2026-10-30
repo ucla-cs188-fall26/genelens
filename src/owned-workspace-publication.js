@@ -533,7 +533,7 @@ export function readOwnedCurrentWorkspaceDisplaySource(workspace,scope){
 export function readOwnedPrivateRunConsumerOwner(scope,workspaceId){
  const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
  if(!owner||owner.scope!==scope||typeof workspaceId!=='string')return null;
- {const record=owner.current;if(!record||record.workspace?.id!==workspaceId||!(recordCurrent(record)||privateWorkingRecordCurrent(record)))return null;}
+ {const record=owner.current;if(!record||record.workspace?.id!==workspaceId||!(recordCurrent(record)||privateWorkingRecordCurrent(record)||privateCurrentNavigationBody(record)))return null;}
  return privateActorWorkspacePurpose(owner,workspaceId);
 }
 // Permission only, called after the navigation metadata control grant. No body
