@@ -1,0 +1,73 @@
+Qualified native transcript metadata continuity, 2026-10-30
+
+Problem and scope
+The real-server held-pan campaign A found unchanged camera position/target but a
+native VIEW ACK made the transcript source pending and removed its ready layout.
+The first post-ACK sample lost the gene marker and changed Canvas Y by 162 pixels.
+This packet changes scientific source/presentation lifecycle, not camera maths,
+App layout, algorithms, work limits, server events, or native test thresholds.
+No native success is claimed before the parent reruns the genuine backend case.
+
+Admission and source distinction
+Every native decoder and typed ACK constructor creates a fresh data-free lineage,
+or carries an existing lineage only through reviewed scientific-neutral events.
+For full native replacement, both original native parents remain physically held;
+complete initial state and every original prefix event field (including unknown
+nested payload fields) must compare exactly after a grant covering BOTH native
+key/depth bounds. Every loop yields at the original owner's work quantum.
+VIEW/selection and non-gene TRACK/removal/overlay tails may continue. A gene ID
+collision, gene/global gene overlay, LOAD/EDIT/batch/unknown event, changed prefix,
+changed initial state, actor/workspace/generation retirement, or unproven source
+gets a fresh lineage. The original server event routes append immutable history
+and apply the original reducer before captureEventAck; import/copy creates a new
+workspace. No DNA-string-only comparison or equal caller DTO is source authority.
+
+A catalogue borrows its exact original immutable body via a PRIVATE purpose. Its
+scientific permission follows authentic current owner/auth/generation/lineage;
+its old native-head certificate is never renewed. Mid-preparation gene imports
+borrow only exact native gene membership from that already-acquired purpose.
+Native qualification readers retain their original semantics. A source without
+a lineage uses the previous strict native reader, with no invented identity.
+Actual PRIVATE canonical imports remain explicitly PRIVATE and are tested.
+
+Original producer plan seam
+The ORIGINAL projectEvidenceData output records weak provenance, not source
+qualification. Only after the admitted canonical constructor accepts that exact
+output may it record a data-free scientific-plan recipe. The bounded fast path
+covers original custom working tracks, no analysis/recorded-layer override,
+no browsing/reference projection, and compatible fixed automatic layer slots.
+Fresh original output must refer to the exact current native track arrays and
+have the same gene-suppression mask under the same verified scientific lineage.
+Unknown/raw arrays and changed plans immediately become pending and rebuild by
+the original path. Reference/overview/history/analysis cases keep their original
+preparation behavior; they are not disabled or treated as covered by this fast path.
+The old asynchronous retain-during-unqualified-plan-validation candidate was
+removed. The original source/viewport cleanup sequence releases A after its real
+old demands clean up; it does not await a third plan C.
+
+Explicit resource qualifications
+The new origin WeakMap entry, one frozen fixed metadata record, two WeakRefs and
+booleans/mask are allocated in the ORIGINAL currently unadmitted evidence
+projection producer. There is NO existing producer reservation covering this new
+bookkeeping at creation time. This is a NEW explicit R01 metadata-allocation debt,
+not zero cost. It contains no strong context, automatic result, body or feature
+aliases. Accepted catalogue recipe bookkeeping is created later inside the
+already admitted constructor. This increment does NOT close whole-producer
+admission, arbitrary projection origins, GPU ownership, closure/GC heap proofs,
+or the remaining R01 gates.
+
+Source evidence
+Original catalogue continuity: RED 0P/1F 593.8632ms.
+Same-ID LOAD/EDIT payload objection: RED 0P/2F 372.1534ms against 1d0f86c7.
+Mounted metadata replacement: RED five pending renders, 0P/1F 383.3135ms.
+Corrected original-producer metadata/six-track/changed-plan selected: 3P 1800.7592ms.
+Automatic suppression plus A-to-B-only funding cleanup: 2P 400.4725ms.
+DNA/gene-overlay/gene-ID collision/actor/parent-retirement selected: 5P 393.696ms.
+Actual PRIVATE canonical import selected: 1P 325.7986ms.
+Canonical + original automatic presentation/projection + PRIVATE history:
+52P 1048.7473ms (before final early unsafe-tail optimization; final rerun pending).
+All native pan/GPU/physical user interaction acceptance remains parent-owned.
+
+Ordered donor chain
+25dfefe5 -> 1d0f86c7 -> 6a695fa4 -> 6302a990 -> 60653fe5 -> 93601d97.
+Review the final aggregate: intermediate 6302 retention behavior is superseded.
