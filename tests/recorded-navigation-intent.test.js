@@ -13,7 +13,7 @@ import {prepareOwnedRecordedRunDerivatives,prepareOwnedRecordedRunExport} from '
 
 test('typed navigation mints exact frozen wrapper membership before both original setters',()=>fixture(async f=>{
  const {createWorkspaceNavigation,readOwnedOriginalNavigationPublication:read}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js');
- const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),n=await navigation(f),seen=[];
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true,queueRetention:true}),n=await navigation(f),seen=[];
  n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
  for(const [setter,kind] of [['setNavigationPreview','preview'],['setLocalBrowse','local']])n.input[setter]=wrapper=>{
   n.calls.push([setter,wrapper]);if(!wrapper)return;
@@ -24,7 +24,29 @@ test('typed navigation mints exact frozen wrapper membership before both origina
   seen.push(kind);
  };
  try{await createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20});assert.deepEqual(seen,['preview','local']);}
- finally{retireReceiver(receiver,f);}
+ finally{receiver.retire();}
+}));
+
+test('original default receiver creates no admitted queue wrapper sidecar',()=>fixture(async f=>{
+ const {createWorkspaceNavigation,readOwnedOriginalNavigationPublication:read}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js');
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),n=await navigation(f);n.input.acquireRecordedDisplay=receiver.acquireRecordedDisplay;
+ const seen=[];for(const name of ['setNavigationPreview','setLocalBrowse'])n.input[name]=wrapper=>{if(wrapper){assert.equal(read(wrapper,f.scope),null);assert.equal(Object.isFrozen(wrapper),false);seen.push(name);}};
+ try{await createWorkspaceNavigation(n.input).navigate({genome:'hg38',chrom:'chr2',start:10,end:20});assert.deepEqual(seen,['setNavigationPreview','setLocalBrowse']);}finally{receiver.retire();}
+}));
+
+test('pre-admitted exact queue cleanup retains original display backing after actor and global retirement',()=>fixture(async f=>{
+ const {createRecordedAppDisplayReceiver,captureOwnedRecordedQueueCleanup}=await import('../src/recorded-app-display-receiver.js'),{Group}=await import('three'),{controller}=await navigation(f);
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true,queueRetention:true}),group=new Group();let root,receipt,queue;
+ try{
+  root=await controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20});receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});
+  assert.equal(captureOwnedRecordedQueueCleanup?.(receipt,'preview')??null,null,'prepared data cannot be published by a queue capture');
+  f.loadRef.current++;assert.equal(root.activate(1),true);assert.equal(receipt.publish(),true);
+  group.userData.originalState=root.previewState;queue=captureOwnedRecordedQueueCleanup?.(receipt,'preview');
+  receiver.retire();root.release();root=null;f.session.release();f.authRef.current={phase:'guest',userId:null};f.owner.retire();f.governor.dispose();
+  assert.equal(receiver.read(receipt),null);assert.equal(group.userData.originalState.sequence,'AACCGGTT');assert.ok(f.governor.diagnostics().used.retainedBytes>0,'original raw Group state still owns backing after permission revocation');
+  assert.ok(queue);assert.deepEqual(Object.keys(queue),['release']);assert.equal(captureOwnedRecordedQueueCleanup(receipt,'preview'),null);assert.equal(captureOwnedRecordedQueueCleanup({...receipt},'preview'),null);
+  group.userData.originalState=null;queue.release();queue.release();queue=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{group.userData.originalState=null;queue?.release();receiver.retire();root?.release();}
 }));
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run,{research=false,codon=false,privateState=false,longId=0,livePadding=0,assembly=false,featureCount=25,unknownView=false,viewer=false}={}){

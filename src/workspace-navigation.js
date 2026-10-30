@@ -8,7 +8,7 @@ import {workspacePublicationScope,readOwnedWorkspaceNavigationSource,readOwnedCu
 import {prepareOwnedNavigationDisplayIntent,readOwnedNavigationParent,prepareOwnedNavigationLocation,prepareOwnedCurrentWorkspaceNavigationLocation} from './owned-navigation-display-intent.js';
 
 import {prepareOwnedCurrentNavigationDisplayState} from './owned-recorded-display-state.js';
-import {isOwnedRecordedAppDisplayReceipt} from './recorded-app-display-receiver.js';
+import {isOwnedRecordedAppDisplayReceipt,hasOwnedRecordedQueueControl} from './recorded-app-display-receiver.js';
 
 const dispatchByController=new WeakMap(),preparedIntents=new WeakMap(),pendingByController=new WeakMap(),activeByController=new WeakMap();
 const originalPublications=new WeakMap();
@@ -17,6 +17,7 @@ const originalPublications=new WeakMap();
 // wrapper prevents later caller fields from piggybacking on its source hold.
 function ownOriginalPublication(wrapper,scope,kind){
  if(!isOwnedRecordedAppDisplayReceipt(wrapper.recordedDisplayReceipt,wrapper.recordedDisplay,scope))throw retiredIntent();
+ if(!hasOwnedRecordedQueueControl(wrapper.recordedDisplayReceipt,wrapper.recordedDisplay,scope))return wrapper;
  Object.freeze(wrapper);originalPublications.set(wrapper,Object.freeze({scope,kind,receipt:wrapper.recordedDisplayReceipt}));return wrapper;
 }
 export function readOwnedOriginalNavigationPublication(wrapper,scope){
