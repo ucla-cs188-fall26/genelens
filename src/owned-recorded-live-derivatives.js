@@ -5,6 +5,7 @@ import {refineRunConstructionCounts} from './run-construction-bounds.js';
 import {resultLayersWork,RESULT_ADAPTERS} from '../shared/result-layers.js';
 import {prepareSequenceProposal} from '../shared/sequence-proposal.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const freeze=Object.freeze,displayDerivatives=new WeakMap();
 // Borrow only while the original producer/actual consumer still owns its hold.
@@ -12,6 +13,13 @@ const freeze=Object.freeze,displayDerivatives=new WeakMap();
 export function readOwnedRecordedDisplayDerivative(handle,session,display,scope){
  const record=displayDerivatives.get(handle);if(!record||!display||record.session!==session||record.display!==display||record.scope!==scope)return null;
  try{return record.current()&&displayDerivatives.get(handle)===record?handle:null;}catch{return null;}
+}
+// A real consumer acquires its own admitted metadata hold on the producer's
+// shared immutable backing. The borrowed lookup above is not such a hold.
+export async function retainOwnedRecordedDisplayDerivative(handle,session,display,{scope,signal}={}){
+ if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original derivative consumer cancellation required.');
+ if(!readOwnedRecordedDisplayDerivative(handle,session,display,scope))throw unavailable();
+ const record=displayDerivatives.get(handle),preparing=record.retain({signal});handle=null;session=null;display=null;return preparing;
 }
 const abort=()=>new DOMException('Canonical recorded derivative owner retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Exact recorded session and canonical workspace required.'),{name:'UnpreparableInputError'});
@@ -48,11 +56,23 @@ async function prepare(value,workspace,{scope,signal,isCurrent,schedule=()=>new 
  let recorded=readOwnedRecordedSessionRun(value,scope),canonical=readStateSource(workspace,scope);value=null;workspace=null;
  if(!recorded||!canonical){selectedSession=null;selectedDisplay=null;recorded=null;canonical=null;throw unavailable();}
  const origin=canonical.origin,sourceQualified=canonical.sourceQualified,controller=new AbortController();
- let source=null,live=null,ticket=null,pin=null,layers=null,proposal=null,work=null,strict=canonical.isCurrent,headSignal=canonical.retirementSignal,transferred=false;
+ let source=null,live=null,ticket=null,pin=null,layers=null,proposal=null,work=null,strict=canonical.isCurrent,headSignal=canonical.retirementSignal,transferred=false,references=1,rootReleased=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&live?.isCurrent()===true&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{if(publishedOutput){const record=displayDerivatives.get(publishedOutput);if(record){record.session=null;record.display=null;record.scope=null;record.current=null;}displayDerivatives.delete(publishedOutput);publishedOutput=null;}selectedSession=null;selectedDisplay=null;work?.return();work=null;layers=null;proposal=null;recorded=null;canonical=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const heldSource=source,heldLive=live,heldPin=pin;source=null;live=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);heldLive?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();heldLive?.release();};
+ const cleanup=()=>{if(publishedOutput){const record=displayDerivatives.get(publishedOutput);if(record){record.session=null;record.display=null;record.scope=null;record.current=null;record.retain=null;}displayDerivatives.delete(publishedOutput);publishedOutput=null;}selectedSession=null;selectedDisplay=null;work?.return();work=null;layers=null;proposal=null;recorded=null;canonical=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const heldSource=source,heldLive=live,heldPin=pin;source=null;live=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);heldLive?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();heldLive?.release();};
+ const drop=()=>{if(--references===0)cleanup();};
+ async function retain({signal:consumerSignal}={}){
+  if(rootReleased||!current()||consumerSignal?.aborted)throw abort();
+  // Capture the actual existing backing before its wrapper grant can wait.
+  references++;let wrapperTicket=null,wrapperPin=null,accepted=false;
+  try{
+   const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:8});wrapperTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});
+   await wait(wrapperTicket.ready,consumerSignal?AbortSignal.any([consumerSignal,controller.signal]):controller.signal);
+   if(rootReleased||!current()||consumerSignal?.aborted)throw abort();wrapperPin=wrapperTicket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});let held=true;
+   const lease=freeze({get layers(){return held?layers:null;},get proposal(){return held?proposal:null;},retirementSignal:controller.signal,isCurrent:()=>held&&current(),release(){if(!held)return;held=false;const ownPin=wrapperPin;wrapperPin=null;ownPin.release();drop();}});accepted=true;return lease;
+  }finally{finish(wrapperTicket);if(!accepted){wrapperPin?.release();drop();}}
+ }
  try{
   // Both async acquire functions capture physical backing synchronously before
   // their first wrapper grant wait. Settle both before failure cleanup.
@@ -69,7 +89,7 @@ async function prepare(value,workspace,{scope,signal,isCurrent,schedule=()=>new 
   // Only new derivative wrappers are frozen. Immutable source aliases already
   // belong to the held parents and are never copied or recursively re-frozen.
   let pending=[layers,proposal];const freezeControl=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const objectMarker=freezeControl.step('canonical-derivative-freeze');if(objectMarker)await wait(schedule(objectMarker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const marker=freezeControl.step('canonical-derivative-freeze');if(marker)await wait(schedule(marker),controller.signal);}freeze(item);}}finally{pending=null;}
-  check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes:cost.retainedBytes,rowSlots:cost.retainedRows,keySlots:0}});let released=false;
-  const output=freeze({origin,sourceQualified,get layers(){return layers;},get proposal(){return proposal;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;stop();cleanup();}});if(selectedDisplay){displayDerivatives.set(output,{session:selectedSession,display:selectedDisplay,scope,current});publishedOutput=output;}transferred=true;return output;
+  check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes:cost.retainedBytes,rowSlots:cost.retainedRows,keySlots:0}});
+  const output=freeze({origin,sourceQualified,get layers(){return rootReleased?null:layers;},get proposal(){return rootReleased?null:proposal;},retirementSignal:controller.signal,isCurrent:()=>!rootReleased&&current(),release(){if(rootReleased)return;rootReleased=true;stop();drop();}});if(selectedDisplay){displayDerivatives.set(output,{session:selectedSession,display:selectedDisplay,scope,current,retain});publishedOutput=output;}transferred=true;return output;
  }finally{recorded=null;canonical=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }

@@ -99,3 +99,35 @@ test('actual prepared display derivative lookup binds exact session occurrence t
  try{prepared=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,display.value,f.scope),prepared);assert.equal(prepared.layers[0].features.length,25);assert.equal(readOwnedRecordedDisplayDerivative({...prepared},f.value,display.value,f.scope),null);assert.equal(readOwnedRecordedDisplayDerivative(prepared,{...f.value},display.value,f.scope),null);assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,{},f.scope),null);assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,display.value,{...f.scope}),null);prepared.release();assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,display.value,f.scope),null);assert.equal(prepared.layers,null);
  }finally{prepared?.release();display.release();}
 }));
+
+test('independent derivative consumers keep shared geometry charged after producer and actor retirement until both ACKs',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives,retainOwnedRecordedDisplayDerivative,readOwnedRecordedDisplayDerivative}=await liveModule();let display,root,app,scene;
+ try{
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});root=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});
+  app=await retainOwnedRecordedDisplayDerivative(root,f.value,display.value,{scope:f.scope});scene=await retainOwnedRecordedDisplayDerivative(root,f.value,display.value,{scope:f.scope});
+  assert.equal(app.layers,root.layers);assert.equal(scene.layers,app.layers);assert.equal(app.proposal,root.proposal);const oldRoot=root;
+  root.release();root=null;assert.equal(oldRoot.layers,null);assert.equal(readOwnedRecordedDisplayDerivative(oldRoot,f.value,display.value,f.scope),null);assert.equal(app.isCurrent(),false);assert.equal(app.layers[0].features.length,25);
+  display.release();display=null;f.session.release();f.owner.retire();f.governor.dispose();assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+  app.release();assert.equal(app.layers,null);app=null;assert.equal(scene.layers[0].features.length,25);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+  scene.release();assert.equal(scene.layers,null);scene=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{app?.release();scene?.release();root?.release();display?.release();}
+}));
+
+test('derivative retention refuses copied handle session display and scope without acquiring a hold',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives,retainOwnedRecordedDisplayDerivative}=await liveModule();let display,root;
+ try{
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});root=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});const before={...f.governor.diagnostics().used};
+  for(const [handle,session,token,scope]of [[{...root},f.value,display.value,f.scope],[root,{...f.value},display.value,f.scope],[root,f.value,{},f.scope],[root,f.value,display.value,{...f.scope}]])await assert.rejects(retainOwnedRecordedDisplayDerivative(handle,session,token,{scope}),{name:'UnpreparableInputError'});
+  assert.deepEqual(f.governor.diagnostics().used,before);
+ }finally{root?.release();display?.release();}
+}));
+
+test('queued derivative retention captures backing before waiting and cancels on producer retirement',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives,retainOwnedRecordedDisplayDerivative}=await liveModule();let display,root,blocker,pending,lease;const controller=new AbortController();
+ try{
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});const before={...f.governor.diagnostics().used};root=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});
+  const diagnostics=f.scope.ledger.diagnostics();blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:0,retainedBytes:diagnostics.capacity.retainedBytes-diagnostics.used.retainedBytes,rowSlots:0,keySlots:0}});await blocker.ready;
+  pending=retainOwnedRecordedDisplayDerivative(root,f.value,display.value,{scope:f.scope,signal:controller.signal});pending.then(value=>{lease=value;},()=>{});assert.ok(f.scope.ledger.diagnostics().waiting>0);root.release();root=null;
+  await assert.rejects(pending,{name:'AbortError'});pending=null;blocker.release();blocker.finish();blocker=null;assert.deepEqual(f.governor.diagnostics().used,before);
+ }finally{controller.abort();if(pending)await pending.then(value=>{lease=value;},()=>{});lease?.release();blocker?.release();blocker?.finish();root?.release();display?.release();}
+}));
