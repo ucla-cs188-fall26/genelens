@@ -1,4 +1,4 @@
-import {useCanonicalTranscriptSpanScene} from './use-owned-transcript-presentation.js';
+import {useCanonicalTranscriptSpanScene} from './use-canonical-transcript-span-scene.js';
 import RecordedSceneConsumer from './RecordedSceneConsumer.js';
 import WorkingMacroLayerTiming from './WorkingMacroLayerTiming.js';
 import {SceneAnnotationTimingProvider} from './scene-annotation-timing-context.js';

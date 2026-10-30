@@ -1,5 +1,4 @@
-import {useThree} from '@react-three/fiber';
-import {setCanonicalSpanScope,sameCanonicalSpanMembers,takeCanonicalSpanCapsule,canonicalSpanMatchesSource,canonicalSpanRecords,acknowledgeCanonicalSpanCommit,acknowledgeCanonicalSpanRelease,closeCanonicalSpanPresenter,acknowledgeCanonicalSpanUnmount} from './owned-canonical-transcript-presentation.js';
+import {setCanonicalSpanScope,sameCanonicalSpanMembers,takeCanonicalSpanCapsule,canonicalSpanMatchesSource,closeCanonicalSpanPresenter} from './owned-canonical-transcript-presentation.js';
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 
 const empty=Object.freeze([]),noModel=()=>null,unavailable=()=>false;
@@ -35,12 +34,3 @@ export function useOwnedTranscriptPresentation({canonical,selected,geneView=fals
  return {spanCapsule:active,spanCleanup:span.current?.value,spanPresenter:presenter.current,status,counts:null,models:canonical?.models??empty,sourceModels:canonical?.sourceModels??empty,displayed:empty,sectionFor:model=>({model,status,parts:empty,geometryParts:empty,visibleExons:null}),fullPartsFor:model=>({model,status,parts:empty}),currentModel:noModel,currentPart:noModel,isCurrent:unavailable,membership:null};
 }
 
-/** Actual Canvas commit/cleanup for source-span aliases. Receipts contain only
- * opaque constructor tokens; permission loss alone never acknowledges cleanup. */
-export function useCanonicalTranscriptSpanScene(preparation){
- const root=useThree(state=>state.get),token=preparation?.spanCleanup??preparation?.spanCapsule,presenter=preparation?.spanPresenter,committedPresenter=useRef(null);
- const spans=preparation?.spanCapsule?canonicalSpanRecords(preparation.spanCapsule,root):undefined;
- useLayoutEffect(()=>{committedPresenter.current=presenter;acknowledgeCanonicalSpanCommit(token,root,spans===null||spans===undefined);return()=>acknowledgeCanonicalSpanRelease(token,root);},[token,root,presenter,spans!==null&&spans!==undefined]);
- useLayoutEffect(()=>()=>acknowledgeCanonicalSpanUnmount(committedPresenter.current,root),[root]);
- return spans;
-}

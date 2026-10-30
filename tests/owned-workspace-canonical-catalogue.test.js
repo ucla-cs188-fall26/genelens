@@ -21,7 +21,7 @@ import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.j
 import {prepareOwnedCanonicalTranscriptGeometry} from '../src/owned-canonical-transcript-geometry.js';
 import {prepareOwnedCanonicalTranscriptPresentation} from '../src/owned-canonical-transcript-presentation.js';
 import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
-import * as transcriptHooks from '../src/use-owned-transcript-presentation.js';
+import * as transcriptHooks from '../src/use-canonical-transcript-span-scene.js';
 import * as spanOwners from '../src/owned-canonical-transcript-presentation.js';
 import {bindAutomaticSceneGate} from '../shared/automatic-scene-gate.js';
 import {projectEvidenceData,projectOverviewTracks} from '../shared/automatic-presentation.js';
@@ -376,7 +376,7 @@ test('span scope ABA retires synchronously and actor abort hides current and lat
 
 test('admitted source capsule preserves every mapped fragment and full original unknown metadata',()=>fixture(async f=>{
  const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:0,max:10,geneView:true}),scope={},borrow=spanOwners.takeCanonicalSpanCapsule(presentation.spanCapsule,null,scope),root=()=>{};
- try{const model=spanOwners.canonicalSpanRecords(borrow.value,root)[0],entry=spanOwners.canonicalSpanGeometry(borrow.value,model);assert.equal(entry.segments.length,37);assert.deepEqual(entry.segments.map(segment=>({start:segment.start,end:segment.end})),model.mappedSegments.map(segment=>({start:Number(segment.start),end:Number(segment.end)})));assert.equal(model.mappedSegments[0].unknownOriginal.retained,'WHOLE');assert.equal(model.fullUnknownGraph.values.length,1000);assert.equal(spanOwners.canonicalSpanRecords({...borrow.value},root),null);
+ try{const sourceModels=spanOwners.canonicalSpanRecords(borrow.value,root);assert.equal(Object.isFrozen(sourceModels),true,'published private source list must not accept caller model injection');assert.throws(()=>sourceModels.push({id:'unqualified'}),TypeError);const model=sourceModels[0],entry=spanOwners.canonicalSpanGeometry(borrow.value,model);assert.equal(entry.segments.length,37);assert.deepEqual(entry.segments.map(segment=>({start:segment.start,end:segment.end})),model.mappedSegments.map(segment=>({start:Number(segment.start),end:Number(segment.end)})));assert.equal(model.mappedSegments[0].unknownOriginal.retained,'WHOLE');assert.equal(model.fullUnknownGraph.values.length,1000);assert.equal(spanOwners.canonicalSpanRecords({...borrow.value},root),null);
  }finally{borrow.release();spanOwners.acknowledgeCanonicalSpanRelease(borrow.value,root);spanOwners.closeCanonicalSpanPresenter(borrow.presenter);presentation.release();catalogue.release();}
 },{count:1,withHistory:true,configure(track){track.overflow=[];track.features[0].mappedSegments=Array.from({length:37},(_,index)=>({start:index*2,end:index*2+1,unknownOriginal:{retained:'WHOLE'}}));track.features[0].fullUnknownGraph={values:Array.from({length:1000},(_,index)=>({index,retained:'UNCHANGED'}))};}}));
 

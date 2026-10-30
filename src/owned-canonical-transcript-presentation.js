@@ -102,7 +102,7 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
      segments.push(Object.freeze({start,end,points:Object.freeze([Object.freeze([0,0,0]),Object.freeze([0,0,0])])}));
     }if(!compatible)break;entries.push(Object.freeze({model,segments:Object.freeze(segments)}));
    }
-   if(compatible){sharedSource=shareSpanSource(support);spanSource=sharedSource.retain();spanPin=spanTicket.retainPhysical({token:Object.freeze({}),cost:envelope.retained});spanCapsule=createSpanCapsule({catalogue,scope,displayed:[...displayed],entries:Object.freeze(entries),source:spanSource,pin:spanPin,candidate:current});spanSource=null;spanPin=null;}
+   if(compatible){sharedSource=shareSpanSource(support);spanSource=sharedSource.retain();spanPin=spanTicket.retainPhysical({token:Object.freeze({}),cost:envelope.retained});spanCapsule=createSpanCapsule({catalogue,scope,displayed:Object.freeze([...displayed]),entries:Object.freeze(entries),source:spanSource,pin:spanPin,candidate:current});spanSource=null;spanPin=null;}
    finish(spanTicket);spanTicket=null;
   }
   pin=ticket.retainPhysical({token,cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});ownership=createEvidencePayloadOwnership({...scope,pin});pin=null;finish(ticket);ticket=null;publish();
