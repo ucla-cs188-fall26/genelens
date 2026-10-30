@@ -1,0 +1,106 @@
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
+import {createRecordedRunPurpose} from '../shared/recorded-run-purpose.js';
+import {readOwnedPrivateRunConsumerOwner,readOwnedWorkspaceRun,readOwnedPrivateWorkingRun,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource} from './owned-workspace-publication.js';
+import {prepareOwnedSavedRunSession,prepareOwnedPrivateWorkingRunSession,prepareOwnedHistoricalRunSession,prepareOwnedRecoveredRunSession,prepareOwnedPrivateAppPurposeSession} from './owned-recorded-run-session.js';
+import {prepareOwnedHistoricalWorkspace,prepareOwnedPrivateHistoricalWorkspace} from './owned-historical-workspace.js';
+import {readNativeComputationRun} from './owned-computation-run-source.js';
+import {prepareOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
+import {prepareOwnedPrivateWorkingRun} from './owned-private-working-run.js';
+import {prepareOwnedPrivateRunSource,prepareOwnedPrivateRunAppPurpose} from './owned-private-run-source.js';
+import {prepareOwnedRecordedInspectionCandidate} from './owned-recorded-inspection-candidate.js';
+import {prepareOwnedRecordedRunDerivatives} from './owned-recorded-run-derivatives.js';
+import {workspaceFieldStore as store} from './workspace-field-owner.js';
+
+const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap();
+export function isOwnedRecordedInspectionRenderer(lease,surface){return rendererLeases.get(lease)===surface;}
+const abort=()=>new DOMException('Recorded inspection request retired.','AbortError');
+const unavailable=()=>Object.assign(Error('Original recorded inspection source is unavailable. The current draft and previous inspection are retained.'),{name:'UnpreparableInputError'});
+function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
+function wait(value,signal){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(abort()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
+
+// The UI prewarms one panel control slot before enabling Inspect. Source payload,
+// derived presentations and actual renderer consumers require their own grants.
+export async function prepareOwnedRecordedInspectionPublisher({workspace,publicationOwner,panel,signal}={}){
+ if(!['optimization','research'].includes(panel)||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original panel and owner cancellation required.');
+ let support=publicationOwner?.readRunInspectionSupport(workspace);if(!support)throw unavailable();
+ const scope=support.scope,workspaceId=workspace.id,actorEpoch=store.actorVersion();support=null;workspace=null;publicationOwner=null;
+ if(!store.actorAvailable(scope.actorId))throw abort();
+ let ticket,pin,owner,controller,unsubscribeActor,requests,transferred=false,rootClosed=false,references=1,pending=null;
+ const stop=()=>controller?.abort();
+ const ownerCurrent=()=>!controller.signal.aborted&&store.actorAvailable(scope.actorId)&&store.actorVersion()===actorEpoch&&owner.isCurrent();
+ const drop=()=>{if(--references)return;controller.abort();unsubscribeActor();signal?.removeEventListener('abort',stop);owner.retirementSignal.removeEventListener('abort',stop);owner.release();owner=null;pin.release();pin=null;};
+ try{
+  const envelope=estimateEvidenceEnvelope({intentUnits:workspaceId.length+panel.length,aliasCount:16});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});
+  if(signal)await wait(ticket.ready,signal);else await ticket.ready;
+  if(signal?.aborted||!store.actorAvailable(scope.actorId)||store.actorVersion()!==actorEpoch)throw abort();
+  pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});requests=new Set();owner=readOwnedPrivateRunConsumerOwner(scope,workspaceId);if(!owner)throw unavailable();
+  controller=new AbortController();controller.signal.addEventListener('abort',()=>{for(const request of [...requests])request.cancel();});signal?.addEventListener('abort',stop,{once:true});owner.retirementSignal.addEventListener('abort',stop,{once:true});unsubscribeActor=store.subscribeActor(()=>{if(store.actorVersion()!==actorEpoch||!store.actorAvailable(scope.actorId))controller.abort();});
+  if(signal?.aborted||owner.retirementSignal.aborted||!ownerCurrent())throw abort();
+
+  async function prepare(build,{owner:presentationOwner,isCurrent}={}){
+   if(rootClosed||!ownerCurrent()||typeof isCurrent!=='function'||!presentationOwner||!Object.isFrozen(presentationOwner))throw abort();
+   pending?.cancel();
+   const request={purpose:null,value:null,session:null,candidate:null,targets:null,presentation:null,scene:null,upstream:[],fork:null,closed:false,ready:false,committed:false,cancel:null,entry:null,selection:null,panelHold:null,appHold:null,unsubscribePanel:null,unsubscribeApp:null};requests.add(request);references++;pending=request;
+   const candidateCurrent=()=>!rootClosed&&pending===request&&isCurrent()===true&&ownerCurrent();
+   request.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:ownerCurrent,isCandidateCurrent:candidateCurrent});
+   const options={scope,owner:presentationOwner,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal};
+   function cleanup(){if(request.closed)return;request.closed=true;request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.selection=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;requests.delete(request);if(pending===request)pending=null;drop();}
+   request.cancel=()=>{if(request.closed)return;if(request.committed){
+    // Permission retirement is immediate. Physical backing still belongs to
+    // independent renderer holders until their actual cleanup acknowledgement.
+    if(request.revoking)return;if(!request.purpose.isCurrent()||request.session?.isCurrent()!==true){request.revoking=true;try{request.purpose.retire();if(request.entry)store.releaseTransient(request.entry,request.value);if(request.selection)store.releaseRecordedSelection(request.selection);reconcile();}finally{request.revoking=false;}}return;
+   }request.purpose.cancelPending();if(request.ready)cleanup();};
+   function reconcile(){
+    if(!request.committed)return;
+    if(request.panelHold&&store.value(request.entry)!==request.value){const hold=request.panelHold;request.panelHold=null;hold.release();}
+    if(request.appHold&&store.recordedSelection()?.value!==request.value){const hold=request.appHold;request.appHold=null;hold.release();}
+   }
+   function rendererHold(holder,surface){
+    if(!holder)return null;let captured=request,held=holder;
+    const lease=freeze({surface,retirementSignal:request.purpose.signal,get value(){return captured&&held.isCurrent()?captured.value:null;},isCurrent:()=>!!captured&&held.isCurrent(),release(){if(!captured)return;captured=null;const previous=held;held=null;previous.release();}});rendererLeases.set(lease,surface);return lease;
+   }
+   function commit(entry,expectedReceipt){
+    if(request.closed||request.committed||!request.ready||!candidateCurrent()||!request.candidate.isCurrent())return null;
+    let stage=store.prepareRecordedInspection(entry,request.candidate.token,expectedReceipt);if(!stage)return null;
+    // All holders exist BEFORE canonical publication and subscriber callbacks.
+    // They are cleanup ACKs, not React batching or a claim that DOM cleaned up.
+    let canonical,panelRenderer,appRenderer,sceneRenderer,appCanonical,published=false;
+    try{
+     if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;
+     canonical=request.purpose.commit(cleanup);if(!canonical)return null;
+     panelRenderer=rendererHold(request.purpose.retain(),'panel');
+     const changesApp=request.value.manifest?.workspaceId===workspaceId;
+     if(changesApp){appCanonical=request.purpose.retain();appRenderer=rendererHold(request.purpose.retain(),'app');sceneRenderer=rendererHold(request.purpose.retain(),'scene');}
+     if(!panelRenderer||changesApp&&(!appCanonical||!appRenderer||!sceneRenderer))return null;
+     request.entry=entry;request.panelHold=canonical;request.appHold=appCanonical;request.committed=true;
+     request.unsubscribePanel=store.subscribe(entry,reconcile);request.unsubscribeApp=store.subscribeRecordedSelection(reconcile);
+     displays.set(request.value,request);
+     const result=stage.commit();stage=null;if(!result)return null;
+     request.selection=result.selection;published=true;if(pending===request)pending=null;
+     request.session.completePublication();reconcile();
+     return freeze({receipt:result.receipt,appChanged:result.appChanged,notificationError:result.notificationError,panelRenderer,appRenderer:appRenderer??null,sceneRenderer:sceneRenderer??null});
+    }finally{
+     stage?.cancel();if(!published){request.purpose.retire();request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.panelHold=null;request.appHold=null;canonical?.release();appCanonical?.release();panelRenderer?.release();appRenderer?.release();sceneRenderer?.release();if(!canonical)cleanup();}
+    }
+   }
+   try{
+    request.session=await build(options,request);build=null;request.session.retirementSignal.addEventListener('abort',request.cancel,{once:true});if(!candidateCurrent())throw abort();request.value=request.session.value;
+    if(request.value.kind==='motif')request.targets=await prepareOwnedRecordedRunDerivatives(request.value,{scope,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal});
+    request.candidate=await prepareOwnedRecordedInspectionCandidate(request.value,{scope,isCurrent:candidateCurrent,signal:request.purpose.signal});if(!candidateCurrent())throw abort();
+    // Rendering admission and exact consumer ACK wiring are completed by the
+    // publisher's commit stage; callers cannot register a substitute DTO.
+    request.ready=true;const current=()=>!request.closed&&request.purpose.isCurrent()&&request.session.isCurrent()&&(request.committed||request.candidate.isCurrent());
+    return freeze({get value(){return current()?request.value:null;},isCurrent:current,cancel:request.cancel,commit});
+   }catch(error){request.purpose.cancelPending();cleanup();throw error;}
+  }
+
+  const api=freeze({scope,panel,workspaceId,isCurrent:()=>!rootClosed&&ownerCurrent(),
+   cancelPending(){pending?.cancel();},
+   prepareSaved(row,source,options){return prepare(async(config,request)=>{if(readOwnedWorkspaceRun(row,source,scope))return prepareOwnedSavedRunSession(row,source,config);if(!readOwnedPrivateWorkingRun(row,source,scope))throw unavailable();const original=await prepareOwnedPrivateWorkingRun(row,source,config);request.upstream.push(original);return prepareOwnedPrivateWorkingRunSession(original.row,config);},options);},
+   prepareHistory(source,historyIndex,index,options){return prepare(async(config,request)=>{const field=panel==='research'?'researchRuns':'analyses';if(!Number.isSafeInteger(index)||index<0)throw unavailable();let original;if(readOwnedWorkspaceHistorySource(source,scope))original=await prepareOwnedHistoricalWorkspace(source,historyIndex,config);else if(readOwnedPrivateWorkspaceHistorySource(source,scope))original=await prepareOwnedPrivateHistoricalWorkspace(source,historyIndex,config);else throw unavailable();request.upstream.push(original);const row=original.state[field]?.[index];if(!row)throw unavailable();return prepareOwnedHistoricalRunSession(row,original.state,source,historyIndex,config);},options);},
+   prepareRecovered(runId,options){return prepare(async(config,request)=>{const native=await readNativeComputationRun({workspaceId,runId,...config});request.upstream.push(native);const restored=await prepareOwnedRecoveredRunManifest(native.snapshot,config);request.upstream.push(restored);return prepareOwnedRecoveredRunSession(restored.manifest,restored.result,config);},options);},
+   preparePrivate(kind,options){return prepare(async(config,request)=>{const original=await prepareOwnedPrivateRunSource({workspaceId,panel,kind,...config});request.upstream.push(original);const fork=await prepareOwnedPrivateRunAppPurpose(original.manifest,original.result,{scope,signal:config.signal});request.upstream.push(fork);request.fork=fork;return prepareOwnedPrivateAppPurposeSession(fork,config);},options);},
+   release(){if(rootClosed)return;rootClosed=true;pending?.cancel();drop();}
+  });transferred=true;return api;
+ }finally{finish(ticket);if(!transferred){controller?.abort();unsubscribeActor?.();signal?.removeEventListener('abort',stop);owner?.retirementSignal.removeEventListener('abort',stop);owner?.release();pin?.release();}}
+}

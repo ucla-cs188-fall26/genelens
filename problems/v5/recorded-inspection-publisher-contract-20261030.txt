@@ -1,0 +1,33 @@
+RECORDED INSPECTION PUBLISHER CONTRACT - ISOLATED, NOT APP ACTIVATED
+
+Original V5 requirements remain unchanged. The user restored classic Studio and
+Immersive presentation; this packet changes no App/panel JSX or visual layout.
+
+prepareOwnedRecordedInspectionPublisher prewarms an original-policy control slot
+through the exact publication controller's native/private-working history scope.
+Dedicated constructors prepare native Saved, native history, recovered native
+GET, PRIVATE original fields, PRIVATE working Saved and PRIVATE working history.
+No caller DTO registrar, source promotion, new cap, compute resubmission or draft
+rewrite is introduced. Session construction and candidate store census remain
+admitted before allocation/publication through the original policy.
+
+Prepared commit(entry, exactReceipt) uses the original store staged transaction.
+It preholds independent panel/App/scene consumer cleanup ACKs before subscribers,
+keeps canonical panel/App holds separate, and leaves prior selection untouched on
+refusal. Return drops only canonical panel state; actual App and scene aliases
+remain held until their own release. Actor/owner revocation removes permission
+immediately; physical debit persists through actual consumer cleanup.
+
+The 16-case actual native-controller constructor cohort passed in 1768.2781 ms
+before the final monotonic source-retirement guard refinement. Six positive
+origins, exact native source before queue/head advance, sourceNull research,
+clone refusal, actor ABA/parent disposal, coherent observed canonical pointers,
+independent cleanup and stale-receipt preservation are covered. No performance
+claim follows from that small logical/source cohort.
+
+This is not App activation or proof of actual DOM/WebGL cleanup. App, Optimization
+and Research callers are unchanged. Production mounted renderer handoff, awaited
+Saved/Recovered callbacks, live-state resultLayers/proposal ownership, exact full
+native exports, camera/modal consumers, primitive clone/string allocation bounds,
+GPU/heap/physical evidence and remaining original LOAD04/17 gates remain open.
+Speculative renderer arenas are deliberately excluded from this packet.
