@@ -31,7 +31,7 @@
  .studio-app.spec2-app .scene > :is(.scene-heading,.scene-bottom),
  .studio-app.spec2-app .scene .scene-atlas-explanation { display:none; }
 }
-.scene-evidence-spatial-title { display:inline-block; max-width:min(180px,calc(100vw - 100px)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.scene-evidence-spatial-title { display:inline-block; max-width:min(180px,calc(100vw - 100px)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:#20262e; box-shadow:0 0 0 2px #20262e; border-radius:2px; }
 .scene-evidence-browser,.scene-evidence-legend { box-sizing:border-box; min-width:0; overflow-wrap:anywhere; }
 .scene-evidence-details > summary { cursor:pointer; white-space:normal; min-height:44px; box-sizing:border-box; display:list-item; padding:12px 0; }
 .scene-evidence-legend p { margin:4px 0 10px; white-space:normal; }
