@@ -58,3 +58,25 @@ v5-owned-recorded-return-focus-focused-20261030-a.log
 v5-owned-recorded-return-fixture-disclosure-20261030-a.log
 Physical AT/touch, recovered/history browser focus, fallback-removal browser cases,
 MainApp capability activation and full resource/renderer acceptance remain independent.
+
+FOLLOWTHROUGH: actual current main App legacy path, 2026-10-30
+Root independently reviewed the three original result AST subtrees as unchanged and
+updated disclosure pins; its four-file cohort passed62 cases1397.76ms, including all
+nine disclosure cases. The earlier isolated old-pin failures remain historical.
+
+Separate author24ee41fa (same5407de14) runs the NORMAL App at current root7be6f66e,
+not the isolated panel fixture. Fresh normal production build30.79s PASS; actual
+native Studio/Immersive x Optimization/Research:4 PASS9500.712ms, zero skipped,
+unexpected or flaky. Original canonical Motif detection/Adaptive nanopore commands,
+Saved invocation and keyboard Return are used. All four retain exact private raw
+text, unchanged workspace events/sequence, zero compute POST/ledger runs and page
+errors, and the EXACT same connected main Canvas DOM node across inspection/Return.
+All four focus the original Saved button fully within viewport and every clipping
+ancestor, center-hit true, focus-visible true with2px outline. Target y849-882 lies
+within the original drawer clip126-935. Reviewer opened ALL FOUR whole-screen PNGs.
+
+Evidence: v5-main-recorded-return-native-build-20261030-a.log and
+v5-main-recorded-return-native-green-20261030-a/report.json/artifacts under the same
+absolute audit directory. This establishes the existing uninstalled compatibility
+path in actual main App and preserved Canvas, not activation of its optional typed
+inspection capability. Recovered/history/fallback-removal and physical AT remain open.
