@@ -59,7 +59,7 @@ test('private export waiting for capacity cancels on actual publication-owner re
   URL.createObjectURL=blob=>{urls++;return create(blob);};
   pending=prepareOwnedPrivateRunDownload({workspaceId:'A',panel:'optimization',kind,scope:f.scope,name:'private.json',isCurrent:()=>true});pending.then(value=>{download=value;},()=>{});await new Promise(setImmediate);
   assert.ok(f.scope.ledger.diagnostics().waiting>0);f.owner.retire();await assert.rejects(pending,{name:'AbortError'});pending=null;assert.equal(urls,0);
- }finally{if(pending)await pending.then(value=>{download=value;},()=>{});download?.release();blocker?.release();blocker?.finish();URL.createObjectURL=create;privateStore.activateActor(null);}
+ }finally{f.owner.retire();if(pending)await pending.then(value=>{download=value;},()=>{});download?.release();blocker?.release();blocker?.finish();URL.createObjectURL=create;privateStore.activateActor(null);}
 }));
 
 for(const artifact of ['input','solution','research'])test('recorded '+artifact+' retains exact bytes and filename through link cleanup',()=>fixture(async f=>{

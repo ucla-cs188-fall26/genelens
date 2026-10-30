@@ -1,0 +1,51 @@
+Private-result export and independent presentation sources, 2026-10-30
+
+Rootbb9ae32e adds prepareOwnedPrivateRunDownload: actual protected tool fields,
+not caller manifest/result DTOs, feed original immutable private source/session
+and prepared recorded download. Actual actor/workspace read authority precedes
+source capture; its retirement signal is combined with caller cancellation so
+queued capacity cannot leave a retired permission waiting. Source/session and
+permission remain owned through real link/URL cleanup, including failure/retry.
+No App/panel publication, result replacement, computation or draft mutation.
+Optimization/Research live result handlers use this path when owned capabilities
+are installed; historical and full recovered archive exports remain separate.
+
+Two new genuine private source cases verify full native Blob packets/filenames,
+selection identity and invalid raw draft unchanged, and complete funding retained
+after actual link removal fails, then exact baseline after retry. Third case
+fills transient capacity and retires actual publication owner WITHOUT caller
+abort: queued private preparation rejects AbortError and creates zero URLs.
+Final source12PASS256.2394ms. Cleanup finally also retires owner before waiting,
+so failed test assertions cannot leave their own queued request stranded.
+Original publisher test47PASS1340.1367ms now clicks actual private output in both
+panels after recorded/Return/raw-export steps, verifies full original packet and
+unchanged App selection/raw draft/zero legacy download fallback.
+Earlier combined source/publisher/hook61PASS1395.1336ms preceded final queued case.
+
+Reviewed9b21cdcf integratedb1c5f7a5: exact private typed location association
+preheld alongside display, independent canonical location consumer slot and
+actual localBrowse replacement ACK. Strict body/App/scene cleanup can finish
+without refunding the independently held selected location. Actual3-file
+receiver/coldhook/navigation71PASS575.603ms. Hook is not yet Main-installed.
+
+Reviewed5e858b7a integratedcf754e44: genuine readOwnedResumeRecovery family with
+pending strict source/intent and committed PRIVATE actor/workspace presentation
+lifetime. Carries original saved/policy/recovered metadata, no exposed .state or
+native biological-currentness certificate. Full original source family remains
+physically held conservatively, including original recovery scratch/backing;
+head updates do not replace immutable restored UI data. Separate acquired holders
+wait for actual App/scene ACK. Three-file source/recovery/receiver21PASS442.7176ms.
+Actual resume hook read/write installation remains unfinished.
+
+Reviewed and integrated75386e8d/f4fbf7ae/c1a5aa17 as1430f5f5/90546d18/e0815a8a:
+actual two-layout motif label text-Range guard, one label class +one scoped12px
+margin, standalone additive139 qualification. Agent native0pxRED->12pxGREEN
+applies exact isolatedd44+spacing product, not all current root integrations.
+Original motif oracles retained. Root source/worker-hook/restoration3files
+28PASS411.4695ms after merge. V5.138 remains OPEN. Root Main/CSS shell unchanged;
+the scoped label margin is the only visual change in this packet.
+
+No current full-suite/build/native integration claim follows from these source
+cohorts. Full158 and prior root native motif proof predate this packet. Remaining
+Main/navigation/resume/derivative/Drawer activation, Automatic provenance, full
+exports and original acceptance gates keep V5 incomplete and active.
