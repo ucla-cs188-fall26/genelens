@@ -1,0 +1,32 @@
+Default full integration172, 2026-10-30
+
+8139PASS1FAIL of8140,134540.401ms, zero skipped/cancelled/todo. Original unfiltered
+node --test tests/*.test.js through original run-unit-verification.mjs, exact
+C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe, all four diagnostics0,
+runtime override absent. Handle23726 terminalexit1, signalnull and environment
+restored. Versioned sourceb91f413e plus unchanged protected dirty tooling baseline;
+later changes during run were documentation only. This campaign remains failed.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-seventy-second-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256 e6f50759911d4c0605a0d6f11863cd85ccc0913704015188c14c34b6e669a152.
+
+Sole failure: tests/demonstration-routes.test.js:15, original public demo/trusted
+load case. The spawned original server did not satisfy its original100x50ms
+health-readiness loop; captured stderr was empty, elapsed6768.4729ms. Later demo
+and import-protection assertions in that case were not reached. Empty stderr
+does not prove a cause: child creation/import/lineage/init/recovery/listening,
+parent stdout delivery and health scheduling are still separate possibilities.
+No timeout/retry/concurrency/lineage/source-identity threshold was changed.
+
+Original default case isolated afterward with all diagnostics0 and exact Python:
+1PASS1092.6908ms. Evidence v5-default-demo-startup-isolated-20261030.txt. It proves
+that isolated execution, not the cause or correction of the full-run failure.
+Independent optional phase/parent-clock observation is in progress and must not
+be counted as a default full acceptance run or retroactively explain172 without
+the corresponding failed-process evidence. Server code was not changed by the
+likelihood-preview/VIEW cancellation correction.
+
+Matching native D6PASS41929.945ms and source44PASS1286.5584ms remain their own
+bounded recorded-format, exact VIEW outcome and pan evidence. Original26families/
+18modes/AC02-25 and remaining startup/performance/source/resource/device/AT/human
+gates remain. Actual Main/Scene/funded-producer cutovers are still separate work.

@@ -58,3 +58,38 @@ The new source counterexample remains intentionally RED until that fix is integr
 last completed broad full1718118PASS predates these additions. No latest full-suite
 pass is claimed here. Classic override, all26families/18modes/AC02-25 and remaining
 source/ownership/resource/loading/device/AT/human requirements remain unchanged.
+
+Integrated correction and matching native D (later checkpoint)
+cda6245d/c1c795bc/b500035d/b91f413e add exact confirmed VIEW settlement. Only a
+typed VIEW parent retirement supplies the first private source cancellation
+reason. API/body handling preserves that exact first reason; unrelated, replayed
+or externally supplied private errors cannot acquire parent-cancellation status.
+Actual owned refresh, original scope/session/actor/workspace/generation/history,
+one event id/type/user and FULL wire-normalized payload are mandatory. Comparison
+uses a separately held native head and census-funded cooperative work, no new
+witness Map, JSON stringify copy, DTO promotion or POST retry. Only known success
+settles; unknown outcomes retain errors/recovery. Local fields are not forcibly
+marked saved. Other actions and Saved-reader filters retain their old behavior.
+
+Real source-path unit fixtures (synthetic fetch Responses decoded by original
+native parser/governor, not live-server cases):18 expanded origin cases include
+parent body-read positive, generic/external/deadline/control cancellation, old
+private error replay, unknown/mismatched payload/wrong actor, session/history/
+workspace replacement and actual wire JSON normalization. Root combined source
+44PASS1286.5584ms includes these plus original controller/fraction/shape cases.
+
+Fresh build50018 atb91f413e passed34.20s. Matching native D85426 terminalexit0:
+6PASS41929.945ms, zero skipped/flaky. Exact-source VIEW2, recorded-format2 and
+original held-pan2 are separate cells. Root independently decoded BOTH readonly
+observer attachments: {notices:[]}; both failed original network requests still
+have exact committed original events/full payload once, with no hidden retry.
+Root personally opened BOTH exact-view-saved-feedback.png images: no false red
+error, original classic workspace/source span retained. Unknown negative cases
+are source checks, not invented additional native runs. Saved formats and all
+original pan/motion/reload/inspection oracles pass independently.
+D evidence D:/BioLens-Verification-Archive/audits/v5-confirmed-view-and-legacy-format-native-20261030-d.
+
+Broad full172 atb91 completed8139PASS1FAIL/8140,134540.401ms. The sole original
+demo-server readiness failure is recorded separately in integration172-root;
+no test-case failure in the repaired feature path was observed, but the full
+campaign remains FAILED. Do not inherit full acceptance from D or source44.
