@@ -143,3 +143,19 @@ or full-product acceptance is inferred. Original full179 predates this source;
 a new full run for the current source has not been reported here. The larger
 isolated Main/typed ownership candidate remains on HOLD and is not activated or
 validated by this UI change. V5.157 checkbox association is separate/pending.
+
+Original default full181 followup - independent bounded verification
+Independently read result.json/test.log and recomputed logSHA256 at
+D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-first-integration-default-20261030-a/:
+exit0,passed=true,environmentRestored=true;8215 PASS,0FAIL/skip/cancel/todo,
+122589.3231ms. LogSHA256
+AE794A906E00B38DF8105FCEE83816E8B60DE658375791B65307600A9EBCFB67.
+Root reports the complete original default run held source6cef46fc, including
+this bounded UI implementation; only isolated author/docs work occurred here.
+The launcher itself certifies package-manifest identity only and explicitly
+reports acceptanceEligible=false. This full unit result supplements the earlier
+2native/17source proofs without turning them into all-device/AT/human, loading,
+resource/heap or entireV5 acceptance. Failed full180 and its reviewed source-pin
+fixture failures remain historical;181 is a separate successful run, not a
+retroactive reclassification. Larger Main/ownership activation remains on HOLD.
