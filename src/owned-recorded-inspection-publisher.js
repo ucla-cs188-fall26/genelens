@@ -1,7 +1,7 @@
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {createRecordedRunPurpose} from '../shared/recorded-run-purpose.js';
 import {readOwnedPrivateRunConsumerOwner,readOwnedWorkspaceRun,readOwnedPrivateWorkingRun,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource} from './owned-workspace-publication.js';
-import {prepareOwnedSavedRunSession,prepareOwnedPrivateWorkingRunSession,prepareOwnedHistoricalRunSession,prepareOwnedRecoveredRunSession,prepareOwnedPrivateAppPurposeSession} from './owned-recorded-run-session.js';
+import {prepareOwnedSavedRunSession,prepareOwnedPrivateWorkingRunSession,prepareOwnedHistoricalRunSession,prepareOwnedRecoveredRunSession,prepareOwnedPrivateAppPurposeSession,prepareOwnedResearchReadIndex} from './owned-recorded-run-session.js';
 import {prepareOwnedHistoricalWorkspace,prepareOwnedPrivateHistoricalWorkspace} from './owned-historical-workspace.js';
 import {readNativeComputationRun} from './owned-computation-run-source.js';
 import {prepareOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
@@ -13,6 +13,9 @@ import {workspaceFieldStore as store} from './workspace-field-owner.js';
 
 const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap();
 export function isOwnedRecordedInspectionRenderer(lease,surface){return rendererLeases.get(lease)===surface;}
+// Typed lookup of PREHELD consumers, not a holder/source registrar. This is ready
+// before synchronous canonical subscribers can render the original result JSX.
+export function readOwnedRecordedInspectionRenderers(value){const request=displays.get(value);return request?.committed&&!request.closed&&request.purpose.isCurrent()?request.renderers:null;}
 const abort=()=>new DOMException('Recorded inspection request retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original recorded inspection source is unavailable. The current draft and previous inspection are retained.'),{name:'UnpreparableInputError'});
 function finish(ticket){if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
@@ -42,9 +45,9 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
    pending?.cancel();
    const request={purpose:null,value:null,session:null,candidate:null,targets:null,presentation:null,scene:null,upstream:[],fork:null,closed:false,ready:false,committed:false,cancel:null,entry:null,selection:null,panelHold:null,appHold:null,unsubscribePanel:null,unsubscribeApp:null};requests.add(request);references++;pending=request;
    const candidateCurrent=()=>!rootClosed&&pending===request&&isCurrent()===true&&ownerCurrent();
-   request.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:ownerCurrent,isCandidateCurrent:candidateCurrent});
+   request.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:ownerCurrent,isCandidateCurrent:candidateCurrent});request.dataPurpose=request.purpose;
    const options={scope,owner:presentationOwner,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal};
-   function cleanup(){if(request.closed)return;request.closed=true;request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.selection=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;requests.delete(request);if(pending===request)pending=null;drop();}
+   function cleanup(){if(request.closed)return;request.closed=true;request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.selection=null;request.renderers=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;request.dataPurpose=null;requests.delete(request);if(pending===request)pending=null;drop();}
    request.cancel=()=>{if(request.closed)return;if(request.committed){
     // Permission retirement is immediate. Physical backing still belongs to
     // independent renderer holders until their actual cleanup acknowledgement.
@@ -69,12 +72,12 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
      if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;
      canonical=request.purpose.commit(cleanup);if(!canonical)return null;
      panelRenderer=rendererHold(request.purpose.retain(),'panel');
-     const changesApp=request.value.manifest?.workspaceId===workspaceId;
+     const changesApp=!request.panelOnly&&request.value.manifest?.workspaceId===workspaceId;
      if(changesApp){appCanonical=request.purpose.retain();appRenderer=rendererHold(request.purpose.retain(),'app');sceneRenderer=rendererHold(request.purpose.retain(),'scene');}
      if(!panelRenderer||changesApp&&(!appCanonical||!appRenderer||!sceneRenderer))return null;
      request.entry=entry;request.panelHold=canonical;request.appHold=appCanonical;request.committed=true;
      request.unsubscribePanel=store.subscribe(entry,reconcile);request.unsubscribeApp=store.subscribeRecordedSelection(reconcile);
-     displays.set(request.value,request);
+     request.renderers=freeze({panelRenderer,appRenderer:appRenderer??null,sceneRenderer:sceneRenderer??null});displays.set(request.value,request);
      const result=stage.commit();stage=null;if(!result)return null;
      request.selection=result.selection;published=true;if(pending===request)pending=null;
      request.session.completePublication();reconcile();
@@ -99,6 +102,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
    prepareSaved(row,source,options){return prepare(async(config,request)=>{if(readOwnedWorkspaceRun(row,source,scope))return prepareOwnedSavedRunSession(row,source,config);if(!readOwnedPrivateWorkingRun(row,source,scope))throw unavailable();const original=await prepareOwnedPrivateWorkingRun(row,source,config);request.upstream.push(original);return prepareOwnedPrivateWorkingRunSession(original.row,config);},options);},
    prepareHistory(source,historyIndex,index,options){return prepare(async(config,request)=>{const field=panel==='research'?'researchRuns':'analyses';if(!Number.isSafeInteger(index)||index<0)throw unavailable();let original;if(readOwnedWorkspaceHistorySource(source,scope))original=await prepareOwnedHistoricalWorkspace(source,historyIndex,config);else if(readOwnedPrivateWorkspaceHistorySource(source,scope))original=await prepareOwnedPrivateHistoricalWorkspace(source,historyIndex,config);else throw unavailable();request.upstream.push(original);const row=original.state[field]?.[index];if(!row)throw unavailable();return prepareOwnedHistoricalRunSession(row,original.state,source,historyIndex,config);},options);},
    prepareRecovered(runId,options){return prepare(async(config,request)=>{const native=await readNativeComputationRun({workspaceId,runId,...config});request.upstream.push(native);const restored=await prepareOwnedRecoveredRunManifest(native.snapshot,config);request.upstream.push(restored);return prepareOwnedRecoveredRunSession(restored.manifest,restored.result,config);},options);},
+   prepareReadIndex(value,readIndex,options){return prepare(async(config,request)=>{const original=displays.get(value);if(panel!=='research'||!original||original.closed||original.value.owner!==config.owner||!original.purpose.isCurrent())throw unavailable();const dataPurpose=original.dataPurpose,hold=dataPurpose.retain();if(!hold)throw abort();request.upstream.push(hold);request.dataPurpose=dataPurpose;request.panelOnly=true;return prepareOwnedResearchReadIndex(value,readIndex,config);},options);},
    preparePrivate(kind,options){return prepare(async(config,request)=>{const original=await prepareOwnedPrivateRunSource({workspaceId,panel,kind,...config});request.upstream.push(original);const fork=await prepareOwnedPrivateRunAppPurpose(original.manifest,original.result,{scope,signal:config.signal});request.upstream.push(fork);request.fork=fork;return prepareOwnedPrivateAppPurposeSession(fork,config);},options);},
    release(){if(rootClosed)return;rootClosed=true;pending?.cancel();drop();}
   });transferred=true;return api;

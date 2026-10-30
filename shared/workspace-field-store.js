@@ -149,7 +149,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       recordedPanelLeases.set(target,panelLease);
       // Match original App inspectRun: absent/foreign manifests change only the
       // panel. Their exact recorded artifacts remain inspectable and exportable.
-      const appChanged=value.manifest?.workspaceId===lease.workspaceId;
+      const appChanged=lease.preserveAppSelection!==true&&value.manifest?.workspaceId===lease.workspaceId;
       const selection=appChanged?Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt}):null;
       const previousLease=appChanged?recordedSelectionLease:null;
       if(appChanged){recordedSelectionLease=lease;lease=null;recordedSelection=selection;}

@@ -49,3 +49,30 @@ publishing full panel outputs; PRIVATE Return/kind/raw edit preserves captured
 App artifacts while refusing old-kind preparation; reentrant Research B plus a
 throwing outer Optimization A subscriber preserves B and both preheld renderer
 sets. Original all-six constructors and permission/cleanup cases remain passing.
+
+FOLLOWUP - ASYNC INTENT COORDINATOR AND TYPED SESSION TIMELINE
+createRecordedInspectionCoordinator starts exact source capture before status
+observers, awaits actual publication, and separates waiting/refusal from compute
+busy/cancel. Return during queued B cancels only B and the exact panel alias; App
+A remains. Source arguments and owner callbacks are cleared on their actual
+handoff/retirement. No component caller is activated by this source-only packet.
+A typed preheld renderer lookup is ready before synchronous store subscribers;
+it creates no new holders or source authority.
+
+The SESSION timeline wrapper's App-preserve flag is minted only in the private
+session WeakMap by prepareOwnedResearchReadIndex and carried through its typed
+reader/candidate. No caller option can set it. Original App pointer/lease stays
+unchanged as panel index 0->1->2 changes. Each wrapper directly borrows one common
+original data purpose; retired intermediate wrappers are released, not chained.
+Full input/result/resultInput/manifest and unknown metadata remain original.
+
+Genuine prior store source at 25fe71ae produced 0 PASS / 1 FAIL in 597.304 ms:
+the actual typed timeline replaced App (appChanged true). Restoring the updated
+store produced four focused passes in 387.4481 ms. Full publisher/coordinator
+cohort then passed 25 cases in 507.4316 ms after explicitly seeding one fixture's
+raw draft (same-actor persisted drafts intentionally survive test fixture reuse).
+After final coordinator alias cleanup, the four affected cases passed again in
+356.2838 ms. Original classic UI, source/role/science/performance requirements
+remain unchanged. These logical/source and controlled React tests do not prove
+live resultLayers/proposal admission, original real panel activation, GPU/heap
+cleanup or full original resource/performance closure.

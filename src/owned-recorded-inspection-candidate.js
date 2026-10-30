@@ -36,7 +36,7 @@ export function acquireOwnedRecordedInspectionCandidate(token){
 }
 function capturedLease(record,canCommit){
  let held=record;
- return freeze({get value(){return held?.current()?held.value:null;},actorId:record.scope.actorId,workspaceId:record.source.workspaceId,field:record.source.field,
+ return freeze({get value(){return held?.current()?held.value:null;},actorId:record.scope.actorId,workspaceId:record.source.workspaceId,field:record.source.field,preserveAppSelection:record.source.preserveAppSelection===true,
   isCurrent:()=>held?.current()===true,commit(){return !!held&&canCommit&&held.commit();},
   capturePanel(){if(!held||!canCommit||held.phase!=='committed'||held.panelCaptured||!held.current())return null;held.panelCaptured=true;held.references++;return capturedLease(held,false);},
   release(){if(!held)return;const previous=held;held=null;previous.drop();}});
