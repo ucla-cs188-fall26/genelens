@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { initialState, applyAction, replay } from '../shared/model.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,ACTION_ACK_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 
 async function fixture(page) {
   const user = {guest:false, id: 'camera-tester', name: 'Camera tester', color: '#66dfb1' };
@@ -8,7 +9,7 @@ async function fixture(page) {
     sequence: 'ACGT'.repeat(3000), reference: 'ACGT'.repeat(3000), source: 'SIMULATED',
     tracks: [{ id: 'fixture-genes', kind: 'genes', features: [gene] }] };
   initial.view = { ...initial.view, center: 6000, span: 4000, sceneLevel: 'sequence', geneView: true, dockOpen: false, camera: null };
-  const work = { id: 'camera-fixture', name: 'Camera fixture', initial, state: replay(initial, []), revision: 0, events: [], members: [user] };
+  const work = { id: 'camera-fixture', owner:user.id,roles:{[user.id]:'owner'},name: 'Camera fixture', initial, state: replay(initial, []), revision: 0, events: [], members: [user] };
   let pending, release, armed = false;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -20,6 +21,8 @@ async function fixture(page) {
     else if (path === '/api/workspaces') data = [work];
     else if (path.endsWith('/chromosomes')) data = [];
     else if (path.endsWith('/models')) data = [];
+    else if (path.endsWith('/computation-policies')) data={policies:[],runs:[]};
+    else if (/\/alphafold\/(?:jobs|similarity)$/.test(path)) data=[];
     else if (path.endsWith('/events')) {
       const body = route.request().postDataJSON();
       if (armed && body.type === 'view') {
@@ -31,7 +34,8 @@ async function fixture(page) {
       work.events.push(event); work.state = applyAction(work.state, event);
       data = { workspace: work, event };
     } else data = work;
-    await route.fulfill({ json: data });
+    const body=JSON.stringify(data),headers=data===work||data?.workspace===work?{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(body)),[ACTION_ACK_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(body))}:{};
+    await route.fulfill({body,contentType:'application/json',headers});
   });
   await page.goto('/');
   const label = page.getByRole('button', { name: /^Camera fixture gene/ }).first();
@@ -42,9 +46,9 @@ async function fixture(page) {
     release: () => {
       // Simulate optional evidence arriving with a delayed workspace acknowledgement.
       // Six rows change CameraFraming's content extent without changing the locus.
-      for (let i = 0; i < 6; i++) work.state = applyAction(work.state, { type: 'track', payload: {
+      for (let i = 0; i < 6; i++) {const event={id:`late-event-${i}`,revision:++work.revision,userId:user.id,time:Date.now(),type: 'track', payload: {
         id: `late-${i}`, kind: 'custom', label: `Late evidence ${i}`, features: [{ start: 5600, end: 5700, name: `Late interval ${i}` }],
-      } });
+      }};work.events.push(event);work.state=applyAction(work.state,event);}
       release();
     } };
 }
