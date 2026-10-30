@@ -1,0 +1,53 @@
+V5.148 - supported genePred parts and source revocation, bounded native proof
+2026-10-30. Additive S13/DATA/LOAD followthrough to V5.147.
+Classic Studio/Immersive user override persists; preserve original26families,
+18modes,AC02-25 and all applicable science/source/role/resource/performance gates.
+
+Separate supported-schema fixture, no biological reinterpretation
+e2e/v5-supported-genepred-pan.spec.js uses original details.exonStarts/exonEnds,
+txStart/txEnd and cdsStart/cdsEnd. Two declared exons split into four parts:
+5-prime UTR,CDS,CDS,3-prime UTR. No engine/schema or original boundary fixture
+was changed to make its unknown top-level exons parse. Real server commits the
+source; original current count reports four parts/four geometry boxes. Original
+read-only camera raycasts hit four actual instanced evidence boxes, two shared
+UTR mesh instances and two CDS mesh instances in a different geometry batch.
+This checks real scene hits, not only text that claims boxes exist.
+
+Historical A and legitimate initial save barrier
+A v5-supported-genepred-native-20261030-a/report.json:
+1PASS1FAIL10335.382ms. Studio geometry/pan/revocation assertions passed, but its
+actual PNG exposes a red default-abort toast despite those original assertions.
+Immersive metadata writer committed four tracks, then real camera VIEW revision13
+raced its next revision-based POST, yielding genuine409. This is an author
+operation-producer race, not proof that geometry math or source parsing failed.
+
+Author-only5c30dceb waits for the first actual physical VIEW request/response,
+asserts original ACK id/type and genuine committed event, then reads the original
+save subscription before starting six independent metadata writes. It opens no
+modal while the right button remains held, changes no revision, adds no409retry
+and preserves stationary3px/eight40ms samples, continued eight40ms/15px/monotonic
+pan, original.5px Canvas bounds and source-revocation gates. Root8144ec46 adds
+actual post-pan error-toast absence; it does not suppress any product failure.
+
+B actual bounded success
+v5-supported-genepred-native-20261030-b/report.json:
+2PASS12165.125ms,0skip/unexpected/flaky, same production as9c5bf0d5/lazy-corrected
+28.16s build; later changes are original tests/docs and reviewed fixture repair.
+Both layouts:17 source-marker samples,zero missing; six genuine metadata events.
+Current four-part/four-box counts, rendered CDS/UTR hits, original thresholds,
+exact committed feature details/no DNA mutation, same Canvas and zero scientific
+jobs/ledger pass. Real gene-overlay removal revokes span/inspection and geometry
+raycast targets. Reviewer personally viewed BOTH actual after-pan PNGs: distinct
+thick CDS/pale UTR boxes, known-source span and current4-of4 detail are readable;
+no default-abort toast appears in these barriered cases.
+
+Independent full-suite receipt and open saving-race issue
+Root full171 at47f:8118PASS0fail/skip/cancel/todo120681.0417ms, original selected
+Python/unfiltered cases/deadlines/concurrency/all four diagnostics0, environment
+restored. Full170 remains historical8115PASS2FAIL; reviewed source pin and actual
+parent Canvas-ACK fixture repair do not retroactively green it.
+The unbarriered A default-abort toast remains OPEN for exact issued-VIEW/source
+retirement/recovery attribution. B avoids that race; it is not a product fix.
+Do not blanket-suppress AbortError or relax genuine error/unknown-outcome gates.
+Other origins, all role/history/actor transitions, physical ownership/resource
+debt/device/AT/human/full V5 acceptance remain independently scoped.
