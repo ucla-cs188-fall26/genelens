@@ -1,0 +1,33 @@
+Research timeline/action separation - bounded actual native receipt
+2026-10-30. Original S18/MENU visual clarity, classic Studio/Immersive preserved.
+
+Source-confirmed adjacent inline button/label at ResearchPanel449-451 was tested
+through actual API-created saved nanopore result and the original main App.
+No scientific execution or synthetic alternate renderer was used.
+
+RED: v5-research-timeline-spacing-native-20261030-a/report.json
+0PASS2FAIL14857.043ms,0skip/flaky. Both layouts: action right1048.046875,
+actual label TextRange left1048.046875, sameLine=true,gap0px (expected>=8).
+The exact original manifest/input/result download and header checks reached;
+later Return/Canvas/no-mutation assertions after the failed gap were NOT reached.
+Reviewer viewed the actual Immersive failure PNG and confirmed joined text.
+
+Repair:283a8304 -> root92d49e15, six CSS lines only. Existing timeline direct
+button gets margin-inline-end8px/margin-block-end4px. No JSX/handler/result,
+source/role permission, input/selection, export or camera/geometry change.
+
+GREEN: matching root92d49e15 production build PASS28.67s;
+v5-research-timeline-spacing-native-20261030-b/report.json
+2PASS11079.892ms,0skip/unexpected/flaky, exact same two original cases.
+Both layouts: action right1048.046875,label left1056.046875,sameLine=true,gap8px.
+ALL post-gap exact unknown/incomplete-manifest export, original input/result,
+private partial raw Return/readOnly restore, same Canvas, unchanged workspace
+events/state/revision, zero scientific POSTs and empty computation ledger pass.
+Reviewer independently viewed BOTH actual B PNGs; classic presentation retained.
+
+Execution: real production3111 server, native GPU, selected original .venv Python,
+original 1worker/0retry/deadlines and8px same-line/4px wrapped thresholds. B sets
+all four actual server/classifier diagnostic flags0. No full-suite, every layout
+size, physical input/AT, numerical nanopore validation or resource lease closure.
+All original26families/18modes/AC02-25 and applicable gates remain; user classic
+composition override applies to original AC01 minimal visual composition.
