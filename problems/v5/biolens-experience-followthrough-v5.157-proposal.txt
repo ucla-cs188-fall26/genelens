@@ -63,3 +63,33 @@ No new build/native run was launched by this author. Fresh integrated build,
 SAME geometry/native lifecycle cases and actual screenshots are the next gate.
 This does not establish all annotation/modal responsiveness, AT/human acceptance,
 or overall V5 completion. V5.156 motif discoverability is a separate packet.
+
+Terminal native GREEN followup - independently reviewed 2026-10-30
+The previous pending section is historical. Root completed a fresh normal build
+PASS29.00s at875bca20, then ran SAME original extended tombstone cases.
+D:/BioLens-Verification-Archive/audits/v5-annotation-checkbox-native-20261030-b/
+report.json independently reads2 PASS12915.104ms,0skip/flaky/unexpected.
+Personally opened BOTH actual annotation-include-deleted.png artifacts in the
+Studio ac003 and Immersive99742 folders. Each shows the original native checkbox
+to the left of its text on one row, within the original classic annotation modal.
+No new browser/build job was launched by this reviewer.
+
+Independently parsed BOTH geometry receipts: checkbox13x13 at x478..491;
+label484x44px; exact text beginsx499, giving8px gap; sameLine=true. Checkbox y
+408.21875..421.21875 overlaps text y404.921875..422.921875. The touch/click target
+is the associated44px label, not an artificially enlarged checkbox glyph.
+Native text-label click and Space toggle both pass. Keyboard receipt active=true,
+focusVisible=true, input outline2px and associated label outline2px. Exact same
+Canvas and unchanged scientific state/events through filter-only actions pass.
+All original deleted stable-piece mapping, real before/inside insertions, source
+anchor, restore action, author/provenance/hidden flag, readonly-copyability and
+reload oracles remain passing. No original120s/20s limits or retries changed.
+
+This closes the observed same-row deleted-filter association at the tested
+native desktop dark Studio/Immersive size. RED0P2F6853.508ms remains historical;
+source37PASS333.1618ms and native2PASS are separate proof scopes. The earlier
+annotation B readonly-vs-disabled author failure is not reclassified as product
+behavior. No all-modal/all-responsive/light-theme/AT/human or wholeV5 completion
+is inferred. A fresh original full suite for this source remains pending here;
+V5.156's motif entry/destination is separately qualified, and the larger isolated
+Main ownership/status candidate stays on HOLD.
