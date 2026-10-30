@@ -19,3 +19,10 @@ test('actual confirmed row does not contradict itself while requested and unknow
   assert.deepEqual(actions,[]);assert.equal(JSON.stringify(models),raw,'original metadata is unchanged');
  });
 });
+
+test('actual acknowledged but nonterminal response does not claim its original acknowledgement is missing',async()=>{
+ const cancellation={status:{phase:'observed',selection:{kind:'models',id:'original'},providerStatus:'cancelling',cancellationStatus:'requested',confirmed:false}};
+ await mountedProviderUI('WorkspaceActivityDialog.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},sessionToken:{},isCurrent:()=>true,cancellation},{},async f=>{
+  const message=f.find(node=>node.type==='p'&&node.props.role==='status'&&text(node).includes('Original models original'));assert.ok(message);assert.match(text(message),/provider status cancelling; cancellation requested/);assert.match(text(message),/This observation does not confirm termination/);assert.match(text(message),/Do not send another cancellation/);assert.doesNotMatch(text(message),/acknowledgement/);
+ });
+});
