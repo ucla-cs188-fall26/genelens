@@ -52,13 +52,17 @@
 /* On a short, narrow window the shared menu retains every command while the
    original controlled Search stays mounted and the genome keeps real space. */
 @media(max-width:480px) and (max-height:360px) {
- .studio-app.spec2-app.layout-studio .topbar { height:52px; min-height:52px; padding:4px 5px; flex-wrap:nowrap; gap:6px; }
- .studio-app.spec2-app.layout-studio .topbar > :is(.mobile-menu,.brand,.studio-menubar,.layout-switch,.header-actions),
- .studio-app.spec2-app.layout-studio .studio-modebar { display:none; }
- .studio-app.spec2-app.layout-studio .topbar > .studio-short-menu { display:inline-flex; flex:none; }
- .studio-app.spec2-app.layout-studio .studio-short-menu button { min-width:44px; min-height:44px; }
- .studio-app.spec2-app.layout-studio .topbar > .search-form { order:0; flex:1; flex-basis:0; min-width:0; max-width:none; height:44px; margin:0; }
- .studio-app.spec2-app.layout-studio .topbar .search-query input { height:44px; min-height:44px; }
+ .studio-app.spec2-app .topbar { height:52px; min-height:52px; padding:4px 5px; flex-wrap:nowrap; gap:6px; }
+ .studio-app.spec2-app .topbar > :is(.mobile-menu,.brand,.studio-menubar,.header-actions),
+ .studio-app.spec2-app .studio-modebar { display:none; }
+ .studio-app.spec2-app .topbar > .studio-short-menu { display:inline-flex; flex:none; }
+ .studio-app.spec2-app .studio-short-menu button { min-width:44px; min-height:44px; }
+ .studio-app.spec2-app .topbar > .search-form { order:0; flex:1; flex-basis:0; min-width:0; max-width:none; height:44px; margin:0; }
+ .studio-app.spec2-app .topbar .search-query input { height:44px; min-height:44px; }
+ .studio-app.spec2-app .topbar .search-form > button { min-width:44px; min-height:44px; padding:0; }
+ .studio-app.spec2-app .topbar > .layout-switch { display:inline-flex; padding:0; border:0; }
+ .studio-app.spec2-app .topbar .layout-switch button { min-width:44px; min-height:44px; padding:4px 6px; font-size:12px; }
+ .studio-app.spec2-app .topbar .search-location-summary { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
 }
 
 /* Native pretrained selects may size to their longest option at narrow widths. */
