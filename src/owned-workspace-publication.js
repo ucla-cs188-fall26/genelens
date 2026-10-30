@@ -15,7 +15,9 @@ const originalRunPurposeRecords=new WeakMap();
 const retainedUndoAction=action=>['retained-undo-post','native-current-retained-undo-post'].includes(action?.nativeOrigin);
 const eventReadAction=action=>action?.nativeOrigin==='committed-event-get'||action?.nativeOrigin==='committed-next-event-get';
 const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap(),scopeOwners=new WeakMap();
-const abort=()=>new DOMException('Workspace source publication retired.','AbortError');
+const publicationRetirements=new WeakSet();
+const abort=()=>{const error=new DOMException('Workspace source publication retired.','AbortError');apply(weakSetAdd,publicationRetirements,[error]);return error;};
+export function isWorkspaceSourceRetirement(error){return apply(weakSetHas,publicationRetirements,[error]);}
 const unavailable=()=>Object.assign(Error('Owned workspace publication is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Workspace source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
 const sum=(...terms)=>integer(terms.reduce((total,value)=>total+integer(value),0));

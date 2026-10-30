@@ -183,6 +183,33 @@ test('actual saved-reader optional producer accepts native response and retires 
  }finally{f.cleanup();globalThis.fetch=original;}
 });
 
+test('actual saved socket read retires quietly when a newer native head wins during identical-byte comparison',async()=>{
+ const pause=deferred();let block=false,entered=false;
+ const f=fixture({retainTransportBytes:true,workQuantum:8,schedule:()=>{if(block){entered=true;return pause.promise;}return Promise.resolve();}}),original=globalThis.fetch,statuses=[],accepted=[];
+ const owner={current:{alive:true}},reader=createSavedWorkspaceReader({owner,workRef:f.workRef,statusIdentity:f.statusRef,authIdentity:f.authRef,loadGeneration:f.loadRef,readAccept:()=>value=>{accepted.push(value);f.accept(value);},setStatus:value=>statuses.push(value),publicationOwner:f.owner});
+ let cap,pending;
+ try{
+  const raw=makeWorkspace();globalThis.fetch=async()=>response(raw);cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;
+  block=true;pending=reader.readSavedWorkspace({workspaceId:'A',userId:'u',generation:1,reason:'socket-sync'});for(let n=0;n<200&&!entered;n++)await tick();assert.equal(entered,true,'actual original transport comparison yielded');
+  block=false;const newer={...raw,revision:3,state:{...raw.state,name:'new native head'}};globalThis.fetch=async()=>response(newer);cap=await f.begin();const latest=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(latest);f.owner.finishRead(cap);cap=null;
+  assert.equal(f.loadRef.current,1,'same workspace and navigation owner remain current');pause.resolve();const outcome=await pending;pending=null;
+  assert.equal(outcome.status,'obsolete');assert.equal(f.workRef.current,latest);assert.deepEqual(accepted,[]);assert.equal(owner.current.issue,null);assert.equal(owner.current.request,null);assert.equal(statuses.at(-1),null);assert.equal(statuses.some(status=>status?.status==='unavailable'),false);
+  assert.equal((await reader.retrySavedWorkspace()).status,'obsolete');assert.equal(f.governor.diagnostics().used.readers,0);
+ }finally{block=false;pause.resolve();await pending?.catch(()=>{});if(cap)f.owner.finishRead(cap);globalThis.fetch=original;f.cleanup();assert.deepEqual(f.governor.diagnostics().used,zero);}
+});
+
+test('actual publication retirement without head or session supersession remains a retryable saved-read failure',async()=>{
+ const pause=deferred();let block=false,entered=false;
+ const f=fixture({retainTransportBytes:true,workQuantum:8,schedule:()=>{if(block){entered=true;return pause.promise;}return Promise.resolve();}}),original=globalThis.fetch,statuses=[];
+ const owner={current:{alive:true}},reader=createSavedWorkspaceReader({owner,workRef:f.workRef,statusIdentity:f.statusRef,authIdentity:f.authRef,loadGeneration:f.loadRef,readAccept:()=>f.accept,setStatus:value=>statuses.push(value),publicationOwner:f.owner});let cap,pending;
+ try{
+  const raw=makeWorkspace();globalThis.fetch=async()=>response(raw);cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;
+  block=true;pending=reader.readSavedWorkspace({workspaceId:'A',userId:'u',generation:1,reason:'socket-sync'});for(let n=0;n<200&&!entered;n++)await tick();assert.equal(entered,true);
+  f.owner.forgetCurrent();block=false;pause.resolve();const outcome=await pending;pending=null;assert.equal(outcome.status,'unavailable');assert.equal(outcome.error.name,'AbortError');assert.equal(f.workRef.current,first);assert.equal(statuses.at(-1).status,'unavailable');assert.ok(owner.current.issue);
+  assert.equal((await reader.retrySavedWorkspace()).status,'available');assert.equal(statuses.at(-1),null);
+ }finally{block=false;pause.resolve();await pending?.catch(()=>{});if(cap)f.owner.finishRead(cap);globalThis.fetch=original;f.cleanup();assert.deepEqual(f.governor.diagnostics().used,zero);}
+});
+
 test('a reviewed acceptance token cannot resurrect an unaccepted closed native response',async()=>{
  const f=fixture(),original=globalThis.fetch;let cap;
  try{

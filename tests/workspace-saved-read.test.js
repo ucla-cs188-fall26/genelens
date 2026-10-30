@@ -21,6 +21,19 @@ test('current failures retain exact status and wrong target never adopts; socket
  const f=fixture();f.request=async()=>{throw Object.assign(Error('Permission denied'),{status:401});};await f.create().readSavedWorkspace(f.input);assert.equal(f.calls.at(-1)[1].httpStatus,401);f.request=async()=>({id:'wrong',revision:2});await f.create().readSavedWorkspace(f.input);assert.match(f.calls.at(-1)[1].message,/does not match/);assert.equal(f.workRef.current,f.work);
  const gate=deferred();let connected=true;f.request=()=>gate.promise;const pending=f.create().readSavedWorkspace({...f.input,isCurrent:()=>connected});connected=false;gate.reject(Error('old socket'));assert.equal((await pending).status,'obsolete');assert.equal(f.owner.current.issue,null);
 });
+
+test('a generic AbortError with the source message is still retryable after a newer head',async()=>{
+ const f=fixture(),gate=deferred(),reader=f.create(),error=new DOMException('Workspace source publication retired.','AbortError');
+ f.request=()=>gate.promise;const pending=reader.readSavedWorkspace({...f.input,reason:'socket-sync'});f.workRef.current={...f.work,revision:2};gate.reject(error);
+ const outcome=await pending;assert.equal(outcome.status,'unavailable');assert.equal(outcome.error,error);assert.equal(f.calls.at(-1)[1].status,'unavailable');assert.ok(f.owner.current.issue);
+ const latest={...f.work,revision:3};f.request=async()=>latest;assert.equal((await reader.retrySavedWorkspace()).status,'available');assert.equal(f.workRef.current,latest);assert.equal(f.calls.filter(call=>call[0]==='GET').length,2);
+});
+
+test('same actor in a replacement auth session cannot adopt the old saved-read result',async()=>{
+ const f=fixture(),gate=deferred(),authIdentity={current:{phase:'verified',userId:'u'}};f.options.authIdentity=authIdentity;f.request=()=>gate.promise;
+ const reader=f.create(),pending=reader.readSavedWorkspace(f.input);authIdentity.current={phase:'verified',userId:'u'};gate.resolve({...f.work,revision:2});
+ assert.equal((await pending).status,'obsolete');assert.equal(f.workRef.current,f.work);assert.equal(f.calls.some(call=>call[0]==='accept'),false);assert.equal(f.calls.at(-1)[1],null);assert.equal(f.owner.current.issue,null);
+});
 test('retry is same-turn singleflight and explicit destination does not overwrite original until valid read',async()=>{
  const f=fixture(),reader=f.create();await reader.readSavedWorkspace({...f.input,workspaceId:'B',ownerWorkspaceId:'A',apply:value=>{f.workRef.current=value;}});const gate=deferred();f.request=()=>gate.promise;const first=reader.retrySavedWorkspace();assert.equal((await reader.retrySavedWorkspace()).status,'reading');assert.equal(f.workRef.current,f.work);gate.resolve({id:'B',revision:1});await first;assert.equal(f.workRef.current.id,'B');assert.equal(f.calls.filter(c=>c[0]==='GET').length,2);
 });

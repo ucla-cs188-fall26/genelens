@@ -1,6 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
 import {readSavedWorkspaceRequest,createSavedWorkspaceRequest} from './saved-workspace-request.js';
-import {isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
+import {isWorkspacePublicationCandidate,isWorkspaceSourceRetirement} from './owned-workspace-publication.js';
+
+// Presentation race identity only; these tokens retain no workspace/session
+// payload and confer no source permission or publication authority.
+const readIdentities=new WeakMap();
+function readIdentity(value){if(!value||typeof value!=='object')return value;let identity=readIdentities.get(value);if(!identity){identity=Symbol();readIdentities.set(value,identity);}return identity;}
+const readRevision=workspace=>typeof workspace?.revision==='number'?workspace.revision:undefined;
 
 // Presentation ownership only: no document cache, save queue or retry timer.
 export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIdentity,loadGeneration,readAccept,readHistory=()=>null,setStatus,request=readSavedWorkspaceRequest,publicationOwner}){
@@ -10,8 +16,9 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
     const destination=owner.current.request?.options?.reason==='workspace-choice'?owner.current.request.options:owner.current.issue?.reason==='workspace-choice'?owner.current.issue:null;
     if(options.reason!=='workspace-choice'&&destination&&baseCurrent(destination))return {status:'obsolete'};
     const sourceController=publicationOwner===undefined?null:new AbortController();
-    const token={options,pending:true,...(sourceController?{sourceController}:{})};
-    const current=()=>owner.current.request===token&&baseCurrent(options)&&(!options.isCurrent||options.isCurrent())&&owner.current.request===token&&baseCurrent(options);
+    const token={options,pending:true,sourceIdentity:readIdentity(workRef.current),sourceRevision:readRevision(workRef.current),sessionIdentity:readIdentity(authIdentity?.current),...(sourceController?{sourceController}:{})};
+    const sameSession=()=>readIdentity(authIdentity?.current)===token.sessionIdentity;
+    const current=()=>owner.current.request===token&&baseCurrent(options)&&sameSession()&&(!options.isCurrent||options.isCurrent())&&owner.current.request===token&&baseCurrent(options)&&sameSession();
     if(!baseCurrent(options)||options.isCurrent&&!options.isCurrent())return {status:'obsolete'};
     owner.current.request?.sourceController?.abort();owner.current.request=token;owner.current.issue=null;setStatus({status:'reading',workspaceId:options.workspaceId});
     let publication,clearDeadlineSignal;
@@ -35,6 +42,15 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
       return {status:'available',workspace};
     }catch(error){
       if(!current())return {status:'obsolete'};
+      // A newer native head can retire an identical-body comparison while this
+      // read's actor/workspace/navigation tuple remains current. That canceled
+      // observation is not a failed saved refresh. Require the ORIGINAL source
+      // retirement brand AND actual head/session supersession; ordinary aborts,
+      // network failures, deadlines and resource refusals retain their retry UI.
+      if(isWorkspaceSourceRetirement(error)&&(readIdentity(workRef.current)!==token.sourceIdentity||!Object.is(readRevision(workRef.current),token.sourceRevision)||readIdentity(authIdentity?.current)!==token.sessionIdentity)){
+        if(owner.current.request===token){owner.current.request=null;owner.current.issue=null;setStatus(null);}
+        return {status:'obsolete'};
+      }
       // Retry is a new read, not continuation of an obsolete socket instance.
       owner.current.issue={...options,isCurrent:undefined};
       setStatus({status:'unavailable',workspaceId:options.workspaceId,message:error.message,httpStatus:error.status});
