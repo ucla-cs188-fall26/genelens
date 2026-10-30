@@ -1,5 +1,5 @@
 import {analysisResultSource} from '../shared/analysis-run.js';
-import {readOwnedWorkspaceRun,workspaceSourceReservation} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceRun,readOwnedPrivateCurrentRun,readOwnedCurrentNavigationBodySource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {readOwnedRecoveredRunManifest} from './owned-recovered-run-manifest.js';
 import {readOwnedHistoricalRun} from './owned-historical-workspace.js';
 import {readOwnedPrivateRunManifest,readOwnedPrivateRunAppPurpose} from './owned-private-run-source.js';
@@ -20,6 +20,11 @@ function sessionHandle(value,base,{current=base.current,retirementSignal=base.re
 export async function prepareOwnedSavedRunSession(row,workspace,options={}){
  const descriptor=readOwnedWorkspaceRun(row,workspace,options.scope);if(!descriptor)throw unavailable();
  return prepareSession(descriptor,{...options,workspaceId:workspace.id,recovered:false});
+}
+export async function prepareOwnedPrivateCurrentRunSession(row,workspace,options={}){
+ if(!readOwnedCurrentNavigationBodySource(workspace,options.scope))throw unavailable();
+ const descriptor=readOwnedPrivateCurrentRun(row,workspace,options.scope);if(!descriptor)throw unavailable();
+ const workspaceId=workspace.id;row=null;workspace=null;return prepareSession(descriptor,{...options,workspaceId,recovered:false});
 }
 export async function prepareOwnedPrivateWorkingRunSession(row,options={}){
  const descriptor=readOwnedPrivateWorkingRunCopy(row,options.scope);if(!descriptor)throw unavailable();
