@@ -1,0 +1,27 @@
+Full154 default-settings integration, 2026-10-30
+
+Frozen root 657fb633. Original unfiltered node --test tests/*.test.js through
+unchanged problems/v4/run-unit-verification.mjs, explicit workspace .venv
+Python. BIOLENS_CLASSIFIER_RUNTIME absent; classifier stage/import diagnostics
+0; startup diagnostic/preload flags 0. No retry, filter, deadline, concurrency,
+threshold change or prewarm. Three user-owned dirty v4 helpers preserved.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-fourth-integration-default-20261030-a/{test.log,result.json}.
+Terminal launcher exit0, signal null, passed=true, environmentRestored=true.
+7833 PASS, 0 FAIL/skipped/cancelled/todo; 128851.2238 ms.
+Raw log SHA256:
+43d890e2853f1b2b59982ee46f5d9aef29896b6d24b0d8ca55b57788ed018bd0.
+
+This is a default-settings pass at the named source, not complete V5
+acceptance. In particular, concurrent source review found that optional
+ScientificToolDrawer inspection forwarding converts omitted values to null,
+which incorrectly activates required inspection mode in the panels before
+Main App activation. That gap was not caught by this full suite; a genuine
+drawer regression probe and correction remain required. Main App activation,
+native navigation handoff, resume integration, and the original finite
+remainder map's scoped browser/science/device/human gates remain open.
+
+Full152's original startup timeout is retained; this passing run neither
+reproduces it nor proves a cause or mitigation. Diagnostic full153 remains a
+separate diagnostic record. No earlier failure is retroactively passed.
