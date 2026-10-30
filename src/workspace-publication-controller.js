@@ -193,7 +193,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   prepareAccept(workspace,options){
    const context=currentOwner,owner=context?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
    const saved=staged.get(workspace);
-   let contextChanged=false,contextPreserved=false,prior=workRef.current,continuity=options?.authContinuity;
+   let contextChanged=false,contextPreserved=false,prior=workRef.current,continuity=options?.authContinuity;options=null;
    return Object.freeze({following:token.following??null,get presentationContextChanged(){return contextChanged&&currentOwner===context&&sessionCurrent(context.auth,context.auth.userId);},get presentationContextPreserved(){return contextPreserved&&currentOwner===context&&sessionCurrent(context.auth,context.auth.userId);},commit(){let accepted=false;try{contextChanged=false;contextPreserved=false;accepted=token.commit();if(accepted){contextPreserved=preservesOwnedAuthContinuity(continuity,prior,presentationAuth?.deref(),context.auth.userId,workspace.id);contextChanged=acceptPresentationContext(context);}return accepted;}finally{prior=null;continuity=null;try{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
   },
   forgetCurrent(workspace){for(const {cap,entry} of [...staged.values()])if(!holdsJournalResponse(entry))closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},

@@ -4,7 +4,7 @@ import {api} from '../src/api.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceTrack,workspaceSourceReservation,isWorkspacePublicationCandidate} from '../src/owned-workspace-publication.js';
+import {createWorkspacePublicationOwner,preservesOwnedAuthContinuity,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceTrack,workspaceSourceReservation,isWorkspacePublicationCandidate} from '../src/owned-workspace-publication.js';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
@@ -32,6 +32,20 @@ test('native API workspace response is funded before fetch, retained only after 
   f.owner.finishRead(cap);cap=null;assert.ok(f.governor.diagnostics().used.retainedBytes>0);
   f.owner.forgetCurrent();assert.equal(lease.isCurrent(),false);assert.ok(f.governor.diagnostics().used.retainedBytes>0,'captured lease retains original physical source');
   lease.release();lease=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{if(cap)f.owner.finishRead(cap);lease?.release();f.cleanup();globalThis.fetch=original;}
+});
+
+test('auth continuity metadata is prepaid and the sole held membership expires before final physical refund',async()=>{
+ const f=fixture(),original=globalThis.fetch,raw=makeWorkspace(),auth=f.authRef.current,shape=workspaceJSONShape(JSON.stringify(raw)),price=estimateEvidenceEnvelope({intentUnits:0,aliasCount:16});let cap,lease;
+ try{
+  const cost=workspaceSourceReservation(shape),containers=shape.objects+shape.arrays;
+  const originalBytes=2*shape.bytes+2*shape.stringUnits+64*shape.totalOwnKeys+320*containers+32*shape.scalars+2048,originalRows=16*containers+2*shape.totalOwnKeys+shape.scalars+32;
+  assert.equal(cost.retained.retainedBytes-originalBytes,price.retainedCost.retainedBytes);assert.equal(cost.retained.rowSlots-originalRows,price.retainedCost.rowSlots);
+  cap=await f.begin();globalThis.fetch=async()=>response(raw);let value=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(value);f.owner.finishRead(cap);cap=null;
+  const before={...f.governor.diagnostics().used};lease=f.owner.captureAuthContinuity(value);assert.ok(lease);assert.equal(f.owner.captureAuthContinuity(value),null,'only one continuity slot may be active');assert.deepEqual(f.governor.diagnostics().used,before,'capture consumes the already paid slot, not an unfunded new body');
+  assert.equal(preservesOwnedAuthContinuity(lease,value,auth,'u','A'),true);assert.equal(preservesOwnedAuthContinuity({...lease},value,auth,'u','A'),false);
+  f.owner.retire();f.governor.dispose();assert.deepEqual(f.governor.diagnostics().used,before,'old physically held backing and metadata survive owner/parent disposal');assert.equal(readOwnedWorkspacePublication(value,f.scope),null);assert.equal(preservesOwnedAuthContinuity(lease,value,auth,'u','A'),true,'held private continuity is distinct from revoked source permission');
+  value=null;f.workRef.current=null;lease.release();assert.equal(preservesOwnedAuthContinuity(lease,null,auth,'u','A'),false);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{if(cap)f.owner.finishRead(cap);lease?.release();f.cleanup();globalThis.fetch=original;}
 });
 

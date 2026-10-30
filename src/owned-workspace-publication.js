@@ -16,6 +16,10 @@ const retainedUndoAction=action=>['retained-undo-post','native-current-retained-
 const eventReadAction=action=>action?.nativeOrigin==='committed-event-get'||action?.nativeOrigin==='committed-next-event-get';
 const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap(),scopeOwners=new WeakMap();
 const authContinuities=new WeakMap();
+// Prepaid once in each original native backing, before decode/construction.
+// Fixed 16 virtual aliases cover the weak entry/witness fields, lease/release
+// closure, owner slot, and temporary preparation/check aliases. Not heap proof.
+const authContinuityControl=estimateEvidenceEnvelope({intentUnits:0,aliasCount:16});
 // Private presentation continuity only: never a native/source certificate.
 export function preservesOwnedAuthContinuity(lease,workspace,previousAuth,actorId,workspaceId){
  const held=authContinuities.get(lease),record=held?.record;
@@ -41,7 +45,7 @@ export function workspaceSourceReservation(shape,{following=false}={}){
  // Every native container can conservatively be a run member. Pay for the
  // private weak membership entry and occurrence proof before native freeze.
  const retainedBytes=sum(2*D,2*S,64*K,320*C,32*V,2048),retainedRows=sum(16*C,2*K,V,32);
- const follow=following?estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}):null;return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes,follow?.reservation.transientBytes??0),retainedBytes:sum(retainedBytes,follow?.reservation.retainedBytes??0),rowSlots:sum(retainedRows,2*K,4*C,32,follow?.reservation.rowSlots??0),keySlots:sum(K,64,follow?.reservation.keySlots??0)}),retained:freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}),...(follow?{following:follow.retainedCost}:{})});
+ const follow=following?estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}):null;return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes,authContinuityControl.reservation.transientBytes,follow?.reservation.transientBytes??0),retainedBytes:sum(retainedBytes,authContinuityControl.reservation.retainedBytes,follow?.reservation.retainedBytes??0),rowSlots:sum(retainedRows,2*K,4*C,32,authContinuityControl.reservation.rowSlots,follow?.reservation.rowSlots??0),keySlots:sum(K,64,authContinuityControl.reservation.keySlots,follow?.reservation.keySlots??0)}),retained:freeze({readers:0,transientBytes:0,retainedBytes:sum(retainedBytes,authContinuityControl.retainedCost.retainedBytes),rowSlots:sum(retainedRows,authContinuityControl.retainedCost.rowSlots),keySlots:0}),...(follow?{following:follow.retainedCost}:{})});
 }
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
 function retireOtherRunPurposes(owner,workspaceId){for(const purpose of owner.runPurposes)if(purpose.workspaceId!==workspaceId||purpose.currentBody&&purpose.currentBody!==owner.current||purpose.transcriptLineage&&purpose.transcriptLineage!==owner.current?.transcriptLineage)purpose.stop();}
@@ -101,13 +105,12 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  function captureAuthContinuity(workspace){
   const record=sources.get(workspace);
   if(authContinuityLease||!record||record.owner!==state||!(recordCurrent(record)||privateWorkingRecordCurrent(record)))return null;
-  // Exactly one original continuity cell/control slot fits the native record's
-  // already admitted control metadata. Borrow the SAME funded backing without
-  // a payload copy, new reservation, duplicate charge or source permission.
+  // Exactly one continuity lease per owner uses the explicit fixed control
+  // envelope prepaid in the retained original native backing. Compact children
+  // keep that backing alive; no payload copy or source permission is acquired.
   record.references++;let released=false;
   const lease=freeze({release(){if(released)return;released=true;authContinuities.delete(lease);if(authContinuityLease===lease)authContinuityLease=null;drop(record);}});
-  // Membership plus one fixed witness fits this existing admitted continuity
-  // control slot. It aliases the same held backing; no body copy/registration.
+  // The private membership/witness is covered by that prepaid 16-alias slot.
   authContinuities.set(lease,{record,auth,actorId});authContinuityLease=lease;return lease;
  }
  async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision,nativeBirth}={}){
