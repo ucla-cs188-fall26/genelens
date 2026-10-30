@@ -58,6 +58,24 @@ test('latest genuine private completion rebases geometry after its own native he
  const row=f.work.state.analyses[0],entry=store.acquire('A','optimization','recordInspection',null,{persist:false}),old=await publisher.prepareSaved(row,f.work,{owner:Object.freeze({}),isCurrent:()=>true});a=old.commit(entry,store.receipt(entry));const oldPanel=store.value(entry);f.seedPrivate();const result={pattern:'GG',hits:[{start:4,end:6,strand:'+',sequence:'GG'}]},input={sequence:f.work.state.sequence,pattern:'GG'},manifest=finishAnalysisRun(await createAnalysisRun({module:'motif',input,state:f.work.state,workspaceId:'A'}),'completed',{output:result});
  for(const [field,value] of [['runManifest',manifest],['result',result],['resultInput',input]])store.set(store.acquire('A','optimization:tool:motif',field,value),value);const rawEntry=store.acquire('A','optimization:tool:motif','input',''),raw=store.value(rawEntry),errors=[],inspect=createOwnedPrivateAppInspection({publisher,owner:Object.freeze({}),readIntent:()=>intent,isCurrent:()=>true,onError:error=>errors.push(error)}),intent=Symbol('current completed run');advance=true;
  assert.equal(await inspect(manifest,result),true,'same latest intent must survive its own unrelated native head advance');assert.deepEqual(store.recordedSelection().value.manifest,manifest);assert.deepEqual(store.recordedSelection().value.result,result);assert.equal(store.value(entry),oldPanel);assert.equal(store.value(rawEntry),raw);assert.equal(errors.length,0);assert.ok(reads>=3,'retired display is replaced only by a fresh authentic current display');
- store.releaseTransient(entry,oldPanel);store.releaseRecordedSelection(store.recordedSelection());
+ const completed=readOwnedRecordedInspectionRenderers(store.recordedSelection().value);store.releaseTransient(entry,oldPanel);store.releaseRecordedSelection(store.recordedSelection());completed?.appRenderer.release();completed?.sceneRenderer.release();
  }finally{const latest=readOwnedRecordedInspectionRenderers(store.recordedSelection()?.value);store.releaseRecordedSelection(store.recordedSelection());latest?.appRenderer?.release();latest?.sceneRenderer?.release();for(const value of [a]){value?.panelRenderer.release();value?.appRenderer.release();value?.sceneRenderer.release();}publisher?.release();for(const root of roots)root.release();f.close();}
+});
+
+test('retired display provenance recognizes only exact constructor identity and never renews a body reader',async()=>{
+ const f=await fixture();let display;
+ try{
+  const {hasOwnedRecordedDisplayOrigin,readOwnedRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),scope=f.publication.readRunInspectionSupport(f.work).scope;
+  display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope,isCurrent:()=>true});const token=display.value;assert.equal(hasOwnedRecordedDisplayOrigin(token,scope),true);display.release();display=null;assert.equal(hasOwnedRecordedDisplayOrigin(token,scope),true);assert.equal(readOwnedRecordedDisplayState(token,scope),null);assert.equal(hasOwnedRecordedDisplayOrigin({...token},scope),false);assert.equal(hasOwnedRecordedDisplayOrigin(token,{...scope}),false);
+  let traps=0;const unknown=new Proxy({},{get(){traps++;throw Error('unknown body');},getOwnPropertyDescriptor(){traps++;throw Error('unknown metadata');}});assert.equal(hasOwnedRecordedDisplayOrigin(unknown,scope),false);assert.equal(traps,0);
+ }finally{display?.release();f.close();}
+});
+
+test('repeating an authentic retired display refuses rather than looping or falling back',async()=>{
+ const f=await fixture();let display,publisher;let reads=0;
+ try{
+  const scope=f.publication.readRunInspectionSupport(f.work).scope;display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope,isCurrent:()=>true});const token=display.value;display.release();display=null;
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization',readDisplay:()=>{reads++;return token;}});const before={...f.governor.diagnostics().used},selection=store.recordedSelection();
+  await assert.rejects(publisher.prepareSaved(f.work.state.analyses[0],f.work,{owner:Object.freeze({}),isCurrent:()=>true}),{name:'UnpreparableInputError'});assert.equal(reads,2);assert.equal(store.recordedSelection(),selection);assert.deepEqual(f.governor.diagnostics().used,before);
+ }finally{publisher?.release();display?.release();f.close();}
 });

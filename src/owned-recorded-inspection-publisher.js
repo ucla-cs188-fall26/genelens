@@ -10,6 +10,7 @@ import {prepareOwnedPrivateRunSource,prepareOwnedPrivateRunAppPurpose} from './o
 import {prepareOwnedRecordedInspectionCandidate} from './owned-recorded-inspection-candidate.js';
 import {prepareOwnedRecordedRunDerivatives} from './owned-recorded-run-derivatives.js';
 import {prepareOwnedRecordedDisplayDerivatives} from './owned-recorded-live-derivatives.js';
+import {hasOwnedRecordedDisplayOrigin,readOwnedRecordedDisplayState} from './owned-recorded-display-state.js';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 
 const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap(),presentedPanels=new WeakSet(),presentedAppConsumers=new WeakSet(),publishers=new WeakSet();
@@ -115,11 +116,21 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
     request.session=await build(options,request);build=null;request.session.retirementSignal.addEventListener('abort',request.cancel,{once:true});if(!candidateCurrent())throw abort();request.value=request.session.value;
     if(request.value.kind==='motif')request.targets=await prepareOwnedRecordedRunDerivatives(request.value,{scope,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal});
     if(readDisplay!==undefined&&!request.panelOnly&&request.value.manifest?.workspaceId===workspaceId){
-     const display=await wait(readDisplay({scope,signal:request.purpose.signal,isCurrent:request.purpose.isCurrent}),request.purpose.signal);if(!candidateCurrent())throw abort();
-     // A supplied callback is an integration policy, not source authority. The
-     // producer independently validates its opaque display token and both real
-     // source parents before census, adapter work or proposal construction.
-     request.scene=await prepareOwnedRecordedDisplayDerivatives(request.value,display,{scope,signal:request.purpose.signal,isCurrent:request.purpose.isCurrent});request.display=display;if(!candidateCurrent())throw abort();
+     const attempted=new WeakSet();
+     for(;;){
+      const display=await wait(readDisplay({scope,signal:request.purpose.signal,isCurrent:request.purpose.isCurrent}),request.purpose.signal);if(!candidateCurrent())throw abort();
+      const original=hasOwnedRecordedDisplayOrigin(display,scope);if(original&&attempted.has(display))throw unavailable();if(original)attempted.add(display);
+      try{
+       // The callback supplies intent, not source authority. Every new attempt
+       // still validates both genuine parents and pays the original admission.
+       request.scene=await prepareOwnedRecordedDisplayDerivatives(request.value,display,{scope,signal:request.purpose.signal,isCurrent:request.purpose.isCurrent});request.display=display;if(!candidateCurrent())throw abort();break;
+      }catch(error){
+       // Only a genuinely retired display may be rebased. Budget refusal,
+       // malformed DTOs, cancelled input and revoked owners never retry.
+       if(!original||!['AbortError','UnpreparableInputError'].includes(error?.name)||!candidateCurrent()||request.purpose.signal.aborted||readOwnedRecordedDisplayState(display,scope))throw error;
+       await wait(new Promise(resolve=>setTimeout(resolve,0)),request.purpose.signal);
+      }
+     }
     }
     request.candidate=await prepareOwnedRecordedInspectionCandidate(request.value,{scope,isCurrent:candidateCurrent,signal:request.purpose.signal});if(!candidateCurrent())throw abort();
     // Rendering admission and exact consumer ACK wiring are completed by the

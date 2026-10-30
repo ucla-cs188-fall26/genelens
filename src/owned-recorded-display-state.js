@@ -5,8 +5,11 @@ import {createProjectionWorkScope,projectionWorkControl} from '../shared/project
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
 import {resumePresentationPolicy,recoverResumeTarget} from '../shared/session-resume.js';
-import {readOwnedNavigationDisplayIntent,readOwnedNavigationLocation,readOwnedNavigationDisplayLocation} from './owned-navigation-display-intent.js';
-const displays=new WeakMap(),freeze=Object.freeze;
+import {readOwnedNavigationDisplayIntent,readOwnedNavigationLocation,readOwnedNavigationDisplayLocation,hasOwnedNavigationDisplayOrigin} from './owned-navigation-display-intent.js';
+const displays=new WeakMap(),displayOrigins=new WeakMap(),freeze=Object.freeze;
+// This recognizes only an actual constructor's opaque token, including after
+// body cleanup. It cannot read, acquire, count or renew the retired source.
+export function hasOwnedRecordedDisplayOrigin(value,scope){return !!scope&&(displayOrigins.get(value)===scope||hasOwnedNavigationDisplayOrigin(value,scope));}
 const abort=()=>new DOMException('Recorded display state retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original typed recorded display state required.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Recorded display accounting exceeds capacity.'),{name:'ResourceLimitError'});return value;};
@@ -80,7 +83,7 @@ async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promi
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
   const workspaceId=isHistory?source.workspaceId:source.workspace.id,historyIndex=isHistory?source.historyIndex:null,value=freeze({});
   const copies=recovery?8:1,rawCopies=recovery?8:2,bounds=freeze({...counts,bytes:integer(copies*counts.bytes+8*N+8192),objects:integer(copies*counts.objects+N+8),arrays:integer(copies*counts.arrays+N+8),scalars:integer(copies*counts.scalars+N+64),stringUnits:integer(copies*counts.stringUnits+rawCopies*N+1024),totalOwnKeys:integer(copies*counts.totalOwnKeys+rawCopies*N+128),totalOwnKeyUnits:integer(copies*counts.totalOwnKeyUnits+rawCopies*N+1024),maxOwnStringKeys:integer(counts.maxOwnStringKeys+N+64),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2*N+1024),maxDepth:integer(counts.maxDepth+N+(recovery?8:4))});
-  const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,locationValue,counts:bounds,controller,current,references:1,rootReleased:false,recovery,get state(){return state;},get saved(){return saved;},get rawText(){return rawText;},get resumePolicy(){return resumePolicy;},get recovered(){return recovered;},readStatus,restoredBrowse,drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);let released=false;
+  const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,locationValue,counts:bounds,controller,current,references:1,rootReleased:false,recovery,get state(){return state;},get saved(){return saved;},get rawText(){return rawText;},get resumePolicy(){return resumePolicy;},get recovered(){return recovered;},readStatus,restoredBrowse,drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);displayOrigins.set(value,scope);let released=false;
   const output=freeze({origin,parentOrigin,kind,sourceQualified,value,get state(){return released?null:state;},get saved(){return released?null:saved;},get rawText(){return released?null:rawText;},get resumePolicy(){return released?null:resumePolicy;},get recovered(){return released?null:recovered;},readStatus,restoredBrowse,retirementSignal:controller.signal,isCurrent:()=>!released&&current(),completePublication(){if(released||!current())return false;released=true;record.drop();return true;},release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
  }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }
