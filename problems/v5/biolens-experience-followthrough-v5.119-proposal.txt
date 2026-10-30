@@ -1,0 +1,21 @@
+BioLens V5.119 - User-directed original presentation restoration
+2026-10-30; additive qualification and native author, not a new redesign
+
+The user cancels the proposed redesign and requests the earlier UI with both Studio
+and Immersive choices while retaining loading, performance and small functional fixes.
+This supersedes the unintegrated V5.118 redesign direction and conflicting minimal
+Immersive chrome presentation requirements. Original scientific/source/role/resource,
+26-family/18-mode/AC01-25 and device/accessibility/human gates remain independent.
+
+Root is restoring the b3aed568 presentation composition using CURRENT handlers and
+state: permanent brand/direct menubar/layout choices/header actions/modebar, original
+scene HUD/tools/context/footer in both layouts. Remove the menu restyle import only.
+Keep fixed screen-space View information and drawer focus fixes. Do not wholesale
+restore App, ScientificToolDrawer or v5.css and discard newer functional APIs.
+
+Author e2e/v5-restored-workspace-chrome.spec.js contains two real-server cases, one
+starting in each layout, with visible switching there and back, exact same connected
+canvas identity, direct View / Sequence dock action, original chrome visibility,
+absence of immersive floaters/quiet attention bar and zero scientific requests.
+Syntax checked only; browser and visual review are UNRUN at author freeze. Root
+owns fresh final build/native execution and whole-screen screenshot judgment.
