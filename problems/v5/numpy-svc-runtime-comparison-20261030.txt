@@ -1,0 +1,31 @@
+Actual original-runtime comparison, 2026-10-30
+
+Command: .venv/Scripts/python.exe problems/v5/numpy-svc-runtime-comparison.py
+ D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/classifier-seed42-v1
+ --output D:/BioLens-Verification-Archive/audits/v5-numpy-svc-runtime-comparison-20261030-a.json
+
+Terminal exit0. Actual original numeric-predictor.load_numeric_model performed
+the existing dependency-version, digest, inflated-size, dtype/finite, dimensional,
+support-count/index, PCA-variance, class-order and gamma validation. Legitimate
+original sklearn.svm._libsvm imports; no fake modules or direct extension loading.
+Compared actual original predict/predict_proba with the alternate NumPy equations
+at every support vector, half of each support vector, zero, and two fixed-seed
+512-row random PC sets (ordinary and wide scale). Total 1175 samples.
+Also checks the candidate probability-coupling uniform pairwise tie.
+
+PASS: zero label differences; maximum probability and assigned-confidence errors
+both 3.3306690738754696e-16; every original 0.65 confidence decision identical;
+original atol1e-10/rtol1e-8 unchanged. Total including imports 28.5596792s. This
+offline comparison times BOTH implementations plus original validation/imports;
+it is neither a candidate cold-start benchmark nor original 30s-deadline proof.
+activated=false. No production/dependency/model/deadline/concurrency changes.
+
+Runner SHA256 4614bde7dce552c338703a5d1c52097ff735a8014113e6d9e82bd399ec19499a
+Validation SHA256 23c3ec22ae9fcfd6156dc7407629430f89924b643a2408764da965ef7d5fea5a
+Prior immutable genotype/mask/PCA/QC2256 proof: d3e7b5d2 and corresponding receipt.
+
+Remaining: a production-quality alternate runtime preserving existing artifact,
+input and source rejection gates; explicit runtime identity/parity provenance;
+boundary tests and actual cold/full suite performance at original deadlines.
+These 1175 finite cases do not prove every possible floating-point input.
+Original V5 objective remains active, including non-classifier requirements.
