@@ -66,6 +66,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: genuine held VIEW AC
 });
 
 for(const layout of ['studio','immersive'])test(`${layout}: transcript fallback appearance and removal preserve the actual viewport bounds`,async({page},testInfo)=>{
+ // A real narrow viewport exercises the crowded-space fallback independently
+ // of camera gestures; normal desktop space can correctly keep controls in 3D.
+ await page.setViewportSize({width:300,height:700});
  const {work}=await nativeFixture(page,layout),errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/');const canvas=page.locator('.scene canvas').first(),fallback=page.getByRole('complementary',{name:'Transcript context fallback',exact:true});
  await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('main.main')).toHaveAttribute('data-transcript-preparation','ready');await expect(fallback).toBeVisible();
