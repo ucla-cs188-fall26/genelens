@@ -76,3 +76,9 @@ After final coordinator alias cleanup, the four affected cases passed again in
 remain unchanged. These logical/source and controlled React tests do not prove
 live resultLayers/proposal admission, original real panel activation, GPU/heap
 cleanup or full original resource/performance closure.
+
+FOLLOWUP - OPTIONAL REAL PANEL INTERFACE (V5.123)
+Optimization/Research and recovered visual routing now have optional strict typed
+capability branches. Main App remains unactivated. Actual eight mounted cases
+pass in 1154.5103 ms; see qualified V5.123 for exact scope and remaining journeys.
+No legacy fallback is used after an installed capability waits or refuses.

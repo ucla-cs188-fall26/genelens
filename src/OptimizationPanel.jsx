@@ -1,3 +1,6 @@
+import {createRecordedInspectionCoordinator} from './recorded-inspection-coordinator.js';
+import {isOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers} from './owned-recorded-inspection-publisher.js';
+import {useOwnedRecordedPanelRenderer} from './use-owned-recorded-panel-renderer.js';
 import OptimizerPendingEditsNotice from './OptimizerPendingEditsNotice.jsx';
 import {OptimizerPendingEditsContext,useOptimizerPendingEdits} from './optimizer-pending-edits.js';
 import {guideResultPosition,isGuideResultKind} from '../shared/guide-result-presentation.js';
@@ -79,8 +82,10 @@ export default function OptimizationPanel({
   onInputIntent:notifyInputIntent,
   importedSourceTracks = [],
   annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,
+  recordedInspection,readRecordedWorkspace,
 }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
+  if(recordedInspection!==undefined&&(!isOwnedRecordedInspectionPublisher(recordedInspection)||recordedInspection.panel!=='optimization'||recordedInspection.workspaceId!==workspaceId||typeof readRecordedWorkspace!=='function'))throw TypeError('Exact admitted optimization inspection capability required.');
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
@@ -90,7 +95,7 @@ export default function OptimizationPanel({
   // receipt even when the retained draft kind's scalar value does not change.
   const kindEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'kind',draftKind),[actorEpoch,workspaceId,panelScope]);
   const kindIntent=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(kindEntry,listener),()=>workspaceFieldStore.receipt(kindEntry));
-  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,draftKind,kindIntent,readOnly]),committedDispatch=useRef(null);
+  const dispatchOwner=useMemo(()=>Object.freeze({}),[actorEpoch,workspaceId,panelScope,draftKind,kindIntent,readOnly]),committedDispatch=useRef(null);
   useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
   const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
   // Recorded inspection is transient and accounted by the original field store.
@@ -98,8 +103,21 @@ export default function OptimizationPanel({
   const inspectionEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspection',null),[actorEpoch,workspaceId,panelScope]);
   const inspection=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(inspectionEntry,listener),()=>workspaceFieldStore.value(inspectionEntry));
   const inspectionReceipt=useRef(null),inspectionValue=useRef(null);
-  const currentInspection=inspection?.owner===dispatchOwner?inspection:null;
-  function returnToDraft(){const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
+  const [admissionStatus,setAdmissionStatus]=useState(null);
+  const admittedCoordinator=useMemo(()=>recordedInspection?createRecordedInspectionCoordinator({publisher:recordedInspection,entry:inspectionEntry,owner:dispatchOwner,isCurrent:ownsDispatch,readOnly,onStatus:status=>{if(ownsDispatch())setAdmissionStatus({owner:dispatchOwner,status});}}):null,[recordedInspection,inspectionEntry,dispatchOwner]);
+  useEffect(()=>()=>admittedCoordinator?.release(),[admittedCoordinator]);
+  const ownedInspection=inspection?.owner===dispatchOwner?inspection:null;
+  const admittedRenderers=recordedInspection&&ownedInspection?readOwnedRecordedInspectionRenderers(ownedInspection):null;
+  const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
+  const currentInspection=recordedInspection?admittedInspection:ownedInspection;
+  function acceptAdmitted(committed){const accepted=!!committed&&ownsDispatch()&&workspaceFieldStore.receiptCurrent(committed.receipt);if(accepted){inspectionReceipt.current=committed.receipt;inspectionValue.current=workspaceFieldStore.value(inspectionEntry);}return accepted;}
+  function recordedSourceIntent(source){
+    const context=historyIntent.capture(),id=source?.id,genome=source?.state.genome,chrom=source?.state.chrom,start=source?.state.start,sequence=source?.state.sequence,revision=source?.state.sequenceRevision?.id;
+    return()=>{if(!ownsDispatch()||!context())return false;if(readOnly&&Number.isSafeInteger(replayRevision))return true;const live=readRecordedWorkspace();return live?.id===id&&live.state.genome===genome&&live.state.chrom===chrom&&live.state.start===start&&live.state.sequence===sequence&&live.state.sequenceRevision?.id===revision;};
+  }
+  async function inspectAdmittedSaved(row,index){if(!ownsDispatch()||!admittedCoordinator)return false;const source=readRecordedWorkspace();return acceptAdmitted(await(readOnly&&Number.isSafeInteger(replayRevision)?admittedCoordinator.openHistory(source,replayRevision,index,recordedSourceIntent(source)):admittedCoordinator.openSaved(row,source,recordedSourceIntent(source))));}
+  async function inspectAdmittedRecovered({runId,inspectionCurrent}){if(!ownsDispatch()||!admittedCoordinator)return false;return acceptAdmitted(await admittedCoordinator.openRecovered(runId,inspectionCurrent));}
+  function returnToDraft(){if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;}}
   useLayoutEffect(()=>()=>{const value=inspectionValue.current;if(value?.owner===dispatchOwner)workspaceFieldStore.releaseTransient(inspectionEntry,value);inspectionReceipt.current=null;inspectionValue.current=null;},[dispatchOwner,inspectionEntry]);
   function inspectRecorded(record){
     if(!ownsDispatch())return false;
@@ -179,7 +197,7 @@ export default function OptimizationPanel({
   const preparationModel=useMemo(()=>{try{return JSON.parse(preparationInput);}catch{return null;}},[preparationInput]);
   const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed]);
   const exampleSlot=useRef(null),exampleLatest=useRef(null),[exampleReview,setExampleReview]=useState(null),[exampleFailure,setExampleFailure]=useState(null);
-  const onInputIntent=(...args)=>{if(exampleSlot.current){exampleSlot.current=null;setExampleReview(null);}return historyIntent.invalidate(...args);};
+  const onInputIntent=(...args)=>{admittedCoordinator?.cancelPending();if(exampleSlot.current){exampleSlot.current=null;setExampleReview(null);}return historyIntent.invalidate(...args);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly:readOnly||!!currentInspection,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
@@ -645,8 +663,11 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
+        {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='waiting'&&<p role="status">Waiting to open recorded output?</p>}
+        {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='refused'&&<p role="status">Recorded output could not be opened. The current draft and previous inspection are retained. {admissionStatus.status.reason}</p>}
         {originalStatusMessage&&<p role="status" aria-label="Original run status verification">{originalStatusMessage}</p>}
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onRestore={async(record,{inspectionCurrent}={})=>{
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onOpenRecorded={recordedInspection?inspectAdmittedRecovered:undefined} onRestore={async(record,{inspectionCurrent}={})=>{
+          if(recordedInspection)return;
           const current=inspectionCurrent||historyIntent.begin();if(!current())return;
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
           if(!current()||!activeTool.current.matches(owner))return;
@@ -659,12 +680,13 @@ export default function OptimizationPanel({
         {state.analyses
           .slice()
           .reverse()
-          .map((a) => (
+          .map((a,reverseIndex) => (
             <button
               key={a.id}
-              onClick={() => {
+              onClick={async() => {
                 onInputIntent?.();
                 importJson.invalidate();importAncestryPanel.invalidate();
+                if(recordedInspection){await inspectAdmittedSaved(a,state.analyses.length-1-reverseIndex);return;}
                 if(inspectRecorded({id:a.id,kind:a.kind,input:a.input??a.manifest?.inputs,resultInput:a.manifest?.inputs??a.input,result:a.result,manifest:a.manifest}))onInspectRun?.(a.manifest||null,a.result);
               }}
             >

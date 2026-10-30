@@ -5,7 +5,7 @@ import JobMonitoringControls from './JobMonitoringControls.jsx';
 
 // Saved snapshots are available even if the original tab closed before receiving
 // its HTTP result. Inspect/export only reads the ledger; neither replays compute.
-export default function RecoveredComputationRuns({workspaceId,action,onRestore,onInspectStart,onError,readOnly=false,actorId=null}) {
+export default function RecoveredComputationRuns({workspaceId,action,onRestore,onOpenRecorded,onInspectStart,onError,readOnly=false,actorId=null}) {
   const monitored=useWorkspaceJobs(workspaceId);
   const owner=useMemo(()=>({}),[workspaceId,action,actorId,readOnly]),committed=useRef(null),[inspection,setInspection]=useState(null);
   const visualIntent=useRef(0);
@@ -19,6 +19,7 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
    try{
     if(visual&&onInspectStart)consumerCurrent=onInspectStart({runId:run.id,kind:exportOnly==='preparation'?'preparation':'result'});
     if(!current())return;
+    if(visual&&onOpenRecorded){await onOpenRecorded({runId:run.id,inspectionCurrent:current});return;}
     const snapshot=await api(`/workspaces/${workspaceId}/computation-runs/${run.id}`);
     if(!current())return;
     if(action==='generation'&&(!actorId||snapshot?.id!==run.id||snapshot.userId!==actorId||snapshot.workspaceId!==workspaceId||snapshot.action!=='generation'||snapshot.provider!=='local-generation'))throw Error('Recorded generation does not belong to the selected account, workspace and run.');
