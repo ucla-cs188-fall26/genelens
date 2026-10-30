@@ -1,0 +1,23 @@
+Classic locus readability root integration, 2026-10-30
+
+Integrated native guard6c3e99b3 and stronger neighboring-rectangle guards
+1d77567f/0f4d2d85, then minimale09a4395 as0fb242ec. Four CSS offsets only:
+Studio title83->95; Immersive title128->141, heading186->199, context223.
+Root inspected Studio's retained RED PNG and reviewed exact CSS diff. Actual
+original rectangles confirm toolbar obscures8px/9px of the two breadcrumbs;
+Immersive context also intersects its heading before the correction.
+
+No control, JSX/state handler, source model or3D geometry changed. Original
+modal reset has greater specificity and remains intact. Narrow selectors and
+their distinct responsive behavior require their own native verification.
+
+node --test tests/immersive-inspector-toolbar-cascade.test.js tests/short-scene-controls.test.js tests/viewport-note-layout.test.js tests/exact-tools-dock-layout.test.js tests/first-use-help-layout.test.js
+18PASS0FAIL/skipped/cancelled/todo,427.7726ms. An earlier command instead named
+nonexistent scene-controls-dialog.test.js and ran11cases; the18-case command
+above is the complete discovered-file followup. Original assertions retained.
+
+Original native RED A0P2F5519.352ms and measured B0P2F4906.701ms are retained.
+UI owner normal build88639 and exact native cases are in progress. No native
+GREEN or full current-tree acceptance claimed. Full156 remains a failed full
+receipt with separately reviewed source-pin followup. Main and typed session
+resume integration plus original V5 remainder gates remain unfinished.
