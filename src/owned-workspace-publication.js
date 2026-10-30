@@ -468,7 +468,7 @@ export function workspacePublicationScope(owner){return owners.get(owner)?.scope
 // broader immutable-source lifetime; this descriptor independently fences the
 // live head used by applicability/geometry producers.
 export function readOwnedCanonicalWorkspaceStateSource(workspace,scope){
- const record=sources.get(workspace);
+ const record=sources.get(workspace);workspace=null;
  if(!record||record.owner.scope!==scope||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken)return null;
  const privateWorking=record.sourceQualified===false,current=()=>privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
  if(!current())return null;
