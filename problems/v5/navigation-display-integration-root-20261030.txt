@@ -1,0 +1,43 @@
+Navigation display intent integration, 2026-10-30
+
+Reviewed frozen4963f7e4/43053088, integrated788ea1d4/75b1ca1d atop7be6f66e.
+Only merge conflict was adjacent imports in owned-recorded-display-state:
+retained BOTH original resumePresentationPolicy and new navigation reader.
+All prior actualresume behavior and parse/admission paths remain present.
+
+New optional original-controller preparation captures the exact canonical parent
+before asynchronous waits or generation advancement; reserves latest-intent
+nonce synchronously; builds original browse/frameGene fixed payload and original
+applyAction/browsingState projection under admission. Actual owner generation,
+session/actor/history and native/PRIVATE origin gates remain distinct. Pending
+tokens cannot be used as qualified displays; actual exact next generation is
+required. Ordinary original navigation cancels pending optional purposes.
+Independent physical child holders retain backing through cancellation until ACK.
+No actual App/nav/resume consumer activation, POST or UI publication added.
+
+Root broader11file check initially129PASS9FAIL138tests1325.1325ms. Nine failures
+were extracted ordinary-navigation fixtures lacking new private cancellation
+binding. Corrected TWO fixtures by extracting the actual original module's
+pending WeakMap and cancellation helper prelude, with assertion it is present;
+no no-op replacement, original-oracle deletion or production behavior change.
+Rerun same11files138PASS/0FAIL/0skipped/cancelled/todo1289.4474ms.
+Files: recorded-navigation-intent,recorded-display-state,recorded-live-derivatives,
+workspace-navigation-factory,pending-navigation-replay-ownership,
+transition-intent-handlers,working-target-app-handlers,
+v5-document-open-acquisition,v5-canonical-source-boundary,
+v5-source-boundary-authority,workspace-science-factory (tests/*.test.js).
+Raw logs D:/BioLens-Verification-Archive/audits/
+v5-navigation-display-integration-root-20261030-{a,b}.txt.
+
+Separate actual mainApp LEGACY Saved/Return browser4PASS9500.712ms, source7be6f66e
+plus testauthor only, freshnormalbuild30.79s. Both layouts/panels retain exactsame
+connected Canvas; original raw/events/sequence/no compute preserved; focus fully
+viewport/ancestorclipped/centerhit and2pxvisible ring. Root personally viewed ALL4
+original-panel-return.png at v5-main-recorded-return-native-green-20261030-a.
+This validates shipped legacy App focus, not new typed App consumer activation.
+Source mainnavigation integration occurred later and has its own checks above.
+
+Open source candidate: pending typed navigation vs unrelated canonical head append
+at same generation needs actual parity review before UI activation, not assumed
+safe or defective from source alone. All original R01-R07/device/AT/human/science
+gates retained; full151 applies to its older frozen source only, not these edits.

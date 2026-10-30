@@ -13,7 +13,11 @@ const navigation=await readFile(new URL('../src/workspace-navigation.js',import.
 const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');
 const listSource=await readFile(new URL('../src/workspace-list-controller.js',import.meta.url),'utf8');
 const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
-const bodies=transport.slice(transport.indexOf('  function accept(w) {'),transport.indexOf('  function action('))+listSource.slice(listSource.indexOf('  async function fetchWorkspaceList('),listSource.indexOf('  async function refreshList()'))+navExtract('  function previewNavigation(','  async function loadRegion(')+science.slice(science.indexOf('  async function focusAnalysisResult('),science.indexOf('  const inspectionSession='))+navExtract('  function frameWorkingDNA(','  function frameOpenedDNA()');
+// Preserve actual ordinary-navigation cancellation in the extracted fixture,
+// including its private original map rather than substituting a no-op guard.
+const navigationLifecycle=navExtract('const preparedIntents=','// Only original controller');
+assert.ok(navigationLifecycle.includes('function retirePreparedNavigation'));
+const bodies=navigationLifecycle+transport.slice(transport.indexOf('  function accept(w) {'),transport.indexOf('  function action('))+listSource.slice(listSource.indexOf('  async function fetchWorkspaceList('),listSource.indexOf('  async function refreshList()'))+navExtract('  function previewNavigation(','  async function loadRegion(')+science.slice(science.indexOf('  async function focusAnalysisResult('),science.indexOf('  const inspectionSession='))+navExtract('  function frameWorkingDNA(','  function frameOpenedDNA()');
 function fixture(chosenRange={start:2,end:4}){
  const initial=initialState(),load={id:'load',type:'load',revision:1,userId:'u',payload:{genome:'hg38',chrom:'chrA',start:1000,sequence:'ACGTACGTACGT',source:'UCSC'}};
  let work={id:'work',owner:'u',initial,state:applyAction(initial,load),events:[load],revision:1},range={...chosenRange},selected={kind:'Selection',start:1000+range.start,end:1000+range.end},notice;const actions=[];
