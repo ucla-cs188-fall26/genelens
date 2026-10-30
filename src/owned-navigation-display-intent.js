@@ -17,7 +17,8 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 export async function prepareOwnedNavigationDisplayIntent(value,{scope,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(signal!==undefined&&!(signal instanceof AbortSignal)||typeof schedule!=='function')throw TypeError('Navigation display cancellation/scheduler required.');
  let descriptor=readOwnedOriginalNavigationIntent(value,scope);value=null;if(!descriptor)throw unavailable();
- const controller=new AbortController(),kind=descriptor.kind,origin='NAVIGATION-DISPLAY',parentOrigin=descriptor.origin,generation=descriptor.generation,nextGeneration=integer(generation+1),workspaceId=descriptor.workspaceId;
+ const controller=new AbortController(),kind=descriptor.kind,origin='NAVIGATION-DISPLAY',parentOrigin=descriptor.origin,generation=descriptor.generation,workspaceId=descriptor.workspaceId;let nextGeneration;
+ try{nextGeneration=integer(generation+1);}catch(error){descriptor.release();descriptor=null;throw error;}
  let ownerCurrent=descriptor.isCurrent,generationCurrent=descriptor.isGenerationCurrent,releaseIntent=descriptor.release,intentSignal=descriptor.retirementSignal,request=descriptor.request,source=null,ticket=null,pin=null,payload=null,state=null,active=false,transferred=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});intentSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||intentSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=ownerCurrent()&&source?.isCurrent()===true&&generationCurrent(active?nextGeneration:generation)&&ownerCurrent();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};

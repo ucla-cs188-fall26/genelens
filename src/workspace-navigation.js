@@ -30,9 +30,9 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     if([genome,chrom,start,end].some(value=>value!==null&&(typeof value==='object'||typeof value==='function')))return Promise.reject(unavailableIntent());
     retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
     const controller=new AbortController(),value=Object.freeze({}),workspaceId=work.id,actor=user.id,entry={value,key:navigationPreviewRef,scope,parent,kind,request:Object.freeze({genome,chrom,start,end}),controller,claimed:false,current:null};
-    entry.current=()=>!controller.signal.aborted&&pendingByController.get(navigationPreviewRef)===entry&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
+    entry.current=()=>{if(controller.signal.aborted)return false;const ready=pendingByController.get(navigationPreviewRef)===entry&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
     pendingByController.set(navigationPreviewRef,entry);preparedIntents.set(value,entry);
-    return prepareOwnedNavigationDisplayIntent(value,{scope});
+    return prepareOwnedNavigationDisplayIntent(value,{scope}).catch(error=>{controller.abort();preparedIntents.delete(value);if(pendingByController.get(navigationPreviewRef)===entry)pendingByController.delete(navigationPreviewRef);entry.request=null;entry.parent=null;entry.current=null;throw error;});
   }
   // Source-only preparation. No POST, generation advance or UI publication.
   // Eventual activation must prehold actual renderer ACKs and consume this exact
