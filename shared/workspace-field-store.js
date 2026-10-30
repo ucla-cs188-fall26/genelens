@@ -246,6 +246,18 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
     // Inspection does not construct a default, migrate data or claim an entry.
     inspectToolInput(workspaceId,panel){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,'input'));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
+    // PRIVATE raw editable input only. Exact original fields/receipts are
+    // captured without acquire(), defaults, parsing, persistence or migration.
+    inspectEditableToolInput(workspaceId,panel,kind,expectedReceipt){
+      if(!requireActor||actor===null||!['optimization','research'].includes(panel)||typeof kind!=='string'||!kind||!expectedReceipt)return null;
+      let kindEntry=fields.get(keyFor(workspaceId,panel,'kind')),entry=fields.get(keyFor(workspaceId,`${panel}:tool:${kind}`,'input'));
+      if(!kindEntry||!entry||!current(kindEntry)||!current(entry)||kindEntry.value!==kind||typeof entry.value!=='string'||receiptStates.get(entry)?.token!==expectedReceipt)return null;
+      const capturedActor=actor,capturedEpoch=epoch;let kindReceipt=receiptStates.get(kindEntry)?.token,text=entry.value,released=false,revoked=false;const subscriptions=new Set();
+      const valid=()=>{if(released||revoked)return false;const ready=actor===capturedActor&&epoch===capturedEpoch&&fields.get(kindEntry.key)===kindEntry&&fields.get(entry.key)===entry&&current(kindEntry)&&current(entry)&&kindEntry.value===kind&&entry.value===text&&receiptStates.get(kindEntry)?.token===kindReceipt&&receiptStates.get(entry)?.token===expectedReceipt;if(!ready)revoked=true;return ready;};
+      return Object.freeze({actorId:capturedActor,actorEpoch:capturedEpoch,workspaceId,panel,kind,get receipt(){return released?null:expectedReceipt;},get text(){return released?null:text;},isCurrent:valid,
+        subscribe(listener){if(typeof listener!=='function')throw TypeError('Original editable input observer required.');if(released)return()=>{};let input=entry,owner=kindEntry,live=true;input.listeners.add(listener);owner.listeners.add(listener);actorListeners.add(listener);const unsubscribe=()=>{if(!live)return;live=false;input.listeners.delete(listener);owner.listeners.delete(listener);actorListeners.delete(listener);input=null;owner=null;subscriptions.delete(unsubscribe);};subscriptions.add(unsubscribe);return unsubscribe;},
+        release(){if(released)return;released=true;text=null;for(const unsubscribe of [...subscriptions])unsubscribe();entry=null;kindEntry=null;expectedReceipt=null;kindReceipt=null;}});
+    },
     inspectDeclaredField(workspaceId,panel,field){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,field));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
     subscribeToolInputs(workspaceId,listener){let group=inputObservers.get(workspaceId);if(!group){group={token:Object.freeze({}),listeners:new Set(),pending:false};inputObservers.set(workspaceId,group);}group.listeners.add(listener);return()=>{group.listeners.delete(listener);if(!group.listeners.size&&inputObservers.get(workspaceId)===group)inputObservers.delete(workspaceId);};},
     toolInputsSnapshot:workspaceId=>inputObservers.get(workspaceId)?.token??null,
