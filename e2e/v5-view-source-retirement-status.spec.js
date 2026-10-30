@@ -21,7 +21,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: an exactly committed
    const run=(async()=>{const response=await route.fetch();expect(response.ok(),await response.text()).toBeTruthy();const body=await response.body(),packet=JSON.parse(body.toString('utf8'));expect(response.headers()[ACTION_ACK_SHAPE_HEADER.toLowerCase()]).toBeTruthy();heldMetadata={event:packet.event,hash:hash(body),bytes:body.length};await metadataGate.promise;await route.fulfill({response});heldMetadata.delivered=true;})();metadataDone=run;try{await run;}catch(error){routeErrors.push({stage:'metadata',message:error.message});}
   });
   const metadata=await post('track',{id:'late',pinned:true});await expect.poll(()=>heldMetadata?.event?.id??null).toBe(metadata.event.id);
-  await page.route(path+'/events',async route=>{
+  await page.route(url=>url.pathname===path+'/events',async route=>{
    const request=route.request();if(request.method()!=='POST'||request.postDataJSON()?.type!=='view')return route.continue();
    const run=(async()=>{const response=await route.fetch();expect(response.ok(),await response.text()).toBeTruthy();const body=await response.body(),packet=JSON.parse(body.toString('utf8'));expect(response.headers()[ACTION_ACK_SHAPE_HEADER.toLowerCase()]).toBeTruthy();heldView={request:request.postDataJSON(),event:packet.event,revision:packet.revision,hash:hash(body),bytes:body.length};expect(heldView.event.id).toBe(heldView.request.id);await viewGate.promise;await route.fulfill({response});heldView.delivered=true;})();viewDone=run;try{await run;}catch(error){routeErrors.push({stage:'view',message:error.message});}
   });
