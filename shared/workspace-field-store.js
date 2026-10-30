@@ -164,6 +164,25 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       return Object.freeze({selection,receipt,appChanged,notificationError});
     }});
   }
+  // Current private computation completion replaces only the App selection.
+  // Its editable field entries and any independent recorded panel are untouched.
+  // The same opaque admitted candidate supplies authority; no DTO path exists.
+  function prepareRecordedAppInspection(candidate,expectedSelection=recordedSelection){
+    let lease=acquireRecordedCandidate(candidate),value=lease?.value;
+    if(!lease)return null;
+    let revision=recordedSelectionRevision,pending=true;
+    const valid=()=>pending&&revision===recordedSelectionRevision&&recordedSelection===expectedSelection&&actor===lease.actorId&&(!requireActor||actor!==null)&&['analyses','researchRuns'].includes(lease.field)&&value?.manifest?.workspaceId===lease.workspaceId&&lease.preserveAppSelection!==true&&lease.isCurrent();
+    const clear=()=>{pending=false;value=null;revision=null;expectedSelection=null;const previous=lease;lease=null;previous?.release();};
+    if(!valid()){clear();return null;}
+    return Object.freeze({cancel:clear,commit(){
+      if(!valid()||!lease.commit()||!valid()){clear();return null;}
+      const receipt=Object.freeze({}),selection=Object.freeze({actor,epoch,workspaceId:lease.workspaceId,value,receipt}),previous=recordedSelectionLease;
+      recordedSelection=selection;recordedSelectionLease=lease;lease=null;recordedSelectionRevision=Object.freeze({});clear();
+      let notificationError=null;try{previous?.release();}catch(error){notificationError=error;}
+      for(const listener of [...recordedSelectionListeners])try{listener();}catch(error){notificationError??=error;}
+      return Object.freeze({selection,receipt,appChanged:true,notificationError});
+    }});
+  }
   return {
     captureLegacyDrafts,exportLegacyDraft,
     activateActor(next){
@@ -213,7 +232,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     },
     set(entry,next){writeWithReceipt(entry,next);},
     setWithReceipt:(entry,next)=>writeWithReceipt(entry,next),
-    prepareRecordedInspection,
+    prepareRecordedInspection,prepareRecordedAppInspection,
     recordedSelection:()=>recordedSelection,
     subscribeRecordedSelection(listener){recordedSelectionListeners.add(listener);return()=>recordedSelectionListeners.delete(listener);},
     releaseRecordedSelection(expected){if(recordedSelection!==expected)return false;recordedSelection=null;recordedSelectionRevision=Object.freeze({});const lease=recordedSelectionLease;recordedSelectionLease=null;lease?.release();for(const listener of [...recordedSelectionListeners])listener();return true;},

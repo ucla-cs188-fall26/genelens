@@ -8,7 +8,7 @@ const OptimizationPanel=lazy(()=>import('./OptimizationPanel.jsx')),
   ResearchPanel=lazy(()=>import('./ResearchPanel.jsx')),
   AlphaFoldPanel=lazy(()=>import('./AlphaFoldPanel.jsx'));
 
-export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onInputIntent,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides,annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,destinationRequest=null}) {
+export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onInputIntent,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides,annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,destinationRequest=null,recordedInspections=null,readRecordedWorkspace,requireOwnedInspection=false}) {
   const destinationOwner=useMemo(()=>({}),[keyedPanelIdentity,annotationUserId,workspaceId,replayRevision,historyToken?.eventCount,historyToken?.headEventId]);
   return <ScientificDestinationProvider request={destinationRequest} open={open} panel={shownPanel} owner={destinationOwner}><div className="tool-drawer" hidden={!open} ref={scrollRef} data-ordinary-surface="tool">
     <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={toolsWidth}/>
@@ -20,7 +20,7 @@ export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPan
       </Suspense>
     ) : shownPanel === 'research' ? (
       <Suspense fallback={<div className="loading-panel">Loading research prototypes…</div>}>
-        <ResearchPanel actorId={annotationUserId} mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceId={workspaceId} state={panelState}
+        <ResearchPanel recordedInspection={recordedInspections?.research??null} readRecordedWorkspace={readRecordedWorkspace} requireOwnedInspection={requireOwnedInspection} actorId={annotationUserId} mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceId={workspaceId} state={panelState}
           onRecord={onRecord} onError={onError} readOnly={readOnly} onInspectRun={onInspectRun} onPublishSimulation={onPublishSimulation} onInputIntent={onInputIntent} onFocus={onFocus}/>
       </Suspense>
     ) : shownPanel === 'training' ? (
@@ -30,7 +30,7 @@ export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPan
       </Suspense>
     ) : shownPanel === 'analysis' ? (
       <Suspense fallback={<div className="loading-panel">Loading optimization studio…</div>}>
-        <OptimizationPanel mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceRevision={workspaceRevision}
+        <OptimizationPanel recordedInspection={recordedInspections?.optimization??null} readRecordedWorkspace={readRecordedWorkspace} requireOwnedInspection={requireOwnedInspection} mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceRevision={workspaceRevision}
           historyToken={historyToken} state={panelState} workspaceId={workspaceId} selection={selection} readOnly={readOnly}
           importedSourceTracks={importedSourceTracks} transcript={transcript} onApplyProposal={onApplyProposal} onCreateProposal={onCreateProposal} onInputIntent={onInputIntent}
           onInspectRun={onInspectRun} onFocus={onFocus} onRecord={onRecord} onAnnotate={onAnnotate} onError={onError} onShowGuides={onShowGuides}

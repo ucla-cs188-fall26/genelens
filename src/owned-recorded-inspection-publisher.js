@@ -11,10 +11,11 @@ import {prepareOwnedRecordedInspectionCandidate} from './owned-recorded-inspecti
 import {prepareOwnedRecordedRunDerivatives} from './owned-recorded-run-derivatives.js';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 
-const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap(),presentedPanels=new WeakSet(),publishers=new WeakSet();
+const freeze=Object.freeze,displays=new WeakMap(),rendererLeases=new WeakMap(),presentedPanels=new WeakSet(),presentedAppConsumers=new WeakSet(),publishers=new WeakSet();
 export function isOwnedRecordedInspectionPublisher(value){return publishers.has(value);}
 export function isOwnedRecordedInspectionRenderer(lease,surface){return rendererLeases.get(lease)===surface;}
 export function acknowledgeOwnedRecordedPanelPresentation(lease){if(!isOwnedRecordedInspectionRenderer(lease,'panel'))throw TypeError('Exact original panel consumer required.');presentedPanels.add(lease);}
+export function acknowledgeOwnedRecordedAppPresentation(lease,surface){if(!['app','scene'].includes(surface)||!isOwnedRecordedInspectionRenderer(lease,surface))throw TypeError('Exact original App or scene consumer required.');presentedAppConsumers.add(lease);}
 // Typed lookup of PREHELD consumers, not a holder/source registrar. This is ready
 // before synchronous canonical subscribers can render the original result JSX.
 export function readOwnedRecordedInspectionRenderers(value){const request=displays.get(value);return request?.committed&&!request.closed&&request.purpose.isCurrent()?request.renderers:null;}
@@ -89,6 +90,23 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
      stage?.cancel();if(!published){request.purpose.retire();request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.panelHold=null;request.appHold=null;canonical?.release();appCanonical?.release();panelRenderer?.release();appRenderer?.release();sceneRenderer?.release();if(!canonical)cleanup();}
     }
    }
+   function commitApp(expectedSelection=store.recordedSelection()){
+    if(!request.appOnlyEligible||request.closed||request.committed||!request.ready||!candidateCurrent()||!request.candidate.isCurrent())return null;
+    let stage=store.prepareRecordedAppInspection(request.candidate.token,expectedSelection);if(!stage)return null;
+    let canonical,appRenderer,sceneRenderer,published=false;
+    try{
+     if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;
+     canonical=request.purpose.commit(cleanup);if(!canonical)return null;candidateSignal?.removeEventListener('abort',cancelCandidate);
+     appRenderer=rendererHold(request.purpose.retain(),'app');sceneRenderer=rendererHold(request.purpose.retain(),'scene');if(!appRenderer||!sceneRenderer)return null;
+     request.appHold=canonical;request.committed=true;request.unsubscribeApp=store.subscribeRecordedSelection(reconcile);
+     request.renderers=freeze({panelRenderer:null,appRenderer,sceneRenderer});displays.set(request.value,request);
+     const result=stage.commit();stage=null;if(!result)return null;
+     request.selection=result.selection;published=true;if(pending===request)pending=null;request.session.completePublication();reconcile();
+     return freeze({receipt:result.receipt,appChanged:true,notificationError:result.notificationError,panelRenderer:null,appRenderer,sceneRenderer});
+    }finally{
+     stage?.cancel();if(!published){request.purpose.retire();request.unsubscribeApp?.();request.unsubscribeApp=null;request.appHold=null;canonical?.release();appRenderer?.release();sceneRenderer?.release();if(!canonical)cleanup();}
+    }
+   }
    const cancelCandidate=()=>request.cancel();candidateSignal?.addEventListener('abort',cancelCandidate,{once:true});if(candidateSignal?.aborted){request.purpose.cancelPending();cleanup();throw abort();}
    try{
     request.session=await build(options,request);build=null;request.session.retirementSignal.addEventListener('abort',request.cancel,{once:true});if(!candidateCurrent())throw abort();request.value=request.session.value;
@@ -97,7 +115,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
     // Rendering admission and exact consumer ACK wiring are completed by the
     // publisher's commit stage; callers cannot register a substitute DTO.
     request.ready=true;const current=()=>!request.closed&&request.purpose.isCurrent()&&request.session.isCurrent()&&(request.committed||request.candidate.isCurrent());
-    return freeze({get value(){return current()?request.value:null;},isCurrent:current,cancel:request.cancel,commit});
+    return freeze({get value(){return current()?request.value:null;},isCurrent:current,cancel:request.cancel,commit,commitApp});
    }catch(error){request.purpose.cancelPending();cleanup();throw error;}
   }
 
@@ -111,12 +129,16 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
    // primitive cohort. Presented panels own their real subtree cleanup ACK.
    // App, scene, snapshot and export consumers are independent and untouched.
    acknowledgePanelUnmount(owner,entry,consumerOwner=owner){for(const request of requests)if(request.committed&&!request.closed&&request.entry===entry&&request.consumerOwner===consumerOwner&&request.value?.owner===owner&&!presentedPanels.has(request.renderers?.panelRenderer))request.renderers?.panelRenderer.release();},
+   // Only an actual committed App/scene view may acknowledge skipped renders.
+   // A canonical replacement alone never acknowledges a presented consumer.
+   acknowledgeAppRender(value,surface='app'){if(!['app','scene'].includes(surface))throw TypeError('Exact App or scene consumer required.');if((store.recordedSelection()?.value??null)!==value)return false;for(const request of requests){const lease=request.renderers?.[surface==='app'?'appRenderer':'sceneRenderer'];if(request.committed&&!request.closed&&request.value!==value&&lease&&!presentedAppConsumers.has(lease))lease.release();}return true;},
+   acknowledgeAppUnmount(surface='app'){if(!['app','scene'].includes(surface))throw TypeError('Exact App or scene consumer required.');for(const request of requests){const lease=request.renderers?.[surface==='app'?'appRenderer':'sceneRenderer'];if(request.committed&&!request.closed&&lease&&!presentedAppConsumers.has(lease))lease.release();}},
    cancelPending(){pending?.cancel();},
    prepareSaved(row,source,options){return prepare(async(config,request)=>{if(readOwnedWorkspaceRun(row,source,scope))return prepareOwnedSavedRunSession(row,source,config);if(!readOwnedPrivateWorkingRun(row,source,scope))throw unavailable();const original=await prepareOwnedPrivateWorkingRun(row,source,config);request.upstream.push(original);return prepareOwnedPrivateWorkingRunSession(original.row,config);},options);},
    prepareHistory(source,historyIndex,index,options){return prepare(async(config,request)=>{const field=panel==='research'?'researchRuns':'analyses';if(!Number.isSafeInteger(index)||index<0)throw unavailable();let original;if(readOwnedWorkspaceHistorySource(source,scope))original=await prepareOwnedHistoricalWorkspace(source,historyIndex,config);else if(readOwnedPrivateWorkspaceHistorySource(source,scope))original=await prepareOwnedPrivateHistoricalWorkspace(source,historyIndex,config);else throw unavailable();request.upstream.push(original);const row=original.state[field]?.[index];if(!row)throw unavailable();return prepareOwnedHistoricalRunSession(row,original.state,source,historyIndex,config);},options);},
    prepareRecovered(runId,options){return prepare(async(config,request)=>{const native=await readNativeComputationRun({workspaceId,runId,...config});request.upstream.push(native);const restored=await prepareOwnedRecoveredRunManifest(native.snapshot,config);request.upstream.push(restored);return prepareOwnedRecoveredRunSession(restored.manifest,restored.result,config);},options);},
    prepareReadIndex(value,readIndex,options){return prepare(async(config,request)=>{const original=displays.get(value);if(panel!=='research'||!original||original.closed||original.value.owner!==config.owner||!original.purpose.isCurrent())throw unavailable();const dataPurpose=original.dataPurpose,hold=dataPurpose.retain();if(!hold)throw abort();request.upstream.push(hold);request.dataPurpose=dataPurpose;request.panelOnly=true;return prepareOwnedResearchReadIndex(value,readIndex,config);},options);},
-   preparePrivate(kind,options){return prepare(async(config,request)=>{const original=await prepareOwnedPrivateRunSource({workspaceId,panel,kind,...config});request.upstream.push(original);const fork=await prepareOwnedPrivateRunAppPurpose(original.manifest,original.result,{scope,signal:config.signal});request.upstream.push(fork);request.fork=fork;return prepareOwnedPrivateAppPurposeSession(fork,config);},options);},
+   preparePrivate(kind,options){return prepare(async(config,request)=>{request.appOnlyEligible=true;const original=await prepareOwnedPrivateRunSource({workspaceId,panel,kind,...config});request.upstream.push(original);const fork=await prepareOwnedPrivateRunAppPurpose(original.manifest,original.result,{scope,signal:config.signal});request.upstream.push(fork);request.fork=fork;return prepareOwnedPrivateAppPurposeSession(fork,config);},options);},
    release(){if(rootClosed)return;rootClosed=true;pending?.cancel();drop();}
   });publishers.add(api);transferred=true;return api;
  }finally{finish(ticket);if(!transferred){controller?.abort();unsubscribeActor?.();signal?.removeEventListener('abort',stop);owner?.retirementSignal.removeEventListener('abort',stop);owner?.release();pin?.release();}}
