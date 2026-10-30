@@ -45,6 +45,7 @@ for(const research of [false,true])test('private '+(research?'research':'optimiz
   assert.deepEqual(packet,research?{manifest:f.row.manifest,input:f.row.input,result:f.row.result}:{kind:f.row.manifest.module||kind,input:f.row.input,result:f.row.result,manifest:f.row.manifest});
   assert.equal(dom.anchor.download,name);assert.equal(privateStore.recordedSelection(),selected);assert.equal(privateStore.inspectDeclaredField('A',panel+':tool:'+kind,'input').value,raw);
   assert.ok(f.governor.diagnostics().used.retainedBytes>before.retainedBytes);
+  assert.equal(f.governor.diagnostics().used.transientBytes,before.transientBytes,'completed export does not retain abandoned session-publication scratch');
   const held={...f.governor.diagnostics().used};dom.fail=true;assert.throws(()=>download.release(),/actual consumer cleanup failed/);assert.deepEqual(f.governor.diagnostics().used,held,'failed private export cleanup retains the complete source and permission chain');dom.fail=false;
   download.release();download=null;assert.deepEqual(f.governor.diagnostics().used,before);
  }finally{download?.release();privateStore.activateActor(null);}

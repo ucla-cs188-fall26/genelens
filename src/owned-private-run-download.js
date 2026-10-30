@@ -16,6 +16,9 @@ export async function prepareOwnedPrivateRunDownload({workspaceId,panel,kind,sco
   source=await prepareOwnedPrivateRunSource({workspaceId,panel,kind,scope,signal,isCurrent:current});
   session=await prepareOwnedPrivateRunSession(source.manifest,source.result,{scope,owner:Object.freeze({}),signal,isCurrent:current});
   consumer=await prepareOwnedRecordedDownload(session.value,{scope,name,artifact:panel==='research'?'research':'solution',signal,isCurrent:current});
+  // No store publication follows this export-only session. Its construction
+  // scratch is finished; immutable source and link backing remain retained.
+  session.completePublication();
   let released=false;
   const output=Object.freeze({isCurrent:()=>!released&&consumer.isCurrent(),mount:anchor=>!released&&consumer.mount(anchor),request:()=>!released&&consumer.request(),release(){
    if(released)return;

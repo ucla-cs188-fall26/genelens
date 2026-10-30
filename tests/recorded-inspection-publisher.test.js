@@ -26,6 +26,22 @@ async function fixture(){
 }
 const owner=Object.freeze({}),options={owner,isCurrent:()=>true};
 
+test('actual recovered export control preserves the full native archive and retires stale capability handlers',async()=>{
+ const nativeFetch=globalThis.fetch.bind(globalThis),priorDocument=globalThis.document,links=[];
+ globalThis.document={createElement(){const node={tagName:'A',click(){links.push({name:node.download,url:node.href});},removeAttribute(name){delete node[name];},remove(){}};return node;},body:{appendChild(){}}};
+ const f=await fixture();let publisher;
+ try{
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});
+  const expected=await(await f.fetch('/computation-runs/recovered')).json(),before=f.calls.length,errors=[];
+  await mountedProviderUI('RecoveredComputationRuns.jsx',{workspaceId:'A',actorId:'u',action:'optimization',recordedInspection:publisher,onError:message=>errors.push(message),onRestore(){assert.fail('export cannot restore/publish');}},
+   {api(){assert.fail('owned archive cannot use unadmitted legacy API');},download(){assert.fail('owned archive cannot use legacy download');},useWorkspaceJobs:()=>({computations:[{id:'recovered',action:'optimization',createdAt:0,status:'completed'}]}),workspaceJobs:{refresh(){}}},async ui=>{
+    const stale=ui.find(node=>node.type==='button'&&panelText(node)==='Export immutable run').props.onClick;
+    await ui.act(async()=>stale());assert.equal(links.length,1);assert.equal(links[0].name,'biolens-run-recovered.json');assert.equal(await(await nativeFetch(links[0].url)).text(),JSON.stringify(expected,null,2));assert.deepEqual(f.calls.slice(before),[['/api/workspaces/A/computation-runs/recovered','GET']]);assert.deepEqual(errors,[]);
+    await ui.render({recordedInspection:null});assert.equal(ui.find(node=>node.type==='button'&&panelText(node)==='Export immutable run').props.disabled,true);await assert.rejects(nativeFetch(links[0].url));await ui.act(async()=>stale());assert.equal(links.length,1);assert.equal(f.calls.length,before+1,'retained old control cannot GET under the replacement policy');
+   });
+ }finally{publisher?.release();f.close();globalThis.document=priorDocument;}
+});
+
 for(const origin of ['native','history','recovered','private-entry','private-working'])test('admitted publisher prewarm prepares actual '+origin+' full session without publishing partial UI or compute',async()=>{
  const f=await fixture();let publisher,prepared;try{if(origin==='private-working')await f.privateWorking();publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});assert.equal(store.recordedSelection(),null);const raw=store.acquire('A','optimization:tool:motif','input','private unchanged'),before=store.value(raw);
   prepared=origin==='history'?await publisher.prepareHistory(f.work,1,0,options):origin==='recovered'?await publisher.prepareRecovered('recovered',options):origin==='private-entry'?(f.seedPrivate(),await publisher.preparePrivate('motif',options)):await publisher.prepareSaved(f.work.state.analyses[0],f.work,options);

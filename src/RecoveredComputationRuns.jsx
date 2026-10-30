@@ -2,17 +2,21 @@ import React,{useMemo,useRef,useLayoutEffect,useState} from 'react';
 import { api, download } from './api.js';
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
 import JobMonitoringControls from './JobMonitoringControls.jsx';
+import {usePreparedDownload} from './use-prepared-download.js';
+import {prepareOwnedRecoveredRunDownload} from './owned-recovered-run-download.js';
 
 // Saved snapshots are available even if the original tab closed before receiving
 // its HTTP result. Inspect/export only reads the ledger; neither replays compute.
-export default function RecoveredComputationRuns({workspaceId,action,onRestore,onOpenRecorded,onInspectStart,onError,readOnly=false,actorId=null,inspectionWaiting=false}) {
+export default function RecoveredComputationRuns({workspaceId,action,onRestore,onOpenRecorded,onInspectStart,onError,readOnly=false,actorId=null,inspectionWaiting=false,recordedInspection}) {
   const monitored=useWorkspaceJobs(workspaceId);
   const owner=useMemo(()=>({}),[workspaceId,action,actorId,readOnly]),committed=useRef(null),[inspection,setInspection]=useState(null);
   const visualIntent=useRef(0);
   useLayoutEffect(()=>{committed.current=owner;return()=>{visualIntent.current++;if(committed.current===owner)committed.current=null;};},[owner]);
+  const preparedExports=usePreparedDownload({owner,policy:recordedInspection,isCurrent:()=>!readOnly&&committed.current===owner&&(recordedInspection===undefined||recordedInspection?.isCurrent()===true),onError});
   const runs=readOnly?[]:monitored.computations.filter(run=>run.action===action);
   async function retrieve(run,exportOnly=false){
    if(readOnly||committed.current!==owner||exportOnly!==true&&inspectionWaiting)return;
+   if(exportOnly===true&&recordedInspection!==undefined){if(!recordedInspection)return;return preparedExports.run(({signal,isCurrent})=>prepareOwnedRecoveredRunDownload({workspaceId,runId:run.id,action,scope:recordedInspection.scope,signal,isCurrent}));}
    const visual=exportOnly!==true,serial=visual?++visualIntent.current:null;
    let consumerCurrent;
    const current=()=>committed.current===owner&&(!visual||visualIntent.current===serial)&&(!onInspectStart||!visual||typeof consumerCurrent==='function'&&consumerCurrent());
@@ -35,8 +39,9 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
     <p>Original inputs, outputs and job identities survive lost responses. Unknown outcomes must be reconciled, not automatically resubmitted.</p>
     <button disabled={readOnly||monitored.monitoringPaused} onClick={()=>workspaceJobs.refresh(workspaceId)}>Refresh recorded status</button>
     {monitored.monitoringPaused&&<p role="status">Resume monitoring to refresh recorded status. Inspection and export of recorded runs remain available.</p>}
+    {(preparedExports.waiting||recordedInspection===null)&&<p role="status">Preparing recorded export.</p>}
     {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
-      <button onClick={()=>retrieve(run,true)}>Export immutable run</button>
+      <button disabled={preparedExports.waiting||recordedInspection===null} onClick={()=>retrieve(run,true)}>Export immutable run</button>
       {action==='generation'&&<button onClick={()=>retrieve(run,'preparation')}>Check archived original preparation</button>}
       {run.status==='completed'&&<button disabled={inspectionWaiting} onClick={()=>retrieve(run)}>Inspect recorded output</button>}
       {['failed','cancelled'].includes(run.status)&&<button disabled={inspectionWaiting} onClick={()=>retrieve(run)}>Inspect recorded status</button>}

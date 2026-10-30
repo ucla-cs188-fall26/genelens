@@ -679,7 +679,7 @@ export default function OptimizationPanel({
         {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='waiting'&&<p role="status">Waiting to open recorded output.</p>}
         {admissionStatus?.owner===dispatchOwner&&admissionStatus.status.phase==='refused'&&<p role="status">Recorded output could not be opened. The current draft and previous inspection are retained. {admissionStatus.status.reason}</p>}
         {originalStatusMessage&&<p role="status" aria-label="Original run status verification">{originalStatusMessage}</p>}
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} inspectionWaiting={ownedInspectionRequired&&!recordedInspection} onOpenRecorded={ownedInspectionRequired?inspectAdmittedRecovered:undefined} onRestore={async(record,{inspectionCurrent}={})=>{
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} recordedInspection={ownedInspectionRequired?recordedInspection??null:undefined} onInspectStart={historyIntent.begin} inspectionWaiting={ownedInspectionRequired&&!recordedInspection} onOpenRecorded={ownedInspectionRequired?inspectAdmittedRecovered:undefined} onRestore={async(record,{inspectionCurrent}={})=>{
           if(ownedInspectionRequired||!ownsInspectionCommand())return;
           const current=inspectionCurrent||historyIntent.begin();if(!current())return;
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
