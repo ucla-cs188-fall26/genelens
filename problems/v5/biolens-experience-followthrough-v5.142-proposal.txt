@@ -126,3 +126,41 @@ not a guaranteed saved GET). The prior wrong-trigger failures remain historical.
 Persistent failure text/Retry and source visibility/camera pan are STILL PENDING
 until their own terminal evidence. No threshold, source gate, deadline, event or
 role assertion may be relaxed to turn these remaining cases green.
+
+Actual G persistent-failure interaction completion (bounded scope)
+v5-persistent-read-error-controls-native-20261030-g/report.json:
+2PASS5261.361ms,0skip/unexpected/flaky, same built source as E; author-only corrected
+fault trigger has no production delta. Controlled GET503 targets BOTH the actual
+owned event read and its full saved-head recovery after a genuine overlay event,
+with original server census contracts. This is a controlled transport failure,
+not a naturally occurring backend outage or mocked scientific computation.
+Rename's direct typed event and a successful event GET correctly avoid full-head
+GET; those E/F wrong fault-path author attempts remain historical failures.
+
+Both Studio and Immersive preserve genuine complete error/Retry, actual transcript
+summary expansion/closure and original chooser visibility while failure persists.
+Explicit Retry then reaches the real server200; status disappears and preparation
+is ready. Same original Canvas and all x,y,width,height BEFORE/AFTER this complete
+interaction remain within original.5px; final original DNA/reference/tracks/
+annotations remain unchanged and the actual overlay change is retained. The test
+asserts before/after bounds here, not an invented per-rAF G status trace. E's
+independent real report absence/ready proof above retains its actual19/18 samples
+and0px maximum all-four-bound delta.
+
+Reviewer independently viewed BOTH G transcript-and-real-read-error.png images.
+Original transcript chooser and source/help are readable, functional summary and
+Retry interactions pass. The separate existing red toast overlaps part of the
+Transcript summary at300px in both images. That remains an OPEN visual candidate;
+do not describe all overlay legibility, every focus order or all small viewports
+as complete merely because these functional cases pass. No new redesign or CSS
+suppression of genuine error text was introduced to conceal it.
+
+Current bounded conclusion
+The proven normal-flow transcript/read-status viewport resizing and required
+chooser/Retry interaction paths now have the scoped E/G evidence above. Classic
+Studio/Immersive and genuine automatic motifs remain independently verified. The
+E held-pan two source/marker visibility failures remain OPEN; constant Canvas and
+pose alone do not establish complete pan/scientific-source correctness. No full
+ten-case pass, overall V5 completion, all roles/AT/human/physical ownership or old
+minimal AC01 visual-budget acceptance is claimed. All original26/18,AC02-25 and
+applicable functional/science/source/resource/performance gates remain intact.
