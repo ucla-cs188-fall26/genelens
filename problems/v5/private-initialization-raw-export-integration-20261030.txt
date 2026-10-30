@@ -1,0 +1,29 @@
+V5 private inspection initialization and exact raw export integration
+
+Root source214bd3be fixes publisher initialization after actual navigation has
+retired native generation qualification. The genuine PRIVATE current-body
+descriptor supplies inspection scope and actor/workspace read authority only.
+The new actual-publication test seeds the protected result, retires navigation,
+initializes the publisher afterwards, and prepares the original private result.
+Native readSupport remains null; no native source certificate is renewed.
+
+node --test tests/private-current-run-session.test.js tests/private-app-inspection-callback.test.js tests/recorded-publisher-display.test.js tests/recorded-inspection-publisher.test.js
+59 PASS, 0 fail/skip/cancel/todo; 1637.2425 ms.
+
+Reviewed18824cca plus its required alias correctionede6e070 and integrated them
+as7ca8d533/9fc6f6f1. Actual existing field entries, kind and exact receipt identify
+raw editable input. The producer permits viewer read/export, creates no default
+field, parses no JSON, and does not substitute a recorded result's input.
+Capture getters revalidate actual receipts; replacement drops the capture before
+queued cleanup. The raw string is assigned only after payload admission. Blob,
+URL and filename stay charged until actual consumer release; failed URL revocation
+retains ownership for retry. Fixed request scaffolding is not a whole-heap claim.
+
+node --test tests/owned-tool-input-export.test.js tests/owned-recorded-download.test.js
+29 PASS, 0 fail/skip/cancel/todo; 364.0858 ms.
+
+This integrates source producers, not the pending panel export UI activation.
+Main/Scene activation, typed resume read/write installation, Automatic output
+ownership and Inspector provenance fixes remain incomplete. No new browser,
+full-suite, whole-heap or complete-V5 claim follows from these focused checks.
+App, CSS and GenomeScene were unchanged; classic Studio/Immersive remains.
