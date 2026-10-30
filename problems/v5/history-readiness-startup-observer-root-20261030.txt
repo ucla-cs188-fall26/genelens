@@ -1,0 +1,39 @@
+History readiness and scoped startup observation, 2026-10-30
+
+Integrated132ab8d/122c/ac5/112 asd516/63ab/1b678/ade. Actual parent/child
+composed RED0P2F744.6013ms; actual native history/live transition RED0P2F
+51907.552ms after original20s settle expectation. Child layout readiness sampled
+old committed history before parent's real layout commit and never retried.
+Child now samples in its passive effect after parent layouts, exact same owned
+predicate/dependency/source/auth/history fences. Parent editor and status copy
+unchanged. No suppression of genuine unavailable/malformed inventory.
+Reviewer40PASS900.8879ms; root same5files40PASS975.0398ms. Native2PASS7072.256ms,
+freshnormalbuild27.34s. Root personally VIEWED both settled-history and final-live
+PNGs in each layout (4images) under audit
+v5-recovery-history-readiness-native-green-20261030-a: known-clean inventory and
+normal saved footer, no unavailable badge, same original UI/3D.
+Rootlog D:/BioLens-Verification-Archive/audits/v5-recovery-readiness-integration-root-20261030-a.txt.
+
+Full152 original5000ms server-start deadline failed with no startup diagnostics.
+Existing server fixed14stage/preload instrumentation remains unchanged. Added a
+default-disabled ORIGINAL startup fixture observer so separately flagged runs
+retain scoped child PID, controlled fixture status, outcome and verified bounded
+stage records for both success/failure. It prints NO rawstderr/path/workspace/
+arbitrary-field data; rejects duplicate/backward/foreign records; limits input
+to16384boundedunits and output to14fixedrecords. Defaultdisabled reads no sink.
+One receipt per original completion; original5000ms timer, readiness regex,
+2000ms health check, child cleanup and persist-before-listen assertions unchanged.
+Child argv is original unless BOTH existing exact diagnostic/preload flags1.
+
+Actual diagnostic cohort startup-persistence2 +observer3 +cutover7 =12PASS,
+zero fail/skipped/cancelled/todo,2075.0619ms. Log sameauditroot:
+v5-startup-original-phase-root-20261030-a.txt.
+Actual completed fixturePID15624: preload28.083ms,lineage-begin600.549ms,
+hash-end827.885ms,lineage-end1043.755ms,listening1091.624ms.
+Actual submitting fixturePID15852: preload23.035ms,lineage-begin308.936ms,
+hash-end390.044ms,lineage-end543.025ms,recovery-begin548.355ms,
+recovery-end586.002ms,listening620.174ms. Both14records valid/nonoverflow.
+These are isolated observations, not a reproduction/explanation of full152's
+miss, a performance mitigation or cold/default/full acceptance. Full153 will
+retain original unfiltered suite/deadlines with startup diagnostic flags1.
+Full152 remains failed; full V5 and actualApp/scene/resume writer gates stay open.
