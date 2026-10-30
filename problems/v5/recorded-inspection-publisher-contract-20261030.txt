@@ -31,3 +31,21 @@ Saved/Recovered callbacks, live-state resultLayers/proposal ownership, exact ful
 native exports, camera/modal consumers, primitive clone/string allocation bounds,
 GPU/heap/physical evidence and remaining original LOAD04/17 gates remain open.
 Speculative renderer arenas are deliberately excluded from this packet.
+
+FOLLOWUP - 21 ACTUAL CASES, 942.5548 ms
+The panel-only useOwnedRecordedPanelRenderer hook accepts only the exact typed
+preheld panel lease and acknowledges it in passive cleanup after committed React
+replacement/unmount. Controlled real React/R3F-host A-to-B replacement proves
+canonical B alone does not release mounted A, real replacement releases only A's
+panel hold, and App/scene holds remain separate. This host test is not browser,
+DOM heap, WebGL, GPU destruction or App activation proof. The hook is not wired
+into the original panels yet; aborted/uncommitted renders still require explicit
+publisher coordinator cleanup. The first mounted fixture run omitted Three Group
+registration and failed in the harness; registering its actual Group corrected
+that fixture. No product RED/GREEN is claimed from that harness correction.
+
+Actual native-read null/foreign manifests preserve the prior App pointer while
+publishing full panel outputs; PRIVATE Return/kind/raw edit preserves captured
+App artifacts while refusing old-kind preparation; reentrant Research B plus a
+throwing outer Optimization A subscriber preserves B and both preheld renderer
+sets. Original all-six constructors and permission/cleanup cases remain passing.

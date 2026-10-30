@@ -1,4 +1,9 @@
 import test from 'node:test';
+import React,{act,useLayoutEffect} from 'react';
+import {createRoot,extend} from '@react-three/fiber';
+import {Group} from 'three';
+extend({Group});
+import {useOwnedRecordedPanelRenderer} from '../src/use-owned-recorded-panel-renderer.js';
 import assert from 'node:assert/strict';
 import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
@@ -67,4 +72,45 @@ test('retained committed renderer permissions revoke on actor ABA while physical
 
 test('failed exact receipt commit keeps previous complete selection and draft untouched',async()=>{
  const f=await fixture();let publisher,first,second,a,b;try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});const entry=store.acquire('A','optimization','recordInspection',null,{persist:false});first=await publisher.prepareSaved(f.work.state.analyses[0],f.work,options);a=first.commit(entry,store.receipt(entry));const original=store.recordedSelection(),receipt=store.receipt(entry);second=await publisher.prepareSaved(f.work.state.analyses[0],f.work,options);store.setWithReceipt(entry,store.value(entry));b=second.commit(entry,receipt);assert.equal(b,null);assert.equal(store.recordedSelection(),original);assert.equal(store.value(entry),original.value);assert.equal(a.appRenderer.value,original.value);second.cancel();store.releaseTransient(entry,original.value);store.releaseRecordedSelection(original);}finally{a?.panelRenderer.release();a?.appRenderer?.release();a?.sceneRenderer?.release();b?.panelRenderer.release();publisher?.release();f.close();}
+});
+
+test('actual mounted panel replacement and unmount ACK only its own preheld renderer while App and scene remain',async()=>{
+ const f=await fixture(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let publisher,root,a,b,first,second;const committed=[];
+ function Panel({lease}){const value=useOwnedRecordedPanelRenderer(lease);useLayoutEffect(()=>{committed.push(value);},[value]);return React.createElement('group',{userData:{recordId:value?.recordId}});}
+ try{
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});const entry=store.acquire('A','optimization','recordInspection',null,{persist:false});
+  first=await publisher.prepareSaved(f.work.state.analyses[0],f.work,options);a=first.commit(entry,store.receipt(entry));const firstValue=a.panelRenderer.value;
+  const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>root.render(React.createElement(Panel,{lease:a.panelRenderer})));assert.equal(committed.at(-1),firstValue);
+  second=await publisher.prepareSaved(f.work.state.analyses[0],f.work,options);b=second.commit(entry,store.receipt(entry));const secondValue=b.panelRenderer.value;assert.notEqual(firstValue,secondValue);
+  assert.equal(committed.at(-1),firstValue,'canonical B publication alone is not an ACK for mounted A');assert.equal(a.panelRenderer.value,firstValue);
+  await act(async()=>root.render(React.createElement(Panel,{lease:b.panelRenderer})));assert.equal(committed.at(-1),secondValue);assert.equal(a.panelRenderer.value,null,'real committed replacement ran old passive cleanup');assert.equal(a.appRenderer.value,firstValue,'old App holder still needs separate cleanup');
+  store.releaseTransient(entry,secondValue);assert.equal(b.panelRenderer.value,secondValue,'Return cannot refund still-mounted panel');
+  await act(async()=>root.unmount());root=null;assert.equal(b.panelRenderer.value,null);assert.equal(b.appRenderer.value,secondValue);assert.equal(b.sceneRenderer.value,secondValue);
+  store.releaseRecordedSelection(store.recordedSelection());
+ }finally{if(root)await act(async()=>root.unmount());for(const value of [a,b]){value?.panelRenderer.release();value?.appRenderer?.release();value?.sceneRenderer?.release();}publisher?.release();f.close();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});
+
+for(const legacy of ['null','foreign'])test('actual '+legacy+' manifest publication changes panel only and preserves original App selection',async()=>{
+ const f=await fixture();let publisher,first,second,a,b;try{
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});const entry=store.acquire('A','optimization','recordInspection',null,{persist:false});first=await publisher.prepareSaved(f.work.state.analyses[0],f.work,options);a=first.commit(entry,store.receipt(entry));const original=store.recordedSelection();
+  const events=f.raw.events.map(event=>event.type==='analysis'?{...event,payload:{...event.payload,manifest:legacy==='null'?null:{...event.payload.manifest,workspaceId:'foreign'}}}:event);events.push({id:'view-after',revision:3,type:'view',userId:'u',payload:{center:777}});const changed={...f.raw,revision:3,events,state:events.reduce(applyAction,f.raw.initial)};globalThis.fetch=async()=>response(changed);const work=await f.publication.read('/workspaces/A',{isCurrent:()=>true}),accept=f.publication.prepareAccept(work);f.workRef.current=work;assert.equal(accept.commit(),true);
+  second=await publisher.prepareSaved(work.state.analyses[0],work,options);const value=second.value;b=second.commit(entry,store.receipt(entry));assert.ok(b);assert.equal(b.appChanged,false);assert.equal(b.appRenderer,null);assert.equal(b.sceneRenderer,null);assert.equal(store.value(entry),value);assert.equal(store.recordedSelection(),original);assert.equal(a.appRenderer.value,original.value);assert.equal(value.manifest?.workspaceId??null,legacy==='null'?null:'foreign');store.releaseTransient(entry,value);store.releaseRecordedSelection(original);
+ }finally{for(const value of [a,b]){value?.panelRenderer.release();value?.appRenderer?.release();value?.sceneRenderer?.release();}publisher?.release();f.close();}
+});
+
+test('actual committed PRIVATE App artifact survives Return kind/raw edits while pending old-kind minting is refused',async()=>{
+ const f=await fixture();let publisher,prepared,a;try{f.seedPrivate();publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});prepared=await publisher.preparePrivate('motif',options);const entry=store.acquire('A','optimization','recordInspection',null,{persist:false}),value=prepared.value;a=prepared.commit(entry,store.receipt(entry));assert.ok(a);store.releaseTransient(entry,value);a.panelRenderer.release();
+  store.set(store.acquire('A','optimization','kind','motif'),'primer');const raw='{"large":9007199254740993,"same":3,"same":4';store.set(store.acquire('A','optimization:tool:motif','input',''),raw);assert.equal(a.appRenderer.value,value);assert.equal(a.sceneRenderer.value,value);assert.equal(store.recordedSelection().value,value);await assert.rejects(publisher.preparePrivate('motif',options),{name:'UnpreparableInputError'});assert.equal(a.appRenderer.value,value);assert.equal(store.value(store.acquire('A','optimization:tool:motif','input','')),raw);store.releaseRecordedSelection(store.recordedSelection());
+ }finally{a?.panelRenderer.release();a?.appRenderer?.release();a?.sceneRenderer?.release();publisher?.release();f.close();}
+});
+
+test('actual reentrant cross-panel publication preserves successor and every preheld renderer through subscriber failure',async()=>{
+ const f=await fixture();let optimization,research,first,second,a,b,unsubscribe;try{
+  optimization=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});research=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'research'});
+  first=await optimization.prepareSaved(f.work.state.analyses[0],f.work,options);second=await research.prepareSaved(f.work.state.researchRuns[0],f.work,options);const firstValue=first.value,secondValue=second.value,optEntry=store.acquire('A','optimization','recordInspection',null,{persist:false}),researchEntry=store.acquire('A','research','recordInspection',null,{persist:false}),failure=Error('subscriber failed after successor');
+  unsubscribe=store.subscribe(optEntry,()=>{assert.equal(store.recordedSelection().value,firstValue);b=second.commit(researchEntry,store.receipt(researchEntry));throw failure;});a=first.commit(optEntry,store.receipt(optEntry));unsubscribe();unsubscribe=null;
+  assert.equal(a.notificationError,failure);assert.equal(store.value(optEntry),firstValue);assert.equal(store.value(researchEntry),secondValue);assert.equal(store.recordedSelection().value,secondValue,'outer A cannot overwrite committed reentrant B');assert.equal(a.appRenderer.value,firstValue);assert.equal(b.appRenderer.value,secondValue);assert.equal(b.appRenderer.value.manifest.source,null);
+  store.releaseTransient(optEntry,firstValue);store.releaseTransient(researchEntry,secondValue);store.releaseRecordedSelection(store.recordedSelection());
+ }finally{unsubscribe?.();for(const value of [a,b]){value?.panelRenderer.release();value?.appRenderer?.release();value?.sceneRenderer?.release();}optimization?.release();research?.release();f.close();}
 });
