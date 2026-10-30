@@ -1,0 +1,8 @@
+Original default full165, frozen ab8447cf, 2026-10-30
+
+Original unfiltered launcher, node --test tests/*.test.js, exact workspace .venv Python, runtime override absent and all four singular diagnostics 0. Terminal handle48931 exit0, signalnull, environmentRestoredtrue. 8040 passed, 0 failed/cancelled/skipped/todo, 105141.1652ms. No filter, retry, concurrency, deadline, threshold or prewarm changes.
+
+Evidence: D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-fifth-integration-default-20261030-a/{test.log,result.json}
+test.log SHA256 ff9442a53415448af5178c3a70b7d00c2f516f462ab7a337d1a4713244494294.
+
+This full unit gate does not certify all V5 acceptance requirements. Subsequent real-server camera-pan browser cases failed: Studio did not produce the held view request within its unchanged deadline; Immersive briefly lost the gene marker and resized the Canvas during transcript preparation while camera pose remained unchanged. Those regressions remain open; full165 does not override browser evidence.
