@@ -1,6 +1,6 @@
 BioLens V5.150 additive followthrough: complete startup identity with bounded Git process reduction
 Date: 2026-10-30
-Status: implemented/source-tested bounded optimization; default full startup acceptance OPEN
+Status: bounded optimization; default full174 unit PASS; historical cause/reliability OPEN
 
 Authority and scope
 The immutable original V5 experience and menu audit remain authoritative for all
@@ -101,3 +101,27 @@ diagnostic full observation remain historical failures. Further genuine original
 full-load evidence must establish whether readiness now passes; even a pass alone
 does not prove the cause of those earlier failures. No all-family/mode, physical
 resource, device, assistive-technology, human or whole-V5 completion is claimed.
+
+Terminal followup: original default full174
+Independently read result.json and test.log at
+D:/BioLens-Verification-Archive/audits/v5-hundred-seventy-fourth-integration-default-20261030-a.
+Exit0, 8152 PASS, 0 FAIL/skip/cancel/todo, 122148.1109 ms. The log SHA256 matches
+d4a019a6883b5b302c6413469c466cf2d1372e89b2a1efcbee8a9085a6748a96.
+Result records actual node --test tests/*.test.js, explicit selected workspace
+venv Python path, fresh evidence TEMP, passed:true and environmentRestored:true.
+Root reports frozen source397283d6 / productioncf072d07 plus protected dirty
+baseline; only spec150 documentation changed during that run. Launcher source
+identity scope explicitly certifies package manifest only, not full source-tree
+identity, and acceptanceEligible is false. This is an original default full-unit
+PASS, not independent whole-V5 acceptance or an interpreter-version certificate.
+
+Original public-demo route PASS3902.5652 ms and original whole-chromosome evidence
+HTTP route PASS4659.073 ms; these durations include their original semantic work,
+not isolated health-ready timing. Actual temporary Git differential PASS8480.8133
+ms under full contention; original bounded reader assertions also PASS. These
+passing default cases replace the earlier PENDING status for this specific run.
+They do not retrospectively turn172/173 or the diagnostic observation green,
+attribute those failures, quantify reliability, or prove the one-process change
+alone caused the improvement. No startup limits, lineage contents, four/eight
+bounds, global concurrency or scientific assertions were relaxed. Further device,
+AT, human, physical resource and all-family/mode claims remain separately gated.
