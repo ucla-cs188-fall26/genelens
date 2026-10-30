@@ -18,9 +18,18 @@ function wait(value,signal){
 // No source object registration: only the original native API producer can mint
 // candidates. Source support remains separately work/load/member qualified.
 export function createWorkspacePublicationController({authRef,statusRef,workRef,loadRef,policy,schedule,workQuantum}={}){
- let alive=true,binding=null,gate=deferred(),currentOwner=null,epoch={};
+ let alive=true,binding=null,gate=deferred(),currentOwner=null,epoch={},presentationAuth=null;
  const caps=new Map(),staged=new Map(),publications=new Set(),pendingLoadScopes=new Set();
  const sessionCurrent=(auth,actor)=>alive&&authRef.current===auth&&auth?.phase==='verified'&&auth.userId===actor&&statusRef.current?.userId===actor;
+ // One weak, data-free identity of an actually accepted session. Unreadable
+ // source data is not evidence that the private presentation changed owners.
+ // Keep this across retireSession: auth retirement precedes authRef replacement.
+ function acceptPresentationContext(context){
+  if(currentOwner!==context||!sessionCurrent(context.auth,context.auth.userId))return false;
+  const changed=presentationAuth!==null&&presentationAuth.deref()!==context.auth;
+  if(presentationAuth===null||changed)presentationAuth=new WeakRef(context.auth);
+  return changed;
+ }
  function closeCap(cap){const entry=caps.get(cap);if(!entry)return;caps.delete(cap);if(entry.workspace)staged.delete(entry.workspace);entry.owner.finishRead(cap);}
  // Returned journal aliases lose permission immediately, but their consumer owns cleanup.
  function retireSession(preserveAuth){for(const attempt of pendingLoadScopes)if(attempt.auth!==preserveAuth)attempt.controller.abort();for(const [cap,entry]of [...caps])if(!holdsJournalResponse(entry)||!entry.workspace)closeCap(cap);currentOwner?.owner.retire();currentOwner=null;}
@@ -180,11 +189,12 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   hasCandidate(workspace){const saved=staged.get(workspace);return !!saved&&isWorkspacePublicationCandidate(workspace,saved.cap);},
   discardReads(readScope){for(const {cap,entry} of [...staged.values()])if(entry.readScope===readScope)closeCap(cap);},
   nativeTrackCanonicalStatus(workspace){return currentOwner?.owner.nativeTrackCanonicalStatus(workspace)??null;},
-  prepareCanonicalAccept(workspace){const owner=currentOwner?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);return Object.freeze({commit(){try{return token.commit();}finally{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}}});},
+  prepareCanonicalAccept(workspace){const context=currentOwner,owner=context?.owner,token=owner?.prepareCanonicalAccept(workspace);if(!token)return null;const saved=staged.get(workspace);let contextChanged=false;return Object.freeze({get presentationContextChanged(){return contextChanged&&currentOwner===context&&sessionCurrent(context.auth,context.auth.userId);},commit(){try{const accepted=token.commit();contextChanged=accepted&&acceptPresentationContext(context);return accepted;}finally{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}}});},
   prepareAccept(workspace){
-   const owner=currentOwner?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
+   const context=currentOwner,owner=context?.owner,token=owner?.prepareAccept(workspace);if(!token)return null;
    const saved=staged.get(workspace);
-   return Object.freeze({following:token.following??null,commit(){let accepted=false;try{accepted=token.commit();return accepted;}finally{try{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
+   let contextChanged=false;
+   return Object.freeze({following:token.following??null,get presentationContextChanged(){return contextChanged&&currentOwner===context&&sessionCurrent(context.auth,context.auth.userId);},commit(){let accepted=false;try{accepted=token.commit();contextChanged=accepted&&acceptPresentationContext(context);return accepted;}finally{try{if(saved&&!holdsJournalResponse(saved.entry))closeCap(saved.cap);}finally{if(accepted)for(const listener of [...publications])try{listener();}catch{}}}}});
   },
   forgetCurrent(workspace){for(const {cap,entry} of [...staged.values()])if(!holdsJournalResponse(entry))closeCap(cap);currentOwner?.owner.forgetCurrent(workspace);},
   readSupport(workspace){const owner=currentOwner?.owner;if(!owner)return null;const scope=workspacePublicationScope(owner),descriptor=readOwnedWorkspacePublication(workspace,scope);return descriptor?Object.freeze({scope,descriptor}):null;},

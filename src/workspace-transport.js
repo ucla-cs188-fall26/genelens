@@ -31,8 +31,6 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       w.revision >= workRef.current.revision
     ) {
       const publication=publicationOwner?.prepareAccept(w)??publicationOwner?.prepareCanonicalAccept?.(w);
-      // Capture the OLD body's genuine support before commit retires it.
-      const previousPresentationSupported=!!(publication&&(publicationOwner?.readNavigationSupport?.(workRef.current)??publicationOwner?.readSupport?.(workRef.current)));
       const cachedTarget=workingTargets.current.get(w.id);
       if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
       if (livePresentation && sameWorkspace && user && w.revision > workRef.current.revision) {
@@ -86,11 +84,10 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       let committedPublication=false;
       if(publication){committedPublication=publication.commit();if(!committedPublication)publicationOwner.forgetCurrent(w);}
       else publicationOwner?.forgetCurrent(w);
-      // Actor/session replacement at the same document ID has no readable old
-      // parent under the new owner. Validate only AFTER a successful real commit;
-      // ordinary Native, PRIVATE-working and current-navigation parents retain
-      // their existing presentation. No identity stamp or caller DTO authority.
-      const resetPresentationContext=sameWorkspace&&committedPublication&&!previousPresentationSupported&&!!(publicationOwner?.readNavigationSupport?.(w)??publicationOwner?.readSupport?.(w));
+      // Only the original controller's successful actual session transition
+      // authorizes this reset. Raw/canonical fallback in the SAME session must
+      // preserve private/followed poses even when scientific support is absent.
+      const resetPresentationContext=sameWorkspace&&committedPublication&&publication.presentationContextChanged===true;
       if(resetPresentationContext){
         clearTimeout(viewTimer.current);gestureSamples.current=[];viewDirty.current=false;
         navigationPreviewRef.current=null;setNavigationPreview(null);setLocalBrowse(null);setFollowing(null);setStream(null);
