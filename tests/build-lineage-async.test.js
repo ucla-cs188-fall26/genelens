@@ -30,7 +30,7 @@ test('startup reads at most four buffers concurrently and hashes every occurrenc
   readFile:async name=>{reads.push(name);active++;maximum=Math.max(maximum,active);await new Promise(resolve=>queueMicrotask(resolve));active--;return Buffer.from(name.endsWith('package.json')?'{"version":"bounded"}':name);},
   readdir:async name=>path.relative('/fixture',name)==='src'?Array.from({length:9},(_,i)=>({name:`${8-i}.js`,isSymbolicLink:()=>false,isDirectory:()=>false})):[],
   stat:async name=>{if(!name.endsWith('package.json'))throw Object.assign(Error('missing'),{code:'ENOENT'});},
-  execFile:(command,args,options,callback)=>{commands.push({command,args,options});callback(null,args[1]==='--show-toplevel'?'/different-root\nSIMULATED-parent-head':'unused');}
+  execFile:(command,args,options,callback)=>{commands.push({command,args,options});callback(null,args[1]==='--show-toplevel'?'/different-root\n'+'a'.repeat(40):'unused');}
  };
  try{
   const url=new URL('../server/build-lineage-async.js',import.meta.url);

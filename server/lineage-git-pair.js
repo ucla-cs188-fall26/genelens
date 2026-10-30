@@ -10,9 +10,9 @@ export async function readLineageGitPair(root,git,inputs,mark=()=>{}){
    const reply=await git('rev-parse','--show-toplevel','--verify','HEAD');
    const boundary=reply.lastIndexOf('\n');
    if(boundary<0)throw Error('Incomplete combined Git reply');
-   gitRoot=reply.slice(0,boundary).trim();
-   head=reply.slice(boundary+1);
-   if(!gitRoot||!head||head.includes('\r'))throw Error('Incomplete combined Git reply');
+   const parsedRoot=reply.slice(0,boundary).trim(),parsedHead=reply.slice(boundary+1);
+   if(!parsedRoot||!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(parsedHead))throw Error('Incomplete combined Git reply');
+   gitRoot=parsedRoot;head=parsedHead;
   }catch{
    gitRoot=await git('rev-parse','--show-toplevel');
   }

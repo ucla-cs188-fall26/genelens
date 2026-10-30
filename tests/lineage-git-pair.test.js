@@ -9,10 +9,11 @@ import {buildLineageAsync} from '../server/build-lineage-async.js';
 import {readLineageGitPair} from '../server/lineage-git-pair.js';
 
 const inputs={roots:['src'],files:['package.json']};
+const simulatedHead='a'.repeat(40);
 test('combined successful lookup preserves scoped status and revision on status failure',async()=>{
  const root=path.resolve('SIMULATED-lineage'),calls=[],marks=[];
- const result=await readLineageGitPair(root,async(...args)=>{calls.push(args);if(args[0]==='status')throw Error('SIMULATED status failure');return root+'\nSIMULATED-head';},inputs,stage=>marks.push(stage));
- assert.deepEqual(result,{revision:'SIMULATED-head',sourceDirty:null});
+ const result=await readLineageGitPair(root,async(...args)=>{calls.push(args);if(args[0]==='status')throw Error('SIMULATED status failure');return root+'\n'+simulatedHead;},inputs,stage=>marks.push(stage));
+ assert.deepEqual(result,{revision:simulatedHead,sourceDirty:null});
  assert.deepEqual(calls,[['rev-parse','--show-toplevel','--verify','HEAD'],['status','--porcelain','--','src','package.json']]);
  assert.deepEqual(marks,['git-root-end','git-head-end']);
 });
@@ -25,13 +26,27 @@ test('combined partial failure falls back to original ordered root and HEAD beha
 });
 test('root mismatch never publishes combined parent HEAD or requests status',async()=>{
  const calls=[];
- const result=await readLineageGitPair(path.resolve('SIMULATED-child'),async(...args)=>{calls.push(args);return path.resolve('SIMULATED-parent')+'\nSIMULATED-head';},inputs);
+ const result=await readLineageGitPair(path.resolve('SIMULATED-child'),async(...args)=>{calls.push(args);return path.resolve('SIMULATED-parent')+'\n'+simulatedHead;},inputs);
  assert.deepEqual(result,{revision:null,sourceDirty:null});assert.equal(calls.length,1);
 });
 test('combined parser preserves internal newline in repository identity',async()=>{
  const root=path.resolve('SIMULATED\nlineage');
- const result=await readLineageGitPair(root,async(...args)=>args[0]==='status'?'':root+'\nSIMULATED-head',inputs);
- assert.deepEqual(result,{revision:'SIMULATED-head',sourceDirty:false});
+ const result=await readLineageGitPair(root,async(...args)=>args[0]==='status'?'':root+'\n'+simulatedHead,inputs);
+ assert.deepEqual(result,{revision:simulatedHead,sourceDirty:false});
+});
+test('malformed combined reply cannot leak parsed HEAD into original fallback',async()=>{
+ const root=path.resolve('SIMULATED-lineage'),fallbackHead='b'.repeat(40);
+ for(const malformed of [root+'\nBAD\rHEAD',root+'\nnot-an-object-id',root+'\n',root,root+'\n'+'a'.repeat(39),root+'\n '+simulatedHead,root+'\n'+simulatedHead+'\r']){
+  const calls=[];
+  const result=await readLineageGitPair(root,async(...args)=>{calls.push(args);if(args[0]==='status')return '';if(args.length===4)return malformed;return args[1]==='--show-toplevel'?root:fallbackHead;},inputs);
+  assert.deepEqual(result,{revision:fallbackHead,sourceDirty:false});
+  assert.deepEqual(calls.slice(0,3),[['rev-parse','--show-toplevel','--verify','HEAD'],['rev-parse','--show-toplevel'],['rev-parse','HEAD']]);
+ }
+});
+test('combined Git SHA-256 object ID is accepted without additional lookup',async()=>{
+ const root=path.resolve('SIMULATED-lineage'),head='c'.repeat(64),calls=[];
+ const result=await readLineageGitPair(root,async(...args)=>{calls.push(args);return args[0]==='status'?'':root+'\n'+head;},inputs);
+ assert.deepEqual(result,{revision:head,sourceDirty:false});assert.equal(calls.length,2);
 });
 test('actual temporary Git repositories retain original complete lineage for clean, dirty, nested, unborn, detached and worktree cases',async()=>{
  const temporary=await mkdtemp(path.join(tmpdir(),'biolens-git-pair-'));

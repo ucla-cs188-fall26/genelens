@@ -58,3 +58,18 @@ guarantee or a cure for observed hash/Git scheduling under original full load.
 Default full172 and173 and diagnostic full-contention39017 remain historical
 failed runs. No original startup fixture/full default run has yet accepted this
 candidate. No new UI/science/physical/device/AT/human completion is claimed.
+
+Review correction after initial candidate 10cfd4b7: parsed HEAD was assigned before
+validation. A malformed successful combined reply could leave that value live
+after fallback root lookup and incorrectly skip the original HEAD command. Actual
+old-source replay confirmed revision BAD\rHEAD and originalHeadLookupReached=false.
+The correction validates local root/head candidates before assigning either;
+successful HEAD must be a 40- or 64-hex Git object ID. Empty, partial, nonhex,
+internal-CR and head-whitespace replies all execute original root/HEAD fallback.
+Controlled successful fixtures now use explicit simulated hexadecimal object IDs.
+The actual temp repositories and original four/eight reader assertions remain.
+Final three-file cohort after this review correction: 12 PASS, 0 FAIL/skip/cancel/
+todo, 2006.8962 ms. SHA-256 width has an explicit controlled success proof; actual
+temporary Git repos use the installed Git default object format. No claim of
+an actual SHA-256-format repository test is made. Benchmark measurements above
+precede this parsing-only correction and still concern valid native Git replies.
