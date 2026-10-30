@@ -455,7 +455,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}
   const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retainPhysical({token:freeze({}),cost:cost.following});
   if(cacheTicket)cachePin=cacheTicket.retainPhysical({token:freeze({}),cost:cacheCost});
-  const transcriptLineage=await nativeTranscriptLineage(owner,workspace,controller.signal,()=>{if(!current())throw abort();});
+  const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,controller.signal,()=>{if(!current())throw abort();});
   const record={owner,context,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.
@@ -471,20 +471,31 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
 // server's original workspace history is append-only; only a complete genuine
 // prefix and reviewed neutral tail can share this data-free identity.
 function neutralTranscriptEvent(event){return event?.type==='view'||event?.type==='selection';}
-async function nativeTranscriptLineage(owner,workspace,signal,check){
+async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
  const prior=owner.current;
  if(!prior||!privateCurrentNavigationBody(prior)||prior.workspace.id!==workspace.id||prior.generation!==owner.loadRef.current)return Symbol('native-transcript-source');
  const before=prior.workspace.events,after=workspace.events,revision=prior.workspace.revision;
  if(!arrayIsArray(before)||!arrayIsArray(after)||before.length!==revision||after.length!==workspace.revision||after.length<=before.length)return Symbol('native-transcript-source');
- prior.references++;let steps=0;
- try{for(let index=0;index<after.length;index++){
-  check();if(owner.current!==prior||!privateCurrentNavigationBody(prior))throw abort();
-  const event=after[index];if(!event||event.revision!==index+1||typeof event.id!=='string')return Symbol('native-transcript-source');
-  if(index<before.length){const original=before[index];if(!original||original.id!==event.id||original.type!==event.type||original.userId!==event.userId||original.revision!==event.revision)return Symbol('native-transcript-source');}
-  else if(!neutralTranscriptEvent(event))return Symbol('native-transcript-source');
-  if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-transcript-prefix'})),signal);check();}
- }return prior.transcriptLineage;
- }finally{owner.drop(prior);}
+ prior.references++;let steps=0,ticket;const stop=new AbortController(),retire=()=>stop.abort();signal.addEventListener('abort',retire,{once:true});prior.retirement.signal.addEventListener('abort',retire,{once:true});
+ const current=()=>{check();if(stop.signal.aborted||owner.current!==prior||!privateCurrentNavigationBody(prior))throw abort();};
+ const step=async()=>{current();if(++steps>=owner.workQuantum){steps=0;await wait(owner.schedule(freeze({phase:'native-transcript-prefix'})),stop.signal);current();}};
+ try{
+  current();const K=sum(prior.shape.totalOwnKeys,shape.totalOwnKeys,32),U=sum(prior.shape.totalOwnKeyUnits,shape.totalOwnKeyUnits),H=sum(prior.shape.maxDepth,shape.maxDepth,4);
+  // Full old/new unknown-key lists and comparison stack are admitted BEFORE
+  // any enumeration. Both immutable parents already have physical backing.
+  ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:sum(integer(64*K),integer(2*U),integer(128*H)),retainedBytes:0,rowSlots:sum(integer(2*K),integer(4*H)),keySlots:K}});
+  await wait(ticket.ready,stop.signal);current();
+  const equal=async(left,right)=>{const stack=[{left,right}];while(stack.length){await step();const frame=stack.at(-1);
+   if(!frame.keys){if(Object.is(frame.left,frame.right)){stack.pop();continue;}if(!frame.left||!frame.right||typeof frame.left!=='object'||typeof frame.right!=='object'||arrayIsArray(frame.left)!==arrayIsArray(frame.right))return false;
+    frame.keys=ownKeys(frame.left);const other=ownKeys(frame.right);if(frame.keys.length!==other.length)return false;for(let n=0;n<other.length;n++){await step();if(frame.keys[n]!==other[n])return false;}frame.index=0;}
+   if(frame.index===frame.keys.length){stack.pop();continue;}const key=frame.keys[frame.index++];stack.push({left:own(frame.left,key)?.value,right:own(frame.right,key)?.value});
+  }return true;};
+  if(!await equal(prior.workspace.initial,workspace.initial))return Symbol('native-transcript-source');
+  for(let index=0;index<after.length;index++){await step();const event=after[index];if(!event||event.revision!==index+1||typeof event.id!=='string')return Symbol('native-transcript-source');
+   if(index<before.length){if(!await equal(before[index],event))return Symbol('native-transcript-source');}
+   else if(!neutralTranscriptEvent(event))return Symbol('native-transcript-source');
+  }return prior.transcriptLineage;
+ }finally{signal.removeEventListener('abort',retire);prior.retirement.signal.removeEventListener('abort',retire);finish(ticket);owner.drop(prior);}
 }
 export function readOwnedWorkspaceTranscriptSource(workspace,scope){
  const record=sources.get(workspace);workspace=null;
