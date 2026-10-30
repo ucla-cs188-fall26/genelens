@@ -1,0 +1,7 @@
+Classic Studio / Immersive and automatic motifs, fresh user-request recheck
+
+2026-10-30, root4952f887; existing production build, genuine isolated server, native GPU, actual automatic Worker. Original v5-restored-workspace-chrome and v5-automatic-motif-resume: 4 passed, 20.7s, no retries or threshold changes. Both layouts retain the same connected Canvas across layout switching. Automatic motifs start enabled/unpaused; custom DNA explicitly chooses restriction-v1 and obtains EcoRI [0,6). Saved pause/reload/resume and off/on pass without scientific submissions or sequence mutations.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-classic-motif-user-recheck-20261030-d/{report.json,artifacts}. Root personally opened restored-studio.png and automatic-motif-resumed.png. Existing classic composition is retained with loading and smaller fixes. Tools > Automatic local context exposes scanning; saved user pause/off settings are respected.
+
+This focused recheck does not close the separately observed transcript fallback layout bounce, native held-pan failures, whole-heap/performance or all V5 requirements. The fallback panel's normal-flow geometry is under separate bounded repair; no broad redesign is authorized.
