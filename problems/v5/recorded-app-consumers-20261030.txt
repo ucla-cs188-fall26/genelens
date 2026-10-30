@@ -37,3 +37,16 @@ null/foreign App NOOP, drafts, exports, camera and classic composition must be
 preserved by subsequent Main integration. Prepared navigation pre-generation
 capture additionally depends on its dedicated typed physical reader, not a
 caller allowPending flag or a generic DTO/source registration.
+
+Prepared navigation composition (depends on workspace source 49b18423): the
+receiver can physically prehold ONLY the dedicated WeakMap-authentic prepared
+navigation descriptor. Publish/read/actual presentation still require activation
+at the original exact +1 generation; the generic active display reader remains
+unavailable while prepared. No caller allowPending flag is accepted.
+
+Additional actual RED 0 PASS / 1 FAIL, 317.0949 ms: native source retirement while
+both wrapper/control grants waited did not settle the receiver until unrelated
+capacity was released. The receiver now listens to that exact source retirement
+signal and cancels its own queued control ticket, settling/cleaning both outcomes.
+Raw UTF-8 receiver-source-cancel-red.log retained in the isolated author worktree.
+Final actual receiver file including prepared-positive: 9 PASS, 479.3701 ms.

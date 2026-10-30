@@ -90,3 +90,19 @@ test('an empty App commit cannot acknowledge the independent scene slot before i
  assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{for(const renderRoot of mounted)await React.act(async()=>renderRoot.unmount());receiver.retire();root.release();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 }));
+
+test('actual source retirement cancels a receiver queued grant without waiting for unrelated capacity',()=>fixture(async f=>{
+ const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),capacity=f.scope.ledger.diagnostics().capacity,used=f.scope.ledger.diagnostics().used,blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:capacity.transientBytes-used.transientBytes,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;
+ let settled=false;const pending=receiver.acquireRecordedDisplay(root,{scope:f.scope});pending.then(()=>{settled=true;},()=>{settled=true;});
+ try{root.release();await new Promise(setImmediate);assert.equal(settled,true,'native retirement settles the old waiter before any unrelated grant is released');await assert.rejects(pending,{name:'AbortError'});}
+ finally{blocker.release();blocker.finish();await pending.then(value=>value.abandon(),()=>{});root.release();receiver.retire();}
+}));
+
+async function navigation(f){const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js');const calls=[],read={current:null},preview={current:null},input={work:f.work,user:{id:'u'},state:f.work.state,historyIndex:null,selected:null,range:{start:0,end:0},organisms:[],inspectionDocument:f.work.state,workRef:f.workRef,statusIdentity:f.statusRef,loadGeneration:f.loadRef,navigationPreviewRef:preview,workingTargets:{current:new Map()},viewRef:{current:f.work.state.view},viewDirty:{current:false},viewTimer:{current:null},gestureSamples:{current:[]},documentOpenRead:read,readCommittedDraftAcceptance:()=>({historyIndex:null}),publicationOwner:f.owner,action:async(...args)=>calls.push(['action',...args]),accept:()=>{},refreshList:async()=>{},fail:()=>{}};for(const name of ['setNavigationPreview','setLocalBrowse','setView','setStream','setSelected','setHover','setLensOpen','setRange','setBusy','setMatches','setSearch','setReplayView','setNotice'])input[name]=value=>calls.push([name,value]);return {controller:createWorkspaceNavigation(input),calls,input};}
+
+test('actual pending navigation is physically preheld before generation advance but cannot publish until exact activation',()=>fixture(async f=>{
+ const {controller}=await navigation(f),root=await controller.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});let receipt,app,scene;
+ try{receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});assert.equal(f.loadRef.current,0);assert.equal(receipt.publish(),false);assert.equal(receiver.read(receipt),null);assert.equal(receiver.capture(receipt,'app'),null);const {readOwnedRecordedDisplayState}=await import('../src/owned-recorded-display-state.js');assert.equal(readOwnedRecordedDisplayState(root.value,f.scope),null,'prepared physical borrow does not mint active display authority');
+ f.loadRef.current=1;assert.equal(root.activate(1),true);assert.equal(receipt.publish(),true);app=receiver.capture(receipt,'app');scene=receiver.capture(receipt,'scene');assert.equal(app.state,root.state);assert.equal(scene.state,root.state);
+ }finally{app?.release();scene?.release();receipt?.abandon();receiver.retire();root.release();}
+}));

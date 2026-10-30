@@ -1,4 +1,5 @@
 import {readOwnedRecordedDisplayState} from './owned-recorded-display-state.js';
+import {readOwnedPreparedNavigationDisplay} from './owned-navigation-display-intent.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 
 const freeze=Object.freeze;
@@ -16,11 +17,11 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
  async function acquireRecordedDisplay(root,{scope,signal}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('App display cancellation signal required.');
   let value=root?.value;root=null;
-  let descriptor=readOwnedRecordedDisplayState(value,scope);if(!descriptor||!current())throw abort();
+  let descriptor=readOwnedRecordedDisplayState(value,scope)??readOwnedPreparedNavigationDisplay(value,scope);if(!descriptor||!current())throw abort();
   // acquire captures the actual source reference synchronously, before either
   // its own wrapper grant or the receiver control grant can wait.
   const controller=new AbortController();let cancellationTicket=null;const stop=()=>{controller.abort();cancellationTicket?.release();};
-  signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
+  const sourceSignal=descriptor.retirementSignal;signal?.addEventListener('abort',stop,{once:true});sourceSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||sourceSignal.aborted)stop();
   let source=null,pin=null,ticket=null,transferred=false;
   let sourcePromise=descriptor.acquire({signal:controller.signal});descriptor=null;
   try{
@@ -33,13 +34,13 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
    if(results[0].status==='rejected')throw results[0].reason;
    if(results[1].status==='rejected')throw results[1].reason;
    results=null;sourcePromise=null;
-   if(controller.signal.aborted||!current()||!source.isCurrent())throw abort();
+   if(controller.signal.aborted||!current()||!(source.isCurrent()||source.isPrepared?.()===true))throw abort();
    pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
    const receipt=freeze({publish:()=>publish(receipt),abandon:()=>abandon(receipt)});
    const record={value,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed'};value=null;source=null;pin=null;
    receipts.set(receipt,record);pending.add(receipt);transferred=true;return receipt;
   }finally{
-   signal?.removeEventListener('abort',stop);cancellationTicket=null;descriptor=null;value=null;
+   signal?.removeEventListener('abort',stop);sourceSignal.removeEventListener('abort',stop);cancellationTicket=null;descriptor=null;value=null;
    if(!transferred){controller.abort();if(source)source.release();else await sourcePromise?.then(held=>held.release(),()=>{});pin?.release();}
    finish(ticket);
   }
