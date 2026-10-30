@@ -53,3 +53,12 @@ No all14 combined pass is invented from B plus C, and no overall V5 closure.
 Temporary dismissible error/legend masking, other26-family/18-mode/role/source
 states, source-origin debt, physical input/AT/human and performance thresholds
 remain separately reviewable. Original native tests and failed receipts remain.
+
+Fixture part-schema qualification
+The native camera fixture's top-level exons array is retained unknown metadata.
+Original shared/gene-annotation.js geneExons consumes details.exonStarts/exonEnds,
+details.blockStarts/blockSizes or supported bigGenePred structuralAnnotation,
+not that top-level array. Thus the screenshot's boundaries-only/zero parsed
+parts is consistent with the original schema, not evidence of lost parsed exons.
+A positive parsed-exon native case needs supported original details in a separate
+additive fixture; do not reinterpret unknown fields or weaken original tests.
