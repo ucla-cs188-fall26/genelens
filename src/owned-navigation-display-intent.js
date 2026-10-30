@@ -4,7 +4,7 @@ import {browsingState} from '../shared/browsing.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
-import {readOwnedWorkspaceNavigationContinuation,readOwnedNavigationActorPurpose} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceNavigationContinuation,readOwnedNavigationActorPurpose,readOwnedCurrentNavigationBodySource} from './owned-workspace-publication.js';
 const intents=new WeakMap(),locations=new WeakMap(),freeze=Object.freeze;
 const abort=()=>new DOMException('Original navigation display retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Actual original navigation controller intent required.'),{name:'UnpreparableInputError'});
@@ -64,7 +64,7 @@ export function readOwnedNavigationParent(value,workspace,scope){
 // intent does. It never certifies a captured whole state as the latest state.
 export async function prepareOwnedNavigationLocation(value,{scope,signal}={}){
  const parent=value&&typeof value==='object'?intents.get(value):null;value=null;
- if(!parent||parent.scope!==scope||parent.rootReleased||!parent.active||!parent.current())throw unavailable();
+ if(!parent||parent.scope!==scope||parent.rootReleased||!parent.current())throw unavailable();
  parent.references++;let ticket,pin,authority,input=null,location=null,transferred=false;
  try{
   input=parent.location;const N=integer((typeof input?.genome==='string'?input.genome.length:0)+(typeof input?.chrom==='string'?input.chrom.length:0)),envelope=estimateEvidenceEnvelope({intentUnits:N,aliasCount:8});
@@ -80,9 +80,21 @@ export async function prepareOwnedNavigationLocation(value,{scope,signal}={}){
  }finally{input=null;if(!transferred){location=null;pin?.release();authority?.release();}parent.drop();finish(ticket);}
 }
 export function readOwnedNavigationLocation(value,scope){
- const record=value&&typeof value==='object'?locations.get(value):null;value=null;if(!record||record.scope!==scope||!record.current())return null;
- return freeze({counts:record.counts,workspaceId:record.workspaceId,retirementSignal:record.controller.signal,isCurrent:record.current,async acquire({signal}={}){
+ const token=value,record=value&&typeof value==='object'?locations.get(value):null;value=null;if(!record||record.scope!==scope||!record.current())return null;
+ return freeze({value:token,counts:record.counts,workspaceId:record.workspaceId,retirementSignal:record.controller.signal,isCurrent:record.current,async acquire({signal}={}){
   if(signal?.aborted||!record.current())throw abort();record.references++;let ticket,pin;
   try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(!record.current()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});return releasablePayloadHandle({location:record.location},{workspaceId:record.workspaceId,counts:record.counts,retirementSignal:record.controller.signal},record.current,()=>{pin.release();record.drop();});}catch(error){pin?.release();record.drop();throw error;}finally{finish(ticket);}
  }});
+}
+
+// The original owner ACK stores its actual native browseLocation (which can be
+// null or contain unknown fields), rather than reusing request coordinates.
+// Keep its whole original physical parent until the selected location ACK.
+export async function prepareOwnedCurrentWorkspaceNavigationLocation(workspace,{scope,signal}={}){
+ let descriptor=readOwnedCurrentNavigationBodySource(workspace,scope);workspace=null;if(!descriptor)throw unavailable();let source=null,ticket,pin,location=null,transferred=false;
+ try{source=await descriptor.acquire({signal});descriptor=null;const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:8});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,source.retirementSignal]):source.retirementSignal);if(!source.isCurrent()||signal?.aborted)throw abort();location=source.workspace.state.browseLocation||null;pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});const token=freeze({}),controller=new AbortController(),workspaceId=source.workspace.id;let released=false;
+ const current=()=>{if(controller.signal.aborted)return false;if(source?.isCurrent()!==true)controller.abort();return !controller.signal.aborted;};
+ const record={scope,workspaceId,controller,current,counts:source.counts,references:1,get location(){return location;},drop(){if(--record.references)return;locations.delete(token);location=null;const held=source,heldPin=pin;source=null;pin=null;heldPin.release();held.release();}};locations.set(token,record);
+ const output=freeze({value:token,scope,workspaceId,get location(){return released?null:location;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;record.drop();}});transferred=true;return output;
+ }finally{descriptor=null;if(!transferred){location=null;pin?.release();source?.release();}finish(ticket);}
 }

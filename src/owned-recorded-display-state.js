@@ -25,7 +25,7 @@ export function prepareOwnedCanonicalRecordedDisplayState(workspace,options={}){
 export function prepareOwnedCurrentNavigationDisplayState(workspace,location,options={}){
  const descriptor=readOwnedCurrentWorkspaceDisplaySource(workspace,options.scope),locationDescriptor=readOwnedNavigationLocation(location,options.scope);workspace=null;location=null;
  if(!locationDescriptor)return Promise.reject(unavailable());
- return prepare(descriptor,options,false,locationDescriptor);
+ return prepare(descriptor,options,false,locationDescriptor,locationDescriptor.value);
 }
 /** Exact admitted replay, with original historical head-append lifetime. */
 export function prepareOwnedHistoricalRecordedDisplayState(state,workspace,historyIndex,options={}){
@@ -46,7 +46,7 @@ export function prepareOwnedResumeRecovery(workspace,options={}){
  const descriptor=readOwnedCanonicalWorkspaceStateSource(workspace,options.scope);workspace=null;
  return prepare(descriptor,options,'resume-recovery');
 }
-async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},historical,locationDescriptor=null){
+async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},historical,locationDescriptor=null,locationValue=null){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact recorded display owner required.');
  if(!descriptor)throw unavailable();
  const recovery=historical==='resume-recovery',resume=historical==='resume'||recovery,isHistory=historical===true,parentOrigin=descriptor.origin,origin=resume?'RESUME-PRESENTATION':parentOrigin,kind=recovery?'resume-recovery':resume?'resume-browsing-display':isHistory?'historical-display':'canonical-browsing-display',sourceQualified=false,controller=new AbortController();
@@ -73,7 +73,7 @@ async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promi
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
   const workspaceId=isHistory?source.workspaceId:source.workspace.id,historyIndex=isHistory?source.historyIndex:null,value=freeze({});
   const copies=recovery?8:1,rawCopies=recovery?8:2,bounds=freeze({...counts,bytes:integer(copies*counts.bytes+8*N+8192),objects:integer(copies*counts.objects+N+8),arrays:integer(copies*counts.arrays+N+8),scalars:integer(copies*counts.scalars+N+64),stringUnits:integer(copies*counts.stringUnits+rawCopies*N+1024),totalOwnKeys:integer(copies*counts.totalOwnKeys+rawCopies*N+128),totalOwnKeyUnits:integer(copies*counts.totalOwnKeyUnits+rawCopies*N+1024),maxOwnStringKeys:integer(counts.maxOwnStringKeys+N+64),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2*N+1024),maxDepth:integer(counts.maxDepth+N+(recovery?8:4))});
-  const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,counts:bounds,controller,current,references:1,rootReleased:false,recovery,get state(){return state;},get saved(){return saved;},get rawText(){return rawText;},get resumePolicy(){return resumePolicy;},get recovered(){return recovered;},readStatus,restoredBrowse,drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);let released=false;
+  const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,locationValue,counts:bounds,controller,current,references:1,rootReleased:false,recovery,get state(){return state;},get saved(){return saved;},get rawText(){return rawText;},get resumePolicy(){return resumePolicy;},get recovered(){return recovered;},readStatus,restoredBrowse,drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);let released=false;
   const output=freeze({origin,parentOrigin,kind,sourceQualified,value,get state(){return released?null:state;},get saved(){return released?null:saved;},get rawText(){return released?null:rawText;},get resumePolicy(){return released?null:resumePolicy;},get recovered(){return released?null:recovered;},readStatus,restoredBrowse,retirementSignal:controller.signal,isCurrent:()=>!released&&current(),completePublication(){if(released||!current())return false;released=true;record.drop();return true;},release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
  }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }
@@ -93,4 +93,9 @@ export function readOwnedRecordedDisplayState(value,scope){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Recorded display cancellation signal required.');if(signal?.aborted||!current())throw abort();record.references++;let ticket,pin;
   try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(signal?.aborted||!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});return releasablePayloadHandle({state:record.state},{workspaceId:record.workspaceId,historyIndex:record.historyIndex,counts:record.counts,retirementSignal:record.controller.signal},current,()=>{pin.release();record.drop();});}catch(error){pin?.release();record.drop();throw error;}finally{finish(ticket);}
  }});
+}
+
+export function readOwnedRecordedDisplayLocation(value,scope){
+ const record=value&&typeof value==='object'?displays.get(value):null;value=null;if(!record||record.scope!==scope||record.rootReleased||!record.current()||!record.locationValue)return null;
+ const descriptor=readOwnedNavigationLocation(record.locationValue,scope);return descriptor?freeze({value:record.locationValue,descriptor}):null;
 }
