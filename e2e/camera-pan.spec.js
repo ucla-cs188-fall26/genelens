@@ -38,11 +38,16 @@ async function fixture(page) {
     await route.fulfill({body,contentType:'application/json',headers});
   });
   await page.goto('/');
-  const label = page.getByRole('button', { name: /^Camera fixture gene/ }).first();
-  await expect(label).toBeVisible();
+  const modelButton = page.getByRole('button', { name: /^Camera fixture gene/ }).first();
+  await expect(modelButton).toBeVisible();
+  // The adaptive transcript panel may move outside the viewport and replace
+  // its model button with a selector. Measure the existing world-space gene
+  // span label, whose projected position follows the camera itself.
+  const label=page.getByText(/^Gene span 4,801–6,200 bp/).first();await expect(label).toBeVisible();
+  const geneAccessible=async()=>await modelButton.isVisible()||await page.getByRole('combobox',{name:/^Inspect current transcript models/}).filter({has:page.locator('option').filter({hasText:'Camera fixture gene'})}).isVisible();
   // HTTP-only fixture intentionally has no collaboration websocket.
   await expect(page.locator('.save-state')).not.toContainText('Syncing');
-  return { work, label, errors, arm: () => { armed = true; }, pending: () => pending,
+  return { work, label, geneAccessible, errors, arm: () => { armed = true; }, pending: () => pending,
     release: () => {
       // Simulate optional evidence arriving with a delayed workspace acknowledgement.
       // Six rows change CameraFraming's content extent without changing the locus.
@@ -67,6 +72,7 @@ test('right-held gene pan does not snap on late evidence and stale view acknowle
   await page.mouse.move(x + 30, y + 175, { steps: 10 });
   await page.waitForTimeout(200);
   const before = await f.label.boundingBox();
+  await expect.poll(f.geneAccessible).toBe(true);
   f.release();
   const positions = [];
   for (let i = 0; i < 12; i++) {
@@ -88,6 +94,7 @@ test('right-held gene pan does not snap on late evidence and stale view acknowle
   const savedPosition = await f.label.boundingBox();
   await page.reload();
   await expect(f.label).toBeVisible();
+  await expect.poll(f.geneAccessible).toBe(true);
   await expect.poll(async () => Math.abs((await f.label.boundingBox()).y - savedPosition.y), {
     message: 'Releasing the gesture must save its final vertical pose for reload',
   }).toBeLessThan(3);
