@@ -1,0 +1,8 @@
+Separate startup-diagnostic full162, frozenbd3c96e3, 2026-10-30
+
+Original unfiltered launcher/node --test tests/*.test.js and explicit .venv Python. Classifier runtime override absent. ONLY BIOLENS_SERVER_STARTUP_DIAGNOSTIC=1; classifier stage/import and server socket diagnostics0. No filter/retry/deadline/concurrency/scientific threshold/prewarm changes. Terminalhandle68590 exit0 signalnull environmentRestoredtrue. 7980PASS0fail/skip/cancel/todo,109040.7128ms.
+
+This separately recorded observation does not retroactively pass default full161 or attribute its blank-stderr startup failure. The original server case stores successful startup stderr internally rather than emitting it, so no failure-phase timeline was recovered from this passing run. Default startup reliability and the prior failure cause remain unproven. Product source is unchanged from9d4c8bef; interveningbd3c96e3 adds only the failed161 receipt.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-second-integration-startup-diagnostic-20261030-a/{test.log,result.json}
+test.log SHA25628d7402dc07043d7a0a7e9817ae06b8b1b51ec3e64b67b62480ceb31d0cc26d3.
