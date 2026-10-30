@@ -1,0 +1,29 @@
+Actual automatic motif inspection counterexample, 2026-10-30
+
+Author 3ada6e92 integrated as 3ee18b26. Two real-worker cases explicitly select
+the shipped restriction-v1 bank for a declared custom sequence at start100.
+Plain Enter inspects EcoRI and asserts displayed coordinates101-106 without
+navigation; the existing explicit Frame working feature action must then
+frame center103/span12, keeping DNA/source/Canvas and submitting zero science.
+No worker output stubs, fabricated result or inferred motif bank.
+
+UI owner session27380 terminal exit1. Persisted report independently read:
+D:/BioLens-Verification-Archive/audits/v5-automatic-motif-inspect-frame-native-20261030-a/report.json
+duration125677.231ms; expected1/unexpected1/skipped0/flaky0.
+Matching controlled f48c production build, original120s/20s deadlines, one
+worker, zero retries, native GPU and diagnostics0. Studio timed out because
+automation-panel paragraphs intercepted the ordinary Frame button click;
+Immersive passed. Both layouts passed initial real motif inspection assertions.
+
+Root independently viewed Studio motif-ordinary-inspection.png in artifact
+v5-automatic-motif-inspect-97edc-e-framing-retain-the-source and confirmed the
+automatic panel covers the Inspector. Source corroborates Studio Inspector
+z-index20 (studio.css) versus automatic panel24 (v4.css); Immersive uses its
+existing single ordinary-surface owner. This does not mean scanning is absent.
+
+The UI reviewer owns a minimal source handoff correction, preserving restored
+Studio/Immersive appearance and exact native assertions. No GREEN, fixed
+product, new specification number or complete V5 claim is made here. Session
+visibility is owner-scoped: root's Unknown process id observation was not
+treated as a failed/restarted run; the owner polled the same live handle to
+terminal and supplied the retained report. No restart occurred.
