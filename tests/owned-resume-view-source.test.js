@@ -41,3 +41,8 @@ test('caller cancellation refunds queued view capture without consuming unrelate
 test('unrecognized source proxies cannot enumerate metadata or borrow source membership',()=>ownedResumeFixture(async f=>{
  let traps=0;const value=new Proxy({},{get(){traps++;throw Error('caller metadata read');},ownKeys(){traps++;throw Error('caller metadata enumeration');}});await assert.rejects(prepareOwnedWorkspaceViewBase(value,options(f)),{name:'UnpreparableInputError'});await assert.rejects(prepareOwnedResumePresentationView(value,options(f)),{name:'UnpreparableInputError'});assert.equal(readOwnedResumeViewSource(value,f.scope),null);assert.equal(traps,0);
 }));
+
+
+test('original string spread semantics retain every character key under whole-string bounds',()=>ownedResumeFixture(async f=>{
+ let base,purpose,restored,merged;try{base=await prepareOwnedWorkspaceViewBase(f.work,options(f));purpose=await family(f);restored=await prepareOwnedResumePresentationView(purpose.value,options(f));merged=await prepareOwnedResumeViewMerge(base.value,restored.value,options(f));assert.deepEqual(merged.view,{...f.work.state.view,...restored.view});assert.equal(merged.view[5000],'Z');assert.equal(Object.keys(merged.view).filter(key=>/^\d+$/.test(key)).length,5001);}finally{merged?.release();restored?.release();purpose?.release();base?.release();}
+},{viewValue:'Z'.repeat(5001)}));

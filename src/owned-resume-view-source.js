@@ -35,7 +35,9 @@ async function prepare(descriptors,{scope,signal,isCurrent,schedule=()=>new Prom
   for(const s of sources){if(s.retirementSignal){s.retirementSignal.addEventListener('abort',stop,{once:true});signals.push(s.retirementSignal);}}check();
   // Current body identity is strict until the original view alias is captured.
   if(kind==='workspace-view'&&descriptors[0].isCurrent()!==true)throw abort();
-  bounds=sumCounts(sources.map(s=>s.counts));const K=bounds.totalOwnKeys,U=bounds.stringUnits,retainedBytes=integer(256*K+8*U+8192),retainedRows=integer(8*K+128);
+  // Original object spread also enumerates character indices for JSON strings;
+  // do not assume imported/legacy view values are plain objects.
+  bounds=sumCounts(sources.map(s=>s.counts));if(kind==='merged-view'){const U=bounds.stringUnits;bounds=freeze({...bounds,bytes:integer(bounds.bytes+256*U),scalars:integer(bounds.scalars+U),stringUnits:integer(17*U),totalOwnKeys:integer(bounds.totalOwnKeys+U),totalOwnKeyUnits:integer(bounds.totalOwnKeyUnits+16*U),maxOwnStringKeys:integer(bounds.maxOwnStringKeys+U),maxOwnKeyUnits:integer(bounds.maxOwnKeyUnits+16*U)});}const K=bounds.totalOwnKeys,U=bounds.stringUnits,retainedBytes=integer(256*K+8*U+8192),retainedRows=integer(8*K+128);
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+128*K+4*U+4096),retainedBytes,rowSlots:retainedRows,keySlots:integer(K+64)}});await wait(ticket.ready,controller.signal);check();if(kind==='workspace-view'&&!descriptors[0].isCurrent())throw abort();
   if(kind==='workspace-view')view=sources[0].workspace.state.view;
   else if(kind==='resume-view'){const source=sources[0];if(!source.resumePolicy?.view||source.recovered?.status!=='resolved'||!source.saved?.view)throw unavailable();view=source.recovered.view;}
