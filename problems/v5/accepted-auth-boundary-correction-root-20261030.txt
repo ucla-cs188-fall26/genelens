@@ -1,0 +1,37 @@
+Correct genuine presentation-context evidence after full175, root2026-10-30
+
+Full175 exposed eighteen REAL same-session fallback/canonical projection
+regressions. Missing readable prior scientific support cannot prove actor/session
+replacement. Original75-followed/999-private/withdrawn poses and setFollowing
+negatives remain authoritative; none was loosened to accept the new behavior.
+
+Root208e247d replaces absence inference with one weak, data-free identity of
+the last successfully accepted actual auth context in the original controller.
+The original native/Canonical tokens expose a readonly transition result only
+after their genuine commit succeeds, captured owner/session is still current,
+and the current auth object differs from the last accepted one. First publication
+has no boundary. Successful same-session replies have no boundary regardless of
+source readability. Explicit retireSession-before-auth replacement does not erase
+the weak identity. Neither body data nor scientific authority is registered.
+The getter rechecks actual context/session, including publication-listener changes.
+Failed commits cannot update the accepted auth identity. This bounded metadata
+slot is not a certificate of whole controller/bootstrap/resource admission.
+
+Transport resets same-ID private context only for that affirmative successful
+token result; cross-workspace range/unresolved defaults remain. The source does
+not inspect readSupport absence, write caller source stamps or widen algorithms.
+
+Root original three-file cohort at208 source:215PASS0FAIL/skip/cancel/todo
+28417.8281ms, terminal7472exit0. Exact command node --test
+tests/workspace-accept-private-context.test.js tests/workspace-transport-factory.test.js
+tests/acknowledged-local-draft.test.js. Includes ALL eighteen failed factory
+counterexamples, six actual actor/session/native/PRIVATE/current-nav/refused-
+commit cases and six original editor batching/acknowledgement cases. The separate
+extracted fixture predicate correction01120e5e remains, with original assertions.
+
+Broader independent auth-lifecycle negatives, matching rebuilt native original
+A-positive/B-allwrite journey, and next defaultfull are still pending. Generic
+legacy accept/workRef mutation after refused token, all-source physical cleanup,
+typedresume baseline/fullwriter, device/AT/human/alloriginalV5 gates remain open.
+Full175 stays failed history; earlier narrow native4 and full174 do not certify
+this corrective source. Header geometry is an independent visual defect.
