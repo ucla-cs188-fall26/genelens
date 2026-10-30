@@ -1,0 +1,64 @@
+BioLens Experience Specification v5.139 - qualified Automatic label separation
+2026-10-30. Additive to ORIGINAL V5 and the restored classic UI user direction.
+
+Original obligation and concrete finding
+Original Menu Audit S13 separately inventories motifs on/off and motif collection;
+its existing settings, source scope, results and scientific caveats remain required.
+The restored Studio/Immersive interface remains the user-requested presentation.
+Fresh actual resumed motif screenshots at production d44c5965 showed the two
+independent labels joined as "Automatic motifsMotif collection". Source had two
+adjacent inline labels with no intervening whitespace or layout gap. This is a
+bounded label-readability defect, not a reason to redesign the classic interface.
+
+Additive requirement
+Adjacent independent Automatic settings labels remain visually distinguishable
+before and after choosing a collection. Keep the existing controls, accessible
+names, focus, original settings ownership, model choice, pause/resume behavior,
+panel geometry and scientific/3D behavior. Do not infer a biological collection.
+The regression uses actual visible text Range separation: >=8px on the same line
+or >=4px on separate rows. This is a bounded case oracle, not a replacement for
+any original typography, target-size, AT, device or full responsive requirement.
+
+Implementation / exact source
+75386e8d extends the ORIGINAL two-layout motif-resume browser cases; every original
+assertion remains. f4fbf7ae adds only class automatic-motif-toggle to the existing
+checkbox label and one scoped margin-inline-end:12px in v4.css. No setting/action,
+scientific model, Worker, App composition, geometry or layout-mode logic changes.
+Tree: D:/BioLens-Verification-Archive/worktrees/ui-automatic-label-spacing-20261030
+Base/current cold-hook production: d44c5965. That cold-hook repair is separate.
+
+Actual RED
+Copied exact current root d44c built product into the isolated test tree; root
+and copied index SHA256 both
+CEBA6A37961B61F94D4C02685C7A4214A2052C5572935EAE5F0EEB8DE19EC89E.
+Native0PASS2FAIL17468.562ms, no skipped/flaky. Both labels were same-line:
+Automatic motifs right1171.328125; Motif collection left1171.328125; gap0px.
+Original setup/ready checks passed before the new explicit spacing assertion.
+Actual screenshot was attached BEFORE the failed assertion and viewed.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-automatic-motif-label-spacing-red-20261030-a/{report.json,adjacent.log,artifacts}
+
+Actual GREEN
+Fresh normal production build f4fbf7ae PASS29.52s.
+SAME original motif-resume cases native2PASS7417.872ms,0skip/flaky/unexpected,
+original120s/20s,1worker0retry,nativeGPU1,exact selected .venv Python,
+all4diagnostic flags0. Both text Range gaps are exactly12px. Original real Worker,
+explicit shipped collection choice, bound EcoRI result, pause/reload/resume and
+layer-off/on assertions all pass; original DNA/events and0server science/ledger
+runs remain verified. Both final resumed screenshots were actually viewed.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-automatic-motif-label-spacing-build-green-20261030-a.log
+v5-automatic-motif-label-spacing-green-20261030-a/{report.json,adjacent.log,artifacts}
+Original test: e2e/v5-automatic-motif-resume.spec.js.
+Artifact folders end f3631 (Studio) /06b22 (Immersive), containing actual
+automatic-label-spacing.png and automatic-motif-resumed.png.
+
+Qualification
+This closes the observed joined-label case in the tested desktop dark layouts.
+It does not establish all-layout readability, accessibility/AT/human acceptance,
+motif geometry/absence, resource/heap/performance closure, or overall V5 completion.
+V5.138 original Inspector provenance omission remains OPEN; staged Worker/hold
+evidence and binding preparation do not themselves install its UI fix.
+All ORIGINAL26families/18Design modes/AC01-25/source/roles/science/resource/device/
+AT/human/performance gates remain. Originals are unmodified; no redesigned/minimal
+chrome direction is restored by this small spacing correction.
