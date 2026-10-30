@@ -1,0 +1,60 @@
+BioLens V5.128 - Original-panel recorded Return focus ownership
+2026-10-30; bounded native functional correction, not UI redesign
+
+Retain restored Studio/Immersive presentation, original advanced controls, all26
+families,18 modes, AC01-25 and original science/source/role/resource/performance,
+device/AT/human gates. Original MENU03/MENU12 require a visible return-focus owner
+when an independently owned original-run inspection surface closes.
+
+Genuine fixture and scope
+The separate test-only HTML/Vite entry mounts FULL ORIGINAL OptimizationPanel or
+ResearchPanel with React DOM and original styles. Real cookie /auth/me, original
+workspace publication controller, native API workspace/shape response, original
+governor and genuine typed inspection publisher supply the capability. No fake
+capability, source registration, alternate result renderer or production debug entry.
+Real server/API-created archived synthetic events and original manifest factory are
+UI fixtures, not a scientific execution claim. mutationsAllowed:false intentionally
+blocks computation while original private textarea remains editable; its resulting
+read-only shared-project banner is a fixture-scoping artifact, not an owner-role defect.
+No MainApp activation or same-App-Canvas evidence is claimed.
+
+Actual failures, separately qualified
+First test-only build failed17.94s because its top-level await exceeded the original
+Vite target. Author fixed startup with an async IIFE, preserving that target. Fresh
+build then passed7.58s. This author failure is not a product focus regression.
+Actual native RED:0 PASS /2 FAIL10719.140ms, zero skipped/flaky. Both original panels
+successfully opened readonly recorded input/export, returned exact private raw text
+and became editable, but document.activeElement was BODY after Return disappeared.
+Both focus receipts and actual whole-panel PNGs were inspected; no compute requests
+or page errors occurred. This is actual DOM evidence, not mounted-host inference.
+
+Bounded correction e886fc71 after original382 panel changes
+Successful Saved admission binds its exact session to the original DOM invoker.
+Failed/superseded admission cannot overwrite a previous session's invoker. Successful
+Return alone queues a post-commit focus handoff. Exact dispatch, inspection policy,
+source cohort and empty current-inspection guards fence obsolete work. Focus returns
+to a still-connected visible invoker, otherwise the original visible private input;
+readonly/history state is preserved. Native focus scrolling is permitted. No unrelated
+panel or Canvas autofocus, scientific delegate, result subtree or export is changed.
+
+Actual GREEN
+Fresh fixture build9.22s PASS. SAME2 native cases, with stronger positive assertions:
+2 PASS4223.748ms, zero skipped/unexpected/flaky. Both focus the original Saved button,
+fully inside viewport AND every clipping ancestor, actual center hit true, focus-visible
+true with2px outline. Optimization target y905.047-936.641; Research y905.859-937.453;
+actual scroll clip bottom991. Exact raw drafts/readOnly restoration remain proven.
+Reviewer opened BOTH fresh GREEN original-panel-return.png files and read receipts.
+Original publisher/actual-parent suite45 PASS1587.2732ms. Extracted original2 fixture
+files8 PASS after explicit bounded focus dependencies; source/intent/retirement oracles
+remain. A combined cohort also retained9 old disclosure source-pin failures awaiting
+root AST review; those are not hidden or promoted to green by this qualification.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-owned-recorded-return-native-red-build-20261030-{a,b}.log
+v5-owned-recorded-return-native-red-20261030-a/report.json and artifacts
+v5-owned-recorded-return-native-green-build-20261030-a.log
+v5-owned-recorded-return-native-green-20261030-a/report.json and artifacts
+v5-owned-recorded-return-focus-focused-20261030-a.log
+v5-owned-recorded-return-fixture-disclosure-20261030-a.log
+Physical AT/touch, recovered/history browser focus, fallback-removal browser cases,
+MainApp capability activation and full resource/renderer acceptance remain independent.
