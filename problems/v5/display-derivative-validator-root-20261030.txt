@@ -1,0 +1,31 @@
+Recorded display validator root verification, 2026-10-30
+
+Integrated045ef7ac as67f72062 after source review. A private WeakMap binds the
+actual prepared derivative handle to its exact admitted session occurrence,
+typed display token and scope. Read returns the existing held handle or null;
+it neither mints a new hold nor registers a caller DTO. Registry and captured
+subject aliases clear before release of their backing pins.
+
+node --test tests/recorded-live-derivatives.test.js tests/recorded-layers-projection.test.js
+20PASS,0FAIL/skipped/cancelled/todo,1213.9205ms. Includes original canonical
+derivatives plus genuine typed-display lookup with25 complete features,
+cloned handle/session/display/scope refusal and released-handle refusal.
+
+Root also authored15e6f606 source-expression probe:
+node problems/v5/scientific-input-intent-source.test.mjs D:/BioLens-Verification-Archive/worktrees/v5-recorded-app-consumers-20261030
+4PASS21.0076ms, actual App raw-source SHA256
+7c0cdbda0fb0619240317269404d320d125eed001c0afc8bfb880403d81f6e34.
+This executes the actual Babel-located scientificInputIntent expression from
+the parallel owner's authored App tree. It verifies order/argument/return
+identity and stale-owner cancellation boundaries; it is not mounted React,
+insertion-effect or whole-App proof. Main patch is still uninstalled in root.
+The explicit-repository probe must become normal full-suite coverage when
+that source is installed; default root invocation currently refuses missing
+adapter rather than skipping or fabricating one. No App activation claimed.
+
+Additional UI reviewer actual native discovery is pending correction: legal
+loaded custom contig sample,alternate previews correctly but activating its
+suggestion throws Invalid browsing location in both layouts. Root authorized
+a narrow exact-current-custom identity correction preserving original browse
+events and reference validation. Original RED/evidence stays retained. This
+receipt does not claim that issue fixed or all V5 requirements complete.
