@@ -1,0 +1,59 @@
+Full148 classifier phase attribution - read-only diagnostic qualification
+Frozen root9323210a1a88809564af57e061d80cc679d655f8 (parent receipt; git-resolved).
+Original explicit-Python launcher node problems/v4/run-unit-verification.mjs,
+original node --test tests/*.test.js, selected C-root .venv, unchanged concurrency,
+model/dependencies/deadlines/retries. Parent enabled STAGE1/IMPORT0. The launcher
+forwards those flags but its result.json does not itself record them; this is
+supplementary caller-recorded diagnostic metadata,not source/runtime certification.
+Full148 terminal7705PASS1FAIL/7706,0skip/cancel/todo110436.9413ms; sole failure is
+original23,770marker fullVCF classifier30s inference timeout. Original failure
+retained; neither isolated success nor this diagnostic converts it to acceptance.
+
+Analysis tool problems/v5/extract-classifier-full-phase.mjs reads bounded64MiB
+raw logs, hashes the original bytes without rewriting them,and normalizes only
+bounded fixed stage/host/stack scalars. It sanitizes data:text/javascript;base64
+before console excerpts or truncation. Exact original VCF byte-stats prelude and
+exact fullVCF Subtest block attribute a unique phase record. MockPID31/123 records
+are excluded,but PID alone is never attribution. Multiple records remain ambiguous
+rather than selecting a convenient/slowest result. Missing records remain missing;
+partial timeout stages remain partial. Flags invalid/overflow are preserved.
+The tool is always observationOnly:true,acceptanceEligible:false and is NOT a
+functional/performance verifier or an oracle that blesses classifier results.
+Four deterministic tests outside original tests/*.test.js PASS86.9108ms: actual
+context attribution,partial stages,mock exclusion,ambiguous/missing evidence,
+inside-block records,later unrelated records,and bounded private-data rejection.
+
+Raw evidence directory:
+D:/BioLens-Verification-Archive/audits/v5-hundred-forty-eighth-integration-phase-diagnostic-20261030-a
+Raw log2278777bytes SHA256
+ea78bbc36a0f94a58e7903818718781a5d66b283d8649e9b59e8ea363c09c9c8.
+Final analysis classifier-full-phase-analysis-9323210a.json. Earlier analysis
+classifier-full-phase-analysis.json retained an explicitly unverified source tag;
+it is not the final frozen-source receipt. Both read the same unchanged raw log.
+Actual targetblock: tests/ancestry-full-vcf-pipeline.test.js:18:1,
+failed,totalcase52454.5261ms.10mockrecords ignored,invalid0,warnings0.
+Actual owned PID51396: host spawn53.6084ms,firstverifiedstage868.8781ms,
+timeout-fired30059.0115ms,process-close30949.6761ms,cleanup-confirmed30959.4685ms.
+Outer verified8/13 stages end at array-load-begin99.2833ms. Numeric verified3/12:
+numpy-begin99.3986ms,numpy-end639.8346ms,sklearn-begin640.0248ms; NO sklearn-end.
+No artifact/NPZ/validation/prediction phase was observed before timeout.25s sampled
+Python stack is in extension create_module under scipy/stats/_levy_stable/
+__init__.py:17. This proves the observed stopped phase is sklearn dependency
+import,not why the OS/import was slow or what safe optimization would fix it.
+Cleanup confirmation is observed separately after original timer; it is not an
+inference deadline extension or successful prediction.
+
+Legitimate installed import-path audit (no scientific import or inference):
+.venv sklearn/__init__.py imports sklearn.base.clone; base.py:36 imports
+sklearn.utils.fixes; fixes.py imports scipy.stats eagerly. scipy.stats/__init__.py
+imports _stats_py:628 and distributions:630; _stats_py.py:49 imports distributions;
+distributions.py:14 imports _levy_stable; _levy_stable/__init__.py:17 is
+from .levyst import Nolan. Actual .venv has include-system-site-packages=true;
+metadata-only importlib.util.find_spec('scipy') locates its system-installed source.
+The probe explicitly verified numpy/scipy/sklearn were absent from sys.modules.
+One initial native-shell -c quoting failure was corrected to stdin source; it did
+not run inference or produce timing evidence. No package install/environment edit.
+No fake parent modules,direct extension imports,dependency changes,prewarm,
+concurrency/deadline changes or safe optimization is proposed from this trace.
+A legitimate alternate implementation would need the original2256sample/all-boundary
+confidence/category/QC parity and separate approval before any production activation.
