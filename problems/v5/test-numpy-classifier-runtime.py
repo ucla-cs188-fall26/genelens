@@ -76,6 +76,10 @@ class RuntimeChecks(unittest.TestCase):
             result = launcher.infer(BUNDLE, payload)
         self.assertEqual(result['classification'], 'EUR')
         self.assertEqual(result['numericRuntime']['id'], 'biolens-numpy-svc-v1')
+        with patch.dict(os.environ):
+            os.environ.pop('BIOLENS_CLASSIFIER_RUNTIME', None)
+            default_result = launcher.infer(BUNDLE, payload)
+        self.assertEqual(default_result, result)
         with patch.dict(os.environ, {'BIOLENS_CLASSIFIER_RUNTIME': 'unsupported'}):
             with self.assertRaisesRegex(ValueError, 'Unsupported classifier numeric runtime'):
                 launcher.infer(BUNDLE, payload)

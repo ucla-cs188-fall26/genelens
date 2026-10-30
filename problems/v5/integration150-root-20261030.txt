@@ -1,0 +1,34 @@
+Full150 corrected opt-in runtime integration, 2026-10-30
+
+Frozen root6b99a8a0. Original unfiltered launcher/command/concurrency/deadlines:
+node problems/v4/run-unit-verification.mjs --repository actualworkspace
+ --python-executable actualworkspace/.venv/Scripts/python.exe --output freshD.
+BIOLENS_CLASSIFIER_RUNTIME=numpy-v1, CLASSIFIER_STAGE_DIAGNOSTIC=0,
+CLASSIFIER_IMPORT_DIAGNOSTIC=0 inherited explicitly. No prewarm/retry/filter.
+Three pre-existing user-owned dirty v4 helper files preserved, not staged.
+
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fiftieth-integration-numpy-optin-20261030-a/{test.log,result.json}.
+Terminal exit0,signalnull,passed=true,environmentRestored=true.
+7775PASS/0FAIL/0skipped/cancelled/todo,111469.6921ms.
+RawlogSHA256d90f4dc780889bd84011095b3713e896f0f8924497218c7eef887af25e97d5ea.
+Actual original23770marker fullVCF scientific journey PASS21772.2598ms including
+import/archive preparation. Existing classifier30s timer remained unchanged.
+Full149 retained failed; actual fixes documented in recorded-ack-integration-root.
+
+Following this passing opt-in run, original private launcher default changes to
+numpy-v1; direct original numeric-predictor default remains libsvm for reference
+validation/comparison. Deployment BIOLENS_CLASSIFIER_RUNTIME=libsvm explicitly
+selects the original backend. Scientific request JSON cannot select a runtime.
+Same saved model, PCA, SVC/calibration, version pins, validation/parity chain,
+source/coverage gates and0.65assigned-class threshold. Alternate implementation
+and actual validated NumPy version are recorded in successful output provenance.
+No new package, training, setting or UI step is required for ordinary startup.
+
+Actual5boundary checks PASS0.528s after default change, including exact equality
+of unconfigured default and explicit numpy-v1 actual launcher output while
+untrusted request runtime fields are ignored. Log sameauditroot:
+v5-numpy-runtime-default-boundaries-20261030-a.txt.
+Default-path full151 is still REQUIRED; full150 proves only frozen opt-in source.
+No claim of all cold conditions, devices/AT/human gates, App/scene owned consumer
+completion or full V5 acceptance. Restored Studio/Immersive UI unchanged.
