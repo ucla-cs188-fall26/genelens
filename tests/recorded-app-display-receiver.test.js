@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {api} from '../src/api.js';
+import {initialState,applyAction} from '../shared/model.js';
+import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
+import {motifNavigationTargets} from '../shared/result-navigation.js';
+import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope} from '../src/owned-workspace-publication.js';
+import {prepareOwnedSavedRunSession,readOwnedRecordedSessionRun} from '../src/owned-recorded-run-session.js';
+import {prepareOwnedRecordedRunDerivatives,prepareOwnedRecordedRunExport} from '../src/owned-recorded-run-derivatives.js';
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+async function fixture(run,{research=false,codon=false,privateState=false,longId=0,livePadding=0,assembly=false,featureCount=25,unknownView=false}={}){
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),previous=globalThis.fetch;let cap,session;
+ try{
+  const initial=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'fixture',start:100,sequence:'AACCGGTT',tracks:[]}}),result=assembly?{sequence:'AACCGGTT',unknown:{full:['a','b']}}:codon?{sequence:'ATGGCC',unknown:{full:['a','b']}}:research?{fluxes:{R:-2},unknown:{full:['a','b']}}:{pattern:'CC',hits:Array.from({length:featureCount},()=>({start:2,end:4,strand:'+',sequence:'CC',unknown:{preserved:true}})),unknown:{full:['a','b']}},manifest=finishAnalysisRun(await createAnalysisRun({module:assembly?'assembly':codon?'codon':research?'metabolic':'motif',scope:research?'scenario':undefined,input:{...(assembly?{reads:['AAC','CGG','TT']}:{}),sequence:initial.sequence,pattern:'CC',extra:'\u0001\ud83d\ude00'},state:initial,workspaceId:'A'}),'completed',{output:result,...(longId?{id:'R'.repeat(longId)}:{})}),event={id:'record',type:research?'research':'analysis',revision:1,userId:'u',payload:{kind:assembly?'assembly':codon?'codon':research?'metabolic':'motif',input:manifest.inputs,manifest,result}},raw={id:'A',owner:'u',members:['u'],roles:{u:'owner'},revision:1,initial,state:applyAction(initial,event),events:[event]};
+  if(unknownView)raw.state.view.extraUnknown={whole:['KEEP',null,{nested:'FULL'}]};
+  if(livePadding)raw.state.unknownLiveOnly='Z'.repeat(livePadding);
+  globalThis.fetch=async(...args)=>{if(String(args[0]).startsWith('blob:'))return previous(...args);const text=JSON.stringify(raw);return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});let work=await api('/workspaces/A',undefined,{workspacePublication:cap}),adopt=owner.prepareAccept(work);workRef.current=work;assert.equal(adopt.commit(),true);owner.finishRead(cap);cap=null;
+  session=await prepareOwnedSavedRunSession(work.state[research?'researchRuns':'analyses'][0],work,{scope,owner:{},isCurrent:()=>true});session.completePublication();
+  if(privateState){const request={revision:1,format:'bed',text:'fixture\t1\t2'},next={...raw,revision:2,events:[...raw.events,{id:'import',revision:2,type:'batch',userId:'u',payload:{actions:[]}}]};cap=await owner.beginDocumentTrackImport({sourceId:'A',revision:1,source:work,request,isCurrent:()=>true,canPublish:()=>false});globalThis.fetch=async()=>{const text=JSON.stringify({workspace:next});return new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});};const ack=await api('/workspaces/A/import-tracks',request,{workspacePublication:cap}),accept=owner.prepareCanonicalAccept(ack.workspace);workRef.current=ack.workspace;assert.equal(accept.commit(),true);owner.finishRead(cap);cap=null;work=ack.workspace;}
+  await run({scope,owner,governor,authRef,workRef,loadRef,statusRef,work,session,value:session.value});
+ }finally{if(cap)owner.finishRead(cap);session?.release();owner.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}
+}
+
+
+
+import {createRecordedAppDisplayReceiver} from '../src/recorded-app-display-receiver.js';
+import {prepareOwnedCanonicalRecordedDisplayState} from '../src/owned-recorded-display-state.js';
+test('actual typed App handoff preserves both consumers through source retirement and independent cleanup',()=>fixture(async f=>{
+ const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});
+ const receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});
+ assert.equal(receipt.publish(),true);const app=receiver.capture(receipt,'app');
+ assert.equal(app.state,root.state);app.release();
+ const scene=receiver.capture(receipt,'scene');assert.ok(scene);
+ root.release();f.session.release();f.owner.retire();f.governor.dispose();
+ assert.equal(scene.isCurrent(),false);assert.ok(scene.state);assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+ receiver.retire();assert.ok(scene.state);scene.release();assert.equal(scene.state,null);assert.deepEqual(f.governor.diagnostics().used,zero);
+}));
+test('unpresented actual display receipt is explicitly abandoned without awaiting a React render',()=>fixture(async f=>{
+ const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true}),before={...f.governor.diagnostics().used};
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});
+ const receipt=await receiver.acquireRecordedDisplay(root,{scope:f.scope});assert.equal(receipt.publish(),true);
+ receipt.abandon();assert.equal(receiver.read(receipt),null);assert.equal(receiver.capture(receipt,'app'),null);
+ assert.deepEqual(f.governor.diagnostics().used,before);root.release();receiver.retire();
+}));
+test('caller display DTO cannot enter actual App receiver',()=>fixture(async f=>{
+ const receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true});
+ await assert.rejects(receiver.acquireRecordedDisplay({value:{}},{scope:f.scope}),{name:'AbortError'});receiver.retire();
+}));
+
+test('actual queued receiver cancellation consumes the captured native source before refund',()=>fixture(async f=>{
+ const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true}),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),capacity=f.scope.ledger.diagnostics().capacity,used=f.scope.ledger.diagnostics().used;
+ const blocker=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:capacity.transientBytes-used.transientBytes,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;
+ const controller=new AbortController(),pending=receiver.acquireRecordedDisplay(root,{scope:f.scope,signal:controller.signal});pending.catch(()=>{});
+ controller.abort();await assert.rejects(pending,{name:'AbortError'});blocker.release();blocker.finish();receiver.retire();root.release();
+}));
