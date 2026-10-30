@@ -7,6 +7,7 @@ import {createAutomaticResultCommands} from '../src/workspace-automatic-result-c
 import {createPreparedAnnotationSubmitter} from '../src/prepared-annotation-submit.js';
 import {createAnnotationProvenance} from '../shared/annotation-provenance.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {parse} from '@babel/parser';
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const draftController=await readFile(new URL('../src/workspace-editor-controller.js',import.meta.url),'utf8'),contextStart=draftController.indexOf('export function useAutomaticDraftContext('),contextEnd=draftController.indexOf('\nexport function ',contextStart+1);
 assert.ok(contextStart>=0&&contextEnd>contextStart);
@@ -27,6 +28,21 @@ function fixture({domain='project',draft=false,display={genome:'hg19',chrom:'chr
  const hit=result.motifs.hits[0];assert.ok(hit);
  return {state,work,env,workRef,statusIdentity,loadGeneration,lifetime,history,context,result,hit,calls,select,commands};
 }
+
+test('actual App automatic inspection hands off its overlapping panel only after owned inspector admission',()=>{
+ const ast=parse(app,{sourceType:'module',plugins:['jsx']});let property;
+ function visit(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'&&node.id?.name==='automaticResultCommands')property=node.init.arguments[0].properties.find(value=>value.key?.name==='setPropertiesOpen');for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
+ visit(ast);assert.ok(property,'actual App automatic command delegate');const expression=app.slice(property.value.start,property.value.end);
+ for(const change of ['accepted','blocked','actor','source']){
+  const f=fixture(),calls=[];
+  const delegate=Function('setPropertiesOpen','setAutomationOpen','retireSettingsDestination','return ('+expression+');')(value=>{calls.push(['properties',value]);return change!=='blocked';},value=>calls.push(['automatic',value]),()=>calls.push(['retire-settings']));
+  const commands=createAutomaticResultCommands({...f.env,setPropertiesOpen:delegate}),select=Function('onSelect','state','domain','result','owner','return ('+selectExpression+');')(commands.onSelect,f.state,'project',f.result,'A');
+  if(change==='actor')f.statusIdentity.current.userId='other';if(change==='source')f.workRef.current={...f.work,state:{...f.state,sequence:'T'+f.state.sequence.slice(1)}};
+  select(f.hit,'Motif prediction');
+  assert.deepEqual(calls,change==='accepted'?[['properties',true],['retire-settings'],['automatic',false]]:change==='blocked'?[['properties',true]]:[],change);
+  assert.equal(f.calls.filter(value=>value[0]==='working').length,0,'ordinary inspection never frames or publishes DNA');
+ }
+});
 test('actual automatic producer ordinary inspection preserves original provenance without changing browse B or view',()=>{
  const f=fixture();f.select(f.hit,'Motif prediction');assert.deepEqual(f.calls.map(c=>c[0]),['selected','properties']);const selected=f.calls[0][1];assert.equal(selected.provenance.source,f.result.source);assert.equal(selected.provenance.engine,f.result.engine);assert.deepEqual(selected.workingRange,{start:f.hit.start,end:f.hit.end});assert.equal(selected.start,100+f.hit.start);assert.equal(f.env.displayState.chrom,'chr2');assert.equal(f.workRef.current,f.work);
 });
