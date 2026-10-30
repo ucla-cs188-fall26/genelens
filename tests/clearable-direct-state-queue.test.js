@@ -38,3 +38,20 @@ test('failed exact cleanup leaves no payload alias and remains retryable on clos
  assert.equal(queue.read(a),null);assert.equal(attempts,1);
  queue.close();assert.equal(attempts,2);queue.close();assert.equal(attempts,2);
 });
+
+test('failed superseded A cleanup cannot strand or reject the transferred B cell',()=>{
+ const queue=createClearableDirectStateQueue();let attempts=0;
+ const a=queue.enqueue({raw:'A'},()=>{if(++attempts===1)throw Error('A still held');});
+ const b=queue.enqueue({raw:'B'});
+ assert.equal(queue.read(a),null);assert.equal(queue.read(b).raw,'B');
+ assert.equal(queue.hasPendingCleanup(),true);assert.equal(queue.commit(b),true);
+ queue.retryCleanup();assert.equal(attempts,2);assert.equal(queue.hasPendingCleanup(),false);queue.close();
+});
+
+test('failed committed A cleanup cannot crash legitimate C commit or refund A debt',()=>{
+ const queue=createClearableDirectStateQueue();let attempts=0;
+ const a=queue.enqueue({raw:'A'},()=>{if(++attempts===1)throw Error('A still held');});queue.commit(a);
+ const c=queue.enqueue({raw:'C'});assert.equal(queue.commit(c),true);
+ assert.equal(queue.read(a),null);assert.equal(queue.read(c).raw,'C');assert.equal(queue.hasPendingCleanup(),true);
+ queue.retryCleanup();assert.equal(queue.hasPendingCleanup(),false);queue.close();
+});

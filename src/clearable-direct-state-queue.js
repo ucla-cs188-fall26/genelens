@@ -9,7 +9,10 @@ export function createClearableDirectStateQueue(){
   entry.cleared=true;entry.value=null;
   const release=entry.release;
   // Sever the queue's own alias before handing physical cleanup to its owner.
-  if(release){cleanupPending.add(cell);release();entry.release=null;cleanupPending.delete(cell);}
+  if(release){
+   cleanupPending.add(cell);
+   try{release();entry.release=null;cleanupPending.delete(cell);}catch(error){return error;}
+  }
  }
  function enqueue(value,release){
   if(closed)throw Error('Direct state queue is closed.');
@@ -18,6 +21,8 @@ export function createClearableDirectStateQueue(){
   entries.set(cell,{value,release:release??null,cleared:false});
   value=null;release=null;
   const previous=latest;latest=cell;
+  // Ownership of the new cell is transferred even if old cleanup is pending.
+  // That old debt remains observable/retryable; it cannot abort this transfer.
   if(previous!==committed)clear(previous);
   return cell;
  }
@@ -37,12 +42,17 @@ export function createClearableDirectStateQueue(){
   if(previous!==cell)clear(previous);
   return true;
  }
+ function retryCleanup(){
+  let failure;
+  for(const cell of [...cleanupPending]){const error=clear(cell);failure??=error;}
+  if(failure)throw failure;
+ }
  function close(){
   closed=true;
   const last=latest,shown=committed;latest=null;committed=null;
   let failure;
-  for(const cell of new Set([last,shown,...cleanupPending]))try{clear(cell);}catch(error){failure??=error;}
+  for(const cell of new Set([last,shown,...cleanupPending])){const error=clear(cell);failure??=error;}
   if(failure)throw failure;
  }
- return Object.freeze({enqueue,read,action,commit,close});
+ return Object.freeze({enqueue,read,action,commit,close,retryCleanup,hasPendingCleanup:()=>cleanupPending.size!==0});
 }
