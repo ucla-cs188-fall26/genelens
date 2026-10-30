@@ -53,3 +53,17 @@ export function useRecordedLocationConsumer(receiver,receipt){
   return()=>queueMicrotask(()=>{if(active.generation!==generation)return;active.lease?.release();active.lease=null;receiver.abandonLocation(receipt);if(activeRef.current===active)activeRef.current=null;});
  },[receiver,receipt]);
 }
+
+// Resume view/range/selection aliases have their own family even when no
+// biological browse state changed. App and Canvas each invoke this hook.
+export function useRecordedResumeConsumer(receiver,receipt,kind){
+ const activeRef=useRef(null);
+ const current=useSyncExternalStore(listener=>receipt?receiver.subscribe(receipt,listener):()=>{},()=>!!receipt&&receiver.isFamilyCurrent(receipt),()=>false);
+ useLayoutEffect(()=>{
+  if(!receipt)return;let active=activeRef.current;
+  if(!active||active.receiver!==receiver||active.receipt!==receipt||active.kind!==kind){active={receiver,receipt,kind,lease:receiver.captureFamily(receipt,kind),generation:0};activeRef.current=active;}
+  const generation=++active.generation;
+  return()=>queueMicrotask(()=>{if(active.generation!==generation)return;active.lease?.release();active.lease=null;receiver.abandon(receipt,kind);if(activeRef.current===active)activeRef.current=null;});
+ },[receiver,receipt,kind]);
+ useLayoutEffect(()=>{if(!receipt||current)return;const active=activeRef.current;if(active?.receiver===receiver&&active.receipt===receipt&&active.kind===kind){active.lease?.release();active.lease=null;}receiver.abandon(receipt,kind);},[receiver,receipt,kind,current]);
+}

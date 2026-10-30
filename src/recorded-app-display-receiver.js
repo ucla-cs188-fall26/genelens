@@ -1,3 +1,4 @@
+import {readOwnedResumePresentation} from './owned-resume-presentation.js';
 import {readOwnedRecordedDisplayState,readOwnedRecordedDisplayLocation} from './owned-recorded-display-state.js';
 import {readOwnedPreparedNavigationDisplay} from './owned-navigation-display-intent.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
@@ -19,16 +20,18 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
  let ownerCurrent=isCurrent;isCurrent=null;
  const receipts=new WeakMap(),pending=new Set();let retired=false,revoked=false;
  const current=()=>{if(retired||revoked)return false;try{if(ownerCurrent?.()===true&&!retired&&!revoked)return true;}catch{}revoked=true;return false;};
- async function acquireRecordedDisplay(root,{scope,signal}={}){
+ function acquireRecordedDisplay(root,options){return acquire(root,options,'display');}
+ function acquireResumePresentation(root,options){return acquire(root,options,'resume');}
+ async function acquire(root,{scope,signal}={},family){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('App display cancellation signal required.');
   let value=root?.value;root=null;
-  let descriptor=readOwnedRecordedDisplayState(value,scope)??readOwnedPreparedNavigationDisplay(value,scope);if(!descriptor||!current())throw abort();
+  let descriptor=family==='resume'?readOwnedResumePresentation(value,scope):readOwnedRecordedDisplayState(value,scope)??readOwnedPreparedNavigationDisplay(value,scope);if(!descriptor||!current())throw abort();
   // acquire captures the actual source reference synchronously, before either
   // its own wrapper grant or the receiver control grant can wait.
   const controller=new AbortController();let cancellationTicket=null;const stop=()=>{controller.abort();cancellationTicket?.release();};
   const sourceSignal=descriptor.retirementSignal;signal?.addEventListener('abort',stop,{once:true});sourceSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||sourceSignal.aborted)stop();
   let source=null,location=null,pin=null,ticket=null,transferred=false;
-  let locationDescriptor=readOwnedRecordedDisplayLocation(value,scope),locationValue=locationDescriptor?.value??null;
+  let locationDescriptor=family==='display'?readOwnedRecordedDisplayLocation(value,scope):null,locationValue=locationDescriptor?.value??null;
   let locationPromise=locationDescriptor?.descriptor.acquire({signal:controller.signal})??Promise.resolve(null);locationDescriptor=null;
   let sourcePromise=descriptor.acquire({signal:controller.signal});descriptor=null;
   try{
@@ -46,7 +49,7 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
    if(controller.signal.aborted||!current()||!(source.isCurrent()||source.isPrepared?.()===true))throw abort();
    pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
    const receipt=freeze({publish:()=>publish(receipt),abandon:()=>abandon(receipt)});
-   const record={value,scope,owned:current,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed',locationSource:location,locationValue,locationSlot:location?'unclaimed':null};value=null;source=null;location=null;locationValue=null;pin=null;
+   const record={family,value,scope,owned:current,source,pin,phase:'pending',app:'unclaimed',scene:'unclaimed',locationSource:location,locationValue,locationSlot:location?'unclaimed':null};value=null;source=null;location=null;locationValue=null;pin=null;
    receipts.set(receipt,record);displayReceipts.set(receipt,record);pending.add(receipt);transferred=true;return receipt;
   }finally{
    signal?.removeEventListener('abort',stop);sourceSignal.removeEventListener('abort',stop);cancellationTicket=null;descriptor=null;value=null;
@@ -64,11 +67,13 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
  }
  function publish(receipt){const record=receipts.get(receipt);if(!record||record.phase!=='pending'||!current()||!record.source.isCurrent())return false;record.phase='published';return true;}
  function abandon(receipt,kind){if(kind!==undefined&&kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene cleanup required.');const record=receipts.get(receipt);if(!record)return;if(kind!==undefined){if(record[kind]==='unclaimed')record[kind]=null;drop(receipt,record);return;}record.phase='retired';if(record.locationSlot==='unclaimed')record.locationSlot=null;if(record.app==='unclaimed')record.app=null;if(record.scene==='unclaimed')record.scene=null;drop(receipt,record);}
- function capture(receipt,kind){
+ function capture(receipt,kind){return captureConsumer(receipt,kind,'display');}
+ function captureFamily(receipt,kind){return captureConsumer(receipt,kind,'resume');}
+ function captureConsumer(receipt,kind,family){
   if(kind!=='app'&&kind!=='scene')throw TypeError('Exact App or scene consumer required.');
-  const record=receipts.get(receipt);if(!record||record.phase!=='published'||record[kind]!=='unclaimed'||!current()||!record.source.isCurrent())return null;
+  const record=receipts.get(receipt);if(!record||record.family!==family||record.phase!=='published'||record[kind]!=='unclaimed'||!current()||!record.source.isCurrent())return null;
   let held=record,released=false;
-  const lease=freeze({get value(){return held?.value??null;},get state(){return held?.source?.state??null;},isCurrent:()=>!released&&current()&&held?.source?.isCurrent()===true,release(){if(released)return;released=true;const previous=held;held=null;previous[kind]=null;drop(receipt,previous);}});
+  const lease=freeze({get value(){return held?.value??null;},get state(){return held?.source?.state??null;},get saved(){return held?.source?.saved??null;},get recovered(){return held?.source?.recovered??null;},isCurrent:()=>!released&&current()&&held?.source?.isCurrent()===true,release(){if(released)return;released=true;const previous=held;held=null;previous[kind]=null;drop(receipt,previous);}});
   record[kind]=lease;return lease;
  }
 
@@ -77,8 +82,9 @@ export function createRecordedAppDisplayReceiver({isCurrent}){
   let held=record;const lease=freeze({get value(){return held?.locationValue??null;},get location(){return held?.locationSource?.location??null;},isCurrent:()=>!!held&&current()&&held.locationSource?.isCurrent()===true,release(){if(!held)return;const previous=held;held=null;previous.locationSlot=null;drop(receipt,previous);}});record.locationSlot=lease;return lease;
  }
  function abandonLocation(receipt){const record=receipts.get(receipt);if(record?.locationSlot==='unclaimed'){record.locationSlot=null;drop(receipt,record);}}
- function read(receipt){const record=receipts.get(receipt);return record&&record.phase==='published'&&current()&&record.source?.isCurrent()?record.source.state:null;}
+ function isFamilyCurrent(receipt){const record=receipts.get(receipt);return !!record&&record.family==='resume'&&record.phase==='published'&&current()&&record.source?.isCurrent()===true;}
+ function read(receipt){const record=receipts.get(receipt);return record&&record.family==='display'&&record.phase==='published'&&current()&&record.source?.isCurrent()?record.source.state:null;}
  function subscribe(receipt,listener){const record=receipts.get(receipt);if(!record?.source)return()=>{};const signal=record.source.retirementSignal;signal.addEventListener('abort',listener);return()=>signal.removeEventListener('abort',listener);}
  function retire(){if(retired)return;retired=true;ownerCurrent=null;for(const receipt of [...pending])abandon(receipt);pending.clear();}
- return freeze({acquireRecordedDisplay,capture,captureLocation,abandonLocation,read,subscribe,abandon,retire});
+ return freeze({acquireRecordedDisplay,acquireResumePresentation,capture,captureFamily,isFamilyCurrent,captureLocation,abandonLocation,read,subscribe,abandon,retire});
 }
