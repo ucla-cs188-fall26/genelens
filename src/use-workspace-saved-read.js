@@ -47,7 +47,8 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
       // observation is not a failed saved refresh. Require the ORIGINAL source
       // retirement brand AND actual head/session supersession; ordinary aborts,
       // network failures, deadlines and resource refusals retain their retry UI.
-      if(isWorkspaceSourceRetirement(error)&&(readIdentity(workRef.current)!==token.sourceIdentity||!Object.is(readRevision(workRef.current),token.sourceRevision)||readIdentity(authIdentity?.current)!==token.sessionIdentity)){
+      // A change to current A cannot satisfy an explicit destination B read.
+      if(options.workspaceId===options.ownerWorkspaceId&&isWorkspaceSourceRetirement(error)&&(readIdentity(workRef.current)!==token.sourceIdentity||!Object.is(readRevision(workRef.current),token.sourceRevision)||readIdentity(authIdentity?.current)!==token.sessionIdentity)){
         if(owner.current.request===token){owner.current.request=null;owner.current.issue=null;setStatus(null);}
         return {status:'obsolete'};
       }

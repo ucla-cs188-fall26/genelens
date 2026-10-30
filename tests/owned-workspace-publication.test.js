@@ -210,6 +210,22 @@ test('actual publication retirement without head or session supersession remains
  }finally{block=false;pause.resolve();await pending?.catch(()=>{});if(cap)f.owner.finishRead(cap);globalThis.fetch=original;f.cleanup();assert.deepEqual(f.governor.diagnostics().used,zero);}
 });
 
+test('a genuine B-read retirement after newer A head preserves explicit B destination and its exact retry',async()=>{
+ const pause=deferred();let block=false,entered=false,activeOwner,replacement;
+ const f=fixture({retainTransportBytes:true,workQuantum:8,schedule:()=>{if(block){entered=true;return pause.promise;}return Promise.resolve();}}),original=globalThis.fetch,statuses=[],reads=[];activeOwner=f.owner;
+ const publicationOwner={beginRead:options=>activeOwner.beginRead(options),finishRead:cap=>activeOwner.finishRead(cap)},owner={current:{alive:true}};
+ const adopt=value=>{const token=activeOwner.prepareAccept(value);assert.ok(token);if(f.workRef.current?.id!==value.id)f.loadRef.current++;f.workRef.current=value;assert.equal(token.commit(),true);};
+ const reader=createSavedWorkspaceReader({owner,workRef:f.workRef,statusIdentity:f.statusRef,authIdentity:f.authRef,loadGeneration:f.loadRef,readAccept:()=>adopt,setStatus:value=>statuses.push(value),publicationOwner});let cap,pending;
+ try{
+  const raw=makeWorkspace();globalThis.fetch=async url=>{reads.push(String(url));return response(raw);};cap=await f.begin();const first=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(first);f.owner.finishRead(cap);cap=null;
+  block=true;globalThis.fetch=async url=>{reads.push(String(url));return response(makeWorkspace('B'));};pending=reader.readSavedWorkspace({workspaceId:'B',ownerWorkspaceId:'A',userId:'u',generation:1,reason:'workspace-choice',apply:adopt});for(let n=0;n<200&&!entered;n++)await tick();assert.equal(entered,true,'actual B native enumeration yielded');
+  block=false;const newer=makeWorkspace('A',3);globalThis.fetch=async url=>{reads.push(String(url));return response(newer);};cap=await f.begin();const latest=await api('/workspaces/A',undefined,{workspacePublication:cap});f.accept(latest);f.owner.finishRead(cap);cap=null;f.owner.retire();pause.resolve();
+  const outcome=await pending;pending=null;assert.equal(outcome.status,'unavailable');assert.equal(outcome.error?.name,'AbortError');assert.equal(f.workRef.current,latest);assert.equal(owner.current.issue.workspaceId,'B');assert.equal(statuses.at(-1).status,'unavailable');assert.equal(reads.filter(url=>url.endsWith('/B')).length,1,'no automatic retry');
+  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected');replacement=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef:f.authRef,statusRef:f.statusRef,workRef:f.workRef,loadRef:f.loadRef,governor:f.governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()});activeOwner=replacement;
+  globalThis.fetch=async url=>{reads.push(String(url));return response(makeWorkspace('B',4));};assert.equal((await reader.retrySavedWorkspace()).status,'available');assert.equal(f.workRef.current.id,'B');assert.equal(reads.filter(url=>url.endsWith('/B')).length,2);assert.equal(statuses.at(-1),null);
+ }finally{block=false;pause.resolve();await pending?.catch(()=>{});if(cap)f.owner.finishRead(cap);replacement?.retire();globalThis.fetch=original;f.cleanup();assert.deepEqual(f.governor.diagnostics().used,zero);}
+});
+
 test('a reviewed acceptance token cannot resurrect an unaccepted closed native response',async()=>{
  const f=fixture(),original=globalThis.fetch;let cap;
  try{
