@@ -1,0 +1,31 @@
+V5 recorded inspection and display-state integration, 2026-10-30
+
+Integrated source packets 58cb552f, b131d0d6, 9f0f6ffc, fc0fb737 and
+1393879c onto f7c21582. The optional original-panel routes use typed inspection
+capabilities, preserve the previous inspection during waiting/refusal, and isolate
+pending cancellation and committed cleanup across coordinator replacement.
+Required-but-unavailable capability blocks legacy fallback. Historical state and
+persisted canonical browse projections have distinct, opaque display purposes;
+historical replay is never promoted to current reference or canonical DNA.
+
+Root verification: ten explicit test files, 183 passed, zero failed/skipped/
+cancelled, 5124.7409 ms. Files: recorded-inspection-publisher,
+recorded-inspection-publication-store, recorded-display-state,
+recorded-live-derivatives, recorded-run-derivatives,
+optimizer-recorded-inspection-draft-mounted,
+research-recorded-inspection-draft-mounted,
+recorded-inspection-retained-controls-mounted,
+recorded-inspection-historical-identity-mounted and
+recorded-inspection-command-intent-mounted (all tests/*.test.js).
+Raw log: D:/BioLens-Verification-Archive/audits/
+v5-recorded-integration-root-20261030-b.txt.
+Fresh production Vite build passed in 30.01 seconds. Raw build log shares the
+same audit directory: v5-recorded-integration-build-20261030-b.txt.
+
+No App.jsx or GenomeScene.jsx changes relative to f7c21582. Restored Studio /
+Immersive presentation, local custom search and automatic motif scanning remain.
+This is not full V5 acceptance or production activation of the new capability.
+Outstanding: actual skipped-render cleanup acknowledgment, App/scene consumers,
+navigation/preview/resume source ownership, full export lifetime integration,
+classifier cold/full deadline, device/accessibility/human acceptance and final
+original-spec requirement audit. The objective remains active.
