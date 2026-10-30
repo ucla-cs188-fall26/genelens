@@ -1,0 +1,41 @@
+V5.138 visible Inspector provenance repair - source/mounted qualification
+2026-10-30
+
+Source: 6aaefbab, direct parent 9cd8f73f.
+Original V5 requirements and all 26 families/18 modes/AC01-25 remain unchanged.
+Classic Studio/Immersive composition, scientific algorithms and geometry unchanged.
+
+The selected object without details previously offered no Source feature details
+navigator; a selected object with details also omitted its separate provenance.
+Corrected original-component mounted cases: 0 PASS / 2 FAIL, 872.0112 ms,
+assertion 'original provenance must be reachable'. Initial fixture attempt omitted
+required user.name and threw before this assertion; it is not defect evidence.
+
+The repair uses the exact selected object when details is absent and the exact
+provenance subtree in a separate collapsed navigator when details exists.
+Existing details and aggregation-originals navigation remain separate and intact.
+No merged DTO, recursive serialization, reconstructed provenance or scientific
+result is introduced. New isSelectionCurrent requires exact selected identity,
+selection-intent lifetime, current outer owner, history and actual workspace source
+receipt, including final checks after potentially reentrant readers. The existing
+array-only original-record guard is unchanged.
+
+Actual four-file mounted cohort: 42 PASS / 0 FAIL, 894.1474 ms:
+ tests/workspace-original-metadata-mounted.test.js
+ tests/original-records-scope-mounted.test.js
+ tests/original-metadata-focus-mounted.test.js
+ tests/original-metadata-primitive-preview-mounted.test.js
+Original traversal/chunks/getter avoidance/focus behavior and retained callbacks
+remain covered. Source/mounted proof is not native focus, CSS or accessibility proof.
+
+Browser verification of the original omission case remains pending. V5.138 must
+not be labelled fully closed from this mounted result. R01 independent physical
+selected/output backing lifetime and metadata-key inventory admission remain OPEN.
+This bounded legacy presentation repair grants no native source identity or lease.
+
+Separate unactivated Automatic adapter issue remains OPEN: clearCohorts can create
+an entryless clear receipt per enqueue before commit/unmount. Fixed output slots
+do not establish admission/boundedness of arbitrarily many such metadata cells.
+Any correction must preserve exact queue ordering and forbid an older clear ACK
+from releasing a future queued/presented consumer. This does not block the visible
+Inspector repair and is not claimed repaired by it.
