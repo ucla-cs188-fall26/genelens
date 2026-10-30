@@ -1,6 +1,6 @@
 BioLens V5.152 additive followthrough: accepted private presentation context
 Date: 2026-10-30
-Status: bounded source implementation and actual-controller proof; native journey PENDING
+Status: bounded source/actual-controller and both-layout workspace-switch native proof PASS
 
 Authority
 Keep original26 families,18 Design modes,AC02-25 and all applicable source,
@@ -66,3 +66,30 @@ Full1748152 PASS122148.1109 ms predates this transport change, so it does not ac
 the new branch. Source/bootstrap admission debt, exact held aliases and renderer
 cleanup, resume producer and all original physical/device/AT/human gates remain
 OPEN where not independently evidenced. Classic layout and all commands remain.
+
+Terminal native workspace-switch followup
+Independently parsed report.json and personally inspected BOTH workspace-B PNGs
+in D:/BioLens-Verification-Archive/audits/v5-private-position-and-tissue-native-20261030-a.
+Combined four PASS12508.587 ms,0 skipped/unexpected/flaky: two actual private
+workspace-switch cases plus two original recorded-tissue regression cases. Build
+62357 completed28.22 s; proof includes integrated original transport/Main setter.
+
+e2e/v5-workspace-private-position-switch.spec.js creates real API workspacesA/B,
+seeds onlyA's original local resume with privateA view/range40..46/selection, and
+uses visible Workspace controls / Select workspace to load actualB through GET.
+A readonly passthrough Storage observer records ALLB resume-position writes,
+bounded32 entries with positive nonzero count and explicit overflow denial.
+Every write has noA-private view, range0..1, selectednull andB's actual contig.
+Both layouts pass. Original scientific sequence/reference/revision/annotations/
+tracks/analyses/research are unchanged; only ordinary view events may follow;
+zero scientific jobs/ledger runs/page errors. The tissue pair is regression
+evidence, not additional actor-context cases. Actual PNGs preserve classic direct
+Studio/Immersive controls and3D; they also reveal a separate tiny top Search
+location-label clipping candidate, not repaired or accepted by this proof.
+
+This satisfies the specific actual same-actorA-toB writer boundary journey.
+Same-ID actor/session browser replacement, generic refused-accept atomicity and
+physical alias/resource/resume-producer cleanup remain independently OPEN. No
+new integrated full-suite result is inferred from this four-case native receipt;
+full174 predates the transport change. Historical source/full/native records
+remain intact and original26/18/applicable acceptance gates remain required.
