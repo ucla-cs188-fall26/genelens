@@ -1,0 +1,11 @@
+Original default full168, frozen986ffc97, 2026-10-30
+
+Unfiltered original launcher/node --test tests/*.test.js, exact workspace .venv Python, runtime override absent, all four singular diagnostics0. Terminal40087 exit1 signalnull environmentRestoredtrue.8083total,8081passed,2failed,0cancelled/skipped/todo,116126.8224ms. No filter/retry/concurrency/deadline/threshold/prewarm changes.
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-eighth-integration-default-20261030-a/{test.log,result.json}
+SHA25615562b1cf4252e00ceeadd3db8eb9c55c6fb89d10cf997eed81b187c4f2cd9a0.
+
+One composed DOM-count fixture rejects its pinned automatic-presentation blob after reviewed weak origin bookkeeping. Root reviewed projection/output/order and updated only that pin to499642526364c553d5d99f361458d4672e378648 plus explicit metadata-funding limitation; original count oracle1PASS247.3087ms.
+
+The other failure is a REAL regression: original prewarmed-publisher capacity test needs a newer native head to advance while a saved derivative waits. Optional transcript-lineage comparison now requests extra capacity and waits behind that derivative, causing the unchanged original saved-read20s deadline to expire. This must be fixed in production by letting authoritative native reads advance without optional reuse when comparison admission cannot proceed; do not change the test's blocker/capacity/deadline. Assigned to the source agent; not repaired at this receipt.
+
+Actual native status/transcript portalD remains separately RED:0PASS2FAIL245074.693ms, original120s cases. Expanded transcript summary can be occluded by the saved-error card and sibling viewport controls. Root inspected actual PNG; .scene isolation means child z-index alone cannot cross its sibling toolbar. Parent-host positioning/layering correction is in progress. This full run and the reviewed pin do not override native failures, physical producer-allocation debt, or full V5 acceptance.
