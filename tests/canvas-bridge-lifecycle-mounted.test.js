@@ -143,7 +143,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Existing Canvas key, registration, camera and loss/retry callbacks unchanged.
 // Reviewed opaque direct-value navigation state, sealed typed queue handoff and
 // existing scene-ref prop for the transcript portal. Canvas subtree unchanged.
-for(const [source,pin]of[[sceneSource,'dd997ff6c9eb25f8d58a36639f95b69aad3cda65'],[appSource,'87c72c710665a1dbb8b875893132e4d5f5d2bc3d'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed saved-read status existing scene-ref prop only; early no-scene retry
+// remains unchanged, as do the original Canvas and registration callbacks.
+for(const [source,pin]of[[sceneSource,'dd997ff6c9eb25f8d58a36639f95b69aad3cda65'],[appSource,'55f8598bfd8ee11a34468153b491e118f17a2744'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

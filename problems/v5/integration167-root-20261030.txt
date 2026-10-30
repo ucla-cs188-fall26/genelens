@@ -1,0 +1,8 @@
+Original default full167, frozen ab853a0d, 2026-10-30
+
+Original unfiltered launcher/node --test tests/*.test.js, exact workspace .venv Python, runtime override absent, all four singular diagnostics0. Terminal47115 exit0 signalnull environmentRestoredtrue.8055 passed,0failed/cancelled/skipped/todo,114983.1177ms. No filter/retry/concurrency/deadline/threshold/prewarm changes. Corrected original module-syntax fixtures and reviewed App pin pass in the full run; historical166 remains failed.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-seventh-integration-default-20261030-a/{test.log,result.json}
+test.log SHA256 f413c13e54ddcb1d3412ed2538cc6f153a903f7ec040e4f901508157a389f543.
+
+This is the current broad unit gate for ab853a0d, not acceptance for subsequent saved-status portal/source changes. Actual held-pan/source gaps and status-induced Canvas geometry failures remain separately open. It does not certify full V5 families/modes/AC/device/human/resource/performance requirements.
