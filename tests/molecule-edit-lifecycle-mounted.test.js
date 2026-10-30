@@ -48,7 +48,7 @@ const pins={
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.
- '../shared/model.js':'8a460c98e944a774db09865e85b414292865baf2',
+ '../shared/model.js':'6ba1a7e727d1bb0a6a7e2af02af239ca3dcb29dd',
  // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
  // Reviewed actual registry/provider+stable DOM capture; geometry fixture/effect anchors and all lifecycle assertions retained.
  './static-scene-caption-mounted.test.js':'7da432ae4d6025520f39d34fa5a8ec1dd69d272c',

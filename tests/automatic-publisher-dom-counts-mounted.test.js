@@ -12,7 +12,7 @@ import {useAutomaticDOMGate} from '../src/use-automatic-dom-gate.js';
 
 // Source-pinned composed count oracle, not a transport/latency/GPU proof.
 for(const [path,expected] of Object.entries({
- '../shared/automatic-presentation.js':'2c4d5606ff5ea246ef89f49c4a7728d3e4e8fb91',
+ '../shared/automatic-presentation.js':'2bb64eb69119fbb10bb9d3996dbb3df96f648496',
  '../shared/automatic-projection-reader.js':'d427ff90eb1912a907a7364a8aafc10a62c22efc',
  '../shared/automatic-scene-gate.js':'e9bb95a83a621f58b8939fffd4a0c958f90df317',
  '../src/use-automatic-dom-gate.js':'55a99a39a79f5c2801abfbe97345ebd82bf25dc9',

@@ -1,0 +1,33 @@
+Full156 default-settings integration, 2026-10-30
+
+Frozen a9ff1bdc. Original unfiltered node --test tests/*.test.js through the
+unchanged explicit-.venv-Python launcher. Classifier runtime absent; classifier
+stage/import and startup diagnostic/preload flags0. No filter, retry, prewarm,
+deadline, concurrency or threshold change. User-owned dirty v4 helpers preserved.
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-sixth-integration-default-20261030-a/{test.log,result.json}.
+Terminal exit1,signalnull,passed=false,environmentRestored=true.
+7851PASS3FAIL/7854;0skip/cancel/todo;106325.3704ms.
+Log SHA2568a46a274d12a8c201c66d8507909c40d0ae544b5160ea4eff929ab779ada175e.
+
+All three failures were explicit source-review identity guards before behavior
+cases ran, not test timeouts: automatic-publisher-dom-counts-mounted pins shared
+automatic-presentation; fasta-staging-inventory-mounted pins shared import-format;
+molecule-edit-lifecycle-mounted pins shared model. Root inspected each original
+fixture and exact production diff before updating only the three hashes:
+2c4d5606->2bb64eb6: optional prepared-result callback inside original eligibility
+and merge position, undefined legacy adapter preserved, publisher body unchanged.
+b24220f7->8b878204: project browse validation receives actual persisted state;
+original FASTA parser and inventory code unchanged.
+8a460c98->6ba1a7e7: browse reducer passes its actual working state; original edit
+reducer, molecule geometry and lifecycle calculations unchanged.
+
+node --test tests/automatic-publisher-dom-counts-mounted.test.js tests/fasta-staging-inventory-mounted.test.js tests/molecule-edit-lifecycle-mounted.test.js
+6PASS0FAIL/skipped/cancelled/todo,872.9113ms. Every original behavior assertion
+retained. Failed full156 remains failed; this scoped followup is not a new full
+pass. A later coherent freeze still requires its own full verification.
+
+Actual custom literal navigation additionally passed both original browser cases
+on fresh normal10400c98 build40.59s:2PASS10163.852ms. Root inspected both fresh
+GREEN PNGs; V5.135 is integrated. No current Main hook activation, typed session
+resume integration, or complete V5 acceptance is inferred from these results.
