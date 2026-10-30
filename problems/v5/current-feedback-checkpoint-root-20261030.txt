@@ -1,0 +1,18 @@
+Current classic feedback checkpoint, 2026-10-30
+
+Full169 at versioned source4e1011d7:8086PASS0FAIL124886.0914ms; receipt integration169-root-20261030.txt retains exact default launcher/Python/diagnostics/log hash. Subsequent production changes are the scoped crowded expanded-Transcript error-toast placement only; ordinary layouts and JavaScript scientific behavior retain that unit evidence, not a new full-suite-after-CSS claim.
+
+Fresh build at efb5d486 passed32.82s and original eight focused UI browser cases I passed18339.319ms (terminal82224exit0): both classic layouts with original Canvas, actual automatic Worker motifs, source removal/restoration, and persistent native-read failures+real Retry. Continuous-pan marker cases were explicitly excluded because their genuine source-preparation failure is already known and remains open; this is NOT all10 or full-product acceptance.
+I evidence D:/BioLens-Verification-Archive/audits/v5-current-source-feedback-and-classic-native-20261030-i/{report.json,artifacts}.
+
+Actual screenshot review found a readable-control defect beyond click success. J's first hit-stack oracle passed2 but omitted pointer-inert visible toast bodies; its green result is insufficient visual evidence. Corrected synchronous pointer-events-only probe restores exact inline/computed values and unchanged rectangles, never yields a frame or changes paint/layout. K0PASS2FAIL5850.625ms proves14of17 Transcript heading glyphs covered. First bottom28 CSS clears that heading (L2PASS7353.64ms) but root PNG review found View information text covered; stronger original control guard M0PASS2FAIL confirms it. No threshold or original control assertion was removed.
+
+Final scoped bottom4 placement at69e4069b, fresh build29.40s. Strong N2PASS7559.557ms: both Transcript and View information have17positive actual glyphs and0covered. Genuine error fully visible at{x60,y595.21875,width220,height52.78125}, opacity1; actual Dismiss works WHILE Transcript stays expanded; separate full saved-read error/Retry remains until real200 recovery. All sampled Canvas x/y/width/height deltas0:Studio33frames(24error),Immersive28(21error); same connected Canvas, no overflow or DNA/reference/tracks/annotation mutation. Root personally inspected BOTH N PNGs. The notice temporarily covers part of the color legend; no all-label/size/device/AT guarantee is claimed.
+N evidence D:/BioLens-Verification-Archive/audits/v5-notice-and-both-controls-native-20261030-n/{report.json,artifacts}.
+
+V5.142 and V5.143 retain actual failures, user classic-composition override, bounded passes and remaining work. Original26families/18modes,AC02-25 and applicable source/scientific/resource/loading/performance/device/human requirements remain. Continuous-pan known-span retention, raw App/Scene cleanup/geometry activation, original producer metadata funding and remaining release gates stay OPEN. Review agents remain active; this checkpoint does not complete or pause the goal.
+
+Worktree source qualification: the three pre-existing user-modified tooling files remained untouched/uncommitted throughout these runs. Versioned HEAD references above identify code changes alongside that baseline, not a pristine checkout assertion. Post-run SHA256:
+problems/v4/committed-tree-inventory.ps1 c9eff0ca04eb9f3376c7bd1908778734bf62d897f3cbc866af61b70a5d293c0d
+problems/v4/private-socket-server-bootstrap.js c45d6c6e917f2f83a2a5de81c3d9db7f62d335fee38738d98eb950ceaa439efc
+problems/v4/private-socket-stop-protocol.js a57df5b7b011326ad0ac261d74a97c4c77bd89ccb7163f47d12aa2b0abf85b5c
