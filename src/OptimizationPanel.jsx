@@ -63,6 +63,9 @@ import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {vcfSourceWork} from './vcf-source-worker.js';
 import MotifAnnotationBatch from './MotifAnnotationBatch.jsx';
+function readableLikelihoodRows(scores){
+  return Array.isArray(scores)&&scores.every(row=>row!==null&&typeof row==='object'&&!Array.isArray(row)&&(typeof row.population==='string'||typeof row.population==='number'&&Number.isFinite(row.population)));
+}
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -629,7 +632,8 @@ export default function OptimizationPanel({
               )}
               {result.classification&&<section aria-label="Genetic ancestry classifier result"><h3>{result.classification==='UNKNOWN'?'Unknown / insufficient compatible evidence':`Reference group: ${result.classification}`}</h3>{Number.isFinite(result.classifierConfidence)&&<p>Assigned-class confidence: {result.classifierConfidence.toFixed(4)} (not an ancestry percentage).</p>}<p>{result.reason||result.interpretation}</p>{result.qc&&<p>{result.qc.matchedMarkers} / {result.qc.totalMarkers} complete marker calls. {result.qc.policy}</p>}<small>Model {result.model?.id} v{result.model?.version} · {result.model?.artifactSha256}</small></section>}
               {recordedQualityReview&&<details><summary>Recorded classifier genotype quality review</summary><p>{recordedQualityReview.sampleRecordCount} original sample records; {recordedQualityReview.excludedRecordCount} excluded.</p><ul>{recordedQualityReview.exclusionSummary.map((item,index)=><li key={index}>{item.reason}: {item.count}</li>)}</ul>{recordedQualityReview.exclusionSummaryTruncated&&<p>Additional reason categories are represented by the full exclusion digest.</p>}<ul>{recordedQualityReview.exclusionPreview.map((item,index)=><li key={index}>{item.id??'unidentified record'}: {item.reason}</li>)}</ul><small>Full exclusions SHA256 {recordedQualityReview.exclusionsSha256} · Source records SHA256 {recordedQualityReview.sourceRecordsSha256}</small></details>}
-              {result.scores?.map((s) => (
+              {result.scores!==undefined&&!readableLikelihoodRows(result.scores)&&<p role="status">Recorded relative-likelihood preview unavailable. Inspect the full result or export the original record.</p>}
+              {readableLikelihoodRows(result.scores)&&result.scores.map((s) => (
                 <div className="ancestry-row" key={s.population}>
                   <span>{s.population}</span>
                   <strong>
