@@ -164,3 +164,22 @@ pose alone do not establish complete pan/scientific-source correctness. No full
 ten-case pass, overall V5 completion, all roles/AT/human/physical ownership or old
 minimal AC01 visual-budget acceptance is claimed. All original26/18,AC02-25 and
 applicable functional/science/source/resource/performance gates remain intact.
+
+Actual H persistent-error per-frame viewport completion
+v5-persistent-read-error-all-frames-native-20261030-h/report.json:
+2PASS10088.842ms,0skip/unexpected/flaky. This extends G's before/after proof;
+it does not retroactively turn G into a frame trace. Studio recorded27 frames,
+18 with genuine error present; Immersive recorded24 frames,17 with error.
+For EVERY sampled original Canvas, maximum x,y,width,height delta was0px,
+Canvas remained connected, and overflow was false. Both actual event/full-head
+controlled503 failures and subsequent explicit real-server200 Retry retain the
+original interactions, census contracts, deadlines and.5px geometry gate.
+
+This establishes the bounded status-phase geometry result alongside E's separate
+report disappearance/restoration trace. It does not establish every possible
+frame between samples, every viewport, focus/AT behavior, natural outage recovery
+or scientific ownership. The E held-pan marker/source failures remain OPEN.
+The observed toast/Transcript text overlap also remains OPEN pending actual
+TextRange and paint-order proof. Preserve all original26families,18modes,
+AC02-25 and applicable functional/science/source/resource/performance gates;
+the explicit classic Studio/Immersive visual-composition override remains.
