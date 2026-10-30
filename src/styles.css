@@ -2315,3 +2315,9 @@ body { overflow: hidden; }
 .ancestry-input-review dl { display: grid; gap: 8px; }
 .ancestry-input-review dt { font-weight: 600; }
 .ancestry-input-review dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+/* Keep the recorded simulation action distinct from its read timeline label. */
+.optimization section[aria-label="Synthetic nanopore timeline"] > button {
+  margin-inline-end:8px;
+  margin-block-end:4px;
+}
