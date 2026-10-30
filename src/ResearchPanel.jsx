@@ -341,7 +341,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
                 onChange={event=>{if(!ownsDispatch()||workspaceFieldStore.value(inspectionEntry))return;onInputIntent?.();return importJson(event);}}
               />
             </label>
-            <button onClick={() => download(kind + "-input.json", input)}>
+            <button disabled={recordedDownloads.waiting} onClick={() => {if(!ownsDispatch())return;if(ownedInspectionRequired&&currentInspection)return recordedDownloads.exportRecorded(currentInspection,recordedInspection,'input',kind+'-input.json');if(ownedInspectionRequired&&!readOnly)return recordedDownloads.exportEditable({workspaceId,panel:'research',kind:draftKind,receipt:workspaceFieldStore.receipt(candidateInputEntry),publisher:recordedInspection,isInputCurrent:()=>!workspaceFieldStore.value(inspectionEntry)});download(kind + "-input.json", input);}}>
               Export input
             </button>
           </div>
