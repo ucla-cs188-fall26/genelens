@@ -1,0 +1,11 @@
+Owned original resume recovery - 2026-10-30
+Worktree D:/BioLens-Verification-Archive/worktrees/v5-owned-resume-recovery-20261030
+Basef959d7b1efbb37cd772e1f90ba998ff63d26e4f6; sourcee0a49b43.
+Actual frozen predecessor module with seven new cases:0PASS7FAIL1463.9122ms, expected recovery export absent. Candidate source restored byte-exact after observation. Initial tests authored before production recovery addition; predecessor execution delayed until UI native C lease released. No fake inference/imports or deadline edits.
+Candidate7PASS288.2446ms.
+Related source command: node --test tests/owned-resume-recovery.test.js tests/recorded-display-state.test.js tests/resume-target.test.js tests/resume-annotation-identity.test.js tests/reference-record-resume.test.js tests/session-resume.test.js
+48PASS0FAIL0SKIP0CANCEL0TODO765.6339ms.
+
+Original recoverResumeTarget output full deep equality for resolved positions/selected unknown fields and unresolved original prior context; actual native workspace and actual scope/key/rawtext acquisition; original clone spy sees admitted transient funding before replay/clone; full exact typed bundle borrow physical through rootrelease+owner/governordispose then clears every body getter/refunds zero; invalid/missing/falsy saved data remain original no-recovery behavior. Original existing helper tests unchanged.
+
+No actual useWorkspaceResume/App wiring, writer serializer admission, browser/storage/user private-data access, native rendered UI, hard CPU/performance/heap/GC/GPU certificate or final V5 completion. Proposal127 explicitly qualifies logical8x/12x bound and remaining exact React/field-origin/capacity tasks. No active subprocess left.
