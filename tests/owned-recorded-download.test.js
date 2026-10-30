@@ -26,7 +26,7 @@ async function fixture(run,{research=false}={}){
 }
 function link(){
  const events=[],attributes=new Map();let fail=false;
- const anchor={tagName:'A',click(){events.push('request');},removeAttribute(name){events.push('clear:'+name);attributes.delete(name);},remove(){events.push('remove');if(fail)throw Error('actual consumer cleanup failed');},set href(value){attributes.set('href',value);},get href(){return attributes.get('href');}};
+ const anchor={tagName:'A',click(){events.push('request');},removeAttribute(name){events.push('clear:'+name);attributes.delete(name);},remove(){events.push('remove');if(fail)throw Error('actual consumer cleanup failed');},set href(value){attributes.set('href',value);},get href(){return attributes.get('href');},set download(value){attributes.set('download',value);},get download(){return attributes.get('download');}};
  return {anchor,events,get fail(){return fail;},set fail(value){fail=value;}};
 }
 
@@ -34,10 +34,10 @@ for(const artifact of ['input','solution','research'])test('recorded '+artifact+
  const baseline={...f.governor.diagnostics().used},name=artifact==='research'?'metabolic-result.json':artifact==='input'?'original-input.json':'biolens-motif.json',expected=artifact==='input'?f.session.value.input:JSON.stringify(artifact==='solution'?{kind:f.row.manifest.module,input:f.row.input,result:f.row.result,manifest:f.row.manifest}:{manifest:f.row.manifest,input:f.row.input,result:f.row.result},null,2);
  const download=await prepareOwnedRecordedDownload(f.session.value,{scope:f.scope,artifact,name,isCurrent:()=>true}),consumer=link();
  try{
-  assert.ok(f.governor.diagnostics().used.retainedBytes>baseline.retainedBytes);assert.equal(download.mount(consumer.anchor),true);assert.equal(consumer.anchor.download,name);
+  assert.ok(f.governor.diagnostics().used.retainedBytes>baseline.retainedBytes);assert.equal(download.mount(consumer.anchor),true);assert.equal(download.mount(consumer.anchor),true,'the same actual link may be registered again without another request');assert.throws(()=>download.mount(link().anchor),/already mounted/);assert.equal(consumer.anchor.download,name);
   assert.equal(await (await fetch(consumer.anchor.href)).text(),expected);assert.equal(download.request(),true);assert.equal(download.request(),false,'one prepared consumer makes only its original request');
   assert.ok(f.governor.diagnostics().used.retainedBytes>baseline.retainedBytes,'request alone cannot refund the download');
-  download.release();assert.equal(consumer.anchor.href,undefined);assert.deepEqual(consumer.events,['request','clear:href','remove']);assert.deepEqual(f.governor.diagnostics().used,baseline);assert.equal(download.isCurrent(),false);
+  download.release();assert.equal(consumer.anchor.href,undefined);assert.equal(consumer.anchor.download,undefined,'detaching a link cannot retain its funded filename');assert.deepEqual(consumer.events,['request','clear:href','clear:download','remove']);assert.deepEqual(f.governor.diagnostics().used,baseline);assert.equal(download.isCurrent(),false);
  }finally{download.release();}
 },{research:artifact==='research'}));
 
