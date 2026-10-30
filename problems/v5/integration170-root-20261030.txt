@@ -1,0 +1,32 @@
+Default full integration170, 2026-10-30
+
+Versioned source6c0c746c plus unchanged pre-existing dirty tooling baseline.
+Original unfiltered node --test tests/*.test.js, launched through original
+problems/v4/run-unit-verification.mjs with explicit repository and exact
+C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe, all four diagnostic
+flags0 and no runtime override. Handle66300 terminalexit1, signalnull,
+environmentRestoredtrue. 8117tests:8115PASS2FAIL, zero skipped/cancelled/todo,
+122441.8209ms. This campaign is failed, not replaced by focused green results.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-seventieth-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256 b5af6d767308e6377e55ea7066c556c93759085d4a4940a5ea6df5bc780b7588.
+
+Failure1: molecule-edit-lifecycle-mounted source pin still referenced original
+SceneMolecularRenderers3e4b1f1c, current570317a2. Root reviewed the complete diff:
+only GeneStructure source-span descriptors, gates, label wrapper and imported
+helpers; original Molecule/BasePairs edit geometry/effect bodies unchanged.
+bf543e2d updates that pin with review explanation. Original mounted case passes
+1test1151.7412ms. This is source-review correction, not a changed runtime or
+relaxed geometry/lifecycle assertion.
+
+Failure2: actual GeneStructure palette fixture final zero assertion observed
+41772 retainedBytes/895rowSlots. Its Capture directly calls GeneStructure and
+stores JSX while omitting the production outer Canvas span consumer/ACK hook.
+Independent review is in progress to distinguish incomplete fixture cleanup
+from an application lifetime defect. Do not weaken the zero-resource assertion
+or infer release from permission loss. Any correction requires actual alias
+cleanup and the original real consumer acknowledgement before claiming zero.
+
+Current native held-pan C2PASS and B's four saved-fraction cases remain their
+own scoped evidence; neither makes this full run green. V5.146/147 preserve
+classic composition, original26families/18modes/AC02-25 and remaining gates.
