@@ -79,3 +79,19 @@ test('repeating an authentic retired display refuses rather than looping or fall
   await assert.rejects(publisher.prepareSaved(f.work.state.analyses[0],f.work,{owner:Object.freeze({}),isCurrent:()=>true}),{name:'UnpreparableInputError'});assert.equal(reads,2);assert.equal(store.recordedSelection(),selection);assert.deepEqual(f.governor.diagnostics().used,before);
  }finally{publisher?.release();display?.release();f.close();}
 });
+
+test('latest private completion survives a genuine Main cache read retired before it can return a display token',async()=>{
+ const {prepareOwnedRecordedDisplayCache,isOwnedRecordedDisplayReadRetirement}=await import('../src/owned-recorded-display-cache.js');const f=await fixture();let publisher,cache,old,completed,staged,accept,advance=false,reads=0,retirements=0;const actor=new AbortController();let frame={key:Symbol('original'),workspace:f.work,historyIndex:null};
+ try{
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization',readDisplay:options=>{
+   reads++;const reading=cache.read(options).catch(error=>{if(isOwnedRecordedDisplayReadRetirement(error,publisher.scope))retirements++;throw error;});
+   if(advance){advance=false;f.workRef.current=staged;assert.equal(accept.commit(),true);frame={key:Symbol('own native ACK'),workspace:f.work,historyIndex:null};}return reading;
+  }});
+  cache=await prepareOwnedRecordedDisplayCache({publisher,readFrame:()=>frame,signal:actor.signal});const row=f.work.state.analyses[0],entry=store.acquire('A','optimization','recordInspection',null,{persist:false}),pending=await publisher.prepareSaved(row,f.work,{owner:Object.freeze({}),isCurrent:()=>true});old=pending.commit(entry,store.receipt(entry));const panel=store.value(entry);cache.acknowledge(frame.key);f.seedPrivate();
+  const input={sequence:f.work.state.sequence,pattern:'GG'},result={pattern:'GG',hits:[{start:4,end:6,strand:'+',sequence:'GG'}]},manifest=finishAnalysisRun(await createAnalysisRun({module:'motif',input,state:f.work.state,workspaceId:'A'}),'completed',{output:result});for(const [field,value]of [['runManifest',manifest],['result',result],['resultInput',input]])store.set(store.acquire('A','optimization:tool:motif',field,value),value);
+  const event={id:'staged-own-ack',revision:3,type:'analysis',userId:'u',payload:{kind:'motif',input,result,manifest}},next={...f.raw,revision:3,events:[...f.raw.events,event]};next.state=next.events.reduce(applyAction,next.initial);globalThis.fetch=async()=>response(next);staged=await f.publication.read('/workspaces/A',{isCurrent:()=>true});accept=f.publication.prepareAccept(staged);
+  frame={key:Symbol('before own ACK'),workspace:f.work,historyIndex:null};const raw=store.inspectDeclaredField('A','optimization:tool:motif','input').value,errors=[],intent=Symbol('same completed input'),inspect=createOwnedPrivateAppInspection({publisher,owner:Object.freeze({}),readIntent:()=>intent,isCurrent:()=>true,onError:error=>errors.push(error)});advance=true;
+  assert.equal(await inspect(manifest,result),true);assert.equal(retirements,1,'the real cache rejected before exposing a stale token');assert.equal(reads,3);assert.deepEqual(store.recordedSelection().value.result,result);assert.equal(store.value(entry),panel);assert.equal(store.inspectDeclaredField('A','optimization:tool:motif','input').value,raw);assert.deepEqual(errors,[]);
+  completed=readOwnedRecordedInspectionRenderers(store.recordedSelection().value);store.releaseTransient(entry,panel);store.releaseRecordedSelection(store.recordedSelection());
+ }finally{const latest=readOwnedRecordedInspectionRenderers(store.recordedSelection()?.value);store.releaseRecordedSelection(store.recordedSelection());for(const value of [old,completed,latest]){value?.panelRenderer?.release();value?.appRenderer?.release();value?.sceneRenderer?.release();}cache?.release();actor.abort();publisher?.release();f.close();}
+});
