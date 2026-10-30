@@ -4,9 +4,9 @@ import {browsingState} from '../shared/browsing.js';
 import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
 import {retireDocumentOpenRead} from './document-open-read.js';
 import {workspacePublicationScope,readOwnedWorkspaceNavigationSource} from './owned-workspace-publication.js';
-import {prepareOwnedNavigationDisplayIntent} from './owned-navigation-display-intent.js';
+import {prepareOwnedNavigationDisplayIntent,readOwnedNavigationParent} from './owned-navigation-display-intent.js';
 
-const preparedIntents=new WeakMap(),pendingByController=new WeakMap();
+const preparedIntents=new WeakMap(),pendingByController=new WeakMap(),activeByController=new WeakMap();
 const retiredIntent=()=>new DOMException('Original navigation intent retired.','AbortError');
 const unavailableIntent=()=>Object.assign(Error('Original owned navigation request unavailable.'),{name:'UnpreparableInputError'});
 function retirePreparedNavigation(controller){const entry=controller&&pendingByController.get(controller);if(entry){pendingByController.delete(controller);entry.controller.abort();}}
@@ -15,7 +15,7 @@ function retirePreparedNavigation(controller){const entry=controller&&pendingByC
 export function readOwnedOriginalNavigationIntent(value,scope){
  const entry=value&&typeof value==='object'?preparedIntents.get(value):null;value=null;
  if(!entry||entry.scope!==scope||entry.claimed||!entry.current())return null;
- return Object.freeze({kind:entry.kind,get request(){return entry.request;},origin:entry.parent.origin,counts:entry.parent.counts,generation:entry.parent.generation,workspaceId:entry.parent.workspaceId,retirementSignal:entry.controller.signal,isCurrent:entry.current,isGenerationCurrent:entry.parent.isGenerationCurrent,acquire(options){if(entry.claimed||!entry.current())return Promise.reject(retiredIntent());entry.claimed=true;return entry.parent.acquire(options);},release(){entry.controller.abort();preparedIntents.delete(entry.value);if(pendingByController.get(entry.key)===entry)pendingByController.delete(entry.key);entry.request=null;entry.parent=null;entry.current=null;}});
+ return Object.freeze({kind:entry.kind,get request(){return entry.request;},origin:entry.parent.origin,counts:entry.parent.counts,generation:entry.parent.generation,workspaceId:entry.parent.workspaceId,retirementSignal:entry.controller.signal,isCurrent:entry.current,isGenerationCurrent:entry.parent.isGenerationCurrent,acquire(options){if(entry.claimed||!entry.current())return Promise.reject(retiredIntent());entry.claimed=true;return entry.parent.acquire(options);},commit(value){if(entry.committed||!entry.current())return false;entry.committed=true;if(pendingByController.get(entry.key)===entry)pendingByController.delete(entry.key);entry.navigationValue=value;activeByController.set(entry.key,{value,scope:entry.scope});return true;},release(){entry.controller.abort();preparedIntents.delete(entry.value);if(pendingByController.get(entry.key)===entry)pendingByController.delete(entry.key);if(activeByController.get(entry.key)?.value===entry.navigationValue)activeByController.delete(entry.key);entry.request=null;entry.parent=null;entry.current=null;entry.key=null;}});
 }
 
 // Fresh render snapshots; all navigation authority and resources remain supplied.
@@ -25,7 +25,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     // Actual App supplies its publication controller, not the private native
     // owner. Treat bridge scope as a hint only: independently revalidate body
     // and scope in the original private WeakMap, never trust caller descriptor.
-    const scope=publicationOwner?.readNavigationSupport?.(workRef.current)?.scope??workspacePublicationScope(publicationOwner),parent=readOwnedWorkspaceNavigationSource(workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
+    const active=activeByController.get(navigationPreviewRef),scope=publicationOwner?.readNavigationSupport?.(workRef.current)?.scope??workspacePublicationScope(publicationOwner)??active?.scope,parent=readOwnedWorkspaceNavigationSource(workRef.current,scope)??readOwnedNavigationParent(active?.value,workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
     const genome=m.genome||state.genome,chrom=m.chrom,start=m.start,end=m.end;
     // The actual original producers supply scalar coordinates. Arbitrary raw
     // viewPatch/object coercion remains the unchanged ordinary path; it never

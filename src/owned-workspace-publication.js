@@ -11,6 +11,7 @@ import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-r
 const header='x-biolens-workspace-shape',parse=JSON.parse,freeze=Object.freeze,create=Object.create,own=Object.getOwnPropertyDescriptor,ownKeys=Reflect.ownKeys,arrayIsArray=Array.isArray;
 const weakSetHas=WeakSet.prototype.has,weakSetAdd=WeakSet.prototype.add;
 const apply=Reflect.apply,bodyOf=own(Response.prototype,'body').get,getReader=ReadableStream.prototype.getReader,read=ReadableStreamDefaultReader.prototype.read,cancel=ReadableStreamDefaultReader.prototype.cancel,cancelStream=ReadableStream.prototype.cancel,unlock=ReadableStreamDefaultReader.prototype.releaseLock;
+const originalRunPurposeRecords=new WeakMap();
 const retainedUndoAction=action=>['retained-undo-post','native-current-retained-undo-post'].includes(action?.nativeOrigin);
 const eventReadAction=action=>action?.nativeOrigin==='committed-event-get'||action?.nativeOrigin==='committed-next-event-get';
 const contexts=new WeakMap(),sources=new WeakMap(),owners=new WeakMap(),scopeOwners=new WeakMap();
@@ -485,6 +486,18 @@ export function readOwnedWorkspaceNavigationSource(workspace,scope){
  const generationCurrent=expected=>{try{return Number.isSafeInteger(expected)&&owner.authCurrent()&&owner.loadRef.current===expected&&owner.workRef.current?.id===workspaceId&&workspaceHasMember(owner.workRef.current,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.loadRef.current===expected;}catch{return false;}};
  return freeze({origin:privateWorking?'PRIVATE-NAVIGATION-PARENT':'NATIVE-NAVIGATION-PARENT',counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire:options=>acquireOriginalRunPurpose(record,options,privateWorking)});
 }
+// Exact held body continuation after a navigation generation advance. This is
+// PRIVATE immutable-source authority, never renewed canonical qualification.
+// The old native record remains retired. A matching ID or caller support DTO
+// cannot supply the original private capture membership or current body pointer.
+export function readOwnedWorkspaceNavigationContinuation(workspace,scope,support){
+ const record=originalRunPurposeRecords.get(support);
+ if(!record||record.owner.scope!==scope||record.workspace!==workspace||record.owner.workRef.current!==workspace||support.isCurrent()!==true)return null;
+ workspace=null;const owner=record.owner,workspaceId=record.workspace.id,generation=owner.loadRef.current;
+ const generationCurrent=expected=>{try{return Number.isSafeInteger(expected)&&owner.authCurrent()&&owner.loadRef.current===expected&&owner.workRef.current?.id===workspaceId&&workspaceHasMember(owner.workRef.current,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.loadRef.current===expected;}catch{return false;}};
+ if(!generationCurrent(generation))return null;
+ return freeze({origin:record.sourceQualified===false?'PRIVATE-NAVIGATION-CONTINUATION-PARENT':'NAVIGATION-CONTINUATION-PARENT',counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire(options){if(!generationCurrent(generation)||owner.workRef.current!==record.workspace)return Promise.reject(abort());return acquireOriginalRunPurpose(record,options,record.sourceQualified===false,support);}});
+}
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
 // actual owner refs and publication retirement detect workspace/actor ABA;
@@ -500,18 +513,19 @@ export function readOwnedPrivateRunConsumerOwner(scope,workspaceId){
 // Acquisition is strict/current-native. Once acquired, immutable original run
 // backing has its OWN actor/workspace purpose lifetime: a newer VIEW/head does
 // not revoke a selected original snapshot or authorize it against live DNA.
-async function acquireOriginalRunPurpose(record,{signal}={},privateWorking=false){
+async function acquireOriginalRunPurpose(record,{signal}={},privateWorking=false,retainedPurpose=null){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original purpose cancellation signal required.');
- if(!(privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record))||signal?.aborted)throw abort();
+ const permitted=retainedPurpose?originalRunPurposeRecords.get(retainedPurpose)===record&&retainedPurpose.isCurrent()===true&&record.owner.workRef.current===record.workspace:privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
+ if(!permitted||signal?.aborted)throw abort();retainedPurpose=null;
  // Capture the existing immutable backing NOW, while source mint authority is
  // current. Waiting for small wrapper metadata must not let an unrelated head
  // erase that already selected original. This shares its existing physical pin;
  // no payload copy, duplicate debit or zero-cost reservation is introduced.
- const owner=record.owner,workspaceId=record.workspace.id,controller=new AbortController();let released=false,ticket,wrapper,borrowedRecord=record,body=null,transferred=false;borrowedRecord.references++;record=null;
+ const owner=record.owner,workspaceId=record.workspace.id,controller=new AbortController();let released=false,ticket,wrapper,borrowedRecord=record,body=null,support=null,transferred=false;borrowedRecord.references++;record=null;
  const stop=()=>controller.abort(),purpose={workspaceId,stop};owner.runPurposes.add(purpose);signal?.addEventListener('abort',stop,{once:true});if(signal?.aborted)stop();
  const current=()=>{if(released||controller.signal.aborted)return false;let ready=false;try{const work=owner.workRef.current;ready=owner.authCurrent()&&work?.id===workspaceId&&workspaceHasMember(work,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current?.id===workspaceId;}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
- const release=()=>{if(released)return;released=true;controller.abort();owner.runPurposes.delete(purpose);signal?.removeEventListener('abort',stop);body=null;const held=borrowedRecord,pin=wrapper;borrowedRecord=null;wrapper=null;pin?.release();owner.drop(held);};
- try{if(!current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);if(!current())throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});body=borrowedRecord.workspace;const support=freeze({get workspace(){return body;},counts:borrowedRecord.shape,enumerationBounds:freeze({maxOwnStringKeys:borrowedRecord.shape.maxOwnStringKeys,maxOwnKeyUnits:borrowedRecord.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:controller.signal,isCurrent:current,release});transferred=true;return support;}
+ const release=()=>{if(released)return;released=true;controller.abort();owner.runPurposes.delete(purpose);signal?.removeEventListener('abort',stop);body=null;originalRunPurposeRecords.delete(support);support=null;const held=borrowedRecord,pin=wrapper;borrowedRecord=null;wrapper=null;pin?.release();owner.drop(held);};
+ try{if(!current())throw abort();const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:2});ticket=owner.ledger.request({key:owner.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});evictCachesForCapacity(ticket,owner);await wait(ticket.ready,controller.signal);if(!current())throw abort();wrapper=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});body=borrowedRecord.workspace;support=freeze({get workspace(){return body;},counts:borrowedRecord.shape,enumerationBounds:freeze({maxOwnStringKeys:borrowedRecord.shape.maxOwnStringKeys,maxOwnKeyUnits:borrowedRecord.shape.maxOwnKeyUnits,maxOwnSymbols:0}),retirementSignal:controller.signal,isCurrent:current,release});originalRunPurposeRecords.set(support,borrowedRecord);transferred=true;return support;}
  finally{finish(ticket);if(!transferred)release();}
 }
 export function readOwnedWorkspaceHistorySource(workspace,scope){
