@@ -1,10 +1,10 @@
-import {readOwnedCanonicalWorkspaceStateSource} from './owned-workspace-publication.js';
+import {readOwnedCanonicalWorkspaceStateSource,workspaceSourceReservation} from './owned-workspace-publication.js';
 import {readOwnedHistoricalWorkspaceStateSource} from './owned-historical-workspace.js';
 import {browsingState} from '../shared/browsing.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
-import {resumePresentationPolicy} from '../shared/session-resume.js';
+import {resumePresentationPolicy,recoverResumeTarget} from '../shared/session-resume.js';
 import {readOwnedNavigationDisplayIntent} from './owned-navigation-display-intent.js';
 const displays=new WeakMap(),freeze=Object.freeze;
 const abort=()=>new DOMException('Recorded display state retired.','AbortError');
@@ -32,31 +32,48 @@ export function prepareOwnedResumeRecordedDisplayState(workspace,options={}){
  const descriptor=readOwnedCanonicalWorkspaceStateSource(workspace,options.scope);workspace=null;
  return prepare(descriptor,options,'resume');
 }
+/** The ORIGINAL full recovery algorithm, including its replay/clone outputs.
+ * This prepares data only; actual React consumers need their own held ACK. */
+export function prepareOwnedResumeRecovery(workspace,options={}){
+ const descriptor=readOwnedCanonicalWorkspaceStateSource(workspace,options.scope);workspace=null;
+ return prepare(descriptor,options,'resume-recovery');
+}
 async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},historical){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact recorded display owner required.');
  if(!descriptor)throw unavailable();
- const resume=historical==='resume',isHistory=historical===true,parentOrigin=descriptor.origin,origin=resume?'RESUME-PRESENTATION':parentOrigin,kind=resume?'resume-browsing-display':isHistory?'historical-display':'canonical-browsing-display',sourceQualified=false,controller=new AbortController();
- let strict=descriptor.isCurrent,headSignal=descriptor.retirementSignal,source=null,state=null,ticket=null,pin=null,transferred=false,rawText=null,saved=null,resumePolicy=null,readStatus=null,restoredBrowse=false;
+ const recovery=historical==='resume-recovery',resume=historical==='resume'||recovery,isHistory=historical===true,parentOrigin=descriptor.origin,origin=resume?'RESUME-PRESENTATION':parentOrigin,kind=recovery?'resume-recovery':resume?'resume-browsing-display':isHistory?'historical-display':'canonical-browsing-display',sourceQualified=false,controller=new AbortController();
+ let strict=descriptor.isCurrent,headSignal=descriptor.retirementSignal,source=null,state=null,ticket=null,pin=null,transferred=false,rawText=null,saved=null,resumePolicy=null,recovered=null,readStatus=null,restoredBrowse=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{descriptor=null;state=null;rawText=null;saved=null;resumePolicy=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const held=source,heldPin=pin;source=null;pin=null;held?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();held?.release();};
+ const cleanup=()=>{descriptor=null;state=null;rawText=null;saved=null;resumePolicy=null;recovered=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const held=source,heldPin=pin;source=null;pin=null;held?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();held?.release();};
  try{
   source=await descriptor.acquire({signal:controller.signal});descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
   if(resume){try{const storage=globalThis.localStorage;rawText=storage.getItem(`biolens:resume:${scope.actorId}:${source.workspace.id}`);if(rawText!==null&&typeof rawText!=='string')throw TypeError('Native storage text required.');readStatus=rawText===null?'missing':'captured';}catch{rawText=null;readStatus='unavailable';}check();}
-  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=rawText?.length??0,retainedBytes=integer(256*K+8*U+256*N+8192),retainedRows=integer(16*K+32*N+128);
-  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+128*K+512*N+4096),retainedBytes,rowSlots:integer(retainedRows+8*K+32*N+64),keySlots:integer(K+N+64)}});await wait(ticket.ready,controller.signal);check();
-  if(resume){if(rawText!==null){try{saved=JSON.parse(rawText)??null;readStatus='ready';}catch{saved=null;readStatus='invalid';}}resumePolicy=saved?resumePresentationPolicy(saved,source.workspace,scope.actorId):null;check();restoredBrowse=!!(resumePolicy?.browse&&'browseLocation' in saved);state=browsingState(restoredBrowse?{...source.workspace.state,browseLocation:saved.browseLocation}:source.workspace.state);}
+  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=rawText?.length??0,original=recovery?workspaceSourceReservation(counts):null,retainedBytes=integer(256*K+8*U+256*N+8192+8*(original?.retained.retainedBytes??0)),retainedRows=integer(16*K+32*N+128+8*(original?.retained.rowSlots??0));
+  // Original replay can hold old/new state plus recovery snapshots, annotation
+  // clones and output wrappers. Hold full native construction backing for those
+  // copies in addition to the complete raw local JSON bound, before any clone.
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+128*K+512*N+4096+12*(original?.reservation.transientBytes??0)),retainedBytes,rowSlots:integer(retainedRows+8*K+32*N+64+8*(original?.reservation.rowSlots??0)),keySlots:integer(K+N+64+8*(original?.reservation.keySlots??0))}});await wait(ticket.ready,controller.signal);check();
+  if(resume){if(rawText!==null){try{saved=JSON.parse(rawText)??null;readStatus='ready';}catch{saved=null;readStatus='invalid';}}resumePolicy=saved?resumePresentationPolicy(saved,source.workspace,scope.actorId):null;check();if(recovery&&saved){recovered=recoverResumeTarget(saved,source.workspace);check();}restoredBrowse=!!(resumePolicy?.browse&&'browseLocation' in saved);state=browsingState(restoredBrowse?{...source.workspace.state,browseLocation:saved.browseLocation}:source.workspace.state);}
   else state=isHistory?source.state:browsingState(source.workspace.state);check();
   // Preserve all original fields and arrays. Freeze only new projection nodes;
   // native/replay aliases already belong to the physically held source.
-  let pending=[state,saved,resumePolicy];const control=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const marker=control.step('recorded-display-freeze');if(marker)await wait(schedule(marker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const next=control.step('recorded-display-freeze');if(next)await wait(schedule(next),controller.signal);}freeze(item);}}finally{pending=null;}
+  let pending=[state,saved,resumePolicy,recovered];const control=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const marker=control.step('recorded-display-freeze');if(marker)await wait(schedule(marker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const next=control.step('recorded-display-freeze');if(next)await wait(schedule(next),controller.signal);}freeze(item);}}finally{pending=null;}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
   const workspaceId=isHistory?source.workspaceId:source.workspace.id,historyIndex=isHistory?source.historyIndex:null,value=freeze({});
-  const bounds=freeze({...counts,bytes:integer(counts.bytes+8*N+8192),objects:integer(counts.objects+N+8),arrays:integer(counts.arrays+N+8),scalars:integer(counts.scalars+N+64),stringUnits:integer(counts.stringUnits+2*N+1024),totalOwnKeys:integer(counts.totalOwnKeys+2*N+128),totalOwnKeyUnits:integer(counts.totalOwnKeyUnits+2*N+1024),maxOwnStringKeys:integer(counts.maxOwnStringKeys+N+64),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2*N+1024),maxDepth:integer(counts.maxDepth+N+4)});
-  const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,counts:bounds,controller,current,references:1,rootReleased:false,get state(){return state;},drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);let released=false;
-  const output=freeze({origin,parentOrigin,kind,sourceQualified,value,get state(){return released?null:state;},get saved(){return released?null:saved;},get rawText(){return released?null:rawText;},get resumePolicy(){return released?null:resumePolicy;},readStatus,restoredBrowse,retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
+  const copies=recovery?8:1,rawCopies=recovery?8:2,bounds=freeze({...counts,bytes:integer(copies*counts.bytes+8*N+8192),objects:integer(copies*counts.objects+N+8),arrays:integer(copies*counts.arrays+N+8),scalars:integer(copies*counts.scalars+N+64),stringUnits:integer(copies*counts.stringUnits+rawCopies*N+1024),totalOwnKeys:integer(copies*counts.totalOwnKeys+rawCopies*N+128),totalOwnKeyUnits:integer(copies*counts.totalOwnKeyUnits+rawCopies*N+1024),maxOwnStringKeys:integer(counts.maxOwnStringKeys+N+64),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2*N+1024),maxDepth:integer(counts.maxDepth+N+(recovery?8:4))});
+  const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,counts:bounds,controller,current,references:1,rootReleased:false,recovery,get state(){return state;},get saved(){return saved;},get rawText(){return rawText;},get resumePolicy(){return resumePolicy;},get recovered(){return recovered;},readStatus,restoredBrowse,drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);let released=false;
+  const output=freeze({origin,parentOrigin,kind,sourceQualified,value,get state(){return released?null:state;},get saved(){return released?null:saved;},get rawText(){return released?null:rawText;},get resumePolicy(){return released?null:resumePolicy;},get recovered(){return released?null:recovered;},readStatus,restoredBrowse,retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
  }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
+}
+export function readOwnedResumeRecovery(value,scope){
+ const record=value&&typeof value==='object'?displays.get(value):null;value=null;if(!record||!record.recovery||record.scope!==scope||record.rootReleased||!record.current())return null;
+ const current=()=>!record.rootReleased&&record.current();
+ return freeze({kind:record.kind,origin:record.origin,sourceQualified:false,counts:record.counts,retirementSignal:record.controller.signal,isCurrent:current,async acquire({signal}={}){
+  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Resume consumer cancellation signal required.');if(signal?.aborted||!current())throw abort();record.references++;let ticket,pin;
+  try{const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:8});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,signal?AbortSignal.any([signal,record.controller.signal]):record.controller.signal);if(signal?.aborted||!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});return releasablePayloadHandle({state:record.state,saved:record.saved,rawText:record.rawText,resumePolicy:record.resumePolicy,recovered:record.recovered},{workspaceId:record.workspaceId,counts:record.counts,readStatus:record.readStatus,restoredBrowse:record.restoredBrowse,retirementSignal:record.controller.signal},current,()=>{pin.release();record.drop();});}catch(error){pin?.release();record.drop();throw error;}finally{finish(ticket);}
+ }});
 }
 export function readOwnedRecordedDisplayState(value,scope){
  const record=value&&typeof value==='object'?displays.get(value):null;if(!record)return readOwnedNavigationDisplayIntent(value,scope);value=null;
