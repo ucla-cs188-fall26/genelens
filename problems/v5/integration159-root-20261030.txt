@@ -1,0 +1,48 @@
+Full159 default integration retained failure, 2026-10-30
+
+Frozen92e961ec. Original unfiltered node --test tests/*.test.js via unchanged
+explicit workspace .venv launcher, runtime override absent; actual classifier
+stage/import/startup/socket diagnostics0. No prewarm, retries, concurrency,
+deadline, assertion or performance threshold changes. User-owned three dirty v4
+helpers preserved, not staged/reverted. Handle8410 terminal exit1, passedfalse.
+7950tests:7938PASS12FAIL0skip/cancel/todo;102099.1343ms.
+Audit D:/BioLens-Verification-Archive/audits/
+v5-hundred-fifty-ninth-integration-default-20261030-a/{test.log,result.json}.
+LogSHA256ea0c24b75730bd5307a234df4039293b5fd22b3347ecde717f9c10d855369af2.
+
+Eleven failures are deliberate source-pin guards: two Automatic transcript
+fixture files fail before their cases; nine original tool disclosure/export
+cases fail before mounting. Reviewed complete scoped139 label-class-only delta
+679b9855->df634334: original primer/transcript subtrees unchanged. Reviewed actual
+panel deltas45a4289e->7477d754 and1901a67c->1ebda9f1: original disclosures and
+legacy full JSON packet remain; export handlers add authenticated prepared paths.
+Updated exact pins only after review. Isolated disclosure fixture now explicitly
+sets ownedInspectionRequired=false to exercise its ORIGINAL optional legacy path;
+it does not inject an owned capability or claim prepared-path coverage. Genuine
+publisher tests separately exercise those native-backed prepared paths.
+
+Twelfth failure is workspace-science-factory's old Main binding regex. Actual
+Main now selects recordedAppAnalysis??activeAnalysis. Updated source assertions
+retain all original legacy/auth dependency checks and additionally require the
+recorded wrapper's exact referenceAuthority.actorId/authIdentity.current binding.
+No actor/session or legacy guard was removed. Repaired original4files50PASS
+1266.7364ms,0fail/skip/cancel/todo. These focused passes do not retro-pass full159.
+
+This freeze includes recovered full-native archive producer and actual optional
+tool ledger export control. Original full snapshot fields/unknown context/status/
+recovery metadata survive; no restored-manifest subset is substituted. Actual
+owned control test verifies native Blob bytes, one native GET, original filename,
+no legacy API/download/restore fallback, and old capability handler inert after
+replacement. Three files56PASS1379.3244ms including original generation archive
+checks. Generation producer source tests pass, but generation UI capability is
+not installed. Current private result export also now ends abandoned session
+publication scratch once derivative construction finishes: actualRED10P2F
+252.6126ms retained612692/456680transientbytes after ready; explicit
+completePublication preserves immutable/source/link pins while releasing only
+completed scratch. Final3files66PASS1456.9908ms.
+
+Resume metadata receiver6e7654 integrated6f4b509c: static genuine reader and
+independent App/Canvas family ACKs, original source/DTO/scope guards retained.
+Four source/receiver/coldhook files18PASS486.9025ms. Actual resume hook and Main
+navigation integration are still pending. No complete-V5/browser/current full
+suite/whole-heap/physical-device acceptance claim follows from this failed run.

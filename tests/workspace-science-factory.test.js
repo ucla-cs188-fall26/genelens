@@ -23,8 +23,9 @@ test('actual inspection delegate binds exact verified session and preserves orig
 test('actual App binds inspection producer and scene consumer to the same authentication lifetime',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  assert.match(app,/createWorkspaceScience\(\{[^\n]*statusIdentity,authIdentity,loadGeneration/);
- assert.match(app,/sceneAnalyses\(state,\{activeAnalysis,workspaceId:work\?\.id,actorId:referenceAuthority\.actorId,actorSession:authIdentity\.current,/);
- assert.match(app,/\[state,activeAnalysis,work\?\.id,referenceAuthority\.actorId,authIdentity\.current,draftPending,historyIndex\]/);
+ assert.match(app,/recordedAppValue\?\{manifest:recordedAppValue\.manifest,result:recordedAppValue\.result,actorId:referenceAuthority\.actorId,actorSession:authIdentity\.current\}:null/);
+ assert.match(app,/sceneAnalyses\(state,\{activeAnalysis:recordedAppAnalysis\?\?activeAnalysis,workspaceId:work\?\.id,actorId:referenceAuthority\.actorId,actorSession:authIdentity\.current,/);
+ assert.match(app,/\[state,activeAnalysis,recordedAppAnalysis,work\?\.id,referenceAuthority\.actorId,authIdentity\.current,draftPending,historyIndex\]/);
 });
 
 test('real science factory is inert and records current vs original job workspace through existing distinct authority paths',async()=>{
