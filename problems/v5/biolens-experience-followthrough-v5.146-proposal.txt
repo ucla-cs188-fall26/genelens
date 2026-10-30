@@ -1,0 +1,47 @@
+V5.146 - truthful fractions in accepted original recorded results
+2026-10-30. Additive original R03/S14 result interpretation; classic override kept.
+Preserve original26families/18modes/AC02-25 and all applicable functional,
+science/source/role/resource/performance/device/AT/human gates. Do not relabel
+relative likelihood as ancestry percentage or modify a scientific producer.
+
+Producer audit versus accepted-record counterexample
+Canonical population coverage validates finite positive weights/fraction and
+rejects overflowed required totals before solve. Canonical ancestry bounds
+submitted markers/frequencies and normalizes finite log-likelihoods. No canonical
+null result was established from this audit, and those models remain unchanged.
+Separately, actual validateProjectBundle(JSON.parse(...)) accepts/preserves
+recorded result fields containing null, numeric-looking strings and out-of-range
+fractions. The original full panel coerced null to0.0% and text'0.5' to50.0%.
+Original import->panel corrected RED4PASS4FAIL741.4508ms, valid0/.5 controls pass.
+Initial extra failures from helper whitespace were fixture failures, not evidence
+of additional product defects; corrected original numeric oracles stay intact.
+
+Actual current-main native RED
+v5-recorded-percentage-truth-native-20261030-a/report.json:
+0PASS4FAIL93834.951ms. Both layouts/two original recorded kinds demonstrate
+required-null coverage or null/text relative-likelihood rendered numerically
+instead of Unavailable. API-created saved original is the native fixture; this
+is not a claim that the native case used the project-import user interface or
+ran a scientific model. Later assertions after failure are not counted passed.
+
+Bounded display-only repair
+09c94060->e6090ee9, rootb3e818/ffd6d8: four original JSX expressions only.
+Required and achieved coverage are independently displayed only for actual
+finite numeric fractions in[0,1]; otherwise Unavailable. Relative-likelihood
+text keeps its original wording, and unavailable values have no quantitative
+bar. Valid0/.5 remain0.0%/50.0%; raw null/string/out-of-range fields and unknown
+metadata remain exact in original Full result/export. No source identity or
+permission is granted by inspecting an accepted diagnostic record.
+
+Expanded actual import/full-panel14 cases cover independent mixed required/
+achieved availability, valid0/.5, null/text, out-of-range and ancestry bar absence
+or presence. Adjacent objective8, population editor/viewer/replay3 and original
+ancestry-math3 give28PASS1002.64ms. An initial expanded capture-tree API mistake
+was repaired using the existing nodes helper; it is not a product regression.
+Root reports its integrated88PASS5562.890ms separately from these14 cases.
+
+Fresh matching production/native validation is PENDING. Root build22841 at
+27856 includes the independent source-span work; combined camera/fraction/
+classic/motif campaign outcomes must remain separately scoped. No all18/fullV5,
+canonical numerical fix, physical source ownership or accessibility completion
+follows from these display guards or source-only evidence.
