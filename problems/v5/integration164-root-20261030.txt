@@ -1,0 +1,7 @@
+Original default full164, frozen31c3ba9a, 2026-10-30
+
+Original unfiltered launcher/node --test tests/*.test.js; exact .venv Python, classifier runtime override absent, all four singular diagnostics0. Terminalhandle57489 exit0 signalnull environmentRestoredtrue.8004PASS0fail/skip/cancel/todo,105461.4208ms. No filter/retry/concurrency/deadline/scientific-threshold/prewarm changes. Current corrected boundary fixtures and original server collaboration case passed; historical161 startup failure cause remains unproven and failed163 is not retroactively passed.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-sixty-fourth-integration-default-20261030-a/{test.log,result.json}
+test.log SHA2564ad6b465b9c0fc8eac57dd7c1c49629a615326f07a29ced63f16098e6dbf2b4c.
+Current native desktop Inspector/Activity and measured metadata clearance remain separately qualified. This is a full unit gate, not all26families/18science modes/AC01-25/R01-R07 closure, physical Mac/AT/human acceptance, provider proof or source changes after31c3.
