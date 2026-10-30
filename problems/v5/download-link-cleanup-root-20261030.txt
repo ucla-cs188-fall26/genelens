@@ -1,0 +1,31 @@
+Recorded download link cleanup followthrough, 2026-10-30
+
+Root factored shared createDownloadLinkConsumer into a cleanup-only mechanism,
+not a source/census registrar. prepareOwnedRecordedDownload still invokes the
+genuine recorded session constructor internally. Future raw-input producers
+must supply their own admitted packet and original admitted filename.
+
+Actual reflected-anchor regression: detached anchor retained download filename
+after URL/source funding refunded. RED6PASS3FAIL229.6757ms across the original
+input/solution/research packets. Fix clears href AND download before node removal
+and packet URL revoke/refund. Same actual node may register again without another
+request; a different node cannot replace its owner. Failed cleanup/revocation
+remains charged and retryable. No native download completion or timer ACK claim.
+
+node --test tests/owned-recorded-download.test.js
+9PASS0FAIL/skipped/cancelled/todo,247.4578ms atc9cb7b9a. This is controlled-anchor
+source behavior with real native Node Blob/URL and original admitted session,
+not a mounted browser/React replay or panel-wiring certificate. Full157 predates
+this refactor/correction and remains a separate frozen-source full pass.
+
+Root additionally reviewed ff1ab27c as36edecac: original Saved inspection can
+borrow the exact actual privately held current row after navigation retires its
+native generation certificate. Unknown Proxy body/row clones rejected before
+metadata; original private draft unchanged and strict native support stays null.
+node --test tests/private-current-run-session.test.js tests/recorded-publisher-display.test.js tests/recorded-inspection-publisher.test.js
+56PASS0FAIL/skipped/cancelled/todo,1781.1074ms.
+
+Remaining: mount this consumer in original panels; route private outputs, exact
+editable raw inputs, historical inputs and full native recovered exports through
+their distinct actual sources. Main activation, typed resume, Automatic output/
+selected provenance physical ownership and original V5 finite gates remain open.
