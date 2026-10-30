@@ -1,8 +1,13 @@
-import {useEffect} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef} from 'react';
 import {readLocal,splitPresentation} from '../shared/layout-preferences.js';
 import {resumePresentationPolicy,recoverResumeTarget} from '../shared/session-resume.js';
 
 export function useWorkspaceResume({userId,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice}){
+  // Retire an older debounce at the new position's actual commit, before
+  // passive effect cleanup. Render attempts which never commit cannot revoke it.
+  const position=useMemo(()=>Object.freeze({}),[userId,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume]);
+  const committedPosition=useRef(null);
+  useLayoutEffect(()=>{committedPosition.current=position;return()=>{if(committedPosition.current===position)committedPosition.current=null;};},[position]);
   // Publish a newly opened workspace immediately. Caret/selection changes use
   // the existing debounced position save below, not a synchronous duplicate
   // write of this unchanged workspace identifier on every key event.
@@ -29,7 +34,7 @@ export function useWorkspaceResume({userId,work,historyIndex,view,range,selected
     }
     let active=true;
     const timer=setTimeout(()=>{
-      if(!active)return;
+      if(!active||committedPosition.current!==position)return;
       try{
         localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));
         localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id||'initial',genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected,unresolvedTarget:unresolvedResume?.workspaceId===work.id?unresolvedResume:null}));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act} from 'react';
+import React,{act,useLayoutEffect} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -13,12 +13,20 @@ function workspace(id='A'){const state=applyAction(initialState(),{id:'seed',typ
 async function fixture(saved=null){const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:20,height:20},root=createRoot(canvas),storage=new Map(),writes=[],reads=[],timers=new Map(),calls=[],notices=[];let next=0,throws=false;if(saved)storage.set('biolens:resume:u:A',saved);
  const environment={localStorage:{setItem(key,value){if(throws)throw Error('storage denied');const parsed=JSON.parse(value);writes.push({key,value:parsed});storage.set(key,parsed);}},readLocal:key=>{reads.push(key);return storage.has(key)?structuredClone(storage.get(key)):null;},setTimeout:(callback,delay)=>{timers.set(++next,{callback,delay});return next;},clearTimeout:id=>timers.delete(id)};
  setup(environment);let props={userId:'u',work:workspace(),historyIndex:null,view:{center:106,span:72},range:{start:0,end:1},selected:null,localBrowse:null,unresolvedResume:null,resumedWorkspace:{current:null},viewRef:{current:{center:106,span:72,dockOpen:true}},setView:value=>calls.push(['view',value]),setRange:value=>calls.push(['range',value]),setSelected:value=>calls.push(['selected',value]),setLocalBrowse:value=>calls.push(['browse',value]),setUnresolvedResume:value=>calls.push(['unresolved',value]),setNotice:value=>notices.push(value)};
- function Harness(input){useWorkspaceResume(input);return null;}await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});return {storage,writes,reads,timers,calls,notices,get props(){return props;},set throws(value){throws=value;},async render(patch={}){props={...props,...patch};await act(async()=>root.render(React.createElement(Harness,props)));},async tick(){assert.equal(timers.size,1);const [id,timer]=timers.entries().next().value;assert.equal(timer.delay,250);timers.delete(id);await act(async()=>timer.callback());},async close(){await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}};
+ function Harness(input){useWorkspaceResume(input);useLayoutEffect(()=>{input.layoutProbe?.();});return null;}await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});return {storage,writes,reads,timers,calls,notices,get props(){return props;},set throws(value){throws=value;},async render(patch={}){props={...props,...patch};await act(async()=>root.render(React.createElement(Harness,props)));},async tick(){assert.equal(timers.size,1);const [id,timer]=timers.entries().next().value;assert.equal(timer.delay,250);timers.delete(id);await act(async()=>timer.callback());},async close(){await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}};
 }
 
 test('production resume hook publishes workspace immediately then debounces position without rereading on caret changes',async()=>{
  const f=await fixture();try{await f.render();assert.deepEqual(f.writes,[{key:'biolens:resume:u',value:{workspaceId:'A'}}]);assert.deepEqual(f.reads,['biolens:resume:u:A']);assert.equal(f.timers.size,1);const timer=[...f.timers.keys()][0];await f.render({range:{start:3,end:7}});assert.equal(f.writes.length,1);assert.equal(f.reads.length,1);assert.equal(f.timers.has(timer),false);f.props.viewRef.current={center:109,span:42,dockOpen:true};await f.tick();assert.equal(f.writes.length,3);const saved=f.storage.get('biolens:resume:u:A');assert.deepEqual(saved.range,{start:3,end:7});assert.deepEqual(saved.view,{center:109,span:42});assert.equal(saved.sequenceRevision,'seed');assert.equal(saved.genome,'hg38');assert.equal(saved.start,100);
  }finally{await f.close();assert.equal(f.timers.size,0);}
+});
+
+test('an old resume timer cannot write between a newer React layout commit and passive cleanup',async()=>{
+ const f=await fixture();try{
+  await f.render();const retired=[...f.timers.values()][0].callback,writes=f.writes.length;let inspected=false;
+  await f.render({range:{start:5,end:9},layoutProbe:()=>{inspected=true;retired();assert.equal(f.writes.length,writes,'the previous range cannot be persisted after the next range commits');}});
+  assert.equal(inspected,true);await f.render({layoutProbe:undefined});await f.tick();assert.deepEqual(f.storage.get('biolens:resume:u:A').range,{start:5,end:9});
+ }finally{await f.close();}
 });
 
 test('production resume hook restores resolved canonical view/range/feature and browsing context once per workspace',async()=>{
@@ -73,5 +81,5 @@ test('resume identity distinguishes users even without an intervening empty work
 });
 
 test('App retains original resume hook order and canonical state/ref owners with exact dependency semantics',async()=>{
- const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),resume=app.indexOf('  useWorkspaceResume('),search=app.indexOf('const epoch=++searchEpoch.current'),recovery=app.indexOf('  useWorkspaceRecovery(');assert.ok(resume>app.indexOf('  useAcknowledgedEditorDraft('));assert.ok(resume<search&&search<recovery);assert.match(app,/resumedWorkspace = useRef\(null\)/);assert.match(app,/resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice\}\)/);assert.match(source,/\[userId,work\?\.id,historyIndex\]/);assert.match(source,/\[userId,work\?\.id,work\?\.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume\]/);assert.doesNotMatch(source,/useState|useRef|useSyncExternalStore/);
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),resume=app.indexOf('  useWorkspaceResume('),search=app.indexOf('const epoch=++searchEpoch.current'),recovery=app.indexOf('  useWorkspaceRecovery(');assert.ok(resume>app.indexOf('  useAcknowledgedEditorDraft('));assert.ok(resume<search&&search<recovery);assert.match(app,/resumedWorkspace = useRef\(null\)/);assert.match(app,/resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice\}\)/);assert.match(source,/\[userId,work\?\.id,historyIndex\]/);assert.match(source,/\[userId,work\?\.id,work\?\.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume\]/);assert.doesNotMatch(source,/useState|useSyncExternalStore/);assert.match(source,/useLayoutEffect/);assert.match(source,/committedPosition\.current!==position/);
 });

@@ -1,0 +1,29 @@
+Actual session-resume timer commit correction, 2026-10-30
+
+Root authored an actual React mounted hook regression. The original timer is
+invoked in a later layout effect of a newer range commit, before the old
+passive effect cleanup runs. Original source writes two stale localStorage
+records (writes3 versus expected1). RED:8PASS1FAIL,214.6103ms. This directly
+executes the production hook with the original storage/timer fixture; it does
+not replace the production timer guard with a hand-written oracle.
+
+Fix: an empty identity memo uses the original resume dependency list. A
+layout effect records only the identity that actually committed and retires
+it on cleanup. Before serializing anything, the original250ms callback must
+still own that identity as well as its existing active flag. An abandoned
+render does not publish the new identity. Notices/other unchanged-dependency
+renders retain the timer. Format, original fields, recovery algorithm,250ms,
+storage-error copy and no-reread-on-caret behavior are preserved.
+
+The first source-fixed run passed all8 behavior cases but failed the old
+static prohibition on useRef. That implementation freeze was revised to
+require the new layout guard while retaining no useState/useSyncExternalStore
+and all original ordering/dependency/behavior assertions. It was not a second
+product failure, and no behavioral assertion was removed.
+
+node --test tests/workspace-resume-hook.test.js tests/session-resume.test.js tests/resume-target.test.js tests/resume-annotation-identity.test.js tests/reference-record-resume.test.js
+29PASS,0FAIL/skipped/cancelled/todo,259.3713ms.
+
+This corrects stale writes at a real commit boundary; it is not the remaining
+typed recovery read/write resource integration. Full155 predates this change.
+No Main UI/3D source changed, and complete V5 acceptance remains unproved.
