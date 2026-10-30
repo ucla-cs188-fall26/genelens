@@ -63,7 +63,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Reviewed GuidePreparationFields junction passes existing original presentation receipts only; no output/export expression changed.
 // Reviewed optional typed inspection/pending-admission hooks and guarded Saved/
 // recovered routes. Original full/component disclosure and export JSX unchanged.
-const pins={ResearchPanel:'8a16a0abb0e2a178bdb10bafa2907ab3c520ac96',OptimizationPanel:'6cd7f355b1e2d546410f3014cf3b6101b83d672a'};
+// Reviewed exact committed-policy token, skipped-render/unmount ACK hooks and
+// obsolete local-ref cleanup. All three exercised JSX subtrees byte-identical.
+const pins={ResearchPanel:'76330a84cb593f6cc73c0d797ed1faf75310ec9a',OptimizationPanel:'8266f3817b6ba30ad0ace39eb59b1606bdc0e044'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');

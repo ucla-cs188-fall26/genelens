@@ -1,0 +1,33 @@
+Recorded panel commit/cleanup integration, 2026-10-30
+
+Integrated frozen382522ce as cede7ff5 onto rootfa21bbe3. Changes exact committed
+policy tokens, pending coordinator currency, actual panel passive render/unmount
+acknowledgments for skipped renders, and obsolete local-reference layout cleanup.
+Independent App/scene consumers are retained separately; no App activation.
+Original source-intent/recovered-invocation fixture failures from full149 are
+corrected with original source A-vs-B/intent oracles retained and additional
+retired/required-admission negative cases, not deleted cases or relaxed guards.
+
+Root AST audit compared original full/component disclosure and original export
+button JSX before/after packet: all three byte-identical in each panel after
+CRLF normalization. Updated reviewed source pins only, original disclosure
+counter/native-toggle/export-content/ABA/unmount/initial-flux oracles unchanged.
+Actual four-file integration cohort62PASS,zero fail/skipped/cancelled/todo:
+recorded-inspection-publisher, document-producer-input-intents,
+optimization-invocation-recovery, tool-result-disclosure-mounted.
+Log D:/BioLens-Verification-Archive/audits/v5-recorded-ack-integration-root-20261030-a.txt.
+
+Agent actual native original-panel check independently found Return-to-draft
+focus becomes BODY in both panels (0PASS2FAIL10719.14ms, successful actual
+inspection/raw restoration beforehand). Root personally viewed optimizer RED
+PNG at audit v5-owned-recorded-return-native-red-20261030-a/artifacts/
+v5-owned-recorded-return-f-e6b28-visible-editing-focus-owner/original-panel-return.png.
+Fixture original complete panel fills screen, not original mainApp/Canvas.
+UI agent owns proven focus fix and stronger actual visible/clipped/hit-point
+focus checks; no production-focus fix or GREEN claimed in this receipt.
+
+Full149 stays failed. Full corrected source run still pending. Additional source
+candidate (not established defect): stale passive panel-unmount ACK when reusing
+same publisher across A/B/A before passive cleanup may require exact consumer
+cohort fencing. Sent owning reviewer for actual mounted proof. No release or
+whole heap/GPU completion claim. Restored Studio/Immersive unchanged.
