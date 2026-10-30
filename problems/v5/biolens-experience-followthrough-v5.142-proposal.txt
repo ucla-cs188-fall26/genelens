@@ -100,3 +100,29 @@ Retry, classic two-layout/sameCanvas proof and genuine local Worker motif behavi
 Final terminal results and independently reviewed PNGs must be appended; none of
 these planned outcomes is claimed passing here. All original scope and explicit
 classic-over-minimal-AC01 user override above remain in force.
+
+Actual E native viewport completion (bounded scope; other campaign failures retained)
+Source92ffe8fe,fresh normal build30.57s:
+v5-transcript-source-and-feedback-native-20261030-e/report.json,
+combined6PASS4FAIL74407.669ms,0skip/flaky. The two genuine viewport toggle cases
+PASS (Studio1453ms,Immersive1342ms); classic/motif four PASS separately. This is
+NOT a ten-case pass. Held-pan two fail marker/source visibility despite stable
+Canvas; 503 two fail because the rename trigger legitimately produces no GET,
+so the expected alert was never created. Neither is reclassified as passing.
+
+Reviewer parsed original base64 JSON receipt directly: Studio19 samples and
+Immersive18, both baseline{x:0,y:190,width:300,height:462}. Maximum absolute delta
+over ALL x,y,width,height across all samples is0px, preserving original.5px gate.
+Each case contains six genuine absent-report samples followed by ready/restored
+report. This proves no footprint churn independently of source metadata reuse.
+Actual expanded/closed disclosure and original chooser->Inspector assertions remain.
+Reviewer independently opened E Immersive expanded PNG: Transcript context summary,
+original counts/chooser/help are readable above window presets; no normal-flow
+banner or lifted Canvas. This is narrow300x700 Chromium proof, not all viewports.
+
+Controlled genuine GET503/actual server200 Retry companion is rerun separately
+with a legitimate non-gene overlay event trigger (rename has a direct typed event,
+not a guaranteed saved GET). The prior wrong-trigger failures remain historical.
+Persistent failure text/Retry and source visibility/camera pan are STILL PENDING
+until their own terminal evidence. No threshold, source gate, deadline, event or
+role assertion may be relaxed to turn these remaining cases green.
