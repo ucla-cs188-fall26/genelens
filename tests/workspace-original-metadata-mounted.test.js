@@ -84,3 +84,17 @@ test('actual selected-owner retirement invalidates an earlier open observation; 
   const current=nodes.find(node=>node.type==='details').props.onToggle;await act(async()=>current({currentTarget:{open:true}}));nodes=await render({});assert.equal(nodes.find(node=>node.type==='details').props.open,true);assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Metadata root'));assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Inspect transcriptId'));assert.ok(nodes.some(node=>node.type==='code'&&chromeText(node)==='B'));
  },{hostFactory:taggedHost});
 });
+
+for(const hasDetails of [false,true])test('Inspector exposes exact provenance with '+(hasDetails?'existing details':'no details')+' and retires disclosure callbacks',async()=>{
+ const provenance={engine:'original engine',source:{unknown:'exact source'}},selected={id:'original',name:'SIMULATED',start:0,end:6,provenance,...(hasDetails?{details:{existing:1}}:{})};let allowed=true;
+ const scope={isSelectionCurrent:value=>allowed&&value===selected};
+ await mountedChrome('WorkspaceInspector',{open:true,selected,originalRecordsScope:scope,tracks:[],isLive:false,decode:value=>value,assembly:'custom',chrom:'SIMULATED',annotationLibrary:[],sequenceLength:40,gcContent:'50',annotationCount:0,user:{id:'actor',name:'SIMULATED actor'},peers:[]},async({all,render})=>{
+  let nodes=all;const label=hasDetails?'Original provenance':'Source feature details';
+  const disclosure=nodes.find(node=>node.type==='details'&&chromeText(node).includes(label));assert.ok(disclosure,'original provenance must be reachable');
+  await act(async()=>disclosure.props.onToggle({currentTarget:{open:true}}));nodes=await render({});
+  const key=hasDetails?'Inspect source':'Inspect provenance';assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)===key));
+  const held=nodes.find(node=>node.type==='button'&&chromeText(node)===key).props.onClick;allowed=false;await act(async()=>held());nodes=await render({});assert.equal(nodes.some(node=>node.type==='button'&&chromeText(node)==='Inspect unknown'),false);
+  assert.equal(selected.provenance,provenance);assert.equal(provenance.source.unknown,'exact source');
+ },{hostFactory:taggedHost});
+});
+

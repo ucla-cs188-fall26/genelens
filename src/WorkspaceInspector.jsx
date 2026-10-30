@@ -1,5 +1,5 @@
 import {humanSequenceTarget} from '../shared/human-sequence-target.js';
-import React,{useId} from 'react';
+import React,{useId,useCallback} from 'react';
 import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import AnnotationInspection from './AnnotationInspection.jsx';
@@ -16,6 +16,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
   const featureAction=inspectorFeatureAction(featureContext,{isLive,assembly,chrom});
   const originals=selected?.details?.aggregation?.originalFeatures,hasOriginals=Array.isArray(originals);
   const metadata=selected?.details;
+  const isSelectionCurrent=useCallback(()=>originalRecordsScope?.isSelectionCurrent?.(selected)===true,[originalRecordsScope,selected]);
   return (
               <aside className={"inspector" + (open ? " open" : "") + (selected ? " has-selection" : "")} hidden={!open} ref={scrollRef} data-ordinary-surface="inspector">
                 <WindowResize label="properties" maxWidth={600} anchoredRight persistedWidth={width}/>
@@ -54,6 +55,8 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                     </dl>
                     <details><summary>Native feature coordinates</summary><p>Zero-based, end-exclusive [{String(featureContext.start)}, {String(featureContext.end)}).</p></details>
                     {selected.details&&<OriginalMetadataInspection selection={selected} value={metadata} enabled={open} separateAggregationOriginals={hasOriginals}/>}
+                    {!selected.details&&<OriginalMetadataInspection selection={selected} value={selected} enabled={open} isCurrent={isSelectionCurrent}/>}
+                    {selected.details&&selected.provenance&&<OriginalMetadataInspection selection={selected} value={selected.provenance} enabled={open} isCurrent={isSelectionCurrent} summaryLabel="Original provenance"/>}
                     {hasOriginals&&<ObservedOriginalRecords selection={selected} records={originals} declaredCount={selected.details.aggregation.count} scope={originalRecordsScope}/>}
                     <TranscriptPartInspection preparation={transcriptPreparation} selected={selected} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript}/>
                     {featureContext.ucscURL&&<a

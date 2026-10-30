@@ -17,5 +17,13 @@ export function useOriginalRecordsScope({owner,work,historyIndex,selected,select
    const live=entry.readWork?.(),next=advanceOriginalRecordsSourceReceipt(entry.receipt,live,entry.historyIndex);
    return !!entry.receipt&&!!next&&next.epoch===entry.receipt.epoch&&own()&&entry.isCurrent?.()===true&&own();
   }catch{return false;}
+ },isSelectionCurrent(selection){
+  try{
+   const entry=committed.current;
+   const own=()=>entry&&lifetime.current===incarnation&&committed.current===entry&&entry.incarnation===incarnation&&entry.outerOwner!==null&&['object','function'].includes(typeof entry.outerOwner)&&entry.selected===selection&&selection!==null&&typeof selection==='object'&&entry.selectionIntent.isCurrent(entry.selection);
+   if(!own()||entry.isCurrent?.()!==true||!own()||entry.readHistory?.()!==entry.historyIndex||!own()||entry.readSelected?.()!==selection||!own())return false;
+   const live=entry.readWork?.(),next=advanceOriginalRecordsSourceReceipt(entry.receipt,live,entry.historyIndex);
+   return !!entry.receipt&&!!next&&next.epoch===entry.receipt.epoch&&own()&&entry.isCurrent?.()===true&&own();
+  }catch{return false;}
  }}),[incarnation]);
 }

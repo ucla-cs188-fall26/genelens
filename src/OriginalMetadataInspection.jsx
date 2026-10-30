@@ -8,7 +8,7 @@ const short=value=>value.length>80?`${value.slice(0,80)}… (${value.length} cod
 const own=(value,key)=>Object.getOwnPropertyDescriptor(value,key);
 
 // Original references only. The navigator never recursively serializes metadata.
-export default function OriginalMetadataInspection({selection,value,enabled=true,isCurrent,separateAggregationOriginals=false}){
+export default function OriginalMetadataInspection({selection,value,enabled=true,isCurrent,separateAggregationOriginals=false,summaryLabel="Source feature details"}){
  const owner=useMemo(()=>({}),[selection,value,enabled,isCurrent,separateAggregationOriginals]),committed=useRef(null),[state,setState]=useState(null);
  const navigation=state?.owner===owner?state:null,open=navigation?.open===true;
  const rootRef=useRef(null),headingRef=useRef(null),intent=useRef(null),focusRequest=useRef(null),descriptionId=useId();
@@ -61,7 +61,7 @@ export default function OriginalMetadataInspection({selection,value,enabled=true
   if(current())change({path:[...path,{key,value:descriptor.value}],page:0,keyPage:0,message:null},invoker);
  }
  return <details ref={rootRef} open={open} onToggle={event=>change({open:event.currentTarget.open})}>
-  <summary>Source feature details</summary>
+  <summary>{summaryLabel}</summary>
   {open&&<>
    <h4 ref={headingRef} tabIndex={-1} aria-describedby={descriptionId}>Original metadata value: {view.type}</h4>
    <p>Original values, not scientific validation. One bounded page is displayed; all original fields and occurrences remain accessible.</p>

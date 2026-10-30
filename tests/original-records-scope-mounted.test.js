@@ -48,3 +48,17 @@ scoped('duplicate IDs, foreign workspace and intent-only source changes fail clo
 scoped('reentrant outer retirement from a source reader fails the final admission check',async f=>{
  await f.render({readWork:()=>{f.outer(false);return f.work;}});assert.equal(f.scope.isCurrent(f.selected,f.records),false);
 });
+
+scoped('exact selection metadata guard preserves array-only aggregation guard and retires before render',async f=>{
+ assert.equal(f.scope.isSelectionCurrent(f.selected),true);
+ assert.equal(f.scope.isSelectionCurrent({...f.selected}),false);
+ assert.equal(f.scope.isCurrent(f.selected,undefined),false);
+ const old=f.scope,set=f.intent.wrap(value=>f.select(value));set({id:'other'});set(f.selected);
+ assert.equal(old.isSelectionCurrent(f.selected),false);await f.render();assert.equal(f.scope.isSelectionCurrent(f.selected),true);
+ f.append('browse',{genome:'hg38',chrom:'chr1',start:0,end:10});assert.equal(f.scope.isSelectionCurrent(f.selected),false);
+});
+scoped('exact selection metadata guard denies outer actor history and reentrant readers',async f=>{
+ f.outer(false);assert.equal(f.scope.isSelectionCurrent(f.selected),false);f.outer(true);
+ f.history(0);assert.equal(f.scope.isSelectionCurrent(f.selected),false);f.history(null);
+ await f.render({readSelected:()=>{f.outer(false);return f.selected;}});assert.equal(f.scope.isSelectionCurrent(f.selected),false);
+});
