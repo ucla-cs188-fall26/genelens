@@ -90,9 +90,9 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
      stage?.cancel();if(!published){request.purpose.retire();request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.panelHold=null;request.appHold=null;canonical?.release();appCanonical?.release();panelRenderer?.release();appRenderer?.release();sceneRenderer?.release();if(!canonical)cleanup();}
     }
    }
-   function commitApp(expectedSelection=store.recordedSelection()){
+   function commitApp(expectedReceipt=store.recordedSelection()?.receipt??null){
     if(!request.appOnlyEligible||request.closed||request.committed||!request.ready||!candidateCurrent()||!request.candidate.isCurrent())return null;
-    let stage=store.prepareRecordedAppInspection(request.candidate.token,expectedSelection);if(!stage)return null;
+    let stage=store.prepareRecordedAppInspection(request.candidate.token,expectedReceipt);if(!stage)return null;
     let canonical,appRenderer,sceneRenderer,published=false;
     try{
      if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;

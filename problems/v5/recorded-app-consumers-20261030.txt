@@ -65,3 +65,13 @@ Drawer/provider JSX plus original panel policy expression RED: 0 PASS / 1 FAIL,
 undefined; explicit null and requireOwnedInspection=true remain fail-closed.
 Original Drawer/playback/roles/App callbacks plus this case: 5 PASS, 357.4927 ms.
 This restores the original uninstalled Main path; it does not certify activation.
+
+Canonical packet alias correction: actual native source probe RED 0 PASS / 1 FAIL,
+379.8673 ms. After independent canonical/panel/render cleanup and zero governor
+pressure, a retained canonical selection API packet still exposed its entire old
+session. Canonical packets now use clearable payload cells; replacement, explicit
+release and actor reset clear that cell BEFORE the previous backing lease drops.
+Other actual panel/App/scene holders keep their own source lifetimes unchanged.
+PRIVATE App-only CAS accepts the prior opaque receipt, not a payload-bearing
+selection packet across an asynchronous wait. Existing/new store+App composed
+files 16 PASS, 471.7265 ms; original full publisher file 47 PASS, 1406.1865 ms.

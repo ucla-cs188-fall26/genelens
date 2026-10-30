@@ -14,7 +14,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
   let actor=null,epoch=0;
   const actorListeners=new Set(),inputObservers=new Map();
-  const recordedSelectionListeners=new Set();let recordedSelection=null,recordedSelectionLease=null,recordedSelectionRevision=Object.freeze({});
+  const recordedSelectionListeners=new Set();let recordedSelection=null,recordedSelectionLease=null,recordedSelectionClear=null,recordedSelectionRevision=Object.freeze({});
   const recordedPanelLeases=new Map();
   function releaseRecordedPanel(entry){const lease=recordedPanelLeases.get(entry);recordedPanelLeases.delete(entry);lease?.release();}
   function publishInput(entry){const group=inputObservers.get(entry.workspaceId);if(!group||!entry.persist&&entry.draftIntent!=='user-edit')return;group.token=Object.freeze({});if(group.pending)return;group.pending=true;queueMicrotask(()=>{group.pending=false;if(inputObservers.get(entry.workspaceId)===group)for(const listener of [...group.listeners])if(group.listeners.has(listener))listener();});}
@@ -129,6 +129,10 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     persist(entry);publishInput(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
     return token;
   }
+  function recordedSelectionCell(value,workspaceId,receipt){
+    const selection=Object.freeze({actor,epoch,workspaceId,get value(){return value;},receipt});
+    return {selection,clear(){value=null;}};
+  }
   // Presentation publication only. Typed source/session admission belongs to the
   // caller, which must keep its construction grant through this preparation.
   // No callback runs between the canonical panel and App selection assignments.
@@ -150,9 +154,10 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       // Match original App inspectRun: absent/foreign manifests change only the
       // panel. Their exact recorded artifacts remain inspectable and exportable.
       const appChanged=lease.preserveAppSelection!==true&&value.manifest?.workspaceId===lease.workspaceId;
-      const selection=appChanged?Object.freeze({actor,epoch,workspaceId:target.workspaceId,value,receipt}):null;
-      const previousLease=appChanged?recordedSelectionLease:null;
-      if(appChanged){recordedSelectionLease=lease;lease=null;recordedSelection=selection;}
+      const cell=appChanged?recordedSelectionCell(value,target.workspaceId,receipt):null,selection=cell?.selection??null;
+      const previousLease=appChanged?recordedSelectionLease:null,previousClear=appChanged?recordedSelectionClear:null;
+      if(appChanged){recordedSelectionLease=lease;lease=null;recordedSelection=selection;recordedSelectionClear=cell.clear;}
+      previousClear?.();
       recordedSelectionRevision=Object.freeze({});clear();
       // Reentrant subscribers can supersede this commit. Every subscriber reads
       // the same canonical state; a returned receipt is not a currency promise.
@@ -167,17 +172,17 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   // Current private computation completion replaces only the App selection.
   // Its editable field entries and any independent recorded panel are untouched.
   // The same opaque admitted candidate supplies authority; no DTO path exists.
-  function prepareRecordedAppInspection(candidate,expectedSelection=recordedSelection){
+  function prepareRecordedAppInspection(candidate,expectedReceipt=recordedSelection?.receipt??null){
     let lease=acquireRecordedCandidate(candidate),value=lease?.value;
     if(!lease)return null;
     let revision=recordedSelectionRevision,pending=true;
-    const valid=()=>pending&&revision===recordedSelectionRevision&&recordedSelection===expectedSelection&&actor===lease.actorId&&(!requireActor||actor!==null)&&['analyses','researchRuns'].includes(lease.field)&&value?.manifest?.workspaceId===lease.workspaceId&&lease.preserveAppSelection!==true&&lease.isCurrent();
-    const clear=()=>{pending=false;value=null;revision=null;expectedSelection=null;const previous=lease;lease=null;previous?.release();};
+    const valid=()=>pending&&revision===recordedSelectionRevision&&(recordedSelection?.receipt??null)===expectedReceipt&&actor===lease.actorId&&(!requireActor||actor!==null)&&['analyses','researchRuns'].includes(lease.field)&&value?.manifest?.workspaceId===lease.workspaceId&&lease.preserveAppSelection!==true&&lease.isCurrent();
+    const clear=()=>{pending=false;value=null;revision=null;expectedReceipt=null;const previous=lease;lease=null;previous?.release();};
     if(!valid()){clear();return null;}
     return Object.freeze({cancel:clear,commit(){
       if(!valid()||!lease.commit()||!valid()){clear();return null;}
-      const receipt=Object.freeze({}),selection=Object.freeze({actor,epoch,workspaceId:lease.workspaceId,value,receipt}),previous=recordedSelectionLease;
-      recordedSelection=selection;recordedSelectionLease=lease;lease=null;recordedSelectionRevision=Object.freeze({});clear();
+      const receipt=Object.freeze({}),cell=recordedSelectionCell(value,lease.workspaceId,receipt),selection=cell.selection,previous=recordedSelectionLease,previousClear=recordedSelectionClear;
+      recordedSelection=selection;recordedSelectionClear=cell.clear;recordedSelectionLease=lease;lease=null;recordedSelectionRevision=Object.freeze({});clear();previousClear?.();
       let notificationError=null;try{previous?.release();}catch(error){notificationError=error;}
       for(const listener of [...recordedSelectionListeners])try{listener();}catch(error){notificationError??=error;}
       return Object.freeze({selection,receipt,appChanged:true,notificationError});
@@ -190,7 +195,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       if(next!==null&&(typeof next!=='string'||!next))throw new Error('A verified actor identity is required.');
       if(actor===next)return;
       actor=next;epoch++;
-      recordedSelection=null;recordedSelectionRevision=Object.freeze({});const previousLease=recordedSelectionLease;recordedSelectionLease=null;
+      recordedSelection=null;recordedSelectionClear?.();recordedSelectionClear=null;recordedSelectionRevision=Object.freeze({});const previousLease=recordedSelectionLease;recordedSelectionLease=null;
       for(const entry of recordedPanelLeases.keys()){entry.value=null;entry.bytes=weight(null);}
       for(const entry of [...recordedPanelLeases.keys()])releaseRecordedPanel(entry);
       previousLease?.release();
@@ -235,7 +240,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     prepareRecordedInspection,prepareRecordedAppInspection,
     recordedSelection:()=>recordedSelection,
     subscribeRecordedSelection(listener){recordedSelectionListeners.add(listener);return()=>recordedSelectionListeners.delete(listener);},
-    releaseRecordedSelection(expected){if(recordedSelection!==expected)return false;recordedSelection=null;recordedSelectionRevision=Object.freeze({});const lease=recordedSelectionLease;recordedSelectionLease=null;lease?.release();for(const listener of [...recordedSelectionListeners])listener();return true;},
+    releaseRecordedSelection(expected){if(recordedSelection!==expected)return false;recordedSelection=null;recordedSelectionClear?.();recordedSelectionClear=null;recordedSelectionRevision=Object.freeze({});const lease=recordedSelectionLease;recordedSelectionLease=null;lease?.release();for(const listener of [...recordedSelectionListeners])listener();return true;},
     setUserWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'user-edit'),
     setDerivedWithReceipt:(entry,next)=>writeWithReceipt(entry,next,'derived'),
     draftIntent:entry=>current(entry)?canonical(entry).draftIntent??'unclassified':'unavailable',
