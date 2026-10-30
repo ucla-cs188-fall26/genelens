@@ -55,3 +55,14 @@ test('PRIVATE current-body and prefix remain explicit after native generation re
  const f=await fixture();let publisher,cache,root,held;const owner=new AbortController();try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});const navigation=createWorkspaceNavigation({work:f.work,user:{id:'u'},state:f.work.state,historyIndex:null,workRef:f.workRef,statusIdentity:f.statusRef,loadGeneration:f.loadRef,navigationPreviewRef:{current:null},publicationOwner:f.publication,documentOpenRead:{current:null},readCommittedDraftAcceptance:()=>({historyIndex:null})});root=await navigation.prepareRecordedBrowseIntent({genome:'hg38',chrom:'chr2',start:10,end:20});f.loadRef.current++;assert.equal(root.activate(f.loadRef.current),true);assert.equal(f.publication.readSupport(f.work),null);let frame={key:Symbol('private working'),workspace:f.work,historyIndex:null};cache=await prepareOwnedRecordedDisplayCache({publisher,readFrame:()=>frame,signal:owner.signal});const value=await cache.read();cache.acknowledge(frame.key);held=await readOwnedRecordedDisplayState(value,publisher.scope).acquire();assert.equal(held.state.sequence,f.work.state.sequence);held.release();held=null;frame={key:Symbol('private history'),workspace:f.work,historyIndex:1};const history=await cache.read();cache.acknowledge(frame.key);held=await readOwnedRecordedDisplayState(history,publisher.scope).acquire();assert.equal(held.state.analyses.length,1);assert.equal(held.state.researchRuns.length,0);assert.equal(f.publication.readSupport(f.work),null,'private display does not renew native generation certificate');
  }finally{held?.release();cache?.release();owner.abort();publisher?.release();root?.release();f.close();}
 });
+
+import {createRecordedDisplayFrameReader} from '../src/recorded-display-frame-reader.js';
+test('Main frame reader rotates exact committed pose identity without promoting raw UI selectors',async()=>{
+ const f=await fixture();let publisher;try{
+ publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});
+ let history=null,preview=null,local=null;const read=createRecordedDisplayFrameReader({publisher,readWorkspace:()=>f.work,readHistory:()=>history,readPreview:()=>preview,readLocalBrowse:()=>local,readGeneration:()=>f.loadRef.current});
+ const a=read();assert.equal(read().key,a.key);history=1;const b=read();assert.notEqual(b.key,a.key);history=null;assert.notEqual(read().key,a.key,'A to B to A creates a new actual pose');
+ local={workspaceId:'foreign',recordedLocation:{}};assert.equal(read().hasLocalBrowse,false);local={workspaceId:'A',location:{chrom:'raw'},recordedLocation:null};assert.equal(read().hasLocalBrowse,true);assert.equal(read().recordedLocation,null,'raw UI location does not become authority');
+ publisher.release();assert.equal(read(),null);
+ }finally{publisher?.release();f.close();}
+});

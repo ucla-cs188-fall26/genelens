@@ -151,6 +151,11 @@ import {workspaceLocationContext} from '../shared/workspace-location-context.js'
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import ScientificToolDrawer from './ScientificToolDrawer.jsx';
+import {useRecordedInspectionPublishers} from './use-recorded-inspection-publishers.js';
+import {useOwnedRecordedAppSelection} from './use-owned-recorded-app-renderer.js';
+import {createOwnedPrivateAppInspection} from './create-owned-private-app-inspection.js';
+import {createRecordedDisplayFrameReader} from './recorded-display-frame-reader.js';
+import {useOwnedRecordedDisplayCache} from './use-owned-recorded-display-cache.js';
 import {useWorkspaceSurfaces} from './use-workspace-surfaces.js';
 import {keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {workspacePanelSurface} from '../shared/workspace-command-surfaces.js';
@@ -496,6 +501,27 @@ export default function App() {
   },[user?.id,work?.id,authPhase,authIdentity.current]);
   const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v2-selected',preparationSupport:true,workspaceRefs:{authRef:authIdentity,statusRef:statusIdentity,workRef,loadRef:loadGeneration}});
   const publicationOwner=runtimeResources.workspace;
+  const recordedAppOwner=useMemo(()=>Object.freeze({}),[referenceAuthority]),recordedAppIntent=useRef(null);
+  useInsertionEffect(()=>{const current={owner:recordedAppOwner,intent:Symbol('recorded App intent')};recordedAppIntent.current=current;return()=>{if(recordedAppIntent.current===current)recordedAppIntent.current=null;};},[recordedAppOwner]);
+  const recordedDisplayCacheRef=useRef(null),recordedDisplayFrameRef=useRef(null);
+  useInsertionEffect(()=>{const frame={owner:recordedAppOwner,historyIndex,localBrowse};recordedDisplayFrameRef.current=frame;return()=>{if(recordedDisplayFrameRef.current===frame)recordedDisplayFrameRef.current=null;};},[recordedAppOwner,historyIndex,localBrowse]);
+  const readRecordedDisplay=useMemo(()=>options=>{
+    const current=recordedDisplayCacheRef.current;
+    if(current?.owner!==recordedAppOwner)throw new DOMException('Recorded display is not ready.','AbortError');
+    return current.cache.read(options);
+  },[recordedAppOwner]);
+  const recordedPublishers=useRecordedInspectionPublishers({owner:referenceAuthority.actorId?recordedAppOwner:null,readWorkspace:()=>workRef.current,publicationOwner,readDisplay:readRecordedDisplay});
+  const readRecordedDisplayFrame=useMemo(()=>recordedPublishers?createRecordedDisplayFrameReader({publisher:recordedPublishers.optimization,readWorkspace:()=>workRef.current,readHistory:()=>recordedDisplayFrameRef.current?.owner===recordedAppOwner?recordedDisplayFrameRef.current.historyIndex:undefined,readPreview:()=>navigationPreviewRef.current,readLocalBrowse:()=>recordedDisplayFrameRef.current?.owner===recordedAppOwner?recordedDisplayFrameRef.current.localBrowse:null,readGeneration:()=>loadGeneration.current}):()=>null,[recordedPublishers,recordedAppOwner]);
+  const recordedDisplayCache=useOwnedRecordedDisplayCache({publisher:recordedPublishers?.optimization,owner:recordedAppOwner,readFrame:readRecordedDisplayFrame});
+  useInsertionEffect(()=>{if(!recordedDisplayCache)return;const current={owner:recordedAppOwner,cache:recordedDisplayCache};recordedDisplayCacheRef.current=current;return()=>{if(recordedDisplayCacheRef.current===current)recordedDisplayCacheRef.current=null;};},[recordedAppOwner,recordedDisplayCache]);
+  const privateAppInspections=useMemo(()=>{
+    if(!recordedPublishers)return null;
+    const create=publisher=>createOwnedPrivateAppInspection({publisher,owner:recordedAppOwner,readIntent:()=>recordedAppIntent.current?.owner===recordedAppOwner?recordedAppIntent.current.intent:null,isCurrent:()=>recordedAppIntent.current?.owner===recordedAppOwner&&referenceAuthority.isCurrent(),onError:error=>setNotice('Completed output could not be opened. The current draft and previous inspection are retained. '+error.message)});
+    return Object.freeze({optimization:create(recordedPublishers.optimization),research:create(recordedPublishers.research)});
+  },[recordedPublishers,recordedAppOwner,referenceAuthority]);
+  useEffect(()=>()=>{privateAppInspections?.optimization.cancelPending();privateAppInspections?.research.cancelPending();},[privateAppInspections]);
+  const recordedAppValue=useOwnedRecordedAppSelection(recordedPublishers),recordedAppAnalysis=useMemo(()=>recordedAppValue?{manifest:recordedAppValue.manifest,result:recordedAppValue.result,actorId:referenceAuthority.actorId,actorSession:authIdentity.current}:null,[recordedAppValue,referenceAuthority.actorId,authIdentity.current]);
+
   const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex,publicationOwner});
   const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace,publicationOwner,readFollowing:()=>followingRef.current});
   useDocumentOpenReadLifetime(documentOpenRead);
@@ -557,8 +583,8 @@ export default function App() {
   const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
   const sceneState = useMemo(()=>{
-    return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,actorId:referenceAuthority.actorId,actorSession:authIdentity.current,draftPending,historyIndex})};
-  },[state,activeAnalysis,work?.id,referenceAuthority.actorId,authIdentity.current,draftPending,historyIndex]);
+    return {...state,analyses:sceneAnalyses(state,{activeAnalysis:recordedAppAnalysis??activeAnalysis,workspaceId:work?.id,actorId:referenceAuthority.actorId,actorSession:authIdentity.current,draftPending,historyIndex})};
+  },[state,activeAnalysis,recordedAppAnalysis,work?.id,referenceAuthority.actorId,authIdentity.current,draftPending,historyIndex]);
   const ownedWorkingOverviewCandidate=(['chromosome','genome'].includes(sceneLevel)||sceneLevel==='sequence'&&!!shownView.geneView)&&state.genome==='custom'&&historyIndex===null&&!draftPending&&matchesNativeWorkingOverviewState(work,state)&&!!publicationOwner?.readSupport(work);
   const ownedWorkingOverview=useOwnedCustomGeneOverview({workspace:work,publicationOwner,enabled:ownedWorkingOverviewCandidate});
   const workingGeneOverview=useMemo(()=>ownedWorkingOverviewCandidate?ownedWorkingOverview.overview:['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,ownedWorkingOverviewCandidate,ownedWorkingOverview.overview,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
@@ -868,6 +894,12 @@ export default function App() {
     frameWorkingDNA({center:region.start+region.sequence.length/2,span:Math.max(36,region.sequence.length*1.3),sceneLevel:'sequence',geneView:false,camera:null});
   }
   const {documentInputIntent,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner,readSavedWorkspace});
+  const scientificInputIntent=(...args)=>{
+    const current=recordedAppIntent.current;
+    if(current?.owner===recordedAppOwner&&referenceAuthority.isCurrent()){current.intent=Symbol('recorded App intent');privateAppInspections?.optimization.cancelPending();privateAppInspections?.research.cancelPending();}
+    return documentInputIntent(...args);
+  };
+
   async function exportWorkspaceArchive() {
     const isCurrent=()=>authIdentity.current===commandSession&&isCommandOwnerCurrent()&&workRef.current===work;
     try {
@@ -1384,7 +1416,7 @@ export default function App() {
             onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
             onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
           <ScientificToolDrawer open={scientificVisible} scrollRef={ordinarySurfaces.refs.tool} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
-            destinationRequest={scientificDestinationRequest}
+            destinationRequest={scientificDestinationRequest} readRecordedWorkspace={()=>workRef.current}
             onClose={() => { if(ordinarySurfaces.dismiss('tool'))retireScientificDestination(); }}
             keyedPanelIdentity={historyIndex===null?'live-'+work.id:historyPosition(work,historyIndex).key} replaySnapshot={historyPosition(work,historyIndex)}
             mutationsAllowed={!viewerProject} readOnly={historyIndex!==null} panelWorkspace={{...work,state:historyIndex===null?work.state:state}} panelState={historyIndex===null?work.state:state}
@@ -1392,7 +1424,7 @@ export default function App() {
             selection={range} importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]} transcript={compatibleTranscript}
             onError={scientificToolError} onCreateSequence={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal("new");}} onRecord={recordAnalysis}
             onInspectRun={inspectRun}
-            onPublishSimulation={publishSimulation} onInputIntent={documentInputIntent}
+            onPublishSimulation={publishSimulation} onInputIntent={scientificInputIntent}
             onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
             annotationUserId={user.id} readAnnotationContext={readMotifAnnotationContext} readAnnotationEvidence={readSketchSubmissionEvidence} onOpenAnnotationRecovery={openSketchRecovery}
             onShowGuides={showGuides}/>
