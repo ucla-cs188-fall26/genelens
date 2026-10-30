@@ -29,7 +29,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     // owner. Treat bridge scope as a hint only: independently revalidate body
     // and scope in the original private WeakMap, never trust caller descriptor.
     const active=activeByController.get(navigationPreviewRef),scope=publicationOwner?.readNavigationSupport?.(workRef.current)?.scope??workspacePublicationScope(publicationOwner)??active?.scope,parent=readOwnedWorkspaceNavigationSource(workRef.current,scope)??readOwnedNavigationParent(active?.value,workRef.current,scope)??readOwnedCurrentNavigationBodySource(workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
-    const genome=m.genome||state.genome,chrom=m.chrom,start=m.start,end=m.end;
+    const genome=kind==='working-clear'?null:m.genome||state.genome,chrom=kind==='working-clear'?null:m.chrom,start=kind==='working-clear'?null:m.start,end=kind==='working-clear'?null:m.end;
     // The actual original producers supply scalar coordinates. Arbitrary raw
     // viewPatch/object coercion remains the unchanged ordinary path; it never
     // borrows this fixed-literal producer's source authority.
@@ -235,25 +235,41 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     const o = organisms.find((o) => o.id === id);
     await navigate({genome:id,chrom:o.defaultChrom,start:o.start,end:o.start+300});
   }
-  function frameWorkingDNA(patch,{restoreTarget=true}={}){
+  async function frameWorkingDNA(patch,{restoreTarget=true}={}){
     const current=workRef.current;
     if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==historyIndex||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
-    retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
-    const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
-    navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
-    if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
-    setLocalBrowse({workspaceId:current.id,location:null});
-    const prior=restoreTarget&&state.browsingReference?resolveWorkingTarget(workingTargets.current.get(current.id),current,actor):null;
-    const originalStrand=prior?.workspaceId===current.id&&prior?.userId===actor?(prior.selection?.strand||prior.strand):null;
-    const next={...current.state.view,...(['+','-'].includes(originalStrand)?{strand:originalStrand}:{}),...patch};
-    viewRef.current=next;viewDirty.current=true;setView(next);
-    action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);});
+    const request={},key=navigationPreviewRef;dispatchByController.set(key,request);
+    const candidate=()=>dispatchByController.get(key)===request&&workRef.current?.id===current.id&&statusIdentity.current?.userId===user?.id&&readCommittedDraftAcceptance()?.historyIndex===historyIndex;
+    let root,receipt,location,display,displayReceipt,generation,published=false;
+    try{
+      if(typeof acquireRecordedDisplay==='function'){
+        root=await prepareRecordedIntent(null,'working-clear');receipt=await acquireRecordedDisplay(root,{scope:root.scope});location=await prepareOwnedNavigationLocation(root.value,{scope:root.scope});
+        if(!candidate()||!root.isPrepared()||!isOwnedRecordedAppDisplayReceipt(receipt,root.value,root.scope))throw retiredIntent();
+      }
+      if(!root)retirePreparedNavigation(navigationPreviewRef);retireDocumentOpenRead(documentOpenRead);
+      generation=++loadGeneration.current;const actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
+      if(root){
+        if(!root.activate(generation))throw retiredIntent();
+        const scope=root.scope;display=await prepareOwnedCurrentNavigationDisplayState(workRef.current,location.value,{scope,isCurrent:()=>generation===loadGeneration.current&&workRef.current?.id===current.id&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex});displayReceipt=await acquireRecordedDisplay(display,{scope});
+        if(!candidate()||generation!==loadGeneration.current||!isOwnedRecordedAppDisplayReceipt(displayReceipt,display.value,scope)||!displayReceipt.publish())throw retiredIntent();
+      }
+      navigationPreviewRef.current?.recordedDisplayReceipt?.abandon();navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
+      if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
+      setLocalBrowse({workspaceId:current.id,location:null,...(display?{recordedLocation:location.value,recordedDisplay:display.value,recordedDisplayReceipt:displayReceipt}:{})});
+      if(display){display.completePublication();published=true;}
+      const prior=restoreTarget&&state.browsingReference?resolveWorkingTarget(workingTargets.current.get(current.id),current,actor):null;
+      const originalStrand=prior?.workspaceId===current.id&&prior?.userId===actor?(prior.selection?.strand||prior.strand):null;
+      const next={...current.state.view,...(['+','-'].includes(originalStrand)?{strand:originalStrand}:{}),...patch};
+      viewRef.current=next;viewDirty.current=true;setView(next);
+      action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);});
+    }catch(error){if(candidate()&&error.name!=='AbortError')throw error;}
+    finally{receipt?.abandon();root?.release();if(!published)displayReceipt?.abandon();display?.release();location?.release();}
   }
   function frameOpenedDNA() {
     const working=historyIndex===null?workRef.current.state:inspectionDocument;
     const patch={center:working.start+working.sequence.length/2,span:72,rotation:0,sceneLevel:'sequence',geneView:false,camera:null};
     if(historyIndex!==null){setReplayView(previous=>({...working.view,...previous,...patch}));return;}
-    frameWorkingDNA(patch);
+    return frameWorkingDNA(patch);
   }
   return {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA,prepareRecordedBrowseIntent,prepareRecordedFrameGeneIntent};
 }
