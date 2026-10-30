@@ -1,0 +1,60 @@
+Bounded Git lookup consolidation; observation and differential proof
+
+Purpose: reduce one successful Git process invocation after the complete original
+source hash. This is not a startup failure attribution or acceptance receipt.
+
+Candidate: server/lineage-git-pair.js + original build-lineage-async integration.
+Successful rev-parse --show-toplevel --verify HEAD returns root and HEAD in one
+process. Parse at the final newline, preserving internal newlines in the root.
+Apply the original path.resolve/lowercase exact-root predicate before publishing
+revision or requesting the unchanged scoped status command. A parent repository
+HEAD is calculated but never accepted when the application root does not match.
+The original separate implementation would not request HEAD in that mismatch
+case; this is an extra read in the same process, not identical command control
+flow. Diagnostic git-root-end and git-head-end now describe completion of the
+combined operation, not separately measured root/head subprocess durations.
+
+Failed or ambiguous combined output is discarded, and the original ordered root
+then conditionally HEAD commands execute. Do not infer root or revision authority
+from failed command partial stdout. This deliberately costs one extra failed
+process in no-repository/unborn/ambiguous cases. The original error semantics
+remain: failed root => both null; failed HEAD => both null after root; status
+failure => preserve established revision and sourceDirty null.
+
+Unchanged: all application/dependency identity inputs and bytes, sorted hashing,
+manifest bytes/version, symlink/ignored-directory handling, complete pre-listen
+identity, four active reads/eight pending results and failure draining, Git scope,
+original health intervals/deadlines/retries/concurrency, science, UI and layout.
+
+Actual temporary Git differential proof compares the entire candidate async
+lineage with original synchronous buildLineage for: unborn, clean, scoped dirty,
+unscoped dirty, child cwd/root mismatch, detached HEAD, linked worktree, and no
+repository. Binary bytes are included. Controlled command cases additionally
+prove partial-stdout failure fallback, exact command order, status failure with
+revision preserved, and an internal-newline root. These are original real Git
+repositories plus explicitly controlled error edges, not startup acceptance.
+
+First focused run: 9 PASS / 1 FAIL, 2147.9979 ms. The original extracted scheduler
+fixture returned a one-line root for the new combined command, correctly causing
+fallback and violating its old one-command assertion. Fixture now returns a
+genuine combined root+HEAD reply while preserving original mismatch, exact count,
+read ordering and four/eight bounds, and adds explicit null identity assertions.
+Final same three-file cohort: 10 PASS, 0 FAIL/skip/cancel/todo, 2112.7792 ms.
+
+Actual process benchmark: problems/v5/benchmark-lineage-git-pair.mjs.
+Sequential ABBA repeated four times, sixteen samples, same current working tree;
+each compares exact revision/sourceDirty to the same original result. All equal.
+Separate performs three processes; combined performs two on every measured run.
+Milliseconds in observed order (separate, combined, combined, separate):
+266.0304, 85.9474, 87.5848, 123.5855;
+123.5436, 82.7886, 83.3519, 126.2085;
+120.2415, 87.1738, 92.9381, 120.3918;
+120.3388, 88.1673, 84.9967, 115.1800.
+Medians: separate 121.9677 ms; combined 86.5606 ms. The first separate sample is
+cold/order-sensitive. These warm, uncontended, uncontrolled filesystem/process
+measurements justify only a bounded one-process reduction, not a 35 ms startup
+guarantee or a cure for observed hash/Git scheduling under original full load.
+
+Default full172 and173 and diagnostic full-contention39017 remain historical
+failed runs. No original startup fixture/full default run has yet accepted this
+candidate. No new UI/science/physical/device/AT/human completion is claimed.

@@ -30,7 +30,7 @@ test('startup reads at most four buffers concurrently and hashes every occurrenc
   readFile:async name=>{reads.push(name);active++;maximum=Math.max(maximum,active);await new Promise(resolve=>queueMicrotask(resolve));active--;return Buffer.from(name.endsWith('package.json')?'{"version":"bounded"}':name);},
   readdir:async name=>path.relative('/fixture',name)==='src'?Array.from({length:9},(_,i)=>({name:`${8-i}.js`,isSymbolicLink:()=>false,isDirectory:()=>false})):[],
   stat:async name=>{if(!name.endsWith('package.json'))throw Object.assign(Error('missing'),{code:'ENOENT'});},
-  execFile:(command,args,options,callback)=>{commands.push({command,args,options});callback(null,args[1]==='--show-toplevel'?'/different-root':'unused');}
+  execFile:(command,args,options,callback)=>{commands.push({command,args,options});callback(null,args[1]==='--show-toplevel'?'/different-root\nSIMULATED-parent-head':'unused');}
  };
  try{
   const url=new URL('../server/build-lineage-async.js',import.meta.url);
@@ -41,6 +41,6 @@ test('startup reads at most four buffers concurrently and hashes every occurrenc
   const result=await actual('/fixture');
   assert.equal(maximum,4);assert.equal(active,0);assert.equal(reads.length,10);assert.equal(new Set(reads).size,10);assert.equal(result.sourceFiles,10);assert.equal(result.version,'bounded');
   assert.deepEqual(reads.map(name=>path.relative('/fixture',name).replaceAll('\\','/')),['package.json',...Array.from({length:9},(_,i)=>`src/${i}.js`)]);
-  assert.equal(commands.length,1);assert.deepEqual(commands[0].args,['rev-parse','--show-toplevel']);assert.equal(commands[0].options.windowsHide,true);
+  assert.equal(commands.length,1);assert.deepEqual(commands[0].args,['rev-parse','--show-toplevel','--verify','HEAD']);assert.equal(commands[0].options.windowsHide,true);assert.equal(result.revision,null);assert.equal(result.sourceDirty,null);
  }finally{delete globalThis[key];}
 });
