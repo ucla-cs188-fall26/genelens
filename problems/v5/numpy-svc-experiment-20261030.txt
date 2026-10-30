@@ -1,0 +1,38 @@
+Offline NumPy SVC saved-PC experiment, 2026-10-30
+
+Motivation: full148 observed the original 30-second classifier timeout during
+sklearn/SciPy import, before artifact loading or prediction. This experiment
+independently expresses the existing RBF support-vector decision, Platt pairwise
+calibration and Wu-Lin-Weng probability coupling with NumPy alone. It does not
+change production imports, dependencies, model, deadline or test concurrency.
+
+Algorithm references (primary source, not a claim about installed source version):
+https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/svm/src/libsvm/svm.cpp
+https://raw.githubusercontent.com/cjlin1/libsvm/master/svm.cpp
+https://www.csie.ntu.edu.tw/~cjlin/libsvm/
+The implementation is independently expressed; no source C file is vendored.
+
+Actual command:
+.venv/Scripts/python.exe problems/v5/numpy-svc-experiment.py
+ D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/classifier-seed42-v1
+ --output D:/BioLens-Verification-Archive/audits/v5-numpy-svc-saved-pc-20261030-a.json
+
+Result: 2256 saved-PC samples, zero label mismatches, original atol=1e-10 and
+rtol=1e-8 met for every probability and assigned-label confidence. Maximum
+probability and assigned-confidence error both 3.3306690738754696e-16; original
+0.65 confidence accept/reject decisions identical. Measured inference portion
+0.4581538 seconds, excluding process/import/artifact loading. This is not a
+cold-start, full-suite performance or deadline result. NumPy 2.4.3.
+
+Immutable input SHA256:
+model 1d5c1af580511edf60755d80ab71271ce7837583ac5599fda175951cde2d3b1e
+gold 908401514ff74ce0c0b91a5da0cb63a49fdff7062e315ae8e1ac68cd3f04ed12
+validation 23c3ec22ae9fcfd6156dc7407629430f89924b643a2408764da965ef7d5fea5a
+experiment 481fbc5a68285dc0421c8b649b812f6178feea65e0536736201f50d54f147d80
+
+Qualification: activated=false. Saved gold principal components bypass original
+genotype reconstruction, PCA, marker identity and coverage QC. Next required:
+original 752 holdout rows x 3 exact masks regenerated with batch/per-row hashes,
+PCA and confidence/category/QC parity at original tolerances, all source/model/
+boundary rejection tests, explicit runtime provenance, cold/full deadline proof,
+and production integration review. No training or scientific scope change.

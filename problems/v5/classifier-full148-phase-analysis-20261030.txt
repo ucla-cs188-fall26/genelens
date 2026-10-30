@@ -56,4 +56,4 @@ not run inference or produce timing evidence. No package install/environment edi
 No fake parent modules,direct extension imports,dependency changes,prewarm,
 concurrency/deadline changes or safe optimization is proposed from this trace.
 A legitimate alternate implementation would need the original2256sample/all-boundary
-confidence/category/QC parity and separate approval before any production activation.
+confidence/category/QC parity and separate validation review before production activation.
