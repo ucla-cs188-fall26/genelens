@@ -1,0 +1,56 @@
+BioLens V5.133 - Status-dialog retained recovery command handoff
+2026-10-30; bounded original-control connection, no UI redesign
+
+Preserve original26 families/18 modes/AC01-25, classic Studio/Immersive interface,
+and source/science/role/resource/performance/device/AT/human gates. Recovery inspection
+remains an existing read command; no editing or source permission is added.
+
+Actual original source and corrected mounted RED
+Main footer passed its current workspaceCommands controller to WorkspaceStatusbar.
+WorkspaceStatusDialog reused that statusbar without forwarding commands. A retained
+input therefore produced a falsely unavailable badge; its original keyboard handler
+dereferenced undefined.invoke instead of the existing current-command guard.
+876c9189/6e71de35 use the actual App JSX prop, original dialog/statusbar/collector,
+real retained private bytes and ORIGINAL registry with canEdit:false/readOnly:true.
+Corrected mounted RED:0 PASS /2 FAIL613.1335ms: wrong disabled state and actual
+undefined.invoke exception. An initial0 PASS/2 FAIL655.4918ms was a fixture error:
+missing original navigation timing dependency. 4bf6a9d0 supplies its genuine factory;
+the earlier unrelated Diagnostics failure remains retained, not a product claim.
+
+Actual normal-App native RED
+27c3c156 checks BOTH layouts with a real authenticated/API workspace and unfinished
+private Motif input. Footer recovery was AVAILABLE before opening status. The actual
+status-dialog button then reported aria-disabled=true/generic unavailable reason;
+focusing the visible HTML button and pressing Enter triggered undefined.invoke in
+both layouts. No force click, disabled-property override or simulated handler call.
+Native0 PASS/2 FAIL11343.982ms, zero skipped/flaky; jobs empty. Reviewer opened the
+RED PNG showing the real status modal, wrong reason and focused original control.
+
+Minimal f48c4dc2 correction
+Pass the EXISTING workspaceCommands object App -> WorkspaceStatusDialog -> original
+WorkspaceStatusbar. Only two files/three lines. No generic button, command resolver,
+registry permission, committed-owner handler, history/auth/source guard or callback
+is replaced. Read-only recovery remains permitted by its original read descriptor;
+retired owner dispatch still returns executed:false without invoking the handler.
+
+Actual GREEN and visual review
+Five-file mounted/original status/recovery cohort:27 PASS966.8073ms. Exact private
+field and persisted bytes, readonly context and retired-owner negative assertions
+execute successfully. Original command/utility boundaries:5 PASS582.7364ms.
+Fresh normal controlled-base build29.86s PASS, unchanged CSS asset. SAME two native
+cases:2 PASS8454.889ms, zero skipped/unexpected/flaky. Both report disabled=false,
+no unavailable reasons, errors/jobs empty, and open original Recovery & conflicts.
+Raw text, workspace events/sequence and empty durable run ledger remain unchanged.
+Reviewer opened BOTH fresh GREEN whole-screen PNGs. Classic chrome and original
+modal controls remain; no new presentation direction or full recovery-flow closure.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-status-recovery-handoff-mounted-red-20261030-{a,b}.log
+v5-status-recovery-handoff-mounted-green-20261030-a.log
+v5-status-recovery-command-boundaries-20261030-a.log
+v5-status-recovery-handoff-native-red-20261030-a/report.json and artifacts
+v5-status-recovery-handoff-build-green-20261030-a.log
+v5-status-recovery-handoff-native-green-20261030-a/report.json and artifacts
+Native cases cover current owners in two layouts; readonly/retirement guards have
+separate mounted evidence. Viewer/history browser roles, AT, all inventory resource
+holds, latest typed App activation and overall V5 acceptance remain independent.
