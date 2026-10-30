@@ -37,6 +37,9 @@ for(const layout of ['studio','immersive'])for(const scenario of cases)test(`${l
   if(scenario.feasible)expect(result.objective).toBe(0);else expect(result.model).toMatch(/r0:\s*0 x0\s*>=\s*1/);
   await expect(panel).toContainText(scenario.feasible?'Feasible solution: no candidates selected.':'No feasible selection.');
   await expect(panel.getByText(scenario.feasible?'No feasible selection.':'Feasible solution: no candidates selected.',{exact:true})).toHaveCount(0);
+  await panel.locator('.result-metric').scrollIntoViewIfNeeded();
+  await expect(panel.locator('.result-metric strong')).toHaveText(scenario.feasible?'0.0000':'Unavailable');
+  await page.screenshot({path:testInfo.outputPath('actual-marker-objective.png')});
   expect(submissions).toHaveLength(1);const {computation,...submitted}=submissions[0].body;expect(submitted).toEqual(input);expect(computation.workspaceId).toBe(work.id);
   await editor.fill(JSON.stringify({...input,unsubmittedNextDraft:true}));
   const downloading=page.waitForEvent('download');await panel.getByRole('button',{name:'Export solution',exact:true}).click();const artifact=JSON.parse(await readFile(await(await downloading).path(),'utf8'));
