@@ -1,0 +1,55 @@
+RECORDED MAIN / SCENE ACTIVATION CANDIDATE ? 2026-10-30
+
+ISOLATED CANDIDATE, NOT ROOT ACTIVATION ACCEPTANCE
+Authoritative tree: D:/BioLens-Verification-Archive/worktrees/v5-navigation-queue-admission-20261030.
+Existing classic Studio / Immersive composition remains the user-selected presentation.
+
+Prerequisite donor order (skip only exact already-integrated changes):
+96fe8885, 9d1564de, 82ce4abe, 9b0a8664, 1bb8d24f, cbb62ddc,
+df900346, bf2b2759, 22934e36, 23ebbe44, 6ce994dc, 0f1c1b20,
+30faee18, 6088f79f, e69fc723, ab0d606f, 0130050b, f5a699d3.
+Root208e247d is merged by44478a2b; this merge itself is not a donor patch.
+Never deploy intermediate0f1 without the idempotence and actual parent-hold fixes.
+
+Actual completed checks:
+* Original six controlled Canvas lifecycle cases plus four actual mounted outer
+  frame/incarnation cases:10PASS3446.6416ms. Source is synchronized to208.
+* AST comparison to208:85 original GenomeScene props, only recordedDisplayReceipt
+  changes. Added frame/witness metadata. All seven original Canvas props match;
+  added ref. Canonical transcript capsule child and all interaction callbacks stay.
+* Closed preview cache-parent RED1FAIL444.6407ms against30fa; corrected native
+  parent+Canvas16PASS523.7116ms. Twoholds duplicate cleanup remains idempotent.
+* Dedicated authentic resume-family Canvas metadata missingAPI RED1FAIL272.3143ms;
+  display+resume source6PASS295.2376ms. Exact original recovered graph retained
+  across two real Three Groups, actor/global retirement, independent alias ACKs.
+  These Groups are not an actual browser Canvas or GPU completion proof.
+* Native marker author0130050b is syntax checked only, UNRUN. Both actual original
+  Worker Inspect/Frame journeys require owned viewport + matching inner Canvas
+  frame markers and SAME Canvas; all original source/no-science/ledger oracles stay.
+
+Required before root cutover:
+1. Compose the resume peer genuine read-once recovered baseline/location handoff,
+   including root208 authentic context witness. Preserve same-actor reauthentication
+   camera/drafts, ordinary250ms writes, replay and viewer journeys. Missing native
+   support cannot establish actor/context change.
+2. Carry all genuinely contributing physical resume families through independent
+   App and admitted Canvas-incarnation holders. Existing permission-loss resume
+   refund hook is unsuitable for restored raw pose aliases. Outer frame must await
+   family preholds; inner cleanup follows same-root committed replacement or exact
+   Fiber disposal, never a timeout or forced second unmount.
+3. Execute actual candidate native markers and original interactions in both
+   layouts, including workspace/actor replacement, never-mounted and reopen cases.
+4. Only then install six-origin panel/App publisher capabilities with geometrySlots,
+   actual refresh and separate App/Canvas/export holders. Null/foreign manifests
+   retain original App NOOP; Return releases panel only; full outputs/drafts persist.
+
+Qualifications / scope:
+Arbitrary pending acquire closures/listeners/promises before their own metadata
+admission remain explicit bootstrap debt. Fixed cache family12 does not pay for
+unbounded calls. Source parent backing and admitted metadata are not full heap,
+GPU, browser download, device, accessibility or performance certification. Scene
+base markers qualify this base only, not automatic/evidence/proposal unions or
+raw pose writers. All original26 families /18 modes /AC02-25 /R01-07 remain; only
+superseded minimal-chrome composition is overridden by classic user preference.
+Full174 default8152PASS;175 failed18 projection context counterexamples plus one
+fixture. Root208 selected215PASS fixes those; it is not a new unfiltered full pass.
