@@ -1,6 +1,6 @@
 BioLens V5.152 additive followthrough: accepted private presentation context
 Date: 2026-10-30
-Status: bounded source/actual-controller and both-layout workspace-switch native proof PASS
+Status: bounded native switch proof PASS; full175 reveals genuine projection regression OPEN
 
 Authority
 Keep original26 families,18 Design modes,AC02-25 and all applicable source,
@@ -93,3 +93,30 @@ physical alias/resource/resume-producer cleanup remain independently OPEN. No
 new integrated full-suite result is inferred from this four-case native receipt;
 full174 predates the transport change. Historical source/full/native records
 remain intact and original26/18/applicable acceptance gates remain required.
+
+Full175 counterexample followup: boundary predicate is insufficient
+Independently read original full175 result/log at
+D:/BioLens-Verification-Archive/audits/v5-hundred-seventy-fifth-integration-default-20261030-a.
+Exit1,8154 PASS/19 FAIL of8173,0 skip/cancel/todo,119712.1788 ms; environment
+restored. Eighteen original transport cases expose a genuine projection regression
+in the same-ID predicate described above; one separate extracted ACK fixture has
+an unresolved binding failure. No latest full PASS or production acceptance is
+inferred from previous six source/four native positives.
+
+The15 actual full-native fallback view/selection/annotation/bookmark/legacy-kind
+cases start from an unqualified raw current body, then obtain a genuine native
+reply under the SAME actor/session. Missing old scientific support is therefore
+not proof of actor-context replacement. Reset incorrectly substitutes native
+pose for the original followed/private/withdrawn presentation and calls the
+following setter. Three genuine native track-import canonical cases also expose
+the distinction: backing/canonical adoption and generation/body source authority
+can change without an actor/session boundary. Preserve all original oracles;
+do not weaken these cases, register raw DTOs, infer identity from sequence/body
+equality, or expand a list of scientific support readers to mask the defect.
+
+Required correction is affirmative genuine presentation-context boundary proof,
+or independently authentic same-context continuity, separate from scientific
+source readability. Workspace producer owner is investigating that bounded fix.
+Until original projections plus actor/session/switch negatives all pass, the
+same-ID reset implementation remains OPEN. Earlier actualA-toB all-write proof
+remains valid within its specific scope and is not withdrawn or generalized.
