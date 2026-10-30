@@ -4,6 +4,7 @@ import {browsingState} from '../shared/browsing.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {releasablePayloadHandle} from '../shared/releasable-payload-handle.js';
+import {resumePresentationPolicy} from '../shared/session-resume.js';
 const displays=new WeakMap(),freeze=Object.freeze;
 const abort=()=>new DOMException('Recorded display state retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original typed recorded display state required.'),{name:'UnpreparableInputError'});
@@ -22,28 +23,38 @@ export function prepareOwnedHistoricalRecordedDisplayState(state,workspace,histo
  const descriptor=readOwnedHistoricalWorkspaceStateSource(state,workspace,historyIndex,options.scope);state=null;workspace=null;
  return prepare(descriptor,options,true);
 }
+/** Native localStorage acquisition at the ORIGINAL actor/workspace key. The
+ * returned text is untrusted presentation data, never a biological certificate.
+ * getItem itself is indivisible native source acquisition; parse/policy/output
+ * allocations are funded from its exact length before they execute. */
+export function prepareOwnedResumeRecordedDisplayState(workspace,options={}){
+ const descriptor=readOwnedCanonicalWorkspaceStateSource(workspace,options.scope);workspace=null;
+ return prepare(descriptor,options,'resume');
+}
 async function prepare(descriptor,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={},historical){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact recorded display owner required.');
  if(!descriptor)throw unavailable();
- const origin=descriptor.origin,kind=historical?'historical-display':'canonical-browsing-display',sourceQualified=false,controller=new AbortController();
- let strict=descriptor.isCurrent,headSignal=descriptor.retirementSignal,source=null,state=null,ticket=null,pin=null,transferred=false;
+ const resume=historical==='resume',isHistory=historical===true,parentOrigin=descriptor.origin,origin=resume?'RESUME-PRESENTATION':parentOrigin,kind=resume?'resume-browsing-display':isHistory?'historical-display':'canonical-browsing-display',sourceQualified=false,controller=new AbortController();
+ let strict=descriptor.isCurrent,headSignal=descriptor.retirementSignal,source=null,state=null,ticket=null,pin=null,transferred=false,rawText=null,saved=null,resumePolicy=null,readStatus=null,restoredBrowse=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{descriptor=null;state=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const held=source,heldPin=pin;source=null;pin=null;held?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();held?.release();};
+ const cleanup=()=>{descriptor=null;state=null;rawText=null;saved=null;resumePolicy=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const held=source,heldPin=pin;source=null;pin=null;held?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();held?.release();};
  try{
   source=await descriptor.acquire({signal:controller.signal});descriptor=null;source.retirementSignal.addEventListener('abort',stop,{once:true});check();
-  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,retainedBytes=integer(256*K+8*U+8192),retainedRows=integer(16*K+128);
-  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+128*K+4096),retainedBytes,rowSlots:integer(retainedRows+8*K+64),keySlots:integer(K+64)}});await wait(ticket.ready,controller.signal);check();
-  state=historical?source.state:browsingState(source.workspace.state);check();
+  if(resume){try{const storage=globalThis.localStorage;rawText=storage.getItem(`biolens:resume:${scope.actorId}:${source.workspace.id}`);if(rawText!==null&&typeof rawText!=='string')throw TypeError('Native storage text required.');readStatus=rawText===null?'missing':'captured';}catch{rawText=null;readStatus='unavailable';}check();}
+  const counts=source.counts,K=counts.totalOwnKeys,U=counts.stringUnits,N=rawText?.length??0,retainedBytes=integer(256*K+8*U+256*N+8192),retainedRows=integer(16*K+32*N+128);
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:integer(retainedBytes+128*K+512*N+4096),retainedBytes,rowSlots:integer(retainedRows+8*K+32*N+64),keySlots:integer(K+N+64)}});await wait(ticket.ready,controller.signal);check();
+  if(resume){if(rawText!==null){try{saved=JSON.parse(rawText)??null;readStatus='ready';}catch{saved=null;readStatus='invalid';}}resumePolicy=saved?resumePresentationPolicy(saved,source.workspace,scope.actorId):null;check();restoredBrowse=!!(resumePolicy?.browse&&'browseLocation' in saved);state=browsingState(restoredBrowse?{...source.workspace.state,browseLocation:saved.browseLocation}:source.workspace.state);}
+  else state=isHistory?source.state:browsingState(source.workspace.state);check();
   // Preserve all original fields and arrays. Freeze only new projection nodes;
   // native/replay aliases already belong to the physically held source.
-  let pending=[state];const control=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const marker=control.step('recorded-display-freeze');if(marker)await wait(schedule(marker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const next=control.step('recorded-display-freeze');if(next)await wait(schedule(next),controller.signal);}freeze(item);}}finally{pending=null;}
+  let pending=[state,saved,resumePolicy];const control=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const marker=control.step('recorded-display-freeze');if(marker)await wait(schedule(marker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const next=control.step('recorded-display-freeze');if(next)await wait(schedule(next),controller.signal);}freeze(item);}}finally{pending=null;}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}});
-  const workspaceId=historical?source.workspaceId:source.workspace.id,historyIndex=historical?source.historyIndex:null,value=freeze({});
-  const bounds=freeze({...counts,bytes:integer(counts.bytes+8192),objects:integer(counts.objects+8),arrays:integer(counts.arrays+8),scalars:integer(counts.scalars+64),stringUnits:integer(counts.stringUnits+1024),totalOwnKeys:integer(counts.totalOwnKeys+128),totalOwnKeyUnits:integer(counts.totalOwnKeyUnits+1024),maxOwnStringKeys:integer(counts.maxOwnStringKeys+64),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+1024),maxDepth:integer(counts.maxDepth+4)});
+  const workspaceId=isHistory?source.workspaceId:source.workspace.id,historyIndex=isHistory?source.historyIndex:null,value=freeze({});
+  const bounds=freeze({...counts,bytes:integer(counts.bytes+8*N+8192),objects:integer(counts.objects+N+8),arrays:integer(counts.arrays+N+8),scalars:integer(counts.scalars+N+64),stringUnits:integer(counts.stringUnits+2*N+1024),totalOwnKeys:integer(counts.totalOwnKeys+2*N+128),totalOwnKeyUnits:integer(counts.totalOwnKeyUnits+2*N+1024),maxOwnStringKeys:integer(counts.maxOwnStringKeys+N+64),maxOwnKeyUnits:integer(counts.maxOwnKeyUnits+2*N+1024),maxDepth:integer(counts.maxDepth+N+4)});
   const record={scope,origin,kind,sourceQualified,workspaceId,historyIndex,counts:bounds,controller,current,references:1,rootReleased:false,get state(){return state;},drop(){if(--record.references)return;displays.delete(value);cleanup();}};displays.set(value,record);let released=false;
-  const output=freeze({origin,kind,sourceQualified,value,get state(){return released?null:state;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
+  const output=freeze({origin,parentOrigin,kind,sourceQualified,value,get state(){return released?null:state;},get saved(){return released?null:saved;},get rawText(){return released?null:rawText;},get resumePolicy(){return released?null:resumePolicy;},readStatus,restoredBrowse,retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;record.rootReleased=true;stop();record.drop();}});transferred=true;return output;
  }finally{descriptor=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }
 export function readOwnedRecordedDisplayState(value,scope){
