@@ -1,0 +1,39 @@
+Recorded panel download UI integration, 2026-10-30
+
+Source e4c58a4e installs usePreparedDownload/useRecordedRunDownload and wires
+actual Optimization/Research recorded inspection input/result buttons through
+the genuine prepared source producer. Original filenames, JSON key order and
+full content remain. Legacy optional mode and other handlers are unchanged.
+One active preparation per committed owner/policy; pending status is visible.
+No anchor allocation precedes producer resolution. Replacement/unmount clears
+actual consumer aliases and URL before refund. Failed cleanup retains an opaque
+consumer in a module-private retry set, retried by the next download. Browser
+click is a request, not native completion; there is no elapsed-time refund.
+Source-current predicate outlives pending preparation until actual cleanup.
+
+Actual hook mounted under StrictMode:3PASS158.1955ms. Controlled consumer/DOM
+tests cover waiting without DOM, source still current after preparation settles,
+scope replacement abort plus late-consumer cleanup, and failed cleanup retry.
+These are hook-lifetime proofs, not genuine source or native-browser proofs.
+Source/download/hook combined32PASS240.6738ms before StrictMode strengthening.
+Original five panel/inspection/focus/draft files92PASS3440.2225ms.
+
+Original genuine publisher test file first45PASS2FAIL1332.4419ms because two
+installed-panel tests expected the legacy download stub after the handler changed.
+Replaced that transport observation with actual admitted native Blob URLs and a
+controlled anchor. Retained every original full JSON content/key order, manifest,
+raw draft, Return/selection/cleanup assertion; added exact original filenames,
+input bytes and real previous URL revocation after next export. No source/packet
+DTO injection or forged capability. Final47PASS1376.4415ms,0fail/skip/cancel/todo.
+Fixture close still verifies all governor usage returns to zero after unmount.
+
+Normal production build on e4c58a4e PASS29.41s, terminal11844exit0.
+Log D:/BioLens-Verification-Archive/audits/
+v5-recorded-panel-export-build-20261030-a.log (PowerShell redirected UTF16LE).
+Only later change is test strengthening described above; production source same.
+App/CSS/GenomeScene unchanged. No browser or UI visual acceptance claim here.
+
+Still pending: live editable input/private result and full recovered archive
+export handlers, Main capability installation, typed resume/Scene ownership,
+Automatic output/Inspector provenance cutover and original V5 acceptance gates.
+Full158 predates this UI source; its7929PASS is not this source's full-suite proof.
