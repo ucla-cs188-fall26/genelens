@@ -1,0 +1,27 @@
+Automatic motif handoff root integration, 2026-10-30
+
+Integrated actual App-expression regression776dd424 and minimal fix22c3cc7e
+as b484618a/7bee7e6e. Reviewed exact one-expression App change: first invoke
+the existing owned setPropertiesOpen delegate; only true inspector admission
+retires the settings destination and invokes existing setAutomationOpen(false).
+Rejected/stale admission cannot close the panel. Automatic settings, worker,
+results, CSS, scene geometry and restored Studio/Immersive layout remain.
+The previously blocked ordinary Frame action still uses its original handler.
+
+Reviewed and integrated7a750035 as794152a8: actual PRIVATE completion bridge
+checks exact protected store manifest/result members, owns its pending abort
+controller, compares opaque prior selection receipts, and commits App alone.
+It is not yet connected to Main App; this is not an activation certificate.
+
+Reviewed App blob a281d289->9109ffadc17ab83fb42d902431109172fe78fda8 and
+updated only Canvas lifecycle fixture identity after confirming its subtree
+unchanged. GenomeScene source identity unchanged.
+
+node --test tests/automatic-result-command-navigation.test.js tests/private-app-inspection-callback.test.js tests/canvas-bridge-lifecycle-mounted.test.js
+16 PASS, 0 FAIL/skipped/cancelled/todo; 2659.132 ms.
+
+Original native RED is retained in automatic-motif-inspector-overlap-root-
+20261030.txt. UI owner is building the fixed source normally, then will run
+the exact original two native cases. At this checkpoint no native GREEN is
+claimed. Main activation, resume read/write integration and the original
+finite V5 remainder gates remain unfinished. Full154 predates these changes.
