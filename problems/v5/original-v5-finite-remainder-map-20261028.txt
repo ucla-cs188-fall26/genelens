@@ -316,3 +316,88 @@ oracles retained and recorded-wrapper auth added. Four actual affected files50PA
 1266ms is scoped correction evidence, not a retroactive green full159. Full160
 frozen94e20e8c is now LIVE with unchanged default environment/launcher; no outcome
 is inferred here. Main navigation2e68 remains root-review pending at this update.
+
+
+CURRENT ROOT FOLLOW-THROUGH -- 2026-10-30 / full163 LIVE
+This supersedes only older current-status statements, not original requirements
+or failed receipts. Classic Studio/Immersive remains the user's composition.
+No broad UI redesign, changed model/default/tolerance/deadline/concurrency or
+all-family/resource/device/human completion claim follows.
+
+Full160 default frozen94e20e8c:7957PASS0fail112173.9009ms (receipt85994468).
+Full161 default frozen9d4c8bef:7979PASS1FAIL/7980,108496ms. Sole failure was the
+original server.test.js startup100x100ms health polling (~11.3s), stderr blank;
+unchanged isolated case then1PASS2443ms. Root cause remains unknown; this failed
+default run stays failed and is NOT a classifier/geometry failure by inference.
+Full162 frozenbd3c96e3:7980PASS109040ms with ONLY startup diagnostics1. This is a
+separate diagnostic run, not default acceptance or a causal explanation; passing
+server test swallowed its stderr, so no failed-phase capture was obtained.
+Full163 frozenff5a0531 is LIVE with original unfiltered launcher, exact selected
+Python, all four diagnostic flags0 and runtime override absent. No result yet.
+
+R01: actual Main navigation2e68 is now installed with exact cold-null guarde298.
+First native8 had four stale snapshot record-label failures; current human display
+is bases3-4 while original native[2,4) remains disclosed. Two author locators were
+corrected and explicit native-interval assertions ADDED; all original geometry
+rays/camera/private-failed-save/target/events/no-science oracles remain. SAME fresh
+e298 build30.94s: all8 original LOAD/motif/snapshot cases PASS39825.278ms. This is
+functional native navigation/S15 evidence, not raw/GPU/whole-App funding proof.
+The initial native persisted/null localBrowse cache refusal is now a real fixed
+source defect:0PASS2FAIL385.9932ms -> seven frame/cache casesPASS402.5819ms,
+b6e714f5 rootb340. Exact actual body proof precedes member access; no private raw
+location DTO becomes a source. Current direct/override/source-negative tests stay.
+
+Geometry H now has genuine refcounted metadata child retention, fixed preheld
+App/Canvas slots, exclusive initial renderer claim and separately admitted new
+Canvas-incarnation captures. Publisher opt-in prepares all metadata before canonical
+publication, transfers H root only on success and clears legacy request.scene.
+Initial and metadata-phase genuine retired-display rebasing preserves immutable
+current intent; own native analysis ACK RED is corrected in root a8/9d source.
+No scientific resubmission, budget retry, DTO/ID authority or changed caps follows.
+Main geometrySlots activation/refresh/proposal/snapshot consumers are still OPEN.
+
+Raw pose retention remains unmerged work, not a certified Main path. Actual two-root
+Group refs showed old raw VIEW metadata alive after permission loss while debit
+was zero; raw retention fixed that narrow proof. Follow-up receiver identity and
+future-published queued-state cleanup must be coherent before integration. Actual
+new receiver does not itself replace the old raw field. Permission retirement is
+immediate; physical backing must follow exact receipt/raw alias cleanup. Metadata
+resume source/view/controlled cell foundations and read-stage child holders exist;
+actual Main view writer/lineage/all-origin pose source integration is still OPEN.
+Automatic offer/grant/binder/selector/publisher/controller/consumer prototypes have
+source and scoped real-Worker evidence but remain staged; input/cache/fatal-transfer,
+queued/suspended/metadata and actual Main/Inspector ownership gates remain. No
+source-only coalescing/control object is a whole Worker/native heap certificate.
+
+S05/S13: original Inspector provenance omission now has a bounded visible repair
+and actual production-browser proof in both layouts, preserving original details,
+Frame and same Canvas. Root new4-case run includes Inspector2 plus S19 below:
+4PASS14868.893ms, fresh build28.87s, screenshots viewed. This closes the concrete
+missing visible provenance cell; original metadata key-inventory/backing admission
+remains R01, and physical/AT/full hierarchy cases remain R02/R05.
+
+S19/AC19 is no longer a wholly absent native campaign. Root authored genuine two-
+guest shared-workspace idle discovery: B public model inference AND private HiGHS
+computation, A Activity after idle without manual refresh, stop-monitoring without
+server cancellation, paused discovery then Resume. Actual public model owner was
+undefined despite genuine B ledger owner: native two-case RED -> backend65b3 mapping
+actual training ledger jobId to authenticated owner, private computation routes
+unchanged -> strengthened two-case GREEN in the current4-case run. An earlier DOM
+count race was author-only corrected against visible original Inspector evidence.
+This proves those completed-job discovery/monitoring/owner cells, not remote running
+provider cancellation, all provider classes, physical devices or personal-data access.
+Workspace-visible status must remain distinct from actor-private recovery/config/
+input/email. Remaining S19 cancel/unknown-outcome/role/offline/provider states retain
+their original scopes and authentic invocation identities.
+
+NEXT FINITE WORK: coherent Main raw queue/geometry/source consumer activation remains
+highest R01 implementation. Independent next native/source lanes are S10 manager
+remote deleted/reanchor/Undo and S24 actual restore consequences, remaining per-mode
+R03 cells, and R04 frozen cold/warm/reverse/optional-failure timing/resource traces.
+Keep the all26/all18/AC01-25 crosswalk above. R05 actual supported hardware/VoiceOver
+and R06 actual newcomer+experienced moderated tasks remain evidence dependencies;
+source/Windows/SwiftShader/synthetic events cannot stand in. R07 needs a common
+current-source final ledger after those gates, with default161 failure retained and
+163's live outcome not invented. All original functional/scientific/privacy/source/
+resource/performance/physical gates remain active; only minimal-chrome direction was
+superseded by the user's classic-composition instruction.
