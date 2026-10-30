@@ -1,5 +1,5 @@
 import {readOwnedWorkspacePublication,readOwnedWorkspaceTranscriptSource} from './owned-workspace-publication.js';
-import {prepareOwnedWorkspaceImportProjection,prepareOwnedReferenceImportProjection} from './owned-reference-import-projection.js';
+import {prepareOwnedWorkspaceImportProjection,prepareOwnedTranscriptWorkspaceImportProjection,prepareOwnedReferenceImportProjection} from './owned-reference-import-projection.js';
 import {readOwnedEvidencePreparationInput} from './use-owned-evidence-tracks.js';
 import {readOwnedChromosomeOverview} from './owned-chromosome-overview.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
@@ -72,7 +72,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   if(replaceOverview&&overlays.genes!==false&&overlays['chromosome-genes']!==false)tracks.push(Object.freeze({id:'chromosome-genes',kind:'genes',label:overviewSupport.track?.label||'Chromosome gene regions',type:'genePred',features:overviewSupport.genes,truncated:overviewSource.overview.truncated}));
   check();onSourceAdmitted();check();
   for(const {track,reference} of plan){await step('canonical-source-track');if(track.kind!=='genes'||overlays[track.id]===false||overlays[track.kind]===false)continue;
-   const prepared=await (reference?prepareOwnedReferenceImportProjection(reference.features,{scope:reference.scope,readState:reference.readState,isCurrent:current,signal:controller.signal,schedule,workQuantum}):nativeWorkspace?prepareOwnedWorkspaceImportProjection(track,source,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum}):prepareOwnedReferenceImportProjection(source,{scope,readState:()=>{if(readState()!==state)throw abort();return state;},isCurrent:current,signal:controller.signal,schedule,workQuantum}));check();if(!prepared.isCurrent()){prepared.release();throw abort();}imports.push(prepared);for(const projected of prepared.tracks)tracks.push(projected);
+   const prepared=await (reference?prepareOwnedReferenceImportProjection(reference.features,{scope:reference.scope,readState:reference.readState,isCurrent:current,signal:controller.signal,schedule,workQuantum}):nativeWorkspace?prepareOwnedTranscriptWorkspaceImportProjection(track,source,support,{scope,readState:()=>state,isCurrent:current,signal:controller.signal,schedule,workQuantum}):prepareOwnedReferenceImportProjection(source,{scope,readState:()=>{if(readState()!==state)throw abort();return state;},isCurrent:current,signal:controller.signal,schedule,workQuantum}));check();if(!prepared.isCurrent()){prepared.release();throw abort();}imports.push(prepared);for(const projected of prepared.tracks)tracks.push(projected);
   }
   const censusTracks=appendOverview?[...tracks,{id:overviewSupport.track?.id,source:overviewSupport.track?.source,sourceVersion:overviewSupport.sourceVersion,features:overviewSupport.genes,overviewOccurrence:true}]:tracks;
   let rows=0,primitiveWidth=0;for(const track of censusTracks)for(const group of [track.features||[],track.overflow||[]])for(const feature of group){await step('canonical-source-census');if(!track.overviewOccurrence&&feature.geometry==='summary')continue;rows++;if(typeof feature==='string')primitiveWidth=Math.max(primitiveWidth,feature.length);}
@@ -109,7 +109,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   const retainedReferences=references;
   const release=()=>{if(--consumers||closed)return;closed=true;signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();for(const reference of retainedReferences){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}retainedSupport.release();};
   const available=()=>{let ready=false;try{ready=live&&current()&&isEvidencePayloadOwnership(retainedOwnership,scope);}catch{}if(!ready)controller.abort();return ready;};
-  const record={scope,models,counts,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
+  const record={scope,models,counts,transcriptIdentity:input.identity,nativePlan:nativeWorkspace&&!referenceSources.length&&!referenceTrackGroups.length&&!overviewSupport?tracks:null,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
    if(!available())throw abort();const ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).reservation});let wrapper;
    try{await wait(ticket.ready,childSignal?AbortSignal.any([childSignal,controller.signal]):controller.signal);if(!available()||childSignal?.aborted)throw abort();wrapper=ticket.retain({token:Object.freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).retainedCost});consumers++;let released=false;return Object.freeze({models,counts,enumerationBounds:bounds,retirementSignal:controller.signal,isCurrent:()=>!released&&available()&&!childSignal?.aborted,release(){if(released)return;released=true;wrapper.release();release();}});}finally{finish(ticket);}
   }};
@@ -118,6 +118,14 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
 }
 
 export function readOwnedCanonicalCatalogue(catalogue,scope){const record=publications.get(catalogue);return record&&record.scope.ledger===scope?.ledger&&record.scope.actorId===scope?.actorId&&record.scope.sessionToken===scope?.sessionToken&&record.current()?Object.freeze({models:record.models,counts:record.counts,enumerationBounds:record.enumerationBounds,acquire:record.acquire}):null;}
+
+// Comparison reads only two privately constructed, already funded plans. The
+// original projection constructor has validated caller plans before this point.
+export async function sameOwnedCanonicalNativePlan(left,right,{signal,schedule=()=>Promise.resolve(),workQuantum=2048}={}){
+ const a=publications.get(left),b=publications.get(right);if(!a||!b||!a.nativePlan||!b.nativePlan||!a.transcriptIdentity||a.transcriptIdentity!==b.transcriptIdentity||a.nativePlan.length!==b.nativePlan.length)return false;
+ const check=()=>{if(signal?.aborted||!a.current()||!b.current())throw abort();};check();
+ for(let index=0;index<a.nativePlan.length;index++){check();if(a.nativePlan[index].id!==b.nativePlan[index].id)return false;if((index+1)%workQuantum===0){await wait(schedule(Object.freeze({phase:'canonical-native-plan-continuity'})),signal??a.signal);check();}}return true;
+}
 
 export async function prepareOwnedCanonicalViewport(catalogue,{scope,min,max,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(typeof isCurrent!=='function'||!Number.isFinite(min)||!Number.isFinite(max)||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured numeric canonical viewport required.');

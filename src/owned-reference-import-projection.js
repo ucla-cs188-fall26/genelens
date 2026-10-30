@@ -5,7 +5,7 @@ import {assertTranscriptCoercionEnvironment} from '../shared/transcript-catalogu
 import {projectImportedTracks,isImportedTrack,importedRecordIdentity} from '../shared/import-source-context.js';
 import {projectSourceBoundary} from '../shared/source-boundary-projection.js';
 import {createEvidencePayloadOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
-import {readOwnedWorkspaceTrack,readOwnedWorkspaceOverviewTrack,readOwnedWorkspaceOverviewTrackAt} from './owned-workspace-publication.js';
+import {readOwnedWorkspaceTrack,readOwnedTranscriptWorkspaceTrack,readOwnedWorkspaceOverviewTrack,readOwnedWorkspaceOverviewTrackAt} from './owned-workspace-publication.js';
 
 const abort=()=>new DOMException('Reference/import projection retired.','AbortError');
 const unsupported=()=>Object.assign(Error('Original source construction or canonical mapping is unavailable.'),{name:'UnpreparableInputError'});
@@ -31,10 +31,11 @@ export async function prepareOwnedReferenceImportProjection(features,options={})
 export async function prepareOwnedWorkspaceImportProjection(track,workspace,options={}){return prepareImportProjection(track,options,workspace,true);}
 export async function prepareOwnedWorkspaceOverviewImportProjection(track,workspace,options={}){return prepareImportProjection(track,options,workspace,true,true);}
 export async function prepareOwnedWorkspaceOverviewOccurrenceProjection(workspace,index,options={}){return prepareImportProjection(index,options,workspace,true,true,true);}
-async function prepareImportProjection(inputValue,{scope:providedScope,readState,isCurrent,signal,schedule=()=>Promise.resolve(),workQuantum=256}={},workspace,workspaceInput,normalizeOverview=false,occurrenceInput=false){
+export async function prepareOwnedTranscriptWorkspaceImportProjection(track,workspace,purpose,options={}){return prepareImportProjection(track,options,workspace,true,false,false,purpose);}
+async function prepareImportProjection(inputValue,{scope:providedScope,readState,isCurrent,signal,schedule=()=>Promise.resolve(),workQuantum=256}={},workspace,workspaceInput,normalizeOverview=false,occurrenceInput=false,transcriptPurpose=null){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native projection cancellation signal required.');
  if(typeof readState!=='function'||typeof isCurrent!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1)throw TypeError('Captured canonical mapping/currentness and scheduler required.');
- const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=occurrenceInput?readOwnedWorkspaceOverviewTrackAt(workspace,inputValue,scope):workspaceInput?(normalizeOverview?readOwnedWorkspaceOverviewTrack:readOwnedWorkspaceTrack)(inputValue,workspace,scope):readOwnedEvidencePreparationInput(inputValue,scope);
+ const scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken}),input=transcriptPurpose?readOwnedTranscriptWorkspaceTrack(inputValue,workspace,scope,transcriptPurpose):occurrenceInput?readOwnedWorkspaceOverviewTrackAt(workspace,inputValue,scope):workspaceInput?(normalizeOverview?readOwnedWorkspaceOverviewTrack:readOwnedWorkspaceTrack)(inputValue,workspace,scope):readOwnedEvidencePreparationInput(inputValue,scope);
  if(!input)throw unsupported();
  let features=workspaceInput?null:inputValue;
  const controller=new AbortController();let support,state,controllerTicket,normalizationTicket,censusTicket,enumerationTicket,derivedTicket,pin,ownership,transferred=false,steps=0;

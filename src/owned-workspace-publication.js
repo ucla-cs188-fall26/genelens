@@ -471,6 +471,14 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
 // server's original workspace history is append-only; only a complete genuine
 // prefix and reviewed neutral tail can share this data-free identity.
 function neutralTranscriptEvent(event){return event?.type==='view'||event?.type==='selection';}
+async function neutralNativeTranscriptEvent(event,state,step){
+ if(neutralTranscriptEvent(event))return true;
+ const payload=event?.payload,type=event?.type;if(!['track','removeTrack','overlay'].includes(type)||!payload||typeof payload!=='object')return false;
+ if(type==='track'&&payload.kind==='genes'||type==='overlay'&&payload.key==='genes')return false;
+ const id=type==='overlay'?payload.key:payload.id;
+ for(const track of state.tracks??[]){await step();if(track.kind==='genes'&&track.id===id)return false;}
+ return true;
+}
 async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
  const prior=owner.current;
  if(!prior||!privateCurrentNavigationBody(prior)||prior.workspace.id!==workspace.id||prior.generation!==owner.loadRef.current)return Symbol('native-transcript-source');
@@ -493,7 +501,7 @@ async function nativeTranscriptLineage(owner,workspace,shape,signal,check){
   if(!await equal(prior.workspace.initial,workspace.initial))return Symbol('native-transcript-source');
   for(let index=0;index<after.length;index++){await step();const event=after[index];if(!event||event.revision!==index+1||typeof event.id!=='string')return Symbol('native-transcript-source');
    if(index<before.length){if(!await equal(before[index],event))return Symbol('native-transcript-source');}
-   else if(!neutralTranscriptEvent(event))return Symbol('native-transcript-source');
+   else if(!await neutralNativeTranscriptEvent(event,prior.workspace.state,step))return Symbol('native-transcript-source');
   }return prior.transcriptLineage;
  }finally{signal.removeEventListener('abort',retire);prior.retirement.signal.removeEventListener('abort',retire);finish(ticket);owner.drop(prior);}
 }
@@ -593,10 +601,10 @@ function privateActorWorkspacePurpose(owner,workspaceId){
 // Acquisition is strict/current-native. Once acquired, immutable original run
 // backing has its OWN actor/workspace purpose lifetime: a newer VIEW/head does
 // not revoke a selected original snapshot or authorize it against live DNA.
-async function acquireOriginalRunPurpose(record,{signal,transcriptLineage}={},privateWorking=false,retainedPurpose=null,currentBody=false){
+async function acquireOriginalRunPurpose(record,{signal,transcriptLineage}={},privateWorking=false,retainedPurpose=null,currentBody=false,transcriptHeldPurpose=null){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original purpose cancellation signal required.');
- const permitted=currentBody?privateCurrentNavigationBody(record):retainedPurpose?originalRunPurposeRecords.get(retainedPurpose)===record&&retainedPurpose.isCurrent()===true&&record.owner.workRef.current===record.workspace:privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
- if(!permitted||signal?.aborted)throw abort();retainedPurpose=null;
+ const permitted=transcriptHeldPurpose?originalRunPurposeRecords.get(transcriptHeldPurpose)===record&&transcriptHeldPurpose.isCurrent()&&record.owner.current?.transcriptLineage===record.transcriptLineage&&record.owner.loadRef.current===record.generation:currentBody?privateCurrentNavigationBody(record):retainedPurpose?originalRunPurposeRecords.get(retainedPurpose)===record&&retainedPurpose.isCurrent()===true&&record.owner.workRef.current===record.workspace:privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
+ if(!permitted||signal?.aborted)throw abort();retainedPurpose=null;transcriptHeldPurpose=null;
  // Capture the existing immutable backing NOW, while source mint authority is
  // current. Waiting for small wrapper metadata must not let an unrelated head
  // erase that already selected original. This shares its existing physical pin;
@@ -694,8 +702,17 @@ export function readOwnedWorkspaceOverviewTrackAt(workspace,index,scope){
   let heldSupport=support,readerCurrent=current,bodies={features,track,canonicalState:state};return freeze({get features(){return bodies?bodies.features:null;},get track(){return bodies?bodies.track:null;},get canonicalState(){return bodies?bodies.canonicalState:null;},counts,enumerationBounds:support.enumerationBounds,retirementSignal:support.retirementSignal,isCurrent:()=>!!heldSupport&&heldSupport.isCurrent()&&readerCurrent(),ownsConstructionField(key,value){if(!bodies)return false;const field=bodies.track==null?null:own(Object(bodies.track),key);return ['importDataset','vcfDataset','overflow'].includes(key)&&!!field&&Object.hasOwn(field,'value')&&field.value===value;},release(){if(!heldSupport)return;bodies=null;readerCurrent=null;const held=heldSupport;heldSupport=null;held.release();}});
  }});
 }
-function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview){
- const record=sources.get(workspace),source=readOwnedWorkspacePublication(workspace,scope);
+// Only an already captured genuine original-purpose can lend its exact native
+// gene member across a verified neutral head. No raw track or native-head proof
+// is registered or resurrected by this PRIVATE construction path.
+export function readOwnedTranscriptWorkspaceTrack(track,workspace,scope,purpose){
+ const record=sources.get(workspace);
+ if(!record||originalRunPurposeRecords.get(purpose)!==record||record.owner.scope.ledger!==scope?.ledger||record.owner.actorId!==scope?.actorId||record.owner.scope.sessionToken!==scope?.sessionToken||!purpose.isCurrent()||record.owner.current?.transcriptLineage!==record.transcriptLineage||record.owner.loadRef.current!==record.generation)return null;
+ const source={acquire:options=>acquireOriginalRunPurpose(record,{...options,transcriptLineage:record.transcriptLineage},false,null,false,purpose)};
+ return readNativeWorkspaceTrack(track,workspace,scope,false,source);
+}
+function readNativeWorkspaceTrack(track,workspace,scope,normalizeOverview,transcriptSource){
+ const record=sources.get(workspace),source=transcriptSource??readOwnedWorkspacePublication(workspace,scope);
  if(!source||!apply(weakSetHas,record.nativeTracks,[track]))return null;
  const features=own(track,'features')?.value;if(!normalizeOverview&&!arrayIsArray(features))return null;
  const counts=freeze({frameBytes:record.shape.bytes,rows:record.shape.totalOwnKeys,versionEntries:0,intentUnits:0,constructionDepth:record.shape.maxDepth,constructionBytes:record.shape.bytes});
