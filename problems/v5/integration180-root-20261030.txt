@@ -1,0 +1,28 @@
+DEFAULT FULL180: RETAINED SOURCE-REVIEW GUARD FAILURE
+
+Frozen root HEADcf7ff8e696f15b89f272d797fbcf1a9e084890bf throughout execution;
+production source875bca20; protected three dirty problems/v4 tooling unchanged.
+Original unfiltered node --test tests/*.test.js via original verification runner,
+exact root venv Python, all diagnostics/fixture-observation0, no runtime override.
+
+Terminal35757 exit1,signalnull,passedfalse,environmentRestoredtrue.
+8206PASS2FAIL/8208,0skip/cancel/todo,121722.0396ms. Both failing files abort at
+their original strict AutomaticAnalysis.jsx source hash review guards before their
+test cases run: closed-transcript-primer-mounted and working-transcript-disclosure-
+mounted. Expecteddf634334...,actual151ec30c... after the reviewed motif-only status
+and original-results focus addition. No scientific/runtime failure inferred from
+this guard, but the full run is FAILED and must remain recorded as such.
+
+Root reviewed the full Automatic delta, then compared actual Babel AST-extracted
+source against9588bd4b for all five original exercised sections:
+TranscriptPrimerResults function, disclosure variable, outer primers JSX,
+codon-maps conditional JSX and consequences conditional JSX. All five compare
+EXACTLY equal. Only the two Automatic pins updated to151ec30cea8dc37de56006bf59884cf94e95941e;
+all separate scientific/child pins and all original assertions retained unchanged.
+Focused original two files:9PASS1391.0438ms,terminalexit0. This does not turn180 green.
+Log D:/BioLens-Verification-Archive/audits/v5-motif-transcript-reviewed-pin-20261030-a.log
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-eightieth-integration-default-20261030-a
+test.log SHA2563a025634c8f6f63057cd1bc3c1f711c869b754ac1c24706e1f09a9695dcf75c0.
+Launcher acceptanceEligiblefalse/package-only identity remains qualified; no
+pristine/source-heap/allV5/device/AT/human/interpreter certification is claimed.
