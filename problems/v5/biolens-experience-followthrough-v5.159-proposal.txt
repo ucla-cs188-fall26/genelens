@@ -101,3 +101,23 @@ bounded complete subset, not8green or all-provider/AF3/role acceptance.
 Original full181 still predates this copy; no new full-suite pass is claimed.
 The source45PASS scope and all original26/18/AC/role/source/resource/device/AT/
 human qualifications remain unchanged. Larger Main remains isolated/HOLD.
+
+Corrected controlled-native followup B - separate complete campaign
+Independently parsed v5-activity-and-lane-native-20261030-b/report.json:
+6PASS24069.772ms,0skip/flaky/unexpected. This B campaign contains FOUR original
+controlled model/provider cancellation cases (both layouts) and TWO original
+motif cases; it does NOT rerun the two real-model cases. The controlled cases now
+reach UI after the fixture uses the original server workspace serializer/header,
+without weakening client admission, roles, original issued-body/close/stale/
+no-repeat or message assertions. Root reports the same post-copy/backing product
+as A, fresh build27.89s; only the two author interactions changed between runs.
+
+Thus current copy has the separately retained real-model2PASS subset in failed
+A plus complete controlled4PASS subset in successful B. Do not add these into an
+invented all8PASS single campaign. Controlled provider fixtures do not establish
+actual external AF3 termination. Actual local-model process termination remains
+V5.158/A evidence, while the new observed/nonterminal wording also retains the
+source45PASS negative. A3P5F219230.218ms remains failed/historical, and original
+full181 predates this copy. No new full-product, allprovider/role/device/AT/human,
+resource or loading/performance closure is inferred; urgent navigation capacity
+work is separate and has priority. No browser/ML job launched by this reviewer.
