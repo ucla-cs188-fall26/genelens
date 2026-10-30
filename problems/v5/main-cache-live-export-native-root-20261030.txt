@@ -1,0 +1,51 @@
+Main/cache, Canvas and live input exports, 2026-10-30
+
+Root3a2708b2 installs exact live raw editor-input export for both panels and the
+Optimization export-before-example replacement control. Genuine field receipts,
+actor/workspace scope and pending current predicates precede Blob creation.
+Read/export does not require run/edit permission. Current recorded inspection
+toolbar exports use that actual recorded session, not the retained private draft.
+Historical unselected input, preparation-derived exports, private result and full
+recovered archive handlers still require their remaining dedicated integration.
+Actual publisher/source/hook3files70PASS1355.0947ms, including native Blob byte
+equality for the original invalid JSON with duplicate keys/large integers after
+Return to current draft; original raw editor data unchanged.
+
+Reviewed79ca5eda and6396d135 integratedf69571cd/ba641ace. Main prewarms authentic
+publishers and independent pose cache; real existing Canvas contains invisible
+RecordedSceneConsumer with its own original React lease/cleanup ACK. Existing
+Canvas key/camera/registration/recovery and CSS remain. Drawer publishers still
+intentionally uninstalled pending independent location/resume/derivative wiring.
+Not complete activation or downstream GPU cleanup proof.
+
+Initial4file source cohort20PASS1FAIL479.278ms failed only expected source pin.
+Reviewed full App02a357->144607fa and Scene79b526->25b310a6 deltas; updated exact
+pins without removing lifecycle oracles. Same4files26PASS2374.9257ms. Actual Main
+input-intent4PASS10.8591ms; now included in ordinary full test glob via new wrapper,
+which passed4/209.026ms. Exact argument/return/order and retired-owner guards stay.
+
+Normal180d5399 buildPASS29.12s, terminal29011. Original unchanged browser motif
+resume test2cases thenFAILED both:0PASS2FAIL, actual App blank, original20s
+assertion deadline. Both attached observations contain Cannot read properties of
+null (reading 'owner'). Root viewed blank Studio PNG; source identified
+prepared?.publisher===publisher true when bothundefined, then prepared.owner on
+null. Actual new StrictMode coldhook test RED0P1F250.0212ms with matching stack.
+Guard prepared&&... fixedd44c5965. Three actual cache/Apphook files12PASS432.0147ms.
+No assertion, deadline, retry, source fallback or publication authority changed.
+
+Fresh d44c5965 normal buildPASS31.24s, terminal86338. SAME original2browser cases
+PASS7456.56ms; expected2/unexpected0/skipped0/flaky0, exit0. NativeGPU1, explicit
+workspace .venv Python, actual classifier stage/import+startup/socket diagnostics0,
+original120stest/20sassert, one worker/zero retries, fresh isolated server data.
+No Run-now shortcut; real canonical Worker EcoRI result, saved pause/reload/resume,
+off/on restoration, unchanged DNA/events and zero scientific jobs/requests checked.
+Root independently viewed both automatic-motif-resumed PNGs. This verifies the
+specific motif journey and classic layouts after startup correction, not all UI.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-main-cache-raw-export-build-20261030-a.log and
+v5-main-cache-raw-export-motif-native-20261030-a/{report.json,artifacts} (RED);
+v5-main-cache-cold-fix-build-20261030-a.log and
+v5-main-cache-cold-fix-motif-native-20261030-a/{report.json,artifacts} (GREEN).
+Build logs are PowerShell redirected UTF16LE. Full158 predates these changes.
+No new complete-V5, full-suite, whole-heap or physical-device acceptance claim.
