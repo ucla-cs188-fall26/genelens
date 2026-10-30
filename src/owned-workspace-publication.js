@@ -36,7 +36,7 @@ export function workspaceSourceReservation(shape,{following=false}={}){
  const follow=following?estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}):null;return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes,follow?.reservation.transientBytes??0),retainedBytes:sum(retainedBytes,follow?.reservation.retainedBytes??0),rowSlots:sum(retainedRows,2*K,4*C,32,follow?.reservation.rowSlots??0),keySlots:sum(K,64,follow?.reservation.keySlots??0)}),retained:freeze({readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0}),...(follow?{following:follow.retainedCost}:{})});
 }
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
-function retireOtherRunPurposes(owner,workspaceId){for(const purpose of owner.runPurposes)if(purpose.workspaceId!==workspaceId)purpose.stop();}
+function retireOtherRunPurposes(owner,workspaceId){for(const purpose of owner.runPurposes)if(purpose.workspaceId!==workspaceId||purpose.currentBody&&purpose.currentBody!==owner.current)purpose.stop();}
 function releaseBacking(backing){while(backing&&!--backing.references){const previous=backing.previous,pin=backing.pin;backing.root=null;backing.previous=null;backing.pin=null;pin.release();backing=previous;}}
 const metadataAction=type=>['browse','bookmark','removeBookmark','rename','analysis','research'].includes(type);
 const branchFields=freeze(['name','browseLocation','versionBookmarks','analyses','researchRuns','view','selection','pinned','annotations','overlays','freeformAnnotations','deletedAnnotations']);
@@ -520,7 +520,11 @@ export function readOwnedCurrentWorkspaceDisplaySource(workspace,scope){
  const native=readOwnedCanonicalWorkspaceStateSource(workspace,scope);if(native)return native;
  const source=readOwnedCurrentNavigationBodySource(workspace,scope),record=sources.get(workspace);workspace=null;if(!source||!record)return null;
  const current=()=>privateCurrentNavigationBody(record)&&record.owner.loadRef.current===source.generation;
- return freeze({origin:'PRIVATE-CURRENT-WORKSPACE-STATE',sourceQualified:false,counts:source.counts,isCurrent:current,acquire:source.acquire});
+ return freeze({origin:'PRIVATE-CURRENT-WORKSPACE-STATE',sourceQualified:false,counts:source.counts,isCurrent:current,async acquire({signal}={}){
+  if(!current()||signal?.aborted)throw abort();const owner=record.owner,controller=new AbortController(),purpose={workspaceId:record.workspace.id,currentBody:record,stop:()=>controller.abort()};owner.runPurposes.add(purpose);let held=null,transferred=false;
+  const cleanup=()=>{controller.abort();owner.runPurposes.delete(purpose);const support=held;held=null;support?.release();};
+  try{held=await source.acquire({signal:signal?AbortSignal.any([signal,controller.signal]):controller.signal});if(!current()||controller.signal.aborted)throw abort();const output=freeze({get workspace(){return held?.workspace??null;},counts:source.counts,retirementSignal:controller.signal,isCurrent:()=>!!held&&!controller.signal.aborted&&current()&&held.isCurrent(),release:cleanup});transferred=true;return output;}finally{if(!transferred)cleanup();}
+ }});
 }
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
