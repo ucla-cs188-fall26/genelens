@@ -13,7 +13,7 @@ import {createEvidenceResourceGovernor} from '../shared/evidence-resource-govern
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,COMPUTATION_RUN_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
-import {prepareOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers} from '../src/owned-recorded-inspection-publisher.js';
+import {prepareOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers,readOwnedRecordedInspectionGeometry} from '../src/owned-recorded-inspection-publisher.js';
 import {workspaceFieldStore as store} from '../src/workspace-field-owner.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function response(value,header=WORKSPACE_SHAPE_HEADER){const text=JSON.stringify(value);return new Response(text,{headers:{[header]:JSON.stringify(workspaceJSONShape(text))}});}
@@ -28,6 +28,42 @@ async function fixture(){
 import {prepareOwnedCanonicalRecordedDisplayState} from '../src/owned-recorded-display-state.js';
 import {readOwnedRecordedInspectionDerivative,readOwnedRecordedInspectionDisplay} from '../src/owned-recorded-inspection-publisher.js';
 import {readOwnedRecordedDisplayDerivative} from '../src/owned-recorded-live-derivatives.js';
+test('publisher geometry surfaces are admitted before canonical publication and remain independently held through replacement cleanup',async()=>{
+ const f=await fixture();let publisher,display,committed,extra;let slot,appGeometry,sceneGeometry;
+ try{
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization',geometrySlots:true,readDisplay:async options=>{display=await prepareOwnedCanonicalRecordedDisplayState(f.work,options);return display.value;}});
+  const entry=store.acquire('A','optimization','recordInspection',null,{persist:false}),prepared=await publisher.prepareSaved(f.work.state.analyses[0],f.work,{owner:Object.freeze({}),isCurrent:()=>true}),value=prepared.value;
+  assert.equal(readOwnedRecordedInspectionGeometry(value),null,'pending preparation does not authorize a reader');
+  let observed=0;const stop=store.subscribeRecordedSelection(()=>{
+   const selected=store.recordedSelection()?.value;if(!selected)return;observed++;
+   slot=readOwnedRecordedInspectionGeometry(selected);assert.ok(slot?.snapshot());
+   const renderers=readOwnedRecordedInspectionRenderers(selected);appGeometry=renderers.appRenderer.geometry;sceneGeometry=renderers.sceneRenderer.geometry;
+   assert.ok(appGeometry?.isCurrent());assert.ok(sceneGeometry?.isCurrent());assert.equal(appGeometry.layers,sceneGeometry.layers);assert.equal(appGeometry.layers[0].features.length,1);
+  });
+  try{committed=prepared.commit(entry,store.receipt(entry));}finally{stop();}
+  assert.ok(committed);assert.equal(observed,1);assert.equal(readOwnedRecordedInspectionGeometry({...value}),null);
+  extra=await slot.prepareCapture(slot.snapshot(),'scene',Symbol('replacement actual Canvas'));
+  const layers=extra.layers;assert.equal(layers,sceneGeometry.layers);
+  store.releaseTransient(entry,value);store.releaseRecordedSelection(store.recordedSelection());
+  committed.panelRenderer.release();committed.appRenderer.release();assert.equal(appGeometry.layers,null);assert.equal(sceneGeometry.layers,layers);
+  committed.sceneRenderer.release();assert.equal(sceneGeometry.layers,null);assert.equal(readOwnedRecordedInspectionGeometry(value),null);
+  assert.equal(extra.isCurrent(),false,'publisher cleanup retires use without pretending replacement aliases cleared');
+  assert.equal(extra.layers,layers,'replacement retains its exact source backing until its own cleanup');
+  publisher.release();publisher=null;display.release();display=null;f.publication.retire();store.activateActor(null);f.governor.dispose();
+  assert.ok(f.governor.diagnostics().used.retainedBytes>0);extra.release();assert.equal(extra.layers,null);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{extra?.release();committed?.panelRenderer.release();committed?.appRenderer.release();committed?.sceneRenderer.release();publisher?.release();display?.release();f.close();}
+});
+
+test('cancelled prepared publisher geometry leaves no unpresented surface holds',async()=>{
+ const f=await fixture();let publisher,display;
+ try{
+  publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization',geometrySlots:true,readDisplay:async options=>{display=await prepareOwnedCanonicalRecordedDisplayState(f.work,options);return display.value;}});
+  const prepared=await publisher.prepareSaved(f.work.state.analyses[0],f.work,{owner:Object.freeze({}),isCurrent:()=>true});
+  assert.equal(store.recordedSelection(),null);prepared.cancel();publisher.release();publisher=null;display.release();display=null;
+  f.publication.retire();store.activateActor(null);f.governor.dispose();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{publisher?.release();display?.release();f.close();}
+});
+
 for(const panel of ['optimization','research'])test('publisher preholds actual '+panel+' display derivatives before canonical listeners',async()=>{
  const f=await fixture();let publisher,display,prepared,committed;try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel,readDisplay:async options=>{display=await prepareOwnedCanonicalRecordedDisplayState(f.work,options);return display.value;}});const row=f.work.state[panel==='research'?'researchRuns':'analyses'][0],entry=store.acquire('A',panel,'recordInspection',null,{persist:false});prepared=await publisher.prepareSaved(row,f.work,{owner:Object.freeze({}),isCurrent:()=>true});const value=prepared.value,seen=[];const stop=store.subscribeRecordedSelection(()=>{const selected=store.recordedSelection()?.value,handle=readOwnedRecordedInspectionDerivative(selected),token=readOwnedRecordedInspectionDisplay(selected);seen.push(readOwnedRecordedDisplayDerivative(handle,selected,token,publisher.scope));});committed=prepared.commit(entry,store.receipt(entry));stop();assert.ok(committed);assert.equal(seen.length,1);assert.ok(seen[0],'actual funded derivative is ready BEFORE any App observer');assert.equal(seen[0].isCurrent(),true,'commit does not retire the derivative candidate');assert.deepEqual(seen[0].layers,panel==='research'?[]:[{...seen[0].layers[0]}]);if(panel==='optimization')assert.equal(seen[0].layers[0].features.length,1);else assert.equal(value.manifest.source,null);store.releaseTransient(entry,value);store.releaseRecordedSelection(store.recordedSelection());
  }finally{prepared?.cancel();committed?.panelRenderer.release();committed?.appRenderer?.release();committed?.sceneRenderer?.release();publisher?.release();display?.release();f.close();}
@@ -52,13 +88,13 @@ test('canceling one display waiter leaves the independent pose cache funded/curr
 });
 
 import {createOwnedPrivateAppInspection} from '../src/create-owned-private-app-inspection.js';
-test('latest genuine private completion rebases geometry after its own native head ACK without replacing draft or resubmitting science',async()=>{
+for(const geometrySlots of [false,true])test('latest genuine private completion rebases geometry after its own native head ACK without replacing draft or resubmitting science (slots '+geometrySlots+')',async()=>{
  const f=await fixture();let publisher,a;const roots=[];let advance=false,reads=0;
- try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization',readDisplay:async options=>{reads++;const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,options);roots.push(root);if(advance){advance=false;const event={id:'own-run-ack',revision:3,type:'analysis',userId:'u',payload:{kind:'motif',input,result,manifest}},next={...f.raw,revision:3,events:[...f.raw.events,event]};next.state=next.events.reduce(applyAction,next.initial);globalThis.fetch=async()=>response(next);const work=await f.publication.read('/workspaces/A',{isCurrent:()=>true}),accept=f.publication.prepareAccept(work);f.workRef.current=work;assert.equal(accept.commit(),true);}return root.value;}});
+ try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization',geometrySlots,readDisplay:async options=>{reads++;const root=await prepareOwnedCanonicalRecordedDisplayState(f.work,options);roots.push(root);if(advance){advance=false;const event={id:'own-run-ack',revision:3,type:'analysis',userId:'u',payload:{kind:'motif',input,result,manifest}},next={...f.raw,revision:3,events:[...f.raw.events,event]};next.state=next.events.reduce(applyAction,next.initial);globalThis.fetch=async()=>response(next);const work=await f.publication.read('/workspaces/A',{isCurrent:()=>true}),accept=f.publication.prepareAccept(work);f.workRef.current=work;assert.equal(accept.commit(),true);}return root.value;}});
  const row=f.work.state.analyses[0],entry=store.acquire('A','optimization','recordInspection',null,{persist:false}),old=await publisher.prepareSaved(row,f.work,{owner:Object.freeze({}),isCurrent:()=>true});a=old.commit(entry,store.receipt(entry));const oldPanel=store.value(entry);f.seedPrivate();const result={pattern:'GG',hits:[{start:4,end:6,strand:'+',sequence:'GG'}]},input={sequence:f.work.state.sequence,pattern:'GG'},manifest=finishAnalysisRun(await createAnalysisRun({module:'motif',input,state:f.work.state,workspaceId:'A'}),'completed',{output:result});
  for(const [field,value] of [['runManifest',manifest],['result',result],['resultInput',input]])store.set(store.acquire('A','optimization:tool:motif',field,value),value);const rawEntry=store.acquire('A','optimization:tool:motif','input',''),raw=store.value(rawEntry),errors=[],inspect=createOwnedPrivateAppInspection({publisher,owner:Object.freeze({}),readIntent:()=>intent,isCurrent:()=>true,onError:error=>errors.push(error)}),intent=Symbol('current completed run');advance=true;
  assert.equal(await inspect(manifest,result),true,'same latest intent must survive its own unrelated native head advance');assert.deepEqual(store.recordedSelection().value.manifest,manifest);assert.deepEqual(store.recordedSelection().value.result,result);assert.equal(store.value(entry),oldPanel);assert.equal(store.value(rawEntry),raw);assert.equal(errors.length,0);assert.ok(reads>=3,'retired display is replaced only by a fresh authentic current display');
- const completed=readOwnedRecordedInspectionRenderers(store.recordedSelection().value);store.releaseTransient(entry,oldPanel);store.releaseRecordedSelection(store.recordedSelection());completed?.appRenderer.release();completed?.sceneRenderer.release();
+ const completed=readOwnedRecordedInspectionRenderers(store.recordedSelection().value);if(geometrySlots){assert.ok(readOwnedRecordedInspectionGeometry(store.recordedSelection().value)?.snapshot());assert.equal(completed.appRenderer.geometry.layers,completed.sceneRenderer.geometry.layers);assert.equal(completed.sceneRenderer.geometry.layers[0].features[0].start,manifest.source.start0+4);}store.releaseTransient(entry,oldPanel);store.releaseRecordedSelection(store.recordedSelection());completed?.appRenderer.release();completed?.sceneRenderer.release();
  }finally{const latest=readOwnedRecordedInspectionRenderers(store.recordedSelection()?.value);store.releaseRecordedSelection(store.recordedSelection());latest?.appRenderer?.release();latest?.sceneRenderer?.release();for(const value of [a]){value?.panelRenderer.release();value?.appRenderer.release();value?.sceneRenderer.release();}publisher?.release();for(const root of roots)root.release();f.close();}
 });
 

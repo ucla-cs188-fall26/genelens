@@ -11,6 +11,7 @@ import {prepareOwnedRecordedInspectionCandidate} from './owned-recorded-inspecti
 import {prepareOwnedRecordedRunDerivatives} from './owned-recorded-run-derivatives.js';
 import {prepareOwnedRecordedDisplayDerivatives} from './owned-recorded-live-derivatives.js';
 import {hasOwnedRecordedDisplayOrigin,readOwnedRecordedDisplayState} from './owned-recorded-display-state.js';
+import {prepareOwnedRecordedGeometrySlot} from './owned-recorded-geometry-slot.js';
 import {isOwnedRecordedDisplayReadRetirement} from './owned-recorded-display-cache.js';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 
@@ -23,6 +24,7 @@ export function acknowledgeOwnedRecordedAppPresentation(lease,surface){if(!['app
 // before synchronous canonical subscribers can render the original result JSX.
 export function readOwnedRecordedInspectionRenderers(value){const request=displays.get(value);return request?.committed&&!request.closed&&request.purpose.isCurrent()?request.renderers:null;}
 export function readOwnedRecordedInspectionDerivative(value){const request=displays.get(value);return request?.committed&&!request.closed&&request.purpose.isCurrent()?request.scene:null;}
+export function readOwnedRecordedInspectionGeometry(value){const request=displays.get(value);return request?.committed&&!request.closed&&request.purpose.isCurrent()?request.geometry:null;}
 export function readOwnedRecordedInspectionDisplay(value){const request=displays.get(value);return request?.committed&&!request.closed&&request.purpose.isCurrent()?request.display:null;}
 const abort=()=>new DOMException('Recorded inspection request retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Original recorded inspection source is unavailable. The current draft and previous inspection are retained.'),{name:'UnpreparableInputError'});
@@ -31,7 +33,10 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 
 // The UI prewarms one panel control slot before enabling Inspect. Source payload,
 // derived presentations and actual renderer consumers require their own grants.
-export async function prepareOwnedRecordedInspectionPublisher({workspace,publicationOwner,panel,signal,readDisplay}={}){
+export async function prepareOwnedRecordedInspectionPublisher({workspace,publicationOwner,panel,signal,readDisplay,geometrySlots=false}={}){
+ // Activate with the actual Main/Canvas cleanup hooks. Legacy callers retain
+ // their original path until those independently owned surfaces are installed.
+ if(typeof geometrySlots!=='boolean'||geometrySlots&&typeof readDisplay!=='function')throw TypeError('Geometry slots require an original display reader.');
  if(!['optimization','research'].includes(panel)||readDisplay!==undefined&&typeof readDisplay!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original panel and owner cancellation required.');
  let support=publicationOwner?.readRunInspectionSupport(workspace);if(!support)throw unavailable();
  const scope=support.scope,workspaceId=workspace.id,actorEpoch=store.actorVersion();support=null;workspace=null;publicationOwner=null;
@@ -52,11 +57,11 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
    if(candidateSignal!==undefined&&!(candidateSignal instanceof AbortSignal)||consumerOwner!==presentationOwner&&typeof consumerOwner!=='symbol')throw TypeError('Exact pending inspection signal and primitive consumer cohort required.');
    if(rootClosed||!ownerCurrent()||typeof isCurrent!=='function'||!presentationOwner||!Object.isFrozen(presentationOwner))throw abort();
    pending?.cancel();
-   const request={consumerOwner,purpose:null,value:null,session:null,candidate:null,targets:null,presentation:null,scene:null,display:null,upstream:[],fork:null,closed:false,ready:false,committed:false,cancel:null,entry:null,selection:null,panelHold:null,appHold:null,unsubscribePanel:null,unsubscribeApp:null};requests.add(request);references++;pending=request;
+   const request={consumerOwner,purpose:null,value:null,session:null,candidate:null,targets:null,presentation:null,scene:null,geometry:null,display:null,upstream:[],fork:null,closed:false,ready:false,committed:false,cancel:null,entry:null,selection:null,panelHold:null,appHold:null,unsubscribePanel:null,unsubscribeApp:null};requests.add(request);references++;pending=request;
    const candidateCurrent=()=>{if(rootClosed||pending!==request||candidateSignal?.aborted)return false;let allowed=false;try{allowed=isCurrent()===true&&ownerCurrent();}catch{}return allowed&&!rootClosed&&pending===request&&!candidateSignal?.aborted;};
    request.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:ownerCurrent,isCandidateCurrent:candidateCurrent});request.dataPurpose=request.purpose;
    const options={scope,owner:presentationOwner,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal,readOnly};
-   function cleanup(){if(request.closed)return;request.closed=true;candidateSignal?.removeEventListener('abort',cancelCandidate);request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.consumerOwner=null;request.selection=null;request.renderers=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.display=null;request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;request.dataPurpose=null;requests.delete(request);if(pending===request)pending=null;drop();}
+   function cleanup(){if(request.closed)return;request.closed=true;candidateSignal?.removeEventListener('abort',cancelCandidate);request.unsubscribePanel?.();request.unsubscribeApp?.();request.unsubscribePanel=null;request.unsubscribeApp=null;request.entry=null;request.consumerOwner=null;request.selection=null;request.renderers=null;request.panelHold=null;request.appHold=null;displays.delete(request.value);request.value=null;build=null;isCurrent=null;request.presentation?.release();request.presentation=null;request.display=null;if(request.geometry){request.geometry.retire();request.geometry.acknowledgeUnmount('app');request.geometry.acknowledgeUnmount('scene');request.geometry=null;}else request.scene?.release();request.scene=null;request.targets?.release();request.targets=null;request.candidate?.release();request.candidate=null;request.session?.retirementSignal.removeEventListener('abort',request.cancel);request.session?.release();request.session=null;for(let index=request.upstream.length-1;index>=0;index--)request.upstream[index].release();request.upstream.length=0;request.fork=null;request.dataPurpose=null;requests.delete(request);if(pending===request)pending=null;drop();}
    request.cancel=()=>{if(request.closed)return;if(request.committed){
     // Permission retirement is immediate. Physical backing still belongs to
     // independent renderer holders until their actual cleanup acknowledgement.
@@ -68,8 +73,9 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
     if(request.appHold&&store.recordedSelection()?.value!==request.value){const hold=request.appHold;request.appHold=null;hold.release();}
    }
    function rendererHold(holder,surface){
-    if(!holder)return null;let captured=request,held=holder;
-    const lease=freeze({surface,retirementSignal:request.purpose.signal,get value(){return captured&&held.isCurrent()?captured.value:null;},isCurrent:()=>!!captured&&held.isCurrent(),release(){if(!captured)return;captured=null;const previous=held;held=null;previous.release();}});rendererLeases.set(lease,surface);return lease;
+    if(!holder)return null;let captured=request,held=holder,geometry=null;
+    if(request.geometry&&surface!=='panel'){geometry=request.geometry.capture(request.geometry.snapshot(),surface,Symbol(surface));if(!geometry){holder.release();return null;}}
+    const lease=freeze({surface,get geometry(){return geometry;},retirementSignal:request.purpose.signal,get value(){return captured&&held.isCurrent()?captured.value:null;},isCurrent:()=>!!captured&&held.isCurrent(),release(){if(!captured)return;captured=null;const previous=held;held=null;const previousGeometry=geometry;geometry=null;previousGeometry?.release();previous.release();}});rendererLeases.set(lease,surface);return lease;
    }
    function commit(entry,expectedReceipt){
     if(request.closed||request.committed||!request.ready||!candidateCurrent()||!request.candidate.isCurrent())return null;
@@ -79,7 +85,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
     let canonical,panelRenderer,appRenderer,sceneRenderer,appCanonical,published=false;
     try{
      if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;
-     canonical=request.purpose.commit(cleanup);if(!canonical)return null;candidateSignal?.removeEventListener('abort',cancelCandidate);
+     canonical=request.purpose.commit(cleanup);if(!canonical)return null;if(request.geometry&&!request.geometry.publish())return null;candidateSignal?.removeEventListener('abort',cancelCandidate);
      panelRenderer=rendererHold(request.purpose.retain(),'panel');
      const changesApp=!request.panelOnly&&request.value.manifest?.workspaceId===workspaceId;
      if(changesApp){appCanonical=request.purpose.retain();appRenderer=rendererHold(request.purpose.retain(),'app');sceneRenderer=rendererHold(request.purpose.retain(),'scene');}
@@ -101,7 +107,7 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
     let canonical,appRenderer,sceneRenderer,published=false;
     try{
      if(!candidateCurrent()||request.fork&&!request.fork.commit())return null;
-     canonical=request.purpose.commit(cleanup);if(!canonical)return null;candidateSignal?.removeEventListener('abort',cancelCandidate);
+     canonical=request.purpose.commit(cleanup);if(!canonical)return null;if(request.geometry&&!request.geometry.publish())return null;candidateSignal?.removeEventListener('abort',cancelCandidate);
      appRenderer=rendererHold(request.purpose.retain(),'app');sceneRenderer=rendererHold(request.purpose.retain(),'scene');if(!appRenderer||!sceneRenderer)return null;
      request.appHold=canonical;request.committed=true;request.unsubscribeApp=store.subscribeRecordedSelection(reconcile);
      request.renderers=freeze({panelRenderer:null,appRenderer,sceneRenderer});displays.set(request.value,request);
@@ -136,6 +142,9 @@ export async function prepareOwnedRecordedInspectionPublisher({workspace,publica
       }
      }
     }
+    // Transfer the producer only after all three geometry metadata holders have
+    // been admitted. A failed preparation leaves request.scene caller-owned.
+    if(geometrySlots&&request.scene)request.geometry=await prepareOwnedRecordedGeometrySlot(request.scene,request.value,request.display,{scope,isCurrent:request.purpose.isCurrent,signal:request.purpose.signal});
     request.candidate=await prepareOwnedRecordedInspectionCandidate(request.value,{scope,isCurrent:candidateCurrent,signal:request.purpose.signal});if(!candidateCurrent())throw abort();
     // Rendering admission and exact consumer ACK wiring are completed by the
     // publisher's commit stage; callers cannot register a substitute DTO.
