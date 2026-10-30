@@ -93,6 +93,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: a genuine failed sav
    expect(toast.before.x+toast.before.width).toBeLessThanOrEqual(viewport.width);expect(toast.before.y+toast.before.height).toBeLessThanOrEqual(viewport.height);
   }
   expect(paint.covered,'The persistent error toast must not paint over the transcript summary text.').toEqual([]);
+  const information=await transcriptSummaryPaint(page.locator('.scene-view-information > summary').first());
+  await testInfo.attach('view-information-paint',{body:JSON.stringify({layout,...information}),contentType:'application/json'});
+  expect(information.glyphs.length).toBeGreaterThan(0);expect(information.covered,'Moving the error must also preserve the View information control text.').toEqual([]);
   await page.getByRole('button',{name:'Dismiss error',exact:true}).click();
   await expect(page.locator('.toast.error')).toHaveCount(0);await expect(status.getByRole('alert')).toContainText('SIMULATED upstream read unavailable');
   await test.step('Close transcript controls beside a persistent read error',()=>summary.click());
