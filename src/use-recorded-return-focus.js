@@ -11,7 +11,7 @@ export function useRecordedReturnFocus({owner,policy,source,inspection,isCurrent
   if(request.scope!==scope||inspection||!allowed()||readInspection()!==null)return;
   const usable=node=>!!node?.isConnected&&!node.disabled&&!node.closest?.('[hidden],[inert]')&&typeof node.getClientRects==='function'&&node.getClientRects().length>0&&getComputedStyle(node).visibility!=='hidden';
   const target=usable(request.node)?request.node:usable(inputRef.current)?inputRef.current:null;
-  target?.focus();
+  if(target){target.focus();target.scrollIntoView?.({block:'nearest',inline:'nearest'});}
  },[serial,inspection,scope]);
  return {inputRef,captureInvoker(node){return allowed()?{scope,node}:null;},bindInvoker(ticket,value){if(ticket?.scope===scope&&allowed()&&value&&readInspection()===value)invokers.current.set(value,ticket);},restore(value){if(!allowed()||readInspection()!==null)return;const original=value&&invokers.current.get(value);pending.current={scope,node:original?.scope===scope?original.node:null};setSerial(serial=>serial+1);}};
 }
