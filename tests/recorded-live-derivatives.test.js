@@ -93,3 +93,9 @@ test('current-head retirement during freeze rejects and refunds new payload befo
  const {prepareOwnedRecordedLiveDerivatives}=await liveModule(),before={...f.governor.diagnostics().used};let freezeYields=0;
  await assert.rejects(prepareOwnedRecordedLiveDerivatives(f.value,f.work,{scope:f.scope,isCurrent:()=>true,workQuantum:128,schedule:marker=>{if(marker.phase==='canonical-derivative-freeze'&&++freezeYields===1)f.workRef.current={...f.work};return Promise.resolve();}}),{name:'AbortError'});assert.equal(freezeYields,1);assert.deepEqual(f.governor.diagnostics().used,before);
 },{featureCount:1000}));
+
+test('actual prepared display derivative lookup binds exact session occurrence token scope and cleanup',()=>fixture(async f=>{
+ const {prepareOwnedCanonicalRecordedDisplayState}=await import('../src/owned-recorded-display-state.js'),{prepareOwnedRecordedDisplayDerivatives,readOwnedRecordedDisplayDerivative}=await liveModule(),display=await prepareOwnedCanonicalRecordedDisplayState(f.work,{scope:f.scope,isCurrent:()=>true});let prepared;
+ try{prepared=await prepareOwnedRecordedDisplayDerivatives(f.value,display.value,{scope:f.scope,isCurrent:()=>true});assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,display.value,f.scope),prepared);assert.equal(prepared.layers[0].features.length,25);assert.equal(readOwnedRecordedDisplayDerivative({...prepared},f.value,display.value,f.scope),null);assert.equal(readOwnedRecordedDisplayDerivative(prepared,{...f.value},display.value,f.scope),null);assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,{},f.scope),null);assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,display.value,{...f.scope}),null);prepared.release();assert.equal(readOwnedRecordedDisplayDerivative(prepared,f.value,display.value,f.scope),null);assert.equal(prepared.layers,null);
+ }finally{prepared?.release();display.release();}
+}));

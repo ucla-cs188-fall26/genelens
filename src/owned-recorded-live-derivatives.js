@@ -6,7 +6,13 @@ import {resultLayersWork,RESULT_ADAPTERS} from '../shared/result-layers.js';
 import {prepareSequenceProposal} from '../shared/sequence-proposal.js';
 import {createProjectionWorkScope,projectionWorkControl} from '../shared/projection-work.js';
 
-const freeze=Object.freeze;
+const freeze=Object.freeze,displayDerivatives=new WeakMap();
+// Borrow only while the original producer/actual consumer still owns its hold.
+// This lookup neither registers DTOs nor creates a new presentation lease.
+export function readOwnedRecordedDisplayDerivative(handle,session,display,scope){
+ const record=displayDerivatives.get(handle);if(!record||!display||record.session!==session||record.display!==display||record.scope!==scope)return null;
+ try{return record.current()&&displayDerivatives.get(handle)===record?handle:null;}catch{return null;}
+}
 const abort=()=>new DOMException('Canonical recorded derivative owner retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Exact recorded session and canonical workspace required.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Canonical derivative accounting exceeds capacity.'),{name:'ResourceLimitError'});return value;};
@@ -38,14 +44,15 @@ export function prepareOwnedRecordedDisplayDerivatives(value,display,options={})
 async function prepare(value,workspace,{scope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048,browsing=false}={},readStateSource){
  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Canonical derivative owner required.');
  if(browsing!==false)throw unavailable();
+ let selectedSession=value,selectedDisplay=readStateSource===readOwnedRecordedDisplayState?workspace:null,publishedOutput=null;
  let recorded=readOwnedRecordedSessionRun(value,scope),canonical=readStateSource(workspace,scope);value=null;workspace=null;
- if(!recorded||!canonical){recorded=null;canonical=null;throw unavailable();}
+ if(!recorded||!canonical){selectedSession=null;selectedDisplay=null;recorded=null;canonical=null;throw unavailable();}
  const origin=canonical.origin,sourceQualified=canonical.sourceQualified,controller=new AbortController();
  let source=null,live=null,ticket=null,pin=null,layers=null,proposal=null,work=null,strict=canonical.isCurrent,headSignal=canonical.retirementSignal,transferred=false;
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});headSignal.addEventListener('abort',stop,{once:true});if(signal?.aborted||headSignal.aborted)stop();
  const current=()=>{if(controller.signal.aborted)return false;let ready=false;try{ready=strict()&&source?.isCurrent()===true&&live?.isCurrent()===true&&isCurrent()===true&&strict();}catch{}if(!ready)stop();return ready&&!controller.signal.aborted;};
  const check=()=>{if(!current())throw abort();};
- const cleanup=()=>{work?.return();work=null;layers=null;proposal=null;recorded=null;canonical=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const heldSource=source,heldLive=live,heldPin=pin;source=null;live=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);heldLive?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();heldLive?.release();};
+ const cleanup=()=>{if(publishedOutput){const record=displayDerivatives.get(publishedOutput);if(record){record.session=null;record.display=null;record.scope=null;record.current=null;}displayDerivatives.delete(publishedOutput);publishedOutput=null;}selectedSession=null;selectedDisplay=null;work?.return();work=null;layers=null;proposal=null;recorded=null;canonical=null;strict=null;isCurrent=null;signal?.removeEventListener('abort',stop);headSignal?.removeEventListener('abort',stop);headSignal=null;const heldSource=source,heldLive=live,heldPin=pin;source=null;live=null;pin=null;heldSource?.retirementSignal.removeEventListener('abort',stop);heldLive?.retirementSignal.removeEventListener('abort',stop);heldPin?.release();heldSource?.release();heldLive?.release();};
  try{
   // Both async acquire functions capture physical backing synchronously before
   // their first wrapper grant wait. Settle both before failure cleanup.
@@ -63,6 +70,6 @@ async function prepare(value,workspace,{scope,signal,isCurrent,schedule=()=>new 
   // belong to the held parents and are never copied or recursively re-frozen.
   let pending=[layers,proposal];const freezeControl=projectionWorkControl(createProjectionWorkScope({workQuantum,isCurrent:current}));try{while(pending.length){check();const item=pending.pop();if(!item||typeof item!=='object'||Object.isFrozen(item))continue;const objectMarker=freezeControl.step('canonical-derivative-freeze');if(objectMarker)await wait(schedule(objectMarker),controller.signal);for(const key of Object.keys(item)){pending.push(item[key]);const marker=freezeControl.step('canonical-derivative-freeze');if(marker)await wait(schedule(marker),controller.signal);}freeze(item);}}finally{pending=null;}
   check();pin=ticket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes:cost.retainedBytes,rowSlots:cost.retainedRows,keySlots:0}});let released=false;
-  const output=freeze({origin,sourceQualified,get layers(){return layers;},get proposal(){return proposal;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;stop();cleanup();}});transferred=true;return output;
+  const output=freeze({origin,sourceQualified,get layers(){return layers;},get proposal(){return proposal;},retirementSignal:controller.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;stop();cleanup();}});if(selectedDisplay){displayDerivatives.set(output,{session:selectedSession,display:selectedDisplay,scope,current});publishedOutput=output;}transferred=true;return output;
  }finally{recorded=null;canonical=null;if(!transferred){stop();cleanup();}finish(ticket);}
 }
