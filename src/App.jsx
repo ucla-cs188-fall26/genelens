@@ -506,9 +506,9 @@ export default function App() {
   const recordedAppOwner=useMemo(()=>Object.freeze({}),[referenceAuthority]),recordedAppIntent=useRef(null);
   const recordedReceiverIdentity=useMemo(()=>createRecordedAppReceiverOwner({actorId:user?.id,session:authIdentity.current,authRef:authIdentity,statusRef:statusIdentity}),[user?.id,authIdentity.current]);
   const recordedDisplayReceiver=useRecordedAppDisplayReceiver(recordedReceiverIdentity,recordedReceiverIdentity.isCurrent);
-  const recordedNavigationReceipt=historyIndex===null?(navigationPreview?.workspaceId===work?.id?navigationPreview.recordedDisplayReceipt:localBrowse?.workspaceId===work?.id?localBrowse.recordedDisplayReceipt:null):null;
+  const recordedNavigationReceipt=historyIndex===null&&work?.id?(navigationPreview?.workspaceId===work.id?navigationPreview.recordedDisplayReceipt:localBrowse?.workspaceId===work.id?localBrowse.recordedDisplayReceipt:null):null;
   useRecordedDisplayConsumer(recordedDisplayReceiver,recordedNavigationReceipt,'app');
-  useRecordedLocationConsumer(recordedDisplayReceiver,localBrowse?.workspaceId===work?.id?localBrowse.recordedDisplayReceipt:null);
+  useRecordedLocationConsumer(recordedDisplayReceiver,work?.id&&localBrowse?.workspaceId===work.id?localBrowse.recordedDisplayReceipt:null);
   useInsertionEffect(()=>{const current={owner:recordedAppOwner,intent:Symbol('recorded App intent')};recordedAppIntent.current=current;return()=>{if(recordedAppIntent.current===current)recordedAppIntent.current=null;};},[recordedAppOwner]);
   const recordedDisplayCacheRef=useRef(null),recordedDisplayFrameRef=useRef(null);
   useInsertionEffect(()=>{const frame={owner:recordedAppOwner,historyIndex,localBrowse};recordedDisplayFrameRef.current=frame;return()=>{if(recordedDisplayFrameRef.current===frame)recordedDisplayFrameRef.current=null;};},[recordedAppOwner,historyIndex,localBrowse]);

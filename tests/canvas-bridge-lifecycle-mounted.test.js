@@ -138,7 +138,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed Main publisher/cache prewarm, input-intent delegation and authentic
 // publisher prop. Scene adds an invisible, independently acknowledged consumer
 // inside the existing Canvas. Key, camera, registration and recovery unchanged.
-for(const [source,pin]of[[sceneSource,'25b310a681c960812b2a4d5d6bdaa7f78c876b1c'],[appSource,'144607facf0a01bcaae72c9dec10706b24a64332'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed actor/session receiver registry, genuine selection/navigation callback,
+// independent App/location/Canvas ACK props and explicit cold work-ID guards.
+// Existing Canvas key, registration, camera and loss/retry callbacks unchanged.
+for(const [source,pin]of[[sceneSource,'dd997ff6c9eb25f8d58a36639f95b69aad3cda65'],[appSource,'a944ab6923dcaa258ea2f751b2fea45dc5fe95cd'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
