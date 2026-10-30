@@ -3,7 +3,7 @@ import {applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
 import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
 import {retireDocumentOpenRead} from './document-open-read.js';
-import {workspacePublicationScope,readOwnedWorkspaceNavigationSource} from './owned-workspace-publication.js';
+import {workspacePublicationScope,readOwnedWorkspaceNavigationSource,readOwnedCurrentNavigationBodySource} from './owned-workspace-publication.js';
 import {prepareOwnedNavigationDisplayIntent,readOwnedNavigationParent} from './owned-navigation-display-intent.js';
 
 const preparedIntents=new WeakMap(),pendingByController=new WeakMap(),activeByController=new WeakMap();
@@ -25,7 +25,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     // Actual App supplies its publication controller, not the private native
     // owner. Treat bridge scope as a hint only: independently revalidate body
     // and scope in the original private WeakMap, never trust caller descriptor.
-    const active=activeByController.get(navigationPreviewRef),scope=publicationOwner?.readNavigationSupport?.(workRef.current)?.scope??workspacePublicationScope(publicationOwner)??active?.scope,parent=readOwnedWorkspaceNavigationSource(workRef.current,scope)??readOwnedNavigationParent(active?.value,workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
+    const active=activeByController.get(navigationPreviewRef),scope=publicationOwner?.readNavigationSupport?.(workRef.current)?.scope??workspacePublicationScope(publicationOwner)??active?.scope,parent=readOwnedWorkspaceNavigationSource(workRef.current,scope)??readOwnedNavigationParent(active?.value,workRef.current,scope)??readOwnedCurrentNavigationBodySource(workRef.current,scope);if(!parent)return Promise.reject(unavailableIntent());
     const genome=m.genome||state.genome,chrom=m.chrom,start=m.start,end=m.end;
     // The actual original producers supply scalar coordinates. Arbitrary raw
     // viewPatch/object coercion remains the unchanged ordinary path; it never

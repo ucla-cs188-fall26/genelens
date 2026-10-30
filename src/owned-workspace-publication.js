@@ -54,6 +54,16 @@ function privateWorkingRecordCurrent(record){
  const owner=record.owner;let current=false;try{current=!!record.live&&owner.current===record&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation&&workspaceHasMember(record.workspace,owner.actorId)&&owner.ledger.owns(owner.scope)&&owner.authCurrent()&&owner.workRef.current===record.workspace&&owner.loadRef.current===record.generation;}catch{}
  if(!current)retireRecord(record);return current;
 }
+// A failed/completed navigation may leave the last accepted immutable body as
+// the owner's actual current client prefix at a newer UI generation. Reading
+// that physically held body privately does not renew its native certificate.
+function privateCurrentNavigationBody(record){
+ if(!record?.committed||!record.live||!record.workspace||record.navigationDataRevoked)return false;
+ const owner=record.owner;let authorized=false;
+ try{authorized=owner.authCurrent()&&owner.ledger.owns(owner.scope);}catch{}
+ if(!authorized){record.navigationDataRevoked=true;return false;}
+ try{return owner.current===record&&owner.workRef.current===record.workspace&&workspaceHasMember(record.workspace,owner.actorId)&&Number.isSafeInteger(owner.loadRef.current)&&owner.loadRef.current>=0&&owner.authCurrent()&&owner.ledger.owns(owner.scope);}catch{return false;}
+}
 // A durable document lineage owns funded native responses, never current UI
 // source authority. Presentation qualification remains independent.
 function documentRecordCurrent(record){return !!record?.live&&!record.retired&&!record.committed&&['create','bootstrap'].includes(record.context?.documentWorkflow?.kind)&&!record.context.closed&&record.context.current();}
@@ -498,6 +508,12 @@ export function readOwnedWorkspaceNavigationContinuation(workspace,scope,support
  if(!generationCurrent(generation))return null;
  return freeze({origin:record.sourceQualified===false?'PRIVATE-NAVIGATION-CONTINUATION-PARENT':'NAVIGATION-CONTINUATION-PARENT',counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire(options){if(!generationCurrent(generation)||owner.workRef.current!==record.workspace)return Promise.reject(abort());return acquireOriginalRunPurpose(record,options,record.sourceQualified===false,support);}});
 }
+export function readOwnedCurrentNavigationBodySource(workspace,scope){
+ const record=sources.get(workspace);workspace=null;if(!record||record.owner.scope!==scope||!privateCurrentNavigationBody(record))return null;
+ const owner=record.owner,workspaceId=record.workspace.id,generation=owner.loadRef.current;
+ const generationCurrent=expected=>{try{return Number.isSafeInteger(expected)&&owner.authCurrent()&&owner.loadRef.current===expected&&owner.workRef.current?.id===workspaceId&&workspaceHasMember(owner.workRef.current,owner.actorId)&&owner.ledger.owns(scope)&&owner.authCurrent()&&owner.loadRef.current===expected;}catch{return false;}};
+ return freeze({origin:'PRIVATE-CURRENT-NAVIGATION-PARENT',sourceQualified:false,counts:record.shape,generation,workspaceId,isGenerationCurrent:generationCurrent,acquire(options){if(!generationCurrent(generation)||!privateCurrentNavigationBody(record))return Promise.reject(abort());return acquireOriginalRunPurpose(record,options,false,null,true);}});
+}
 // Permission metadata only, used AFTER a dedicated PRIVATE fork control grant.
 // It exposes no workspace/result/DNA and grants no native source identity. Its
 // actual owner refs and publication retirement detect workspace/actor ABA;
@@ -513,9 +529,9 @@ export function readOwnedPrivateRunConsumerOwner(scope,workspaceId){
 // Acquisition is strict/current-native. Once acquired, immutable original run
 // backing has its OWN actor/workspace purpose lifetime: a newer VIEW/head does
 // not revoke a selected original snapshot or authorize it against live DNA.
-async function acquireOriginalRunPurpose(record,{signal}={},privateWorking=false,retainedPurpose=null){
+async function acquireOriginalRunPurpose(record,{signal}={},privateWorking=false,retainedPurpose=null,currentBody=false){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original purpose cancellation signal required.');
- const permitted=retainedPurpose?originalRunPurposeRecords.get(retainedPurpose)===record&&retainedPurpose.isCurrent()===true&&record.owner.workRef.current===record.workspace:privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
+ const permitted=currentBody?privateCurrentNavigationBody(record):retainedPurpose?originalRunPurposeRecords.get(retainedPurpose)===record&&retainedPurpose.isCurrent()===true&&record.owner.workRef.current===record.workspace:privateWorking?privateWorkingRecordCurrent(record):recordCurrent(record);
  if(!permitted||signal?.aborted)throw abort();retainedPurpose=null;
  // Capture the existing immutable backing NOW, while source mint authority is
  // current. Waiting for small wrapper metadata must not let an unrelated head
