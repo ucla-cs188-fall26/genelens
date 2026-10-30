@@ -37,6 +37,19 @@ test('genuine prepared commit refused after actual session replacement supplies 
  assert.equal(f.controller.readNavigationSupport(next),null);assert.equal(f.controller.readSupport(next),null);
  assert.equal(f.ui.view,view);assert.equal(f.ui.range,range);assert.equal(f.ui.selected,selected);assert.equal(f.ui.unresolved,unresolved);assert.equal(f.ui.localBrowse,browse);
 }));
+for(const kind of ['live','released','forged','cross-actor','wrong-workspace','older-auth'])test('actual continuity lease '+kind+' cannot bypass original accepted-context checks',()=>fixture(async f=>{
+ const old=f.workRef.current,lease=f.controller.captureAuthContinuity(old);assert.ok(lease);
+ try{
+  if(kind==='released')lease.release();
+  if(kind==='older-auth'){f.authRef.current={phase:'verified',userId:'u'};await f.accept(raw());}
+  f.dirty();const view=f.ui.view,range=f.ui.range,selected=f.ui.selected;
+  const actor=kind==='cross-actor'?'v':'u';f.authRef.current={phase:'verified',userId:actor};f.statusRef.current={userId:actor};
+  const next=await f.accept(raw(kind==='wrong-workspace'?'B':'A'),{authContinuity:kind==='forged'?{release(){}}:lease});
+  if(kind==='live'){assert.equal(f.ui.view,view);assert.equal(f.ui.range,range);assert.equal(f.ui.selected,selected);}
+  else{assert.equal(f.ui.view,next.state.view);assert.deepEqual(f.ui.range,{start:0,end:1});assert.equal(f.ui.selected,null);}
+  assert.ok(f.controller.readSupport(next));assert.equal(f.controller.readSupport(old),null,'continuity never resurrects original source authority');
+ }finally{lease.release();}
+}));
 test('actual public retireSession before auth replacement preserves affirmative boundary through next successful commit',()=>fixture(async f=>{
  f.controller.retireSession();f.authRef.current={phase:'verified',userId:'v'};f.statusRef.current={userId:'v'};const next=await f.read(raw()),token=f.controller.prepareAccept(next);assert.ok(token);assert.equal(token.presentationContextChanged,false);f.workRef.current=next;assert.equal(token.commit(),true);assert.equal(token.presentationContextChanged,true);f.controller.retireSession();assert.equal(token.presentationContextChanged,false);
 }));

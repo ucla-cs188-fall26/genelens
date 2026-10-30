@@ -39,7 +39,7 @@ async function fundedAuthFixture(){
  return {f,policy,governor,publication,workspace,set failNative(value){failNative=value;},commands(observe=()=>{}){return f.create({publicationOwner:publication,accept:value=>{const token=publication.prepareAccept(value);assert.ok(token);observe(value);f.input.accept(value);assert.equal(token.commit(),true);}});},close(){f.create({publicationOwner:publication}).releaseAuthContinuity();publication.retire();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});}};
 }
 
-for(const kind of ['reconcile','login'])test('original auth continuity plus genuine transport '+kind+' preserves only the same actor private presentation',async()=>{
+for(const kind of ['reconcile','retry','login'])test('original auth continuity plus genuine transport '+kind+' preserves only the same actor private presentation',async()=>{
  const native=await fundedAuthFixture(),{f,publication,workspace}=native,originalStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>null,setItem(){},removeItem(){}}});
  const originalView={...workspace.state.view,center:4,span:24,privateOriginal:['KEEP',null]},viewRef={current:originalView},originalRange={start:2,end:4},originalSelected={name:'Original private selection',start:2,end:4};
@@ -47,10 +47,11 @@ for(const kind of ['reconcile','login'])test('original auth continuity plus genu
  const accept=(value,...options)=>createWorkspaceTransport({...f.input,user:{id:f.input.authIdentity.current.userId},historyIndex:null,readCommittedHistory:()=>null,browsingReference:false,workingTargets:{current:new Map()},viewRef,viewDirty:{current:false},submittedActions:{current:new Set()},queue:{current:[]},setRange:value=>ui.range=value,setSelected:value=>ui.selected=value,setUnresolvedResume:value=>ui.unresolved=value,setView:value=>ui.view=value,setLocalDraft:nothing,setLocalBrowse:nothing,setFollowing:nothing,setStream:nothing,setPanel:nothing,setHover:nothing,setPropertiesOpen:nothing,setAdvancedEditing:nothing,setContextMenu:nothing,setInteractionMode:nothing,setLensOpen:nothing,setRecoveryCount:nothing,setPresentation:nothing,setPendingActions:nothing,fail:message=>assert.fail(message),publicationOwner:publication}).accept(value,...options);
  try{
   const commands=f.create({publicationOwner:publication,accept});
-  if(kind==='reconcile')await commands.retrySessionCheck();else await commands.runAccountMutation('login',{});
+  if(kind==='retry'){native.failNative=true;await commands.retrySessionCheck();assert.equal(f.input.workRef.current,null);assert.ok(f.input.authFlight.current.continuity);native.failNative=false;await commands.retryWorkspaceLoading();}
+  else if(kind==='reconcile')await commands.retrySessionCheck();else await commands.runAccountMutation('login',{});
   assert.ok(publication.readSupport(f.input.workRef.current),'fresh actual source must be committed independently of private continuity');
   assert.equal(publication.readSupport(workspace),null,'the retired original body never becomes a fresh native source');
-  if(kind==='reconcile'){
+  if(kind!=='login'){
    assert.equal(f.input.authIdentity.current.userId,'u');assert.equal(f.input.workRef.current.id,'A');
    assert.equal(ui.view,originalView,'actual original same-actor continuity preserves private view');assert.equal(viewRef.current,originalView);assert.equal(ui.range,originalRange);assert.equal(ui.selected,originalSelected);assert.equal(ui.unresolved.original,'retained');
   }else{
