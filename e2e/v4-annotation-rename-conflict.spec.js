@@ -17,6 +17,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: mounted annotation r
  await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();
  await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();
  const manager=page.getByRole('region',{name:'Project annotations',exact:true});
+ await manager.locator('article').filter({has:page.getByRole('button',{name:'Original',exact:true})}).getByRole('button',{name:'Edit details',exact:true}).click();
  const row=manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${id}`,{exact:true})});
  const input=row.getByLabel(`Rename annotation ${id}`,{exact:true});
  const readLabel=async()=>{const current=await(await page.request.get(`/api/workspaces/${work.id}`)).json();return current.state.annotations.find(a=>a.id===id).label;};

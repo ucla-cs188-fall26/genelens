@@ -1,0 +1,42 @@
+ORIGINAL ANNOTATION LIFECYCLE: CURRENT CLASSIC UI
+
+Application source/build: d5ee4a84 production build, primary V5 source0ac9bdad.
+Protected three preexisting problems/v4 tool modifications remain untouched.
+No application source, deadline, retry, scientific input or assertion was removed.
+
+Original scripts: e2e/v4-annotation-rename-conflict.spec.js and
+e2e/v4-annotation-tombstone-restore.spec.js, both Studio and Immersive.
+Actual server/auth/native D3D11 Chromium; fresh isolated synthetic data each run.
+
+A: 0 passed/4 failed,289540.147ms. Both original scripts expected a mounted rename
+field before opening the current explicit Edit details control. Captured DOM shows
+the compact roster with the real Edit details action. Tombstone cases timed out
+before Hide, not during a biological edit or restore. Preserve this failed run.
+
+Test-only interaction corrections open the actual row details before interacting.
+Deleted open editors intentionally remain in the manager for review/Restore; the
+updated journey checks Restore and a noneditable retained field, explicitly closes
+details, then preserves the original empty-row assertion. Reopened deleted/live
+rows explicitly open details too. All original stable segment IDs, interval,
+sourceAnchor, strand, provenance, hidden state, reference/sequence/track identity,
+event order, exact edit payload, saved reload and remote-conflict oracles remain.
+
+B: 2 passed/2 failed,50416.01ms. Root's NEW assertion incorrectly expected the
+retained deleted input to be disabled; actual input is readonly so text remains
+copyable. Corrected that author mistake to not.toBeEditable. No product change.
+Root personally viewed the Immersive deleted-editor screenshot from this run;
+this is failure-state visual evidence, not a screenshot of final successful restore.
+
+C: terminal exit0,4 passed,0 unexpected/flaky/skipped,12306.504ms. Original remote
+clean-label update/conflicting local draft/Discard path passed in both layouts.
+Original deleted-annotation stable-target mapping through native insertions before
+and inside the interval, restoration and reload passed in both layouts.
+
+Evidence roots:
+D:/BioLens-Verification-Archive/audits/v5-current-annotation-lifecycle-20261030-a
+D:/BioLens-Verification-Archive/audits/v5-current-annotation-lifecycle-20261030-b
+D:/BioLens-Verification-Archive/audits/v5-current-annotation-lifecycle-20261030-c
+
+This proves these four original functional journeys against the current production
+application. It does not certify all annotation concurrency, role/source/undo/touch,
+physical device/AT, performance, scientific validity or the full V5 acceptance matrix.
