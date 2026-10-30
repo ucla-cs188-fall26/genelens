@@ -1,0 +1,33 @@
+Default full integration171, 2026-10-30
+
+8118PASS0FAIL, zero skipped/cancelled/todo,120681.0417ms. Original unfiltered
+node --test tests/*.test.js through problems/v4/run-unit-verification.mjs,
+explicit repository and C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe.
+All four classifier/import/startup/socket diagnostics0, runtime override absent.
+Handle62726 terminalexit0, signalnull, environmentRestoredtrue.
+
+Versioned source47f2673a plus unchanged existing dirty tooling baseline. Subsequent
+changes during the run were documentation and a separate E2E-only supported-
+genePred author; production and unit sources did not change. Full170 remains
+historically failed,8115PASS2FAIL; its reviewed source pin and actual parent-
+consumer palette fixture corrections are documented in integration170-root.
+The zero-resource assertion remains, with a new mounted retirement-before-cleanup
+negative rather than a permission-loss refund or removed assertion.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-hundred-seventy-first-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256 efa1e781afd206fdf8ac9b957de8ba6783d2109f09af38f61ae2f82d7b40b316.
+
+Post-run protected user tooling SHA256 unchanged:
+problems/v4/committed-tree-inventory.ps1 c9eff0ca04eb9f3376c7bd1908778734bf62d897f3cbc866af61b70a5d293c0d
+problems/v4/private-socket-server-bootstrap.js c45d6c6e917f2f83a2a5de81c3d9db7f62d335fee38738d98eb950ceaa439efc
+problems/v4/private-socket-stop-protocol.js a57df5b7b011326ad0ac261d74a97c4c77bd89ccb7163f47d12aa2b0abf85b5c
+These files were not edited/staged/reverted. Commit references do not imply a
+pristine checkout or certify their dirty baseline as versioned source.
+
+This is broad regression evidence, not complete original V5 acceptance. Actual
+native pan/fraction/classic/motif evidence remains separately scoped. Genuine
+supported-exon native work is a separate campaign, with its first two-case run
+1PASS1FAIL due to an optimistic revision collision during metadata setup; it
+must not be described as passed in both layouts until corrected and rerun.
+Original26families/18modes/AC02-25, source-union/producer-admission, raw Main/Scene
+cleanup activation, physical loading/performance, device/AT and human gates remain.
