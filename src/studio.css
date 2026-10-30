@@ -130,7 +130,7 @@
 .studio-app .sidebar-bottom { margin-top: auto; padding-top: 15px; }
 .studio-app .workspace-top { display: none; }
 .studio-app .viewport-title {
-  display: flex; position: absolute; top: 83px; left: 63px; z-index: 4;
+  display: flex; position: absolute; top: 95px; left: 63px; z-index: 4;
   pointer-events: none; align-items: flex-start; flex-direction: column; gap: 2px;
   padding: 0; margin: 0; color: #aeb3bf;
 }
