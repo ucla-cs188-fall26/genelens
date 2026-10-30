@@ -79,3 +79,24 @@ new-source transfer still requires separately prepaid genuine constructor/holds.
 Complete generic failed-accept atomicity, bootstrap/field/metadata admission and
 all original physical/device/AT/human/all-family/mode gates remain OPEN where not
 independently proved. Historical175/earlier native failures remain intact.
+
+Integration/regression qualification after source freeze
+Root matching build23973 completed27.65 s atd5ee, entry3120.05 kB/lazyScene444.83
+kB. Separately actual native73358 six PASS20177.611 ms: recorded-chart2, original
+privateA/B2 and independent header2. Those are regression proofs on this source,
+NOT the pending genuine same-actor auth-reverify native journey. Auth native
+authorffbcbfdb/ae5557f8 is source/syntax checked only at writing; original real
+registration/visible Retry, real cookies and deliberate Canvas teardown/remount
+are explicit, with no sameCanvas claim across the original auth gate.
+
+Original full177 is independently confirmed FAILED:8208 PASS/1 FAIL of8209,
+0 skip/cancel/todo,124802.3489 ms,exit1/environmentRestoredtrue. Sole original
+recorded-inspection prewarmed-capture pressure fixture leaves artificial128000B
+headroom, now insufficient for its concurrent native head plus paid continuity
+control. No original20s deadline or aggregate capacity may be relaxed. Root is
+deriving exact native workspaceSourceReservation census and original beginRead
+metadata envelope for the fixture, with publisher still required to remain
+pending until blocker release. A generic larger constant or early settled
+publisher cannot satisfy that original waiting contract. Diagnosis/repair and a
+fresh original default full are required; no full177 PASS is inferred from
+bounded source/native regressions or fixture explanation. Historical runs stay.
