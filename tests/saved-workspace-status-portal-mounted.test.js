@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,useLayoutEffect} from 'react';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+let serial=0;
+// Portal insertion alone is controlled; real DOM bounds are browser duties.
+async function fixture(run,{scene=true,late=false}={}){
+ const key='__savedStatusPortal'+(++serial),host={nodeType:1,isConnected:true},sceneElement={current:late?null:host},calls=[],retries=[];globalThis[key]={portal:(element,target)=>{calls.push(target);return element;}};
+ function LateHost({Component,props}){useLayoutEffect(()=>{sceneElement.current=host;return()=>{sceneElement.current=null;};},[]);return React.createElement(Component,props);}
+ try{return await mountedChrome('SavedWorkspaceReadStatus',{status:{status:'unavailable',message:'Original read failure retained.'},onRetry:()=>retries.push('retry'),...(scene?{sceneElement}:{})},async ui=>run({...ui,host,sceneElement,calls,retries}),{wrap:late?(Component,props)=>React.createElement(LateHost,{Component,props}):undefined,sourceTransform:(source,url)=>url.pathname.endsWith('/SavedWorkspaceReadStatus.jsx')?source.replace("import {createPortal} from 'react-dom';",'const createPortal=(element,target)=>globalThis['+JSON.stringify(key)+'].portal(element,target);'):source});}
+ finally{delete globalThis[key];}
+}
+test('early no-scene status keeps full genuine error and enabled Retry in fixed external presentation',()=>fixture(async f=>{
+ assert.equal(f.calls.length,0);const section=f.all.find(node=>node.type==='section');assert.equal(section.props['data-saved-status-placement'],'external');const message=f.all.find(node=>node.type==='p');assert.equal(message.props.role,'alert');assert.match(chromeText(message),/Current document and local changes retained.*Original read failure retained/);const button=f.all.find(node=>node.type==='button');assert.equal(button.props.disabled,false);await act(async()=>button.props.onClick());assert.deepEqual(f.retries,['retry']);
+},{scene:false}));
+test('saved status resolves later scene ref and retires old Retry on host/status change and unmount',async()=>{
+ let held,retries;
+ await fixture(async f=>{
+  retries=f.retries;assert.ok(f.calls.length);assert.ok(f.calls.every(value=>value===f.host));assert.equal(f.all.find(node=>node.type==='section').props['data-saved-status-placement'],'viewport');held=f.all.find(node=>node.type==='button').props.onClick;await act(async()=>held());assert.equal(retries.length,1);const other={nodeType:1,isConnected:true};f.sceneElement.current=other;await act(async()=>held());assert.equal(retries.length,1);let nodes=await f.render({});assert.ok(f.calls.some(value=>value===other));await act(async()=>held());assert.equal(retries.length,1);const current=nodes.find(node=>node.type==='button').props.onClick;await act(async()=>current());assert.equal(retries.length,2);nodes=await f.render({status:{status:'reading'}});assert.equal(nodes.find(node=>node.type==='p').props.role,'status');assert.equal(nodes.find(node=>node.type==='button').props.disabled,true);await act(async()=>current());assert.equal(retries.length,2);nodes=await f.render({status:null});assert.equal(nodes.some(node=>node.type==='section'),false);
+ },{late:true});
+ held();assert.equal(retries.length,2);
+});

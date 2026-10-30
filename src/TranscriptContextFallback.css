@@ -18,3 +18,5 @@
 @media(max-width:600px){
  .transcript-context-fallback,.transcript-context-fallback[data-transcript-panel-placement="viewport"]{--transcript-fallback-bottom:110px;right:12px;}
 }
+
+.transcript-context-fallback:has(>details[open]) {z-index:15;}

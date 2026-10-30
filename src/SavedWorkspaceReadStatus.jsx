@@ -1,10 +1,27 @@
-import React from 'react';
+import React,{useState,useLayoutEffect,useEffect,useMemo,useRef} from 'react';
+import {createPortal} from 'react-dom';
 
-export default function SavedWorkspaceReadStatus({status,onRetry}){
-  if(!status)return null;
-  const reading=status.status==='reading';
-  return <section className="saved-workspace-read-status" aria-label="Saved workspace read status">
-    <p role={reading?'status':'alert'}>{reading?'Reading saved workspace…':`Saved workspace refresh unavailable. Current document and local changes retained. ${status.message}`}</p>
-    <button disabled={reading} onClick={onRetry}>Retry saved workspace</button>
-  </section>;
+function panel(status,onRetry,placement='external'){
+ if(!status)return null;
+ const reading=status.status==='reading';
+ return <section className="saved-workspace-read-status" data-genome-input-owner="saved-workspace-status" data-saved-status-placement={placement} aria-label="Saved workspace read status">
+  <p role={reading?'status':'alert'}>{reading?'Reading saved workspace\u2026':`Saved workspace refresh unavailable. Current document and local changes retained. ${status.message}`}</p>
+  <button disabled={reading} onClick={onRetry}>Retry saved workspace</button>
+ </section>;
+}
+function ViewportStatus({status,onRetry,sceneElement}){
+ const [host,setHost]=useState(null),committed=useRef(null);
+ const resolveHost=()=>{const next=sceneElement.current??null;if(next!==host)setHost(next);};
+ useLayoutEffect(resolveHost);useEffect(resolveHost);
+ const target=host&&sceneElement.current===host&&host.isConnected!==false?host:null;
+ const frame=useMemo(()=>({status,onRetry,host:target,sceneElement}),[status,onRetry,target,sceneElement]);
+ useLayoutEffect(()=>{committed.current=frame;return()=>{if(committed.current===frame)committed.current=null;};},[frame]);
+ const retry=()=>{const owns=()=>committed.current===frame&&!!frame.status&&frame.status.status!=='reading'&&(frame.host?sceneElement.current===frame.host&&frame.host.isConnected!==false:sceneElement.current==null);if(owns())return frame.onRetry?.();};
+ const content=panel(status,retry,target?'viewport':'external');
+ return target?createPortal(content,target):content;
+}
+export default function SavedWorkspaceReadStatus({status,onRetry,sceneElement}){
+ // The initial no-scene error state must remain visible and retryable.
+ if(sceneElement!==undefined)return <ViewportStatus status={status} onRetry={onRetry} sceneElement={sceneElement}/>;
+ return panel(status,onRetry);
 }

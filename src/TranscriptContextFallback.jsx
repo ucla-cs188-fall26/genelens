@@ -10,7 +10,7 @@ export default function TranscriptContextFallback({report,models,scope,canInspec
  const [portalHost,setPortalHost]=useState(null);
  // A later sibling may attach the scene ref after this layout effect. The
  // passive check resolves that first mount without a global DOM lookup.
- const resolveHost=()=>{const next=sceneElement?.current??null;setPortalHost(previous=>previous===next?previous:next);};
+ const resolveHost=()=>{const next=sceneElement?.current??null;if(portalHost!==next)setPortalHost(next);};
  useLayoutEffect(resolveHost);useEffect(resolveHost);
  const currentCanInspect=useCallback(()=>{const ownsHost=()=>sceneElement===undefined||!!portalHost&&sceneElement.current===portalHost&&portalHost.isConnected!==false;return ownsHost()&&(!canInspect||canInspect())&&ownsHost();},[sceneElement,portalHost,canInspect]);
  const authority=useTranscriptAuthority({models,scope,canInspect:currentCanInspect,onSelect,preparation});
