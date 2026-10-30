@@ -34,13 +34,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: idle Activity discov
   const job=await json(await collaborator.request.post(`/api/workspaces/${work.id}/train`,{data:{pairs:[{function:'SIMULATED short construct A',dna:'AACCGGTT'},{function:'SIMULATED short construct B',dna:'TTGGCCAA'}],steps:1,maxTokens:32,computation:{trigger:'user',requestId:crypto.randomUUID()}}}));
   publicJobs.push(job.id);await json(await collaborator.request.post(`/api/workspaces/${work.id}/models/${job.id}/cancel`,{data:{}}));
   await expect.poll(async()=>{const rows=await json(await collaborator.request.get(`/api/workspaces/${work.id}/models`));return ['cancelled','failed','complete','completed'].includes(rows.find(row=>row.id===job.id)?.status);}).toBe(true);
+  const observed=await json(await collaborator.request.get(`/api/workspaces/${work.id}/models`));expect(observed.find(row=>row.id===job.id).userId).toBe(other.id);
   return job.id;
  }
  try{
   await page.clock.install();await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');
   await invokeWorkspaceCommand(page,'Activity');const dialog=page.getByRole('dialog',{name:'Activity',exact:true});await expect(dialog).toBeVisible();await expect(dialog).toContainText('Monitoring: current');await expect(dialog.locator('article')).toHaveCount(0);
   const first=await run(7),publicJob=await publishModelJob(),before=reads.length;await page.clock.fastForward(60001);await expect.poll(()=>reads.length).toBeGreaterThan(before);
-  await expect(dialog.locator('article').filter({hasText:publicJob})).toBeVisible();await expect(dialog.locator('article').filter({hasText:first})).toHaveCount(0);
+  await expect(dialog.locator('article').filter({hasText:publicJob})).toBeVisible();await expect(dialog.locator('article').filter({hasText:publicJob})).toContainText(other.id);await expect(dialog.locator('article').filter({hasText:first})).toHaveCount(0);
   await dialog.getByRole('button',{name:'Stop monitoring',exact:true}).click();await expect(dialog).toContainText('Monitoring stopped locally');const paused=reads.length,second=await run(9);
   await page.clock.fastForward(60001);expect(reads.length).toBe(paused);await expect(dialog.locator('article').filter({hasText:second})).toHaveCount(0);
   const ledger=await json(await collaborator.request.get(`/api/workspaces/${work.id}/computation-policies`));const numerical=ledger.runs.filter(row=>row.action==='optimization');expect(numerical.map(row=>row.id).sort()).toEqual([...ids].sort());for(const row of numerical){expect(row.userId).toBe(other.id);expect(row.status).toBe('completed');}expect(ledger.runs.filter(row=>row.action==='training').map(row=>row.jobId)).toEqual(publicJobs);

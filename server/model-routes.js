@@ -4,7 +4,12 @@ export function installModelRoutes(app,{authorize,limited,workspace,progress,rec
 app.get("/api/workspaces/:id/models", authorize, async (req, res) => {
   const w=workspace(req), models=progress(w.state.models || []);
   let changed=false; for(const model of models) changed=reconcileComputationJob(w,model)||changed;
-  if(changed) await save({workspaceIds:[w.id]}); res.json(models);
+  if(changed) await save({workspaceIds:[w.id]});
+  // Workspace model observations are shared; computation policies and full run
+  // inputs remain actor-private. Display the actual submitter when the owning
+  // training ledger knows it, rather than guessing from the requesting actor.
+  const owners=new Map();for(const run of w.computationRuns||[])if(run.action==='training'&&typeof run.jobId==='string'&&typeof run.userId==='string'&&run.userId)owners.set(run.jobId,run.userId);
+  res.json(models.map(model=>owners.has(model.id)?{...model,userId:owners.get(model.id)}:model));
 });
 app.post('/api/workspaces/:id/models/:modelId/cancel',authorize,limited,async(req,res)=>{
   const w=workspace(req),run=w.computationRuns?.find(item=>item.action==='training'&&item.jobId===req.params.modelId);
