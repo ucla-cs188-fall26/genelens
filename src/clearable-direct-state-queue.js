@@ -1,0 +1,48 @@
+// Direct-value state transport only. This module neither admits allocations nor
+// certifies a payload's source. Its caller must prehold the actual source and
+// queue metadata before enqueue, and supply its exact cleanup acknowledgement.
+// React actions retain a cell, never a raw payload or an updater closing over it.
+export function createClearableDirectStateQueue(){
+ const entries=new WeakMap(),cleanupPending=new Set();let latest=null,committed=null,closed=false;
+ function clear(cell){
+  const entry=cell&&entries.get(cell);if(!entry)return;
+  entry.cleared=true;entry.value=null;
+  const release=entry.release;
+  // Sever the queue's own alias before handing physical cleanup to its owner.
+  if(release){cleanupPending.add(cell);release();entry.release=null;cleanupPending.delete(cell);}
+ }
+ function enqueue(value,release){
+  if(closed)throw Error('Direct state queue is closed.');
+  if(release!==undefined&&typeof release!=='function')throw TypeError('Exact cleanup callback required.');
+  const cell=Object.freeze({});
+  entries.set(cell,{value,release:release??null,cleared:false});
+  value=null;release=null;
+  const previous=latest;latest=cell;
+  if(previous!==committed)clear(previous);
+  return cell;
+ }
+ function read(cell){const entry=cell&&entries.get(cell);return entry&&!entry.cleared?entry.value:null;}
+ function action(cell){
+  if(!entries.has(cell))throw TypeError('Queue cell required.');
+  // The updater's closure contains only an opaque cell and this queue.
+  return previous=>!closed&&latest===cell&&!entries.get(cell).cleared?cell:previous;
+ }
+ function commit(cell){
+  if(closed)return false;
+  const entry=cell&&entries.get(cell);
+  // A superseded render can finish after a newer cell was enqueued. It has no
+  // authority to clean that newer cell, or to become the committed payload.
+  if(!entry||entry.cleared||cell!==latest)return false;
+  const previous=committed;committed=cell;
+  if(previous!==cell)clear(previous);
+  return true;
+ }
+ function close(){
+  closed=true;
+  const last=latest,shown=committed;latest=null;committed=null;
+  let failure;
+  for(const cell of new Set([last,shown,...cleanupPending]))try{clear(cell);}catch(error){failure??=error;}
+  if(failure)throw failure;
+ }
+ return Object.freeze({enqueue,read,action,commit,close});
+}

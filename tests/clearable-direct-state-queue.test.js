@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createClearableDirectStateQueue} from '../src/clearable-direct-state-queue.js';
+
+test('queued raw payload is cleared before cleanup and an old action retains no payload',()=>{
+ const queue=createClearableDirectStateQueue();let released=0,a;
+ const original={unknown:{raw:'original'}};
+ a=queue.enqueue(original,()=>{assert.equal(queue.read(a),null);released++;});
+ const oldAction=queue.action(a),b=queue.enqueue({raw:'B'});
+ assert.equal(queue.read(a),null);assert.equal(released,1);
+ assert.equal(oldAction(b),b);assert.equal(queue.read(b).raw,'B');queue.close();
+});
+
+test('committed A survives queued B, and old A commit cannot clear future published B',()=>{
+ const queue=createClearableDirectStateQueue();let aReleased=0,bReleased=0;
+ const a=queue.enqueue({raw:'A'},()=>aReleased++);assert.equal(queue.commit(a),true);
+ const b=queue.enqueue({raw:'B'},()=>bReleased++);
+ assert.equal(queue.read(a).raw,'A');assert.equal(queue.commit(a),false);
+ assert.equal(queue.read(b).raw,'B');assert.equal(bReleased,0);
+ assert.equal(queue.commit(b),true);assert.equal(queue.read(a),null);assert.equal(aReleased,1);
+ queue.close();assert.equal(bReleased,1);
+});
+
+test('skipped B clears exactly B while committed A and future C remain independently held',()=>{
+ const queue=createClearableDirectStateQueue(),released=[];
+ const a=queue.enqueue({raw:'A'},()=>released.push('A'));queue.commit(a);
+ const b=queue.enqueue({raw:'B'},()=>released.push('B')),oldB=queue.action(b);
+ const c=queue.enqueue({raw:'C'},()=>released.push('C'));
+ assert.deepEqual(released,['B']);assert.equal(oldB(a),a);
+ assert.equal(queue.commit(b),false);assert.equal(queue.read(a).raw,'A');assert.equal(queue.read(c).raw,'C');
+ queue.commit(c);assert.deepEqual(released,['B','A']);queue.close();assert.deepEqual(released,['B','A','C']);
+});
