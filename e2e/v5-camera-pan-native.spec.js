@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createHash,randomUUID} from 'node:crypto';
-import {ACTION_ACK_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {ACTION_ACK_SHAPE_HEADER,WORKSPACE_SHAPE_HEADER,workspaceJSONShape} from '../server/workspace-json-publication.js';
 import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
 
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
@@ -69,7 +69,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: a genuine failed sav
  await page.setViewportSize({width:300,height:700});const {work}=await nativeFixture(page,layout);
  await page.goto('/');const canvas=page.locator('.scene canvas').first(),fallback=page.getByRole('complementary',{name:'Transcript context fallback',exact:true});await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(fallback).toBeVisible();await expectWorkspaceSaved(page,layout);
  const original=await canvas.elementHandle(),before=await canvas.boundingBox(),path='/api/workspaces/'+work.id;let failReads=true,failedReads=0;
- await page.route('**'+path,async route=>{if(route.request().method()==='GET'&&failReads){failedReads++;return route.fulfill({status:503,json:{error:'SIMULATED upstream read unavailable'}});}return route.continue();});
+ await page.route('**'+path,async route=>{if(route.request().method()==='GET'&&failReads){failedReads++;const body=JSON.stringify({error:'SIMULATED upstream read unavailable'});return route.fulfill({status:503,body,contentType:'application/json',headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(body))}});}return route.continue();});
  try{
   const current=await json(await page.request.get(path));await json(await page.request.post(path+'/events',{data:{id:randomUUID(),revision:current.revision,type:'rename',payload:{name:'SIMULATED saved refresh retry'}}}));
   const status=page.getByRole('region',{name:'Saved workspace read status',exact:true});await expect(status.getByRole('alert')).toContainText('SIMULATED upstream read unavailable');await expect(status.getByRole('button',{name:'Retry saved workspace',exact:true})).toBeEnabled();expect(failedReads).toBeGreaterThan(0);
