@@ -1,0 +1,59 @@
+BioLens V5.130 - Recovered Return fallback visibility and historical focus
+2026-10-30; bounded classic-interface functional correction
+
+Preserve original26 families/18 modes/AC01-25 and source/science/role/resource,
+performance/device/AT/human gates. No redesign, CSS or 3D geometry change is made.
+These cases exercise the existing MAIN App legacy inspection path, not optional
+typed App capability activation or the newer renderer ACK integration.
+
+Actual author failure, separately retained
+e2ffed91 adds Studio/Immersive x history/recovered cases on the recorded7be6f66e
+normal App build. Campaign A:2 PASS /2 FAIL13715.917ms, zero skipped/flaky.
+History Saved Return focus/readonly passed; recovered failed because an author
+locator selected both Durable history and nested Observed status summaries.
+b35fe22e selects only the direct original summary. No product, assertion, deadline,
+concurrency or retry setting changed. A's reports/screenshots remain historical.
+
+Actual fallback visibility RED
+Campaign B on SAME product:2 PASS /2 FAIL12516.480ms, zero skipped/flaky. Both
+historical cases again passed. Both recovered cases correctly focused solver-input,
+preserved exact unfinished private text and editable state, and had center-hit true
+and2px focus-visible outline; however whole-field intersection with the original
+drawer was false. Reviewer opened the actual recovered PNG: textarea bottom was cut
+off by the drawer. This is a visibility defect after successful Return, not wrong
+focus, a permission promotion, an API failure or scientific result failure.
+
+Bounded b2c7dc34 correction
+After the existing guarded successful post-commit target.focus(), invoke native
+scrollIntoView({block:'nearest',inline:'nearest'}). This honors original drawer
+scroll padding and field margin. All dispatch/policy/source/session guards remain;
+no new focus authority, fake DOM focus, CSS change or scene/camera operation.
+Native author now records rectangle and every ancestor clip BEFORE assertions;
+all four original functional/visibility/source assertions remain intact.
+
+Actual GREEN and visual judgment
+Fresh normal controlled-base build28.63s PASS, same2881 modules and unchanged CSS
+asset. Campaign C:4 PASS13581.289ms, zero skipped/unexpected/flaky. Both recovered
+private input rectangles are x812-1382,y476.766-886.766,height410, wholly within
+actual drawer clip x773-1421,y126-935. Both center-hit true and2px focus-visible.
+Historical Saved invoker focus remains visible/hittable and original input remains
+READONLY after Return. No permission to edit or compute is introduced by Return.
+Reviewer opened ALL FOUR fresh origin-return.png images and read actual receipts.
+Exact main Canvas DOM identity is retained across each inspection/Return.
+
+Scientific execution accounting
+Each recovered case deliberately seeds ONE genuine tiny Motif run through the
+original visible Run action and real server ledger. Each campaign therefore has
+two setup computations, one in each recovered workspace. Post-seed baseline then
+requires ZERO additional computations, ledger changes, workspace events or sequence
+changes through Inspect/Return. History cases seed synthetic recorded UI events
+and run ZERO computations. Raw drafts, source identities and no page errors are
+verified. This is not a zero-job claim for the whole campaign, nor a new biological
+or solver-quality acceptance result. Separate fresh workspaces/evidence retain all
+earlier campaigns; no hidden retry or changed original120s/20s deadlines.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-main-return-origins-native-20261030-{a,b,c}/report.json and artifacts
+v5-main-return-origins-build-20261030-c.log
+Other research recovered origins, removed-invoker edge cases, physical AT/touch,
+latest typed renderer ACKs and overall V5 acceptance remain independent obligations.
