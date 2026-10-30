@@ -1,0 +1,103 @@
+BioLens V5.150 additive followthrough: complete startup identity with bounded Git process reduction
+Date: 2026-10-30
+Status: implemented/source-tested bounded optimization; default full startup acceptance OPEN
+
+Authority and scope
+The immutable original V5 experience and menu audit remain authoritative for all
+26 families, 18 Design modes, AC02-25, and applicable science/source/role/resource/
+performance/device/AT/human gates. The user's later classic Studio/Immersive
+restoration instruction overrides the original AC01 minimal visual composition;
+this change does not alter that restored interface or any scientific model.
+This is an additive loading/performance followthrough, not a waiver of startup
+deadlines, identity completeness, or any failed historical acceptance run.
+
+Original obligation
+Startup must finish the original complete application/dependency source identity
+before serving the workspace. Keep the exact source set, sorted byte hashing,
+manifest/version provenance, actual repository root/revision/scoped dirty state,
+four active reads/eight pending results, original failures and draining semantics.
+Loading improvements must preserve original fixture polling/deadlines/concurrency
+and meaningful failure reporting. No prewarm, source exclusion, cached identity,
+lineage skip, Git skip, hidden retry, or deadline change is authorized here.
+
+Actual observed failure and limits
+Default full172: 8139 PASS / 1 FAIL of 8140, 134540.401 ms. The original demo
+readiness test failed its unchanged 100x50 ms loop with empty captured stderr.
+Default full173: 8139 PASS / 1 FAIL of 8140, 159223.4696 ms. Demo passed, but the
+different original evidence readiness test failed at 6007.658 ms, child alive,
+with its original 80x50 ms loop and 300 ms health-request timeout. Those runs
+remain failed. Isolated demo PASS 1092.6908 ms and an uncontended phase profile
+are not matched full-load/full-TEMP experiments and do not establish a cause.
+
+The separately opt-in original-full-contention observation at source9a7aa0fa is
+DIAGNOSTIC ONLY: 8143 PASS / 2 FAIL of 8145, 143790.7653 ms. Only original demo
+and evidence child fixtures received the optional phase preload/startup flag;
+parent diagnostic flags, original full concurrency, selected Python, and full
+TEMP inherited unchanged. Evidence child had no git-status-end, lineage-end,
+initialization or listen marker before cutoff. Child hash interval 2660.8016 ms
+(parent arrival interval2661.4526), git-root343.1579 ms, git-head296.9968 ms;
+preload-to-lineage1770.3715 ms. Parent cutoff5604.450 ms/exit5631.9 ms. This shows
+that particular child had not completed required identity before termination;
+it does not identify whether scheduler, filesystem, Git, module loading or other
+contention caused the delay. Other failed import-source-routes fixture was not
+observed, so its cause remains unattributed. Demo health-ready3610.4257 ms.
+
+Rejected unsupported optimization
+Root controlled callback-read ABBA medians (eight children per condition) were
+promises509.7 / callback498.4 / callback535.6 / promises528.6 ms: no material
+reliable callback advantage. Synchronous warm reads323-342 ms were worse than
+promises123-150 ms. No production filesystem read change was made. Preserve the
+original async reader and exact four/eight bounds.
+
+Bounded implementation
+server/lineage-git-pair.js combines successful Git root+HEAD lookup using actual
+rev-parse --show-toplevel --verify HEAD. Accept a complete root plus40/64-hex object
+ID only, splitting the final newline to preserve internal-newline root names.
+Validate local candidates before assigning them. Apply the original exact-root
+predicate before publishing revision or issuing the unchanged scoped status.
+Successful matching-root path uses two processes instead of three. A mismatched
+parent HEAD may be read within the combined process but is never accepted.
+
+Failure/ambiguous output falls back to original ordered root then conditional
+HEAD calls; failed partial stdout supplies no identity. This intentionally adds
+one failed process in those exceptional cases. Original status failure retains
+established revision with sourceDirty null. Combined diagnostic root/head marks
+now describe the same completed operation and cannot measure separate root/head
+subprocess latency. Source/dependency hash and all pre-listen identity remain.
+
+Actual differential and measurement proof
+Entire candidate async lineage equals original synchronous buildLineage in real
+temporary Git repositories: unborn, clean, scoped/unscoped dirty, nested root
+mismatch, detached HEAD, linked worktree, and no repository; includes binary bytes.
+Controlled cases prove status failure preserving revision, failed partial stdout,
+malformed/empty/CR/head-whitespace fallback, internal-newline root, SHA-256 object
+ID width, exact command order, and no accepted parent identity. SHA-256 width is
+controlled; actual temp repos use installed Git's default object format.
+
+Initial cohort9 PASS /1 FAIL2147.9979 ms exposed an obsolete extracted fixture
+reply (one-line root for a combined command). Genuine combined stub now preserves
+all original one-command/mismatch and four/eight reader assertions. Root review
+also caught an actual candidate bug: malformed HEAD assigned before validation
+could leak through fallback. Authentic old10c replay returned BAD\rHEAD and skipped
+original HEAD lookup. Local-candidate validation fixes that error; historical
+candidate is not accepted alone. Final three-file cohort12 PASS2006.8962 ms.
+Root integrated reviewed source pair23bf7b68/cf072d07 and broader six-file cohort
+18 PASS2174.876 ms. Fixture cleanup boundary followup01ca9e5b verifies its owned
+resolved temporary directory before removal; no broad filesystem cleanup.
+
+Sequential real-process ABBA four rounds/sixteen samples on the same worktree:
+separate median121.9677 ms / combined86.5606 ms; exact revision/sourceDirty equal
+every sample, three versus two processes. First separate266.0304 ms is cold/order
+sensitive; remaining separate115-126 ms and combined83-93 ms. These are local
+warm uncontrolled filesystem/process observations, not a35 ms startup guarantee,
+matched full-load result, or causal cure for any historical startup failure.
+Full sample data and reproduction script are in the adjacent measurement receipt
+and benchmark-lineage-git-pair.mjs.
+
+Remaining gates
+Original default full174 is PENDING at writing. No startup fixture/full acceptance
+is inferred from bounded source/Git proofs. Original default172/173 failures and
+diagnostic full observation remain historical failures. Further genuine original
+full-load evidence must establish whether readiness now passes; even a pass alone
+does not prove the cause of those earlier failures. No all-family/mode, physical
+resource, device, assistive-technology, human or whole-V5 completion is claimed.
