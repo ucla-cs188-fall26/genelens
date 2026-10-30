@@ -1,0 +1,26 @@
+Default full integration173, 2026-10-30
+
+8139PASS1FAIL/8140,159223.4696ms. Original unfiltered node --test tests/*.test.js
+through run-unit-verification.mjs; exact workspace venv Python; diagnostics off;
+no runtime override. Terminal exit1, signalnull, environmentRestoredtrue.
+Production remains b91f413e plus unchanged protected tooling baseline; later
+documentation changes do not qualify this as a pristine committed checkout.
+
+Demo readiness passed this time. The original evidence-routes.test.js server
+readiness failed at6007.658ms under its unchanged80x50ms loop/300ms health
+request timeout. Its process phase was not observed; cause remains unknown.
+This different failure does not prove integration172 fixed.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-third-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA25603c97f1a6bb47704b4dd89d92c2ae2751f3aadbf7949d855fb543c08c83103af.
+
+Subsequent optional fixture observation, original full workload on9a7aa0fa:
+8143PASS2FAIL/8145,143790.7653ms, terminal exit1. Diagnostic only, not default
+acceptance. Evidence v5-original-startup-full-observation-20261030-a. Observed
+Evidence child was still completing original source identity/Git at the parent
+cutoff: child read/hash2660.8016ms; Git root343.1579ms; HEAD296.9968ms; no Git
+status-end/lineage-end/init/listening before cutoff. Parent arrival read/hash
+delta2661.453ms agrees. Broad pre-lineage bootstrap1770.3715ms is not specifically
+attributed to ESM. The separate import-source-routes readiness failure was not
+phase-observed and is not assigned the same cause. Startup gate remains open.

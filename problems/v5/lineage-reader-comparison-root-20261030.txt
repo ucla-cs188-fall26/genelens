@@ -1,0 +1,19 @@
+Source-reader observation, 2026-10-30
+
+Original production source9a7aa0fa. No production reader or limit changed.
+benchmark-lineage-readers.mjs hashes actual complete application inputs through
+the original orderedLineageReads four-active/eight-pending scheduler. All passes
+matched the original complete digest:863files,5488430bytes. This is observation,
+not original startup acceptance or a replacement for the full test workload.
+
+Warm comparison B: promises122.572..149.855ms; callback118.628..126.198ms;
+synchronous323.067..341.966ms. Controlled eight-child ABBA group medians:
+promises509.685,callback498.436,callback535.583,promises528.590ms. These results
+do not justify a production callback change; synchronous reading was worse.
+No cause of the original full-suite startup failures is proven by this workload.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-lineage-reader-comparison-20261030-b.json SHA256
+5e60edeb64b7b15ef80bbf3060abca885dd9ce51d4843c7c722318aeaa91df2b;
+v5-lineage-reader-contention-20261030-a.json SHA256
+78063f910bd0f9d31d882732f5c0d497c8d198cad74a7cca28b9be068dd14944.
