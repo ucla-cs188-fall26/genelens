@@ -1,0 +1,48 @@
+BioLens V5.121 - Classic direct menu short-window reachability
+2026-10-30; bounded verified correction, not a redesign
+
+Preserve the user-directed earlier Studio/Immersive interface, all original commands,
+handlers and fixed View information. All 26 families, 18 modes, AC01-25 and original
+science/source/role/resource/performance/device/AT/human gates remain independent.
+
+Actual defect and original evidence
+Source a135f389 classic direct View popovers had no viewport scroll bound. Author
+3640e410 initially chose widths where the direct header route could be hidden;
+0066f232 corrects this before execution: 1280x480 uses the visible direct View menu;
+390x640 uses the genuine visible Workspace menu command and its original modal.
+No hidden clicks, force, limit changes, retries or scientific jobs are introduced.
+
+Fresh RED build: 33.05s, 2875 modules, exit0. Actual native RED: 2 PASS / 2 FAIL,
+23676.636ms, zero skipped/flaky. Both direct menus ended at y=719.78125 in a
+480px window. Both narrow modal cases passed. Reviewer opened the actual RED PNG;
+lower View commands were cut below the viewport. This is an original classic-layout
+reachability defect, not a menu-restyle removal regression.
+
+Minimal correction d6ef70d8
+Only src/studio.css, six lines: direct topbar menubar popovers get border-box,
+max-height calc(100dvh - 64px), overflow-y auto and contained overscroll. Existing
+colors, padding, typography, commands and modal scroll ownership stay intact.
+No JSX, science, camera or 3D geometry changes.
+
+Actual GREEN
+Fresh build 29.11s, exit0. SAME four native cases: 4 PASS, 7861.973ms,
+zero skipped/unexpected/flaky, exit0. Each case proves final View command focus,
+full button intersection with viewport and EVERY overflow ancestor, actual center
+hit testing, keyboard Enter and pointer opening the real status dialog, identical
+connected Canvas, no scientific requests and no page errors. Direct menus must fit
+the viewport; narrow nested content may scroll through its valid modal owner.
+Reviewer opened BOTH direct GREEN PNGs and a narrow modal PNG. Classic appearance
+is preserved; partial neighboring items at a scroll boundary are not treated as lost
+commands when the original final action is actually reachable.
+
+Evidence under D:/BioLens-Verification-Archive/audits/:
+v5-classic-direct-menu-red-build-20261030-a.log
+v5-classic-menu-bounds-red-20261030-a/report.json and artifacts
+v5-classic-direct-menu-green-build-20261030-a.log
+v5-classic-menu-bounds-green-20261030-a/report.json and artifacts
+Configuration: real isolated production server3111, native GPU, selected original
+Python, four diagnostics0, original 120s/20s deadlines, one worker, zero retries.
+
+This evidence covers the four named cases only. Tiny header/search, arbitrary menu
+positions, physical devices, AT and user visual approval remain separate gates.
+Root must review/integrate the isolated source and retain whole-suite qualification.
