@@ -1,6 +1,6 @@
 BioLens V5.152 additive followthrough: accepted private presentation context
 Date: 2026-10-30
-Status: bounded native switch proof PASS; full175 reveals genuine projection regression OPEN
+Status: corrective controller predicate installed; bounded native PASS; default full PENDING
 
 Authority
 Keep original26 families,18 Design modes,AC02-25 and all applicable source,
@@ -120,3 +120,33 @@ source readability. Workspace producer owner is investigating that bounded fix.
 Until original projections plus actor/session/switch negatives all pass, the
 same-ID reset implementation remains OPEN. Earlier actualA-toB all-write proof
 remains valid within its specific scope and is not withdrawn or generalized.
+
+Corrective predicate and new native followup
+Root208e247d replaces missing-source-support inference with an affirmative
+original-controller last-successfully-accepted auth witness. Only genuine commit
+can update that witness or set the prepared publication's context-change receipt;
+the getter rechecks exact current controller/auth. First bootstrap/raw body is
+not automatically actor replacement. Same auth remains the same presentation
+context across raw/canonical/scientific source retirement. Transport consumes
+that exact successful receipt instead of inspecting missing old support.
+Independent read-only review found no additional blocker in this narrow change.
+The one weak auth witness retains no old workspace/pose/result graph, but its
+metadata admission and complete resume/bootstrap/cleanup claims remain separately
+OPEN; this small correction does not certify the full resource architecture.
+
+Matching root5c9318e1 build80957 completed29.42 s. Native campaign at
+D:/BioLens-Verification-Archive/audits/v5-auth-boundary-search-native-20261030-a:
+eight PASS19108.711 ms,0 skipped/unexpected/flaky. Original privateA-positive /
+B-all-writes cases2 PASS, plus independent Search2, tiny2 and tissue2 regressions.
+Independently parsed both writer attachments: each has one positiveB write,
+overflowfalse, zero privateA leaks, zero wrong ranges and zero selected records.
+The originalA range/selection/private view prerequisite now passes unchanged;
+native control/geometry proof is additive, not a rewritten original oracle.
+
+This does not retrospectively explain the previous A prerequisite failure or
+turn full175 green. Both-layout same-actorA-toB scope is proved; same-ID actor/
+session native replacement and complete generic failed-accept atomicity remain
+separate requirements. Original18 projection regressions must retain their
+oracles and matching default full176 is PENDING; no wider acceptance is inferred
+from this eight-case campaign or independent source reading. Original26/18 and
+all applicable scientific/source/role/physical/device/AT/human gates remain.

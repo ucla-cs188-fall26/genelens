@@ -1,6 +1,6 @@
 BioLens V5.153 additive followthrough: classic Search location and keyboard focus clearance
 Date: 2026-10-30
-Status: actual native geometry RED; bounded CSS repair/source proof; native GREEN PENDING
+Status: actual native geometry RED -> bounded both-layout GREEN; integration full PENDING
 
 Original authority and visual constraint
 Preserve original26 families,18 Design modes,AC02-25 and all applicable scientific,
@@ -66,3 +66,28 @@ shared header selectors. Full175 remains8154 PASS19 FAIL119712.1788 ms, includin
 genuine transport projection regression; this CSS does not fix or hide it. No
 native/full/physical/device/AT/human/all26/all18 closure follows from source tests
 or historical other UI passes. Preserve original scope and failed-run receipts.
+
+Matching native terminal followup
+Independently parsed report/geometry and personally viewed BOTH independent
+header PNGs in v5-auth-boundary-search-native-20261030-a. Eight PASS19108.711 ms,
+0 skipped/unexpected/flaky: original privateA-positive/B-all-writes plus geometry2,
+independent header2, original tiny2 and tissue2. Build80957 completed29.42 s at
+5c9318e1, including208controller correction plus CSS; entry3118.87 kB/lazy
+Scene444.83 kB. No claim that source changes are isolated to CSS in this campaign.
+
+All four desktop geometry receipts report issues:[]. Form34px top4.5..38.5 and
+topbar44px are unchanged. Query32px top5.5..37.5; input18px top19.5..37.5;
+label14px top5.5..19.5; actual glyph13px top5.5..18.5. Positive solid combined
+form keyboard outline is rgb(238,163,90),2px/offset2, top0.5..2.5 and bottom
+40.5..42.5, clear of glyphs and inside viewport. Input :focus-visible remains
+true while its duplicate individual outline is none. Thus GREEN retains actual
+focus paint rather than hiding the ring. Both actual PNGs show location and
+query vertically distinct within the same classic Search field and unchanged3D.
+Tiny2 separately retain their original controls/target dimensions/short viewport
+and existing intentionally screen-reader-only location exception.
+
+The old writer-author A0P2F geometry-unreached run remains historical; successful
+originalA prerequisite in this new campaign does not establish why it failed
+before. Independent native RED and fixed desktop geometry are distinct proof.
+No all-responsive/theme/zoom/device/AT/human clearance or default full result is
+inferred. Original full175 remains failed; matching full176 is PENDING at writing.
