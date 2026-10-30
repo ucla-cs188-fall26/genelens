@@ -1,0 +1,39 @@
+Default full integration179, 2026-10-30: PASS with fixed source AND Git revision
+
+8211PASS0FAIL/skip/cancel/todo122471.915ms. Original unfiltered node --test
+tests/*.test.js through run-unit-verification.mjs; exact workspace venv Python;
+classifier stage/import,startup,socket diagnostics0; fixture observation0; no
+runtime override.37047terminalexit0,signalnull,passedtrue,environmentRestoredtrue.
+No timeout/retry/concurrency/policy/capacity/scientific assertion changed.
+
+ROOTHEADf495fb55e0d509d8b3a839caaf084639d452d6ab remained fixed for ENTIRE run;
+application productiond5ee4a84, protected dirty tooling baseline unchanged.
+No root filesystem/Git mutation during execution (other agents stayed in isolated
+trees). This is not a pristine checkout claim. Launcher acceptanceEligiblefalse
+and package-manifest-only identity scope remain explicit: full-unit PASS is not
+independent interpreter-version/allV5/source-heap/device/AT/human certification.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-ninth-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA2561af3e94244f3faf1c8377e22c25e5dfe97a3cdaa61d58260f4f2582a5668e0e6.
+
+Full177/178 remain historical failed runs. The exact cost-derived publisher
+pressure fixture preserves positive waiting THROUGH real native head commit,
+original saved source identity and no-publication oracles; its complete48cases
+pass1493.0938ms separately. Auth guard still rejects all unreviewed successful
+users/routes, adding precise error-only/read-observer shapes and strict negatives.
+Both are fixture-only repairs, not acceptance-threshold or deadline relaxation.
+
+Matching native build23973PASS27.65s/applicationd5ee4a84. Chart/source regression
+73358:6PASS20177.611ms; genuine same-actor viewer registration+unknownsession+
+visibleRetry38917:2PASS16880.111ms. Exact scopes/evidence in recorded-research-
+chart-root-20261030.txt and same-actor-auth-continuity-root-20261030.txt. Actual
+chart nested22/adjacent48 and auth/source80 tests also retain their own scopes.
+Root personally viewed signed monthly/posterior charts and BOTH auth final PNGs;
+independent reviewer viewed all six chart PNGs and both auth final PNGs.
+
+The larger staged Main/Scene/resume physical handoff is NOT installed by this
+run. Its later native candidate-loan and UI status bridge controls have separate
+source proofs and remaining integration/native gates. Global bootstrap, raw pose
+writer, GPU, all26families/18modes/applicable science/source/performance/device/
+AT/human obligations remain. Classic Studio/Immersive remains the visual override.

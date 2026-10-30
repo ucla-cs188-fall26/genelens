@@ -1,0 +1,28 @@
+Default full integration178, 2026-10-30: FAILED static fixture-contract guard
+
+8208PASS1FAIL/8209,121867.5958ms,0skip/cancel/todo. Original unfiltered Node
+tests/*.test.js via run-unit-verification.mjs, exact workspace venv Python,
+all four diagnostics0, fixture observation0, no runtime override.47802terminal
+exit1,signalnull,passedfalse,environmentRestoredtrue. Source5d5beba6/application
+d5ee4a84 plus unchanged protected dirty tooling; only docs changed during run.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-eighth-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256835ef8bfcd308ac187698d0df268bdaf6fd9f281ca61e49a7c79779be83b4a55.
+
+Sole failure e2e-auth-fixture-contract.test.js:64 rejected the newly authored
+genuine native auth test's explicit503 error-only glob and readonly real200
+response observer as unreviewed shapes. It did NOT fail a fabricated successful
+auth user or actual native auth behavior (native2PASS16880.111ms, own scope).
+The original restricted source guard deliberately requires review for new shapes.
+
+Rootf495fb55 explicitly recognizes only the exact503error/passthrough statement
+and exact side-effect-free real200 observer. No filename exemption, generic glob
+allowance or successful-user fixture bypass. All existing guestboolean/flatid/
+unknownroute/nesteduser/phase/handshake/transition negatives remain. New negative
+cases reject200/missingstatus/fakeuser/missingpassthrough/duplicateerrorroute and
+unreviewed response callbacks; a validmock beside the error still needs guest.
+Initial author4PASS2FAIL477.3193ms had one extra escaped parenthesis in observer
+recognizer; corrected original file6PASS335.3514ms. No production/capacity/
+deadline/source permission changed. Original full179 must still run separately.
+Failed178 stays failed; source/resource/device/AT/human/fullV5 remains unfinished.

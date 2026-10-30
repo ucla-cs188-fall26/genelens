@@ -49,3 +49,8 @@ Evidence D:/BioLens-Verification-Archive/audits/v5-same-actor-auth-native-202610
 Typed retired-family/location transfer, newly staged preflight candidate-loan
 physical lifetime, full writer/Scene activation, remaining original26/18/device/
 AT/human gates remain separate and unfinished. Classic override persists.
+
+Later default full1798211PASS0FAIL122471.915ms; see its root receipt for exact
+source/environment/evidence. This closes pending execution of that baseline run,
+not staged typedcontinuation/Main or every original acceptance gate. Full177/178
+remain failed historical campaigns, with fixture-only corrections documented.

@@ -52,3 +52,7 @@ Evidence D:/BioLens-Verification-Archive/audits/v5-recorded-chart-and-auth-regre
 Full177 is running; full176 predates these source changes. Same-ID native auth,
 typedresume/Main activation and all original V5 source/resource/device/AT/human
 gates remain separate. Classic Studio/Immersive user override persists.
+
+Later default full1798211PASS0FAIL122471.915ms; exact frozen source/environment/
+loghash in integration179-root-20261030.txt. Full177/178 remain failed histories,
+not retro-green. All chart originals/gap/numeric/export oracles remain unchanged.
