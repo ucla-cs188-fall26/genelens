@@ -1,0 +1,54 @@
+Recorded research chart truth, root2026-10-30
+
+Actual problem: original LinePlot calls rows.filter and reads row keys without
+shape/null guards. It filters finite rows into one polyline, joining across
+missing data; signed coordinates can lie outside its zero-only axes, and one
+known point produces an invisible one-point polyline. Original project import
+accepts and preserves these result fields; canonical models are not claimed broken.
+
+Author mistakes retained, not product RED evidence
+First parent-only provider fixture never evaluated nested LinePlot. Its early
+8FAIL817.0075ms,14FAIL980.7241ms and candidate14FAIL1038.5539ms are invalid as
+chart execution proof. Root1168639b adds opt-in renderFunctions to the existing
+fixture: each original local function now executes in a genuine independent
+React hook owner. Existing default parent-only behavior stays unchanged.
+
+Actual original nested RED14FAIL1049.0447ms confirms six malformed/null-row
+TypeErrors, two false connected gaps and two invisible singleton cases. Four
+remaining positive/empty controls fail the new explicit availability disclosure,
+not their original model output. Original records pass actual validateProjectBundle
+and retain exact result/input/manifest. Subsequent actual candidate8PASS6FAIL
+1040.0045ms exposed fixture text() inserting spaces between adjacent JSX children;
+normalizing that artifact preserves all geometry/export oracles.
+
+Reviewed source5c3ec631
+Nonarray recorded shapes explicitly unavailable; empty/all-unavailable rows
+explicitly have no available preview points. Each invalid row breaks original
+ordered geometry; no sorting/coercion/bridging. Finite signed monthly coordinates
+stay inside signed axes; isolated zero points remain visible. Posterior traces
+accept numeric[0,1] values only, retaining unavailable originals in Full run output
+and export. Normalization before subtraction prevents finite opposite extremes
+from overflowing axis spans. Existing positive plot scales are preserved.
+Memoized derived segments are presentation only, not new source/scientific authority
+or completed dynamic rendering/resource admission. No model/default/input changes.
+Reviewed original disclosure pin becomes2f4245d2e64ba2d888fe56f8646b2802feb20a3a;
+original Full run output/export branches remain unchanged.
+
+Actual final nested22PASS1309.7845ms (two field families, shapes/null/false/zero,
+gaps,valid,empty,singleton,signed/extreme,posteriorbounds). Root actual chart+
+detection+original disclosure/research-output48PASS1433.5609ms. Evidence logs in
+D:/BioLens-Verification-Archive/audits/v5-recorded-chart-{original-nested-red,actual-green,source-integration}-20261030-*.log.
+
+Matching production/native
+Build23973 atd5ee4a84PASS27.65s; entry3120.05kB/lazyScene444.83kB, Research130.87kB.
+Native73358terminalexit0:6PASS20177.611ms,0skip/flaky/unexpected. Two actual chart
+cases each inspect three original saved records (unavailable monthly, signed gaps,
+posterior gaps), real SVG segment counts/finite coordinates, exact Full JSON and
+export, current partial draft Return, same connectedCanvas, unchanged original
+state/events/revision and zero science/jobs. Original privateA/B writer2 and
+independent Search2 retain separate scopes. Root personally viewed signedmonthly
+Studio/posteriorImmersive PNGs; independent reviewer viewed all six chart PNGs.
+Evidence D:/BioLens-Verification-Archive/audits/v5-recorded-chart-and-auth-regression-native-20261030-a.
+Full177 is running; full176 predates these source changes. Same-ID native auth,
+typedresume/Main activation and all original V5 source/resource/device/AT/human
+gates remain separate. Classic Studio/Immersive user override persists.

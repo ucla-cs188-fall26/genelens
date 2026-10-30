@@ -1,0 +1,45 @@
+V5.155: accepted recorded research charts retain missing-data and numeric truth
+2026-10-30; additive original S18/DATA/LOAD/TOOL followthrough.
+
+Keep the immutable original26families/18Designmodes/AC02-25 and applicable
+science/source/role/resource/performance/device/AT/human gates. The user's classic
+Studio/Immersive composition overrides only superseded minimal visual composition.
+
+Confirmed original accepted recorded chart defects
+Original imported monthly/trace output may contain nonarray formats/null rows;
+the original nested chart throws. Filtering unavailable rows into one connected
+polyline also invents continuity through gaps. A singleton zero should remain
+visible, and supplied signed monthly values should remain inside the axis domain.
+These are recorded presentation defects, not evidence of broken canonical models.
+
+Required behavior now implemented in the original ResearchPanel chart
+- Preserve the original result/input/manifest/unknown JSON and exact exports.
+- Explicit unavailable preview for unsupported shapes, without inventing data.
+- Keep available ordered segments separated at every unavailable row; report
+  available points and unavailable rows, and show singletons without a fake line.
+- Preserve finite signed monthly data; posterior probability values require
+  finite numeric[0,1]. No string coercion, sorting or hidden interpolation.
+- Normalize axes before subtraction to avoid overflow from finite extreme data.
+- Preserve original valid chart behavior, draft Return, source/Canvas and no-run
+  inspection semantics. This introduces no new biological/scientific evidence.
+
+Evidence and qualifications
+recorded-research-chart-root-20261030.txt retains initial parent-only fixture
+mistakes explicitly, the corrected actual nested14-caseRED and text-fragment
+fixture failure, final22 actualnestedPASS1309.7845ms and root48PASS1433.5609ms.
+Valid/empty controls distinguish added availability disclosure from original
+scientific behavior. The opt-in child harness executes the original function with
+real React hooks; it is not browser/heap/resource proof.
+
+Matching build23973PASS27.65s and native733586PASS20177.611ms: actual chart2
+across both layouts, three original saved formats each, genuine SVG gaps/signed
+axes, Full JSON/exact exports/private draft Return/sameCanvas/unchangedscience/
+zerojobs; separate original writer2/Search2 regressions. Root personally viewed
+two charts; independent reviewer personally viewed all six. Full177 is pending;
+full176 predates this source. Earlier failed/invalid evidence is not retro-green.
+
+Remaining original obligations
+Dynamic chart formatting/derived metadata admission, all numeric/source/provider/
+role/error/large-output modes, native same-ID auth/recovery, actual staged resume/
+Scene physical consumers, device/AT/human gates remain independently required.
+The chart proof does not certify the original18tools, all26families or full V5.
