@@ -8,7 +8,12 @@ export async function transcriptSummaryPaint(summary){
    const style=getComputedStyle(node),r=node.getBoundingClientRect();
    return style.display!=='none'&&style.visibility!=='hidden'&&r.width>0&&r.height>0;
   });
+  const originals=toasts.map(node=>{const style=getComputedStyle(node);return {node,value:node.style.getPropertyValue('pointer-events'),priority:node.style.getPropertyPriority('pointer-events'),before:rect(node.getBoundingClientRect()),pointerEvents:style.pointerEvents,paint:{opacity:style.opacity,visibility:style.visibility,backgroundColor:style.backgroundColor,zIndex:style.zIndex}};});
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),glyphs=[],covered=[];
+  // Pointer-inert paint is still visible. Probe hit ordering synchronously;
+  // pointer-events changes neither layout nor paint. Never yield a frame here.
+  try{
+  for(const {node} of originals)node.style.setProperty('pointer-events','auto','important');
   for(let node;node=walker.nextNode();){
    for(let offset=0;offset<node.length;offset++){
     if(!node.data[offset].trim())continue;
@@ -24,6 +29,9 @@ export async function transcriptSummaryPaint(summary){
     }
    }
   }
-  return {text:element.textContent,summary:rect(element.getBoundingClientRect()),toasts:toasts.map(node=>({text:node.textContent,rect:rect(node.getBoundingClientRect())})),glyphs,covered};
+  }finally{
+   for(const {node,value,priority} of originals){if(value)node.style.setProperty('pointer-events',value,priority);else node.style.removeProperty('pointer-events');}
+  }
+  return {text:element.textContent,summary:rect(element.getBoundingClientRect()),toasts:originals.map(({node,before,pointerEvents,paint})=>({text:node.textContent,before,after:rect(node.getBoundingClientRect()),originalPointerEvents:pointerEvents,restoredPointerEvents:getComputedStyle(node).pointerEvents,paint})),glyphs,covered};
  });
 }
