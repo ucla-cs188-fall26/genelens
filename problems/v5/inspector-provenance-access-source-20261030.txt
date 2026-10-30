@@ -39,3 +39,11 @@ do not establish admission/boundedness of arbitrarily many such metadata cells.
 Any correction must preserve exact queue ordering and forbid an older clear ACK
 from releasing a future queued/presented consumer. This does not block the visible
 Inspector repair and is not claimed repaired by it.
+
+Stronger actual composition followup 920211c3:
+Both new Inspector cases now use the original useOriginalRecordsScope hook,
+original initialState and real revision-zero workspace body/selectionIntent,
+instead of a controlled scope predicate. The original 9cd8f73f source files with
+these cases fail 0 PASS / 2 FAIL, 475.789 ms, same omission assertion. Repaired
+source with all four files passes 42/42, 887.3788 ms. This is actual mounted
+owner-hook/Inspector/navigator composition; browser verification remains pending.
