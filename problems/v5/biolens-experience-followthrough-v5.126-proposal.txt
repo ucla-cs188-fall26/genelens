@@ -1,0 +1,44 @@
+BioLens V5.126 - Canceled inspection waiting status qualification
+2026-10-30; optional installed-capability path only, not App activation
+
+Preserve the user-restored classic Studio/Immersive interface, original advanced
+controls, all 26 families, 18 modes, AC01-25 and original source/science/role/resource,
+performance/device/AT/human gates. This is a small functional status correction.
+
+Concrete finding and actual RED
+Public coordinator cancelPending originally aborted an admission without clearing
+its quiet waiting status. Research onInputIntent invokes that cancellation while
+the same panel owner remains. The obsolete async continuation correctly refuses
+publication but cannot clear the still-visible Waiting message afterward.
+Independent source review identified this path; owning reviewer reproduced it using
+the real Research parent, actual numeric draft and original admission machinery.
+Source blob87fd2355a6664494a49822f00717933e4261b90d:0 PASS / 1 FAIL650.5945ms.
+Test first observes one Waiting message, edits the raw field from2e0 to1e, settles
+admission, then requires zero Waiting messages while raw1e and previous read0/session
+remain. This proves a visible status defect, not a speculative cosmetic preference.
+
+Reviewed correction in b131d0d6 after58cb552f
+Public cancellation announces idle only for its actual pending request. Internal
+successor replacement cancels without a misleading intermediate status. Return
+already has its own idle notification. Pending work retains its per-intent native
+AbortSignal; exact committed sessions govern cleanup. Waiting remains a quiet role
+status, not a compute spinner, cancellation job or changed execution permission.
+Original input/output/export/Return controls and previous-session preservation stay.
+
+Actual evidence read independently
+Owning worktree D:/BioLens-Verification-Archive/worktrees/v5-recorded-activation-20261029:
+canceled-status-red.log:0 PASS1 FAIL650.5945ms.
+publisher-final-followup-all.log:43 PASS1243.2415ms, zero failed/canceled/skipped/todo.
+coordinator-exact-green.log:3 PASS360.0685ms for separate exact-cleanup regressions.
+Independent reviewer read those retained logs, actual mounted assertion and source
+diff; did not rerun tests or claim browser/physical evidence. The source separately
+adds required-capability waiting policy and malformed-source local refusal; those
+broader contracts retain the owning V5.123 qualification rather than being silently
+promoted to complete UI activation here.
+
+Current main App does not install the optional capability. React consumer handoff,
+independent App/scene cleanup, all native origins and export settlement remain open
+integration obligations. Source-level capability-policy replacement/ABA review is
+still an independent followup; this document qualifies only confirmed canceled-wait
+behavior. No new design, source authority, scientific model or overall completion
+claim is introduced.
