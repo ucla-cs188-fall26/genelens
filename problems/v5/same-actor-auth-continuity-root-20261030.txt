@@ -1,0 +1,51 @@
+Actual same-actor auth continuity, root2026-10-30
+
+Original auth flow deliberately preserves a physically held same-owner workspace
+through account verification and restores that original workRef before accept.
+Root208's genuine auth-change witness nevertheless reset view/range/selection;
+legacy resume cache does not rerun merely for the same user/workspace IDs.
+Authentic composed original auth+controller+transport RED1PASS1FAIL324.5937ms:
+same-actor reverify overwrote private24bp with native12bp; crossactor reset PASS.
+
+Reviewed95bc86bd/c1bef128/6b6b296b integratedd4917e12/5b9b0d35/a423836d.
+Only the exact original held continuity lease can preserve presentation across
+a genuine successful new accept: private source membership, live physical record,
+exact prior body/accepted auth/same actor/work/member. Released, forged, wrong
+workspace/crossactor/older accepted-auth proofs fail. This is presentation
+provenance only, not scientific/native source promotion or typed family transfer.
+Receipts recheck original current controller/session. Per-attempt booleans reset
+before each original commit, so refused/duplicate commit cannot reuse a result.
+Preparation clears prior/lease/options references; membership clears before drop.
+
+Root review rejected unsupported shared-control-slack funding assertion.56d18919
+integratedd5ee4a84 prepays actual estimateEvidenceEnvelope16alias cost in each
+original native body reservation BEFORE decode/mint: +33792 transientB/+17408
+retainedB/+544 reservationrows/+544keys; retainedpin+17408B/+272rows. No policy/
+capacity/timeout increase, no payload duplication; original shared backing pays
+compact descendants. Conservative virtual accounting is not heap/bootstrap/R01
+closure. One active auth-continuity lease per owner remains. Actual funding test
+proves exact debit, no new charge on capture, single slot, physical hold through
+owner/governor disposal and borrower-clear ACK before finalrefund.
+
+Source author48PASS994.2483ms +18 original projections460.8345ms; root selected
+five-file80PASS1262.4252ms. Full176 predates this source. Full177 afterward failed
+one separate artificial pressure fixture; it is retained, not labeled accepted.
+
+Matching native proof (no cookie injection/internal state callbacks)
+Actual other-owner workspace/viewer invite+guest join; visible Zoom/ExactSelect
+40..46 and private partial Research draft. Real registration upgrades SAME guest
+id and rotates real cookie. Origin-controlled acknowledgement503 AFTER actual
+server registration, then first real verification503; visible Retry session check
+uses unmodified real auth/me200 and fresh native workspace. Exactly one register,
+one verification fault, unchanged viewer role/science/state/events/revision,
+zero scientificPOSTs/computation runs, and exact private view/range/selection/
+draft retention all PASS in both layouts. Old Canvas intentionally disconnects
+at auth gate; a new actual Canvas reconnects. This is NOT sameCanvas across auth.
+Native38917terminalexit0:2PASS16880.111ms0skip/flaky/unexpected; matching build
+23973d5ee4a84PASS27.65s. Root and independent reviewer viewed BOTH actual final
+PNGs:36bp viewer pose/selection, registered avatar, retained partial draft/classic3D.
+Evidence D:/BioLens-Verification-Archive/audits/v5-same-actor-auth-native-20261030-a.
+
+Typed retired-family/location transfer, newly staged preflight candidate-loan
+physical lifetime, full writer/Scene activation, remaining original26/18/device/
+AT/human gates remain separate and unfinished. Classic override persists.

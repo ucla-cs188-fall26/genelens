@@ -1,0 +1,36 @@
+Default full integration177, 2026-10-30: FAILED, one pressure-fixture regression
+
+8208PASS1FAIL/8209,124802.3489ms,0skip/cancel/todo. Original unfiltered
+node --test tests/*.test.js through run-unit-verification.mjs; exact workspace
+venv Python; all four diagnostics0, fixture observation0, no runtime override.
+Handle80677terminalexit1,signalnull,passedfalse,environmentRestoredtrue.
+Frozen958ab311 (productiond5ee4a84) plus unchanged protected dirty tooling;
+only documentation changed during execution. Native chart6 and auth2 have their
+own matching scopes, not full acceptance. Full176 predates these source changes.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-seventh-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA256d7759a555a2f6d93cbf405c891001225f7602946f51c5daae7b3008c08897183.
+
+Sole failure recorded-inspection-publisher.test.js:61 prewarmed publisher before
+unrelated native head advance. An artificial foreground blocker left fixed128000
+transient bytes. New explicit prepaid source metadata means the genuine native
+read can itself remain blocked; original20s SavedWorkspaceReadTimeout fired.
+This fixture cannot test optional saved-source waiting while preventing its
+required foreground advancement. It is not evidence of production deadlock.
+
+Rootad816970 derives remaining headroom from EXACT next workspace census→
+workspaceSourceReservation plus actual beginRead4alias control envelope. No cap,
+priority, deadline, timeout, retries or original source/output assertion changed.
+New positive checks prove publisher remains unsettled AND waiting after actual
+foreground head commit, immediately before blocker release; original exact saved
+result/manifest identity and no-publication oracles remain. Headroom stays below
+selected native-delivery reserve. Initial new assertion mistakenly checked the
+zero evidence.foregroundReserve instead of selected structureReserve; author
+1FAIL423.0715ms retained, then corrected selected1PASS430.8339ms. Actual complete
+original publisher file48PASS1493.0938ms. This is fixture-only pricing correction,
+not a raised acceptance threshold or a new production source exception.
+
+Independent reviewer checked exact derivation and stronger waiting oracle.
+Default full178 is now LIVE, not assumed PASS. Failed177 stays historical.
+All originalV5 source/science/loading/resource/device/AT/human gates remain.
