@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Original recorded panel native fixture</title></head>
+<body>
+<div id="fixture-error"></div><div id="recorded-panel-root"></div>
+<script type="module">
+import {mountOwnedRecordedPanelFixture} from '/e2e/fixtures/owned-recorded-panel-native-bootstrap.jsx';
+const query=new URLSearchParams(location.search),panel=query.get('panel'),workspaceId=query.get('workspaceId');
+try{
+ if(!['optimization','research'].includes(panel)||!workspaceId)throw Error('An original panel and actual workspace are required.');
+ await mountOwnedRecordedPanelFixture({element:document.getElementById('recorded-panel-root'),panel,workspaceId});
+}catch(error){const target=document.getElementById('fixture-error');target.setAttribute('role','alert');target.textContent=error?.message||String(error);}
+</script>
+</body>
+</html>
