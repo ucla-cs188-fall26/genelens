@@ -33,3 +33,7 @@ Evidence D:/BioLens-Verification-Archive/audits/v5-auth-boundary-search-native-2
 Full176 is pending; full175 remains failed historical projection regression,
 fixed by208 selected215PASS and separate auth10PASS, not by this CSS. All original
 V5/physical/source/device/AT/human gates remain, with classic visual override.
+
+Terminal defaultfull1768177PASS0FAIL123933.4448ms; see its root receipt for exact
+source/environment/evidence. Full175 and old geometry-unreached prerequisite
+failures remain historical, not relabeled. No all-device visual claim follows.

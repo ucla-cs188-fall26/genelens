@@ -54,3 +54,9 @@ failed and its geometry was never reached. Native same-ID auth/session transitio
 and generic refused-accept atomicity remain separately open.
 Evidence D:/BioLens-Verification-Archive/audits/v5-auth-boundary-search-native-20261030-a.
 Full176 at eb180626 (production5c9318e1) is LIVE here; full175 stays failed.
+
+Terminal full176:8177PASS0FAIL123933.4448ms,exit0,environmentRestoredtrue.
+See integration176-root-20261030.txt for exact frozen source/environment/loghash.
+This resolves pending execution status for that run, not every original gate or
+historical failure. All eighteen full175 product counterexamples remain unchanged
+and now pass alongside original positive and ten auth-lifecycle cases.

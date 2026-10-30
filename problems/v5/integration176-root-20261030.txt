@@ -1,0 +1,36 @@
+Default full integration176, 2026-10-30: PASS
+
+8177PASS0FAIL/skip/cancel/todo123933.4448ms. Original unfiltered node --test
+tests/*.test.js through original run-unit-verification.mjs; exact workspace
+venv Python; classifier stage/import,startup,socket diagnostics0; optional
+fixture observation0; no runtime override. Handle10026terminalexit0,signalnull,
+passedtrue,environmentRestoredtrue. No original timeout/retry/concurrency/source
+identity/scientific assertion changed.
+
+Frozen sourceeb180626 (production5c9318e1:208auth correction plus scoped Search
+CSS); unchanged protected dirty tooling baseline. Only documentation changed
+during execution. Launcher acceptanceEligiblefalse and package-manifest-only
+identity scope remain explicit: this is an original full-unit PASS, not pristine
+checkout/interpreter-version/whole-V5 acceptance certification.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-seventy-sixth-integration-default-20261030-a/{result.json,test.log}.
+test.log SHA2563ea4ad1c7d52a9230ef90db8ab38a356955cc98a69d13c3d1f10934edaf1a361.
+
+Full175 remains failed8154PASS19FAIL. The eighteen original same-session native
+canonical/fallback projection counterexamples now pass UNCHANGED, together with
+the original actor/session positives. Root215PASS28417.8281ms selected original
+cohort preceded ten auth-lifecycle cases225.2255ms. The separate extracted ACK
+fixture now receives its actual preassignment sameWorkspace predicate; no
+batching/newer-draft/owner assertion was removed or changed.
+
+Matching native586948PASS19108.711ms/build8095729.42s retains exact A-positive/
+B-ALLwriter proof2, independent Search text+positive keyboard-focus geometry2,
+originaltiny44px control/switch2 and original recorded-tissue/export/draft2.
+Root and independent reviewer viewed both fixed desktop Search screenshots.
+These are their exact scopes, not same-ID auth browser/device/AT/human proof.
+
+Generic legacy refused-accept atomicity, typedresume baseline/fullwriter/source
+admission, actual staged Main/Scene plural physical consumers, remaining original
+26families/18modes/applicable source/science/performance/device/AT/human gates
+remain open. Classic Studio/Immersive user override remains. No whole-goal closure.
