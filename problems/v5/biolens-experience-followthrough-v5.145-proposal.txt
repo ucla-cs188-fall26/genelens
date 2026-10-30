@@ -33,3 +33,22 @@ build reruns the strengthened real numerical cases. Preserve positive objectives
 valid feasible0, raw null and exact artifacts/ledger/noDNAchange. No fallback
 model, threshold, price, feasibility or solver-version change is authorized by
 this display repair, and no all18 scientific or overall V5 closure follows.
+
+Matching production/native completion (scoped numerical and display evidence)
+Root source3a81 (later doc-only b3e), fresh build36773 PASS27.81s.
+v5-model-objective-truth-native-20261030-b/report.json:
+12PASS35672.682ms,0skip/unexpected/flaky; original strengthened two files,
+both layouts, actual HiGHS work and original exact artifacts/ledger/noDNA guards.
+Valid feasible-empty marker objective remains0.0000. Infeasible regulatory null
+objective now displays Unavailable; positive finite model objectives remain
+numeric. The earlier A4PASS2FAIL remains historical, not retrospectively green.
+Reviewer personally opened FOUR actual B PNGs: Studio and Immersive marker
+feasible-empty0.0000, plus Studio and Immersive regulatory Infeasible/Unavailable.
+Both show classic original chrome, readable metric and unchanged3D composition.
+Root's related objective/disclosure/header21PASS995.128ms is separate source
+compatibility evidence, not another numerical case count.
+
+This closes the demonstrated null-to-zero display error on the tested numerical
+flows. Exact original null/model/diagnostics exports remain scientific truth;
+no missing objective is estimated. Other18-mode/source/role/history/physical/AT
+or full original V5 gates do not inherit acceptance from these twelve cases.
