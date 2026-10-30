@@ -1,0 +1,60 @@
+Recorded likelihood formats and VIEW feedback, root evidence 2026-10-30
+
+Accepted legacy record defect: actual validateProjectBundle(JSON.parse(...))
+preserves strings/objects in result.scores, null members and non-label population
+objects. Original full-panel source failed four focused cases,0PASS4FAIL643.606ms:
+non-array map/null-member failures and unsupported row display. Root3a4e5a13
+retains this actual import fixture. a01d66e2 changes only likelihood-row preview:
+arrays of readable original labels use the existing fraction formatter; unsupported
+shapes show explicit preview unavailable. No empty score list is invented and
+the original record is never rewritten. Full result/export remain available.
+Original fraction/objective/disclosure plus new shape checks:35PASS1184.053ms.
+Reviewed original disclosure pin changes only for this helper and JSX branch.
+
+Matching production build12078 at911fc5d4 passed28.99s. Entry3114.64kB and lazy
+GenomeScene444.83kB retain the prior corrected loading boundary. Subsequent root
+changes through34c3200d are tests only; api/transport source was unchanged.
+Combined native A,17880 terminalexit1:2PASS2FAIL62562.833ms. Both saved-shape cases
+PASS: four unsupported formats plus a valid50.0% control per layout, actual saved
+originals, Full result, exact result/input/manifest exports, original partial draft
+Return, same Canvas, no state/events/revision mutation, no science calls/ledger.
+Root personally opened Studio recorded-format-0.png: unavailable explanation and
+original full JSON are readable beside the unchanged classic 3D workspace.
+Evidence D:/BioLens-Verification-Archive/audits/v5-legacy-shape-and-view-outcome-native-20261030-a.
+
+VIEW counterexample has a separate evidence history. Original source probe93977fff
+is1PASS1FAIL256.9277ms: original API/native controller/transport with a genuine
+newer head aborts an issued VIEW fetch. Current owned refresh proves exact
+id/type/actor/full payload, viewDirtyfalse/pending0, yet raw abort feedback remains.
+The negative with no committed event preserves unsaved/error state and one POST.
+This is not a fabricated AbortError or permission to hide an unknown outcome.
+
+The first native VIEW author incorrectly held every subsequent physical VIEW,
+overwriting its original receipt and causing a save-status deadlock. Those two
+A failures are author failures, not a demonstrated product save deadlock. f7ba5c1d
+claims only the first genuine reply; later physical VIEWs pass through unchanged.
+B21522 terminal0:2PASS31354.029ms, but this was WEAK feedback evidence: the awaited
+zero-toast assertion allowed the application's12000ms automatic dismissal to pass.
+It does not prove no false error was displayed and is not a product correction.
+
+34c3200d adds a read-only MutationObserver before actual metadata delivery. It
+records every error toast until completion and asserts immediately, without
+changing visibility/styles, delaying the operation or waiting for dismissal.
+Strong C25087 terminalexit1:0PASS2FAIL9289.159ms. BOTH observed exactly the visible
+message signal is aborted without reason after genuine source retirement.
+Before that failure, actual server history proved the original issued VIEW's
+id/type/actor/full payload exactly once; native save/read/Canvas/no-science gates
+were reached. A later legitimate physical VIEW can still be syncing; this is
+proof about the exact issued operation, not perpetual whole-workspace quiescence.
+Root personally opened Immersive C failure PNG and confirmed the actual red toast.
+C evidence D:/BioLens-Verification-Archive/audits/v5-view-outcome-native-20261030-c.
+
+Origin-specific confirmed-outcome repair is being developed separately. Require
+actual source-cancellation origin, original actor/session/workspace/generation,
+genuine owned refresh and exact original event/full-payload proof. Generic errors,
+external aborts, mismatches and issued-but-unconfirmed outcomes must keep recovery.
+No blanket AbortError suppression or timeout/retry/feasibility change is authorized.
+The new source counterexample remains intentionally RED until that fix is integrated;
+last completed broad full1718118PASS predates these additions. No latest full-suite
+pass is claimed here. Classic override, all26families/18modes/AC02-25 and remaining
+source/ownership/resource/loading/device/AT/human requirements remain unchanged.
