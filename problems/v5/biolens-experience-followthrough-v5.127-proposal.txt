@@ -67,3 +67,61 @@ Actual App controller bridge and raw preview followup:
 Sourcec7f236ff fixes a genuine integration seam: actual App passes createWorkspacePublicationController, while native-only workspacePublicationScope(controller) is null. Controller.readNavigationSupport returns the original actual owner's scope/typed descriptor for native or actual PRIVATE canonical body. The navigation factory treats scope only as a hint and independently revalidates body/scope in the native WeakMap; it never trusts caller descriptor/counts. Genuine actual-controller native/PRIVATE RED16PASS2FAIL377.2595ms ->18PASS322.213ms. Fake descriptor, copied scope/body and replacement-session negatives yield leaf20+originalcontroller8=28PASS392.541ms. Same exact scope is shared with actual recorded publisher/readRunInspectionSupport.
 
 Sourceeedca834 adds previewState=ORIGINAL applyAction output separately from state=ORIGINAL browsingState(previewState). Actual App must feed previewState to its existing browsingState call; double-projecting state flips browsingReference false under the original overlap rule. No model change was made. retire() revokes only permission, preserving raw/projected/payload physical backing through actual App consumer ACK release(). RED20PASS2FAIL540.3812ms ->22PASS360.7223ms. Raw/full bodies remain available and charged after retire and governor dispose, then getters clear/refund zero on release. Actual publication still requires preheld independent App receipt before setter; a fast ACK may batch preview away, so a passive effect that only sees committed preview is insufficient to own abandoned-pending cleanup. No automatic UI activation is implied by these source seams.
+
+2026-10-30 bounded actual navigation receipt handoff (cc2045d4; followup74d9301c)
+--------------------------------------------------------------------------------
+This additive source packet implements the optional acquireRecordedDisplay seam
+in the ORIGINAL createWorkspaceNavigation.navigate path for ordinary browse and
+the exact original frameGene literal. It does not install App callbacks itself.
+Main must pass its real receiver and hold the selected location independently
+before actual localBrowse publication/commit. Existing arbitrary viewPatch
+metadata, including enumerable symbols, remains the full original delegate;
+this is explicit remaining origin work, not a claim that those paths qualify.
+LoadRegion, frameWorking/opened DNA and actual resume-hook origins also remain
+separate activation work. No original R01/26-family/18-mode/AC gate is waived.
+
+Before generation advance or POST, the actual controller prepares the original
+immutable preview, acquires the genuine private receiver receipt and captures
+an independently owned normalized request location. A shaped callback receipt
+cannot advance generation, publish a preview or issue the POST. The original
+browse POST/body/generation and reducer normalization are unchanged. The preview
+carries RAW original state plus its opaque display token/receipt. Its producer
+completePublication hands physical lifetime to the preheld App/scene children;
+physical debit remains until each actual consumer acknowledges cleanup.
+
+The successful owner ACK uses its ACTUAL captured browseLocation, including
+null/full unknown fields, rather than imposing request coordinates. The viewer
+retains the original request browse projection. Final localBrowse retains its
+original location field plus opaque recordedLocation/display/receipt. Its
+projection uses the actual current body and original browsingState spread/filter
+under source admission. It does not reuse old preview annotations as current.
+The owner-ACK location producer captures the full native physical parent (and
+therefore conservatively holds its full debit) until selected-location cleanup.
+The private readOwnedRecordedDisplayLocation gate exposes ONLY the exact
+constructor-associated token/reader; raw equality is not a registration route.
+Main must retain that location independently across strict body/head retirement.
+
+Request candidacy is separate from committed data permission. Pending B cannot
+invalidate committed A before the actual generation advances. An obsolete A ACK
+cannot finish or retire still-visible A while B waits for a real receipt. The
+ordinary error remains the original error; failed A clears its preview and C can
+still navigate on the physically current private body without renewing native
+certification. Earlier source/head/actor/physical tests remain unchanged.
+
+Evidence: original actual navigate before this callback path RED1F228.8193ms
+(missing preview.recordedDisplay). New actual controller+receiver proofs cover
+owner ACK null, viewer reference projection, exact frameGene literal, unknown
+symbol delegate preservation, fake receipt denial, original POST error then C,
+pending B vs committed A and obsolete A ACK while B is still pre-generation.
+Final bounded four-file source cohort at cc2045d4: 76PASS569.8878ms:
+ tests/recorded-navigation-intent.test.js
+ tests/recorded-display-state.test.js
+ tests/recorded-app-display-receiver.test.js
+ tests/owned-resume-state.test.js
+The fresh worktree initially lacked its dependency junction; three import-only
+failures were retained, then the existing root node_modules was linked (no
+install/dependency/runtime changes). No scientific/performance claim follows.
+74d9301c additionally proves foreign Proxy metadata is never read before exact
+source admission: RED1F246.909ms -> GREEN1PASS268.598ms. The full 76-case cohort
+was not rerun after this narrow admission-order fix. Browser/App activation,
+GPU/whole-heap/GC and complete original source-origin closure are NOT claimed.
