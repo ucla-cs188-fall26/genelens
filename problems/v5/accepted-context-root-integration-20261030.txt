@@ -20,3 +20,31 @@ actualCanvas lifecycle6, queued inspection2 and replay/error2. No browser proof
 for this new transport/Main build is claimed at this checkpoint. Tissue native
 matchingba089477 predates it; defaultfull174 also predates it. Typed resume
 baseline/full writer, actual Main/Scene receiver and all-original gates remain.
+
+Later sixth negativead6c4cab delegates every authority operation to the original
+controller and rotates its actual session between prepare and real token.commit.
+The real token refuses; same-ID reset receives no new support or authority.
+Author6PASS198.2233ms. This is not proof that preexisting generic accept/workRef
+publication on a refused token is atomic; that separate legacy behavior remains
+open. Main/Scene funded cleanup and writer admission are not inferred.
+
+Actual browser writer-path evidence, not a DTO-only comparison
+Root3584e748 authors original native A saved-position recovery followed by the
+visible genuine Select workspace A->B route. B has no saved position. A resumes
+its range40..46/private selected/view data first. A pass-through Storage observer
+captures EVERY B position write from initial load onward, not merely the final
+settled snapshot: each B write has range0..1,selectednull,no privateA view field,
+and B's original contig. Observer overflow must remain false. This is actual
+original250ms writer behavior, not full arbitrary-field resource admission.
+
+Matching build62357PASS28.22s at3584e748 (productionfeb7f31f); later root changes
+were tests/docs only. Entry3118.61kB/lazyScene444.83kB. Native88542terminalexit0:
+4PASS12508.587ms,0skip/unexpected/flaky. Two actual workspace-switch cases plus
+two original recorded-tissue regression cases. All original genomic scientific
+fields remain exact; only additionalVIEW events allowed; zero scientificPOSTs/
+computation runs/pageerrors. Root personally opened BOTH workspaceB PNGs: B's
+source/3D/known view visible in classic layouts, no A selection remains.
+No cross-actor browser journey or all-origin writer funding is claimed.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-private-position-and-tissue-native-20261030-a/{report.json,test-results}.
+Default full175 is now running; full174 predates these source changes.
