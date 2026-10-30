@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: actual genomic primer hook without Worker retains explicit failure and owned retry rather than synchronous fallback
+ok 1 - actual genomic primer hook without Worker retains explicit failure and owned retry rather than synchronous fallback
+  ---
+  duration_ms: 88.5235
+  type: 'test'
+  ...
+# Subtest: actual ORF hook without Worker reports failure and only explicit current-owner retry can publish
+ok 2 - actual ORF hook without Worker reports failure and only explicit current-owner retry can publish
+  ---
+  duration_ms: 15.4184
+  type: 'test'
+  ...
+# Subtest: actual hook requests one matching cancellation, ignores unknown/stale ACK, and publishes newest real science only
+ok 3 - actual hook requests one matching cancellation, ignores unknown/stale ACK, and publishes newest real science only
+  ---
+  duration_ms: 10.2283
+  type: 'test'
+  ...
+# Subtest: actual owner/source-session retirement terminates private worker cache and captured old delivery cannot publish into new incarnation
+ok 4 - actual owner/source-session retirement terminates private worker cache and captured old delivery cannot publish into new incarnation
+  ---
+  duration_ms: 7.2833
+  type: 'test'
+  ...
+# Subtest: App passes actual opaque scientificTaskOwner through AutomaticAnalysis into the actual hook
+ok 5 - App passes actual opaque scientificTaskOwner through AutomaticAnalysis into the actual hook
+  ---
+  duration_ms: 154.6391
+  type: 'test'
+  ...
+# Subtest: same actor new verified source predicate retires private worker, including equal-key ABA
+ok 6 - same actor new verified source predicate retires private worker, including equal-key ABA
+  ---
+  duration_ms: 7.8006
+  type: 'test'
+  ...
+# Subtest: presentation/layout/containment and compatible coverage changes do not cancel or restart exact scientific input
+ok 7 - presentation/layout/containment and compatible coverage changes do not cancel or restart exact scientific input
+  ---
+  duration_ms: 4.9561
+  type: 'test'
+  ...
+# Subtest: throwing cancellation transport terminates owned worker, suppresses stale callbacks, and recreates only on explicit run
+ok 8 - throwing cancellation transport terminates owned worker, suppresses stale callbacks, and recreates only on explicit run
+  ---
+  duration_ms: 8.3164
+  type: 'test'
+  ...
+# Subtest: actual full canonical worker computation supplies ready enabled layers; selection and paused replacement cannot inherit completion
+ok 9 - actual full canonical worker computation supplies ready enabled layers; selection and paused replacement cannot inherit completion
+  ---
+  duration_ms: 9.4685
+  type: 'test'
+  ...
+# Subtest: actual worker retires inside genomic primer pair work before publishing exact newest result
+ok 10 - actual worker retires inside genomic primer pair work before publishing exact newest result
+  ---
+  duration_ms: 47.9768
+  type: 'test'
+  ...
+# Subtest: actual worker cancels inside ORF protein translation and only publishes exact newest result
+ok 11 - actual worker cancels inside ORF protein translation and only publishes exact newest result
+  ---
+  duration_ms: 15.8047
+  type: 'test'
+  ...
+# Subtest: actual worker entry holds old motif work at real macrotask and matching cancel ACK releases newest controller request
+ok 12 - actual worker entry holds old motif work at real macrotask and matching cancel ACK releases newest controller request
+  ---
+  duration_ms: 8.5525
+  type: 'test'
+  ...
+# Subtest: optional controller cancellation is one-shot and stale ACK cannot release a different active request
+ok 13 - optional controller cancellation is one-shot and stale ACK cannot release a different active request
+  ---
+  duration_ms: 0.2539
+  type: 'test'
+  ...
+# Subtest: actual worker ignores idle/stale cancellation and emits one matching cancellation ACK for duplicate cancels
+ok 14 - actual worker ignores idle/stale cancellation and emits one matching cancellation ACK for duplicate cancels
+  ---
+  duration_ms: 4.148
+  type: 'test'
+  ...
+# Subtest: actual worker cancels transcript-primer computation after initial summary and then publishes exact newest science
+ok 15 - actual worker cancels transcript-primer computation after initial summary and then publishes exact newest science
+  ---
+  duration_ms: 27.7624
+  type: 'test'
+  ...
+# Subtest: actual worker cancels guide computation after both short initial summaries and publishes only exact newest guide science
+ok 16 - actual worker cancels guide computation after both short initial summaries and publishes only exact newest guide science
+  ---
+  duration_ms: 8.0156
+  type: 'test'
+  ...
+# Subtest: actual mounted automatic controller computes and invalidates while hidden; reopening retains settings and disclosures
+ok 17 - actual mounted automatic controller computes and invalidates while hidden; reopening retains settings and disclosures
+  ---
+  duration_ms: 142.2069
+  type: 'test'
+  ...
+# Subtest: computed reference motif presentation never claims an edited baseline; project comparison and scanner outputs remain intact
+ok 18 - computed reference motif presentation never claims an edited baseline; project comparison and scanner outputs remain intact
+  ---
+  duration_ms: 65.6325
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3322.0366

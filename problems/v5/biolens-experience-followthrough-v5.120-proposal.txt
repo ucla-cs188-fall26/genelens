@@ -1,0 +1,73 @@
+BioLens V5.120 automatic motif visibility/default-preference qualification
+2026-10-30. Additive qualification only; original V5 26 families,18 modes,
+AC01-25 and scientific/source/role/resource/deadline/performance/device/AT/human
+gates remain authoritative. No engine,algorithm,source qualification or defaults
+were changed to satisfy this investigation. Root separately restored earlier
+Studio/Immersive presentation while retaining loading/performance/small fixes.
+
+What remained in the product
+AutomaticAnalysis defaults motifs:true and paused:false. The automatic controller
+stays mounted and computes while its optional controls are hidden; reopening the
+panel does not itself run a new scientific job. Saved biolens:automatic-local:v1
+preferences preserve explicit pause/off and collection selections. Their GLOBAL
+storage scope is longstanding; test fixtures that seed paused:true are not proof
+of a user's private browser preferences. We did not inspect or reset user storage.
+Known hg19/hg38 assemblies resolve the existing compatible JASPAR bank,using the
+existing declared preset unless a profile list is selected. This is not a new
+claim that all1,019 profiles or all assemblies are automatically scanned.
+Custom DNA with no selected bank intentionally requires a compatible collection.
+That behavior and blank default date to V4 c265fe60; it is not evidence of a new
+worker failure. Choosing the shipped Restriction recognition sequences v1 scans
+existing EcoRI/BamHI/HindIII patterns on both strands with the original scanner.
+These are predicted sequence recognition sites,not measured regulatory binding.
+No arbitrary biological model,default bank or fabricated result was introduced.
+
+Concise user path
+Tools -> Automatic local context. Enable Automatic motifs,uncheck Pause local
+refresh,and choose the intended Motif collection. For the demonstrated custom
+GAATTC sequence,choose Restriction recognition sequences v1. Scanning refreshes
+automatically; Run now is not required. Saved pause/off choices remain deliberate.
+Per-layer pause is a separate existing control; its exhaustive native lifecycle
+is outside this new two-case proof.
+
+Actual evidence,including corrected observer
+Original actual mounted controller/hook/worker-protocol cohort18PASS0FAIL3322.0366ms
+includes hidden-controller computation,source/domain invalidation and unchanged
+original scanner result/provenance. Raw sanitized UTF8 receipt automatic-motif-
+existing-mounted-20261030.txt. It is controlled mounted evidence,not native GPU.
+Native author80f75514 initially inferred absent motif geometry from automaticScene
+subscriber count0. Actual native A had2failures at that invalid expectation;those
+failed receipts remain preserved. sceneDiagnostics exposes ALL mounted publisher
+listeners,not a motif-row or rendered-geometry count. Actual5 listeners therefore
+did not prove unwanted motifs or a product failure. No production change was made
+to satisfy this incorrect test oracle.
+Corrected7c20348c/rootf71b085c uses actual committed motif snapshot states and
+visible result rows instead. It makes NO subscriber-count/heap/geometry claim.
+
+Root native B on restored productee4b6f06 after28.31s freshbuild:
+D:/BioLens-Verification-Archive/audits/v5-automatic-motif-native-20261030-b/report.json
+TERMINAL2PASS0FAIL/no skip/flaky7123.342ms; Studio2490ms,Immersive2377ms.
+Both cases use actual guest/native workspace/load+view,unchanged real Worker,
+actual App source binding and original native API. Initial fresh custom source
+shows motifs enabled/unpaused and explicit collection setup. The real UI selects
+the shipped restriction bank; EcoRI at[0,6) appears automatically WITHOUT Run now.
+Actual Worker receipt and committed source snapshot agree on workspace,sequence,
+project domain,collection,complete scan and EcoRI output. Pause persists across
+reload; unchecking it restores the exact visible result. Motifs off/on similarly
+uses actual disabled/ready states and returns visible EcoRI. No scientific POST,
+computation ledger run,DNA edit,annotation or recorded analysis/research is created.
+Literal per-test PNGs cover running/resumed states. Root opened the resumed
+Immersive PNG and observed checked motifs,unchecked pause,selected restriction
+bank and a visible track bar. That manual PNG observation is separately reported;
+the test itself does not certify identified GPU geometry or every overlay gate.
+
+Remaining qualification
+No scanner regression or engine fix was established in these two restored-product
+cases. This cannot diagnose unseen private user preferences or every live source.
+Reference tiles/halos,other assemblies,all imported/JASPAR bank/profile selections,
+quarantined recovery,per-layer pauses,stale/reference/draft/source races,full GPU
+geometry picking,large/all-day memory/performance,physical devices/IME/AT and human
+judgment remain under their original gates. No arbitrary user preference reset,
+science simplification,source guard bypass or new algorithm is justified by this
+packet. Original full146 failed classifier/fixture receipts remain unrelated and
+unmodified. Passing these two cases does not close the full V5 specification.
