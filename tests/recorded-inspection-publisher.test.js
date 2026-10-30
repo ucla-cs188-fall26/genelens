@@ -14,6 +14,8 @@ import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,COMPUTATION_RUN_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {createWorkspacePublicationController} from '../src/workspace-publication-controller.js';
 import {prepareOwnedRecordedInspectionPublisher,readOwnedRecordedInspectionRenderers} from '../src/owned-recorded-inspection-publisher.js';
+import {workspaceSourceReservation} from '../src/owned-workspace-publication.js';
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {workspaceFieldStore as store} from '../src/workspace-field-owner.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 function response(value,header=WORKSPACE_SHAPE_HEADER){const text=JSON.stringify(value);return new Response(text,{headers:{[header]:JSON.stringify(workspaceJSONShape(text))}});}
@@ -60,8 +62,14 @@ test('publisher release cancels exact prepared and pending sources while actor A
 
 test('prewarmed publisher captures exact saved source before waiting and preserves it through unrelated native head advance',async()=>{
  const f=await fixture();let publisher,prepared,blocker,pending;try{publisher=await prepareOwnedRecordedInspectionPublisher({workspace:f.work,publicationOwner:f.publication,panel:'optimization'});const original=f.work,row=original.state.analyses[0],scope=publisher.scope,capacity=scope.ledger.diagnostics().capacity,used=scope.ledger.diagnostics().used;
-  blocker=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:capacity.transientBytes-used.transientBytes-128000,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;pending=publisher.prepareSaved(row,original,options);pending.catch(()=>{});for(let turn=0;turn<30&&!scope.ledger.diagnostics().waiting;turn++)await Promise.resolve();assert.ok(scope.ledger.diagnostics().waiting>0);
-  const next={...f.raw,revision:3,state:{...f.raw.state,view:{...f.raw.state.view,center:777}},events:[...f.raw.events,{id:'later-view',revision:3,type:'view',userId:'u',payload:{center:777}}]};globalThis.fetch=async()=>response(next);const advanced=await f.publication.read('/workspaces/A',{isCurrent:()=>true}),accept=f.publication.prepareAccept(advanced);f.workRef.current=advanced;assert.equal(accept.commit(),true);assert.notEqual(advanced.state.analyses[0],row);
+  const next={...f.raw,revision:3,state:{...f.raw.state,view:{...f.raw.state.view,center:777}},events:[...f.raw.events,{id:'later-view',revision:3,type:'view',userId:'u',payload:{center:777}}]},shape=workspaceJSONShape(JSON.stringify(next));
+  // Leave exactly the original native read-control and full source reservation,
+  // including its prepaid continuity metadata. Optional preparation still may
+  // not consume the selected native-delivery reserve while this blocker is held.
+  const headroom=workspaceSourceReservation(shape).reservation.transientBytes+estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).reservation.transientBytes;
+  assert.ok(headroom<evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.structureReserve.transientBytes);
+  blocker=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{readers:0,transientBytes:capacity.transientBytes-used.transientBytes-headroom,retainedBytes:0,rowSlots:0,keySlots:0}});await blocker.ready;let preparedBeforeRelease=false;pending=publisher.prepareSaved(row,original,options);pending.then(()=>{preparedBeforeRelease=true;},()=>{});for(let turn=0;turn<30&&!scope.ledger.diagnostics().waiting;turn++)await Promise.resolve();assert.ok(scope.ledger.diagnostics().waiting>0);
+  globalThis.fetch=async()=>response(next);const advanced=await f.publication.read('/workspaces/A',{isCurrent:()=>true}),accept=f.publication.prepareAccept(advanced);f.workRef.current=advanced;assert.equal(accept.commit(),true);assert.notEqual(advanced.state.analyses[0],row);assert.equal(preparedBeforeRelease,false);assert.ok(scope.ledger.diagnostics().waiting>0,'original saved-source preparation stays queued through genuine foreground head advancement');
   blocker.release();blocker.finish();blocker=null;prepared=await pending;pending=null;assert.equal(prepared.isCurrent(),true);assert.equal(prepared.value.result,row.result);assert.equal(prepared.value.manifest,row.manifest);assert.equal(store.recordedSelection(),null);
  }finally{publisher?.cancelPending();if(pending)try{await pending;}catch{}blocker?.release();blocker?.finish();prepared?.cancel();publisher?.release();f.close();}
 });
