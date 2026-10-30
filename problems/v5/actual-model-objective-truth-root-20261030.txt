@@ -1,0 +1,52 @@
+Actual mathematical-model results and objective display, root review 2026-10-30
+
+Original regulatory/haplotype six native cases at cf86ef77 passed 21336.621ms;
+marker-panel six at 946b34f5 passed 16878.39ms. These runs established their
+supplied-model solutions and original artifacts, but did not check the visible
+objective metric. They cannot be used to claim that metric was correct.
+
+Strengthened original regulatory/haplotype cases at b5a8c265 exposed a real
+presentation bug: campaign A, 4PASS2FAIL62855.533ms, zero skipped/flaky. Both
+infeasible regulatory results had objective:null but displayed 0.0000. The
+missing old process handle was followed by inspection of the completed report;
+it was not treated as a reason to restart the same campaign. Root personally
+opened the failed Immersive PNG and confirmed the false zero beside Infeasible.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-model-objective-truth-native-20261030-a.
+
+Root c093c2af changes exactly one original JSX formatting expression. Only
+finite numerical objectives with feasible!==false are formatted; otherwise
+the existing row says Unavailable. Undefined still omits the row. Original
+result/diagnostics, solver, feasibility, model and scientific inputs are not
+rewritten. The reviewed disclosure source pin changed only for that expression.
+Root mounted objective/disclosure/legacy-header checks:21PASS995.1279ms.
+
+Matching production build at 3a81d7d8 passed27.81s, handle36773 terminalexit0.
+Subsequent b3e0569d is documentation only. Campaign B used the original native
+GPU isolated server configuration, exact venv Python, all four diagnostics0,
+one worker, zero retries and unchanged120s/20s deadlines. Handle95290 terminal0:
+12PASS35672.682ms, zero failures/skips/flaky. Original two exact case files:
+e2e/v5-regulatory-feasibility-and-haplotype-missing.spec.js
+e2e/v5-variant-panel-empty-and-missing.spec.js
+Evidence: D:/BioLens-Verification-Archive/audits/v5-model-objective-truth-native-20261030-b/{report.json,artifacts}.
+
+Both Studio and Immersive exercised actual HiGHS jobs: haplotype duplicate and
+missing calls yield occurrence-weighted objective1; allowed regulatory action
+reaches its target with objective7; forbidden action is infeasible and displays
+Unavailable. One-sample marker selection legitimately has objective0 and no
+selected candidates; identical or missing pair calls are infeasible and display
+Unavailable. These are explicitly SIMULATED supplied mathematical models, not
+measured expression, biological validation, clinical utility or inferred ancestry.
+
+Each case requires no automatic submission, exactly one manual scientific POST,
+original input/result/manifest export after an unsubmitted next draft, actor-
+private completed computation output, no DNA/reference/annotation/track changes,
+and the same original connected Canvas. Root personally opened B's Immersive
+infeasible regulatory and valid-zero marker PNGs: Unavailable versus0.0000.
+The visual review is scoped to those screenshots, not all sizes or controls.
+
+Classic Studio/Immersive restoration, loading fixes and automatic motif behavior
+remain. The three pre-existing dirty problems/v4 tooling files were untouched;
+versioned source references describe that baseline, not a pristine-checkout run.
+Original26families/18modes/AC02-25 and applicable scientific/resource/loading/
+device/AT/human gates remain. Continuous-pan labels, actual raw App/Scene cleanup
+activation and original producer metadata funding remain open. V5 is not complete.
