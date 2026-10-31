@@ -133,6 +133,11 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const pending=context.owner.beginCurrentNativeMetadataAction({workspace,request,isCurrent:current,signal});cap=await pending;if(!current())throw abort();
    const entry={owner:context.owner,workspace:null,kind:'browse',actionId:id,actor};caps.set(cap,entry);
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,signal});if(!current())throw abort();
+   const nativeRevision=own(ack,'revision')?.value;
+   // A preceding committed VIEW may have lost its obsolete HTTP observer.
+   // Preserve this exact validated ACK for the original transport's native
+   // gap GET; never reconstruct skipped events or repeat the browse POST.
+   if(Number.isSafeInteger(nativeRevision)&&nativeRevision>workspace.revision+1){context.owner.retainGapResponse(cap,ack);entry.gapAck=true;retained=true;return ack;}
    const next=await context.owner.prepareMetadataActionWorkspace(cap,ack);if(!current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained){if(caps.has(cap))closeCap(cap);else context.owner.finishRead(cap);}}
  }

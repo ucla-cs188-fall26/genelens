@@ -243,7 +243,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  async function beginEventNoticeControl({workspaceId,isCurrent,signal}={}){if(typeof isCurrent!=='function')throw TypeError('Captured socket lifetime required.');let control;control=await prepareOwnedEventNoticeControl({scope,workspaceId,isCurrent:()=>authCurrent()&&isCurrent()===true,signal,onFinish:()=>state.noticeControls.delete(control)});if(!control.isCurrent()){control.retire();throw abort();}state.noticeControls.add(control);return control;}
  function retainGapResponse(cap,data){
   const context=contexts.get(cap),action=context?.action,event=data&&own(data,'event')?.value,revision=data&&own(data,'revision')?.value;
-  if(!context||context.owner!==state||context.closed||context.ack?.data!==data||!action?.parent||action.fullWorkspace||!context.current()||!recordCurrent(action.parent)||own(event??{},'id')?.value!==action.id||own(event??{},'type')?.value!==action.type||own(event??{},'userId')?.value!==actorId||!Number.isSafeInteger(revision)||own(event,'revision')?.value!==revision||revision<=action.parent.workspace.revision+1)throw unavailable();
+  if(!context||context.owner!==state||context.closed||context.ack?.data!==data||!action?.parent||action.fullWorkspace||!context.current()||!typedActionParentCurrent(action)||own(event??{},'id')?.value!==action.id||own(event??{},'type')?.value!==action.type||own(event??{},'userId')?.value!==actorId||!Number.isSafeInteger(revision)||own(event,'revision')?.value!==revision||revision<=action.parent.workspace.revision+1)throw unavailable();
   context.gapOpaque=true;
  }
  function handoffGapResponse(cap){
