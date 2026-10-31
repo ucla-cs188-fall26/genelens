@@ -25,12 +25,26 @@ e2e/v4-tool-draft-preservation.spec.js:6+27-39 explicitly fills different raw to
 Source: shared/tool-mutation-permission.js and original command click-time authority.
 Actual tests/exact-tools-availability-mounted.test.js:39 captures an allowed Save highlight callback, rotates same-work role to viewer before calling it, asserts zero action; after render control is disabled with current reason and note retained. tests/live-tool-permissions.test.js:23 covers committed/suspended role grant/revocation and captured authority. tests/workspace-command-registry.test.js checks click-time current context/owner; current P/Q native initial-viewer menu/palette denial is a separate real initial-role proof, NOT role changing while open. Existing public routes expose initial invite/join roles but no supported owner role-update/revoke workflow was found in prior S24 audit; no fake DOM/DB role edit can be native evidence. Preserve this explicit unsupported public-path limitation; do not invent an endpoint solely to green the test.
 
-7. History snapshot while job completes - actual mounted replay/late-completion proof; stored-run history vs workspace snapshot distinguished.
+7. History snapshot while job completes - current native exact workspace overlap covered, bounded; stored-run history remains distinct.
 Source: actual tool input/selection intent, original computation lifecycle and recorded-result inspection.
-Actual tests/computation-completion-intent-mounted.test.js:50+68 holds original completion and protects newer stored history B/input/input-ABA/actor/replay/source transitions; original A still records rather than replacing newer inspection. e2e/v4-computation-completion-intent.spec.js:17+ contains actual stored computation-history B while authorized A completes, not automatically a workspace historical snapshot. The mounted replay boundary is relevant scoped proof, but no current source-matched native workspace snapshot+real ongoing job completion receipt was located here. Preserve both evidence levels; do not treat stored-run history and workspace replay as interchangeable or rerun every scientific mode without a concrete reason.
+Actual tests/computation-completion-intent-mounted.test.js:50+68 holds original completion and protects newer stored history B/input/input-ABA/actor/replay/source transitions; original A still records rather than replacing newer inspection. e2e/v4-computation-completion-intent.spec.js:17+ contains actual stored computation-history B while authorized A completes, not automatically a workspace historical snapshot. Historical review: the mounted replay boundary was relevant scoped proof, but no current source-matched native workspace overlap receipt had then been located. This earlier native gap is superseded by the actual campaign below. Preserve both evidence levels; do not treat stored-run history and workspace replay as interchangeable or rerun every scientific mode without a concrete reason.
+
+
+Current case7 original native execution: v5-menu14-history-job-native-20261031-a,
+2PASS9975.347ms. Real guest/server96-base workspace, actual live-source Motif
+submission held ONLY at outgoing transport; actual workspace History revision2
+and exact recorded DNA edit inspection selected before forwarding to original
+server/authorization/source validation/local solver. Original exact jobID/user/
+provider/input/context remains completed, one analysisPOST, new canonicalhead5,
+actual sliders acknowledge5 while cursor2/old comparison/Canvas/camera remain;
+no result takeover, extra compute or pageerrors. Root and independent reviewer
+viewed both actual finalPNGs. Independent receipt menu14-history-job-independent-
+review-20261031.txt records raw evidence/limits. This proves the named overlap
+for a pending legitimate live user submission, NOT server-running-before-replay,
+all scientific modes/providers, biological efficacy or physical Mac/AT.
 
 Conclusion
-MENU14 has genuine existing ownership implementations and scoped assertions, not seven absent features. Current native Q closes the measured menu/scene and short scroll/Close case. Precise combined evidence candidates remain2/3/4/7; role-change6 has mounted authority proof plus a documented unsupported public native workflow. None is a new observed product defect. Prioritize one real original supported journey if further runtime proof is authorized, preserving original handlers/permissions/IDs/canonical source and no arbitrary all-state matrix or deadline change. Physical Mac/AT/moderated tasks remain in the separate unexecuted manual acceptance pack, not counted as any pass here.
+MENU14 has genuine existing ownership implementations and scoped assertions, not seven absent features. Current native Q closes the measured menu/scene and short scroll/Close case. Original review candidates were2/3/4/7; later bounded amendments supersede their statuses individually, including case7 above; role-change6 has mounted authority proof plus a documented unsupported public native workflow. None is a new observed product defect. Prioritize one real original supported journey if further runtime proof is authorized, preserving original handlers/permissions/IDs/canonical source and no arbitrary all-state matrix or deadline change. Physical Mac/AT/moderated tasks remain in the separate unexecuted manual acceptance pack, not counted as any pass here.
 
 Root current-build case5 execution, 2026-10-31
 Original e2e/v4-tool-draft-preservation.spec.js UNCHANGED:4PASS26346.121ms,
