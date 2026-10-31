@@ -1,0 +1,7 @@
+Actual disabled-child publication-role correction, base54ec6910.
+
+The original JasparCollection disables duplicate profile publication when the Automatic parent already publishes its controller. The new physical role effect previously ignored that original enabled=false flag. Real child-first passive effects therefore claimed the only profile role in a child with no publication; hiding the settings child released it while the parent context still retained the catalog.
+
+Actual original child hooks and original Automatic presentation object, genuine Native family/parsed catalog, original profile context, real React child/parent commit/cleanup establish the defect: source at54ec RED0P1F2414.2618ms, actual parent raw-library cleanup observed no catalog charge. Raw audit v5-jaspar-disabled-child-role-red-20261031-a.log. No fake publisher/source capability. Intrinsic HTML is captured rather than mounted in the Three test host; not a browser/GPU proof.
+
+One-line production correction makes the physical effect honor the SAME enabled flag as the original publication effect and includes enabled in dependencies. Child never takes parent's role. No new body/reservation/cap/science/default loader change. Actual corrected regression + original6JASPAR + actual Main2/controller3/Worker1:13PASS4577.5944ms. Functional source tests may briefly overlap parent native baseline180, so no timing/performance claim.

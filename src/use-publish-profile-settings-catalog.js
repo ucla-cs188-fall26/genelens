@@ -8,5 +8,5 @@ export function usePublishProfileSettingsCatalog(controller,enabled=true){
  const channel=useContext(ProfileSettingsCatalogContext);
  useEffect(()=>{const current=!controller.ownedCatalogConsumer||controller.ownedCatalogConsumer.isCurrent(),library=current?controller.library:null;return enabled?channel?.claim({status:current?controller.status:'pending',library,rowTargetsReady:current&&controller.status==='ready'&&!!verifiedJasparCatalog(library)}):undefined;},[channel,enabled,controller.status,controller.library,controller.ownedCatalogConsumer]);
  // Declared after the actual channel effect: context aliases clear first.
- useEffect(()=>{const held=controller.ownedCatalogConsumer?.claim('profile');return()=>held?.release();},[controller.ownedCatalogConsumer]);
+ useEffect(()=>{if(!enabled)return;const held=controller.ownedCatalogConsumer?.claim('profile');return()=>held?.release();},[enabled,controller.ownedCatalogConsumer]);
 }
