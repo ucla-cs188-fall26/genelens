@@ -64,10 +64,21 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
   if(path.endsWith('/models')||path.includes('/alphafold/')||path.endsWith('/conflicts'))return route.fulfill({json:[]});
   return route.fulfill({json:data(work)});
  });
+ // HTTP records above belong to this controlled room, not the live server's
+ // durable session database. Use the original owned-get handshake for exactly
+ // that room; an escaped socket would correctly fail real server authorization.
+ const socketRooms=[];
+ await page.routeWebSocket(url=>url.pathname==='/socket'&&url.searchParams.get('workspace')===work.id,socket=>{
+  const url=new URL(socket.url());socketRooms.push({workspaceId:url.searchParams.get('workspace'),source:url.searchParams.get('source')});
+  expect(url.searchParams.get('source')).toBe('owned-get');
+  socket.send(JSON.stringify({type:'sync',workspaceId:work.id}));
+  socket.send(JSON.stringify({type:'presence',peers:[]}));
+ });
  let canvas;
  try{
   await Promise.race([(async()=>{
    await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const view=page.locator('.scene canvas').first();await expect(view).toHaveAttribute('data-interaction-ready','true');await chooseNavigationInput(page,'mouse');await page.getByRole('button',{name:'Select chr11',exact:true}).hover();canvas=await view.elementHandle();
+   await expect.poll(()=>socketRooms.length).toBeGreaterThan(0);await expectWorkspaceSaved(page,layout);
    await page.mouse.wheel(0,-100);
    await expect.poll(()=>posts.filter(item=>item.type==='browse').length).toBe(1);await expect.poll(()=>work.state.browseLocation).toMatchObject({genome:'hg38',chrom:'chr11',start:0,end:destination.size});
    await expect(page.locator('[data-current-location]')).toHaveAttribute('title','Reference context \u00b7 hg38 / chr11:1\u2013'+destination.size.toLocaleString('en-US')+' \u00b7 + strand');
@@ -80,6 +91,6 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
   expect(work.history).toBe(history);expect(work.history).toHaveLength(125000);expect(digest(work.history)).toBe(historyHash);expect(work.unknownRoot).toEqual({complete:['UNCHANGED',null]});expect(work.state.sequence).toBe(oldWorkState.sequence);expect(work.state.reference).toBe(oldWorkState.reference);expect(work.state.tracks).toBe(oldWorkState.tracks);expect(work.state.unknownState).toBe(oldWorkState.unknownState);expect(oldWorkState.view.sceneLevel).toBe('genome');expect(oldWorkState.browseLocation).toBeNull();expect(regionRequests.filter(item=>item.chrom==='chr11')).toEqual([]);
  }finally{
   await testInfo.attach('large-history-genome-zoom',{body:await page.screenshot({path:testInfo.outputPath('large-history-genome-zoom.png')}),contentType:'image/png'});
-  await testInfo.attach('large-history-genome-zoom-receipt',{body:JSON.stringify({layout,scope:'Actual App/Canvas and original controlled HTTP server serializers/model; synthetic unrelated metadata, no biology or performance claim.',historyRows:history.length,historyHash,shape,nativeBudget,posts,acknowledgements,toLocus:work.state.browseLocation,errors,capacity:await page.evaluate(()=>window.largeZoomCapacity||[]),regionRequests}),contentType:'application/json'});await canvas?.dispose();
+  await testInfo.attach('large-history-genome-zoom-receipt',{body:JSON.stringify({layout,scope:'Actual App/Canvas and original controlled HTTP serializers/model and exact-room controlled socket handshake (not live collaboration); synthetic unrelated metadata, no biology or performance claim.',historyRows:history.length,historyHash,shape,nativeBudget,posts,acknowledgements,socketRooms,toLocus:work.state.browseLocation,errors,capacity:await page.evaluate(()=>window.largeZoomCapacity||[]),regionRequests}),contentType:'application/json'});await canvas?.dispose();
  }
 });
