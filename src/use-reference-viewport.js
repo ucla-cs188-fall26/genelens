@@ -133,12 +133,15 @@ export function useReferenceViewport(options){
     const settleDemand=()=>demandAttempt&&publishedProducer.current===demandProducer&&demandProducer.settle(demandAttempt);
     const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
     const region=coverage=>referenceViewportRegion(coverage,{genome:state.genome,chrom:state.chrom,context:optional(),optionalError,governed});
-    let presentationGeneration=0,presentationController=null,currentIdle=null;
+    let presentationGeneration=0,presentationController=null,currentIdle=null,typedReadyOwnsLoading=false;
     const publish=coverage=>{if(owns()){
       if(coverage.status==='ready')recordDiagnosticTrigger(globalThis.window,'reference-native-coverage-ready');
-      visibleReady(coverage);const serial=++presentationGeneration;presentationController?.abort();presentationController=null;
+      visibleReady(coverage);typedReadyOwnsLoading=false;const serial=++presentationGeneration;presentationController?.abort();presentationController=null;
       let value=intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage;
       if(ownedStream&&governed&&evidenceContextOwner==='source-intent'&&coverage.status==='ready'){
+        // This publication (or its current failure) settles loading. The
+        // acquisition finally must not enqueue an urgent old-receipt render.
+        typedReadyOwnsLoading=true;
         const ownController=new AbortController();presentationController=ownController;
         // The constructor captures physical source synchronously BEFORE either
         // its own metadata wait or the receiver-control/callback wait.
@@ -160,9 +163,9 @@ export function useReferenceViewport(options){
             const previousProducer=publishedProducer.current;
             acceptedProducer=producer;currentIdle=idle;publishedProducer.current=producer;previousProducer?.retire();producer=null;
             const acceptedRoot=root,acceptedCell=cell;
-            startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){recordDiagnosticTrigger(globalThis.window,'reference-receipt-enqueue');publishStreamReceipt(acceptedCell);}else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
+            startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){recordDiagnosticTrigger(globalThis.window,'reference-receipt-enqueue');publishStreamReceipt(acceptedCell);setLoadingTiles(false);}else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
             root=null;
-          }catch(error){if(root&&cell)abandonReferenceStreamPublication(cell,root);if(owns()&&serial===presentationGeneration&&error?.name!=='AbortError')fail(error.message);}
+          }catch(error){if(root&&cell)abandonReferenceStreamPublication(cell,root);if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){setLoadingTiles(false);if(error?.name!=='AbortError')fail(error.message);}}
           finally{producer?.retire();root?.abandon();if(presentationController===ownController)settleDemand();}
         })();return;
       }
@@ -186,7 +189,7 @@ export function useReferenceViewport(options){
     };
     const retire=()=>{dead=true;presentationGeneration++;presentationController?.abort();if(timer!==null)clearTimeout(timer);controller.abort();const old=lease;lease=null;old?.release();currentIdle=null;};
     if(cached.status==='ready'){
-      try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());setLoadingTiles(false);startOptional();}catch(error){settleDemand();fail(error.message);setLoadingTiles(false);}
+      try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());if(!typedReadyOwnsLoading)setLoadingTiles(false);startOptional();}catch(error){settleDemand();fail(error.message);setLoadingTiles(false);}
       return retire;
     }
     publish(cached);
@@ -202,9 +205,9 @@ export function useReferenceViewport(options){
         // genuine pending constructor only to rebuild it in the ready microtask.
         if(owns()){if(result.status!=='ready'||!readyNotified)publish(lease.coverage());if(result.error)fail(result.error);if(result.status==='ready')startOptional();else settleDemand();}
       } catch (e) {
-        if (!dead){settleDemand();fail(e.message);}
+        if (!dead){typedReadyOwnsLoading=false;settleDemand();fail(e.message);}
       } finally {
-        if (!dead) setLoadingTiles(false);
+        if (!dead&&!typedReadyOwnsLoading) setLoadingTiles(false);
       }
     }, 80);
     return retire;

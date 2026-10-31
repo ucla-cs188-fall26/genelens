@@ -76,7 +76,7 @@ test('original mounted viewport abandons genuine constructor root after rejected
  let held;
  await fixture(async f=>{
   await f.fire();await f.flush();assert.ok(held);assert.equal(held.value,null);
-  assert.deepEqual(f.errors,['intake declined']);assert.equal(f.streams.some(value=>value?.sequenceStatus==='ready'),false);
+  assert.deepEqual(f.errors,['intake declined']);assert.equal(f.loading.at(-1),false,'current intake failure settles loading honestly');assert.equal(f.streams.some(value=>value?.sequenceStatus==='ready'),false);
   assert.equal(f.governor.diagnostics().used.retainedBytes,32*Mi,'unused constructor source and metadata released, original cache remains');
  },{presentation:{prepareStreamPresentation:async root=>{held=root;throw Error('intake declined');},publishStreamReceipt:cell=>{if(cell)assert.fail('rejected intake cannot publish');}}});
 });
@@ -326,4 +326,18 @@ test('current reference handoff emits ordered phase seams and retired intake can
   },{presentation:{prepareStreamPresentation:async(root,options)=>{await gate;return prepareReferenceStreamRootReceiver(root,options);},publishStreamReceipt:cell=>{if(cell)assert.fail('obsolete intake published');}},cleanup(){resume();}});
   assert.deepEqual(collector.errors,[]);assert.deepEqual(collector.dropped,{});
  }finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;}
+});
+
+test('typed ready retains original loading until its genuine held intake publishes',async()=>{
+ let receiver,resume,seen=false;const gate=new Promise(resolve=>resume=resolve),receipts=[];
+ await fixture(async f=>{await f.fire();await f.flush();assert.equal(seen,true);assert.equal(receipts.length,0);assert.equal(f.loading.at(-1),true,'HTTP ready alone cannot clear loading ahead of admitted publication');await act(async()=>resume());await f.flush();assert.equal(receipts.length,1);assert.equal(f.loading.at(-1),false);assert.deepEqual(f.errors,[]);},{presentation:{prepareStreamPresentation:async(root,options)=>{seen=true;await gate;receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){resume();receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+test('obsolete held typed ready intake cannot clear a newer actor original loading',async()=>{
+ let receiver,resume,held=false;const gate=new Promise(resolve=>resume=resolve),options={held:false};
+ await fixture(async f=>{await f.fire();await f.flush();assert.equal(held,true);options.held=true;const actor='actor-B',sessionToken={};await f.render({actorId:actor,sessionToken,resources:f.makeResources(actor,sessionToken)});await f.fire();await f.flush();assert.equal(f.loading.at(-1),true);const before=f.loading.length;await act(async()=>resume());await f.flush();assert.equal(f.loading.at(-1),true);assert.equal(f.loading.length,before,'obsolete intake must not enqueue even an equal loading write');},Object.assign(options,{presentation:{prepareStreamPresentation:async(root,options)=>{held=true;await gate;receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)assert.fail('retired intake cannot publish');}},cleanup(){resume();receiver?.close();receiver?.acknowledgeAppUnmount();}}));
+});
+
+test('cached typed ready does not enqueue a separate loading clear ahead of its held replacement cell',async()=>{
+ let receiver,resume,prepareCount=0;const gate=new Promise(resolve=>resume=resolve),receipts=[];
+ await fixture(async f=>{await f.fire();await f.flush();assert.equal(receipts.length,1);assert.equal(f.loading.at(-1),false);const before=f.loading.length,requests=f.requests().length;await f.render({view:{center:50000,span:20000}});await f.flush();assert.equal(prepareCount,2);assert.equal(f.requests().length,requests,'original admitted cache serves replacement');assert.equal(f.loading.length,before,'no urgent loading-only update before replacement receipt');assert.equal(receipts.length,1);await act(async()=>resume());await f.flush();assert.equal(receipts.length,2);assert.equal(f.loading.at(-1),false);assert.equal(f.loading.length,before+1);},{presentation:{prepareStreamPresentation:async(root,options)=>{prepareCount++;if(prepareCount===2)await gate;receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){resume();receiver?.close();receiver?.acknowledgeAppUnmount();}});
 });
