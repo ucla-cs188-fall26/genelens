@@ -1,0 +1,48 @@
+Full200 and fresh Full201 original-default verification
+
+Both use original explicit Python, startup observation0, no runtime override,
+original node --test tests/*.test.js concurrency/capacity/deadlines/assertions.
+No concurrent build/native/heavy campaign; primary frozen throughout each run.
+
+Full200 frozen97ebd437 FAILED8448PASS1FAIL/8449,126477.98ms,exit1,restored:true.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundredth-integration-default-20261031-a.
+Only original reference-viewport-hook source-order check fails: new republish
+epochs were inserted into its contiguous original dependency block. Source976
+moves the SAME two dependencies to the END, preserves original dependency order
+and all new behavior. No test/assertion alteration. Actual original hook/handoff/
+receiver cohort28PASS374.8213ms. Full200 remains FAILED.
+
+Molecular source c254->999e9d54 then507->a15e91dd also integrated before201.
+Root review identified same-owner pending StrictMode replay risk; actual strict
+R3F root confirmed old hook RED0PASS1FAIL320.8ms. Fresh primitive consumer identity
+per actual effect setup fixes it; neutral VIEW still keeps accepted control.
+Fresh unmount alone is NOT claimed to prove StrictMode replay. Root five ACTUAL
+files37PASS437.6665ms include original332/333 floor and strict replay. Earlier
+root command named a nonexistent resources test; its32 count covers only three
+actual files, not the missing file. The corrected five-file cohort supplies the
+envelope compatibility evidence without changing floors.
+
+Full201 frozena15e91dd ALL8453PASS0FAIL/SKIP/CANCEL/TODO,123934.2197ms,exit0,
+environmentRestored:true. Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-first-integration-default-20261031-a.
+test.log SHA256:
+58F8FC4673617BBE524D680A5FE788EBB45F3827E25788FCB7D8DEFD97271478
+Peer reports one short functional caller check finished before seeing hold;
+this is not a performance-isolation or startup-cause certificate. All original
+limits/assertions remain. Only protected V4 three files remain tracked dirt.
+
+Finite source additions now include actual cold-header demand -> NEW genuine P
+root via original paid cache0GET, real disposed-store -> original provider GET,
+late old-body cleanup preserving newer root; and independently paid private
+molecular lookup/guide helper, weak scalar currentness, two Canvas incarnations,
+reentrant helper loan retention and actual strict pending replay. Actual current
+Main/Molecule cutover remains isolated WIP: these source tests do NOT certify its
+application activation or the ten-locus/second-consumer/native timing workload.
+
+Owned pinned JASPAR source780->df2829f7 preadmits original parse, verifies compressed
+and raw bytes, retains independent cache/App/Worker roles and clears private
+delivery before refund. Original parser/default API/math preserved; root actual
+five-file original UI/source cohort28PASS4821.8653ms. Main/controller/scoped cache
+consumer activation and derived-copy/output debts remain explicit. No general
+heap/GPU, all26families/18modes, physical input/device/AT/human or full-V5 closure.

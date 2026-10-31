@@ -1,0 +1,14 @@
+Full199 original-default verification
+
+Frozen b8c59bdb; original explicit Python/startup observation0, no runtime,
+capacity, deadline, assertion, retry or concurrency override. No concurrent
+build/native/heavy campaign. Archive D:/BioLens-Verification-Archive/audits/
+v5-hundred-ninety-ninth-integration-default-20261030-a.
+8437PASS0FAIL/SKIP/CANCEL/TODO,120141.3495ms,exit0,environmentRestored:true.
+test.log SHA256:
+F7812E742BF4B3A53CDC5B4818094A37FA4C75004F3150A0F7AB4B9A2AB4F520
+
+Includes genotype controls and notifier, predates protected-card scorer and
+later P/JASPAR source additions. Does not turn the notifier-only M failure into
+a native pass or certify original all-family/science/performance/device/AT/human
+acceptance. Launcher acceptanceEligible:false remains intentional unit scope.
