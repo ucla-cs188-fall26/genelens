@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {sendChromosomeOverviewJSON} from '../server/workspace-json-publication.js';
+import {serializedWorkspaceResponse} from '../tests/helpers/serialized-workspace-response.js';
 
 async function projected(canvas,world){
  let previous,stable=0,result;
@@ -19,8 +21,8 @@ async function fixture(page,layout,reference=false){
   // Clearly SIMULATED public-source adapters; actual workspace/event routes stay real.
   const sizes={chr11:135086622,chr2:242193529};
   await page.route('**/api/genome/hg38/chromosomes',route=>route.fulfill({json:Object.entries(sizes).map(([name,size])=>({name,size}))}));
-  await page.route('**/api/genome/hg38/chromosome-overview?**',route=>{const chrom=new URL(route.request().url()).searchParams.get('chrom');return route.fulfill({json:{genome:'hg38',chrom,size:sizes[chrom],genes:[],bins:[],truncated:false,source:'SIMULATED'}});});
-  await page.route('**/api/region?**',route=>{const q=new URL(route.request().url()).searchParams,start=Number(q.get('start')),end=Number(q.get('end'));return route.fulfill({json:{genome:q.get('genome'),chrom:q.get('chrom'),start,end,sequence:'A'.repeat(Math.min(100000,end-start)),source:'SIMULATED',tracks:[],warnings:[]}});});
+  await page.route('**/api/genome/hg38/chromosome-overview?**',route=>{const chrom=new URL(route.request().url()).searchParams.get('chrom');const response=serializedWorkspaceResponse({});sendChromosomeOverviewJSON(response,{genome:'hg38',chrom,size:sizes[chrom],genes:[],bins:[],truncated:false,source:'SIMULATED'});return route.fulfill({headers:Object.fromEntries(response.headers),body:response.wireBody});});
+  await page.route('**/api/region?**',route=>{const q=new URL(route.request().url()).searchParams,start=Number(q.get('start')),end=Number(q.get('end'));return route.fulfill({json:{genome:q.get('genome'),chrom:q.get('chrom'),start,end,sequence:'A'.repeat(end-start),source:'SIMULATED',tracks:[],warnings:[]}});});
  }
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');if(reference)await expect(page.getByRole('button',{name:'Select chr2',exact:true})).toBeVisible();await page.getByRole('button',{name:'Highlight interval',exact:true}).click();return {work,sequence,origin,chrom,read,canvas,status:page.getByRole('region',{name:'Highlight status'})};
 }
