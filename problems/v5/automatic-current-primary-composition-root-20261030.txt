@@ -1,0 +1,36 @@
+Automatic source prerequisites on current primary — 2026-10-30
+Base primary8c84e6a7, isolated root worktree
+D:/BioLens-Verification-Archive/worktrees/v5-root-automatic-composition-20261030
+final01329820, now selectively integrated as70a4e474..52e25e8a.
+The original donor map33e66b21..b1ae3b2c applies coherently on the CURRENT
+primary, rather than replacing files from older b6fb/ac Main candidates.
+
+Root reviewed the three existing runtime file diffs in full. Native owner only
+adds12 lines for two genuine actor control ledger/signal readers. Existing
+zoom/native-body/cache/auth/Restore behavior stays intact. Worker adds opt-in
+offer/grant/discard; original legacy requests retain their original reply path.
+Shared publisher adds controlled opt-in construction/publication; original Main
+still calls synchronous createAutomaticPublisher. New factories are not installed
+in App/AutomaticAnalysis/GenomeScene, and no new visible UI/text is introduced.
+Root verified no src/shared/tests diff between tested01329820 and integrated
+primary52e25e8a. Prior zoom/Restore/selection/drawer fixes are retained.
+Independent UI source review found no concrete default activation regression;
+this is a limited source review, not proof of every lifecycle.
+
+Eleven-file focused cohort69PASS,0FAIL/skip/cancelled/todo3041.4439ms.
+Includes original Worker protocol, projection reader, presentation and mounted
+legacy presentation/result checks alongside construction/offer/ownership/
+prewait/layer/publication tests. No changed caps/retries/thresholds.
+Evidence audits/v5-current-primary-automatic-composition-20261030-a.log
+SHA256 EA63264A3721A959D99269F76E5E7FE3D318F214F9B5A3014644033FA85D9444.
+No native Worker/GPU/typed Main+Canvas claim is made from this source cohort.
+
+The introduced source output holds, clearable queues, shallow derivative counts
+and independent latest/baseline/App/Scene roles are prerequisites. Input union,
+original Worker cache/scanner ownership, selected-primer original builder,
+stable Main hook, actual downstream child aliases and Canvas cleanup, bootstrap
+and all85 foreign Scene props still require work before activation. Callback
+delivery-before-capture versus capture-then-throw needs explicit source handoff
+proof; do not refund automatically on thrown callback while aliases may exist.
+Current actual automatic scanning remains the original active path.
+Full187 is recorded separately after its actual terminal outcome.

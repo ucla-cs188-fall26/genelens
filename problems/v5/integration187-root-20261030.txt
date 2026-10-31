@@ -1,0 +1,24 @@
+Full unit integration187 — FAILED, qualified source verification
+2026-10-30. Primary52e25e8a008d9b6e9846851e237448133ca9a805 stayed frozen
+through terminal. Only three same protected tracked modifications. No source
+mutation/native/build/agent heavy tests overlapped. Light isolated authoring only.
+
+Original full node --test tests/*.test.js through original explicit-Python
+launcher, fresh D evidence/temp; no filters/retries/caps/deadline changes.
+8315PASS1FAIL of8316,151403.5844ms; exit1/passedfalse/environmentRestoredtrue.
+Evidence audits/v5-hundred-eighty-seventh-integration-default-20261030-a/
+{test.log,result.json}; test.log SHA256
+8EAC249147CBBF03AD87AE6AA98B8FC8F2E0CF34B072093A9E4754BDD3B9D5BC.
+This full run remains FAILED; a focused pass does not relabel it.
+
+Only failure: source-review pin in automatic-publisher-dom-counts-mounted.test.js
+prevented its original single mounted count test registering. Expected publisher
+blob ec3232edbf751486bce1df328c86384bd224d3a9, actual
+6c62c9806d9afce4fcd554625dbb8dc176a2b90a. Root read full diff: controlled
+opt-in publisher construction and ownership queues; default callers still take
+legacy branch. Independent UI source review likewise found no default-path
+activation, without claiming all lifecycle closure. No App/Scene/DOM gate code
+changed. Root updated only this reviewed publisher pin/comment; all three other
+pins and every original assertion remain. Unchanged count case then1PASS339.3008ms
+in audits/v5-publisher-dom-counts-reviewed-20261030-a.log.
+A fresh full188 is required; no full pass inferred from source review.

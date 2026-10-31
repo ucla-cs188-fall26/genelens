@@ -1,0 +1,32 @@
+Genuine Codon/Assembly separate-construct native verification — 2026-10-30
+Native author4fdb7aa1->32279ce9 integrated7c19b673->a67d6ef2. Source runtime
+unchanged from normal production build e125b17f/PASS38.75s; the later staged
+Automatic prerequisites were integrated only AFTER this native campaign.
+
+Four original cases retained: Codon and Assembly in both Studio and Immersive.
+Every old human-target, difference, scenario/source-null, disabled working apply,
+exact export and source no-edit oracle executes BEFORE the new creation phase.
+The algorithms genuinely execute using explicitly SIMULATED supplied inputs,
+not measured biological data or live external science. CodonGCT->GCC and
+AssemblyACGT+GTA->ACGTA are actual original algorithm results.
+
+Native A4PASS24825.217ms,0unexpected/skipped/flaky. Each actual separate-construct
+button creates one new owner workspace; original birth/load/analysis APIs retain
+exact candidate DNA/reference at custom/candidate/start0 with normalized Custom
+sequence/no sourceManifest, original scenario manifest/run identity retained.
+Only one optimizer submission/source computation, zero candidate jobs. Exact
+original state/events/revision stay unchanged through creation; returning via
+the actual workspace picker preserves incomplete private JSON and exact original
+solution export. All four source revisions2->2 even after return. Legitimate
+workspace transitions may remount Canvas; no same-Canvas claim is substituted.
+
+Root parsed all four receipts and viewed two candidate/source-return PNGs.
+UI reviewer independently parsed all4receipts and personally viewedALL8PNGs.
+Candidate new workspace defaultStudio is separate from original presentation;
+return to originalImmersive restores that originallayout. No new product defect
+inferred from this passing actual-user-action proof.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-proposal-separate-native-20261030-a/{report.json,test-results}.
+No all18 modes, all output shapes, large-candidate performance, cross-actor/
+unknown-outcome recovery, physical ownership, device/AT/human or biological
+acceptance claim. This closes the finite missing valid-path consequence proof.
