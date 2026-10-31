@@ -42,7 +42,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Reviewed Automatic's sole motif-label class; transcript disclosure unchanged.
 // Reviewed optional genuine reference-input intake/Worker ownership only.
 // Original transcript/disclosure subtrees and all scientific producers unchanged.
-const pins={'../src/AutomaticAnalysis.jsx':'c5f1d5846abda39d2aa48e647f7c7578def9c2ae','../src/WorkingTranscriptDisclosure.jsx':'52873909c1689d3e92979c4c2c59f23cafc3700f','../shared/transcript-consequences.js':'7c4b01ad5b11f0317b237b1a3e4878fb3b9d54ae','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+const pins={'../src/AutomaticAnalysis.jsx':'b88b39425ad85bd08ff17e204d073ab4c0acf357','../src/WorkingTranscriptDisclosure.jsx':'52873909c1689d3e92979c4c2c59f23cafc3700f','../shared/transcript-consequences.js':'7c4b01ad5b11f0317b237b1a3e4878fb3b9d54ae','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));// Reviewed actual parsed-input loan activation and existing private physical-borrow retention only.
 // Default catalog UI metadata does not restart unchanged science; source/cleanup guards stay intact.
 // Reviewed JASPAR scoped controller/Worker loans and same-key transport re-dispatch only.

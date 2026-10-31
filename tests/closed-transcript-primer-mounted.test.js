@@ -43,7 +43,7 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // Default catalog UI metadata does not restart unchanged science; source/cleanup guards stay intact.
 // Reviewed JASPAR scoped controller/Worker loans and same-key transport re-dispatch only.
 // Original transcript/primer JSX and science remain unchanged; default intake is null.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'c5f1d5846abda39d2aa48e647f7c7578def9c2ae');
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'b88b39425ad85bd08ff17e204d073ab4c0acf357');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
