@@ -1,0 +1,21 @@
+Full193 original unit verification, 2026-10-30
+
+Frozen primary a9defeab73b2fe70efe8dc72bebde831e649afbd throughout terminal.
+Archive: audits/v5-hundred-ninety-third-integration-default-20261030-a.
+Original node --test tests/*.test.js via explicit Python verification launcher;
+BIOLENS_STARTUP_FIXTURE_OBSERVATION=0, no test runtime override, unchanged
+deadlines, retries, thresholds, default concurrency and capacity. Terminal exit1,
+environmentRestored=true. 8376PASS1FAIL of8377,131216.9257ms, zero skipped.
+Log SHA256:049C6178F6F882BE29B9851A94B4212D5647E94092AEAA8CE8D95B4BF29C02C5.
+
+Sole failure: tests/evidence-routes.test.js:35 'server starts', actual duration
+5123.4032ms. Original80 health attempts with50ms pauses/300ms request bound
+remain. No captured phase evidence establishes whether import, complete source
+identity, initialization or scheduling caused the cutoff. Earlier standalone
+passes and negative optimization experiments do not identify this occurrence.
+Full192 capacity-floor and VM-protocol failures do not recur in this run.
+
+Next diagnostic must capture the existing opt-in startup phase observer under
+the original full workload, keeping deadlines/concurrency and all assertions.
+An observed diagnostic is separately qualified; it does not retroactively pass
+193 or certify every original performance, device/AT/human or V5 requirement.
