@@ -13,6 +13,19 @@ test('reference preview follows the viewport with bounded canonical coordinates'
   assert.equal(wide.excerpt, true);
 });
 
+test('fractional detailed viewport preview includes the physically rendered base indices', () => {
+  const reference={start:8400,sequence:'ACGT'.repeat(100)};
+  const narrow=referenceExcerpt(reference,{center:8448.50000149883,span:36});
+  assert.deepEqual(narrow,{start:8431,end:8467,sequence:reference.sequence.slice(31,67),excerpt:false});
+  // A fractional span can contain fewer integer base instances than ceil(span).
+  const fractional=referenceExcerpt(reference,{center:8448.25,span:35.1});
+  assert.equal(fractional.start,8431);assert.equal(fractional.end,8466);
+  const retainedDetail=referenceExcerpt(reference,{center:8500.25,span:179.5});
+  assert.equal(retainedDetail.start,8411);assert.equal(retainedDetail.end,8590);
+  const wide=referenceExcerpt(reference,{center:8500.25,span:5000});
+  assert.equal(wide.start,8400);assert.equal(wide.end,8600);assert.equal(wide.excerpt,true);
+});
+
 test('reference preview never fabricates bases or displays stale tiles', () => {
   const reference = { start: 1000, sequence: 'ACGT' };
   assert.equal(referenceExcerpt(reference, { center: 999, span: 36 }), null);

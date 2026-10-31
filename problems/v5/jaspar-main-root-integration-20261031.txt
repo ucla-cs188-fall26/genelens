@@ -19,5 +19,16 @@ claim final native JASPAR acceptance or whole V5 completion.
 Root personally viewed both native I focused Dock screenshots. Keyboard help is
 above the Dock with all text and Reset visible in both classic layouts; the
 selected card remains accessible. The all-C fixture cannot prove coordinate/base
-alignment. Separate absolute-coordinate ACGT native authorb8ba7d1d is integrated
-and baseline execution is pending. No rendering math changed on that inference.
+alignment. Separate absolute-coordinate ACGT native authorb8ba7d1d is integrated.
+Native A0PASS2FAIL51184.655ms and B0PASS1FAIL27685.766ms both fail before the
+initial app appears, so neither establishes a rendering alignment counterexample.
+Immediate pageerror capture in B identifies null.workspaceId during App boot.
+The existing family hook's prepared?.scope===scope is true when both are
+undefined, then dereferences prepared.workspaceId. Source834f059d explicitly
+requires nonnull prepared first. No rendering math changed on that inference.
+
+Independent enabled-profile correctionf6d04748 integratedaa8703df; the actual
+disabled-child/parent role regression passes. Root three actual files6PASS
+2072.0447ms includes that correction, actual Main source/controller junction,
+and existing family lifecycle. A new exact enabled/unprepared boot regression
+and corrected production browser verification remain pending.
