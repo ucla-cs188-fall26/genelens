@@ -1,8 +1,10 @@
 import {test,expect} from '@playwright/test';
+import {EventEmitter} from 'node:events';
 import {PerspectiveCamera,Vector3,MathUtils} from 'three';
-import {initialState,applyAction,replay} from '../shared/model.js';
+import {initialState,replay} from '../shared/model.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
-import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
+import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-routes.js';
+import {serializedWorkspaceResponse} from '../tests/helpers/serialized-workspace-response.js';
 
 const chromosomes=Array.from({length:24},(_,i)=>({name:`chr${i<22?i+1:i===22?'X':'Y'}`,size:250000000-i*4000000}));
 async function fixture(page,level='genome',{hints=false,layout}={}){
@@ -11,6 +13,8 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
   const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
   initial.view={...initial.view,center:125000000,span:level==='genome'?500000000:250000000,sceneLevel:level,camera:null,dockOpen:false};
   const work={id:'popup-fixture',owner:user.id,name:'Popup fixture',initial,state:replay(initial,[]),revision:0,events:[],members:[user]};
+  const mutations=[];installWorkspaceMutationRoutes({post:(path,...handlers)=>mutations.push({path,handler:handlers.at(-1)})},{authorize(){},workspace:()=>work,save:async()=>{},data:value=>value,broadcast(){},chromosomes:async()=>chromosomes});
+  const mutate=mutations.find(item=>item.path==='/api/workspaces/:id/events').handler;
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/api/**',async route=>{
     const url=new URL(route.request().url()),path=url.pathname;
@@ -21,9 +25,11 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
     else if(path.endsWith('/chromosomes'))data=chromosomes;
     else if(path.endsWith('/chromosome-overview')){const chrom=url.searchParams.get('chrom'),descriptor=chromosomes.find(item=>item.name===chrom);if(!descriptor)return route.fulfill({status:400,json:{error:'Unknown simulated fixture chromosome'}});data={genome:'hg38',chrom,size:descriptor.size,genes:[],bins:[]};}
     else if(path.endsWith('/events')&&route.request().method()==='POST'){
-      const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
-      work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
-      return fulfillPublishedWorkspaceFixture(route,data,'actionAck');
+      // Original route chooses compact/full acknowledgement from the actual
+      // owned-action headers; a bare echoed request is not that protocol.
+      const request=route.request(),response=serializedWorkspaceResponse(Object.assign(new EventEmitter(),{statusCode:200,status(value){this.statusCode=value;return this;},json(value){this.wireBody=JSON.stringify(value);return this;}}));
+      await mutate({params:{id:work.id},headers:request.headers(),body:request.postDataJSON(),auth:{userId:user.id,user}},response);
+      return route.fulfill({status:response.statusCode,headers:Object.fromEntries(response.headers),body:response.wireBody});
     }else if(path.endsWith('/models'))data=[];
     if(route.request().method()==='GET'&&path===`/api/workspaces/${work.id}`){
       // Faithful current workspace constructor metadata for these EXACT bytes;
@@ -32,6 +38,13 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
       return route.fulfill({body,contentType:'application/json',headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(body))}});
     }
     await route.fulfill({json:data});
+  });
+  // These controlled HTTP identities do not belong to the live server's auth
+  // database. Match their exact room with the original owned-get handshake.
+  await page.routeWebSocket(url=>url.pathname==='/socket'&&url.searchParams.get('workspace')===work.id,socket=>{
+    expect(new URL(socket.url()).searchParams.get('source')).toBe('owned-get');
+    socket.onClose((code,reason)=>{void socket.close({...(code===undefined?{}:{code}),...(reason===undefined?{}:{reason})});});socket.onMessage(()=>{});
+    socket.send(JSON.stringify({type:'sync',workspaceId:work.id}));socket.send(JSON.stringify({type:'presence',peers:[]}));
   });
   await page.goto('/');
   const viewport=page.viewportSize(),shortAtlas=level==='genome'&&viewport.width<=760&&viewport.height<=650;
