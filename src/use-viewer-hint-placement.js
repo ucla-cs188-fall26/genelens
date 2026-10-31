@@ -16,13 +16,12 @@ export function useViewerHintPlacement(sceneElement){
    const a=scene.getBoundingClientRect(),h=node.getBoundingClientRect(),d=drawer?.getBoundingClientRect();
    // Preserve the established small-screen composition; no side-slot claim is
    // made where an open drawer leaves insufficient readable horizontal space.
-   if(a.width<761||!h.width||!h.height||!d?.width||!d.height||!drawer.getClientRects().length)return;
-   if(!(h.left<d.right&&h.right>d.left&&h.top<d.bottom&&h.bottom>d.top))return;
-   const available=Math.floor(d.left-h.left-12);
-   if(!(Number.isFinite(available)&&available>=240&&available<h.width))return;
-   node.style.setProperty('max-width',available+'px');
-   const obstacles=[...(root?.querySelectorAll?.('.scene-record-card,.scene-view-information')??[])].filter(element=>element.getClientRects().length).map(element=>element.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
-   const right=Math.min(d.left-12,a.right-12);
+   if(a.width<761||!h.width||!h.height)return;
+   const drawerOverlaps=!!d?.width&&!!d.height&&!!drawer.getClientRects().length&&h.left<d.right&&h.right>d.left&&h.top<d.bottom&&h.bottom>d.top;
+   const right=drawerOverlaps?Math.min(d.left-12,a.right-12):a.right-12,available=Math.floor(right-h.left);
+   if(!(Number.isFinite(available)&&available>=240))return;
+   if(available<h.width)node.style.setProperty('max-width',available+'px');
+   const obstacles=[...(scene.querySelectorAll?.('.scene-record-card,.scene-view-information')??[])].filter(element=>element.getClientRects().length).map(element=>element.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
    // Moving only rightward terminates in at most one step per actual obstacle.
    // Preserve the previous drawer repair when no readable free slot remains.
    for(let attempt=0;attempt<=obstacles.length;attempt++){
