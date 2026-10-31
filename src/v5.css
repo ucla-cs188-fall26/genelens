@@ -38,11 +38,19 @@
 .studio-app.spec2-app .workspace-menu-content .studio-menubar { display:block; width:100%; height:auto; border:0; padding:0; background:none; }
 .studio-app.spec2-app .workspace-menu-content .studio-menu { display:block; position:relative; }
 .studio-app.spec2-app .workspace-menu-content .studio-menu > summary { min-height:44px; }
-.studio-app.spec2-app .workspace-menu-content .studio-popover { position:static; width:100%; max-width:100%; box-shadow:none; }
+.studio-app.spec2-app .workspace-menu-content .studio-popover { position:static; box-sizing:border-box; width:100%; max-width:100%; max-height:min(360px,44dvh); overflow-y:auto; overscroll-behavior:contain; box-shadow:none; }
+.studio-app.spec2-app .workspace-menu-content .studio-popover > button { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+/* Keep the title/close and resize handle outside the menu body's scroll owner. */
+.studio-app.spec2-app .modal:has(> .workspace-menu-content) { display:flex; flex-direction:column; overflow:hidden; }
+.studio-app.spec2-app .modal:has(> .workspace-menu-content) > .workspace-menu-content { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.studio-app.spec2-app .modal:has(> .workspace-menu-content) > :is(.panel-header,.window-resize) { flex-shrink:0; }
+.studio-app.spec2-app .modal:has(> .workspace-menu-content) > .panel-header h2 { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.studio-app.spec2-app .modal:has(> .workspace-menu-content) > .panel-header button { flex-shrink:0; min-width:44px; min-height:44px; }
 .studio-app.spec2-app .workspace-menu-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:8px 0; }
 .studio-app.spec2-app .workspace-menu-actions button { min-height:44px; width:100%; text-align:left; white-space:normal; }
 .studio-app.spec2-app .scene-controls-content .scene-bottom { position:static; display:flex; flex-wrap:wrap; gap:8px; pointer-events:auto; }
 @media(max-width:480px) { .studio-app.spec2-app .workspace-menu-actions { grid-template-columns:1fr; } .studio-app.spec2-app.layout-immersive .immersive-frame { right:8px; bottom:8px; } }
+@media(max-height:360px) { .studio-app.spec2-app .modal:has(> .workspace-menu-content) { max-height:calc(100dvh - 16px); padding:8px; } .studio-app.spec2-app .modal:has(> .workspace-menu-content) > .panel-header { margin-bottom:6px; } }
 
 .studio-app.spec2-app .studio-short-menu { display:none; }
 /* Fit the current-location line inside the unchanged classic Search header.
