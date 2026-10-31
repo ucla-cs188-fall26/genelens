@@ -1,0 +1,68 @@
+V5.163 - Exact accepted Restore saved-view handoff and readable preview form
+2026-10-30. Additive S24/MENU14 consequence correction, not a layout redesign.
+
+Scope and authority
+Preserve all original26 feature families,18 Design modes, AC02-25 and applicable
+source/science/role/resource/loading/performance/device/AT/human gates. The user's
+classic Studio/Immersive composition supersedes original AC01 minimal composition;
+this patch does not reintroduce that redesign. Spec162's unsupported public
+same-actor member-role-change requirement C remains OPEN. Larger physical/source
+activation remains HOLD and is not granted by presentation repair.
+
+Observed real consequence failure
+Spec162 H6PASS31688.152ms established real Restore/remote-head acceptance, but its
+rendered assertion checked only the chromosome. Independent review of all eight
+H PNGs found that both success results kept later presentation coordinates after
+restoring the original chromosome/scientific state. The later camera/strand was
+not evidence that the selected version's saved view had been restored.
+Root strengthened the ORIGINAL success author to require the actual expected
+location1,001-1,096 and + strand. Native J0PASS2FAIL51929ms reproduced the wrong
+later2,001-2,008 and - strand. This was a real saved-view handoff bug, unlike prior
+author failures involving hidden history sliders or presentation VIEW head races.
+No model algorithm, accepted DNA, replay semantics or raw result is blamed.
+
+Bounded correction and guards
+Root source0328d244 adds optional onRestoreAccepted to the original revision
+commands. Invoke it only after the original modal/workspace/actor completion
+guard and exact current canonical head matching the original accepted restore
+event id/type/actor/target revision. A newer head, unrelated event or late callback
+does not adopt the reviewed view. Read actual canonical current.state.view, never
+the preview DTO. On this deliberate accepted return-live handoff, clear the old
+view timer/gesture/dirty state and stale private pose/replay/browse/stream/selection
+presentation, then adopt that actual saved view. Ordinary remote updates and
+historical inspection keep their original camera behavior.
+Root reports original/added guard cohort33PASS210ms after actual handler
+counterexample12PASS1FAIL87ms. This is source-level evidence, not native success.
+Independent read-only source review found no concrete guard regression; that
+review is not physical lifecycle, all-source or accessibility certification.
+
+Scoped preview form correction
+H's real preview PNGs show a narrow inline readonly textarea at the right, with
+its descriptive label aligned at the bottom. Source482ae6bf, root762a5e4b, changes
+ONLY VersionRestoreDialog.jsx and scoped v4.css: label/span above a full-width
+readonly textarea; original Cancel/Confirm controls wrap with8px gap and44px
+minimum height. Preserve exact information, first1000-base preview limit, actual
+full restored state, native text selection/copy, readonly behavior, disabled
+current/role/submitting rules and original callbacks. No new panel or controls.
+Original dialog/handler tests9PASS143.4884ms after normal dependency junction setup.
+The first isolated attempt lacked esbuild (7PASS1file setup failure), not product
+RED. Native layout/readability acceptance remains PENDING at this checkpoint.
+
+Required native confirmation, both classic layouts
+Retain ALL original success and conflict oracles: full accepted server replay,
+scientific fields, original history prefix/current named bookmarks, Cancel and
+single restore count, positive Saved, no new scientific jobs, actual stale-head
+refusal, genuine server409 and explicit fresh review/retry. Preserve intentional
+notification-delivery ordering qualification for the issued409 case.
+Add exact visible restored coordinate/strand and saved-view checks, not only a
+chromosome substring. Verify the label sits above its field, field uses available
+label width, both actions have44px targets and long preview stays bounded/copyable.
+Native Ctrl+A/copyable readonly preview must still contain exactly the original
+first1000 bases, while the accepted event/full state retains all1008 fixture bases.
+No source/capacity/role relaxation, forced hidden click, retries or deadline change.
+
+Current evidence state
+Root final production build71176 and native K six-case confirmation are PENDING.
+Do not convert H's earlier incomplete rendered check into this fix's green proof,
+or retrospectively pass J. Source33 and form9 are separate cohorts, not42 unique
+end-to-end cases. No whole-goal, all-S24, all-browser, physical funding or AT claim.
