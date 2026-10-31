@@ -16,7 +16,7 @@ async function fixture(intents,blocked,run,options={}){
  // The reviewed policy computes logical reservations before projection; no
  // fixture-supplied output estimate can stand in for that preflight.
  const resources={ledger,readerPolicy:{reservation,priority:'evidence'},cachePolicy:{maxEntries:8,maxBytes:65536},projectionPolicy:{kind:'logical-v1',priority:'evidence'}};
- let state={tracks:[],trackIntents:intents,overlays:{},...options.state};const canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
+ let state={tracks:[],trackIntents:intents,overlays:{},...options.state};const canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024,...options.view};
  function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{actorId:'actor',sessionToken,catalog:[],resources});return null;}
  const render=async patch=>{location={...location,...patch.location};view={...view,...patch.view};await act(async()=>root.render(React.createElement(Harness)));};
  const replaceSession=async()=>{sessionToken={};ledger=makeLedger();ledgers.push(ledger);resources.ledger=ledger;await render({});return ledger;};
@@ -143,3 +143,16 @@ test('actual hook preserves every enabled source while one native stream admits 
  await act(async()=>f.current.cancel());assert.equal(f.requests.length,1);assert.ok(f.requests[0].signal.aborted);assert.equal(f.ledger.diagnostics().used.readers,0);
  assert.equal(f.current.tracks.length,10);assert.ok(f.current.tracks.every(track=>track.status==='cancelled'));
 }));
+
+test('actual gene zoom reuses complete same-version covering source tiles without another provider request',()=>fixture([{...intent('genes'),kind:'genes'}],false,async f=>{
+ const settle=async()=>{for(let step=0;step<80;step++)await act(async()=>{for(let i=0;i<20;i++)await Promise.resolve();});};
+ await settle();assert.equal(f.requests.length,4);assert.equal(f.current.tracks[0].status,'complete');assert.equal(f.current.tracks[0].features[0].id,'SIMULATED-cached-gene');
+ const before=f.requests.length;
+ await f.render({view:{center:8192,span:4096}});await settle();await f.fire();await settle();
+ assert.equal(f.requests.length,before,'a narrower tile must borrow already validated covering raw backing, not refetch genes');
+ assert.equal(f.current.tracks[0].status,'complete');assert.equal(f.current.tracks[0].features[0].id,'SIMULATED-cached-gene');assert.equal(f.current.tracks[0].viewportCoverage.start,6144);assert.equal(f.current.tracks[0].viewportCoverage.end,10240);
+ await f.render({location:{chrom:'chr2'}});await settle();await f.fire();await settle();assert.ok(f.requests.length>before,'another chromosome cannot borrow old locus data');assert.equal(f.current.tracks[0].features[0]?.id,'SIMULATED-cached-gene');assert.equal(f.current.tracks[0].features[0].anchor.contig,'chr2');
+},{location:{size:32768},view:{center:8192,span:8192},capacity:{readers:1,transientBytes:4_000_000,retainedBytes:4_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>{
+ const q=new URL(url,'http://fixture').searchParams,start=Number(q.get('start')),end=Number(q.get('end'));
+ return evidenceWireResponse(url,{sourceVersion:'v1',features:start<=7000&&end>=7100?[{id:'SIMULATED-cached-gene',start:7000,end:7100}]:[]});
+}}));

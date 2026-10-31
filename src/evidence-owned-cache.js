@@ -1,5 +1,5 @@
 import {EvidenceCache} from '../shared/evidence-cache.js';
-import {isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
+import {isEvidencePayloadOwnership,readEvidenceProjectionInput} from './evidence-payload-ownership.js';
 const abort=()=>new DOMException('Evidence cache owner retired.','AbortError');
 export function createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,maxEntries,maxBytes}={}){
  const scope=Object.freeze({ledger,actorId,sessionToken});
@@ -22,6 +22,27 @@ export function createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,
   },
   get(key){assertCurrent();return cache.get(key);},
   peek(key){assertCurrent();return cache.peek(key);},
+  // A lookup only, not a new producer or ownership certificate. Consumers must
+  // still borrow the original registered body and fork its original pin.
+  coveringKey({sourceKey,chrom,start,end,sourceVersion=null}){
+   assertCurrent();if(typeof sourceKey!=='string'||!sourceKey||typeof chrom!=='string'||!chrom||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)return null;
+   const prefix=JSON.stringify([sourceKey,chrom])+':';let candidate=null,version=null;
+   for(const [key,entry]of cache.entries){
+    if(typeof key!=='string'||!key.startsWith(prefix)||sources.get(key)!==sourceKey)continue;
+    const value=entry.value;try{readEvidenceProjectionInput(owners.get(key),value,scope);}catch{continue;}
+    if(!['ready','complete','empty'].includes(value.status)||value.truncated!==false||value.partial===true||value.completeness?.complete!==true||value.versionStatus!=='consistent'||typeof value.sourceVersion!=='string'||!value.sourceVersion||value.sourceVersion==='not supplied'||!Array.isArray(value.sourceVersions)||value.sourceVersions.length!==1||value.sourceVersions[0]!==value.sourceVersion||sourceVersion&&sourceVersion!=='not supplied'&&sourceVersion!==value.sourceVersion||!Array.isArray(value.retrievals))continue;
+    let covered=start;
+    for(let pass=0;pass<value.retrievals.length&&covered<end;pass++){
+     const before=covered;
+     for(const range of value.retrievals)if(range.sourceVersion===value.sourceVersion&&Number.isSafeInteger(range.start)&&Number.isSafeInteger(range.end)&&range.start<=covered&&range.end>covered)covered=range.end;
+     if(covered===before)break;
+    }
+    if(covered<end)continue;
+    if(version!==null&&version!==value.sourceVersion)return null;
+    version=value.sourceVersion;candidate=key;
+   }
+   return candidate;
+  },
   forkOwnership(key){assertCurrent();return owners.get(key)?.retain()??null;},
   retainSourceKeys(keys){
    assertCurrent();if(!Array.isArray(keys))throw TypeError('Exact current source identity list required.');
