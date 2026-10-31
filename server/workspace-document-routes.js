@@ -1,3 +1,6 @@
+import {workspaceSourceReservation} from '../shared/workspace-source-reservation.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape} from './workspace-json-publication.js';
 import {sendWorkspaceJSON} from './workspace-json-publication.js';
 import crypto from 'node:crypto';
 import {savedAnnotationRegionCopyRequest,savedAnnotationRegionCopyState} from './saved-annotation-region-copy.js';
@@ -67,13 +70,37 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   if(req.headers?.['x-biolens-owned-source']==='tracks-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};
   const w = workspace(req);
   if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed. Preview this import again."):res.status(409).json({ error: "Workspace changed. Preview this import again." });
-  const prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId:crypto.randomUUID()});
+  const datasetId=crypto.randomUUID();
+  let prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId});
   if(workspace(req)!==w)throw Object.assign(new Error('Workspace changed while validating import.'),{status:409});
   if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed while validating the import. Preview it again."):res.status(409).json({ error: "Workspace changed while validating the import. Preview it again." });
-  const event = { id: crypto.randomUUID(), type: "batch", payload: {actions:prepared.tracks.map(track=>({type:'track',payload:track}))}, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
-  event.inverse = inverseAction(w.state,event);
-  w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
-  const ack={workspace:captureWorkspaceAck(w,data)},packet={type:'event',event:structuredClone(event),revision:event.revision};
+  const id=crypto.randomUUID(),time=Date.now();
+  const proposed=()=>{
+    const event={id,type:'batch',payload:{actions:prepared.tracks.map(track=>({type:'track',payload:track}))},userId:req.auth.userId,userName:req.auth.user.name,time,revision:w.revision+1};
+    event.inverse=inverseAction(w.state,event);
+    const candidate={...w,state:applyAction(w.state,event),events:[...w.events,event],revision:event.revision,updatedAt:time};
+    return {event,candidate,ack:{workspace:captureWorkspaceAck(candidate,data)}};
+  };
+  let next=proposed();
+  if(req.headers?.['x-biolens-owned-source']==='tracks-v1'){
+    const capacity=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.capacity;
+    // Exact native ACK and GET constructor costs, not a VCF row heuristic.
+    // Retain the original head during decode; unrelated cache pressure remains
+    // ordinary client scheduling, not a new server capacity guarantee.
+    const old=workspaceSourceReservation(workspaceJSONShape(JSON.stringify(data(w)))).retained;
+    const fits=value=>Object.entries(value).every(([key,count])=>count+(old[key]||0)<=(capacity[key]??Infinity));
+    const admissible=()=>fits(workspaceSourceReservation(workspaceJSONShape(JSON.stringify(next.ack))).reservation)&&fits(workspaceSourceReservation(workspaceJSONShape(JSON.stringify(next.ack.workspace)),{following:true}).reservation);
+    let admitted=admissible();
+    if(!admitted&&req.body.format==='vcf'&&req.body.vcfStorage!=='expanded'&&!req.body.vcfRange){
+      prepared=await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId,vcfStorage:'compact'});
+      next=proposed();admitted=admissible();
+    }
+    if(!admitted)throw Object.assign(new Error('Imported records cannot fit the native workspace publication capacity. No records were saved. Use compact VCF storage or import into a smaller workspace.'),{status:413});
+    if(workspace(req)!==w||req.body.revision!==w.revision)throw Object.assign(new Error('Workspace changed while validating import. Preview it again.'),{status:409});
+  }
+  const {event,ack,candidate}=next;
+  w.state=candidate.state;w.events.push(event);w.revision=candidate.revision;w.updatedAt=candidate.updatedAt;
+  const packet={type:'event',event:structuredClone(event),revision:event.revision};
   await save({ workspaceIds: [w.id] }); broadcast(w.id,packet); res.json(ack);
 });
 app.post("/api/workspaces/import", authorize, async (req, res) => {

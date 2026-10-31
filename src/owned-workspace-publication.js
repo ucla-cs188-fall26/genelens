@@ -1,3 +1,5 @@
+import {workspaceSourceReservation} from '../shared/workspace-source-reservation.js';
+export {workspaceSourceReservation};
 import {runConstructionFrame,runConstructionField,finishRunConstructionFrame,typedRunConstructionBounds,refineRunConstructionCounts} from './run-construction-bounds.js';
 import {validateUndoIntent,sameUndoRequest} from '../shared/retained-undo.js';
 import {ownedWorkspaceActionProtocol,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
@@ -46,13 +48,7 @@ function shapeOf(response,shapeHeader=header){
  if(!value||ownKeys(value).length!==keys.length)throw unavailable();
  for(const key of keys)integer(value[key]);if(value.bytes<1||value.maxDepth<1)throw unavailable();return freeze(value);
 }
-export function workspaceSourceReservation(shape,{following=false}={}){
- const C=sum(shape.objects,shape.arrays),K=integer(shape.totalOwnKeys),V=integer(shape.scalars),S=integer(shape.stringUnits),D=integer(shape.bytes),U=integer(shape.totalOwnKeyUnits);
- // Every native container can conservatively be a run member. Pay for the
- // private weak membership entry and occurrence proof before native freeze.
- const retainedBytes=sum(2*D,2*S,64*K,320*C,32*V,2048),retainedRows=sum(16*C,2*K,V,32);
- const follow=following?estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}):null;return freeze({reservation:freeze({readers:0,transientBytes:sum(4*D,2*U,retainedBytes,authContinuityControl.reservation.transientBytes,follow?.reservation.transientBytes??0),retainedBytes:sum(retainedBytes,authContinuityControl.reservation.retainedBytes,follow?.reservation.retainedBytes??0),rowSlots:sum(retainedRows,2*K,4*C,32,authContinuityControl.reservation.rowSlots,follow?.reservation.rowSlots??0),keySlots:sum(K,64,authContinuityControl.reservation.keySlots,follow?.reservation.keySlots??0)}),retained:freeze({readers:0,transientBytes:0,retainedBytes:sum(retainedBytes,authContinuityControl.retainedCost.retainedBytes),rowSlots:sum(retainedRows,authContinuityControl.retainedCost.rowSlots),keySlots:0}),...(follow?{following:follow.retainedCost}:{})});
-}
+
 function retireRecord(record){if(record.retired)return;record.retired=true;record.retirement.abort();}
 function retireOtherRunPurposes(owner,workspaceId){for(const purpose of owner.runPurposes)if(purpose.workspaceId!==workspaceId||purpose.currentBody&&purpose.currentBody!==owner.current||purpose.transcriptLineage&&purpose.transcriptLineage!==owner.current?.transcriptLineage)purpose.stop();}
 function releaseBacking(backing){while(backing&&!--backing.references){const previous=backing.previous,pin=backing.pin;backing.root=null;backing.previous=null;backing.pin=null;pin.release();backing=previous;}}

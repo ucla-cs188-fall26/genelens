@@ -12,7 +12,7 @@ export function parseVcfImport(text,options={}){
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/),sourceVersion=recordFingerprint(text),variants=[],records=[],warnings=[];let header=null,version=null;
   const headerLine=lines.find(line=>line.startsWith('#CHROM\t')),estimatedSamples=Math.max(1,(headerLine?.split('\t').length||9)-9),estimatedRows=lines.reduce((count,line)=>count+(!line.startsWith('#')&&!!line.trim()?1:0),0);
   if(estimatedRows>VCF_IMPORT_LIMITS.rows||estimatedRows*estimatedSamples>VCF_IMPORT_LIMITS.sampleVariantRecords)fail('VCF import exceeds100000 sample-variant records.');
-  const compact=options.vcfStorage!=='expanded'&&!options.vcfRange&&estimatedRows*estimatedSamples>10000,contigSet=new Set();let variantCount=0,recordCount=0,sourceOrdinal=0;
+  const compact=options.vcfStorage!=='expanded'&&!options.vcfRange&&(options.vcfStorage==='compact'||estimatedRows*estimatedSamples>10000),contigSet=new Set();let variantCount=0,recordCount=0,sourceOrdinal=0;
   for(const [index,line] of lines.entries()){
     if(!line.trim())continue;
     if(line.startsWith('##fileformat=')){if(version)fail('Duplicate VCF fileformat.',index+1);version=line.slice(13);if(!/^VCFv4\.[1-5]$/.test(version))fail('Supported VCF versions are4.1–4.5.',index+1);continue;}
