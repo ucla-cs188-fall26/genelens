@@ -1,0 +1,25 @@
+Full202 original-default combined verification (FAILED, retained)
+
+Frozen primary9a3d901b; original explicit Python launcher, no runtime override,
+original node --test tests/*.test.js concurrency/capacity/deadlines/assertions.
+No build/native/heavy campaign during this full run. Terminal8476PASS27FAIL of
+8503,117197.4966ms,exit1,environmentRestored:true. Archive
+D:/BioLens-Verification-Archive/audits/v5-two-hundred-second-integration-default-20261031-a.
+
+Nine legacy Automatic extracted fixtures omit the newly imported genuine
+useOwnedJasparCollection binding; one static publication pattern expects the
+previous expression before typed currentness/role handling. Donor09b369c4
+integrated0ca1ec2a binds the REAL hook, no stub; updated pattern explicitly
+checks legacy/typed currentness and existing enabled gates. Root5files12PASS
+661.6267ms; original behavior assertions retained.
+
+Two follow callbacks and ten keyboard navigation cases omit the new nonvisual
+referencePublication binding. Source76d0d0c5 explicitly declares source:null for
+these legacy navigation-only fragments and stream:null in the JSX environment;
+no application source/behavior/assertions changed. Root2files14PASS582.9315ms.
+Genuine owned source/Canvas integration has separate actual Main/native evidence.
+
+Two Molecule derivation/signature fixtures, one App cutover fragment, and two
+offline frontend inventory file-cap failures assigned separate review. No broad
+passing claim follows from the repaired subsets. Matching fresh full rerun is
+required after all corrections. Full202 remains FAILED, not superseded in place.
