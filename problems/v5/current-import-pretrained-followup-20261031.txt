@@ -1,0 +1,42 @@
+Current import and pretrained followup, 2026-10-31
+
+Original large archive A:0PASS2FAIL79630.893ms, old project action label;
+corrected explicit existing Import1projectworkspace author only. B then reaches
+real201 but original20s modal-ready checks fail in both layouts. C/D diagnostic
+Studio runs also reach201 without completing body read/activation. These remain
+FAIL, not source-complete archive proof. Evidence folders under
+D:/BioLens-Verification-Archive/audits/v5-production-large-archive-{roundtrip,
+phase}-20261031-{a,b,c,d}; exact extant paths are named by original run reports.
+D actual incoming native body about9.827MB requires3245093rows while aggregate
+already holds1341116 of4448032. No native admission/fulltransient granted; old
+workspace/request are physically retained. This is not proven timer slowness.
+No field omission, quota raise, early physical refund or automatic POST retry.
+Exact source accounting correction investigation is separate and unfinished.
+
+Actual pretrained browser A0PASS4FAIL: first base completion original120s
+deadline, then three429s while original model job remains active; server shutdown
+owns process cleanup. This is real backend, no mocked completion. Separate
+original CLI diagnostic completes68.94s onCUDA;40s stack is in irrelevant global
+PEFT training import,60s stack in actual generation. It does not prove sole cause
+of original browser timeout. Original shell exit1 qualification retained in
+problems/v5/pretrained-startup-import-diagnostic-20261031.txt.
+7bb5487c moves PEFT imports ONLY into train and adapter-generate commands.
+Pretrained function/math/128token limit/defaulttemperature/pins unchanged.
+Dynamic dependency counterexample RED then17 focused original/new cases PASS;
+fake adapters are dependency tests, not real model numerical verification.
+
+Chat cache provisioning used existing official code-pinned
+HuggingFaceTB/SmolLM2-135M-Instruct12fd25f77366fa6b3b4b768ec3050bf629380bac.
+Eight exact runtime files,272437573bytes, actualweights SHA256
+5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c
+matches official LFS metadata. No ONNX/training artifacts, training or model
+default change. Complete receipts in audits/v5-pinned-instruct-cache-20261031-a.
+Subsequent browser B requires both HF_HUB_OFFLINE and TRANSFORMERS_OFFLINE;
+actual4case results PENDING, not inferred from cache or dependency tests.
+
+d822ec12 coherently clears typed-ready loading in the same existing guarded
+accepted-cell transition, not an urgent old-receipt update. Original held-intake
+counterexample RED;45 actual viewport cases PASS incl cached noflash, stale
+owner isolation and current error. No removed transition/ownership check/cap.
+Original normal performance still OPEN pending fresh unchanged-budget run.
+Normal matching buildS PASS41.55s, existing chunk warning retained.
