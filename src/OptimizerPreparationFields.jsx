@@ -1,3 +1,4 @@
+import {editVariantLinkageMembership} from '../shared/variant-linkage-membership.js';
 import {editRegulatoryTargetMembership} from '../shared/regulatory-target-membership.js';
 import {patchVariantPanelGenotype} from '../shared/variant-panel-genotype.js';
 import {useOptimizerPendingSection} from './optimizer-pending-edits.js';
@@ -16,7 +17,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  const draftScope=useMemo(()=>({}),[epoch,kind,userId,owner,sourceKey,workingSequence,readOnly,presentationContext]);
  const model=useMemo(()=>readOptimizerInputFields(input,kind),[input,kind]),[localStored,setLocalStored]=useState(null),stored=fragmentBuffer?fragmentBuffer.read('OptimizerPreparationFields'):localStored,setStored=value=>{if(kind==='haplotype')weightIntent.current={};return fragmentBuffer?fragmentBuffer.write('OptimizerPreparationFields',value):setLocalStored(value);},carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored&&(fragmentBuffer||stored.owner===lifetime||carried)?stored:{owner:lifetime,drafts:{},indices:{},error:null};
  const targetEditOwner=useRef(null);
- useInsertionEffect(()=>{if(kind!=='regulatory')return;const value={local,lifetime};targetEditOwner.current=value;return()=>{if(targetEditOwner.current===value)targetEditOwner.current=null;};},[kind,local,lifetime]);
+ useInsertionEffect(()=>{if(!['regulatory','variant-panel'].includes(kind))return;const value={local,lifetime};targetEditOwner.current=value;return()=>{if(targetEditOwner.current===value)targetEditOwner.current=null;};},[kind,local,lifetime]);
  function targetCurrent(){return current()&&targetEditOwner.current?.local===local&&targetEditOwner.current?.lifetime===lifetime&&(!fragmentBuffer||fragmentBuffer.read('OptimizerPreparationFields')===(stored??null));}
  const weightIntent=useRef({}),weightOwner=useRef(null),weightComposition=useRef(null),weightAck=useRef(null),weightStamp=weightIntent.current,weightScope=useMemo(()=>({}),[draftScope,inputScope?.owner]);
  useInsertionEffect(()=>{weightOwner.current={local,stamp:weightStamp};if(weightComposition.current!==weightScope)weightComposition.current=null;return()=>{if(weightOwner.current?.local===local)weightOwner.current=null;};},[local,weightStamp,weightScope]);
@@ -39,7 +40,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  const targetNodes=model.collections.find(group=>group.key==='nodes')?.rows,targetIndex=local.indices.regulatoryTargetNode,targetNode=Number.isSafeInteger(targetIndex)?targetNodes?.[targetIndex]:null,targetRows=model.collections.find(group=>group.key==='target')?.rows;
  const targetEntry=targetNode&&typeof targetNode.id==='string'?targetRows?.find(row=>row.id===targetNode.id):null,targetAlreadyPresent=!!targetEntry,targetChoicePending=kind==='regulatory'&&!!local.newRegulatoryTargetState&&(!targetAlreadyPresent||targetEntry.value!==Number(local.newRegulatoryTargetState));
  const unfinishedTargetValues=pendingFields.some(([token])=>{try{return JSON.parse(token)[0]==='target';}catch{return false;}});
- useOptimizerPendingSection({order:40,count:pendingFields.length+Number(targetChoicePending)+[...(kind==='assembly'?['newAssemblyRead']:kind==='haplotype'?['newHaplotypeRead','newHaplotypeWeight']:[])].filter(key=>typeof local[key]==='string'&&local[key]!=='').length,current,rootRef:pendingRoot});
+ useOptimizerPendingSection({order:40,count:pendingFields.length+Number(targetChoicePending)+(kind==='variant-panel'?Number(!!local.newLinkageFirst)+Number(!!local.newLinkageSecond):0)+[...(kind==='assembly'?['newAssemblyRead']:kind==='haplotype'?['newHaplotypeRead','newHaplotypeWeight']:[])].filter(key=>typeof local[key]==='string'&&local[key]!=='').length,current,rootRef:pendingRoot});
  function change(token,value){if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[token]:value},error:null});}
  function update(key,field,index=null){
   if(!current())return;const token=JSON.stringify([key,index,field.key]);if(!Object.hasOwn(local.drafts,token))return;const raw=local.drafts[token],value=field.type==='boolean'?(raw==='true'?true:raw==='false'?false:raw):raw;
@@ -133,6 +134,24 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    <small>Adding a requirement constrains only this node at the final time step. No initial state, network or biology is inferred. Removing a requirement releases that constraint and retains the node and network. Editing does not run optimization or change DNA.</small>
   </fieldset>;
  }
+ function linkageMembership(){
+  if(kind!=='variant-panel')return null;
+  const markers=model.collections.find(group=>group.key==='snps')?.rows;let pairs;
+  try{pairs=readLosslessJSONObject(input).model.linkageConflicts;}catch{}
+  const rows=Array.isArray(pairs)?pairs:[],validId=index=>typeof markers?.[index]?.id==='string'&&!!markers[index].id&&markers.filter(row=>row?.id===markers[index].id).length===1;
+  function choose(key,value){if(targetCurrent())setStored({...local,[key]:value,error:null});}
+  function edit(removeIndex){if(!targetCurrent())return;const result=editVariantLinkageMembership(input,{firstIndex:local.newLinkageFirst?Number(local.newLinkageFirst)-1:undefined,secondIndex:local.newLinkageSecond?Number(local.newLinkageSecond)-1:undefined,removeIndex});if(!targetCurrent())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text===input)return;
+   if(delegate.current?.owner===lifetime){const record=fragmentBuffer?.read('OptimizerPreparationFields'),editToken=fragmentBuffer?.editToken||local.token,published=delegate.current.onChange(result.text,current,{primerEditToken:editToken});const finish=()=>{if(removeIndex===undefined)fragmentBuffer?.clearCommitted?.('OptimizerPreparationFields',record,['newLinkageFirst','newLinkageSecond'],result.text,editToken);};if(published&&typeof published.then==='function')published.then(finish,()=>{});else finish();}
+  }
+  function picker(key,label){const selected=local[key]?Number(local[key])-1:null,usable=Number.isSafeInteger(selected)&&selected>=0&&selected<(markers?.length??0),start=usable?Math.floor(selected/pageSize)*pageSize:0,stop=Math.min(markers?.length??0,start+pageSize);return <fieldset><legend>{label}</legend><select aria-label={label} value={usable?String(selected+1):''} onChange={event=>choose(key,event.target.value)}><option value="" disabled>Choose a supplied marker</option>{markers?.slice(start,stop).map((row,i)=><option key={start+i} value={String(start+i+1)}>{typeof row?.id==='string'?row.id:'Unsupported marker identity'}</option>)}</select><div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>choose(key,String(Math.max(0,start-pageSize)+1))}>Previous {label.toLowerCase()} page</button><button type="button" disabled={stop>=(markers?.length??0)} onClick={()=>choose(key,String(stop+1))}>Next {label.toLowerCase()} page</button></div>{usable&&!validId(selected)&&<p role="status">Choose one unique nonempty string marker identity, or repair Advanced JSON.</p>}</fieldset>;}
+  const index=Math.max(0,Math.min(local.indices.linkageConflict??0,Math.max(0,rows.length-1))),start=Math.floor(index/pageSize)*pageSize,stop=Math.min(rows.length,start+pageSize),pair=rows[index];
+  const label=pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>typeof id==='string')?pair.join(' / '):'Unsupported original pair';
+  return <fieldset><legend>Linkage conflict membership</legend><p>Explicitly forbid selecting two supplied markers together. No linkage is inferred; editing does not run optimization or change DNA.</p>{picker('newLinkageFirst','First linkage marker')}{picker('newLinkageSecond','Second linkage marker')}
+   <button type="button" disabled={!local.newLinkageFirst||!local.newLinkageSecond||local.newLinkageFirst===local.newLinkageSecond||!validId(Number(local.newLinkageFirst)-1)||!validId(Number(local.newLinkageSecond)-1)} onClick={()=>edit()}>Add linkage conflict</button>
+   <button type="button" disabled={!local.newLinkageFirst&&!local.newLinkageSecond} onClick={()=>{if(targetCurrent())setStored({...local,newLinkageFirst:'',newLinkageSecond:'',error:null});}}>Discard linkage choice</button>
+   {rows.length?<><label>Original linkage conflict<select aria-label="Original linkage conflict" value={String(index)} onChange={event=>{if(targetCurrent())setStored({...local,indices:{...local.indices,linkageConflict:Number(event.target.value)},error:null});}}>{rows.slice(start,stop).map((row,i)=><option key={start+i} value={String(start+i)}>{start+i+1}: {label(row)}</option>)}</select></label><div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>{if(targetCurrent())setStored({...local,indices:{...local.indices,linkageConflict:Math.max(0,start-pageSize)}});}}>Previous linkage conflicts</button><button type="button" disabled={stop>=rows.length} onClick={()=>{if(targetCurrent())setStored({...local,indices:{...local.indices,linkageConflict:stop}});}}>Next linkage conflicts</button></div><button type="button" onClick={()=>edit(index)}>Remove selected linkage conflict</button></>:<p>{pairs==null?'No linkage conflicts supplied.':Array.isArray(pairs)?'No linkage conflicts supplied.':'Repair the unsupported linkage container in Advanced JSON.'}</p>}
+  </fieldset>;
+ }
  function section(group){const index=local.indices[group.key]??0,rows=group.rows,start=Math.floor(index/pageSize)*pageSize,stop=rows?Math.min(rows.length,start+pageSize):0,row=rows?.[index];
   function select(next){if(current()&&rows&&Number.isSafeInteger(next)&&next>=0&&next<rows.length)setStored({...local,indices:{...local.indices,[group.key]:next},error:null});}
   return <fieldset key={group.key}><legend>{group.label}</legend>{!rows?<p>Supply the original {group.key} {group.dictionary?'object':'array'} in Advanced JSON; no data is inferred.</p>:!rows.length?<p>No {group.key} rows supplied.</p>:<>
@@ -143,7 +162,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  }
  return <fieldset ref={pendingRoot} tabIndex={-1} className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
   <p>Update an explicit field or original row, then run separately. No update submits a solver job or changes DNA. Unknown input fields, original metadata and complete Advanced JSON exports are retained.</p>
-  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{regulatoryTargetMembership()}{['assembly','haplotype'].includes(kind)&&readMembership()}</>}
+  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{regulatoryTargetMembership()}{linkageMembership()}{['assembly','haplotype'].includes(kind)&&readMembership()}</>}
   {local.error&&<p role="alert">{local.error} No input was changed.</p>}
  </fieldset>;
 }
