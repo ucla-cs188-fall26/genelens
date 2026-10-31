@@ -76,3 +76,17 @@ test('no in-scene upward slot keeps prior readable-width behavior instead of hid
   f.setDock(rect(60,600,1362,315));await f.resize();assert.ok(f.node.getBoundingClientRect().bottom<=588);
   f.setDock(null);f.setCssBottom(12);await f.resize();assert.equal(f.style.getPropertyValue('bottom'),'');assert.equal(f.style.getPropertyValue('left'),'');assert.equal(f.style.getPropertyValue('max-width'),'');
  }));
+
+ test('late sibling dock and direct movement use exact observers; old dock callbacks cannot touch successor placement',()=>fixture(async f=>{
+  f.setDrawer(rect(1422,125,0,811));f.setCssBottom(255);f.style.setProperty('bottom','255px','important');f.sceneElement.current=f.scene;await f.render();await f.flush();assert.equal(f.style.getPropertyValue('bottom'),'255px');
+  f.setDock(rect(60,671,1362,244));f.setDockPresent(true);await f.render();await f.flush();assert.equal(f.style.getPropertyValue('bottom'),'293px');
+  const oldMutation=f.mutations.at(-1),oldResize=f.observers.at(-1);assert.ok(oldMutation.targets.some(entry=>entry.target===f.dock&&entry.options.attributes===true));
+  f.setDock(rect(60,620,1362,244));await f.mutate([{type:'attributes',attributeName:'style',target:f.dock}]);assert.equal(f.style.getPropertyValue('bottom'),'344px');
+  f.window.dispatchEvent(new Event('resize'));const oldFrame=f.oldFrames.at(-1);f.setDockPresent(false);await f.render();await f.flush();assert.equal(f.style.getPropertyValue('bottom'),'255px');assert.equal(f.style.getPropertyPriority('bottom'),'important');
+  const writes=f.writes.length,reads=f.reads;oldFrame();oldResize.callback();oldMutation.callback([{type:'attributes',attributeName:'hidden',target:f.dock}]);await f.flush();assert.equal(f.writes.length,writes);assert.equal(f.reads,reads);
+  await f.unmount();assert.equal(f.style.getPropertyValue('bottom'),'255px');assert.equal(f.style.getPropertyPriority('bottom'),'important');
+ }));
+ test('hidden dock reserves no geometry and impossible upward slot preserves existing readable help',()=>fixture(async f=>{
+  f.setDrawer(rect(1422,125,0,811));f.setCssBottom(255);f.setDockPresent(true);f.setDock(null);f.sceneElement.current=f.scene;await f.render();assert.equal(f.style.getPropertyValue('bottom'),'');
+  f.setDock(rect(60,90,1362,825));await f.mutate([{type:'attributes',attributeName:'hidden',target:f.dock}]);assert.equal(f.style.getPropertyValue('bottom'),'');const box=f.node.getBoundingClientRect();assert.ok(box.top>=94&&box.width>=240);
+ }));
