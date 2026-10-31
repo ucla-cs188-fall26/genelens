@@ -43,6 +43,7 @@ async function fixture(run,options={}){
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.setTimeout=(fn,delay,...args)=>{if(delay!==80)return original.setTimeout(fn,delay,...args);const id=++serial;timers.set(id,()=>fn(...args));return id;};globalThis.clearTimeout=id=>timers.delete(id)||original.clearTimeout(id);
   globalThis.fetch=async(input,fetchOptions={})=>{const url=new URL(input,'http://fixture');if(url.pathname.endsWith('/chromosomes'))return new Response(JSON.stringify([{name:'chr1',size:1000000}]),{headers:{'content-type':'application/json'}});
    assert.equal(url.pathname,'/api/region');assert.ok(fetchOptions.method===undefined||fetchOptions.method==='GET');const request={url,signal:fetchOptions.signal,cancels:0};requests.push(request);
+   if(options.failRegion?.())return new Response(JSON.stringify({error:'Reference temporarily unavailable'}),{status:503,headers:{'content-type':'application/json'}});
    const value=()=>{const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return {genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:'N'.repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'};};
    if(!options.held)return new Response(JSON.stringify(value()),{headers:{'content-type':'application/json'}});
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});request.body=body;request.respond=()=>{request.controller.enqueue(new TextEncoder().encode(JSON.stringify(value())));request.controller.close();request.closed=true;};return new Response(body,{headers:{'content-type':'application/json'}});
@@ -247,3 +248,19 @@ test('actual Main publication hook drives metadata-only Molecule props and clear
   assert.deepEqual(f.errors,[]);
  },{mainPublication:true,child:Child,observePublication:value=>current=value});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
 });
+
+
+test('failed same-query cold provider demand preserves metadata and can retry without duplicate attempts',async()=>{
+ let failNext=false;
+ await fixture(async f=>{
+  await f.fire();await f.flush();const first=f.publication.source,receiver=first.receiver;receiver.readMetadata(first.cell);receiver.acknowledgeUnusedScene(first.cell);await f.flush();
+  f.store.dispose();await f.flush();failNext=true;
+  await act(async()=>{assert.equal(receiver.requestBody(first.cell),true);assert.equal(receiver.requestBody(first.cell),false,'one same-query attempt is pending');});await f.flush();
+  await f.fire();await f.flush();assert.deepEqual(f.errors,['Reference request failed.'],'genuine provider fault retains the original reader message');
+  assert.equal(f.publication.source,first,'failure cannot erase the current location header or promote DNA');assert.equal(receiver.readRoot(first.cell),null);
+  failNext=false;await act(async()=>{assert.equal(receiver.requestBody(first.cell),true,'completed failure permits a same-query retry');assert.equal(receiver.requestBody(first.cell),false);});await f.flush();
+  await f.fire();await f.flush();assert.notEqual(f.publication.source,first);assert.ok(f.publication.source.receiver.readRoot(f.publication.source.cell));assert.equal(f.publication.stream.sequence,undefined);
+ },{observeStore:true,mainPublication:true,failRegion:()=>failNext});
+});
+
+

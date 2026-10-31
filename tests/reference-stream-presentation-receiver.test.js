@@ -1,3 +1,4 @@
+import {prepareReferenceViewportRepublisher} from '../src/reference-republication-control.js';
 import {prepareReferenceStreamPresentation,readReferenceStreamPresentationRoot,readReferenceStreamPresentation} from '../shared/reference-stream-presentation.js';
 import React,{act,useState,useLayoutEffect,useRef,Suspense,startTransition} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
@@ -135,4 +136,17 @@ test('prepared root physically survives receiver-control wait and actual source 
   await rejected;assert.equal(root.value,null);blocker.release();blocker.finish();blocker=null;
   assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{blocker?.release();blocker?.finish();root?.abandon();}
+}));
+
+
+test('producer completion identity cannot clear a future same-query demand',()=>fixture(async f=>{
+ let root,control;const identity={},contextRef={current:{identity,isCurrent:()=>true}},storeRef={current:{store:f.store}},dispatch=()=>{},rebuildStore=()=>{},onIdle=()=>{};
+ try{
+  root=await prepareReferenceStreamPresentation(f.source.coverage());control=await prepareReferenceViewportRepublisher(root,{identity,contextRef,storeRef,dispatch,rebuildStore,onIdle});
+  assert.equal(control.request(),true);const first=control.pending();assert.ok(first&&Object.isFrozen(first));assert.equal(control.request(),false);
+  assert.equal(control.settle({...first}),false);assert.equal(control.request(),false,'copied completion identity has no authority');
+  assert.equal(control.settle(first),true);assert.equal(control.request(),true);const future=control.pending();assert.notEqual(future,first);
+  assert.equal(control.settle(first),false);assert.equal(control.request(),false,'late old completion cannot admit a duplicate future demand');
+  assert.equal(control.settle(future),true);f.retire();assert.equal(control.request(),false);assert.equal(control.pending(),null);
+ }finally{control?.retire();root?.abandon();}
 }));
