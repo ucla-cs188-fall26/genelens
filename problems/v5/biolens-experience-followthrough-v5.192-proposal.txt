@@ -1,0 +1,20 @@
+V5.192 - Actual modal ownership while an ordinary DNA save acknowledgment arrives
+Status: original MENU14 named-combination verification; no production/UI patch or new acceptance gate.
+
+Scope
+Original MENU14 at specs/v5/biolens-experience-spec-v5.txt:441 explicitly requires a modal opened during save to preserve ownership, scope and feedback. Preserve original26 families/all18 Design modes, applicable AC02-25, classic Studio/Immersive and original source/role/resource/scientific requirements. This closes a finite combined evidence gap identified in menu14-seven-combinations-evidence-map-20261031.txt, not seven newly absent features or an all-platform Cartesian matrix.
+
+Actual author and fidelity
+Original e2e/v5-menu14-modal-during-save.spec.js donor59c813f9, root87b9, uses real guest/create/load/view/public event routes and an ordinary native editor replacement of one base in declared SIMULATED DNA. The first actual edit POST is synchronously claimed, fetched against the real server and confirmed in the server workspace, then only its original unchanged ACK delivery is held. It is not an invented accepted event, cookie, role, modal or response DTO. The live channel is deliberately disconnected using the same original compact-recovery boundary so another channel cannot mask the held acknowledgment. Exact-path refresh delivery would also wait while held; both actual receipts show zero such refreshes, not exercised refresh behavior.
+
+The browser still reports Saving edits and does not falsely report all changes saved before ACK. The user opens the existing New DNA workspace command, prepares an unsubmitted raw FASTA draft and focuses its real native field. Releasing the original save response must end editor Saving without replacing the actual modal, stealing focus or resetting that unrelated draft. This is ordinary document saving concurrent with a modal, distinct from issued workspace creation/copy or a rejected-save recovery dialog. No Create action is clicked.
+
+Actual matching native A and independent review
+Archive audits/v5-menu14-modal-save-native-20261031-a/report.json:2 PASS,8666.425 ms,0 skipped/unexpected/flaky, both classic layouts. Root used its actual isolated production-server pattern on3111; this is not an executed integrated-config command merely because that command was proposed with the author. Independently parsed both original receipts: one edit attempt each, actual ACK delivered:true, focused:true, raw modal draft exactly >SIMULATED-unsubmitted-modal-draft followed by newline and ACGTAC, new server events only edit, errors/jobs/births empty. One deliberately disconnected socket per layout; heldRefreshes0.
+
+All final source assertions reach: exactly one edit ID/user/payload matching the actual issued request, no duplicate edit POST, exact intended working DNA, original reference/annotations/tracks/analyses/researchRuns unchanged, same connected original Canvas. The actual modal is then deliberately closed and the editor retains accepted intended DNA. These are actual event/canonical checks, not an inference from a status label.
+
+Personally viewed BOTH modal-after-original-save-ack.png images. The original Create a DNA sequence modal remains centered with visible Close, unsubmitted FASTA text, native field focus outline and normal Create action; classic scene remains behind its intentional modal backdrop. No new visual defect established by these two images; no all-overlay/menu/viewport readability claim.
+
+Limits/current map correction
+MENU14 map cell4's earlier exact combined native-proof-not-located statement is superseded by this bounded current both-layout pass. Other named combinations and existing evidence levels retain their own status. Disconnected-channel/ordinary one-edit case is not a claim for every save state, failed/unknown acknowledgment, all recovery operations, role change, source supersession or job completion. No public role-edit API was invented. Real Mac/Safari/VoiceOver, moderated tasks and source-matched per-control evidence remain separate original requirements; preparing or passing this case does not complete V5.
