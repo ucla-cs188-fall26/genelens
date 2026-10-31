@@ -96,11 +96,13 @@ function makeHolder(record,held,metadataPin=null){let live=true;return freeze({
  release(){if(!live)return;live=false;held.release();metadataPin?.release();}
 });}
 /** Independently funded original-output hold, before a new alias is exposed.
- * This function certifies only the exact original root, never a supplied DTO. */
+ * This function certifies only the exact original root, never a supplied DTO.
+ * Capture physical ownership synchronously; wrapper admission may outlive the
+ * public receipt. The borrow grants no permission after that receipt retires. */
 export async function retainOwnedAutomaticOutput(receipt,{signal}={}){
  const record=records.get(receipt);if(!record||!receipt.isCurrent())throw abort();if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original cancellation signal required.');
- const combined=signal?AbortSignal.any([signal,record.purpose.signal]):record.purpose.signal,envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});let ticket,pin,held;
- try{ticket=record.ledger.request({key:record.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,combined);if(!receipt.isCurrent())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});held=record.purpose.retain();if(!held)throw abort();const output=makeHolder(record,held,pin);records.set(output,record);pin=null;held=null;return output;}
+ const combined=signal?AbortSignal.any([signal,record.purpose.signal]):record.purpose.signal,envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});let ticket,pin,held=record.purpose.retain();if(!held)throw abort();
+ try{ticket=record.ledger.request({key:record.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,combined);if(!receipt.isCurrent())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});const output=makeHolder(record,held,pin);records.set(output,record);pin=null;held=null;return output;}
  finally{held?.release();pin?.release();finish(ticket);}
 }
 /** Fixed original consumers needed BEFORE publisher/React exposure. These are
@@ -109,14 +111,14 @@ export async function retainOwnedAutomaticOutput(receipt,{signal}={}){
  * four independent consumers acknowledge completed alias/child cleanup. */
 export async function prepareOwnedAutomaticConsumers(receipt,{signal}={}){
  const record=records.get(receipt);if(!record||!receipt.isCurrent())throw abort();if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original cancellation signal required.');
- const combined=signal?AbortSignal.any([signal,record.purpose.signal]):record.purpose.signal,envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:32}),backings=[],controls=[];let ticket,pin,controlPurpose,transferred=false;
+ const combined=signal?AbortSignal.any([signal,record.purpose.signal]):record.purpose.signal,envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:32}),backings=[],controls=[];let ticket,pin,controlPurpose,transferred=false,parentHeld=record.purpose.retain();if(!parentHeld)throw abort();
  try{
   ticket=record.ledger.request({key:record.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,combined);if(!receipt.isCurrent())throw abort();
   pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});controlPurpose=createRecordedRunPurpose({ownerSignal:record.purpose.signal,isOwnerCurrent:()=>record.purpose.isCurrent(),isCandidateCurrent:()=>receipt.isCurrent()});
   const capturedPin=pin;const first=controlPurpose.commit(()=>capturedPin.release());if(!first)throw abort();pin=null;controls.push(first);
   for(let index=0;index<4;index++){const held=record.purpose.retain();if(!held)throw abort();backings.push(held);if(index<3){const control=controlPurpose.retain();if(!control)throw abort();controls.push(control);}}
   const output={};for(const [index,name]of ['latest','baseline','app','scene'].entries()){const holder=makeHolder(record,backings[index],controls[index]);records.set(holder,record);output[name]=holder;}freeze(output);consumerSets.add(output);transferred=true;return output;
- }finally{if(!transferred){for(const held of backings)held.release();for(const control of controls)control.release();pin?.release();controlPurpose?.retire();}finish(ticket);}
+ }finally{if(!transferred){for(const held of backings)held.release();for(const control of controls)control.release();pin?.release();controlPurpose?.retire();}parentHeld.release();parentHeld=null;finish(ticket);}
 }
 // Constructor identity only. Each holder still enforces current read permission;
 // this does not acknowledge any App/scene render or grant native source identity.
@@ -130,8 +132,8 @@ export async function retainOwnedAutomaticSelection(receipt,original,{signal,isS
  if(typeof isSelectionCurrent!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact original selection owner required.');
  let retired=false,live=true,transferred=false,selected=original;original=null;
  const current=()=>{if(!live||retired||signal?.aborted)return false;let allowed=false;try{allowed=isSelectionCurrent()===true;}catch{}if(!allowed)retired=true;return live&&!retired&&allowed&&!signal?.aborted;};
- if(!current())throw abort();const combined=signal?AbortSignal.any([signal,record.purpose.signal]):record.purpose.signal,envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});let ticket,pin,held;
- try{ticket=record.ledger.request({key:record.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,combined);if(!receipt.isCurrent()||!current()||!record.members?.has(selected))throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});held=record.purpose.retain();if(!held)throw abort();
+ if(!current())throw abort();const combined=signal?AbortSignal.any([signal,record.purpose.signal]):record.purpose.signal,envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});let ticket,pin,held=record.purpose.retain();if(!held)throw abort();
+ try{ticket=record.ledger.request({key:record.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,combined);if(!receipt.isCurrent()||!current()||!record.members?.has(selected))throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
   const backing=held,metadata=pin;held=null;pin=null;
   const output=freeze({origin:record.origin==='AUTOMATIC-WORKER-OUTPUT'?'AUTOMATIC-WORKER-ORIGINAL-MEMBER':'AUTOMATIC-PREPARED-ORIGINAL-MEMBER',sourceQualified:false,isCurrent:()=>current()&&backing.isCurrent()&&current(),get original(){return current()&&backing.isCurrent()&&current()?selected:null;},release(){if(!live)return;live=false;selected=null;isSelectionCurrent=null;backing.release();metadata.release();}});transferred=true;return output;
  }finally{if(!transferred){live=false;selected=null;isSelectionCurrent=null;}held?.release();pin?.release();finish(ticket);}
