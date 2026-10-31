@@ -1,0 +1,604 @@
+Original V5 explicit-clause audit, 2026-10-31 (read-only)
+
+Authority: specs/v5/biolens-experience-spec-v5.txt exact clauses below, plus its
+original AC02-25 and section10 external validation. No invented INPUT/SEL/TUT
+numbering: selection lives in MENU05-08; tutorial in the named Help/inventory
+paragraphs. Original minimal Immersive direction/AC01 is superseded by the user's
+classic Studio/Immersive direction; this does not remove parity or input ownership.
+
+Evidence: integration203-root-20261031.txt records original unfiltered8504PASS at
+43619f35, all defaults/caps/deadlines unchanged. It establishes registered source/
+mounted tests at that freeze, NOT all clause combinations, native devices, new
+source after that freeze or human usability. Full204 is live during this audit:
+no tests/build/native/report census executed. Paths below are current production
+paths and named existing tests, not a claim each clause's entire acceptance is done.
+
+Specific acceptance evidence inspected:
+- provider-start-broker.test.js: visible DNA next eligible start before20 same-
+  account queued background requests; actual fake-clock fair round-robin and
+  coalesced ownership assertions preserve pacing. Source fixture, not live latency.
+- v5-reference-sequence-store.test.js: synchronous contained/adjacent coverage,
+  wrong identity/short/invalid DNA vs genuine N, account/version isolation, byte
+  eviction, ten-locus obsolete releases retaining a second subscriber, gaps and
+  overlapping version conflicts. These directly implement the original explicit
+  LOAD fixtures; do not mislabel them as absent.
+- v5-transcript-consequences.test.js: both strands, construct edges, in-frame
+  insert/delete, real CDS/exon boundaries, missing flanks, true stop gain/loss and
+  invalid source authority. This is original AUTO04/AC11 evidence.
+- v5-biggene-pred.test.js: both strands, declared blocks/CDS phase/raw provenance,
+  malformed/contradictory frames/completeness, noncoding identity, projected blocks
+  and declared adapter limits. This is DATA04/AC12 evidence, not all format support.
+- design18-completion-evidence-review-20261031.txt maps genuine numerical/native
+  Run cases and all72 recorded role/history cases separately.
+
+Finite required cases that remain unproven in available acceptance evidence:
+1. Section10/AC05/AC20: supported actual MacBook Safari+Chrome, trackpad AND mouse,
+   ordinary/natural scroll, momentum/pinch/secondary-click, modifiers/function keys,
+   reverse strand, native composition/browser zoom/VoiceOver. Existing synthetic
+   tests and Windows native Chrome do not discharge this explicit requirement.
+2. Section10 moderated newcomers AND experienced users: original listed navigation/
+   edit/Undo/annotation/provenance/2D/settings/layout tasks, >=90% unassisted core
+   navigation and single-edit target, no unconfirmed-saved/wrong-scope belief. Need
+   participant/device/sample/failure records; no code patch can manufacture these.
+3. LOAD10 and original performance table/AC16-18: retain full designated-device/
+   network cold/warm/adjacent/reverse/optional-failure stage traces and stated
+   50/150/100ms budgets. Current local input diagnostics are scoped observations;
+   no complete external reference-device matrix was established by this audit.
+4. MENU13/14/AC25: final current-source per-control combination ledger must link
+   existing evidence rather than convert8504source tests or18mode positives into a
+   blanket claim. This is evidence reconciliation, not a demonstrated new defect
+   or an instruction to rerun every state blindly.
+
+No additional concrete product failure was demonstrated in this read-only pass.
+No new universal calibration, arbitrary caps, whole-heap or typed-port completion
+condition is introduced. Existing privacy/scientific correctness/recovery scope is
+not narrowed. The original goal remains incomplete while explicit external and
+performance/human gates above lack their required evidence.
+
+Exact named requirements and production/evidence index follow. Test paths are
+relative tests/ unless explicitly e2e; production paths src/, shared/ or server/.
+The quoted requirement text remains authoritative over the family-level index.
+
+IMM01 [spec line 155]
+IMM01 The canvas fills the available application workspace. Immersive starts with no menubar, mode strip, vertical tool rail, properties panel, collection panel, automatic-analysis panel, sequence dock, persistent legend or multi-line status bar. This is a presentation default; saved content, enabled data and tool settings remain available.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM02 [spec line 157]
+IMM02 The resting interface has three persistent primary controls: Menu, a combined location/search control, and Frame view. Menu and location/search form one compact top cluster; Frame view sits at an unobtrusive edge. Location shows assembly, chromosome or custom construct, visible interval and strand in one concise line. A small noninteractive scale can remain on the genomic axis. Do not add separate always-visible controls for mode, account, sharing, every zoom level or every tool.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM03 [spec line 159]
+IMM03 On a desktop viewport at least 1280 by 800 CSS pixels, the default resting chrome must cover no more than 5 percent of the workspace area, leaving at least 95 percent geometrically unobscured. This is a proposed visual budget, measured from the union of actual chrome rectangles; genomic features and their essential coordinate labels are scientific content, not chrome. Small screens use the same three entry points, with a compact location label and touch-sized hit regions. Larger hit regions must not create large opaque bars.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM04 [spec line 161]
+IMM04 Default quietness must not hide an active error, unsaved draft, read-only state, following state or incomplete evidence. Show a short contextual status beside the affected control or locus, and expose the details on activation. Routine successful background work does not create a toast, open a panel or add another permanent toolbar. A persistent failure remains recoverable after its initial message is dismissed.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM05 [spec line 176]
+IMM05 Use one transient task surface at a time by default. Opening a different tool replaces the visible transient surface while preserving its draft and scroll position. The DNA lens owns its edit summary; it must not spawn a second inspector to explain the same edit. Users may deliberately pin comparison cards or open the conventional dock. Explicitly pinned content is never silently closed to enforce minimalism. Offer Return to minimal view to hide optional presentation surfaces without discarding their content.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM06 [spec line 178]
+IMM06 Hover is a convenience, never the only route. Controls revealed by hover also reveal on focus, selection or activation. A focused surface does not auto-hide. Escape closes only the innermost dismissible surface and restores focus to its invoker; it does not discard an unsaved draft or consume a native composition action. Dragging, text composition, saving and pending recovery keep their existing ownership barriers.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM07 [spec line 182]
+IMM07 Menu exposes the same File, Edit, View, Tools, Annotate and Help categories as Studio, plus clear routes to Tracks, Settings, Account and Share. Keep existing action names unless this specification corrects a misleading name. Layout switching is available directly in Menu; it does not require a permanent two-button switch. The conventional 2D sequence browser remains available from View and command search.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM08 [spec line 184]
+IMM08 Command search is searchable, keyboard navigable and available through the visible Menu plus Command K on Mac and Control K elsewhere. It indexes every user-facing action and setting destination, with synonyms such as zoom, fit, frame, base pairs, tracks, motifs, edit and export. Search results show the owning menu path and a short explanation when a command is unavailable. Dynamic genome and track searches remain identifiable as data searches, rather than being mixed indistinguishably with commands.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM09 [spec line 186]
+IMM09 Maintain one command registry and one settings-destination registry. Each entry has a stable identifier, label, category, keywords, applicable context, permission predicate, action handler, focus destination and optional platform shortcut. Studio menus, Immersive Menu, contextual actions and command search resolve to the same entry. A settings search result opens and focuses the actual control; it does not create a second copy of its state.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM10 [spec line 188]
+IMM10 Feature parity is a release gate. Every Studio action, menu item, setting and supported tool has an Immersive route under the same account and document context. A top-level command must be available within three pointer activations from rest, or by one command-search invocation plus a typed query. Deep settings may require one additional field choice. Common actions use at most two activations. Permission-restricted or context-inapplicable actions explain the restriction in both layouts.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM11 [spec line 192]
+IMM11 Minimal chrome is insufficient if every track, label and prediction competes with the molecule. Default evidence visibility starts with the sequence, appropriate gene context and the user's explicitly chosen evidence. Automatic analyses can run without displaying every result. At broad scales, use honest aggregates with counts and coverage; at base scale, reveal exact features relevant to the inspected region. Selection raises the selected feature and its related evidence above background annotations.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+IMM12 [spec line 194]
+IMM12 Keep the primary sequence visually stable. Collision handling may combine overlapping labels into a count marker, prioritize a selected label or offer a stack selector. It must not silently erase selected or pinned evidence. A compact Layers control within Menu lists enabled, visible, aggregated and temporarily hidden layers separately. Users can pin a layer's visibility and inspect why another layer is absent.
+Production: App.jsx; WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; shared/workspace-command-registry.js
+Existing evidence: workspace-command-registry.test.js; immersive-menu-mounted.test.js; shelf-hidden-menu-parity.test.js
+Qualification: Classic composition supersedes minimal resting-chrome constraints only. Parity, focus and scientific truth remain.
+
+LAY01 [spec line 196]
+LAY01 Studio retains its existing Blender-style appearance and arrangements. Switching layouts changes presentation only and preserves source, camera target, selection, draft, tools, analysis input, job ownership and scientific settings. Each account retains independent arrangements for each layout and workspace. A first-time Immersive session uses the minimal default; existing customized arrangements are preserved, with an explicit Reset this Immersive arrangement command.
+Production: App.jsx; layout preference/arrangement commands
+Existing evidence: workspace menu/command and layout ownership suites; existing layout-isolation native receipts
+Qualification: Presentation-only preservation, no workspace mutation.
+
+LAY02 [spec line 198]
+LAY02 A layout reset changes only the named local arrangement. It does not create document history, broadcast a collaborator view, alter camera/source state, reset scientific defaults or regenerate data. A pending gesture or composition defers the switch with a short explanation. Once safe, the switch occurs once and restores an appropriate visible focus target.
+Production: App.jsx; layout preference/arrangement commands
+Existing evidence: workspace menu/command and layout ownership suites; existing layout-isolation native receipts
+Qualification: Presentation-only preservation, no workspace mutation.
+
+NAV01 [spec line 221]
+NAV01 Viewer shortcuts apply only to a labeled, focusable genome region or an explicitly delegated viewer control. Clicking empty scene gives that region focus. A visible focus indication and brief control hint appear on keyboard entry. Do not install global arrow interception or apply role application to the entire interface. Menus, sliders, lists, fields, dialogs and assistive technology retain their own keyboard semantics. [U04]
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+NAV02 [spec line 223]
+NAV02 Left/Right describe screen direction, including a reverse-complement display. The coordinate readout makes increasing or decreasing genomic coordinates visible. Use a single coordinate transform for arrows, drag pan, wheel pan and the 2D view. Do not let the 3D and conventional views disagree about the same action.
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+NAV03 [spec line 225]
+NAV03 Initial discrete arrow pan is 10 percent of the visible genomic span per press, clamped to valid bounds. Initial zoom changes span by a factor of 1.15 per press. These are tunable defaults to evaluate with users. Key repeat coalesces into animation frames; release, blur, modal opening or context change stops it. A press must visibly respond without waiting for a network response or a server view event.
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+NAV04 [spec line 227]
+NAV04 Zoom anchors to the pointer's valid genomic coordinate, then a selection intersecting the current view, then the viewport center. An old offscreen selection is not an implicit anchor. Frame selection is the explicit way to return to an offscreen target. Keep the anchor stable across LOD transitions and data arrival; geometry replacement must not move the camera.
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+NAV05 [spec line 229]
+NAV05 Provide Trackpad and Mouse wheel profiles, with a plainly labeled legacy navigation option if needed. Device or platform detection may suggest a profile but must not be the sole authority: wheel deltas do not reliably identify hardware. Trackpad scroll pans; pinch zooms. Mouse wheel can zoom by explicit profile. Offer a direction preference and describe it visually. Preserve operating-system natural-scrolling behavior rather than applying an undocumented second inversion.
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+NAV06 [spec line 231]
+NAV06 Normalize delta units, use the relevant delta axis, and route each gesture once. A diagonal gesture has a stable owner and axis policy for its lifetime. A zero-motion or clamped no-op does not schedule a new fetch, rebuild geometry or append view samples. A panel keeps scroll ownership even at its edge; scrolling it must not suddenly zoom the scene. Pointer pinch and wheel-based trackpad pinch share zoom mathematics but have separate event adapters.
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+NAV07 [spec line 233]
+NAV07 Preserve browser Command plus/minus/zero zoom, system shortcuts, native selection, copy/paste and Option/Command text navigation. Show platform-appropriate shortcut labels. Search and framing always have visible routes, because function keys may require Fn on Mac keyboards. Control click remains a secondary-click gesture, not a hidden primary navigation requirement. [U01]
+Production: use-workspace-viewer-navigation.js; use-viewer-keyboard.js; shared/viewer-navigation.js; shared/navigation-wheel.js; shared/genomic-screen-transform.js
+Existing evidence: v5-viewer-navigation.test.js; navigation-wheel.test.js; navigation-wheel-projected-axis.test.js; scene-pan-numeric-camera-parity.test.js; e2e/v5-navigation-profiles.spec.js
+Qualification: Synthetic/Chrome proof does not replace physical Mac gesture acceptance.
+
+EDIT01 [spec line 239]
+EDIT01 Entering DNA edit mode opens one anchored lens at the selected range or insertion boundary. Show working construct identity, orientation, selected span and operation intent. A range uses human-readable inclusive base numbers; an insertion uses a boundary phrase such as between working bases 102 and 103. Internal zero-based half-open coordinates remain available in details, not as the only explanation.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT02 [spec line 241]
+EDIT02 The reference is immutable and visibly distinct from the working sequence. A reverse-complement display presents sequence in its declared 5-prime to 3-prime direction and converts an edit to canonical coordinates exactly once. A base-pair graphic updates the complementary display from the edited strand; this is one sequence edit, not two independently saved mutations. Inserted bases get stable working identities and no invented reference coordinate. Deleted source intervals remain identifiable in a comparison view. [R06, R08, U07]
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT03 [spec line 245]
+EDIT03 Ordinary valid typing, deletion and small paste modify the local intended sequence immediately. Do not add an Apply dialog to every keystroke. Keep the existing logical-target and large-operation preview safeguards. Destructive multi-range operations, invalid input, orientation conflicts and edits whose target is outside the visible window receive an appropriate review surface before submission.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT04 [spec line 247]
+EDIT04 Every operation produces a shared edit descriptor used by the direct editor, advanced editor, scene, 2D dock, history and activity log. It contains the operation identifier, account/workspace owner, source and baseline revision, canonical target, display orientation, removed and inserted sequence, length delta, resulting draft generation, mapping provenance and persistence state. The UI derives its explanation from this descriptor rather than independently diffing repeated base strings to guess the target.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT05 [spec line 249]
+EDIT05 Show a concise after-change message adjacent to the edited sequence. Examples using illustrative working coordinates are Replace base 102 C to T, length unchanged; Insert GGA between bases 102 and 103, plus 3 bases; or Delete bases 102 to 104, minus 3 bases. Keep the message until the next transaction or an explicit dismissal; it must not vanish before a user can understand it. Expand opens an aligned before/after view with coordinate labels and the relevant flanks.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT06 [spec line 251]
+EDIT06 The scene displays a bounded preview of the current intended draft while saving. Substitutions get a change outline distinct from selection; insertions get an insertion marker and clearly placed new bases; deletions get a gap or ghost comparison marker. Use shape, label and pattern as well as color. At broad LOD, use a change marker with a count rather than trying to draw unreadable bases. Acknowledge receipt changes the save label, not the camera or the identity of the edited locus.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT07 [spec line 253]
+EDIT07 The draft overlay is not evidence that a prediction or experimental track has been recalculated. Invalidate dependent results immediately, mark their recalculation state and retain source measurements on their original source coordinates. Source-to-working projection after an indel must expose gaps or unmapped regions. Never stretch reference measurements across inserted sequence to make the display look continuous.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT08 [spec line 267]
+EDIT08 Announce transaction-level changes and save/error transitions through an accessible status region without moving focus. Do not announce every rendered base or every animation frame. Errors and recovery actions remain discoverable. The status wording must describe the exact operation and must not use connectivity as a substitute for successful saving. [U08]
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT09 [spec line 271]
+EDIT09 A recognized undo/redo gesture must either carry out the intended transaction or visibly explain why it is waiting. If an operation is queued but not issued, a safe local inverse may be applied under the same owner. If it is issued with known pending acknowledgment, record an undo intent tied to that operation and execute it after reconciliation. If the outcome is unconfirmed or conflicting, retain the intent and expose recovery; never guess which saved event to reverse. Repeated presses must be idempotently counted or coalesced according to a visible transaction boundary.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT10 [spec line 273]
+EDIT10 Preserve the current typing-group transaction semantics, but give each group a meaningful label and changed range. Paste, bulk replacement, annotation and generated proposals remain distinct transactions. Undo restores sequence, mapping and the relevant editor target together. It must not alter another account's operation, a newly opened workspace or a historical inspection.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT11 [spec line 275]
+EDIT11 A 200-base render window is an implementation detail. Define Select all as the editable sequence or an explicitly named scope, and show the selected count. Word deletion/navigation and line/document commands must retain their native meaning or provide an explicitly documented equivalent across loaded window boundaries. Do not turn Option Backspace into one-base deletion or silently select only the visible slice. Preserve IME composition, extended selections and paste normalization without losing raw invalid input.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+EDIT12 [spec line 277]
+EDIT12 Historical comparison names both baseline and target revisions. A live local draft, acknowledged head and historical snapshot are distinct target types. Compute the actual comparison before saying no changes; otherwise show pending, unavailable or incomplete. Restoring a historical version previews the resulting working sequence and does not destroy the original history.
+Production: InlineSequenceEditor.jsx; AdvancedEditComparison.jsx; shared/edit-operation-descriptor.js; use-edit-feedback.js; retained-undo-controller.js; shared/visible-history-diff.js
+Existing evidence: edit-operation-descriptor.test.js; edit-feedback-*-mounted.test.js; retained-undo-*.test.js; native-editor-selection.test.js; v5-historical-comparison.test.js; e2e/v5-edit-feedback.spec.js; e2e/v5-owned-retained-undo.spec.js
+Qualification: No inference that draft overlay recalculates evidence; keep mapping, save and undo ownership distinct.
+
+LOAD01 [spec line 283]
+LOAD01 A navigation intent is represented by a generation containing account/workspace, assembly or hub source, chromosome, genomic interval, strand, requested LOD and source-version context. The viewport responds to navigation immediately. Data arriving for a retired generation may populate a compatible cache, but it must not replace the current view, reset the camera or publish analysis for a different sequence.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD02 [spec line 285]
+LOAD02 Separate essential sequence readiness from track, annotation and analysis readiness. Show each layer as ready, loading, partial, failed or unavailable. Verified reference DNA is inspectable immediately; editing remains limited to an explicitly opened working construct under its existing ownership and mapping checks. An optional conservation or regulatory track must not delay the base letters. If sequence itself is absent, show a coordinate scaffold and Loading sequence. Base lookup returns a tagged ready, unloaded, failed or out-of-bounds state. Only ready carries a source base. Never synthesize N for transport absence; genuine retrieved IUPAC ambiguity codes remain intact. Do not present a lower-resolution aggregate as exact sequence.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD03 [spec line 298]
+LOAD03 A deliberate request can promote its required dependencies. Selecting a conservation value promotes that track; opening a transcript tool promotes the relevant transcript model and required flanks. Promotion does not give every associated dataset the same priority. Explain the missing dependency when a requested action cannot proceed.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD04 [spec line 300]
+LOAD04 Use a bounded scheduler with separate network, decoding and main-thread rendering budgets. Reserve capacity for current visible sequence so long-running evidence queries cannot occupy every slot. Cancel obsolete work where the transport supports cancellation, suppress obsolete publication in all cases, and coalesce duplicate in-flight requests. An abort means no longer needed by this view; it must not evict a result still needed by another subscriber.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD05 [spec line 302]
+LOAD05 Cache exact sequence by source identity, chromosome, interval and version evidence, using reusable tiles or interval coverage. Do not key biological data by camera rotation, layout or every small span change. Keep acknowledged working DNA and local draft material separate from public reference caches. Use compatible cached sequence immediately, assemble adjacent tiles without gaps, and expose stale or unknown source-version status rather than silently mixing versions. Account-sensitive data never crosses account caches.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD06 [spec line 304]
+LOAD06 Start a small directional prefetch after navigation settles and the visible target is ready. Fetch adjacent sequence at the next useful scale, bounded by byte and request budgets. Reverse direction, a new locus, a memory warning or higher-priority work cancels speculative demand. Do not prefetch whole chromosomes because the user might zoom there.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD07 [spec line 306]
+LOAD07 Publish independent resources as they complete. Sequence geometry and letters must not wait for a Promise.all of unrelated track requests. Track results update their own stable scene groups without remounting the whole canvas. Reuse geometries and materials; batch instance updates; move parsing, aggregation and local scientific scans off the input-critical path where practical. Create only the detail justified by the current LOD and readable screen spacing.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD08 [spec line 308]
+LOAD08 Debounce expensive automatic analysis after the latest edit or viewport change, while keeping local edit feedback immediate. Independent layers retain their own freshness and budget. A slow motif scan does not block transcript metadata, and a failed transcript fetch does not erase a valid sequence. Results record the exact input generation, collection/model version, analyzed interval and completeness before they may become active overlays.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD09 [spec line 310]
+LOAD09 Use progressive, quiet loading feedback. First show the coordinate scaffold, then exact bases, then relevant structural/evidence detail. A small status near the location control can say Sequence ready, 2 layers loading. Failed layers retain a targeted Retry action. Do not cover the scene with a full-screen spinner, display several competing progress toasts, or repeatedly move labels as unrelated resources arrive.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD10 [spec line 312]
+LOAD10 Instrument navigation intent, cache lookup, request queue time, network start/end, decode, first exact bases, interactive base picking, critical frame work and final enabled-layer completion separately. Segment results by warm/cold cache, LOD transition, interval size, device, network profile and source. Record cancellations, obsolete completions, cache hit rate and long tasks without recording users' sequence contents in telemetry.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD11 [spec line 316]
+LOAD11 Replace the irrevocable FIFO promise chain with a broker that chooses the highest-priority eligible live request at each permitted provider start. Keep the provider's pacing, backoff and retry limits. Within an account's eligible share, a new visible-DNA request receives the next slot ahead of that account's queued background work; it cannot undo an already-started request or bypass provider backoff. Allocate a documented fair foreground budget across accounts, and use bounded background aging without allowing bulk prefetch to displace all foreground capacity. The server derives trusted request classes from bounded endpoint purposes and validated context, not an arbitrary priority number a client can use to bypass limits.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD12 [spec line 318]
+LOAD12 A shared reference store serves the viewport, motif halos and transcript flanks. Its acquire operation accepts source identity, chromosome, a zero-based half-open interval, consumer identity, intent generation, purpose and cancellation signal. It returns verified covered slices, missing intervals, independent loading/error states, provenance and a release operation. Ready requires matching source, assembly and chromosome; declared returned bounds; sequence length equal to end minus start; valid IUPAC content; retained provenance; and explicit gap-free coverage for the requested ready span. Lookup of covered sequence is synchronous. Store immutable chunks in a byte-budgeted LRU; retain original fetched-at time, sequence hash and provider version when supplied, with explicit unverified version status otherwise. Verified payload identity does not imply that an upstream source supplied a version guarantee.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD13 [spec line 320]
+LOAD13 Broker tasks have live subscriber sets. Coalescing shares work, and a foreground subscriber promotes an existing background task. Releasing the last subscriber removes an unstarted task immediately; cancellation propagates from the browser through the route to the broker. Active transport can be aborted only when no other consumer needs it. Keep upstream timeout as a separate bound. Disconnect is not sufficient proof that a shared task is unwanted by every tab or workspace.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD14 [spec line 322]
+LOAD14 One evidence source-intent owner replaces overlapping combined-region and enabled-track enrichment. DNA delivery is sequence-only. Request the configured gene source and selected evidence independently; publish a capped initial page as partial, then continue bounded completion at lower priority. Preserve row provenance, multiplicity, coverage, source-version conflict checks and the existing bounded retry policy. Never merge incompatible pages into an apparently coherent complete result.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD15 [spec line 324]
+LOAD15 Visible working-sequence coverage uses the actual visible interval. Optional margins are separate speculative demand. A cached 100 kb interval must satisfy any fully contained valid closer view without another visible-DNA fetch. If the visible interval has a gap, request the missing span while displaying the verified parts with a distinct gap state. Do not blend differently sourced or unverified conflicting chunks merely because their coordinates overlap.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD16 [spec line 326]
+LOAD16 Deliver validated upstream reads from memory before optional disk-cache persistence completes. Use a bounded asynchronous cache-write queue and report cache-write failure as an infrastructure condition, rather than turning a valid remote read into a failed data result. This exception applies to disposable reference caches, never to acknowledged document edits, recovery journals or promised durable user data.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+LOAD17 [spec line 328]
+LOAD17 Network priority and worker priority are separate queues. A local motif scan may start after verified DNA is visible without waiting for every remote evidence track. A transcript consequence waits only for its own required model and flanks. Existing latest-only workers remain; add cooperative cancellation or bounded work slices where an active obsolete computation would delay the current result. Do not restart all analyses for layout changes or a containment cache hit with unchanged scientific input.
+Production: use-reference-viewport.js; shared/reference-sequence-store.js; server/provider-start-broker.js; shared/evidence-source-intents.js; use-reference-prefetch.js; server/disposable-cache-writes.js; navigation timing producers; useAutomaticAnalysis.js
+Existing evidence: provider-start-broker.test.js; v5-reference-sequence-store.test.js; reference-directional-prefetch-hook.test.js; disposable-cache-writes.test.js; navigation-*-timing*.test.js; evidence source/viewport suites; e2e/v5-navigation-http-readiness.spec.js
+Qualification: Exact mandatory broker/cache fixtures inspected separately below; designated-device performance remains separate.
+
+DATA01 [spec line 346]
+DATA01 Replace the phrase all UCSC data supported with an auditable capability model. The catalog must distinguish discoverable, retrievable, structurally normalized, rendered, interactive and analytically interpreted capabilities for each assembly/source/track. The current branch includes an assembly allowlist and specialized-format limits; catalog presence alone does not establish complete support. UCSC itself documents REST scope and alternative access methods for bulk or specialized data. [R15, R16, U06]
+Production: shared/evidence.js; shared/evidence-boundary.js; shared/biggene-pred.js; GeneStructure.jsx; SceneMolecular.jsx; source/provenance disclosures
+Existing evidence: v5-biggene-pred.test.js; v5-boundary-evidence.test.js; v5-boundary-evidence-mounted.test.js; scene-evidence-boundary.test.js; e2e/v5-camera-pan-native.spec.js
+Qualification: Declared adapters/capabilities only, not all UCSC formats or physical structure.
+
+DATA02 [spec line 348]
+DATA02 A selected track stays connected to the 3D model through coordinate-based geometry, a linked marker, a quantitative ribbon or an honest summary at the current scale. Use gene blocks for exon/CDS structure, signed ribbons with explicit zero for quantitative signal, event markers for variants and boundaries, and arcs only when interaction data supports them. A helix or spatial arrangement is a schematic navigation representation unless a measured or computed structure is explicitly identified. Do not turn track values into implied physical DNA deformation.
+Production: shared/evidence.js; shared/evidence-boundary.js; shared/biggene-pred.js; GeneStructure.jsx; SceneMolecular.jsx; source/provenance disclosures
+Existing evidence: v5-biggene-pred.test.js; v5-boundary-evidence.test.js; v5-boundary-evidence-mounted.test.js; scene-evidence-boundary.test.js; e2e/v5-camera-pan-native.spec.js
+Qualification: Declared adapters/capabilities only, not all UCSC formats or physical structure.
+
+DATA03 [spec line 350]
+DATA03 Every representation exposes source, assembly, interval, retrieval time/version evidence, coverage and any cap or unavailable segment through a compact disclosure. Missing values, zero, no records, not loaded, unsupported and failed are separate states. A visual aggregation preserves counts, gaps, sign and scope; it must not silently imply complete coverage or absence.
+Production: shared/evidence.js; shared/evidence-boundary.js; shared/biggene-pred.js; GeneStructure.jsx; SceneMolecular.jsx; source/provenance disclosures
+Existing evidence: v5-biggene-pred.test.js; v5-boundary-evidence.test.js; v5-boundary-evidence-mounted.test.js; scene-evidence-boundary.test.js; e2e/v5-camera-pan-native.spec.js
+Qualification: Declared adapters/capabilities only, not all UCSC formats or physical structure.
+
+DATA04 [spec line 352]
+DATA04 Normalize bigGenePred and other declared structural formats using their actual schema, including exon starts, sizes, CDS boundaries, frame information and completeness. Preserve raw source fields for inspection and validate the normalized model. Until a format passes adapter acceptance cases, advertise only the capabilities implemented. Boundary records need their own overlap and density rules, with a documented policy for the terminal coordinate of a source. [U05]
+Production: shared/evidence.js; shared/evidence-boundary.js; shared/biggene-pred.js; GeneStructure.jsx; SceneMolecular.jsx; source/provenance disclosures
+Existing evidence: v5-biggene-pred.test.js; v5-boundary-evidence.test.js; v5-boundary-evidence-mounted.test.js; scene-evidence-boundary.test.js; e2e/v5-camera-pan-native.spec.js
+Qualification: Declared adapters/capabilities only, not all UCSC formats or physical structure.
+
+AUTO01 [spec line 354]
+AUTO01 Automatic motif detection remains a local, versioned prediction layer. It runs only for a compatible selected collection and a known sequence scope, and it records model version, strand policy, score/threshold, background assumptions, multiplicity treatment where applicable and evaluated/skipped coverage. It does not establish experimentally observed binding. Current motif and layer freshness infrastructure should be reused. [R17]
+Production: AutomaticAnalysis.jsx; useAutomaticAnalysis.js; shared/automatic-analysis.js; shared/transcript-consequences.js; local layer/result presentation
+Existing evidence: v5-transcript-consequences.test.js; transcript-consequences-work.test.js; automatic Worker/presentation/collection tests; jaspar-main-source-junction.test.js; e2e/v5-automatic-motif-resume.spec.js
+Qualification: Actual JASPAR native C and E receipts separate from original 18 Design; no universal biology claim.
+
+AUTO02 [spec line 356]
+AUTO02 In minimal mode, automatic results do not open their own panels. A selected base or range may show a small relevant count or consequence summary; full results open on demand and link back to their positions in the scene. Show zero matches only when the declared scope was actually evaluated. Pending, paused, capped, ambiguous or incompatible scans remain explicit.
+Production: AutomaticAnalysis.jsx; useAutomaticAnalysis.js; shared/automatic-analysis.js; shared/transcript-consequences.js; local layer/result presentation
+Existing evidence: v5-transcript-consequences.test.js; transcript-consequences-work.test.js; automatic Worker/presentation/collection tests; jaspar-main-source-junction.test.js; e2e/v5-automatic-motif-resume.spec.js
+Qualification: Actual JASPAR native C and E receipts separate from original 18 Design; no universal biology claim.
+
+AUTO03 [spec line 358]
+AUTO03 Recompute cheap local summaries, relevant motif context and selected transcript consequences automatically under the priority scheduler. Reuse selection-independent results when their exact inputs remain valid. Fetch optional source data only when the user enables that data or a chosen task requires it. Preparing candidate inputs is different from executing a remote job or applying a sequence proposal; remote execution and document mutation retain explicit actions and their existing policy checks.
+Production: AutomaticAnalysis.jsx; useAutomaticAnalysis.js; shared/automatic-analysis.js; shared/transcript-consequences.js; local layer/result presentation
+Existing evidence: v5-transcript-consequences.test.js; transcript-consequences-work.test.js; automatic Worker/presentation/collection tests; jaspar-main-source-junction.test.js; e2e/v5-automatic-motif-resume.spec.js
+Qualification: Actual JASPAR native C and E receipts separate from original 18 Design; no universal biology claim.
+
+AUTO04 [spec line 360]
+AUTO04 Correct the transcript edge-insertion and codon-alignment defects before presenting definitive consequence summaries as edit feedback. Test both strands, construct edges inside an exon, actual exon boundaries, pinned reference flanks, in-frame and frame-changing indels, compensating indels, ambiguous bases and separately annotated stop codons. Retain the existing source-phase disruption reporting; a restored net frame does not erase an intervening disruption. Unresolved context must explain what is missing. [R18]
+Production: AutomaticAnalysis.jsx; useAutomaticAnalysis.js; shared/automatic-analysis.js; shared/transcript-consequences.js; local layer/result presentation
+Existing evidence: v5-transcript-consequences.test.js; transcript-consequences-work.test.js; automatic Worker/presentation/collection tests; jaspar-main-source-junction.test.js; e2e/v5-automatic-motif-resume.spec.js
+Qualification: Actual JASPAR native C and E receipts separate from original 18 Design; no universal biology claim.
+
+ANN01 [spec line 364]
+ANN01 Dragging a pin onto the molecule previews the exact inter-base boundary, snaps with a clear marker and displays its working/source identity. Placing a range previews both endpoints and length. Freeform locus drawing, anchored text and camera-attached sketching are visibly different attachment types. A small preview label explains whether the result follows the genome or the current camera.
+Production: annotation placement handlers; shared/highlight-gesture.js; shared/human-sequence-target.js; genomic selection controller
+Existing evidence: genomic-selection-gesture.test.js; annotation-boundary-display-mounted.test.js; human-coordinate-boundary.test.js; e2e/v5-annotation-boundary-coordinates.spec.js
+Qualification: Click/keyboard/precise placement alternatives remain required, not just drag success.
+
+ANN02 [spec line 366]
+ANN02 Provide click-to-place, click-start/click-end and precise coordinate entry in addition to dragging. These alternatives remain reachable from the minimal context action and Menu. Keyboard nudging applies only while the annotation preview owns focus and uses unmodified keys; system/browser modifier shortcuts must not move or commit an annotation. Enter commits only the focused valid preview; Escape cancels an unissued preparation without discarding an issued or unconfirmed operation. [R21, U09]
+Production: annotation placement handlers; shared/highlight-gesture.js; shared/human-sequence-target.js; genomic selection controller
+Existing evidence: genomic-selection-gesture.test.js; annotation-boundary-display-mounted.test.js; human-coordinate-boundary.test.js; e2e/v5-annotation-boundary-coordinates.spec.js
+Qualification: Click/keyboard/precise placement alternatives remain required, not just drag success.
+
+TOOL01 [spec line 368]
+TOOL01 Every analysis tool exposes a compact input summary before execution: source, working or reference domain, selection/whole-construct/transcript/supplied-data scope, strand, sequence revision and whether fields are linked or manually pinned. A target-based workflow defaults to a valid selection when no explicit or supplied target already owns the field. Distinguish the candidate search window from the intended coverage target. A narrower selection does not silently replace a user's supplied dataset. When a tool cannot use a selected interval directly, explain the actual whole-construct scope and let the user choose a supported target strategy. [R12]
+Production: OptimizationPanel.jsx; tool input binding/readiness; ActivityPanel.jsx; ComputationPolicyControls.jsx; actual provider controllers
+Existing evidence: selection-input.test.js; selection-binding-mounted.test.js; activity-*.test.js; computation-policy*.test.js; design18-completion-evidence-review-20261031.txt; e2e/v5-activity-collaborator-idle.spec.js; e2e/v5-activity-live-model-cancellation.spec.js
+Qualification: Tool families are individual workflows; explicit remote execution and actual provider outcomes distinct from recovery/recorded output.
+
+TOOL02 [spec line 370]
+TOOL02 Make common local preparation automatic when inputs are unambiguous and compatible, but never silently select a biological hypothesis, overwrite edited fields, submit a remote job, apply an optimized sequence or resolve a scientific conflict. Offer Open current result, Inspect original input and Relink to current selection as distinct actions. A stale result remains inspectable without becoming a current overlay.
+Production: OptimizationPanel.jsx; tool input binding/readiness; ActivityPanel.jsx; ComputationPolicyControls.jsx; actual provider controllers
+Existing evidence: selection-input.test.js; selection-binding-mounted.test.js; activity-*.test.js; computation-policy*.test.js; design18-completion-evidence-review-20261031.txt; e2e/v5-activity-collaborator-idle.spec.js; e2e/v5-activity-live-model-cancellation.spec.js
+Qualification: Tool families are individual workflows; explicit remote execution and actual provider outcomes distinct from recovery/recorded output.
+
+TOOL03 [spec line 372]
+TOOL03 Activity is a single quiet workspace destination. It lists active, completed, failed, paused and unconfirmed jobs with owner, input revision and next action. Closing a tool does not stop monitoring. Discover collaborator jobs through the existing workspace update channel or a bounded reconciliation policy; an idle monitor must not remain permanently unaware of later jobs. Completion adds a count or status without opening a panel or moving the camera. Stop monitoring and Cancel job remain separate commands. [R22]
+Production: OptimizationPanel.jsx; tool input binding/readiness; ActivityPanel.jsx; ComputationPolicyControls.jsx; actual provider controllers
+Existing evidence: selection-input.test.js; selection-binding-mounted.test.js; activity-*.test.js; computation-policy*.test.js; design18-completion-evidence-review-20261031.txt; e2e/v5-activity-collaborator-idle.spec.js; e2e/v5-activity-live-model-cancellation.spec.js
+Qualification: Tool families are individual workflows; explicit remote execution and actual provider outcomes distinct from recovery/recorded output.
+
+TOOL04 [spec line 374]
+TOOL04 Computation policy controls distinguish explicit Run, a reusable bounded authorization and an armed one-time automatic execution. Wording names which action the consent enables and whether it may dispatch immediately or continue after the panel closes. A one-time policy displays a fixed one-job budget instead of an editable maximum that the submission ignores. Show the actual prepared sequence revision from the supplied sourceContext.sequenceRevision field. In this commit the policy display reads revision instead, and the training checkbox's wording is broader than the policy-creation action it gates. Correct these presentation mismatches without weakening the existing provider/input/permission checks. [R36]
+Production: OptimizationPanel.jsx; tool input binding/readiness; ActivityPanel.jsx; ComputationPolicyControls.jsx; actual provider controllers
+Existing evidence: selection-input.test.js; selection-binding-mounted.test.js; activity-*.test.js; computation-policy*.test.js; design18-completion-evidence-review-20261031.txt; e2e/v5-activity-collaborator-idle.spec.js; e2e/v5-activity-live-model-cancellation.spec.js
+Qualification: Tool families are individual workflows; explicit remote execution and actual provider outcomes distinct from recovery/recorded output.
+
+SHARE01 [spec line 376]
+SHARE01 Opening Share is read-only. Display the current invitation's effective role and whether a proposed role has unsaved changes. Create link or Replace link is an explicit mutation; only after successful acknowledgment may Copy expose the new link with its actual role. A failed replacement keeps the prior state identifiable. Existing member access and link replacement have separate explanations. [R13]
+Production: WorkspaceShareDialog.jsx; acknowledged invitation routes
+Existing evidence: workspace-share-catalog-boundaries.test.js; search-share-root-checkpoint-20261022.txt; original Share native cases
+Qualification: Opening is read-only; acknowledged role/token is authoritative.
+
+OWNER01 [spec line 378]
+OWNER01 Persist local tool drafts by actor, workspace, tool and field, and retire subscriptions and pending setters on account change. Do not migrate an unowned legacy draft into a newly signed-in account without provenance. Quarantine ambiguous drafts for deliberate recovery while preserving their original bytes; do not display another account's email or sequence. This must coexist with existing durable edit and annotation recovery rather than introducing a new global draft store. [R14]
+Production: workspace-auth-transitions.js; workspace field store; actual publication controller and transport context witness
+Existing evidence: workspace-auth-transition-factory.test.js; accepted-auth-boundary-correction-root-20261030.txt; actual A/B/all-writes and reverify native receipts
+Qualification: Same-actor continuity is separate from cross-actor isolation.
+
+MENU01 [spec line 386]
+MENU01 Studio's app menus and the Immersive command menu use a complete accessible menu pattern when they present commands as menus. Opening from the keyboard focuses the appropriate first or last item; Up/Down moves within a menu; Left/Right traverses the menubar or opens/closes a submenu; Enter activates; Escape closes one level and returns focus. Home/End and type-ahead support longer command lists. A top-level disclosure used as ordinary content retains normal Tab navigation instead of receiving incomplete menu roles. Use check/radio state for toggles and mutually exclusive choices, and name actions that open a dialog distinctly. [U10]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU02 [spec line 388]
+MENU02 A keyboard-opened context menu anchors to the focused locus or selected object and moves focus into the menu. A pointer-opened menu stays within the viewport and has a clear selected target. Invocation never changes the selection merely because the menu is opening. Hovering an item highlights it without executing it. Ordinary menus support click activation; optional press-drag-release tracking, if implemented, fires at most once on release over an enabled item and cancels when released outside. Dragging over menu items does not create a genomic selection.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU03 [spec line 390]
+MENU03 Escape follows an ownership stack: native composition or popup, then nested menu, then current transient dialog/tool, then an active scene preview. It must not close every panel or reset the application mode in one press. After a surface closes, restore focus to its visible invoker or the same selected locus. If an invoker no longer exists, choose a documented nearby fallback. Existing modal trapping, background inertness, draft protection and ownership checks remain mandatory.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU04 [spec line 392]
+MENU04 Labels describe the next action and its scope. Replace raw internal event keys with readable history descriptions, and distinguish add track, remove track, change track scale and toggle visibility. Use one consistent name for Workspace controls or Scene collection. Show a disabled reason before an action is attempted when role, replay, source readiness or an unresolved edit prevents it. The server remains authoritative; this is an affordance improvement, not a replacement for server checks. [R30]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU05 [spec line 396]
+MENU05 In normal selection mode, dragging across readable DNA selects an interval. In the native editor, preserve native text selection. In the advanced sequence preview and graphical 2D/3D sequence surfaces, use one shared genomic selection model: primary drag across bases previews a range, release commits that range, Shift click extends from the stable anchor, and an explicitly supported additive gesture builds disjoint intervals. Pointer capture keeps the drag coherent outside the initial hit target; edge autoscroll is bounded and stops on release, cancel or lost ownership. A click below the drag threshold remains a click. A visibly active annotation tool may own a different declared gesture, as specified in MENU07.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU06 [spec line 398]
+MENU06 The default target resolves the drag: DNA selects, empty 3D background navigates, a marked panel handle moves/resizes the panel, and ordinary text selects for copying. A selected object is not moved just because the user drags over its caption. Text in provenance, errors, notes, code and read-only sequence must remain copyable. Movement requires a visible handle or an explicit move tool. Do not disable browser text selection across an entire panel to make its header draggable.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU07 [spec line 400]
+MENU07 Temporary selection uses a consistent outline and range label across all views. Save highlight or Annotate selection explicitly creates a durable annotation from an existing range. The dedicated Highlight tool may instead save exactly once on a valid drag release, preserving the current low-click workflow: its owning surface must visibly say Highlight mode and Release to save highlight, then show the saved result and Undo. Exact coordinate entry in that mode previews the target before a clearly labeled Save highlight action. Ordinary selection, inspection, context-menu opening and native text-copy dragging create no annotation and never mutate DNA. A hidden retained Highlight mode must not change an unrelated panel's selection into a save. The selection summary shows count, strand, working/source domain and contiguity; unsupported editing of disjoint ranges explains its limitation before an edit begins. [R34]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU08 [spec line 402]
+MENU08 Lists that genuinely support batch operations provide visible selection controls, Shift range selection and Command click on Mac or Control click elsewhere for toggling individual rows. Keyboard users can move focus without automatically running an item and can select with Space and the documented range commands. Single-choice lists do not pretend to support multi-selection. Rows containing several buttons/links use appropriate table/grid or ordinary markup rather than putting interactive descendants inside listbox options. Reordering is a separate handle-based action with Move up/down equivalents. [U11]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU09 [spec line 406]
+MENU09 Genome search, command search, annotation search and catalog search preserve typed text during loading. Down from no active result chooses the first result; Up chooses the last. Keep the active result scrolled into view, expose its accessible active state and distinguish keyboard focus from committed navigation. Enter selects the active result or submits a clearly defined query. Escape first closes suggestions while retaining the query. Composition does not submit or navigate. Results show enough assembly, chromosome, source and feature identity to distinguish duplicates.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU10 [spec line 408]
+MENU10 Numeric fields support temporary empty/partial text while editing, clear units, valid bounds and a nearby validation message. A typed value is not silently coerced to zero on each keystroke. Enter commits a valid draft; Escape restores the last committed value when the field owns that action. Sliders show their current value, support keyboard adjustment and offer numeric entry for precision. Scrolling a form does not silently alter a scientific numeric parameter merely because a number field is focused. Editable scale ranges and coordinate pairs validate together.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU11 [spec line 410]
+MENU11 Human-facing sequence coordinates default to one-based inclusive bases and explicit insertion boundaries. The advanced editor may offer an expert internal-coordinate view, but it must clearly select that convention, persist the preference and preview the same human-readable target. Exports and source schemas retain their required native conventions. Conversion occurs at the boundary once, never independently in multiple widgets. Mixed 0-based/exclusive and 1-based/inclusive controls currently exist and are labeled, but a shared explanatory target will make them safer to use. [R07, R31, U07]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU12 [spec line 412]
+MENU12 Common scientific tasks use structured fields, units, defaults and dataset previews. Preserve an Advanced JSON view for full configuration, with validation and synchronized ownership. Editing structured controls must not silently remove unknown advanced fields; conflicts are shown before overwrite. Show linked, manually overridden and imported field groups beside the relevant control, with one clear relink action explaining which groups will change. Plain actions should not require editing JSON merely to choose a target, collection or routine parameter. [R32]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU13 [spec line 439]
+MENU13 The implementation inventory must enumerate every actual command and setting within these families, including every optimizer mode, research project, training/pretrained action, protein action and automatic layer. Each inventory entry records Studio route, Immersive route, focus owner, enabled reason, pointer behavior, keyboard behavior, input scope and persistence effect. Reviewers must inspect the actual control, not mark an entire module complete because its parent menu opens.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU14 [spec line 441]
+MENU14 Verify combinations, not only isolated controls: a menu over the scene, a dropdown inside a scrollable inspector, a range selection while data arrives, a modal opened during save, a panel switched with unsaved JSON, a user role changing while a command is open, and a history snapshot while a job completes. These states must preserve the same ownership, scope and feedback rules. All purely presentational interactions remain available to read-only users unless they would expose unavailable data or violate a specific role restriction.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU15 [spec line 443]
+MENU15 Resize and move controls have a visible handle, a clear cursor, keyboard operation and click/tap alternatives such as size presets or numeric dimensions. Only the handle captures the gesture. Preview locally, commit on successful release and restore the prior size/position on deliberate cancel. Custom key handlers ignore undocumented Command/Option/Control combinations, composition and already-owned events. A resize crossing the canvas cannot select DNA or rotate the model. The current resize control already has keyboard and pointer support; modifier discipline and cancellation semantics need explicit completion. [R33]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU16 [spec line 445]
+MENU16 Every popup, menu and tooltip uses measured available space or reliable anchored collision handling, with safe margins, internal scrolling and a visible close route. Keep the active item visible. Test the longest menu at 200 percent browser zoom and in narrow/short viewports. Fixed assumed dimensions are insufficient: the current context-position formula can produce negative coordinates in a 200 by 200 CSS-pixel viewport. This is a source arithmetic finding, not a claim of a reproduced screenshot. [R28, R33]
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+MENU17 [spec line 447]
+MENU17 Product messages lead with the user's state and next action. Keep source coordinates, revisions, manifests, recovery identities and diagnostic details available in an expandable disclosure. Do not fill the default tool surface with raw ownership strings, event names, JSON or transport explanations when a concise summary and a precise action can explain the situation. Full details remain copyable for expert use and troubleshooting.
+Production: WorkspaceMenubar.jsx; CommandPaletteDialog.jsx; ownership/Escape stack; use-genomic-selection-gesture.js; use-owned-numeric-draft.js; WindowResize.jsx; popup bounds helpers
+Existing evidence: workspace-menu-commands.test.js; workspace-menubar-availability-mounted.test.js; genomic-selection-gesture.test.js; optimizer-numeric-keyboard-mounted.test.js; window-resize-intent-mounted.test.js; context-menu-position.test.js; genome-search-popup-bounds-mounted.test.js
+Qualification: Per-control combination evidence required; parent-menu or full-suite success is not blanket completion.
+
+Unnumbered tutorial/help requirement (original inventory paragraphs): personalized
+tutorial and navigation/editing hints remain available after dismissal; independently
+owned tutorial/recovery surfaces follow focus/ownership policy. Current paths:
+FirstVisitTutorialInvitation.jsx, adaptive/tutorial skill/task handoff modules and
+use-owned-tutorial-window.js. Existing tests: first-visit-tutorial-invitation-mounted,
+tutorial-resume, tutorial-task-handoffs-mounted, tutorial-profile-recovery and
+owned-tutorial-return-mounted; native authors v5-first-visit-tutorial, v5-tutorial-
+resume, v5-tutorial-task-handoffs, v5-tutorial-preference-recovery. Author presence
+alone is not terminal native evidence; existing tutorial root receipts remain scoped.
+
+Original AC02-25 exact acceptance scenarios (AC01 excluded as superseded):
+| AC02 | Find any Studio action or setting in Immersive | Same handler, state and permission outcome; complete registry coverage |
+| AC03 | Switch layouts with a draft, selected feature and running job | All work retained; only presentation changes; no shared layout event |
+| AC04 | Viewer arrows versus arrows in DNA, search, menu and slider | Viewer navigation only in its focus scope; native widget behavior elsewhere |
+| AC05 | Mac trackpad horizontal/vertical scroll, pinch and secondary click | Declared routing, stable anchor, native text context menu and no double handling |
+| AC06 | Scroll a lens, card or panel to either edge | Surface retains ownership; no unintended camera movement |
+| AC07 | Type, paste, insert and delete in either strand | Immediate exact draft, target and change summary; canonical edit applied once |
+| AC08 | Undo during queued, issued, failed and unconfirmed save states | Correct owner/transaction or explicit waiting/recovery state; no silent loss |
+| AC09 | Option/Command deletion and Select all across a window boundary | Declared logical editing scope; no accidental one-base substitution for native intent |
+| AC10 | Compare a changed historical snapshot with an earlier revision | Actual diff or explicit unavailable state; never false no-change text |
+| AC11 | Edge insertion and in-frame codon insertion/deletion fixtures | No omitted working bases and no false stop gained/lost from an ordinal shift |
+| AC12 | bigGenePred and dense/edge boundary records | Declared normalized structure; events retained through clipping and aggregation |
+| AC13 | Select a narrow range and open each analysis tool | Visible actual input scope; compatible fields prepared; manual inputs preserved |
+| AC14 | Open Share, change role, replace, fail replacement and copy | No mutation on open; copied token and role match acknowledged state |
+| AC15 | Change accounts in one browser within the same workspace | No cross-account tool draft or email disclosure; prior draft retained for its owner |
+| AC16 | Repeated fast zoom/pan with slow evidence and local analysis | Exact visible DNA wins priority; obsolete completion never takes over |
+| AC17 | Cold load, warm revisit, adjacent pan and reverse direction | Traced cache/scheduler behavior; no duplicate request storm or fabricated bases |
+| AC18 | Optional track fails while sequence succeeds | Exact DNA becomes usable; failed layer is independently labeled and retryable |
+| AC19 | Background job starts after the local monitor becomes idle | Activity discovers it without opening the originating tool |
+| AC20 | Keyboard, VoiceOver, reduced motion and non-drag annotation | Complete task access, predictable focus, readable status and equivalent placement |
+| AC21 | Traverse every app/context menu and nested surface with keys | Correct initial focus, arrows, activation, one-level Escape and return focus |
+| AC22 | Drag, Shift click and copy across sequence/text/list surfaces | Shared genomic ranges where applicable; native text selection elsewhere; no accidental save or navigation |
+| AC23 | Search from no active suggestion, including a long list and IME | Up selects last, Down first, active item visible, no premature submission |
+| AC24 | Edit numeric parameters and structured/JSON configuration | Validated drafts, declared units, no scroll mutation or silent loss of advanced fields |
+| AC25 | Enumerate every command/setting and test nested control ownership | Complete per-control inventory in both layouts; no module-level blanket pass |
+
+AC links:02/21/23/24/25 -> MENU and18mode indices;03 -> LAY;04-06 -> NAV;
+07-10 -> EDIT;11 -> AUTO04;12 -> DATA04;13 -> TOOL;14 -> SHARE;15 -> OWNER;
+16-18 -> LOAD;19 -> TOOL03/Activity;20 -> ANN/NAV plus actual external accessibility.
+These are evidence routing links, not blanket accepted status.
+
+Supersession precision: quoted IMM01-03 and the minimal-resting-composition
+portions of IMM05/IMM11/AUTO02 are historical context, not a demand to remove
+restored classic controls or reinstate three-control/5% chrome. Their independent
+focus, retention, parity, truth and explicit-action rules remain applicable.
