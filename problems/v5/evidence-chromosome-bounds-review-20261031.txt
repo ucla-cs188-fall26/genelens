@@ -1,0 +1,29 @@
+Original evidence chromosome bounds handoff, 2026-10-31
+
+Donor9a9e0fef, isolated base9591b8ea. Root live J had settled native chr11
+overview and visible real genes, but four progressive track416 responses.
+Server genome.js correctly rejects progressive/selected bounds beyond the
+declared chromosome; this guard remains unchanged.
+
+App passed whole displayed state as useEvidenceTracks location. It lacks the
+reference chromosome size, so original evidenceTiles used its unknown5e9 bound.
+For center135086622/2 and span135086622, that yields ends134217728,268435456,
+402653184, exceeding real chr11 size135086622. The hook already supports exact
+location.size in tile clipping, viewport end, sourceEnd and current query key.
+
+Minimal correction passes a memoized genome/chrom/size scalar location from the
+existing matchingChromosomeMetadata-qualified chromosomes. No source/body graph
+is cloned or registered. Native metadata from another assembly cannot supply
+size, nor can an unrelated raw state.size. Full chr11 tail now ends exactly
+135086622, while original coverage and bounded margin remain.
+
+Actual App argument extraction plus original mounted useEvidenceTracks produced
+RED0P2F661.496ms: oversized progressive URLs and forged state.size777 were observed.
+After correction both pass. Adjacent mounted admission/selected-source and
+chromosome metadata cohort29PASS658.3899ms. Unknown/mismatched metadata remains
+undefined and retains original unknown-bound behavior/server refusal; this does
+not invent a chromosome size or claim unknown-size remote coverage is complete.
+
+No hook math, source provenance, server416 validation, caps, deadlines, priorities
+or accepted feature fields changed. No live browser run by author; root owns the
+current real dev verification and exact App fixture/pin review.
