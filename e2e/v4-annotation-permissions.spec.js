@@ -4,6 +4,7 @@ async function json(response){expect(response.ok(),await response.text()).toBeTr
 async function preferences(page,user,id,layout){await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id,layout});}
 async function manager(page){await invokeWorkspaceCommand(page,'Manage annotations');return page.getByRole('dialog',{name:'Project annotations',exact:true}).getByRole('region',{name:'Project annotations',exact:true});}
 async function readonlyAssertions(region,id){
+ await expect(region.locator('article')).toHaveCount(1);await region.locator('article').getByRole('button',{name:'Edit details',exact:true}).click();await expect(region.getByLabel(`Rename annotation ${id}`,{exact:true})).toBeVisible();
  await expect(region.getByLabel(`Rename annotation ${id}`,{exact:true})).toBeDisabled();
  await expect(region.getByLabel(`Color annotation ${id}`,{exact:true})).toBeDisabled();
  for(const name of ['Edit annotation text','Resolve','Hide','Delete','Reanchor to current selection'])await expect(region.getByRole('button',{name,exact:true})).toBeDisabled();
