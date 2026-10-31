@@ -46,7 +46,11 @@ export async function prepareReferenceStreamPreviewControl(source,{center,span,s
    // cleanup never clears a node whose ownership has transferred to B.
    textOwners.set(labelNode,own);textOwners.set(textareaNode,own);
    try{labelNode.textContent=label;textareaNode.value=text;}catch(error){release();throw error;}
-   return()=>{clear(own);release();};
+   // This is a DOM attachment ACK, not retirement of the producer's separately
+   // owned text/source loan. StrictMode may attach again after this exact clear.
+   // The producing hook explicitly release()s on replacement/unmount; that
+   // operation also clears any still-mounted DOM before refunding the loan.
+   return()=>{clear(own);};
   }});
   held.retirementSignal?.addEventListener('abort',release,{once:true});
   if(!current()){release();throw retired();}

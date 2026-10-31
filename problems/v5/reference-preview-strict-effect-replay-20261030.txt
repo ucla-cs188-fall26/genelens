@@ -1,0 +1,35 @@
+Reference preview actual strict-root effect replay — 2026-10-30
+
+Selective followup to70005318 on current cfaecb85-based StageB tree.
+Root review identified that DOM attachment cleanup permanently released its
+producer control. An actual strict React root reproduced empty initial DNA:
+0PASS1FAIL617.0689ms, expectedACGTACGTACGTACGT versus empty.
+
+A StrictMode element under ordinary R3F is NOT evidence of initial effect replay.
+The new probe uses the exported ORIGINAL R3F reconciler.createContainer with its
+real strict-root flag; the original host store and renderer remain actual. It
+asserts at least4 layout setups and2 cleanups BEFORE checking DNA. Thus a repeated
+render alone cannot satisfy the replay oracle. Controlled intrinsic nodes remain
+an adapter, not literal native DOM, paint or browser accessibility acceptance.
+
+Fix: DOM attachment cleanup clears/deregisters its exact weak nodes only. The
+separately owned producer remains charged for its private admitted text/source
+loan, allowing another attachment after actual cleanup, including StrictMode
+setup-cleanup-setup. There is still only ONE active attachment per control. The
+producer's explicit release denies new use, clears ANY remaining actual nodes and
+its private strings, THEN releases the source loan. Failed clear stays charged
+and retryable; oldA cleanup never clearsB. The producing hook must explicitly
+release on replacement/teardown. Parent layout alone is not a raw-child ACK:
+release itself performs the exact DOM clear before its physical ACK.
+
+No extra control/payload/grant/cap/default change. The existing named32 control
+envelope covers the producer and bounded single attachment; string copies remain
+paid separately. No independent concurrent consumers borrow one attachment;
+those require their own original admitted preview controls.
+
+Restored two-file source/mounted/default Dock cohort10PASS757.3167ms. The strict
+root test also verifies A→B same-node preservation, null/unmount clear, explicit
+producer ownership after DOM detach, producer retirement, and refusal to revive
+old opaque props. All original default Dock behavior/oracles remain unchanged.
+This does not activate Main or prove its unfinished caller lifetime, Automatic
+reference input, native Canvas/frame disposal, or arbitrary React/JS heap closure.
