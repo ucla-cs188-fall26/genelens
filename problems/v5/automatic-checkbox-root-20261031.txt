@@ -1,0 +1,29 @@
+Automatic motif toggle / resize obstruction root verification
+
+After full203 all8504 default unit cases passed, screenshot review identified a
+separate candidate resize handle overlap. Additive LAST browser gate retains all
+original real JASPAR/Worker/source/canonical/text checks before measuring toggle.
+Studio A FAILED0PASS1FAIL12330.556ms: all15label glyphs measured, first A covered;
+checked/enabled13px checkbox native center hits original44px sticky Resize
+button. Exact rectangle/paint attribution captured BEFORE assertion. Archive
+audits/v5-automatic-checkbox-native-20261031-a.
+
+Source1a161d48 adds only .studio-app .automation-panel > .window-resize position:
+relative. Original handle stays in ordinary panel flow and scrolls with content;
+no JavaScript, scientific state, label, focus, source, z-index, width or other
+panel behavior changed. Normal production build PASS37.81s.
+
+Matching B BOTH layouts2PASS19486.771ms, zero unexpected/skipped/flaky. Original
+default-five/full1019 parsed-five/real Worker300windows/one inflation/current
+ready/scientific POST and error negatives remain intact. Actual checkbox stays
+checked/enabled, nativeHit=true with top INPUT; all15/15label glyphs unobscured.
+Original Resize remains relative in flow, its rectangle scrolls above viewport.
+Exact canonical state/events/revision unchanged by read-only inspection. Root
+parsed BOTH toggle receipts and personally viewed BOTH toggle screenshots.
+Archive audits/v5-automatic-checkbox-native-20261031-b.
+
+This proves the reproduced pointer obstruction cleared. Probe does not toggle
+motifs, resize a panel, establish all scroll positions/widths, AT or human task
+success. Full203 precedes only this one scoped CSS rule; its unit-only metadata
+intentionally says acceptanceEligible:false. No unnecessary full rerun or claim
+of complete V5 follows from this reversible CSS correction. Goal remains ACTIVE.
