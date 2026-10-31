@@ -33,17 +33,13 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
   });
   await page.goto('/');
   const viewport=page.viewportSize(),shortAtlas=level==='genome'&&viewport.width<=760&&viewport.height<=650;
-  if(shortAtlas&&layout!=='immersive'){
+  if(shortAtlas){
     // Short-screen atlas meaning lives in the deliberate Scene controls dialog,
     // checked below after the unchanged native chromosome inspection. Readiness
     // must observe the actual renderer/targets, not a deliberately retracted HUD.
     await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
     await expect(page.locator('button.atlas-chromosome-label')).toHaveCount(24);
     await expect(page.locator('.short-scene-hud').getByRole('button',{name:'Scene controls',exact:true})).toBeVisible();
-  }else if(shortAtlas){
-    await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
-    await expect(page.locator('button.atlas-chromosome-label')).toHaveCount(24);
-    await expect(page.getByRole('button',{name:'Workspace menu',exact:true})).toBeVisible();
   }else await expect(page.getByText(level==='genome'?/Reference chromosome atlas ·/:/Ctrl-click chromosome to explore/)).toBeVisible();
   return {work,errors};
 }
