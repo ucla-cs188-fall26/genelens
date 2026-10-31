@@ -1,0 +1,17 @@
+Whole-genome hover-wheel capacity repair — root verification, 2026-10-30
+Source: 99b6fce0 shallow navigation/display reservation; dd087f82 exact held-native compact BROWSE acknowledgement.
+Preserves configured capacity, existing scientific data, role/auth/source guards, retired old READ, Studio/Immersive composition, and original Canvas.
+
+Root source: 97 original navigation/display/lifecycle cases passed; later four actual adjacent publication/controller/metadata/transport files281PASS29048.4643ms; actual tests/current-native-browse-transport.test.js9PASS1239.3225ms. One earlier command named a nonexistent test; its281 count covers only four real files. Separate actual9 run supplies the new-path evidence.
+Production current dd087f82 build PASS27.30s; normal chunk-size warning remains.
+
+Native A (old product):0P2F17038.605ms, exact persistent capacity error both layouts before browse POST.
+Native B (shallow fixes only):0P2F60188.107ms; correct render but actual Syncing stall.
+Native C (dd087f82):0P2F58340.976ms; correct chr11 render/footer, one compact browse-v1 POST each,381-byte event/revision-only ACK, no capacity notices/pageerrors; positive Saved blocked by Collaboration reconnecting on synthetic workspace with no matching room. Subsequent final preservation assertions were NOT reached. C remains FAILED. Original save-status logic prioritizes pending work above reconnecting, independently distinguishing B from C.
+Evidence archive: audits/v5-large-history-zoom-native-20261030-{a,b,c}.
+Further corrected-room browser result pending. No claim of all V5, physical/GPU/heap, device/AT/human, real remote biology or universal resource error acceptance.
+
+Native D matching controlled room:0P2F54009.681ms, both fail INITIAL Saved before wheel; one owned-get room, no posts/ACKs/errors/capacity. Browser constructor-wrapper diagnostic F0P1F30730.878ms could not observe lifecycle because Playwright overrides constructor. Infrastructure E0P1F3094ms connection refused is not product evidence.
+Diagnostic G ONLY omits sync packet (presence kept), original initial/final Saved and all final preservation checks unchanged:1PASS11996.134ms, one GET, one actual original compact381-byte ACK, correct chr11, no errors/capacity. This isolates sync involvement; G is NOT acceptance of the original handshake and does not establish capacity mechanism. Original sync restored in isolated author. Further source/native completion pending.
+Full182 separately FAILED8232P1F/8233; receipt integration182-root-20261030.txt.
+
