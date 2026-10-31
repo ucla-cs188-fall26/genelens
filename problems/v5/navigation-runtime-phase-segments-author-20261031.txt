@@ -1,0 +1,25 @@
+Optional navigation runtime phase segments, 2026-10-31
+
+Reason: original phase I retained irrelevant diagnostics-dialog renders with
+operationId null, exhausting existing per-type runtime bounds. Its first cold/key
+prefix remains evidence; missing later records are not zero. No limit increase.
+
+Author-only correction in original navigation test: capture a handle to the SAME
+actual installed runtime collector after existing startWorkload. phaseOperation
+(null) sets that collector.enabled false and clears operationId during original
+status snapshots. phaseOperation(next) verifies exact same global identity,
+assigns the allowed operationId and re-enables even if previously disabled.
+Never recreate/reset the collector, counts, dropped rows or input listeners.
+Existing helper and product hooks unchanged; existing1000-per-type cap retained.
+
+Separate navigation-runtime-phase-segments attachment records actual performance
+.now gate-change times/timeOrigin, active start/end segments, disabled intervals
+and explicit scope. These are NOT private navigation intent timestamps. Late
+scheduled work may cross gates; operationId alone does not prove causation. Input
+capture/bubble listeners remain installed throughout, including excluded dialogs.
+Finally closes any active segment, stops original helper and disposes own handle.
+Original gestures, snapshots, workload and timing assertions unchanged.
+
+Source base6d2ff419, navigation author last-change23095e99. Syntax check PASS;
+NO browser/tests/build run. No urgent rerun is implied before source correction;
+existing first-key cascade evidence already supports bounded investigation.
