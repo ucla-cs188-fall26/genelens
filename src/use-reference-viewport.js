@@ -199,7 +199,7 @@ export function useReferenceViewport(options){
     }, 80);
     return retire;
   }, [
-    tilePlan?.key,presentationEpoch,storeEpoch,
+    tilePlan?.key,
     viewportInsideLoaded,
     state.genome,
     state.chrom,
@@ -210,6 +210,7 @@ export function useReferenceViewport(options){
     // Timing observes this existing acquisition. A measurement-only change must
     // never cancel/reacquire scientific data or manufacture a cache lookup.
     work?.id,scope,sourceKey,evidenceContextOwner,intent,prepareStreamPresentation,publishStreamReceipt,
+    presentationEpoch,storeEpoch,
   ]);
   return options.accessMode==='paired'?{scientific:referenceAccess,read:readAccess}:referenceAccess;
 }
