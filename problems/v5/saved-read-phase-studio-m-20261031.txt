@@ -1,0 +1,33 @@
+Studio saved-read phase diagnosis M, 2026-10-31
+
+Original native pending-VIEW journey with strengthened no-timeout assertion;
+actual isolated Vite5174/API3111, D3D11, unchanged20s saved-read deadline and
+120s case timeout. Source atlaunch d98adfec; later canvas-test/doc edits do not
+alter runtime. Evidence D:/BioLens-Verification-Archive/audits/
+v5-dev-saved-read-phase-studio-20261031-m/{report.json,driver.log,artifacts}.
+Terminal0PASS/1FAIL81722.352ms. Final Saved/canonical/uniquePOST gates passed,
+then the retained transient timeout explicitly failed the strengthened check.
+
+Actual event times, epoch milliseconds:
+1695631-prefixed full value1793471695631: initial socket GET starts;
+1793471698785: headers200;1793471701390: request finished;
+1793471715738: saved-refresh-unconfirmed timeout notice;
+1793471712133: original VIEW already committed;
+1793471716413: before-wheel resource snapshot;
+1793471718349: BROWSE request starts;
+1793471720734: later gap GET starts, finishes1793471721115.
+Thus timeout precedes chromosome wheel, ~20.107s after initial socket GET start.
+It is not established as a chromosome-navigation GET/network failure.
+
+The5s snapshots show aggregate waiting0 with actual ordinary evidence reads
+active; postcleanup counters cannot prove earlier queue state. Publication
+prepare/admission/body-processing phases are not directly exposed by HTTP.
+No source reason was invented from DOM; receipt explicitly says not exposed.
+
+Fresh isolated saved shard is2,519,737bytes: working sequence1800bases,
+one gene feature1593bytes,1800 conservation features1,247,420bytes. State and
+load event duplicate substantial original source bytes. Native byte comparison
+with2048-unit work slices can schedule over1000 timer tasks. Independent source
+producer counts/behavior are recorded separately; browser timer-clamp causal
+correction still needs matching real-browser verification, not just inference.
+No original timeout, work quantum, resource budget or source guard was changed.
