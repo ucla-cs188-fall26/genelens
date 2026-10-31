@@ -1,0 +1,30 @@
+Full206 original-default verification: PASS
+
+Frozen primary b6e11233 (includes production85a7b12b ready-publication dedupe).
+Original launcher, explicit workspace Python, node --test tests/*.test.js;
+no runtime override/filter/retry/deadline/concurrency/threshold changes. No
+concurrent browser/build/test campaign. Root inspected original result/TAP:
+8508PASS,0fail/cancel/skip/todo,118125.339ms,exit0,environmentRestoredtrue.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-sixth-integration-default-20261031-a.
+test.log SHA256B60604E645F017C35395EAFCD781F9FA101578F3E3AEDA3FAFB3D800BA03375C.
+
+Actual original store notifies ready before settling its acquisition. Viewport
+previously constructed an owned presentation in both onUpdate and await-ready,
+aborting/rebuilding the first genuine preparation. Actual constructor observer
+delegates unchanged constructor: RED2 versus1; now one preparation. Per-lease
+notification flag is set after publish returns, only while still current. New
+query/chromosome still constructs fresh roots; failed/partial fallback retained.
+Root original four-file cohort41PASS858.4152ms. Production build41.95s PASS.
+
+Matching uninstrumented native F:1PASS1FAIL27679.505ms. Studio cold92.6ms and
+all12 trusted inputs p9548ms pass. Immersive cold114.4ms exceeds100ms and stops
+before warm measurement. No pageerrors either. Archive
+audits/v5-navigation-ready-dedupe-native-20261031-f. This is NOT closure or a
+causal quantified speedup of prior D104.7ms/A-C56ms failures.
+
+Prior old-source diagnostic E:1PASS26142.045ms, cold47.8ms/inputp9548ms.
+Two exact loaded source scripts retained with valid sampled clock markers.
+Broader boundary CPU attribution is valid; exact post-bytes CPU attribution is
+unknown because exported sample lacks its absolute intent anchor. Do not infer
+a fix from diagnostic E or raise original performance thresholds. Full V5 ACTIVE.
