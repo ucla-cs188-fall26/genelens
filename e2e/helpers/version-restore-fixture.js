@@ -18,6 +18,8 @@ export async function createRestoreFixture(request){
  await post('view',{center:origin+48,span:96,sceneLevel:'sequence',strand:'+',dockOpen:false,camera:null});
  const target=await read(),targetRevision=target.revision;
  await post('load',{genome:'custom',chrom:'SIMULATED-restore-later',start:2000,sequence:'TTGG'.repeat(24),source:'SIMULATED',tracks:[]});
+ await post('removeFreeformAnnotation',{id:target.state.freeformAnnotations[0].id});
+ await post('analysis',{kind:'metabolic',input:{fixture:'SIMULATED later input'},result:{status:'SIMULATED later result',objective:1}});
  await post('annotation',{kind:'text',start:1,end:3,label:'Later note',color:'#e0b36b'});
  await post('view',{center:2048,span:96,sceneLevel:'sequence',strand:'-',dockOpen:false,camera:null});
  await post('bookmark',{label:'Keep this named version',revision:targetRevision});
@@ -33,7 +35,7 @@ export async function installRestoreResume(page,{user,work},layout){
 
 export async function openRestorePreview(page,revision){
  const slider=page.getByLabel('History revision',{exact:true});
- if(!await slider.isVisible())await invokeWorkspaceCommand(page,'Version history');
+ if(!await slider.isVisible())await invokeWorkspaceCommand(page,'History & replay');
  await expect(slider).toBeVisible();await slider.focus();await slider.press('Home');
  for(let index=0;index<revision;index++)await slider.press('ArrowRight');
  await expect(slider).toHaveValue(String(revision));
