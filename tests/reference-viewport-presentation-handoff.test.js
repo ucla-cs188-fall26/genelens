@@ -1,0 +1,73 @@
+import {prepareReferenceStreamRootReceiver} from '../src/reference-stream-presentation-receiver.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useReferenceViewport} from '../src/use-reference-viewport.js';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
+import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
+const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+const policy=Object.freeze({capacity:Object.freeze({readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi}),foregroundReserve:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi}),nativeReservation:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:2*Mi,rowSlots:8192,keySlots:4*Mi}),storeReservation:Object.freeze({...zero,retainedBytes:32*Mi,rowSlots:8192}),priorityByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'}),serverClassByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'})});
+async function fixture(run,options={}){
+ const original={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,hadAct:Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT'),act:globalThis.IS_REACT_ACT_ENVIRONMENT};
+ const governor=createEvidenceResourceGovernor({capacity:options.capacity??policy.capacity,foregroundReserve:options.foregroundReserve??policy.foregroundReserve}),ledgers=[],timers=new Map(),requests=[],streams=[],errors=[],loading=[],pending=[];let serial=0,root,props,blocker;
+ const makeResources=(actorId,sessionToken)=>{const ledger=createGovernedEvidenceResourceLedger({governor,actorId,sessionToken,isCurrent:()=>props?.actorId===actorId&&props?.sessionToken===sessionToken,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve});ledgers.push(ledger);return Object.freeze({...policy,ledger});};
+ const sessionToken={};props={actorId:'actor-A',sessionToken,isCurrent:()=>true,work:{id:'work'},state:{genome:'hg38',chrom:'chr1',start:200000,end:200004,sequence:'ACGT',browsingReference:true},view:{center:50000,span:100000},sceneLevel:'sequence',chromosomes:[{name:'chr1',size:1000000}],historyIndex:null,tileCache:{current:new Map()},evidenceContextOwner:'source-intent',setChromosomeAssembly(){},setChromosomes(){},setMetadataStatus(){},setStream:value=>streams.push(value),setLoadingTiles:value=>loading.push(value),fail:value=>errors.push(value)};
+ Object.assign(props,options.presentation??{});
+ props.resources=options.pending?options.pendingValue:makeResources(props.actorId,sessionToken);
+ if(options.block&&props.resources)blocker=props.resources.ledger.request({key:'owned-reader-blocker',subscriber:{},priority:'foreground',reservation:{...zero,readers:3}});
+ const flush=async()=>{await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});};
+ function Harness(){useReferenceViewport(props);return null;}
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
+ const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return {pending:job};};
+ const regionRequests=()=>requests.filter(request=>request.url.pathname==='/api/region');
+ try{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.setTimeout=(fn,delay,...args)=>{if(delay!==80)return original.setTimeout(fn,delay,...args);const id=++serial;timers.set(id,()=>fn(...args));return id;};globalThis.clearTimeout=id=>timers.delete(id)||original.clearTimeout(id);
+  globalThis.fetch=async(input,fetchOptions={})=>{const url=new URL(input,'http://fixture');if(url.pathname.endsWith('/chromosomes'))return new Response(JSON.stringify([{name:'chr1',size:1000000}]),{headers:{'content-type':'application/json'}});
+   assert.equal(url.pathname,'/api/region');assert.ok(fetchOptions.method===undefined||fetchOptions.method==='GET');const request={url,signal:fetchOptions.signal,cancels:0};requests.push(request);
+   const value=()=>{const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return {genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:'N'.repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'};};
+   if(!options.held)return new Response(JSON.stringify(value()),{headers:{'content-type':'application/json'}});
+   const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});request.body=body;request.respond=()=>{request.controller.enqueue(new TextEncoder().encode(JSON.stringify(value())));request.controller.close();request.closed=true;};return new Response(body,{headers:{'content-type':'application/json'}});
+  };
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
+  await run({get props(){return props;},get latest(){return streams.filter(Boolean).at(-1);},governor,requests:regionRequests,streams,errors,loading,timers,makeResources,render,flush,fire,blocker});
+ }finally{
+  try{if(root)await act(async()=>root.unmount());await options.cleanup?.();for(const request of regionRequests()){request.finishCancel?.();if(request.body&&!request.closed&&!request.cancelled){request.controller.close();request.closed=true;}}await act(async()=>{blocker?.release();blocker?.finish();await Promise.allSettled(pending);for(let i=0;i<100;i++)await Promise.resolve();});for(const ledger of ledgers)ledger.dispose();assert.deepEqual(governor.diagnostics().used,zero);governor.dispose();assert.equal(timers.size,0);}
+  finally{globalThis.fetch=original.fetch;globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;if(original.hadAct)globalThis.IS_REACT_ACT_ENVIRONMENT=original.act;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
+ }
+}
+
+
+test('original mounted viewport publishes opaque exact-root receipt and old Canvas physical hold survives actor retirement',async()=>{
+ let receiver,frame,raw;const receipts=[];
+ await fixture(async f=>{
+  await f.fire();await f.flush();assert.equal(receipts.length,1);const cell=receipts[0];
+  assert.equal(f.streams.some(value=>value?.sequenceStatus==='ready'),false,'ready DNA is not copied into legacy React state');
+  frame=receiver.captureFrame(cell,Symbol('actual outer Canvas'));receiver.commit(cell);raw=receiver.read(cell);
+  assert.equal(raw.sequence,'N'.repeat(100000));assert.deepEqual(f.errors,[]);
+  await f.render({actorId:'actor-B',sessionToken:{},resources:null});await f.flush();
+  assert.equal(receiver.read(cell),null);assert.equal(raw.sequence.length,100000);
+  receiver.close();receiver.acknowledgeAppUnmount();assert.ok(f.governor.diagnostics().used.retainedBytes>0,'independent raw Canvas remains held after App cleanup');
+  raw=null;frame.release();frame=null;
+ },{presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){raw=null;frame?.release();receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+test('original mounted viewport abandons genuine constructor root after rejected intake without legacy ready fallback',async()=>{
+ let held;
+ await fixture(async f=>{
+  await f.fire();await f.flush();assert.ok(held);assert.equal(held.value,null);
+  assert.deepEqual(f.errors,['intake declined']);assert.equal(f.streams.some(value=>value?.sequenceStatus==='ready'),false);
+  assert.equal(f.governor.diagnostics().used.retainedBytes,32*Mi,'unused constructor source and metadata released, original cache remains');
+ },{presentation:{prepareStreamPresentation:async root=>{held=root;throw Error('intake declined');},publishStreamReceipt:cell=>{if(cell)assert.fail('rejected intake cannot publish');}}});
+});
+
+test('original mounted viewport retains obsolete constructor source until delayed intake returns then abandons it',async()=>{
+ let held,resume;const gate=new Promise(resolve=>resume=resolve);
+ await fixture(async f=>{
+  await f.fire();await f.flush();assert.ok(held?.value);
+  await f.render({actorId:'actor-B',sessionToken:{},resources:null});await f.flush();
+  assert.equal(held.value,null);assert.ok(f.governor.diagnostics().used.retainedBytes>0,'old physical root survives permission retirement while callback is pending');
+  await act(async()=>resume());await f.flush();assert.deepEqual(f.errors,[]);
+  assert.deepEqual(f.governor.diagnostics().used,zero,'callback rejection clears exact obsolete source before physical refund');
+ },{presentation:{prepareStreamPresentation:async(root,options)=>{held=root;await gate;return prepareReferenceStreamRootReceiver(root,options);},publishStreamReceipt:cell=>{if(cell)assert.fail('obsolete root cannot publish');}},cleanup(){resume();}});
+});

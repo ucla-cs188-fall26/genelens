@@ -1,0 +1,85 @@
+Inactive P Stage A on current primary — 2026-10-30
+
+Tree: D:/BioLens-Verification-Archive/worktrees/v5-p-stage-a-current-20261030
+Base:26b35cd3. New aggregate contains reviewed source deltas, not an old branch
+merge. Primary and the protected three helper files were never changed.
+
+Exactly nine runtime paths, plus the narrow queue.discard function/export:
+ shared/reference-sequence-store.js
+ shared/reference-store-resources.js
+ shared/reference-viewport-region.js
+ shared/reference-stream-presentation.js
+ src/reference-stream-presentation-receiver.js
+ src/use-reference-viewport.js
+ src/reference-stream-open-control.js
+ src/use-reference-stream-open-control.js
+ src/ReferenceStreamNote.jsx
+
+Logical donor order:76171f59?78cff199?5241b969?29e3f38f?e1bf4b59?c3a0b04a
+?6d3d410b?selected ac286680 source?selected8c9a1aba source?be459e56.
+The cbf4b8ce prerequisite is ONLY its two-line queue.discard delta. Main/Scene,
+Frame/Canvas hooks, actual consumer callsites, native body/resume dependencies
+and old candidate pin edits are excluded. The receiver test is the pure seven-case
+6d3 source, not ac's tests importing unmerged Canvas runtime. No existing test was
+removed, skipped, weakened or repinned. Current App and Scene are byte-identical:
+ App f07ae3d01701d89a1ea7b2018d7691708fe4d86b
+ Scene fba414f84dd0e1bfc5f887afd10a12f584fed63d
+Restore, zoom/compact/exact-byte sync, drawer, pure DNA, copy and availability
+changes remain current through this base. No old file replacement occurred.
+
+Default behavior
+Primary passes no opt-in prepareStreamPresentation/publishStreamReceipt pair.
+The original ready/loading/error/optional viewport publication remains its
+legacy path. The original region expression is shared, not rewritten. New typed
+constructors and child controls are available to opt-in callers and tests only;
+no primary UI control or scene source path is activated. Standard resource caps,
+foreground reserve, network/provider classes and upstream policies are unchanged.
+The source pool now supports physical loans without revocation/refund before
+actual release; named controls are prepaid within its original explicit policy.
+Private actual consumer purpose controls opt-in metadata priority. A visible
+source uses its reserve; a halo cannot promote via caller hints; proactive child
+work stays ordinary. This does not close deliberate-action promotion or p95 gates.
+
+Composition checks and evidence
+The first selective-copy script omitted close from the queue export while adding
+discard. The six-file run caught that mistake:10PASS13FAIL544.6215ms. Only the
+integration typo was corrected; all oracles remained. Final queue diff is exactly
+the original discard function and added property, with close still exported.
+
+Six new pure source files:23PASS429.9884ms,0fail/skip/cancel/todo.
+- reference-presentation-backing.test.js
+- reference-stream-presentation.test.js
+- reference-stream-presentation-receiver.test.js (pure6d3 version)
+- reference-viewport-presentation-handoff.test.js
+- reference-stream-open-control.test.js
+- reference-presentation-priority.test.js
+
+Thirteen ORIGINAL default/compatibility files:84PASS5390.0984ms,0fail/skip/cancel:
+- v5-reference-sequence-store.test.js
+- reference-store-governed-deliveries.test.js
+- reference-store-native-body-composition.test.js
+- reference-store-cause-diagnostic.test.js
+- reference-viewport-hook.test.js
+- reference-viewport-governed-hook.test.js
+- reference-viewport-selected-boot.test.js
+- clearable-direct-state-queue.test.js
+- clearable-direct-state-mounted.test.js
+- app-runtime-resource-wiring.test.js
+- auth-app-handlers.test.js
+- genomic-context-source-status.test.js
+- canvas-bridge-lifecycle-mounted.test.js
+
+These are source, scheduler, original-hook and controlled React host proofs, not
+native UI, GPU, literal JS heap size, performance or complete release acceptance.
+Primary full190 passed8316 on54fa. Full191's sole startup failure remains failed;
+this aggregate makes no causal attribution or retrospective full-suite PASS.
+
+Next boundary
+Review and integrate this inactive aggregate onto the actual current root using
+Git deltas. Verify default suite there. Actual consumer activation remains a
+separate selective composition: current App callback and opaque P state, Frame
+source prehold before retaining an element, separately admitted Canvas instances,
+actual child cleanup and unchanged current UI. Keep remaining EditDock/Automatic/
+evidence source edges explicit. Preserve original cache, priority, subscriber and
+source/fault journeys and all26/18 acceptance; arbitrary whole-VM proof is not a
+new user requirement. Changed-large-body/reconnect liveness remains separately open.

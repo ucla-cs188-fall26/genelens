@@ -1,0 +1,80 @@
+Selective P integration map — 2026-10-30
+
+Working donor tree:
+D:/BioLens-Verification-Archive/worktrees/v5-reference-viewport-handoff-20261030
+Tested/frozen source:8c9a1aba, parentac286680?6d3d410b?c3a0b04a.
+Older baseb6fb3636 ALREADY contains76171f59/78cff199 equivalents. Localcopies
+84275c28/1b719cca/05ac6e70 duplicate5241b969/29e3f38f/e1bf4b59; do notapplyboth.
+Priority source is frozen in the commit containing this map; its meaningful
+old-adapter RED and corrected 64-case cohort are recorded in the priority receipt.
+
+Target a NEW isolated composition on current primary, initially54fa4b65 or its
+verified successor (current root26b35cd3). Never mergewholeb6 tree orcheckoutits App/Scene overprimary.
+Preserve zoom99/current-nativecompact4fd/exactbytes2b44, Restorecallback+savedview/
+form defaults, actualdrawer andpureDNA/staticimport changes, scientific controls
+andallcurrentUI. Primaryclassiccalls staylegacy untilanexplicitreviewedcutover.
+
+Prerequisite source order
+76171f59?78cff199?5241b969?29e3f38f?e1bf4b59?c3a0b04a?6d3d410b?ac286680
+?8c9a1aba?this private-purpose priority donor.
+Thisis an ORDER MAP, notpermissiontocherryallthesecommits wholeonto primary.
+
+Stage A: coherent inactive constructor/receiver integration
+Take reviewed selected-path patches only for these runtime files:
+ shared/reference-sequence-store.js
+ shared/reference-store-resources.js
+ shared/reference-viewport-region.js
+ shared/reference-stream-presentation.js
+ src/reference-stream-presentation-receiver.js
+ src/use-reference-viewport.js
+ src/reference-stream-open-control.js
+ src/use-reference-stream-open-control.js
+ src/ReferenceStreamNote.jsx
+Plus the narrow src/clearable-direct-state-queue.js discard delta fromcbf4b8ce.
+On54fa thisdelta is exactlyonefunction+oneexportproperty. Do NOT importthewhole
+cbf4b8ce Main/Scene sourcepacket. Existingprimarydefaultqueue behavior unchanged.
+
+Verified comparison: b6?54fa hasNOother use-reference-viewport change. The two
+sharedreferencecore differences areabsenceofthe staged761/78 primitives. Verify
+againagainstactualtargetHEAD beforeapplying; resolveanylaterchanges byscope.
+The helpers do notreceive producer callbacks in primary, soactualviewport still
+uses originallegacypublication. Originalregionexpression was extractedonce,
+notreimplemented. Newfunctions areavailable for isolated opt-in tests only.
+
+Stage A tests mustmatch that runtime boundary
+Include constructorbacking/stream tests, originalviewportlegacy/governed tests,
+opt-inviewporthandoff, priority tests, andNote/control tests. Use the 6d3 version
+ofreference-stream-presentation-receiver.test.js as the pure receiver base.
+Do NOT copy ac's toplevelnativeCanvashook import/partialbundle/tworoot tests into
+primarywithouttheir stillunmerged runtime dependencies. Keepthose tests in the
+isolatedactivationpacket instead; no existingtest isdeleted/skipped/weakened.
+No originalApp/Scene hashpin changes belong in Stage A. Runtheoriginal default
+suite andsourceguards afterthat isolatedcomposition beforeeveninactivemerge.
+
+Stage B: actual P consumer cutover, later and selective
+Port only reviewed MainPstate/callback lines ontoCURRENT App; preserveallother
+Apphandlers, Restore/defaultview logic, zoom/source work anduserclassiclayout.
+Port Frame/Canvas changes with their actual stillunmerged body/resume receiver,
+quiescence, exactqueue-witness prerequisites. Re-review currentCanvas/GenomeScene
+JSX beforepinning. ac's currentApp/Scene hashes onlydescribeitsoldcandidate.
+A whole-filehash fromthatcandidate isnotpermissiontooverwritecurrentproduction.
+
+Shortest actual end-to-end acceptance boundary
+A verifiedviewport P query?genuineconstructorroot?opaque Appreceipt?FramePprehold
+beforeelementretention?independentlyadmitted uniqueCanvas, withstableoriginal
+Canvas undercontainedpan/zoom andindependenttrackarrival. Testsource/actor/gen
+retirement, nevermountedfutureB, graphicsreopen, old/newCanvas actualcleanup and
+ordinarycapacitypressure withreservedvisiblemetadata. Preserve100kb cache0GET,
+otherSubscriber survival andno unrelatedtrackPromise dependency. ThoseareLOAD
+useracceptance, notproofeveryJSheapbyte. WholeScene/App cannotenablewhileknown
+rawEditDock/Auto/evidence graphs wouldextendunpaid, but eachsharedorigin mayuse
+one genuinelyheldparent/refcount ratherthan85unrelatedgrantmechanisms.
+
+Still required afterStage A
+- Finalize/test private-purposemetadata priority beforePvisiblegating.
+- ChildOpenhook retry/native/currentfailure acceptance beyond4source/host cases.
+- EditDockstream/excerpt, Automaticinput/cache/selected andevidence actualorigin
+  publication/cleanup. TheNote/Openedge doesnotclose these.
+- Account/source-safe oldAppcleanup withboundednormalnavigation, noforeverhold.
+- Original26families/18mode/control matrix, realperformancetraces, physicaldevice,
+  AT/humans, andcurrentcommon-source nativejourneys. No arbitraryheapgate added.

@@ -1,0 +1,103 @@
+Accepted loading contracts and ownership mechanisms — 2026-10-30
+
+Authority: specs/v5/biolens-experience-spec-v5.txt and the original S01–S26
+menu audit. The user's classic Studio/Immersive direction supersedes the old
+AC01 minimal composition only. AC02–25, all 18 modes, science, source, roles,
+loading, device, accessibility and human acceptance remain in scope.
+This isolated candidate changes neither primary nor the acceptance thresholds.
+
+What the accepted specification requires
+
+LOAD02: P0 interaction and P1 visible DNA take priority over optional work.
+LOAD04: bounded network, decoding and rendering budgets; reserved visible
+capacity; obsolete-publication suppression; duplicate coalescing; and releasing
+one subscriber must not remove a result another subscriber still needs.
+LOAD05: source/version-aware caching, separate working DNA and draft material,
+and no account-sensitive data crossing account caches.
+LOAD06: bounded directional prefetch after settling, canceled on reverse
+navigation, a new locus, memory pressure or higher-priority demand.
+LOAD07: independent publication, no unrelated track dependency for ready DNA,
+stable scene groups without whole-Canvas remounts, and sensible LOD/work batches.
+LOAD12: verified source, assembly, chromosome, bounds, length, IUPAC, provenance
+and gap-free coverage; synchronous covered lookup; immutable chunks in a
+byte-budgeted LRU; and a release operation.
+LOAD13: shared subscriber cancellation and upstream timeouts are separate bounds.
+LOAD15: contained views within compatible cached 100 kb DNA need no new visible GET.
+LOAD17: worker priority is separate from network priority; latest compatible
+work, cooperative cancellation, and no restart for layout or unchanged cache hits.
+
+MENU13 requires the actual control/mode inventory. MENU14 requires ownership and
+scope to remain correct when roles or context change while a command is open.
+TOOL02 keeps inspection, relinking and applying separate. OWNER01 specifically
+covers tool-draft account privacy; this reference action does not close that gate.
+AC16–18 cover priority, caching and independent failures. The mandatory fixtures
+remain: 20 background jobs then visible DNA gets the next eligible provider slot;
+a compatible 100 kb hit produces zero new visible GETs; ten-locus traversal
+preserves a second subscriber; and wrong-source, short, gap and genuine-N cases.
+The 50/100/150 ms starting budgets still require segmented traces. Unit-suite
+elapsed time is not performance evidence.
+
+What is an engineering mechanism rather than an extra user requirement
+
+“All 85” inventories raw Scene props whose lifetime WE extended by retaining
+old Scene elements. It does not require proof of every JS, React, DOM or GPU
+heap byte. Private WeakMaps, clearable cells, consumer identities, source loans
+and separate App/Canvas acknowledgements are implementation choices that protect
+bounded payloads and other subscribers. A faithful alternative may share one
+parent loan with reference counts when it is the same physical payload.
+Data-free flags, numbers, static code and enums do not each need a biological
+certificate. New raw callback/payload retention needs a concrete origin and
+cleanup boundary; arbitrary whole-function heap analysis cannot replace user
+feature completion. The named 128/64 metadata envelopes are conservative control
+prices, not heap measurements. Global/ref/React bootstrap accounting remains
+separately qualified. The finite-map R01 ownership row is not bibliography R01,
+which documents the original composition; those labels must not be conflated.
+
+Finite implementation boundaries
+
+1. Current child edge: the original stream note and Open action. Child props hold
+an opaque control, not raw P or a Main callback. Exact P headers are read at click;
+one in-flight borrow stays funded until its argument/callback aliases clear.
+A retired A child cannot route to B. Original loadRegion still performs server,
+authorization and input checks. Current errors use the existing failure channel;
+stale auth/generation completions cannot update the successor UI. The React host
+proof is not native DOM, keyboard, visual or real HTTP execution evidence.
+EditDock.stream/excerpt, Automatic.reference/input caches and evidence merges
+remain known separate consumers. This one action does not close all App aliases.
+
+2. Visible P priority before enabling it. The existing metadata adapter hardcodes
+“evidence.” Once actual DNA publication waits for that metadata, ordinary
+background work could block it despite a free foreground reserve. Derive its
+priority from the PRIVATE original consumer.query.purpose and the existing finite
+purpose mapping, never a caller priority DTO. Keep proactive child work below
+visible DNA; deliberate promotion follows LOAD03. Fill ordinary capacity while
+leaving the reserve free, then prove actual visible P publishes while unrelated
+background remains waiting. This prevents an isolated-candidate regression; it
+is not an attribution of a shipped primary bug. No cap increase or source promotion.
+
+3. Joint Automatic publication. Connect a genuine owned Worker receipt to the
+original publisher generation and clearable queue, then original mapped layers
+and the selected-pair gate. Frozen source factories are prerequisites, not proof
+that primary consumes them.
+
+4. Retire old App P only after remaining child aliases are cleared or opaque and
+retired. Conservatively retaining it through App teardown fails closed but is not
+a faithful solution for unlimited pan/zoom. Scope real payloads rather than the
+whole React heap. Canvas quiescence remains independent. Preserve all visible
+Automatic, evidence and working-DNA features.
+
+Remaining original goal and evidence qualifications
+
+Do not repeat already qualified genome-to-chromosome J, S10 rename/tombstone or
+S19 local model cancellation as missing work. S24 Restore K adds six actual pose
+and form cases in both layouts; its role, conflict and other Restore receipts
+remain separately scoped. Remaining original family/control states and the 18
+modes' input, result, export, apply, role, source and scientific cells still need
+current ledger coverage. Module-level blanket passes are insufficient. Remote
+provider/AlphaFold cancellation, physical Mac input, AT and moderated humans
+remain distinct acceptance work; workload timing is separate from source hooks.
+
+Primary full186 passed 8,272. Full187's reviewed pin failure, full188's startup
+failure, and observed full189's primer watchdog failure remain failed runs.
+Isolated passes do not explain their causes. This candidate makes no current
+whole-release, whole-resource, performance or whole-V5 completion claim.
