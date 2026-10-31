@@ -179,7 +179,7 @@
 .highlight-status-tray .highlight-status-actions { display:flex; flex-wrap:nowrap; gap:4px; flex:0 0 auto; }
 .highlight-status-tray .highlight-status-actions button { flex:1 1 0; min-width:44px; min-height:44px; margin:0; white-space:normal; overflow-wrap:anywhere; }
 .scene:focus-visible{outline:3px solid #75d2b3;outline-offset:-3px}
-.viewer-keyboard-hint{display:none;position:absolute;z-index:12;left:12px;right:12px;bottom:12px;width:fit-content;max-width:calc(100% - 24px);margin:0;padding:6px 9px;border:1px solid #75d2b3;border-radius:6px;background:#11221d;color:#f1fff9;font-size:12px;line-height:1.4;pointer-events:none}
+.viewer-keyboard-hint{transition-property:none;display:none;position:absolute;z-index:12;left:12px;right:12px;bottom:12px;width:fit-content;max-width:calc(100% - 24px);margin:0;padding:6px 9px;border:1px solid #75d2b3;border-radius:6px;background:#11221d;color:#f1fff9;font-size:12px;line-height:1.4;pointer-events:none}
 .viewer-keyboard-hint button{pointer-events:auto}
 .scene:focus-within:not(:has(:is(button,a[href],summary):focus:not(.viewer-keyboard-hint *)))>.viewer-keyboard-hint,.viewer-keyboard-hint:focus-within{display:block}
 .scene:has(input:focus,textarea:focus,select:focus,[contenteditable]:not([contenteditable="false"]):focus)>.viewer-keyboard-hint{display:none}
