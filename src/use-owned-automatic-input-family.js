@@ -16,6 +16,6 @@ export function useOwnedAutomaticInputFamily({scope,workspaceId,owner,enabled=tr
     });
     return()=>{stopped=true;controller.abort();const held=family;family=null;held?.release();};
   },[scope,workspaceId,owner,enabled]);
-  const exact=enabled&&prepared?.scope===scope&&prepared.workspaceId===workspaceId&&prepared.owner===owner;
+  const exact=enabled&&prepared!==null&&prepared.scope===scope&&prepared.workspaceId===workspaceId&&prepared.owner===owner;
   return exact?prepared:{scope,workspaceId,owner,family:null,error:null};
 }
