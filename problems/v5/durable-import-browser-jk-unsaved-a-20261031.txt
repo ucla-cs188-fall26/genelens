@@ -1,0 +1,42 @@
+Durable project import browser verification, 2026-10-31
+
+Runtime783fe5a5 / production buildAA36.58s; project source062a80ba.
+Original physical archive author2004506c; unsafe authord22a87a1.
+NativeGPU, original one-worker/deadlines; no provider/job mock or POST retry.
+
+J historical0PASS2FAIL93826.407ms: newly added diagnostic called Response.json
+after actual document navigation, when Chrome had discarded its CDP body.
+No browser pageerrors. Author corrected only that extra observation to original
+201/header/requestnonce +newdocument +canonical API/native adoption witnesses.
+No runtime delay, intercepted POST or source/data assertion was substituted.
+
+K actual original physical archive2PASS324600.911ms,0skip/unexpected/flaky.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-production-large-archive-roundtrip-20261031-k
+Both layouts: first file10070870bytes; exact bytes reimported; second physical
+file10213172bytes. All original <=32MB/>5MB, coherent3 checksum,2x3000residue
+maps and full structure supplements, canonical DNA/source, public VCF23770
+raw calls/text/dosages,0optimizerPOST/errors assertions reached.
+Four genuine handoffs:201/receipt header1/requestnonce, distinct finite
+timeOrigin, old document sentinel absent, navigation type reload, pageshow
+persisted=false. Original target/source owner and consumed session descriptor
+establish fresh qualified native acceptance, not metadata body authority.
+Workflow diagnostics dropped2 records EACH layout; no complete phase-history
+claim. Pageerror/errorDropped/pending resource/header observations all0.
+No success PNGs emitted by K; no visual inspection of a nonexistent PNG claimed.
+
+Unsafe A actual Main2PASS10184.102ms,0skip/unexpected/flaky.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-production-import-unsaved-draft-20261031-a
+Genuine270018character raw tool draft exceeds original256KB durable field limit.
+Each layout: imported project saved once, modal completed, truthful saved but
+unopened notice, exact raw retained; original document timeOrigin+Canvas and
+canonical original workspace unchanged; one new durable workspace, one import
+POST/nonce,0jobs/errors, bounded observeroverflowfalse. Root personally viewed
+Studio PNG; UI reviewer viewed both. Toast covers part of upper panel row;
+this is not a whole-layout visibility/accessibility certificate.
+
+Scope: PROJECT import workflow safe/unsafe branches. Original manual saved
+workspace choice has a separate proven large-body coexistence failure; an
+always-reload proposal was withheld because original small failure/retry must
+retain its Canvas. Conditional source handoff is under implementation. Other
+full ACK/track imports, normal navigation timing, final full suite and physical
+Mac/human acceptance are not certified by these browser passes.
