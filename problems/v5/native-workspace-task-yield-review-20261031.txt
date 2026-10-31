@@ -1,0 +1,35 @@
+Native workspace cooperative task continuation, 2026-10-31
+
+Root M diagnosed a real initial socket-sync observation timeout before wheel:
+GET start1695631, headers1698785, network finished1701390, notice1715738.
+That20.107s is not attributed to the later chromosome browse. Aggregate resource
+snapshot did not show waiting; no capacity or deadline correction is justified.
+
+The original native identical-byte loop awaits owner.schedule for each2048bytes.
+Its default was recursive setTimeout0. Actual producer source test with1800
+conservation-like rows serialized2,457,109bytes:15initial construction yields,
+1199identical-byte yields, exactly floor((bytes-1)/2048). Explicit injected
+Promise-resolving scheduler was used ONLY to count original slices, not to claim
+browser responsiveness or fabricate an elapsed-time estimate.
+
+New default-task regression initially failed: available native scheduler.yield
+was never called; original timers were used. RED1PASS1FAIL18470.9016ms; the
+default case took18087.6092ms on this Windows source run. This unexpectedly long
+functional cohort may overlap root's independent browser workload; it is NOT
+an isolated speed benchmark or proof of the browser M cause.
+
+Donor07fa3e07 changes only default native workspace scheduling. Prefer actual
+platform scheduler.yield; otherwise browser MessageChannel posts null and closes
+both ports/clears listeners before settlement or error; unsupported/Node retains
+original zero-delay task timer. No microtask substitute, new global callback
+queue, larger slice, deadline/cap change, source certificate or POST retry.
+Existing explicitly injected schedules and all2048-slice guards remain intact.
+Each awaited fallback task captures only its own channel/data-free resolver,
+not a workspace. No new blanket native-body/heap funding claim follows.
+
+New checks execute original full/identical native producer, exact slice count,
+actual MessageChannel task boundary (not only Promise microtask), both-port
+cleanup on normal/post/message error, and original Node timer fallback. Original
+native cancellation/retirement/physical cleanup/controller tests unchanged.
+Final three-file source cohort37PASS386.9047ms. Root owns matching browser
+phase/error/deadline verification; M remains a failed original observation.
