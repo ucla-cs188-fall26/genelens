@@ -384,3 +384,8 @@ test('actual auth retirement during current-display header-census yield clears s
   await assert.rejects(pending,{name:'AbortError'});assert.equal(observed,1,'retired at the actual current-state header yield');assert.ok(retainedDuringRetirement>0);assert.equal(f.loadRef.current,0);assert.equal(requests,0);assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{globalThis.fetch=originalFetch;await pending?.then(root=>root.release(),()=>{});}
 },{stateHeaderKeys:5001}));
+for(const kind of ['frame','browse'])test(`genuine ${kind} navigation announces only its own admitted activation generation`,()=>fixture(async f=>{
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{createRecordedAppDisplayReceiver}=await import('../src/recorded-app-display-receiver.js'),receiver=createRecordedAppDisplayReceiver({isCurrent:()=>true}),n=await navigation(f);let allow,first=true,pending;const announced=[];
+ n.input.acquireRecordedDisplay=async(...args)=>{const receipt=await receiver.acquireRecordedDisplay(...args);if(first){first=false;await new Promise(done=>allow=done);}return receipt;};const controller=createWorkspaceNavigation(n.input),onActivated=generation=>{assert.equal(generation,f.loadRef.current);announced.push(generation);};
+ try{pending=kind==='frame'?controller.frameWorkingDNA({center:10,span:72},{onActivated}):controller.navigate({genome:'hg38',chrom:'chr2',start:10,end:20},{preserveSelection:true,onActivated});while(!allow)await new Promise(done=>setImmediate(done));assert.equal(f.loadRef.current,0);assert.deepEqual(announced,[]);allow();await pending;assert.deepEqual(announced,[1]);}finally{allow?.();await pending;receiver.retire();}
+}));

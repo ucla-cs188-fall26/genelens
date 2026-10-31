@@ -563,7 +563,14 @@ export default function SceneInteraction({ state, view, controls, interactionMod
           event.biolensChromosomeZoom=true;event.preventDefault();
           if(intent.factor<1&&!highlight.navigationPending&&data.onHighlightNavigate){
             highlight.navigationRequested=true;highlight.navigationPending=true;highlight.navigationError=null;
-            try{const request=data.onHighlightNavigate({context:highlight.context,anchor:highlight.anchor});highlight.generation=highlightOwner().generation;
+            try{let activated=false;const onActivated=generation=>{
+              if(activated||!Number.isSafeInteger(generation)||(gesture.current!==highlight&&pendingHighlight.current!==highlight))return;
+              const owner=highlightOwner();if(owner.generation!==generation)return;
+              const prior=highlight.generation;highlight.generation=generation;
+              if(highlightOwnerStatus(highlight,owner).status==='invalid'){highlight.generation=prior;return;}
+              activated=true;
+            };
+              const request=data.onHighlightNavigate({context:highlight.context,anchor:highlight.anchor,onActivated});
               highlight.navigationTimer=setTimeout(()=>{if((gesture.current===highlight||pendingHighlight.current===highlight)&&highlightOwnerStatus(highlight,highlightOwner()).status!=='invalid'){highlight.navigationUnconfirmed=true;updateHighlight.current();}},HIGHLIGHT_NAVIGATION_CONFIRMATION_MS);
               Promise.resolve(request).then(()=>{clearTimeout(highlight.navigationTimer);highlight.navigationPending=false;updateHighlight.current();},error=>{clearTimeout(highlight.navigationTimer);highlight.navigationPending=false;highlight.navigationError=error.message;updateHighlight.current();});
             }catch(error){highlight.navigationPending=false;highlight.navigationError=error.message;updateHighlight.current();}

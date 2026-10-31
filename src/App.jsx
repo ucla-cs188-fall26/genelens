@@ -1597,12 +1597,12 @@ export default function App() {
                           }}
                           readHighlightOwner={()=>{const current=workRef.current,actor=statusIdentity.current?.userId,preview=navigationPreviewRef.current;return {workspaceId:current?.id,userId:actor,isLive:committedDraftAcceptance.current?.historyIndex===null,canEdit:authIdentity.current.phase==='verified'&&!!actor&&!!current&&(current.owner===actor||current.roles?.[actor]!=='viewer'),state:current?.state,revision:current?.revision,events:current?.events,generation:loadGeneration.current,interactionLifetime:committedSceneCardLifetime.current,navigation:preview?.workspaceId===current?.id?browsingState(preview.state):null};}}
                           onCommitHighlight={target=>{let payload;try{payload=prepareBroadHighlight(target,workRef.current?.state,workRef.current?.id,{color:target.color||color,strand:target.strand||activeStrand});}catch(error){error.highlightNotSubmitted=true;throw error;}return action('annotation',payload);}}
-                          onHighlightNavigate={({context,anchor})=>{
+                          onHighlightNavigate={({context,anchor,onActivated})=>{
                             if(workRef.current?.id!==context.workspaceId||statusIdentity.current?.userId!==user?.id||committedDraftAcceptance.current?.historyIndex!==null)throw Error('The highlight owner changed.');
                             const span=Math.max(12,Math.min(context.size,100000));
-                            if(context.domain==='project')return frameWorkingDNA({center:context.start+anchor,span,sceneLevel:'sequence',camera:null},{restoreTarget:false});
+                            if(context.domain==='project')return frameWorkingDNA({center:context.start+anchor,span,sceneLevel:'sequence',camera:null},{restoreTarget:false,onActivated});
                             const start=Math.max(0,Math.min(context.size-span,Math.floor(anchor-span/2)));
-                            return navigate({genome:context.genome,chrom:context.chrom,start,end:start+span},{preserveSelection:true});
+                            return navigate({genome:context.genome,chrom:context.chrom,start,end:start+span},{preserveSelection:true,onActivated});
                           }}
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}
