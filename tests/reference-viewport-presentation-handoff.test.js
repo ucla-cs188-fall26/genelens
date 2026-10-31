@@ -16,14 +16,15 @@ import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.
 // Test-only observation of the actual original constructor return. No injected
 // store/provider and no production hook option: the executed hook is otherwise
 // the original module, including its real governed store and provider.
-const observedStores=[];
+const observedStores=[];let observedReadyPreparations=0;
 let observedSource=readFileSync(new URL('../src/use-reference-viewport.js',import.meta.url),'utf8');
 observedSource=observedSource.replace('createReferenceSequenceStore,scopeReferenceSequenceCoverage','createReferenceSequenceStore as originalCreateReferenceSequenceStore,scopeReferenceSequenceCoverage');
+observedSource=observedSource.replace("import {prepareReferenceStreamPresentation}","import {prepareReferenceStreamPresentation as originalPrepareReferenceStreamPresentation}");
 observedSource=observedSource.replace("from 'react'",`from '${import.meta.resolve('react')}'`);
 observedSource=observedSource.replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/use-reference-viewport.js',import.meta.url)).href}'`);
-observedSource+='\nexport function installStoreObserver(observer){ globalStoreObserver=observer; }\nlet globalStoreObserver;function createReferenceSequenceStore(options){const store=originalCreateReferenceSequenceStore(options);globalStoreObserver?.(store);return store;}';
+observedSource+='\nexport function installPreparationObserver(observer){globalPreparationObserver=observer;}let globalPreparationObserver;function prepareReferenceStreamPresentation(coverage,options){globalPreparationObserver?.(coverage.status);return originalPrepareReferenceStreamPresentation(coverage,options); }\nexport function installStoreObserver(observer){ globalStoreObserver=observer; }\nlet globalStoreObserver;function createReferenceSequenceStore(options){const store=originalCreateReferenceSequenceStore(options);globalStoreObserver?.(store);return store;}';
 const observedHook=await import('data:text/javascript;base64,'+Buffer.from(observedSource).toString('base64'));
-observedHook.installStoreObserver(store=>observedStores.push(store));
+observedHook.installStoreObserver(store=>observedStores.push(store));observedHook.installPreparationObserver(status=>{if(status==="ready")observedReadyPreparations++;});
 const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const policy=Object.freeze({capacity:Object.freeze({readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi}),foregroundReserve:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi}),nativeReservation:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:2*Mi,rowSlots:8192,keySlots:4*Mi}),storeReservation:Object.freeze({...zero,retainedBytes:32*Mi,rowSlots:8192}),priorityByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'}),serverClassByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'})});
 async function fixture(run,options={}){
@@ -278,4 +279,20 @@ test('actual Main metadata debit stays bounded across ten source loci after old 
    assert.equal(oldHeader.genome,undefined,'retained old header has severed its owned field cell before refund');
   }
  },{mainPublication:true});
+});
+
+
+test('one actual cold ready delivery constructs one owned presentation before Main publication',async()=>{
+ const before=observedReadyPreparations;
+ await fixture(async f=>{await f.fire();await f.flush();assert.equal(observedReadyPreparations-before,1,'store onUpdate and ready promise must not cancel/reconstruct the same ready publication');assert.ok(f.publication.source.receiver.readRoot(f.publication.source.cell));assert.deepEqual(f.errors,[]);},{observeStore:true,mainPublication:true});
+});
+
+
+test('ready notification dedupe is local to each real query and chromosome source',async()=>{
+ const before=observedReadyPreparations;
+ await fixture(async f=>{
+  await f.fire();await f.flush();assert.equal(observedReadyPreparations-before,1);const first=f.publication.source;
+  await f.render({view:{center:350000,span:100000}});await f.fire();await f.flush();assert.equal(observedReadyPreparations-before,2);assert.notEqual(f.publication.source,first);assert.equal(f.publication.stream.start,300000);
+  await f.render({state:{...f.props.state,chrom:'chr2'},chromosomes:[{name:'chr2',size:1000000}]});await f.fire();await f.flush();assert.equal(observedReadyPreparations-before,3);assert.equal(f.publication.stream.chrom,'chr2');assert.deepEqual(f.errors,[]);
+ },{observeStore:true,mainPublication:true});
 });

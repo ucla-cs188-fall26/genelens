@@ -191,9 +191,13 @@ export function useReferenceViewport(options){
       if(dead)return;
       setLoadingTiles(true);
       try {
-        lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal,onUpdate:publish});
+        let readyNotified=false;
+        lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal,onUpdate:coverage=>{publish(coverage);if(coverage.status==='ready'&&owns())readyNotified=true;}});
         const result=await lease.ready;
-        if(owns()){publish(lease.coverage());if(result.error)fail(result.error);if(result.status==='ready')startOptional();else settleDemand();}
+        // The original store notifies before settling this exact acquisition.
+        // Its ready callback already owns the publication; do not abort that
+        // genuine pending constructor only to rebuild it in the ready microtask.
+        if(owns()){if(result.status!=='ready'||!readyNotified)publish(lease.coverage());if(result.error)fail(result.error);if(result.status==='ready')startOptional();else settleDemand();}
       } catch (e) {
         if (!dead){settleDemand();fail(e.message);}
       } finally {
