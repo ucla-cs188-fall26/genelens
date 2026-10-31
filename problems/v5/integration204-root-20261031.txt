@@ -1,0 +1,45 @@
+Full204 original-default combined verification (FAILED, retained)
+
+Frozen2c3e05b911aee157d1824e725786ca944f960b38. Original explicit Python launcher,
+node --test tests/*.test.js concurrency/caps/deadlines, no runtime override.
+Terminal8505PASS1FAIL/8506,123213.9399ms,exit1,environmentRestored:true.
+Archive audits/v5-two-hundred-fourth-integration-default-20261031-a.
+
+Only failure: tests/e2e-auth-fixture-contract.test.js rejects newly authored
+initial-viewer native's legitimate GET /api/auth/me response observer because
+its parameter/predicate shape differs from the reviewed static contract. No
+production/auth/policy failure. Source5822b449/18d456e4 keeps the exact same real
+viewer Page and actual native response/actor assertion through a helper using
+the already-reviewed observer syntax. Checker unchanged; no fabricated identity.
+Original six auth-fixture assertions PASS478.3417ms, later current-author pass
+418.9385ms. Full204 remains FAILED; a fresh full205 is next.
+
+Separate actual viewer A FAILED0PASS2FAIL22703.015ms because author incorrectly
+classified stateless private /api/guides preparation as a solver/ledger job.
+Original server/design-tool-routes.js route is authorized pure discovery, not
+dispatch/save/ledger. Revised author positively verifies its one original
+request/returned guide-PAMs and visible target caption, distinguishes actual
+solver endpoints, and checks owner ledger1/viewer ledger0. Existing shared-write,
+Run, exact original export, private draft and canonical/source/Canvas guards stay.
+Combined B has TWO viewer PASSES and TWO independent zoom-author timeouts,
+265920.502ms total; viewer cases12184/5662ms. Genuine guest/invite/join, separate
+initial viewer, no fabricated session/role/record. No viewer product/policy edit.
+Archive audits/v5-viewer-and-real-zoom-native-20261031-b.
+
+Real zoom C1PASS1FAIL31018.307ms preserves actualgetZoom2 automatic/per-tab and
+no CSS/device-metrics zoom. Studio author expected unchecked Studio text despite
+the actual checked prefix. Source0583a461 explicitly checks layout.studio command,
+aria-pressed state and exact selected/unselected label. Matching D2PASS8889.477ms:
+both actual View18-button longest menu at200%, first/tail native hit/full rectangle
+and scroll clipping/focus/actions/Escape/status, same Canvas, jobs/writes/errors0.
+Actual CSS711x452,DPR2,visualScale1,root/bodyZoom1,physicalwindow1440x1000. Own
+isolated browser profile/zero-permission local zoom extension, no user profile.
+Final screenshots show closed menu; open-state visual artifacts remain separate.
+Archive audits/v5-real-menu-zoom-native-20261031-{c,d}.
+
+Quantitative navigation A1PASS1FAIL37529.836ms retains Immersive inputp9556>50.
+Diagnostic CPU B passes at32 with instrumentation; timeline C again56, partial
+20MiB capture explicitly incomplete. None erases A or demonstrates a causal fix.
+Optional typed ownership designs are not extra original acceptance requirements.
+Original real Mac/VoiceOver/moderated human/performance gates retain their scope.
+Full V5 remains ACTIVE.
