@@ -1,0 +1,116 @@
+AC25/MENU13-16 finite shared-control reconciliation, 2026-10-31
+
+Read-only followup to a79feb49. No inventory regeneration, tests, browser, source
+mutation or scientific execution. Current original source inventory is diagnostic
+only: shared/workspace-surface-inventory.js declares26families; the offline builder
+retains native templates/dynamic domains/open factories. Its explicit acceptance
+false and completeRuntimeParity false are correct. The older full202 inventory
+receipt counted769files/1171templates; that historical count is not a new current
+enumeration or1171 proven runtime controls.
+
+Original required dimensions (MENU13/AC25): actual command/setting, Studio route,
+Immersive route, focus owner, enabled reason, pointer, keyboard, input scope and
+persistence effect. MENU14 supplies named combinations; it does not require an
+invented universal Cartesian product of every user/action/source/viewport.
+
+EXACT SHARED DELEGATION THAT MAY BE GROUPED
+App.jsx constructs workspaceMenubar once (current line1380), renders it directly
+in classic chrome (1402) and passes THAT element as WorkspaceMenuDialog children
+(1785). Both use boundMenuCommands from bindWorkspaceMenuCommands(workspaceCommands
+.invoke), not independently reimplemented command handlers. WorkspaceMenubar
+attaches stable data-workspace-command plus original argument array; availability
+and click-time admission are distinct. WorkspaceMenuDialog's twelve quick-access/
+destination buttons use WorkspaceCommandButton and the same commands object.
+
+This groups semantic dispatch, source/role recheck and fixed-argument behavior.
+It does NOT group native focus/hit testing of different wrappers, dialog trapping,
+scroll clipping or destination form behavior. Those require their own evidence.
+
+CONTROL/CONDITION CELLS WITH ACTUAL ASSERTIONS (source/mounted unless stated)
+1. Every actual menubar callback -> declared stable route: workspace-command-
+   registry.test.js parses actual JSX and matches explicit callback map. This is
+   exhaustive callback/route enumeration, not simulated user operation.
+2. Every workspaceMenuRoutes entry -> original callback and fixed/dynamic args:
+   workspace-menu-commands.test.js iterates actual route table; inverse calls test
+   Undo(false),Redo(true), tool, panel, layout, peer object and frame event once.
+   Rejected unknown/prototype names do not dispatch. Registration runs nothing.
+3. Actual menubar fixed/dynamic controls -> metadata and callback: workspace-
+   menubar-availability-mounted.test.js compares rendered ID set to exact route
+   table and clicks original controls; native details semantics retained.
+4. Eight editing/annotation controls -> viewer/replay disabled reason and zero
+   invocation: same mounted file plus immersive-menu-mounted.test.js. Current
+   committed reader denial blocks an already-rendered click; missing authority
+   cannot enable mutation. This covers MENU14 role/context freshness semantically,
+   not an assertion that every live server role-change race was browser-tested.
+5. Dynamic Follow rows -> two same-name peers, exact independent IDs, unavailable
+   peer reason, selected false/true state and exact dispatch: same files. Shared
+   route does not collapse peer identity. No scientific run follows opening.
+6. Actual nested Immersive Menu -> File/Edit/View/Tools/Annotate/Help summaries,
+   >40actual command buttons dispatched once; history/Design/Models/Protein/
+   Research exact panel args: immersive-menu-mounted.test.js. Not a replacement
+   for each scientific destination's input/result tests.
+7. Twelve actual quick-access/destination buttons -> dispatch once, then retired
+   actor/current false denies retained callback: immersive-menu-mounted.test.js.
+8. Nested disclosure Escape -> closes contained disclosure only, summary focus
+   request, composition preserved: immersive-menu-mounted.test.js. Host helper
+   explicitly does not emulate browser modal focus/details/hit testing.
+9. Eleven hidden-shelf routes -> exact displayed labels searchable, original
+   callback type and central disabled reason, no registration execution:
+   shelf-hidden-menu-parity.test.js. Source semantic parity, not pointer proof.
+10. Theme/motion settings destinations -> actual owned panel/target and no
+    appearance mutation merely arriving: immersive-menu-mounted.test.js.
+11. Conventional browser vs dock toggle -> separate original intents, no wrong
+    Open-via-toggle adapter: workspace-menu-commands.test.js.
+12. Activity -> explicit readonly destination and no tool Run/Apply side effect:
+    workspace-menu-commands.test.js; actual Activity production/native proofs
+    separately exercise discovery/cancellation, not covered by this menu click.
+
+NATIVE AUTHORS THAT COVER DIFFERENT WRAPPER CELLS
+- v5-menu-responsive-role-visual.spec.js: both layouts, narrow viewer menu/palette
+  and short owner View surface; real membership, focusable unavailable reasons,
+  target hit/outline checks. View command IDs are enumerated, not just parent mount.
+- v5-classic-direct-menu-bounds.spec.js: direct View tail status action, both
+  layouts/narrow-short routes, ancestor clipping/hit/keyboard and pointer activation,
+  original status dialog and sameCanvas/no-job/error assertions.
+- v5-context-menu-owned.spec.js: actual keyboard/pointer menu ownership, native Tab,
+  focus return, tail-item reveal and tiny200x200 CSS viewport.
+- v5-genome-search-popup-bounds.spec.js: real320x200 CSS viewport, focused input,
+  containment/internal scrolling; explicitly NOT browser-zoom proof.
+These are source-reviewed author scopes here. Existing terminal root receipts must
+remain attached before marking any native cell passed; this audit ran none and
+does not infer terminal status from author existence.
+
+ONE CONCRETE REQUIRED CELL NOT CLOSED BY THE ABOVE
+MENU16 explicitly requires the longest actual menu at200percent BROWSER zoom.
+For each classic layout, prove its real tail active item is visible and hit-
+operable, scroll does not transfer to scene, Escape closes one owned level and
+returns focus correctly. The inspected author cases vary CSS viewport size; that
+is not browser zoom. None of the above provides an authoritative200percent native
+receipt. This is a finite evidence gap, not a diagnosed product failure.
+Next author should use the current actual menu entries, preserve zoom shortcuts
+(NAV07), record real zoom/device/viewport and reuse original bounds/active-item/
+focus/no-mutation assertions. Do not substitute deviceScaleFactor or CSS transform
+for browser zoom and call that equivalent. Actual Mac native browser-zoom/VoiceOver
+tasks remain the original separate external validation gate.
+
+WHAT MUST NOT BE DECLARED MISSING OR COMPLETE WITHOUT ADDITIONAL EVIDENCE
+- The exact shared command loops above already prove per-route dispatch/args and
+  current-role denial: do not demand18new identical menu-open tests as a condition
+  of scientific completion. Individual18mode producer/result evidence is mapped
+  in2aea5601 and remains separate.
+- A generic numeric-hook test cannot establish a scientific field's adapter,
+  units or preservation of unknowns. Existing per-mode mounted/native control
+  suites supply those cells; do not turn this limited reconciliation into an
+  unsupported statement that all numeric fields are missing.
+- Profile/track maps are dynamic input domains, not one certificate from a parent
+  component mount. Existing JASPAR real1019library/current selected-profile/Worker
+  and source/coverage evidence supplies its actual domain; it does not certify
+  every external track or unrelated model/provider workflow.
+- MENU14's named combinations (loading selection, modal during save, unsaved JSON
+  panel switch, role change while command open, history while job completes) must
+  link their existing owner/draft/source tests and scoped native receipts. A new
+  blanket pending label is not a finding that their implementations are absent.
+
+No product patch is justified by the read-only cell gap. Keep AC25 evidence-level
+distinctions and original physical/human/performance acceptance open; no extra
+universal runtime-all-combinations or whole-heap gate is introduced.
