@@ -1,0 +1,28 @@
+Optional cold-only navigation CPU diagnostic author, 2026-10-31
+
+Reviewed original D report:
+D:/BioLens-Verification-Archive/audits/v5-navigation-cpu-diagnostic-20261031-d/report.json
+Actual immersive cold sample exact-bases365.5 minus winning-network end
+260.7999999523163 =104.70000004768372ms, original100ms assertion failed.
+Warm samples0, cpuClockEvidence null, cpuSourceEvidence null: existing warm-only
+profiler could not explain the earlier cold failure. This is not root-cause proof.
+
+Source base3dbaff4d (current original navigation author last-change583aae4c).
+New optional BIOLENS_NAVIGATION_COLD_CPU_DIAGNOSTIC=1 starts CDP CPU immediately
+before the SAME existing right-button boundary gesture; stops after its ready-pick
+BEFORE snapshot/cold100ms assertion. Raw profile and exact original loaded asset
+sources by scriptId are attached first, so a later cold-budget failure retains
+its evidence. Existing helper retains16script/16MiB bounds and no application
+props/sequence/source-map collection. Failure-finally requests partial stop.
+
+Cold flag rejects simultaneous BIOLENS_NAVIGATION_CPU_DIAGNOSTIC=1 (warm CPU) or
+BIOLENS_TIMELINE_TRACE=1. Original default path, cold1/warm12 gestures, original
+100/150/50ms assertions, server/provider/caching/scientific policies unchanged.
+No retries, threshold changes, extra viewport requests or product source changes.
+Named20ms clock markers precede gesture and follow ready-pick, outside measured
+bytes-to-exact interval; raw CDP/performance clock pairs retained. Attribution
+MUST verify sampled markers and profile clocks, not assume performance.timeOrigin.
+This remains an instrumented diagnostic, NOT an acceptance/performance pass.
+
+Both new helper and modified author node --check PASS. No browser/test/build run.
+Root owns any later isolated cold-only execution, source freeze and receipt.
