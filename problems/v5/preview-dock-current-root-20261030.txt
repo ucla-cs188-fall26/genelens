@@ -1,0 +1,24 @@
+Current optional reference Dock child integration, 2026-10-30
+
+Finite remaining LOAD/source map181f15e1 integratedecc64139. Selective Dock
+donor70005318 integratedc799a14a after498 source constructor, preserving the
+original legacy JSX when optional control is absent. The new child receives
+opaque control only, retains original editor/Open-region controls and joins
+actual source retirement before waiting on a preview grant. Root actual preview
+and Dock files10PASS423.3837ms. No Main/Scene activation is implied.
+
+Root source review identified one-use control effect-replay risk before activation.
+Peer real strict React/R3F root test then RED0PASS1FAIL617.069ms: effect replay
+blanked DNA. A StrictMode wrapper on a non-strict root had not exercised replay;
+the final test asserts actual multiple setups/cleanups before testing content.
+Donor9cc5d22c integrated853a894e separates exact DOM detach from the producing
+owner's source/text release. Clean detach clears DOM and permits a new attachment;
+producer retains its paid source until explicit replacement/unmount release,
+which clears remaining text before refund. No extra source grant/cap increase.
+Root current same two actual files10PASS518.6897ms, including real strict replay,
+late A/B cleanup, throwing clear, cancellation and unchanged editor/default branch.
+
+Current Main/source/Canvas/Automatic callsite integration is still unfinished.
+The original raw branch remains active by default. This does not establish
+StrictMode browser DOM behavior, all source consumers, every physical lifetime,
+the subsequent source tree's full-suite pass, or original native LOAD acceptance.

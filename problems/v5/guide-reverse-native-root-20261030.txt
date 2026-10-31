@@ -1,0 +1,34 @@
+Reverse-strand guide consequences, root verification 2026-10-30
+
+Authorfa271c92 extends the original six positive-orientation cases with six
+reverse-complement cases; original positive case names remain unchanged. Both
+layouts and CRISPR/Minimal/Multiplex retain genuine sequence preparation,
+HiGHS, target coverage2, independent oriented source sequence+PAM comparison,
+raw export/manifest, explicit view+overlay, hover/click, no camera change,
+retained DNA/annotation/source/onejob/sameCanvas and full tooltip glyph checks.
+Every discovered and selected candidate must have the declared orientation.
+The sequence remains explicitly SIMULATED; no editing efficacy or genome-wide
+specificity is inferred.
+
+Normal productionbuildfa271c92 PASS41.94s with normal chunk warning.
+Native A archive v5-guide-reverse-native-20261030-a:0PASS6FAIL44448.307ms.
+All six reached genuine minus-strand source matching/HiGHS/display/mesh hover,
+then failed an author wording assertion. Original renderer says 'strand -.';
+author incorrectly expected '- strand'. No production defect is inferred.
+73888745 corrects only that assertion to the original exact strand disclosure.
+
+Native B archive v5-guide-reverse-native-20261030-b/report.json:
+6PASS47745.52ms, zero skipped/unexpected/flaky, same productionfa271c92 and
+corrected author73888745. All original and new oracles execute. Root decoded
+all six consequence/view/paint JSON receipts: all selected strands '-'; generic
+and Multiplex select4,Minimal2; g1 actual site1399 corresponds to displayed
+one-based1400-1422; one compute/ledger, errors[]. Each full218 nonspace glyphs
+visible,0 covered/partially clipped, exact original hover text. Entire canonical
+view remains equal through hover and ordinary inspection. Root viewed final
+Studio screenshot. Independent all-six UI review is recorded separately.
+These six minus cases are not a claim that all twelve cases were run together
+at this new author version. Prior plus-strand evidence remains separately dated.
+
+This supplies actual reverse-orientation consequences for declared local guides,
+not every guide/mesh, measured biology, arbitrary viewport/device/AT/human,
+whole-scene performance, all eighteen modes or full V5 completion.
