@@ -1,0 +1,36 @@
+Original pending VIEW / same-chromosome browse gap, 2026-10-31
+
+Native G v5-dev-motif-genes-pending-20261031-g retained as failed evidence.
+Studio original VIEW based on revision2 committed200 at serverrevision3 while
+its HTTP response was held. Actual browse then posted revision2 and the UI
+reported exact 'Owned workspace publication is unavailable.' No target change
+or same-chromosome exclusion is used to hide this original user symptom.
+
+Source counterexample uses real Node HTTP, original mutation routes, original
+native publication/controller, original navigation/transport and default policy.
+Same chr11 source starts at0; a legitimate server VIEW commits1 without client
+adoption; browse posts0 and receives original compact ACK2. Old controller always
+tried an immediate parent+1 transform, rejecting this exact gap with the same
+unavailable error at prepareWorkspaceTypedAction. RED4PASS1FAIL606.7652ms; four
+tampered ACK cases remained refused.
+
+Donor5d05db98 adds the already-existing gap-ACK path to current-native browse:
+validate/retain exact decoded ACK, mark its original entry gapAck/retained, and
+return it to the unchanged transport. That transport performs its original
+authoritative native GET. No skipped event is reconstructed and no POST repeats.
+retainGapResponse accepts typedActionParentCurrent so the exact still-funded
+native prefix can participate despite its obsolete READ generation. This is not
+READ renewal or permission for a raw/PRIVATE imported/caller object. Existing
+same-actor/member/current workspace/generation/purpose fences still apply.
+
+Positive result: one browse POST, two native GETs total (initial+gap), canonical
+VIEW+browse events exactly once, sourceDNA retained, correct chr11 browse, pending0,
+no notices; old READ stays null and only new GET-qualified current READ is valid.
+Native gap ACK id/type/actor/revision tampering refuses without source adoption.
+Captured cleanup returns aggregate quota to zero. Original large-history compact
+path and view-retirement/controller tests remain unchanged.
+
+Bounded source cohort40PASS935.5254ms; final same-chr gap/tamper subset5PASS534.6091ms.
+No browser executed by author after fix. Root owns same-chromosome pending-HTTP
+native rerun; G remains failed until current behavior is independently measured.
+No capacity/deadline/provider-policy change or implicit uncertain-write retry.
