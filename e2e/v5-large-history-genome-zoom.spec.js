@@ -78,7 +78,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
  try{
   await Promise.race([(async()=>{
    await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const view=page.locator('.scene canvas').first();await expect(view).toHaveAttribute('data-interaction-ready','true');await chooseNavigationInput(page,'mouse');await page.getByRole('button',{name:'Select chr11',exact:true}).hover();canvas=await view.elementHandle();
-   await expect.poll(()=>socketRooms.length).toBeGreaterThan(0);await expectWorkspaceSaved(page,layout);
+   await expect.poll(()=>socketRooms.length).toBeGreaterThan(0);await expectWorkspaceSaved(page,layout);await page.getByRole('button',{name:'Select chr11',exact:true}).hover();
    await page.mouse.wheel(0,-100);
    await expect.poll(()=>posts.filter(item=>item.type==='browse').length).toBe(1);await expect.poll(()=>work.state.browseLocation).toMatchObject({genome:'hg38',chrom:'chr11',start:0,end:destination.size});
    await expect(page.locator('[data-current-location]')).toHaveAttribute('title','Reference context \u00b7 hg38 / chr11:1\u2013'+destination.size.toLocaleString('en-US')+' \u00b7 + strand');
