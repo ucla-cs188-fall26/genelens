@@ -17,7 +17,7 @@ export function useChromosomeOverview({genome,chrom,size,enabled,ownerKey,reques
   useEffect(()=>()=>{const token=flight.current;if(token?.owner===owner)retire(token);},[owner]);
   useEffect(()=>{
     const prior=flight.current;
-    if(!enabled){if(prior?.owner===owner&&prior.status==='pending')retire(prior);return;}
+    if(!enabled){if(prior?.owner===owner&&prior.status!=='ready')retire(prior);return;}
     if(prior?.owner===owner&&prior.status!=='retired')return;
     const controller=new AbortController(),token={owner,status:'pending',source:null,controller};flight.current=token;
     const current=()=>committed.current===owner&&flight.current===token&&token.status==='pending';
