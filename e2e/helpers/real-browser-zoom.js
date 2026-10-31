@@ -17,7 +17,8 @@ export async function realBrowserZoomContext(testInfo){
  const gpu=process.env.BIOLENS_NATIVE_GPU?['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-webgl']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
  await mark('launch-persistent-context:before');
  const context=await chromium.launchPersistentContext(path.join(directory,'profile'),{channel:'chromium',headless:true,viewport:null,args:[...gpu,'--window-size=1440,1000',`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});
- await mark('launch-persistent-context:after');await mark('extension-serviceworker:before');
+ context.setDefaultTimeout(20_000);
+ await mark('launch-persistent-context:after',{actionTimeout:20000});await mark('extension-serviceworker:before');
  const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');
  await mark('extension-serviceworker:after');
  const page=context.pages()[0]||await context.newPage();
