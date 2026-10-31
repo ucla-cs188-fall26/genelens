@@ -1,0 +1,29 @@
+Full210 original-default verification: PASS
+
+Frozen source 617600bd. Original unfiltered node --test tests/*.test.js through
+problems/v4/run-unit-verification.mjs with explicit workspace .venv Python.
+No test filters, retries, deadlines, concurrency or capacity changes; no concurrent
+build/browser/test campaign. Primary tracked source held unchanged throughout.
+8519 PASS, 0 fail/cancel/skip/todo, 126312.4725 ms; launcher exit0, passedtrue,
+environmentRestoredtrue. Launcher acceptanceEligiblefalse remains its intentional
+unit-only scope, not a whole-V5 acceptance claim.
+Archive: D:/BioLens-Verification-Archive/audits/v5-two-hundred-tenth-integration-default-20261031-a
+test.log SHA256 33676BA4391409D524EE615DAB8535B9C79B62A6FE9691C0D8047F7B054A4E31
+
+Includes prior full209 source plus platform Command-search hint correction,
+MENU13 offline audit/parser and four new tests, bounded search/menu proof links,
+active nested Workspace menu scrolling/Close CSS correction. Offline source
+linkage is not execution of every descendant control. Historical P4PASS2FAIL
+is retained; current Q6PASS21393.54ms and build43.86s independently establish
+the corrected responsive native scenarios, not a claim derived from units.
+Root personally viewed both short-window Q tail screenshots: readable focused
+last command, title and Close retained. UI reviewer independently viewed all four
+short-window scrolled/focused images; see V5.191.
+
+Current whole-genome clarification separately rechecked original atlas wheel
+body/label/highlight3PASS and both-layout125k-history2PASS. Exact source/data,
+Saved and Canvas preservation scope is recorded in genome-zoom-capacity-recheck-
+20261031.txt; no resource limit was raised. Original quantitative N/O, scientific
+mode and manual physical/human acceptance scopes remain separate.
+V5 is not complete while original external and per-control audit requirements
+remain unverified. Protected v4 files were not staged or modified by this work.
