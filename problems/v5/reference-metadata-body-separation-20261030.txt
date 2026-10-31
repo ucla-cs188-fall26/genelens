@@ -1,0 +1,50 @@
+Narrow P Main header/body separation — isolated finite B source, 2026-10-30
+
+No Main/default activation. New named receiver.prepareMetadataRoot/root capture
+purpose is distinct from unchanged prepareRoot/readApp full-body callers.
+readMetadata returns the original fixed region header/provenance with sequence
+and referenceCoverage undefined. It cannot pass either original coverage/root
+reader. Names/version/fetchedAt keep original provider validation bounds; source
+intent has empty owned tracks/warnings, no optional biological-context graph.
+The shallow header copies only the18 original region fields, not DNA, slices or
+working/history graphs. It stays immutable. No recursive freeze/normalization.
+
+Original128 logical wrapper aliases already precede this header construction;
+its fixed field inventory (region/header, root/descriptor, two exclusive holder
+slots and adapter controls) remains below that declared bound. Root retirement's
+separate12 remains separate. No caps/defaults/legacy332/333 floor/fee increase,
+caller price override, public DTO registrar or Native/source promotion. Virtual
+accounting remains virtual; no literal object/closure/heap-size proof is implied.
+
+Metadata holder keeps its current P producer body reference for future Canvas,
+Auto and Dock intake. Supersession retires that body reference but retains the
+independent header metadata reference until explicit actual App header ACK.
+Scene/Auto/Dock independent body loans still hold the pool until their own raw
+aliases clear. Typed stream backing can release its body marker/pool reference
+separately from its metadata pin. This clears the strong readCurrent predicate
+BEFORE releasing body ownership; metadata-only ancestors cannot retain that
+predicate's original coverage graph. Last metadata ACK clears the header and
+releases its existing native metadata pin. Ordinary/default backing API and
+body readApp holders keep original lifetime behavior.
+
+Actual governor/store/receiver test: header is immutable, exact genome/chrom and
+has no DNA or coverage certificate; real first Scene slot holds actual P data.
+After B supersedesA then actor/store/governor retire, rawSceneA still reads DNA
+and full pool remains charged. After explicit rawclear+SceneACK, source snapshot
+reserved bytes0 and pool charge gone, but header metadata remains charged. Exact
+headerclear+AppACK returns all native counters0. Other future/root/clone/actor/
+independent App/Canvas source tests unchanged.
+
+Counterfactual omits body release while metadata remains:0PASS1FAIL228.2879ms,
+reserved snapshot64 instead of0. This diagnoses the introduced header-only
+retention boundary, not an existing primary/UI failure. Restored nine-file
+source/default cohort43PASS520.5818ms, zero fail/skip/cancel/todo. No browser,
+performance, GPU or arbitrary React/VM heap acceptance claim.
+
+Next actual B consumer: Main uses this metadata-only path; private per-Canvas
+original lookup owns the actual P body. Its readBase returns original scalar
+readiness with a weak/latching data-free gate, not the original lookup closure
+which can reach coverage. Original guide matching executes under the same loan;
+labels reflect actual ready sequence. No whole-Scene snapshot/global wait or
+extension of unrelated native/evidence/Automatic output graphs. Peer owns actual
+Auto P input/Worker/cache loans, independent of Main metadata and Canvas.

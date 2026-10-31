@@ -1,4 +1,4 @@
-import {prepareReferenceStreamPresentation,readReferenceStreamPresentationRoot} from '../shared/reference-stream-presentation.js';
+import {prepareReferenceStreamPresentation,readReferenceStreamPresentationRoot,readReferenceStreamPresentation} from '../shared/reference-stream-presentation.js';
 import React,{act,useState,useLayoutEffect,useRef,Suspense,startTransition} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import {prepareReferenceStreamReceiver,prepareReferenceStreamRootReceiver,isReferenceStreamPublication,abandonReferenceStreamPublication} from '../src/reference-stream-presentation-receiver.js';
@@ -17,6 +17,21 @@ async function fixture(run){const previous=globalThis.fetch,token={},governor=cr
  }finally{source?.release();store?.dispose();ledger.dispose();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}}
 
 extend({Group});
+test('metadata-only Main port releases the P pool after actual body ACK while keeping header bookkeeping paid',()=>fixture(async f=>{
+ let a,b,receiver,frame,raw,header;
+ try{
+  a=await prepareReferenceStreamPresentation(f.source.coverage());receiver=await prepareReferenceStreamRootReceiver(a);const first=await receiver.prepareMetadataRoot(a);
+  header=receiver.readMetadata(first);assert.equal(header.genome,'hg38');assert.equal(header.chrom,'chr1');assert.equal(header.sequence,undefined);assert.equal(header.referenceCoverage,undefined);assert.equal(receiver.readApp(first),null);assert.equal(JSON.stringify(header).includes('ACGT'),false);
+  assert.equal(Object.isFrozen(header),true);assert.equal(readReferenceStreamPresentation(header),null);assert.equal(readReferenceSequenceCoverage(header,{genome:'hg38',chrom:'chr1',actorId:'actor'}),null);
+  frame=receiver.captureFrame(first,Symbol('actual first Scene'));raw=frame.value;assert.equal(raw.sequence,'ACGT'.repeat(4));
+  b=await prepareReferenceStreamPresentation(f.source.coverage());await receiver.prepareMetadataRoot(b);receiver.close();f.source.release();f.retire();
+  assert.equal(raw.sequence,'ACGT'.repeat(4));assert.ok(f.governor.diagnostics().used.retainedBytes>=resources.storeReservation.retainedBytes);
+  raw=null;frame.release();frame=null;
+  assert.equal(f.store.stats().reservedSnapshotBytes,0,'header-only ancestor no longer holds a full source snapshot');
+  assert.ok(f.governor.diagnostics().used.retainedBytes>0,'actual header alias still has its metadata pin');assert.ok(f.governor.diagnostics().used.retainedBytes<resources.storeReservation.retainedBytes,'full pool was released after actual raw body ACK');
+  header=null;assert.equal(receiver.acknowledgeAppReplacement(first),true);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{raw=null;header=null;frame?.release();a?.abandon();b?.abandon();receiver?.close();receiver?.acknowledgeAppUnmount();}
+}));
 test('current receipt exposes only the exact consumed constructor root and independent child holds survive old App cleanup',()=>fixture(async f=>{
  let a,b,receiver,child,raw;
  try{

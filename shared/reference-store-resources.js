@@ -208,7 +208,13 @@ export function createGovernedReferenceStore(options,createCore){
    signal?.addEventListener('abort',stop,{once:true});(snapshotWaiters??=new Set()).add(stop);
    try{
     const cost=estimateEvidenceEnvelope({intentUnits:previewUnits,aliasCount:stream?128+(retirementControl?presentationRootRetirementAliases:0)+(preview?32:0):4});ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(signal?.aborted||!live())stop();await ticket.ready;if(signal?.aborted||!live()||!reference.deref()||!consumerCurrent(reference.deref()))throw abort();
-    pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});let held=true;const output=Object.freeze({release(){if(!held)return;held=false;const own=pin;pin=null;own.release();dropPool();}});accepted=true;return output;
+    pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});let held=true,output;
+    if(!stream)output=Object.freeze({release(){if(!held)return;held=false;const own=pin;pin=null;own.release();dropPool();}});
+    else{
+     let bodyHeld=true;const releaseBody=()=>{if(!bodyHeld)return;bodyHeld=false;dropPool();};
+     output=Object.freeze({releaseBody,release(){if(!held)return;held=false;const own=pin;pin=null;own.release();releaseBody();}});
+    }
+    accepted=true;return output;
    }finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const state=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(state))ticket.finish();}if(!accepted){pin?.release();dropPool();}}
   },
   dispose(){

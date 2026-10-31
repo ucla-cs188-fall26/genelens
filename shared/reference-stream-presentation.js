@@ -18,11 +18,20 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
   // The source-intent constructor owns only this header and these two new
   // arrays. Admission is complete; do not recurse into the borrowed coverage.
   Object.freeze(region.tracks);Object.freeze(region.warnings);Object.freeze(region);
+  let metadata=Object.freeze({...region,sequence:undefined,referenceCoverage:undefined});
   coverage=null;
-  const record={body:region,backing,permission:true,root:true,references:3,slots:{app:{owner:null,lease:null,live:true},scene:{owner:null,lease:null,live:true}}};backing=null;
+  const record={body:region,metadata,backing,permission:true,root:true,references:3,metadataReferences:0,slots:{app:{owner:null,lease:null,live:true},scene:{owner:null,lease:null,live:true}}};backing=null;metadata=null;
   const retire=()=>{if(!record.permission)return;record.permission=false;retirement.abort(retired());};
   const current=()=>{if(!record.permission)return false;if(record.backing?.isCurrent())return true;retire();return false;};
-  const drop=()=>{if(--record.references)return;record.body=null;const held=record.backing;record.backing=null;retire();held.release();};
+  const finish=()=>{if(record.references||record.metadataReferences)return;record.metadata=null;const held=record.backing;record.backing=null;retire();held.release();};
+  const drop=()=>{if(--record.references)return;record.body=null;record.backing.releaseBody();retire();finish();};
+  const captureMetadata=owner=>{
+   const slot=record.slots.app;if(!current()||!slot.live||typeof owner!=='symbol'||slot.owner)return null;
+   slot.owner=owner;record.metadataReferences++;let bodyLive=true;
+   const retireBody=()=>{if(!bodyLive)return;bodyLive=false;drop();};
+   slot.lease=Object.freeze({retirementSignal:retirement.signal,get value(){return slot.live&&current()?record.metadata:null;},isCurrent:()=>slot.live&&current(),retireBody,release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;retireBody();record.metadataReferences--;finish();}});
+   return slot.lease;
+  };
   const capture=(kind,owner)=>{
    const slot=record.slots[kind];if(!current()||!slot?.live||typeof owner!=='symbol')return null;
    if(slot.owner)return slot.owner===owner?slot.lease:null;
@@ -50,7 +59,7 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
     }finally{borrowed?.release();if(!accepted){if(replacements.get(owner)===entry)replacements.delete(owner);drop();}}
    })();return entry.promise;
   }
-  const descriptor=Object.freeze({retirementSignal:retirement.signal,isCurrent:current,capture,prepareCapture,acknowledgeUnused,hasRoot:()=>record.root,readPreparedRoot:()=>record.root&&current()?record.body:null,matchesControl:control=>referenceStreamReceiverMatches(control,coverageReference.deref()),prepareControl:options=>prepareReferenceStreamReceiverControl(coverageReference.deref(),options)});owners.set(region,descriptor);
+  const descriptor=Object.freeze({retirementSignal:retirement.signal,isCurrent:current,capture,captureMetadata,prepareCapture,acknowledgeUnused,hasRoot:()=>record.root,readPreparedRoot:()=>record.root&&current()?record.body:null,matchesControl:control=>referenceStreamReceiverMatches(control,coverageReference.deref()),prepareControl:options=>prepareReferenceStreamReceiverControl(coverageReference.deref(),options)});owners.set(region,descriptor);
   let rootValue=region;region=null;
   const root=Object.freeze({retirementSignal:retirement.signal,get value(){return rootValue&&current()?rootValue:null;},isCurrent:current,capture,
    completePublication(){if(!record.root||!current())return false;record.root=false;rootValue=null;drop();return true;},

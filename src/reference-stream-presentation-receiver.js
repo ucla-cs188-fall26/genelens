@@ -27,20 +27,21 @@ function createReceiver(control){
   const queue=createClearableDirectStateQueue(),entries=new WeakMap(),cellEntries=new WeakMap(),appPorts=new Set(),state={control,references:1};control=null;
   let closed=false,generation=0,pendingIntent=null;
   const drop=()=>{if(--state.references)return;const held=state.control;state.control=null;held.release();};
-  function installRoot(root){
+  function installRoot(root,metadataOnly=false){
    const descriptor=readReferenceStreamPresentationRoot(root);
    if(closed||!state.control?.isCurrent()||!descriptor?.readPreparedRoot()||!descriptor.matchesControl(state.control))throw retired();
-   let app=descriptor.capture('app',Symbol('reference App'));if(!app)throw retired();
-   const token=Object.freeze({}),entry={app,root,descriptor,frame:null,exposed:false,canvas:new Map()};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
+   let app=metadataOnly?descriptor.captureMetadata(Symbol('reference metadata')):descriptor.capture('app',Symbol('reference App'));if(!app)throw retired();
+   const token=Object.freeze({}),entry={app,root,descriptor,metadataOnly,frame:null,exposed:false,canvas:new Map()};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
    entry.releaseApp=()=>{if(!entry.app)return;const held=entry.app;entry.root=null;entry.app=null;appPorts.delete(entry);held.release();drop();};
-   const cell=queue.enqueue(token,()=>{if(!entry.exposed)entry.releaseApp();if(!entry.frame)entry.descriptor.acknowledgeUnused('scene');});
+   const cell=queue.enqueue(token,()=>{entry.app?.retireBody?.();if(!entry.exposed)entry.releaseApp();if(!entry.frame)entry.descriptor.acknowledgeUnused('scene');});
    cellEntries.set(cell,entry);
    publications.set(cell,{receiver,descriptor,isCurrent:()=>!closed&&queue.isLatest(cell)&&entry.app?.isCurrent()===true,abandon(){if(entry.exposed||entry.frame)return false;return queue.discard(cell);}});
    root.completePublication();return cell;
   }
   const receiver=Object.freeze({queue,
    acceptsRoot:root=>!closed&&state.control?.isCurrent()===true&&readReferenceStreamPresentationRoot(root)?.matchesControl(state.control)===true,
-   readApp(cell){const entry=entries.get(queue.read(cell));if(!entry?.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
+   readApp(cell){const entry=entries.get(queue.read(cell));if(entry?.metadataOnly||!entry?.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
+   readMetadata(cell){const entry=entries.get(queue.read(cell));if(!entry?.metadataOnly||!entry.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
    // A constructor-minted identity, never a region DTO/READ certificate. Its
    // backing is already captured above; clear this alias BEFORE the App ACK.
    readRoot(cell){const entry=cellEntries.get(cell);return !closed&&queue.isLatest(cell)&&entry?.app?.isCurrent()?entry.root:null;},
@@ -59,6 +60,12 @@ function createReceiver(control){
     const descriptor=readReferenceStreamPresentationRoot(root);if(!descriptor||!descriptor.hasRoot())return Promise.reject(retired());
     pendingIntent?.abort();generation++;
     try{if(signal?.aborted)throw retired();return Promise.resolve(installRoot(root));}
+    catch(error){root.abandon();return Promise.reject(error);}
+   },
+   prepareMetadataRoot(root,{signal}={}){
+    const descriptor=readReferenceStreamPresentationRoot(root);if(!descriptor||!descriptor.hasRoot())return Promise.reject(retired());
+    pendingIntent?.abort();generation++;
+    try{if(signal?.aborted)throw retired();return Promise.resolve(installRoot(root,true));}
     catch(error){root.abandon();return Promise.reject(error);}
    },
    async prepare(value,{signal}={}){
