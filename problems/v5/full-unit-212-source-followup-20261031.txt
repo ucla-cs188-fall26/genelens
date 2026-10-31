@@ -1,0 +1,29 @@
+Original full unit verification212, 2026-10-31
+
+Exact unfiltered node --test tests/*.test.js through original recorded launcher,
+explicit project Python; original concurrency, deadlines and thresholds.
+Evidence D:/BioLens-Verification-Archive/audits/v5-full-unit-212-20261031/
+{result.json,test.log}; terminal8542tests,8538PASS/4FAIL, no skipped/canceled,
+124079.4951ms. This failed run remains immutable evidence, not a full PASS.
+
+Failures and reviewed followup:
+- Canvas mounted file refuses changed App blob9ae4412c ->5ffe572c before cases.
+  Independent exact diff is ONLY chromosome-qualified evidenceLocation memo
+  and useEvidenceTracks location argument. Reversing those lines reproduces
+  the entire old App byte-for-byte. Scene/Canvas/85props/dock/lifecycle code
+  unchanged; App pin only refreshed with review comment8fc35315. Original
+  mounted six cases passed independently, including StrictMode/ABA/listeners.
+- Actual App cutover and selected-activation extracted fixtures lacked the new
+  actual evidenceLocation declaration. d98adfec includes the original memo in
+  extraction and binds existing chr1/1024 metadata in the selected fixture;
+  no source/E2 saturation/retirement assertion removed. Original declaration
+  count becomes21 because App gained a real declaration.
+- Screenshot output policy rejects zero-argument capture calling shape in
+  new pending-VIEW and fetch-recovery authors. Both now use screenshot({}),
+  preserving in-memory output and the original fail-closed policy. No arbitrary
+  source artifact writes or policy relaxation. The second calling shape was
+  exposed only after the first file passed; both are corrected.
+
+Root focused four-file cohort9PASS805.0127ms: original screenshot policy,
+Appbounds, reference cutover and selected activation. Full unfiltered rerun
+still required; targeted passes are not substituted for full-suite evidence.
