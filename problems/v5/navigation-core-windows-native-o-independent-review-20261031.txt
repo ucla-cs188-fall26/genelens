@@ -1,0 +1,11 @@
+Independent native O core-window review ? 2026-10-31
+
+Archive audits/v5-navigation-core-windows-native-20261031-o/report.json. Original workload2PASS35772.396ms. Independently decoded original attachment bodies; no test or source execution.
+
+Each layout has13 complete chronological nonoverlapping windows (one cold boundary and12 trusted warm keys), limit13/drop0, all status full-ready-pick-observed. Each window uses EXACT same performance.timeOrigin as its longFrameResult and lies strictly within capture start/end. Longtask and long-animation-frame observers supported; incompletefalse; errors[], droppedErrors0; all captured/browser/attribution/string/truncation/invalid counters0. Browser drop observations explicitlyzero.
+
+Strict half-open interval intersection yields ZERO longtasks in any core window:27Studio/28Imm captured longtasks all outside. This supports the finite no application task>50ms criterion without guessing unknown script origin, because no longtask of any origin overlaps those intervals. It does not claim the entire run is free of longtasks: actual diagnostics/dialog intervals have tasks.
+
+LoAF is a separate frame metric:8Studio/4Imm core windows overlap long animation frames52.2?93.3ms; no task>50 is NOT no long animation frame. Original inputp9548 both; cold83.4/31.5ms; max warm exact144/122.4,pick144.1/122.7,frame-end41.2/42.5. Original all budget assertions pass, current source/DNA/privacy/visible-request/full-ray readiness checks remain.
+
+Current finite Windows fixture original performance gates are positive, alongside N. Historical A/C/D/F/G/I/K/L/M misses remain retained; no retrospective causation or population/device-wide speedup claim. Native Mac/Safari/trackpad/VoiceOver and moderated human outcomes remain unverified externally. No extra browser20-background or combined-ten-subscriber blocker: original actual broker/store fixtures already satisfy those literal mandatory scenarios.
