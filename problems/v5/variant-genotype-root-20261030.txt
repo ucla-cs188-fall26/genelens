@@ -1,0 +1,43 @@
+MENU12 explicit variant-panel cells: root verification, 2026-10-30
+
+Source fd873bbf. Existing OptimizerPreparationFields adds paged sample selection
+for each original SNP row, explicit numeric0/1/2 dosage Update and separate Mark
+sample call missing. Original actor/source/input/presentation ownership and
+pending-section controls retained. Missing removes only the selected own key;
+zero is explicit data, never inferred. No optimization, DNA mutation, ancestry
+estimate, new sample/marker identity or other call encoding is inferred.
+
+Lossless helper preserves all other bytes, including unknown large numeric and
+duplicate unrelated fields, rejects ambiguous selected identities/keys and
+invalid/incomplete dosage. Existing null/absent map becomes a map containing only
+the explicitly selected new call; no filling other samples. Real original
+variant solver confirms explicit zero distinguishes whereas missing does not.
+Read-model exposes existing parsed sample array without reparsing/copying a
+second full input. Existing generic parsed-input retention/all-origin accounting
+debts are not newly certified by this UI feature.
+
+Independent review found invalid selected sample trapping access to valid rows.
+Picker now remains available; unsupported/duplicate selected identities block
+only dosage controls. Selection clamps within an actual shrinking array, never
+invents identity. Mounted mixed[null,B] and21->2 shrink checks use the real
+variant-panel channel. An initial copied fixture accidentally wrote haplotype,
+causing rootB30PASS1FAIL; corrected actual channel rootC31PASS985.1411ms.
+Original callback/source/readonly/actor and unrelated unfinished-cost preservation
+remain tested. Explicit unmount coverage is not claimed by the new mounted test.
+
+Normal matching build43.30s, existing chunk-size warning only.
+Native N archive: D:/BioLens-Verification-Archive/audits/
+v5-variant-genotype-native-20261030-n/report.json
+2PASS9416.499ms, zero unexpected/skipped/flaky, both Studio/Immersive. Actual UI
+edits0->missing->1 while unrelated unfinished cost '-' survives; Escape restores
+cost7. Zero solver POSTs before explicit Run; exact canonical state/events/revision
+and original connected Canvas retained. One real HiGHS job, objective7, one pair,
+original selected marker/input, exact actor-owned completed ledger and original
+LIVE result artifact after an unsubmitted replacement draft. Scientific DNA,
+reference, annotations/tracks/revision unchanged. Supplied synthetic scores and
+calls establish software/model semantics, not clinical marker usefulness.
+Root parsed both JSON receipts and personally viewed ALL4 actual PNGs. Independent
+review also parsed/viewed all4, recorded in V5.177. This native proof does not
+include Saved navigation, every device/AT profile or arbitrary physical inputs.
+Full integration after these product changes remains pending; prior full198
+8425PASS predates them. All26families/18modes and original V5 gates remain active.
