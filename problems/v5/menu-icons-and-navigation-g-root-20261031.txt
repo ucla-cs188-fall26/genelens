@@ -1,0 +1,26 @@
+Menu SVG leaf optimization and matched native G: root verification
+
+Source1c2d30e6 only memoizes11 existing named lucide types in WorkspaceMenubar.
+Default React prop/ref comparison retained; no whole-menu/availability/handler
+memo, custom comparator or layout/command change. Original source observer
+showed17->34 actual delegated SVG renders on neutral rerender; candidate17->17.
+Actual dynamic size/color/stroke/ARIA/handler/ref test retained. Root selected
+four actual menu/Immersive/registry/shelf files25PASS887.3427ms. Peer24 count was
+a different scoped cohort, not this root count. Production build42.08s PASS:
+audits/v5-menu-icon-leaves-build-20261031-a.log.
+
+Matched original no-profiler G terminal0PASS2FAIL27390.957ms:
+audits/v5-navigation-menu-icons-native-20261031-g/report.json.
+Studio cold104.0999999642ms>100; no warm input measurement reached.
+Immersive cold80.1999999881ms, then all12 trusted input measurements complete,
+p9556ms>50 (operation6). Both original failures retained. No pageerrors.
+Thus icon-render reduction is verified, but no causal quantitative speedup or
+completion of original navigation requirements is claimed. Root personally
+viewed earlier F failed Immersive PNG: classic workspace/current bases visible,
+diagnostics modal closed; this is visual state evidence, not a G timing proof.
+
+Full2068508PASS applies before this menu source change; a subsequent combined
+suite remains needed. Followthrough188 retains source/finite-native/unit scopes.
+Its observation overflow flag describes capped recording arrays, not horizontal
+DOM geometry. No new universal heap/implementation-framework gate is introduced.
+Next source work must follow actual render/commit evidence, not broad memo guesses.
