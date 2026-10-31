@@ -1,0 +1,81 @@
+Original 18 Design modes: independent completion evidence review, 2026-10-31
+
+Authority: specs/v5/biolens-experience-spec-v5.txt R35, paragraph beginning
+"Design includes all 18 current modes", requires individual inputs, result
+selection, export and applicable apply review. This is not a requirement for a
+new universal biological calibration. Supplied model coefficients remain supplied
+coefficients; classifier confidence is not ancestry admixture percentage.
+
+Read-only audit of current source and existing original report.json artifacts;
+no new solver/native execution, source changes, tolerance/cap changes or scientific
+claims. A historical individual PASS is not a rerun of today's entire application.
+Mixed campaign failures below remain failures overall.
+
+All modes: shared/examples.js registry; actual OptimizationPanel uses original
+explicit Run, immutable resultInput/result/manifest artifact, full native result
+disclosure and source guards. tests/optimization.test.js iterates the actual mode
+examples and contains model-specific numerical assertions (classifier placeholder
+is deliberately UNKNOWN, not a successful biological prediction).
+
+Mode | original numerical/result evidence | genuine native input/run/export author
+population-crispr | supplied cohort coverage/population tests | v5-guide-target-membership.spec.js
+crispr | risk/shared off-target/coverage constraints | same guide author
+minimal-guides | coverage/budget/spacing, actual 10000-guide HiGHS case | same guide author
+multiplex-crispr | exclusions/compatibility/coverage | same guide author
+primer | selected pair cost, sequence-derived Wallace estimates | v5-primer-pcr-real-run.spec.js
+multiplex-pcr | actual pools/incompatibilities/distinct requested loci | same primer author
+codon | translation/GC/cross-boundary forbidden motifs | v5-codon-preference-controls.spec.js
+assembly | every read contained, original minimum length | v5-assembly-read-membership.spec.js
+haplotype | read assignment/missing alleles; weighted objective 2 | v5-haplotype-read-membership.spec.js; v5-haplotype-weighted-result.spec.js
+breeding | reproducible constrained route; explicit nonzero one-locus route | v5-breeding-route-result.spec.js
+knockout | supplied Boolean pathway constraints, feasible empty optimum | v5-knockout-pathway-membership.spec.js; v5-knockout-empty-result.spec.js
+metabolic | steady-state balance/product objective/linear constraints | v5-metabolic-preparation-controls.spec.js
+sequencing | budget/unique depth/expected coverage | v5-optimizer-groupc-real-run.spec.js; v5-sequencing-preparation-controls.spec.js
+variant-panel | every sample pair distinguished/cost | group-C author
+regulatory | original threshold dynamics/interventions/objective | group-C author
+motif | overlapping/reverse-strand exact matches | group-C author
+ancestry-classifier | actual model/QC/parity tests, separate UNKNOWN negatives | v4-ancestry-classifier.spec.js; actual public compact journey below
+ancestry | normalized supplied-model relative likelihood, incompatible marker refusal | v5-ancestry-likelihood-real-run.spec.js
+
+Directly parsed native receipts (audit root D:/BioLens-Verification-Archive/audits;
+each directory below contains report.json):
+- v5-root-controls-and-models-native-20261027-b: all eight guide-mode/layout actual
+  one-guide Run cases passed. Overall 22P2F; unrelated failures not erased.
+- v5-pin-proposal-primer-error-native-20261027-a: actual primer/PCR four passed,
+  codon/assembly human proposal four passed. Overall 8P4F, not a green campaign.
+- v5-root-codon-native-20261027-a: 2P; assembly counterpart: 2P.
+- v5-root-haplotype-native-20261027-a: 4P (assembly2 + haplotype2).
+- v5-undo-load-weighted-native-20261028-a: 6P, including weighted haplotype2.
+- v5-guide-role-sequencing-knockout-breeding-native-20261027-a: nonzero breeding2,
+  feasible-empty knockout2, sequencing2 passed; guide role4 failed, overall6P4F.
+- v5-root-metabolic-knockout-native-20261027-a: metabolic2 and knockout2 passed;
+  overall5P1F because separate transcript case failed.
+- v5-root-groupc-status-native-20261027-a: 8P, four modes x both layouts.
+- v5-ancestry-likelihood-real-native-20261027-a: 2P.
+- v5-compact-public-and-settings-native-20261027-a: 10P, including both real public
+  classifier sample preparation/Run/ledger/replay positives. Earlier failed public
+  classifier reports are retained and are not used as positive evidence.
+
+Retained input/result/export is also independently exercised across ALL 18 by
+v5-design18-recorded-role-native-20261028-b: 72P, 18 x two layouts x viewer/history.
+Original recorded input/output/manifest export, draft Return/retention, no scientific
+POST and role/history write bans. These declared synthetic recorded outputs prove
+presentation/retention/export, NOT numerical solver execution. Exact qualification:
+problems/v5/design18-recorded-role-native-root-20261028.txt.
+
+Applicable actions: only codon/assembly sequence proposals provide DNA apply/create;
+do not require DNA Apply on the other 16. Original source-bound motif annotation
+and verified guide display are different guarded actions. Current source keeps
+motif foreign-source refusal and guide sequence/PAM/current-role checks. Proposal
+human-target positives above explicitly refuse detached working-DNA apply; real
+linked Codon Apply/Undo and Nano construct births have later separate native
+evidence and must not be conflated with detached proposal display.
+
+Finite conclusion: this audit found no newly demonstrated required product case
+missing across the 18 positive Run/result/export journeys. Old Oct27 UNRUN notes
+must not be repeated as current gaps. Therefore no speculative product patch or
+new calibration/whole-heap completion veto is justified. This does not claim every
+mode/state/device/accessibility combination or original whole-V5 goal complete.
+If a final release requires current-source native revalidation, reuse the exact
+existing per-mode authors and retain their independent numerical assertions;
+that is verification freshness, not a newly invented scientific requirement.
