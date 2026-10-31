@@ -9,11 +9,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: paused draft survive
  const read=async()=>json(await page.request.get(`/api/workspaces/${work.id}`)),attempts=[],errors=[];let reject=true;
  page.on('pageerror',e=>errors.push(e.message));
  await page.route(`**/api/workspaces/${work.id}/events`,route=>{const body=route.request().postDataJSON();if(body.type!=='edit')return route.continue();attempts.push(body);return reject?route.fulfill({status:503,json:{error:'Fixture offline save'}}):route.continue();});
- await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
- await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
- const editor=page.locator('.studio-bottom-dock').getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(user)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:user,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
+ await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+ const dock=page.locator('.studio-bottom-dock'),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),draftRetry=dock.getByRole('button',{name:'Retry sync',exact:true});
  await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('T');
- await expect(page.getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();
+ // This is the retained-DNA retry, distinct from the footer's pending-save retry.
+ await expect(draftRetry).toBeVisible();
  await page.getByRole('button',{name:'Pause syncing',exact:true}).click();await expect(page.getByRole('button',{name:'Resume syncing',exact:true})).toBeVisible();
  const failedCount=attempts.length;
  await editor.focus();await editor.press('Control+Home');await editor.press('ArrowRight');await editor.press('Shift+ArrowRight');await editor.press('A');
@@ -27,7 +28,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: paused draft survive
  await page.getByRole('button',{name:'Resume syncing',exact:true}).click();
  await expect.poll(async()=>(await read()).state.sequence).toBe('T'+sequence.slice(1));
  await expect(editor).toHaveValue(intended);
- await page.getByRole('button',{name:'Retry sync',exact:true}).click();
+ await expect(draftRetry).toBeEnabled();await draftRetry.click();
  await expect.poll(async()=>(await read()).state.sequence).toBe(intended);
  const edits=(await read()).events.filter(e=>e.type==='edit');expect(edits).toHaveLength(2);expect(new Set(edits.map(e=>e.id)).size).toBe(2);
  const first=attempts.filter(e=>e.id===edits[0].id);expect(first.length).toBeGreaterThan(1);expect(new Set(first.map(e=>e.revision)).size).toBe(1);expect(errors).toEqual([]);
