@@ -8,6 +8,7 @@ import {workspaceHasMember} from '../shared/workspace-membership.js';
 import {applyAction,applyOwnedWorkspaceMetadataAction} from '../shared/model.js';
 import {assertTranscriptCoercionEnvironment} from '../shared/transcript-catalogue-work.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
+import {yieldNativeWorkspaceTask} from '../shared/native-workspace-task.js';
 const header='x-biolens-workspace-shape',parse=JSON.parse,freeze=Object.freeze,create=Object.create,own=Object.getOwnPropertyDescriptor,ownKeys=Reflect.ownKeys,arrayIsArray=Array.isArray;
 const weakSetHas=WeakSet.prototype.has,weakSetAdd=WeakSet.prototype.add;
 const apply=Reflect.apply,bodyOf=own(Response.prototype,'body').get,getReader=ReadableStream.prototype.getReader,read=ReadableStreamDefaultReader.prototype.read,cancel=ReadableStreamDefaultReader.prototype.cancel,cancelStream=ReadableStream.prototype.cancel,unlock=ReadableStreamDefaultReader.prototype.releaseLock;
@@ -98,7 +99,7 @@ function typedActionParentCurrent(action){
 function documentRecordCurrent(record){return !!record?.live&&!record.retired&&!record.committed&&['create','bootstrap'].includes(record.context?.documentWorkflow?.kind)&&!record.context.closed&&record.context.current();}
 /** Actor/session physical source ledger. Workspace/load/READ are independently
  * captured at actual accept; work-bound R/A ledgers are never weakened/reused. */
-export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,statusRef,workRef,loadRef,governor,policy,priority,retainTransportBytes=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,statusRef,workRef,loadRef,governor,policy,priority,retainTransportBytes=false,schedule=yieldNativeWorkspaceTask,workQuantum=2048}={}){
  if(!['foreground','evidence'].includes(priority)||!policy||!governor||typeof actorId!=='string'||!actorId||!sessionToken)throw TypeError('Explicit actor publication governor/policy required.');
  if(typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Bounded workspace publication scheduler required.');
  for(const ref of [authRef,statusRef,workRef,loadRef])if(!ref||!own(ref,'current')||!Object.hasOwn(own(ref,'current'),'value'))throw TypeError('Actual publication refs required.');
