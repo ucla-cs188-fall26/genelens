@@ -30,7 +30,7 @@ export async function prepareOwnedAutomaticReferenceBase(workspaceBase,displayVa
   await claim.waitForAdmission();if(controller.signal.aborted||!claim.isCurrent())throw abort();
   workspaceBase=roots[0]?.deref();displayValue=roots[1]?.deref();pRoot=roots[2]?.deref();roots=null;
   source=readOwnedAutomaticWorkspaceBase(workspaceBase,scope);display=readOwnedRecordedDisplayState(displayValue,scope);presentation=readReferenceStreamPresentationRoot(pRoot);workspaceBase=null;displayValue=null;pRoot=null;
-  if(!source||!display||display.kind==='historical-display'||!presentation||!source.isCurrent()||!display.isCurrent()||!presentation.isCurrent())throw abort();ledger=scope.ledger;listen(source.retirementSignal);listen(display.retirementSignal);
+  if(!source||!display||display.kind==='historical-display'||!presentation||!source.isCurrent()||!display.isCurrent()||!presentation.isCurrent())throw abort();ledger=scope.ledger;listen(source.retirementSignal);listen(display.retirementSignal);listen(presentation.retirementSignal);
   // Each authentic producer captures its own backing synchronously, BEFORE
   // any of these three wrapper requests is awaited. First failure stops siblings.
   begin(()=>source.acquire({signal:controller.signal}));begin(()=>display.acquire({signal:controller.signal}));begin(()=>presentation.prepareCapture('child',Symbol('automatic-reference-base'),{signal:controller.signal}));
