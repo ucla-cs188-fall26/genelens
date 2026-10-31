@@ -66,3 +66,23 @@ Root final production build71176 and native K six-case confirmation are PENDING.
 Do not convert H's earlier incomplete rendered check into this fix's green proof,
 or retrospectively pass J. Source33 and form9 are separate cohorts, not42 unique
 end-to-end cases. No whole-goal, all-S24, all-browser, physical funding or AT claim.
+
+Final native K followup - independently reviewed
+Evidence: audits/v5-restore-consequences-native-20261030-k/report.json/test-results.
+Independently parsed6PASS23064.172ms, zero skipped/unexpected/flaky, and personally
+opened ALL eight preview/result/stale/real409 PNGs. BOTH success result images now
+show the original chromosome at1,001-1,096, restored original sketch/annotation,
+success notice, retained named bookmark and history. Exact expected strand/location
+tooltip checks also pass. Preview label is above the full-width readonly field;
+native label/field/button44px and original1000-base Ctrl+A/readOnly checks pass.
+All four negative screenshots retain readable stale guidance and disabled Confirm.
+Original success/full-state/history/bookmark/no-computation and real conflict/fresh
+review assertions all pass on the final pose+form product. Source root43PASS537ms
+is a separate source cohort; it is not added to the native six count.
+
+The observed saved-view/form issue is boundedly corrected for these two classic
+layouts and supported SIMULATED fixture. This does not retrospectively upgrade H's
+incomplete rendered oracle or pass failed J. The unsupported public same-actor
+role-change workflow C, other S24 variants, all26/all18/AT/human/physical-resource
+gates remain separately qualified. Full184 is PENDING here; no latest full pass
+is claimed from K. No new UI implementation or scientific model change follows.
