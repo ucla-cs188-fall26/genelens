@@ -24,7 +24,7 @@ export const diagnosticTriggerLabels=new Set(['editor-range','editor-retain-begi
 for(const label of ['editor-storage-read-begin','editor-storage-read-end','editor-codec-begin','editor-codec-end','editor-storage-write-begin','editor-storage-write-end'])diagnosticTriggerLabels.add(label);
 for(const stage of ['prepare','canonical','utf8','hash','envelope'])for(const edge of ['begin','end'])diagnosticTriggerLabels.add(`editor-codec-${stage}-${edge}`);
 for(const label of ['automatic-enqueue-ready','automatic-enqueue-immediate','automatic-enqueue-draft-clear','automatic-enqueue-reconcile'])diagnosticTriggerLabels.add(label);
-for(const label of ['reference-native-coverage-ready','reference-root-prepared','reference-receipt-enqueue','reference-canvas-control-prepared'])diagnosticTriggerLabels.add(label);
+for(const label of ['reference-native-coverage-ready','reference-root-prepared','reference-receipt-enqueue','reference-canvas-frame-requested','reference-canvas-frame-captured','reference-canvas-control-prepared'])diagnosticTriggerLabels.add(label);
 const operation=value=>/^(?:(?:Studio|Immersive)-(?:key|click)-\d{1,3}|operation-\d{1,3})$/.test(value||'')?value:null;
 const instance=value=>['main','lens','dock'].includes(value)?value:'main';
 const active=host=>host?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true?host.__BIOLENS_PHASE_DIAGNOSTIC__:null;

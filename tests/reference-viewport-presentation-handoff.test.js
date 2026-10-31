@@ -309,7 +309,7 @@ test('current reference handoff emits ordered phase seams and retired intake can
   await fixture(async f=>{
    await f.fire();await f.flush();await f.render({});await f.flush();
    assert.ok(record?.control);assert.equal(record.control.readBase(123).base,'N');
-   assert.deepEqual(labels(),['reference-native-coverage-ready','reference-root-prepared','reference-receipt-enqueue','reference-canvas-control-prepared']);
+   assert.deepEqual(labels(),['reference-native-coverage-ready','reference-root-prepared','reference-receipt-enqueue','reference-canvas-frame-requested','reference-canvas-frame-captured','reference-canvas-control-prepared']);
    const count=collector.records.length;await f.render({actorId:'actor-B',sessionToken:{},resources:null});await f.flush();
    assert.equal(record.control.readBase(123),null);assert.equal(collector.records.length,count,'retirement cannot announce a new ready handoff');assert.deepEqual(f.errors,[]);
   },{child:Child,presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){receiver?.close();receiver?.acknowledgeAppUnmount();}});

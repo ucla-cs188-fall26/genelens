@@ -11,12 +11,14 @@ export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
   const owner=Symbol('reference molecular setup');
   let live=true,control=null;const abort=new AbortController();
   if(!receiver.readRoot(cell)){receiver.requestBody(cell);return()=>abort.abort();}
+  recordDiagnosticTrigger(globalThis.window,'reference-canvas-frame-requested');
   const pending=receiver.prepareFrame(cell,owner,{signal:abort.signal});
   void(async()=>{
    let loan;
    try{
     loan=await pending;
     if(!live){loan.release();loan=null;return;}
+    recordDiagnosticTrigger(globalThis.window,'reference-canvas-frame-captured');
     const preparing=prepareReferenceMolecularControl(loan,cell,{actorId,signal:abort.signal});loan=null;
     const value=await preparing;
     if(!live){value.release();return;}
