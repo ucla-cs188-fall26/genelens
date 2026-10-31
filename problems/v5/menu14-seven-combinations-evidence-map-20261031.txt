@@ -104,3 +104,17 @@ Root viewed both final PNGs. A separate concrete visual concern was observed:
 the feature-card title/Close appears behind the viewport toolbar at this height.
 UI reviewer owns that placement/hit-bound investigation. The ownership pass does
 not certify that overlapping card chrome, all viewport sizes, or physical Mac/AT.
+
+Current-code E and full211 amendment, 2026-10-31
+Frozen cdcc1f343405149c88b3570cb965f3534e6d84e9: native E8PASS32992.302ms
+rechecks cases2/3/4/7 in both layouts. Both card headers now have26 actual glyphs,
+0covered/obscured, Close nativeHit=true and actual activation retaining Inspector;
+the measured adapter includes original .view-footer. C/D failures remain above
+as historical evidence. Arrival retains held pointer/range with1selection POST
+and postsOverflow=false; modal/save retains original ACK/focus/draft; real Motif
+completion records1analysis POST/finalrevision5 without stealing historical2.
+Full2118524PASS/0fail/cancel/skip/todo114515.2841ms on that same frozen source.
+See menu14-current-combinations-independent-review-20261031.txt for exact scope,
+archives, root-reported full-suite identity and external-evidence qualification.
+All seven original combination scopes now have linked evidence; this is not
+every control/platform Cartesian runtime certification or physical Mac/AT proof.
