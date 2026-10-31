@@ -1,3 +1,6 @@
+import {readOwnedAutomaticPrimerPublication} from './owned-automatic-publication-bridge.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+import {selectPrimerPair,selectedPrimerTracks} from '../shared/primer-pair-selection.js';
 import {AUTOMATIC_OUTPUT_PROTOCOL,automaticOutputConstructionWork} from '../shared/automatic-output-construction.js';
 import {createRecordedRunPurpose} from '../shared/recorded-run-purpose.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
@@ -90,7 +93,7 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
  });
 }
 function makeHolder(record,held,metadataPin=null){let live=true;return freeze({
- origin:record.origin,sourceQualified:false,...(record.origin==='AUTOMATIC-PROJECTED-LAYER'?{allocationCounts:record.allocationCounts}:{counts:record.counts}),
+ origin:record.origin,sourceQualified:false,...(record.allocationCounts?{allocationCounts:record.allocationCounts}:{counts:record.counts}),
  retirementSignal:record.purpose.signal,
  isCurrent:()=>live&&held.isCurrent(),
  get result(){return live&&held.isCurrent()?record.body:null;},
@@ -162,13 +165,13 @@ export async function prepareOwnedAutomaticBinding(receipt,{input,key,isCurrent,
  const combined=signal?AbortSignal.any([signal,parent.purpose.signal]):parent.purpose.signal;
  try{
   if(!current())throw abort();source=await retainOwnedAutomaticOutput(receipt,{signal:combined});if(!current())throw abort();
-  const bounds=bindingBounds(parent.counts,revision.length),cost=workspaceSourceReservation(bounds);ticket=parent.ledger.request({key:parent.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});await wait(ticket.ready,combined);if(!current())throw abort();
+  const bounds=bindingBounds(parent.counts,revision.length),baseCost=workspaceSourceReservation(bounds),borrowCounts=!!parent.ownKeyCounts,cost=borrowCounts?{...baseCost,reservation:{...baseCost.reservation,transientBytes:baseCost.reservation.transientBytes+64,retainedBytes:baseCost.reservation.retainedBytes+64,rowSlots:baseCost.reservation.rowSlots+2},retained:{...baseCost.retained,retainedBytes:baseCost.retained.retainedBytes+64,rowSlots:baseCost.retained.rowSlots+2}}:baseCost;ticket=parent.ledger.request({key:parent.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});await wait(ticket.ready,combined);if(!current())throw abort();
   body=bindLocalResult({result:source.result,key:parent.key},input,key);if(!body)throw abort();members=new WeakSet();work=automaticOutputConstructionWork(body,{freeze:true,isCurrent:current,onContainer:node=>members.add(node)});let counts;
   for(;;){const step=work.next();if(step.done){counts=step.value;break;}await wait(schedule(step.value),combined);}work=null;
   if(fields.some(field=>counts[field]>bounds[field]))throw Error('Original Automatic binding exceeded its admitted construction bound.');if(!current())throw abort();
   pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});purpose=createRecordedRunPurpose({ownerSignal:parent.purpose.signal,isOwnerCurrent:()=>source?.isCurrent()===true,isCandidateCurrent:current});
-  const record={body,members,pin,purpose,ledger:parent.ledger,counts,key:parent.key,origin:'AUTOMATIC-BOUND-OUTPUT'},heldSource=source;body=null;members=null;pin=null;
-  const first=purpose.commit(()=>{record.body=null;record.members=null;record.key=null;record.pin.release();record.pin=null;heldSource.release();source=null;});if(!first){record.body=null;record.members=null;record.pin.release();throw abort();}
+  const record={body,members,pin,purpose,ledger:parent.ledger,counts,key:parent.key,origin:'AUTOMATIC-BOUND-OUTPUT'},heldSource=source;if(borrowCounts){record.ownKeyCounts=parent.ownKeyCounts;record.ownKeyUnits=parent.ownKeyUnits;}body=null;members=null;pin=null;
+  const first=purpose.commit(()=>{record.body=null;record.members=null;record.key=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.pin.release();record.pin=null;heldSource.release();source=null;});if(!first){record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.pin.release();throw abort();}
   const output=makeHolder(record,first);records.set(output,record);transferred=true;return output;
  }finally{work?.return();work=null;if(!transferred){body=null;members=null;pin?.release();purpose?.retire();source?.release();source=null;}input=null;state=null;revision=null;isCurrent=null;schedule=null;finish(ticket);}
 }
@@ -265,4 +268,45 @@ export function captureOwnedAutomaticPublicationSource(receipt,ledger){
  const record=records.get(receipt);if(!record||record.ledger!==ledger||!['AUTOMATIC-WORKER-OUTPUT','AUTOMATIC-BOUND-OUTPUT'].includes(record.origin)||!receipt.isCurrent())throw abort();
  let held=record.purpose.retain();if(!held)throw abort();let source=receipt;
  return Object.freeze({retirementSignal:record.purpose.signal,isCurrent:()=>!!held&&held.isCurrent()&&source?.isCurrent()===true,prepareConsumers(options){const value=source;if(!held||!held.isCurrent()||!value?.isCurrent())throw abort();return prepareOwnedAutomaticConsumers(value,options);},release(){if(!held)return;source=null;const captured=held;held=null;captured.release();}});
+}
+function* selectedPrimerAllocationWork(parent,candidate,current){
+ const result=parent.body,source=result.source,layer=result.primers,idUnits=typeof candidate.id==='string'?candidate.id.length:64,transcript=candidate.coordinateDomain==='transcript';let segments=0,omitted=0,copiedKeys=0,copiedUnits=0,maxKeys=64,steps=0;
+ for(const part of ['forward','reverse','amplicon']){
+  if(!current())throw abort();
+  if(transcript){const map=layer.templateContext?.templateBaseMap,interval=candidate[part];if(!Array.isArray(map)||!Number.isInteger(interval?.start)||!Number.isInteger(interval?.end)||interval.start<0||interval.end<=interval.start||interval.end>map.length)continue;let active=false,previous,exon;const step=layer.templateContext.strand==='-'?-1:1;
+   for(let index=interval.start;index<interval.end;index++){const base=map[index],coordinate=source.domain==='project'?base.working:base.source;if(!Number.isInteger(coordinate)||coordinate<0){active=false;omitted++;}else{if(!active||base.exonIndex!==exon||coordinate!==previous+step)segments=integer(segments+1);active=true;previous=coordinate;exon=base.exonIndex;}if(++steps===2048){steps=0;yield freeze({phase:'automatic-selected-primer-sizing',work:2048});if(!current())throw abort();}}
+  }else{const interval=candidate[part];if(!interval||typeof interval!=='object')continue;const count=parent.ownKeyCounts.get(interval),units=parent.ownKeyUnits.get(interval);if(!Number.isSafeInteger(count)||!Number.isSafeInteger(units))throw abort();copiedKeys=integer(copiedKeys+2*count);copiedUnits=integer(copiedUnits+2*units);maxKeys=Math.max(maxKeys,count+16);segments++;}
+ }
+ const objects=integer(13+(transcript?4:2)*segments),arrays=7,K=integer(256+copiedKeys+(transcript?64:20)*segments),U=integer(4096+copiedUnits+(transcript?1024:256)*segments),generated=integer(2048+idUnits+32+segments*(2*idUnits+128)+3*256),tempC=integer(64+(transcript?7:3)*segments),tempK=integer(512+2*copiedKeys+(transcript?96:40)*segments),tempU=integer(8192+2*copiedUnits+(transcript?2048:512)*segments),C=objects+arrays;
+ const retainedBytes=integer(256*C+64*K+2*generated+2*U+2048),rowSlots=integer(16*C+2*K+32),retained={readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0},reservation={...retained,transientBytes:integer(retainedBytes+256*tempC+64*tempK+2*generated+2*tempU+4096),rowSlots:integer(rowSlots+4*tempC+tempK+64),keySlots:integer(segments+maxKeys+256)},bounds={bytes:retainedBytes,objects,arrays,scalars:K,stringUnits:generated,totalOwnKeys:K,totalOwnKeyUnits:U,maxOwnStringKeys:Math.max(maxKeys,segments+1),maxOwnKeyUnits:U,maxDepth:integer(parent.counts.maxDepth+12)};
+ return freeze({bounds:freeze(bounds),retained:freeze(retained),reservation:freeze(reservation),segments,omitted});
+}
+/** ORIGINAL selected pair/track producer under genuine private publication,
+ * exact candidate membership and the publisher's explicit no-draft restriction.
+ * No raw caller context, publisher substitute or biological state is accepted. */
+export async function prepareOwnedAutomaticSelectedPrimerTracks(value,bridge,scope,candidate,options={}){
+ let descriptor=readOwnedAutomaticPrimerPublication(value,bridge,scope),parent=descriptor&&records.get(descriptor.source);if(!descriptor||!parent||parent.ledger!==descriptor.ledger||!parent.ownKeyCounts||!parent.ownKeyUnits){candidate=null;throw abort();}
+ let parentHeld=parent.purpose.retain();if(!parentHeld){candidate=null;throw abort();}let parentControl;try{parentControl=descriptor.captureControl();}catch(error){parentHeld.release();parentHeld=null;candidate=null;descriptor=null;throw error;}let controller=new AbortController(),controlTicket,payloadTicket,controlPin,payloadPin,purpose,work,claim,body,selection,tracks,members,result,gateCurrent,gateSubscribe,detach=null,transferred=false,retired=false,restriction=null;
+ let signal,isCurrent,schedule;try{({signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}=options);}catch(error){parentHeld.release();parentHeld=null;parentControl.release();parentControl=null;candidate=null;descriptor=null;throw error;}finally{options=null;}
+ const stop=()=>{retired=true;controller.abort();purpose?.retire();};
+ const current=()=>{if(retired||controller.signal.aborted||!parentHeld?.isCurrent())return false;const context=descriptor?.readOptions();if(!context||restriction!==null&&context.restrictionGeneration!==restriction){stop();return false;}let allowed=false;try{allowed=isCurrent()===true;}catch{}const final=allowed&&descriptor?.readOptions();if(!final||final.restrictionGeneration!==context.restrictionGeneration||!parentHeld.isCurrent()){stop();return false;}return true;};
+ const sourceSignal=parent.purpose.signal,publicationSignal=descriptor.retirementSignal;sourceSignal.addEventListener('abort',stop,{once:true});publicationSignal.addEventListener('abort',stop,{once:true});
+ try{
+  if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original selected-primer cancellation owner required.');signal?.addEventListener('abort',stop,{once:true});if(sourceSignal.aborted||publicationSignal.aborted||signal?.aborted)stop();
+  result=parent.body;if(!Array.isArray(result?.primers?.candidates)||!result.primers.candidates.includes(candidate))return null;if(!current())throw abort();restriction=descriptor.readOptions().restrictionGeneration;
+  const originalPublisher=descriptor.publisher;detach=originalPublisher.subscribeScene(()=>{if(!current())stop();});if(!current())throw abort();claim=descriptor.beginPending(stop);await claim.wait(controller.signal);if(!current())throw abort();
+  const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:32});controlTicket=parent.ledger.request({key:parent.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(controlTicket.ready,controller.signal);if(!current())throw abort();
+  work=selectedPrimerAllocationWork(parent,candidate,current);let allocation;for(;;){const step=work.next();if(step.done){allocation=step.value;break;}await wait(schedule(step.value),controller.signal);}work=null;
+  payloadTicket=parent.ledger.request({key:parent.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:allocation.reservation});await wait(payloadTicket.ready,controller.signal);if(!current())throw abort();
+  const context=descriptor.readOptions();if(!context||context.restrictionGeneration!==restriction)throw abort();selection=selectPrimerPair(result,candidate);if(!selection)return null;tracks=selectedPrimerTracks(selection,result,{publisher:originalPublisher,workspaceId:context.workspaceId,historyIndex:context.historyIndex,draftPending:context.draftPending});if(!tracks.length||!current())throw abort();
+  const gate=tracks[0][AUTOMATIC_PRESENTATION_GATE];
+  if(!gate||typeof gate.isCurrent!=='function'||typeof gate.subscribe!=='function')throw Error('Original selected primer gate unavailable.');gateCurrent=gate.isCurrent;gateSubscribe=gate.subscribe;
+  gate.isCurrent=()=>current()&&gateCurrent?.()===true&&current();gate.subscribe=listener=>{if(typeof listener!=='function')throw TypeError('Original selected primer listener required.');if(!gateSubscribe||!current()){try{listener();}catch{}return()=>{};}const unsubscribe=gateSubscribe(listener);controller.signal.addEventListener('abort',listener,{once:true});if(controller.signal.aborted)try{listener();}catch{}return()=>{controller.signal.removeEventListener('abort',listener);unsubscribe();};};
+  body={selection,tracks};members=new WeakSet();work=freezeNewAutomaticLayerWork(body,parent,allocation.bounds,current,members);for(;;){const step=work.next();if(step.done)break;await wait(schedule(step.value),controller.signal);}work=null;if(!current())throw abort();
+  controlPin=controlTicket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});payloadPin=payloadTicket.retainPhysical({token:freeze({}),cost:allocation.retained});purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:current,isCandidateCurrent:current});
+  const record={body,members,purpose,ledger:parent.ledger,allocationCounts:allocation.bounds,key:parent.key,origin:'AUTOMATIC-SELECTED-PRIMER-TRACKS'},heldParent=parentHeld,heldControl=parentControl,heldPayload=payloadPin,heldPin=controlPin;body=null;members=null;payloadPin=null;controlPin=null;
+  const cleanup=()=>{record.body=null;record.members=null;record.key=null;selection=null;tracks=null;result=null;candidate=null;gateCurrent=null;gateSubscribe=null;detach?.();detach=null;sourceSignal.removeEventListener('abort',stop);publicationSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);descriptor=null;isCurrent=null;schedule=null;parentHeld=null;parentControl=null;heldParent.release();heldControl.release();heldPayload.release();heldPin.release();};
+  const first=purpose.commit(cleanup);if(!first){record.body=null;record.members=null;payloadPin=heldPayload;controlPin=heldPin;throw abort();}const app=purpose.retain(),scene=purpose.retain();if(!app||!scene){app?.release();scene?.release();first.release();throw abort();}
+  const packet={output:makeHolder(record,first),app:makeHolder(record,app),scene:makeHolder(record,scene)};for(const holder of Object.values(packet))records.set(holder,record);transferred=true;return freeze(packet);
+ }finally{work?.return();work=null;if(!transferred){stop();body=null;members=null;selection=null;tracks=null;result=null;candidate=null;gateCurrent=null;gateSubscribe=null;detach?.();detach=null;sourceSignal.removeEventListener('abort',stop);publicationSignal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);descriptor=null;isCurrent=null;schedule=null;payloadPin?.release();controlPin?.release();parentHeld?.release();parentHeld=null;parentControl?.release();parentControl=null;}finish(payloadTicket);finish(controlTicket);claim?.finish();claim=null;}
 }

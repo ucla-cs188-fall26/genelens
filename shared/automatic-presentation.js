@@ -64,10 +64,10 @@ export function createAutomaticPublisher(options){return constructAutomaticPubli
 export function constructAutomaticPublisherControl(options,isCurrent){
  if(typeof isCurrent!=='function')throw TypeError('Original publisher control currentness required.');let control;
  const publisher=Object.freeze(constructAutomaticPublisher(options,value=>{control=value;},isCurrent));
- return Object.freeze({publisher,absenceGeneration:()=>control.absenceGeneration(),activeGeneration:(result,key)=>control.activeGeneration(result,key),publishOwned:(result,status)=>control.publishOwned(result,status),retirePayload:()=>control.retirePayload(),requireOwned:()=>control.requireOwned(),clearGeneration:generation=>control.clearGeneration(generation)});
+ return Object.freeze({publisher,absenceGeneration:()=>control.absenceGeneration(),activeGeneration:(result,key)=>control.activeGeneration(result,key),publishOwned:(result,status)=>control.publishOwned(result,status),retirePayload:()=>control.retirePayload(),requireOwned:()=>control.requireOwned(),clearGeneration:generation=>control.clearGeneration(generation),primerPresentationContext:result=>control.primerPresentationContext(result)});
 }
 function constructAutomaticPublisher({setPresentation,transition,readContext},capture,controlCurrent){
-  let latest=null,generation=0,literalClearEnqueued=false,sceneInvalidated=false,ownedRequest=null,ownedOnly=false;
+  let latest=null,generation=0,literalClearEnqueued=false,sceneInvalidated=false,ownedRequest=null,ownedOnly=false,primerRestriction,primerRestrictionGeneration=0;
   const sceneListeners=new Set();
   const notifyScene=()=>{for(const listener of [...sceneListeners])try{listener();}catch{/* Presentation listeners cannot interrupt scientific edits. */}};
   const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
@@ -91,6 +91,7 @@ function constructAutomaticPublisher({setPresentation,transition,readContext},ca
       if(ownedOnly&&!ownedRequest&&result!==null)throw TypeError('Original owned Automatic publication source required.');
       const context=readContext();
       if(!compatible(result,context)||controlCurrent&&!controlCurrent())return;
+      if(controlCurrent&&primerRestriction!==context?.draftPending){primerRestriction=context?.draftPending;++primerRestrictionGeneration;}
       latest=result;sceneInvalidated=false;const token=++generation;
       // Only a literal urgent clear proves the pending presentation is null.
       // A conditional reconciliation updater may preserve compatible state.
@@ -112,6 +113,7 @@ function constructAutomaticPublisher({setPresentation,transition,readContext},ca
       notifyScene();
     },
     reconcileContext(){
+      if(controlCurrent){const context=readContext();if(controlCurrent()&&primerRestriction!==context?.draftPending){primerRestriction=context?.draftPending;++primerRestrictionGeneration;notifyScene();}}
       // React may reuse an eagerly evaluated updater during a rebase. An
       // explicit urgent clear must supersede that queued presentation too.
       if(latest&&!compatible(latest,readContext())){
@@ -123,6 +125,6 @@ function constructAutomaticPublisher({setPresentation,transition,readContext},ca
     getLatest(owner){return (!controlCurrent||controlCurrent())&&latest?.owner===owner?latest:null;},
     getActive(owner){return (!controlCurrent||controlCurrent())&&latest?.owner===owner&&compatible(latest,readContext())?latest:null;}
   };
-  if(capture)capture({requireOwned(){ownedOnly=true;},absenceGeneration:()=>!sceneInvalidated&&latest===null?generation:null,clearGeneration(expected){if(generation!==expected)return false;latest=null;sceneInvalidated=true;++generation;notifyScene();return true;},activeGeneration:(result,key)=>{if(key!==undefined&&!['motifs','orfs','guides','primers'].includes(key))return null;const expected=generation;if(!controlCurrent()||sceneInvalidated||latest!==result||!compatible(latest,readContext())||key!==undefined&&!publisher.isSceneLayerActive(result?.owner,result?.source,key,result?.[key]))return null;return controlCurrent()&&!sceneInvalidated&&latest===result&&generation===expected?expected:null;},publishOwned(result,status){const prior=ownedRequest,request={receipt:null,generation:null};ownedRequest=request;try{publisher.publish(result,status);return request;}finally{ownedRequest=prior;result=null;}},retirePayload(){latest=null;sceneInvalidated=true;++generation;notifyScene();}});
+  if(capture)capture({primerPresentationContext(result){const expected=generation,restriction=primerRestrictionGeneration;if(!controlCurrent()||sceneInvalidated||latest!==result)return null;const context=readContext();if(context?.historyIndex!==null||context?.draftPending!==false||primerRestriction!==false||restriction!==primerRestrictionGeneration||!compatible(result,context)||!controlCurrent()||sceneInvalidated||latest!==result||generation!==expected||restriction!==primerRestrictionGeneration||primerRestriction!==false)return null;return Object.freeze({generation:expected,restrictionGeneration:restriction,workspaceId:context.owner,historyIndex:context.historyIndex,draftPending:context.draftPending});},requireOwned(){ownedOnly=true;},absenceGeneration:()=>!sceneInvalidated&&latest===null?generation:null,clearGeneration(expected){if(generation!==expected)return false;latest=null;sceneInvalidated=true;++generation;notifyScene();return true;},activeGeneration:(result,key)=>{if(key!==undefined&&!['motifs','orfs','guides','primers'].includes(key))return null;const expected=generation;if(!controlCurrent()||sceneInvalidated||latest!==result||!compatible(latest,readContext())||key!==undefined&&!publisher.isSceneLayerActive(result?.owner,result?.source,key,result?.[key]))return null;return controlCurrent()&&!sceneInvalidated&&latest===result&&generation===expected?expected:null;},publishOwned(result,status){const prior=ownedRequest,request={receipt:null,generation:null};ownedRequest=request;try{publisher.publish(result,status);return request;}finally{ownedRequest=prior;result=null;}},retirePayload(){latest=null;sceneInvalidated=true;++generation;notifyScene();}});
   return publisher;
 }
