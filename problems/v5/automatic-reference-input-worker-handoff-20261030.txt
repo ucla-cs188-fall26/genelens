@@ -135,3 +135,23 @@ Final SIX-file cohort (previous five + actual display-cache file):44PASS,
 736.8266ms,0fail/skip/cancel. Genuine controller/API source and controlled React/
 Worker tests only; no real browser/server/Worker/GPU/whole-heap claim. Brief
 root-native scheduling overlap authorized; no performance inference.
+
+Review qualification: NAMED REMAINING KEY/DATA COPIES
+
+The limited clear-before-refund proof covers constructor-owned direct P
+state/reference getter cells and its TWO primitive reader slots (their raw and
+escaped fragments). It is NOT a 'no P strings remain' certificate. Existing
+hook key useMemo values, workerCompleted.key, queue/task key strings/cloned
+Worker messages, and fullBaseline/result dependency-key copies remain original
+DERIVED-COPY allocation/lifetime debts. fullBaseline.dispatchedInput's P state
+fields use the clearable cells, but its other original fields are NOT thereby
+admitted. The generated full execution key includes double-encoded DNA and all
+original scientific settings; this packet neither prices its complete unknown
+input portion nor destructively clears original public keys/results/exports.
+
+These copies are distinct from the limited direct P/header loan interval in
+this change's logical accounting. JS ropes/interning/engine storage cannot be
+inferred from equal strings, getter-null or zero targeted ledger counters. No
+heap/GC/all-input/all-cache closure is claimed. Finite P service may compose
+while these explicitly named original derived-copy debts remain V5 work; this
+must not be reported as complete R01/LOAD or no remaining DNA-bearing payload.
