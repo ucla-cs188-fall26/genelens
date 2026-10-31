@@ -1,0 +1,23 @@
+V5.188 - Reference ready publication: single acquisition notification and remaining navigation budget
+Status: bounded source correction verified; both-layout performance acceptance remains OPEN.
+
+Original scope
+Preserve all original26 feature families, all18 Design modes, applicable AC02-25, original per-mode source/scientific checks and resource requirements. The user's classic Studio/Immersive composition override remains controlling; this revision adds no new layout, biological inference, deadline, cap, concurrency exception or universal certification requirement.
+
+Concrete source defect and correction
+The genuine source counterexample found two presentation constructions for one network delivery. Commit85a7b12b changes only the original useReferenceViewport acquisition path: a local readyNotified flag records a ready onUpdate publication while owns() remains true. The lease.ready continuation skips its duplicate ready publication only for that exact acquisition after such a notification. Non-ready results, absent notification, current ownership, original error handling, optional work and demand settlement remain in the original path. The flag is neither a result identity nor cross-acquisition cache. Root's focused source cohort reported41 PASS. This mechanistic correction does not establish why a particular native cold budget was missed.
+
+Native F: preserved failure and finite positive
+Evidence: audits/v5-navigation-ready-dedupe-native-20261031-f/report.json and actual-http-navigation-budget-observations attachments. Matching original no-profiler campaign:1 PASS/1 FAIL,27679.505 ms, no skipped/flaky cases. Original thresholds remain input p95<=50 ms, warm exact/picking p95<=150 ms, bytes-to-exact<=100 ms, critical-frame p95<=50 ms.
+
+Studio passed: winning cold network end158.399999976 ms and exact251 ms give92.600000024 ms. All12 actual trusted warm operations were observed; input p95 was48 ms. Warm exact p95 was136.4 ms, picking136.6 ms and critical frame at most1.1 ms. All warm samples were warm-cache with zero obsolete samples. The original final canonical check passed for sequence, reference, sequenceRevision, annotations and tracks; no scientific POSTs/errors and no horizontal overflow were recorded. Deliberate view changes are not represented as immutable full state/events/revision. Event Timing is quantized rendering-update latency, not photon latency; missing observations cannot be counted as zero.
+
+Immersive failed: winning network end203 ms and exact317.400000036 ms give114.400000036 ms, exceeding100 ms. It stopped at the original cold assertion, before warm operations, input summary, CPU profiling and the final canonical-field assertion. Both actual readiness probes were ready; errors/scientific POSTs were empty and overflow false at failure. These observations do not substitute for the unreached final checks. Neither layout supplies profiler-based application attribution here. The single cold observation is not a population percentile or cross-device certificate.
+
+Earlier diagnostic D remains separate:104.700000048 ms exceeded100 ms before any warm/input/profile work. Its overlapping75 ms long task is temporal evidence, not attribution to this constructor defect. F does not prove a causal speedup from D or close the original performance gate.
+
+Broad regression checkpoint, independently read
+Original default full206:8508 PASS,0 fail/cancel/skip/todo,118125.339 ms, frozenb6e11233, exit0 and environmentRestored:true. Log SHA256 B60604E645F017C35395EAFCD781F9FA101578F3E3AEDA3FAFB3D800BA03375C. Result acceptanceEligible:false is intentional unit-launcher metadata; this is a unit-suite regression checkpoint, not whole-V5 acceptance. It does not erase the native Immersive budget failure.
+
+Remaining acceptance
+Obtain genuine current both-layout observations meeting original cold/warm/input/picking/frame gates without substituted sources, prewarm, weakened timers, profiler-contaminated acceptance or concealed failures. Preserve upstream latency separation and actual rendered half-bond raycast readiness. Other device, assistive-technology, human-usability and per-mode requirements retain their existing evidence status. Subsequent menu-icon work and Native G are outside this frozen receipt and require their own actual results; no pending outcome is inferred.
