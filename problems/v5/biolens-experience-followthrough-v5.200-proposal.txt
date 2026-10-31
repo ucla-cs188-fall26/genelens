@@ -1,0 +1,59 @@
+V5.200 - Models entry does not imply training is required
+2026-10-31. Original G2/S16 naming correction; matching browser label proof PENDING.
+
+Original requirement and actual confusion
+Original menu audit lines16/47/149/150 explicitly identifies Training concealing
+pretrained no-training use, names Models as the family, and requires distinct
+Use pretrained / Train / Generate task routes. The current user also asked why
+training was necessary. This is an unfinished original naming requirement, not
+a new model/workflow or permission change.
+
+Actual baseline evidence
+D:/BioLens-Verification-Archive/audits/v5-production-real-pretrained-20261031-b
+report.json:4PASS208855.991ms,zero skips/unexpected/flaky, independently parsed.
+Both layouts execute genuine cached base completion and chat completion, preserve
+exact inputs/ledger/export/reload and submit no training. The reviewer personally
+viewed the Studio chat PNG: panel Models, No training required, Use pretrained
+and completed output are clear, while the active global entry still says Training.
+Source also gives that entry accessible name Inverse design lab. Passing inference
+does not establish that this conflicting destination naming was intuitive.
+These four runs are real pretrained execution/UI evidence, not model scientific
+validation, biological design accuracy or hardware/user acceptance.
+
+Minimal coherent correction
+App nav tuple keeps internal id training and BrainCircuit icon, changes ONLY its
+primary family noun from Inverse design lab to Models. The actual Tools entry
+uses that same tuple; top modebar visible Training becomes Models and accessible
+name comes from the Models tuple. Existing command models.open already said
+Models; it keeps Training and gains literal old Inverse design lab search words
+for backwards discovery. Stable IDs, activation handlers, persisted panel key,
+roles, model defaults/weights, scientific Start training and the distinct three
+task labels/actions are unchanged. Classic layout, icons and panel are unchanged.
+No new automatic model execution or user training requirement is introduced.
+
+Meaningful source proof
+Original current entry tests RED22PASS3FAIL1009.095ms: actual App-derived modebar
+name, actual mounted Tools label and old family lookup. Exact two primary label
+changes plus backward keyword GREEN25PASS960.3781ms. Tests retain actual native
+menu guards and callbacks; Models invokes ORIGINAL onActivatePanel('training').
+Use pretrained model / Train model / Generate candidate remain distinct registry
+entries. Not a mock alternate panel or pure enabled/render-only check.
+
+Current source review and Canvas preservation
+On fresh current App,755e8e76 reverses to exact prior727c by replacing ONLY Models
+nav noun with Inverse design lab. Entire other App bytes, all Canvas JSX/attributes,
+callbacks and dock/source lifetimes match. Only reviewed App source pin updated;
+Scene/layout pins and all original lifecycle assertions remain unchanged.
+Four-file31PASS3864.69ms includes actual Canvas6 plus family/menu25. Timing is
+functional evidence only. Source/test donors af5b2793,f2821f6f,4a7c6038; primary
+source34351fd9/test7e822c32. Matching build/browser entry verification remains
+pending and must check visible Models and accessible Models/Tools route without
+training, retain existing actual model/result guards, and preserve classic UI.
+
+Remaining scope
+The B4 real inference positives precede this global-label correction; they are
+not relabeled as a post-change browser run. Current archive201/activation failure
+remains separate under199. P normal navigation performance remains unmet despite
+diagnostic passes. Original83clauses/26families/18Designmodes/applicableAC02-25,
+physicalMac/VoiceOver and moderated user evidence remain; no fullV5 completion,
+new workflow, universal matrix or extra model calibration gate is claimed.
