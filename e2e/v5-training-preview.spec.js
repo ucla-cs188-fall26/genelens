@@ -80,7 +80,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   const modelsEntryButton=page.getByRole('navigation',{name:'Workspace modes',exact:true}).getByRole('button',{name:'Models',exact:true});
   await expect(modelsEntryButton).toBeVisible();await expect(modelsEntryButton).toHaveText('Models');await modelsEntryButton.click();
   await expect.poll(()=>modelsEntry?.revision).toBe(entryBaseline.revision+1);
-  await expect(page.locator('.tool-drawer > section.optimization').getByRole('heading',{name:'Models',exact:true})).toBeVisible();
+  await expect(page.locator('.tool-drawer > .tool-drawer-content section.optimization').getByRole('heading',{name:'Models',exact:true})).toBeVisible();
   expect(work.state).toEqual(applyAction(entryBaseline.state,modelsEntry));expect(work.events).toEqual([...entryBaseline.events,modelsEntry]);expect(work.state.sequence).toBe(entryBaseline.state.sequence);
   await testInfo.attach('actual-primary-models-entry',{body:JSON.stringify({event:modelsEntry,revision:work.revision}),contentType:'application/json'});
  }finally{await testInfo.attach('bounded-training-preview-diagnostics',{body:JSON.stringify({unexpected,errors}),contentType:'application/json'});}
