@@ -39,7 +39,9 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // original transcript/primer subtrees exercised here remain unchanged.
 // Reviewed optional genuine reference-input intake/Worker ownership only.
 // Original primer/disclosure subtrees are byte-identical; legacy path retained.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'cc1e66ab5c89a2ba8b3e25f2c817b72386736783');
+// Reviewed JASPAR scoped controller/Worker loans and same-key transport re-dispatch only.
+// Original transcript/primer JSX and science remain unchanged; default intake is null.
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'204a0a36267151dcaffc8f70fa13fa5315d41e93');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};

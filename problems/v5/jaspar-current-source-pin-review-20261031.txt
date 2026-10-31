@@ -1,0 +1,7 @@
+Exact current-source review for JASPAR integration.
+
+App ba6c64aef8a0bc0a3b9daa8a27f21b5660abf7b7 ->9ae4412c7a770b2396904cf4363c996c07ca4cc9: actual diff exactly5added/1changed lines. New stable JASPAR App-port import, three dedicated recordedAppOwner family/port/intake declarations, always-present AutomaticAnalysis prop. P inputs, Canvas/loss/Retry, all GenomeScene attributes and dock/preference behavior unchanged. Existing primary metadata Open guard is present in both reviewed blobs and retained.
+
+AutomaticAnalysis cc1e66ab5c89a2ba8b3e25f2c817b72386736783 ->204a0a36267151dcaffc8f70fa13fa5315d41e93: optional ownedCatalogConsumer=null parameter/current guard, transport ownership/dependency and post-termination Worker-role ACK, submission dependency for same-key resource handoff; optional jasparInput prop passed to original JASPAR controller, genuine root passed to original hook. Original selector/calibration/science and all transcript/primer JSX remain unchanged. Default null path retained.
+
+Only3 existing review pins changed, with comments identifying exact reviewed deltas: canvas-bridge-lifecycle App pin; closed-transcript-primer Automatic pin; working-transcript-disclosure Automatic pin. Scene/layout/mapping/coordinate pins unchanged. No functional assertion removed/relaxed. Actual three unchanged-oracle files15PASS2784.7466ms after final submission-dependency source change. These are functional source/controlled React proofs, not native/browser/performance closure.
