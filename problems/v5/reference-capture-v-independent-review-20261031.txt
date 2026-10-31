@@ -1,0 +1,19 @@
+REFERENCE CAPTURE V - INDEPENDENT REVIEW, 2026-10-31
+Artifact D:/BioLens-Verification-Archive/audits/v5-production-navigation-imm139-capture-20261031-v/report.json
+SHA256 eed3a79fe7418c2af23e895772733704d7e97fcc1d78e0f8d99b8aa577eee8fd.
+Actual renderer ANGLE Intel Iris Xe D3D11, Chrome156, original Immersive eligible diagnostic boundary13900000. Report total18795.352ms,0passed1failed. Failure actual original warm exact-base p95157ms>150, not a marker assertion. Input all12p9548ms; cold exact249.6 minus required physical networkend168.3=81.3ms. No production optimization or normal P performance closure claimed. Original P failures retained.
+
+Operation1 gate4986.2..5345 performance.now with timeOrigin1793477463655.3. Six actual fixed phase labels:
+5202.7 native-coverage-ready
+5203.4 root-prepared
+5203.8 receipt-enqueue
+5257.2 canvas-frame-requested (existing validated layout setup)
+5257.4 canvas-frame-captured (after original awaited loan/live guard)
+5258.0 canvas-control-prepared (returned control/live setup, before React setRecord/commit)
+Thus root/intake1.1ms; receipt-to-layout53.4ms; scene capture0.2ms; render-control preparation0.6ms. No evidence of a53ms governed admission wait. The prepared mark is not actual current-base/picking/paint authority.
+
+Three App/Scene commits between receipt and actual frame request:5214.5,5227.2,5252.4/5. Last marker precedes next App/Scene commit5272. App17render attempts/11commits; AA,Scene,Inline11each; Molecule/BasePairs9renders each. Do not sum nested component spans or treat aborted attempts as commits.
+Runtime records393render/236commit/78trigger; no drops/runtime errors.13 gated segments complete, gateErrors[]. Overall input-phase snapshot incomplete=true/attributionComplete=false on failed case, so no blanket complete-capture assertion. Warm exact samples66.5,94.4,71.4,88.7,93.6,68,104.8,111.6,157,62.5,134,131.8ms. These diagnostic samples do not substitute acceptance.
+
+Read-only source trace: useReferenceStreamPublication.publish sets opaque Main state in original startTransition. App passes source directly to GenomeScene; GenomeScene spreads props directly into Molecule under original Canvas. No app-owned extra effect/memo/RAF on that prop path. Installed Fiber Canvas layout effect calls root.current.render with Bridge(children) when ready fulfilled; separate reconciler.updateContainer schedules child root. Current evidence does not identify when the exact new receipt first arrived in the child render, so does not prove three redundant publication handoffs or justify changing startTransition/flushSync.
+Smallest proposed next marker: useReferenceMolecularControl render under existing enabled/receiver/cell and pending record identity comparison, constant label only. It observes pending receipt presence, not authority/currentness, and may repeat; existing layout marker partitions render-to-layout vs parent-to-child delay. No new authority calls, observer, source payload, caps or await changes. Parent approval required before authoring.
