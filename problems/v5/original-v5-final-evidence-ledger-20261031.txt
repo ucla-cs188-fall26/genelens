@@ -1,7 +1,7 @@
 Original V5 FINAL EVIDENCE LEDGER -- local artifact3, 2026-10-31
 
 Machine-readable companion: original-v5-final-evidence-ledger-20261031.json
-SHA256 383d0787f62e8fa675b34885ad9a2217d879feca5c0cd38233c8ff8865c1a840
+SHA256 f9275bfb78f6d072aa038afc134893481374e7af1422e2d63849976794563b89
 This is a named evidence ledger, NOT a completion certificate or new gate.
 
 Production freeze a653b70940820d6ea70402d51c0f0d85465d422d; build40.10s PASS,
@@ -33,3 +33,13 @@ MacIntel Command K/Win32 Ctrl K direct labels, build40.96s PASS with computed
 loghash in JSON. Original keyboard handler unchanged; actual Mac activation
 remains UNKNOWN. Full209a653 plus this separate bounded delta, not a fake rerun.
 No product edits, tests, browser, build or external jobs executed for this ledger.
+
+Additive update through617600bd / Full210 (original scopeIndices hashes unchanged):
+Menu-only source25f532e7 productionbuild43.86sPASS; Q6PASS21393.54ms, all original
+owner/viewer/scroll/role/focus/camera/canonical/no-job assertions reached. Both
+short-light ownerView tailfocus PNGs independentlyviewed. HistoricalP4P2F stays
+failed; no all206/1171/allplatform claim. Integrated tool617 preserves SOURCE /
+reviewed ASSERTED_CONTROL / scoped NATIVE distinctions and domainchecked keys.
+Full2108519PASS0fail/skip/cancel/todo126312.4725ms source617600bd, exit0 and
+environmentRestoredtrue, exact log/result hashes added in JSON. Full209/N/O remain
+immutable source-scoped records. Actual external Mac/human sessions still UNKNOWN.

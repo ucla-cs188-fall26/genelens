@@ -1,0 +1,48 @@
+Independent integrated MENU13 tool + Q review, 2026-10-31
+
+Reviewed actual integrated617600bd tool2a source, summary and original tests;
+no tool/test/browser/build executed by this reviewer. Metadata-only ledger update
+based on CURRENT617 baseline, not old donor whole-file replacement. Immutable
+scopeIndices entries/donor hashes preserved exactly in JSON before/after check.
+
+Bounded tool semantics are appropriate:
+- Source selectors remain SOURCE_SELECTOR_REFERENCE_NOT_EXECUTION/runtimePassfalse.
+  JSX/component paths prove static invocation/delegation, not live CSS/focus/role.
+- Dynamic App binding now checks original imported tools/research/settings catalog,
+  bound loop variable and exact resulting key; unknown prefix-negative prevents
+  broad template-prefix promotion.206source bindings do not establish206executions.
+- Referenced source functions are lexical candidates, not full writer calltraces.
+  Declaration owners are not actual focused elements; predicates are not current
+  authorization; absent proof links are not absent user controls.
+- Reviewed assertion groups retain exact sourceSHA/title/line/parameter domains
+  and actual delegation; not all imported descendants. Exact view.search source
+  handler proof closes palette before deferred focus and denies retired owner;
+  controlled document focus target is not actual native activeElement/hit proof.
+- P remains historical4PASS2FAIL. Only reached/passed narrow workspace.menu cells
+  are promoted; short light View failedscroll/later unreachedassertions not passed.
+  Some scoped evidence for206commands is not all1171controls/conditions accepted.
+
+Independently parsed Q report and six actual JSON attachments:
+D:/BioLens-Verification-Archive/audits/v5-menu-responsive-role-native-20261031-q/report.json
+6PASS,0unexpected/skip/flaky,21393.54ms. Studio7236/2127/1728ms and Immersive
+1622/2129/1748ms correspond to dark viewer390x640 menu, light owner760x480 View,
+light viewer390x640 palette. All posts/errors empty,overflowfalse,jobs/provider0.
+Actual source asserts role/baseline, scoped target/font/hit/focus/availability,
+real short-View scroll/edge containment with unchanged pose, tail focus/Escape,
+sameCanvas,canonical event/state preservation and final policy runs0. These final
+assertions were REACHED in Q; arrays in failed P finally did not prove that.
+Entry still uses original palette Workspace menu where specified, not inferred
+direct header trigger. Other child commands were not all activated merely visible.
+
+Independently viewed BOTH short-light-view-last-action-focused.png images. Actual
+tail status action/focus outline visible and close/header inside modal. No all-six
+visual/device claim. Production menu-only25f532e7 / build43.86s actual log and Q
+report hashes recorded additively in original-v5-final-evidence-ledger JSON/TXT.
+Exact G source linkage artifact SHA256
+cf89619941153a67862f068ac9ea1a950594d6410d227aa510817c27374dd42d recomputed.
+
+Full210 test.log independently read:8519PASS0fail/cancel/skip/todo126312.4725ms,
+exit0/environmentRestoredtrue, freeze617600bd supplied by root. Exact logSHA
+33676ba4391409d524ee615dab8535b9c79b62a6fe9691c0d8047f7b054a4e31.
+This later combined source checkpoint and Q do not rewrite Full209/N/O/P scope
+or certify external Mac/VoiceOver/human sessions. Those remain UNKNOWN.

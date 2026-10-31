@@ -2,7 +2,7 @@
   "schema": "biolens-original-v5-final-evidence-ledger/1",
   "date": "2026-10-31",
   "completionCertificate": false,
-  "status": "LOCAL_EVIDENCE_RECONCILED_EXTERNAL_AND_PER_CONTROL_RECORDS_REMAIN",
+  "status": "LOCAL_EVIDENCE_LEDGER_UPDATED_THROUGH_FULL210_EXTERNAL_RECORDS_UNKNOWN",
   "authority": {
     "spec": {
       "path": "C:/Safe Room/Code/BioLens Example/specs/v5/biolens-experience-spec-v5.txt",
@@ -351,11 +351,235 @@
     }
   ],
   "artifact4": {
-    "status": "SEPARATE_OWNER_ACTIVE",
+    "status": "LOCAL_LINKAGE_ARTIFACT_INTEGRATED_SCOPED_NOT_BLANKET_PASS",
     "requirement": "MENU13/14/AC25 actual per-control evidence linkage",
     "owner": "parallel reviewer",
-    "scope": "Exact shared delegation may group semantic routes; destination behavior/focus/role/draft/keyboard evidence must be linked. No blanket module-mount acceptance."
+    "scope": "Exact shared delegation may group semantic routes; destination behavior/focus/role/draft/keyboard evidence must be linked. No blanket module-mount acceptance.",
+    "integrationCommit": "617600bd",
+    "largeArtifactReference": "laterScopedEvidence.artifact4Review"
   },
   "history": "Prior failed timing/cropped screenshot/auth/fixture campaigns remain retained. Current N/O positives do not retroactively pass them or prove causal speedup. Source/API allocation qualifications are not independent invented acceptance vetoes.",
-  "hashQualification": "SHA256 values computed from the named artifact bytes during this read, or exact Git blob at explicitly named donor. Hashes identify evidence only; no private payloads/cookies/tokens copied, no binary-build identity inferred from build-log digest."
+  "hashQualification": "SHA256 values computed from the named artifact bytes during this read, or exact Git blob at explicitly named donor. Hashes identify evidence only; no private payloads/cookies/tokens copied, no binary-build identity inferred from build-log digest.",
+  "laterScopedEvidence": {
+    "reviewedAtSourceCommit": "617600bd",
+    "productionMenuDelta": {
+      "sourceCommit": "25f532e7",
+      "scope": "Only nested workspace-menu popup/body scroll, contained overscroll, bounded header/close/resize layout; no scientific, source, callback or genomic navigation math change. Original failed P assertions retained and reached successfully in Q.",
+      "build": {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-workspace-menu-scroll-build-20261031-a.log",
+        "bytes": 4390,
+        "sha256": "1be38f94d2538caa7c4e3aa0400368beaf676f96b12ad3ce120efd5d4b584cfd"
+      },
+      "buildStatus": "PASS 43.86s; existing warning retained"
+    },
+    "nativeQ": {
+      "report": {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-menu-responsive-role-native-20261031-q/report.json",
+        "bytes": 26522,
+        "sha256": "cfc1bad1f066768476c79c9a6015fe5e60fd5deb84680c17cdd1c71d6e5dea1e"
+      },
+      "stats": {
+        "startTime": "2026-10-31T12:54:12.601Z",
+        "duration": 21393.54,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "title": "studio: narrow dark viewer menu preserves reachable commands and real role reasons",
+          "status": "passed",
+          "durationMs": 7236,
+          "layout": "studio",
+          "condition": {
+            "name": "narrow dark viewer menu",
+            "width": 390,
+            "height": 640,
+            "viewer": true,
+            "light": false,
+            "route": "menu"
+          },
+          "postsCount": 0,
+          "errorsCount": 0,
+          "overflow": false,
+          "scientificJobs": 0,
+          "providerJobs": 0
+        },
+        {
+          "title": "studio: short light owner View menu preserves reachable commands and real role reasons",
+          "status": "passed",
+          "durationMs": 2127,
+          "layout": "studio",
+          "condition": {
+            "name": "short light owner View menu",
+            "width": 760,
+            "height": 480,
+            "viewer": false,
+            "light": true,
+            "route": "view"
+          },
+          "postsCount": 0,
+          "errorsCount": 0,
+          "overflow": false,
+          "scientificJobs": 0,
+          "providerJobs": 0
+        },
+        {
+          "title": "studio: narrow light viewer palette preserves reachable commands and real role reasons",
+          "status": "passed",
+          "durationMs": 1728,
+          "layout": "studio",
+          "condition": {
+            "name": "narrow light viewer palette",
+            "width": 390,
+            "height": 640,
+            "viewer": true,
+            "light": true,
+            "route": "palette"
+          },
+          "postsCount": 0,
+          "errorsCount": 0,
+          "overflow": false,
+          "scientificJobs": 0,
+          "providerJobs": 0
+        },
+        {
+          "title": "immersive: narrow dark viewer menu preserves reachable commands and real role reasons",
+          "status": "passed",
+          "durationMs": 1622,
+          "layout": "immersive",
+          "condition": {
+            "name": "narrow dark viewer menu",
+            "width": 390,
+            "height": 640,
+            "viewer": true,
+            "light": false,
+            "route": "menu"
+          },
+          "postsCount": 0,
+          "errorsCount": 0,
+          "overflow": false,
+          "scientificJobs": 0,
+          "providerJobs": 0
+        },
+        {
+          "title": "immersive: short light owner View menu preserves reachable commands and real role reasons",
+          "status": "passed",
+          "durationMs": 2129,
+          "layout": "immersive",
+          "condition": {
+            "name": "short light owner View menu",
+            "width": 760,
+            "height": 480,
+            "viewer": false,
+            "light": true,
+            "route": "view"
+          },
+          "postsCount": 0,
+          "errorsCount": 0,
+          "overflow": false,
+          "scientificJobs": 0,
+          "providerJobs": 0
+        },
+        {
+          "title": "immersive: narrow light viewer palette preserves reachable commands and real role reasons",
+          "status": "passed",
+          "durationMs": 1748,
+          "layout": "immersive",
+          "condition": {
+            "name": "narrow light viewer palette",
+            "width": 390,
+            "height": 640,
+            "viewer": true,
+            "light": true,
+            "route": "palette"
+          },
+          "postsCount": 0,
+          "errorsCount": 0,
+          "overflow": false,
+          "scientificJobs": 0,
+          "providerJobs": 0
+        }
+      ],
+      "assertionScope": [
+        "Actual owner/viewer membership and canonical baseline",
+        "Both layouts:390x640 dark viewer Workspace menu;760x480 light owner View;390x640 light viewer command palette",
+        "Actual scoped44px/hit/font/keyboard-focus/available-reason checks, not all child actions",
+        "Short View actual scrolling and edge containment with unchanged camera; tail focused/unclipped and one-level Escape to summary",
+        "SameCanvas,canonical events and named state fields unchanged, zero scientific/provider jobs/errors/posts/overflow"
+      ],
+      "independentImagesViewed": "Both short-light-view-last-action-focused PNGs: tail status row/focus outline visible and close/header remains inside modal. Other Q images not independently viewed in this review.",
+      "qualification": "6passed individual scenarios, not206command activations/all1171templates/allplatforms. Historical P4P2F remains failed; Q supplies the later scoped positive."
+    },
+    "artifact4Review": {
+      "toolIntegrationCommit": "617600bd",
+      "sourceBaseline": "e7e7631b",
+      "largeSourceLinkageArtifact": {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-g.json",
+        "bytes": 18798165,
+        "sha256": "cf89619941153a67862f068ac9ea1a950594d6410d227aa510817c27374dd42d"
+      },
+      "reviewedSummary": {
+        "path": "D:/BioLens-Verification-Archive/worktrees/v5-jaspar-main-current-20261031/problems/v5/menu13-control-linkage-summary-20261031.json",
+        "bytes": 36386,
+        "sha256": "e34289928d891589602ffe051f2da3d36f874dc9f1e230e91e0022c8eed3358c"
+      },
+      "summaryCounts": {
+        "families": 26,
+        "commands": 206,
+        "controls": 1171,
+        "controlsWithLiteralEvidence": 474,
+        "controlsWithDeclaredRoutes": 91,
+        "controlsWithDeclaredPersistence": 43,
+        "controlsWithActualAppComponentPath": 1171,
+        "commandsWithOriginalAppBinding": 206,
+        "fieldEvidenceCounts": {
+          "namedDeclarationOwners": 1171,
+          "explicitNativeFocusBindings": 128,
+          "explicitLocalEnabledPredicate": 418,
+          "declaredInputScope": 91,
+          "exactNativeValueBindings": 439,
+          "originalEventBindings": 898,
+          "ancestorFormSubmit": 24
+        },
+        "controlKinds": {
+          "native-action-template": 580,
+          "native-field-template": 198,
+          "interaction-target-template": 102,
+          "registered-command": 48,
+          "native-disclosure-template": 200,
+          "registered-setting": 43
+        },
+        "selectorReferences": 3720,
+        "commandsWithAnyReviewedScopedEvidence": 206,
+        "controlsWithReviewedAssertedGroup": 98,
+        "commandsWithReviewedAssertedGroup": 205
+      },
+      "semantics": "SOURCEonly/static JSX paths and lexical binding candidates distinct from exact reviewed ASSERTED_CONTROL groups and named scoped NATIVE cases; no whole-module/selector-reference acceptance. Actual imported catalog+bound-variable domain check; original UnknownRows prefix negative prevents broad template-prefix certification.",
+      "scope": "Current206commands have some reviewed scoped link, NOT206native executions or everycondition.98templates have reviewed assertion-group links; unlinked templates remain explicit evidence-link unknowns, not missing-product-control counts. P failed short-view later steps are not passed by that historical artifact; Q is a separate addition."
+    }
+  },
+  "full210": {
+    "productionAndToolFreeze": "617600bd",
+    "result": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-two-hundred-tenth-integration-default-20261031-a/result.json",
+      "bytes": 1513,
+      "sha256": "f197539c7f7fba77c2e76094f0f59166a1185278ade757468164da6c7484a90d"
+    },
+    "testLog": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-two-hundred-tenth-integration-default-20261031-a/test.log",
+      "bytes": 2481928,
+      "sha256": "33676ba4391409d524ee615dab8535b9c79b62a6fe9691c0d8047f7b054a4e31"
+    },
+    "passed": 8519,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 126312.4725,
+    "exitCode": 0,
+    "environmentRestored": true,
+    "scope": "Original unfiltered combined source suite. Does not replace prior full209 immutable evidence or extend Q/N/O into realMac/human certification."
+  }
 }
