@@ -277,10 +277,17 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed,isSourceCurrent]);
   useLayoutEffect(()=>()=>{fullBaseline.current=null;},[]);
   const analysisStatus=!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready';
-  const navigationOwner=useMemo(()=>({}),[key,input,enabled,analysisStatus,fullResult,isSourceCurrent]);
   const fallbackPlanOwner=useMemo(()=>({}),[owner,settings,domain,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id]);
   const navigationPlan=useMemo(()=>automaticLayerPlan({input,result:fullResult,current,status:analysisStatus,enabled}),[input,fullResult,current,analysisStatus,enabled]);
-  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,planOwner:navigationPlanOwner??fallbackPlanOwner,isCurrent:()=>sourceIsCurrent(isSourceCurrent),read:()=>navigationPlan});
+  const planOwner=navigationPlanOwner??fallbackPlanOwner;
+  // Zero enabled layers carry diagnostic metadata, not a biological result.
+  // Keep that reader within its actual task/plan scope across coordinates;
+  // source permission is still checked by the ORIGINAL committed callback.
+  const emptyNavigationOwner=useMemo(()=>({}),[planOwner,workerOwner,owner,enabled]);
+  const emptyNavigation=enabled===true&&navigationPlan.known===true&&navigationPlan.empty===true;
+  const scientificNavigationOwner=useMemo(()=>({}),[key,input,enabled,analysisStatus,fullResult,isSourceCurrent]);
+  const navigationOwner=emptyNavigation?emptyNavigationOwner:scientificNavigationOwner;
+  const navigationLayers=useNavigationLayerProducer({owner:navigationOwner,planOwner,isCurrent:()=>sourceIsCurrent(isSourceCurrent),read:()=>navigationPlan});
   return {navigationLayers,status:analysisStatus,result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
