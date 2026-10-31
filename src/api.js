@@ -11,13 +11,13 @@ export async function api(url, body, options = {}) {
   const typedView=publication!==undefined&&workspacePublicationActionType(publication)==='view';
   const abortHeaders=()=>transport.abort(sourceSignal.aborted?sourceSignal.reason:options.signal?.reason);
   if(transport){sourceSignal.addEventListener('abort',abortHeaders);options.signal?.addEventListener('abort',abortHeaders);if(sourceSignal.aborted||options.signal?.aborted)abortHeaders();}
-  let r;
-  try{if(publication!==undefined)beginWorkspacePublicationTransport(publication,{url,body});r = await fetch("/api" + url, {
+  let r,fetchAttempted=false;
+  try{if(publication!==undefined)beginWorkspacePublicationTransport(publication,{url,body});const requestOptions={
     method: body === undefined ? "GET" : "POST",
     headers: body === undefined ? {} : { "Content-Type": "application/json",...(publication!==undefined&&workspacePublicationBirthTransport(publication)?{'X-BioLens-Owned-Source':'birth-v1'}:{}),...(publication!==undefined&&workspacePublicationDocumentTransport(publication)?{'X-BioLens-Owned-Source':'document-v1'}:{}),...(publication!==undefined&&workspacePublicationCopyTransport(publication)?{'X-BioLens-Owned-Source':'copy-v1'}:{}),...(publication!==undefined&&workspacePublicationImportTransport(publication)?{'X-BioLens-Owned-Source':'import-v1'}:{}),...(publication!==undefined&&workspacePublicationTracksTransport(publication)?{'X-BioLens-Owned-Source':'tracks-v1'}:{}),...(publication!==undefined&&workspacePublicationCurrentFullTransport(publication)?{'X-BioLens-Owned-Source':'current-action-v1'}:{}),...(publication!==undefined&&workspacePublicationConflictResolutionTransport(publication)?{'X-BioLens-Owned-Source':'conflict-resolution-v1'}:{}),...(publication!==undefined&&workspacePublicationLegacyUndoTransport(publication)?{'X-BioLens-Owned-Action':'legacy-undo-v1'}:{}),...(publication!==undefined&&workspacePublicationActionTransport(publication)?{'X-BioLens-Owned-Action':workspacePublicationActionType(publication)+'-v1'}:{}) },
     body: body === undefined ? undefined : JSON.stringify(body),
     ...(transport?{signal:transport.signal}:options.signal ? {signal:options.signal} : {}),
-  });}catch(error){if(publication!==undefined)finishWorkspacePublicationFetchFailure(publication);if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw viewCancellation(error,typedView,sourceSignal);}
+  };fetchAttempted=true;r=await fetch("/api"+url,requestOptions);}catch(error){if(publication!==undefined)finishWorkspacePublicationFetchFailure(publication);if(fetchAttempted&&error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw viewCancellation(error,typedView,sourceSignal);}
   finally{if(transport){sourceSignal.removeEventListener('abort',abortHeaders);options.signal?.removeEventListener('abort',abortHeaders);}}
   let j;
   try{j=publication===undefined?await r.json():await readWorkspacePublicationResponse(r,publication,{signal:options.signal,onCancelledCleanup:()=>transport.abort()});}catch(error){
