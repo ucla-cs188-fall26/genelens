@@ -31,7 +31,10 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     if(intent.status==='unavailable'){onUnavailable(intent.reason,context);return;}
     if(intent.status==='noop')return;context.takeControl?.();
     pending={owner:context.owner,initial:context.view,view:intent.view,projection,repeated:!!pending?.repeated||!!event.repeat,horizontal:!!pending?.horizontal||event.key==='ArrowLeft'||event.key==='ArrowRight'};
-    if(frame===null){const ticket=generation;frame=scheduleFrame(()=>{if(ticket===generation)flush();});}
+    // A fresh physical key already owns this event and the synchronous frame
+    // committer. Only repeat bursts need the bounded trailing RAF.
+    if(!event.repeat&&frame===null)flush();
+    else if(frame===null){const ticket=generation;frame=scheduleFrame(()=>{if(ticket===generation)flush();});}
   }
   function pointerdown(event){
     // A physical pointer is already active at window capture. It may focus its

@@ -24,7 +24,7 @@ test('actual committed hook and R3F reader retire old callbacks through owner AB
   useViewerKeyboard({elementRef,context,applyView});
   return React.createElement(Projection,{register,owner:context.owner,view:context.view,strand:'+',level:'sequence'});
  }
- const key=()=>listeners.get('keydown')({key:'ArrowRight',target:element,composedPath:()=>[element],preventDefault(){}});
+ const key=()=>listeners.get('keydown')({key:'ArrowRight',repeat:true,target:element,composedPath:()=>[element],preventDefault(){}});
  try{
   const camera=new PerspectiveCamera(36,1,.1,1000);camera.position.set(0,0,30);camera.lookAt(0,0,0);camera.updateMatrixWorld();
   root=createRoot({width:20,height:20});
