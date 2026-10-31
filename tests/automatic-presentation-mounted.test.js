@@ -4,6 +4,8 @@ import {initialState,applyAction} from '../shared/model.js';import {runAutomatic
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 const require=createRequire(import.meta.url),url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
+// Bind the actual optional hook the extracted controller now calls; omitted jasparInput keeps its legacy path.
+source="import {useOwnedJasparCollection} from './use-owned-jaspar-collection.js';\n"+source;
 // Load the real named JSX child through the same canonical React instance.
 // This controller harness captures child elements; the dedicated working-
 // transcript mounted suite separately executes their hooks and native rows.

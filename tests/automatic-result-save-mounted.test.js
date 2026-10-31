@@ -13,6 +13,8 @@ import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const workingDisclosureURL=await actualJsxCompiler()(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url));
 const require=createRequire(import.meta.url),url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
+// Bind the actual optional hook the extracted controller now calls; omitted jasparInput keeps its legacy path.
+source="import {useOwnedJasparCollection} from './use-owned-jaspar-collection.js';\n"+source;
 const jaspar=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8'),hook=jaspar.slice(jaspar.indexOf('export function useJasparCollectionController('),jaspar.indexOf('function JasparCollection(')).replace('export function','function');
 source=source.replace("import JasparCollection,{useJasparCollectionController} from './JasparCollection.jsx';",'const JasparCollection=()=>null;'+hook)
  .replace("import { createAnnotationProvenance } from '../shared/annotation-provenance.js';","import {createAnnotationProvenance as realProvenance} from '../shared/annotation-provenance.js'; async function createAnnotationProvenance(value){const result=await realProvenance(value);await globalThis.__automaticSaveGate;return result;}")

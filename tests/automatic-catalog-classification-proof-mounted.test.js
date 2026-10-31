@@ -36,6 +36,8 @@ async function mountedProof(run){
   const hookModule=await import('data:text/javascript;base64,'+Buffer.from(hook).toString('base64')+'#compact-proof-'+(++serial));
   owner.useCompactVcfTracks=(...args)=>{const result=hookModule.useCompactVcfTracks(...args);compactSnapshots.push(result);return result;};
   const url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);let source=await readFile(url,'utf8');
+// Bind the actual optional hook the extracted controller now calls; omitted jasparInput keeps its legacy path.
+source="import {useOwnedJasparCollection} from './use-owned-jaspar-collection.js';\n"+source;
   const jaspar=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');
   const hookStart=jaspar.indexOf('export function useJasparCollectionController('),hookEnd=jaspar.indexOf('function JasparCollection(');
   assert.ok(hookStart>=0&&hookEnd>hookStart);
