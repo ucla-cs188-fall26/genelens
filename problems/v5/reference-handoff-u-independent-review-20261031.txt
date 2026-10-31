@@ -1,0 +1,19 @@
+REFERENCE HANDOFF U - INDEPENDENT REVIEW, 2026-10-31
+Artifact: D:/BioLens-Verification-Archive/audits/v5-production-navigation-imm139-handoffs-20261031-u/report.json
+Report SHA256 DCAED54A3E233A145C441AFC828929C63E7FB9134B19A626F4BC9CE109798251.
+One Immersive case passed in 18211.17ms; PHASE diagnostic at explicitly qualified original eligible boundary13900000, not normal acceptance. Production buildM includes storage correction and observation-only reference labels, no performance optimization claimed. Current original P0PASS2FAIL remains retained.
+
+Clock/capture: original performance.now and timeOrigin1793476885567.2 shared by phase/core windows. Operation1 collector gate4817.4..5189.9; actual cold gesture window4819.5..5188.2, status full-ready-pick-observed.13 gated segments; runtime392render/236commit/52trigger records, no drops/errors/gate incompleteness. Capture attributionComplete true is instrumentation coverage, not target certification.
+
+Actual operation1 seams (absolute performance.now ms):
+5044.5 reference-native-coverage-ready
+5044.800000011921 reference-root-prepared
+5044.900000035763 reference-receipt-enqueue
+5104.200000047684 reference-canvas-control-prepared
+Root/receipt interval is0.4ms; receipt-to-prepared59.3ms is a measured broad interval, NOT proven exclusive CPU/admission delay. The final label is after returned control and existing live-setup guard BEFORE setRecord/Reactcommit. It does not certify current bases, paint, picking, or an additional permission.
+
+Operation1 App17render attempts/11commits; AutomaticAnalysis,GenomeScene,InlineSequenceEditor11renders/commits each; Molecule/BasePairs9renders each. Render attempts may abort; nested spans cannot be summed. Before coverage App11attempts/7commits. Between receipt/prepared App4attempts/3commits, Scene3commits at5056.4/5069.5/5093.6 and App at5056.4/5069.6/5093.7. Molecule render attempts5074.6 and5102.2 precede control prepared5104.2. Following commit5117.8. These records do not show when that exact receipt first reached the Canvas layout effect. T22Appattempts/15commits versus U17/11 is cross-run observation, not measured causal speedup.
+
+Original scalar measurements: cold required winning physical networkend171.4 and exactbases255.8 relative to original intent =>84.4ms; decode171.5..171.6. Absolute original intent clock is not exported and is not reconstructed from gate/gesture boundaries.12 trusted warm observations40/48ms, complete inputp9548, errors[]. These diagnostic positives do not replace normal P failure or prove its cause.
+
+Smallest next attribution: two additional constant existing-trigger calls in useReferenceMolecularControl only: after original readRoot validation before prepareFrame, and after awaited frame loan + original live guard before control preparation. Existing final prepared label then partitions receipt-to-layout, capture wait, and render-control await. No extra isCurrent call (can release), no source/body reads beyond original logic, no new observer/interface/queue/caps/awaits. Author only if parent approves. Original exact/pick readiness accessor stays authoritative.
