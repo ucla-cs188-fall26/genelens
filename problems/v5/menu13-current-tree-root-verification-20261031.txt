@@ -1,0 +1,35 @@
+Current-tree MENU13 / AC25 linkage verification, 2026-10-31
+
+Root integrated dedicated-field donor10de2a3f as9308dc66 after inspecting the
+actual optimizer and AF3 parameter domains against their unchanged mounted
+tests. Independent reviewer also inspected profile/overlay/per-source scale
+groups and found the stated narrow scopes accurate. No application changes.
+
+Root regenerated the complete bounded inventory on actual primary9308dc66:
+D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-i.json
+18,958,651 bytes; SHA256
+3a08a26fb57804685862026ebaf2eb3dda72ed6bc1c17b217018f056fc8a63ea.
+26families,206commands,1171actual native templates; all retain source App paths.
+All referenced dedicated-field identities/source hashes validated successfully.
+21 dedicated field groups link53distinct templates with EXACT tested parameter
+and owner/context domains. Generic-source, presence-only, mounted-adapter and
+scoped-native evidence remain distinct. No parent-module blanket pass.
+
+Current selector references3723 versus historical author's3720 reflect current
+responsive native author Close checks. Both yield474literal-linked templates;
+literal references alone are not execution. Original author H and earlier G/P
+snapshots remain named historical records, not silently replaced current hashes.
+Current source/artifact counts are appended to both summary and final ledger.
+
+Original four inventory plus four linkage tests separately8PASS8935.7261ms on
+the donor. Root full2108519PASS predates this passive metadata attachment; it
+still proves unchanged application source. Root generator supplies post-delta
+attachment/source validation; no new full suite or browser rebuild is justified
+by these evidence-only changes.
+
+This completes the local source-routed inventory/proof-link deliverable with its
+explicit qualifications. Conditional current focus/permission and unexecuted
+dynamic values are not claims of missing application routes or commands, nor
+an invented every-control-by-every-state gate. MENU14 named combinations retain
+their separate review. Real Mac/Safari/VoiceOver and moderated-user acceptance
+are still unverified; this is not a whole-V5 completion certificate.

@@ -848,5 +848,49 @@
     "distinctNativeTemplates": 53,
     "canonicalIdenticalFull209SourceFiles": 30,
     "qualification": "ONLY exact tested parameter/context domains; presence-only, actual field changes, parent binding, original predicate and native focus are separate."
+  },
+  "currentControlInventory": {
+    "sourceFreeze": "9308dc66",
+    "artifact": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-i.json",
+      "bytes": 18958651,
+      "sha256": "3a08a26fb57804685862026ebaf2eb3dda72ed6bc1c17b217018f056fc8a63ea"
+    },
+    "summary": {
+      "families": 26,
+      "commands": 206,
+      "controls": 1171,
+      "controlsWithLiteralEvidence": 474,
+      "controlsWithDeclaredRoutes": 91,
+      "controlsWithDeclaredPersistence": 43,
+      "controlsWithActualAppComponentPath": 1171,
+      "commandsWithOriginalAppBinding": 206,
+      "fieldEvidenceCounts": {
+        "namedDeclarationOwners": 1171,
+        "explicitNativeFocusBindings": 128,
+        "explicitLocalEnabledPredicate": 418,
+        "declaredInputScope": 91,
+        "exactNativeValueBindings": 439,
+        "originalEventBindings": 898,
+        "ancestorFormSubmit": 24
+      },
+      "controlKinds": {
+        "native-action-template": 580,
+        "native-field-template": 198,
+        "interaction-target-template": 102,
+        "registered-command": 48,
+        "native-disclosure-template": 200,
+        "registered-setting": 43
+      },
+      "selectorReferences": 3723,
+      "commandsWithAnyReviewedScopedEvidence": 206,
+      "controlsWithReviewedAssertedGroup": 98,
+      "commandsWithReviewedAssertedGroup": 205,
+      "controlsWithDedicatedFieldProofGroup": 53,
+      "dedicatedFieldProofGroups": 21
+    },
+    "scope": "Complete actual per-control source inventory with bounded assertion/native links. Conditional focus/permissions/effects are not blanket live-state or universal runtime acceptance. Original physical Mac/AT and moderated-human gates remain unverified.",
+    "dedicatedFieldReview": "problems/v5/menu13-field-adapter-proof-review-20261031.txt",
+    "validation": "Root current-tree generator PASS; all referenced field template identities/source hashes validated. Original eight inventory/linkage checks separately PASS8935.7261ms after full210; no production code change after full210."
   }
 }
