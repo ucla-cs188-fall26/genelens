@@ -47,7 +47,8 @@ const pins={
  // Reviewed status/caption prose relocation only; all original BasePairs effects and geometry are unchanged.
  // Reviewed constructor-owned GeneStructure span buffers/gates and label wrapper;
  // original Molecule/BasePairs geometry, edits and lifecycle effects unchanged.
- '../src/SceneMolecularRenderers.jsx':'1e7dff07b1874adf7f6bb2afc7c191ebcbecdc9f',
+ // Reviewed only pure destructured parameter order; entire renderer body and BasePairs are byte-identical.
+ '../src/SceneMolecularRenderers.jsx':'15a72d36fad4e954489c96124d2af5191152537d',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
