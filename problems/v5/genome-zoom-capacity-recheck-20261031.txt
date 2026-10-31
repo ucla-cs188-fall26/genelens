@@ -1,0 +1,22 @@
+Whole-genome capacity clarification: current-source recheck, 2026-10-31
+Source/build: 25f532e7; unchanged production build from workspace-menu verification.
+User clarified that the reported reservation error occurs at whole-genome zoom.
+Existing repair and original red-to-green history are recorded in
+genome-zoom-root-verification-20261030.txt. No capacity increase or new patch
+was justified by this clarification alone.
+
+Fresh original chromosome-navigation.spec.js atlas wheel body/label/highlight:
+3 PASS, 0 unexpected/skipped/flaky, 11665.236 ms.
+Archive: D:/BioLens-Verification-Archive/audits/v5-genome-capacity-native-20261031-a
+Fresh original v5-large-history-genome-zoom.spec.js, both classic layouts:
+2 PASS, 0 unexpected/skipped/flaky, 15309.333 ms.
+Archive: D:/BioLens-Verification-Archive/audits/v5-genome-capacity-large-history-20261031-a
+Both positive Saved and final data/history/Canvas preservation assertions reached.
+Root personally viewed both final screenshots: chr11 whole-chromosome view,
+classic Studio/Immersive, saved footer, no capacity error. Fixture gene content
+does not establish real remote gene annotation delivery.
+
+These runs verify the repaired hover-wheel path, including 125000 unrelated
+history rows. They do not prove the user's currently open browser has reloaded
+the current source or that every possible saved workspace fits the policy.
+User-owned development processes and source data were left untouched.
