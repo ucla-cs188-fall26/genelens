@@ -6,8 +6,8 @@ const unsupported=()=>Object.assign(Error('Original automatic output has unsuppo
 /** Accounting only; no source registration or authority. The actual Worker
  * boundary runs this before offering its body; main verifies the admitted copy.
  * Original references/aliases, undefined and numeric values are not rewritten. */
-export function* automaticOutputConstructionWork(value,{workQuantum=2048,isCurrent=()=>true,freeze=false,onContainer}={}){
- if(!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048||typeof isCurrent!=='function'||onContainer!==undefined&&typeof onContainer!=='function')throw TypeError('Original bounded work quantum and current predicate required.');
+export function* automaticOutputConstructionWork(value,{workQuantum=2048,isCurrent=()=>true,freeze=false,onContainer,onContainerCounts}={}){
+ if(!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048||typeof isCurrent!=='function'||onContainer!==undefined&&typeof onContainer!=='function'||onContainerCounts!==undefined&&typeof onContainerCounts!=='function')throw TypeError('Original bounded work quantum and current predicate required.');
  const seen=new WeakSet(),frames=[];let operations=0,root;
  const check=()=>{if(isCurrent()!==true)throw new DOMException('Automatic output construction retired.','AbortError');};
  const enter=(node,parent)=>{
@@ -20,7 +20,7 @@ export function* automaticOutputConstructionWork(value,{workQuantum=2048,isCurre
  check();root=enter(value,null);
  while(frames.length){
   check();const frame=frames.at(-1);
-  if(frame.index===frame.keys.length){finishRunConstructionFrame(frame);if(freeze)Object.freeze(frame.value);frames.pop();continue;}
+  if(frame.index===frame.keys.length){finishRunConstructionFrame(frame);onContainerCounts?.(frame.value,frame.keys.length,frame.keyUnits);if(freeze)Object.freeze(frame.value);frames.pop();continue;}
   const key=frame.keys[frame.index++],descriptor=own(frame.value,key);if(!descriptor||!Object.hasOwn(descriptor,'value'))throw unsupported();
   const field=descriptor.value,type=typeof field;if(type==='function'||type==='symbol'||type==='bigint')throw unsupported();
   runConstructionField(frame,key,field);

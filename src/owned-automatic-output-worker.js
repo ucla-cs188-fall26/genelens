@@ -3,6 +3,7 @@ import {createRecordedRunPurpose} from '../shared/recorded-run-purpose.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {workspaceSourceReservation} from './owned-workspace-publication.js';
 import {bindLocalResult} from '../shared/automatic-analysis.js';
+import {projectAutomaticLayer} from '../shared/automatic-presentation.js';
 import {automaticFeatureSelection} from '../shared/automatic-feature-selection.js';
 
 const freeze=Object.freeze,records=new WeakMap(),consumerSets=new WeakSet();
@@ -21,8 +22,8 @@ function wait(promise,signal){if(signal.aborted){Promise.resolve(promise).catch(
  * can mint its opaque output receipts. No DTO/Worker registration API exists.
  * Input, Worker computation/cache and fatal in-flight transfer cleanup remain
  * separate gates; this module funds only Main output/control backing. */
-export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurrent,onMessage,onError,onSettled=()=>{},schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
- if(!(ownerSignal instanceof AbortSignal)||typeof isOwnerCurrent!=='function'||typeof onMessage!=='function'||typeof onError!=='function'||typeof onSettled!=='function'||typeof schedule!=='function')throw TypeError('Original Automatic owner and delegates required.');
+export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurrent,onMessage,onError,onSettled=()=>{},mappedLayerCounts=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+ if(typeof mappedLayerCounts!=='boolean'||!(ownerSignal instanceof AbortSignal)||typeof isOwnerCurrent!=='function'||typeof onMessage!=='function'||typeof onError!=='function'||typeof onSettled!=='function'||typeof schedule!=='function')throw TypeError('Original Automatic owner and delegates required.');
  let worker=null,retired=false,faulted=false;const jobs=new Map(),purposes=new Set();
  const current=()=>{if(retired||ownerSignal.aborted)return false;try{return isOwnerCurrent()===true;}catch{return false;}};
  function notify(error,job=null,phase='transport'){try{onError(error,freeze(job?{id:job.id,key:job.key,phase}:{phase}));}catch{}}
@@ -53,30 +54,30 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
   if(data.type==='automatic-output-offer'){
    if(job.offered)return;job.offered=true;job.counts=countsOf(data.counts);
    if(!job.purpose.isCurrent()){worker.postMessage({type:'automatic-output-reject',protocol:AUTOMATIC_OUTPUT_PROTOCOL,id:job.id,key:job.key,nonce:job.nonce});return;}
-   const bound=workspaceSourceReservation(job.counts);job.retainedCost=bound.retained;
-   job.outputTicket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:bound.reservation});
+   const bound=workspaceSourceReservation(job.counts);if(mappedLayerCounts)job.memberCost={retainedBytes:integer(64*(job.counts.objects+job.counts.arrays)),rowSlots:integer(2*(job.counts.objects+job.counts.arrays))};job.retainedCost=job.memberCost?{...bound.retained,retainedBytes:bound.retained.retainedBytes+job.memberCost.retainedBytes,rowSlots:bound.retained.rowSlots+job.memberCost.rowSlots}:bound.retained;
+   job.outputTicket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:job.memberCost?{...bound.reservation,transientBytes:bound.reservation.transientBytes+job.memberCost.retainedBytes,retainedBytes:bound.reservation.retainedBytes+job.memberCost.retainedBytes,rowSlots:bound.reservation.rowSlots+job.memberCost.rowSlots}:bound.reservation});
    try{await wait(job.outputTicket.ready,job.purpose.signal);if(!job.purpose.isCurrent())throw abort();job.granted=true;worker.postMessage({type:'automatic-output-grant',protocol:AUTOMATIC_OUTPUT_PROTOCOL,id:job.id,key:job.key,nonce:job.nonce});}
    catch(error){if(!job.granted){finish(job.outputTicket);job.outputTicket=null;worker.postMessage({type:'automatic-output-reject',protocol:AUTOMATIC_OUTPUT_PROTOCOL,id:job.id,key:job.key,nonce:job.nonce});}if(error.name!=='AbortError')notify(error,job,'offer');}return;
   }
   if(data.type!=='automatic-output-body'||!job.granted||job.received)return;job.received=true;
-  let body=data.result,members=new WeakSet(),pin,controlPin;data=null;
+  let body=data.result,members=new WeakSet(),ownKeyCounts=mappedLayerCounts?new WeakMap():null,ownKeyUnits=mappedLayerCounts?new WeakMap():null,pin,controlPin;data=null;
   try{
    if(!job.purpose.isCurrent())throw abort();
-   job.work=automaticOutputConstructionWork(body,{freeze:true,isCurrent:()=>job.purpose.isCurrent(),onContainer:node=>members.add(node)});
+   job.work=automaticOutputConstructionWork(body,{freeze:true,isCurrent:()=>job.purpose.isCurrent(),onContainer:node=>members.add(node),...(mappedLayerCounts?{onContainerCounts:(node,count,units)=>{ownKeyCounts.set(node,count);ownKeyUnits.set(node,units);}}:{})});
    let actual;for(;;){const step=job.work.next();if(step.done){actual=step.value;break;}await wait(schedule(step.value),job.purpose.signal);}
    job.work=null;if(fields.some(key=>actual[key]!==job.counts[key]))throw Error('Original Automatic output census changed across its transfer.');
    pin=job.outputTicket.retainPhysical({token:freeze({}),cost:job.retainedCost});
    controlPin=job.controlTicket.retainPhysical({token:freeze({}),cost:job.envelope.retainedCost});
-   const record={body,members,pin,controlPin,purpose:job.purpose,ledger,counts:actual,key:job.key,origin:'AUTOMATIC-WORKER-OUTPUT'};body=null;members=null;pin=null;controlPin=null;
-   const first=job.purpose.commit(()=>{record.body=null;record.members=null;record.key=null;record.pin.release();record.controlPin.release();record.pin=null;record.controlPin=null;purposes.delete(record.purpose);});
-   if(!first){record.body=null;record.members=null;record.pin.release();record.controlPin.release();throw abort();}
+   const record={body,members,pin,controlPin,purpose:job.purpose,ledger,counts:actual,key:job.key,origin:'AUTOMATIC-WORKER-OUTPUT'};if(mappedLayerCounts){record.ownKeyCounts=ownKeyCounts;record.ownKeyUnits=ownKeyUnits;}body=null;members=null;ownKeyCounts=null;ownKeyUnits=null;pin=null;controlPin=null;
+   const first=job.purpose.commit(()=>{record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.key=null;record.pin.release();record.controlPin.release();record.pin=null;record.controlPin=null;purposes.delete(record.purpose);});
+   if(!first){record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.pin.release();record.controlPin.release();throw abort();}
    const receipt=makeHolder(record,first);records.set(receipt,record);closeJob(job,'published');onMessage(freeze({id:job.id,key:job.key,output:receipt}));
-  }catch(error){body=null;members=null;pin?.release();controlPin?.release();closeJob(job,error.name==='AbortError'?'main-discarded':'main-error');if(error.name!=='AbortError')notify(error,job,'main');}
+  }catch(error){body=null;members=null;ownKeyCounts=null;ownKeyUnits=null;pin?.release();controlPin?.release();closeJob(job,error.name==='AbortError'?'main-discarded':'main-error');if(error.name!=='AbortError')notify(error,job,'main');}
  }
  return freeze({
   async dispatch({id,key,input,isCandidateCurrent}){
    if(!current()||faulted)throw abort();if(jobs.size)throw Error('Original Automatic Worker already has an active owned job.');if(!Number.isSafeInteger(id)||typeof key!=='string'||typeof isCandidateCurrent!=='function')throw TypeError('Exact original Automatic job required.');
-   const nonce=crypto.randomUUID(),purpose=createRecordedRunPurpose({ownerSignal,isOwnerCurrent:current,isCandidateCurrent}),envelope=estimateEvidenceEnvelope({intentUnits:key.length+nonce.length,aliasCount:8});purposes.add(purpose);
+   const nonce=crypto.randomUUID(),purpose=createRecordedRunPurpose({ownerSignal,isOwnerCurrent:current,isCandidateCurrent}),envelope=estimateEvidenceEnvelope({intentUnits:key.length+nonce.length,aliasCount:mappedLayerCounts?10:8});purposes.add(purpose);
    const job={id,key,input,nonce,purpose,envelope,dispatched:false,granted:false,offered:false,received:false};jobs.set(id,job);
    try{job.controlTicket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(job.controlTicket.ready,purpose.signal);if(!purpose.isCurrent())throw abort();ensureWorker();job.dispatched=true;worker.postMessage({id,key,input,outputAdmission:{protocol:AUTOMATIC_OUTPUT_PROTOCOL,nonce}});job.input=null;}
    catch(error){if(!job.dispatched){discard(job,'dispatch-error');purpose.retire();purposes.delete(purpose);}throw error;}
@@ -89,7 +90,7 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
  });
 }
 function makeHolder(record,held,metadataPin=null){let live=true;return freeze({
- origin:record.origin,sourceQualified:false,counts:record.counts,
+ origin:record.origin,sourceQualified:false,...(record.origin==='AUTOMATIC-PROJECTED-LAYER'?{allocationCounts:record.allocationCounts}:{counts:record.counts}),
  retirementSignal:record.purpose.signal,
  isCurrent:()=>live&&held.isCurrent(),
  get result(){return live&&held.isCurrent()?record.body:null;},
@@ -194,4 +195,66 @@ export async function prepareOwnedAutomaticFeatureSelection(receipt,item,kind,{s
   const first=purpose.commit(()=>{record.body=null;record.members=null;record.key=null;record.pin.release();record.pin=null;heldSource.release();source=null;});if(!first){record.body=null;record.members=null;record.pin.release();throw abort();}
   const output=makeHolder(record,first);records.set(output,record);transferred=true;return output;
  }finally{work?.return();work=null;if(!transferred){body=null;members=null;pin?.release();purpose?.retire();source?.release();source=null;}item=null;state=null;kind=null;domain=null;originalSource=null;start=null;genome=null;chrom=null;isCurrent=null;schedule=null;finish(ticket);}
+}
+// Exact new shallow allocation inventory for ORIGINAL projectAutomaticLayer.
+// Borrowed original objects/strings are paid by parentHeld, never recharged as a
+// second whole output graph. Counts are allocation bounds, not native identity.
+function* automaticLayerBoundsWork(parent,key,layer,current){
+ const list=key==='motifs'?(layer.hits||[]):(layer.candidates||[]);if(!Array.isArray(list))throw TypeError('Original Automatic layer array required.');
+ let finalObjects=1,finalArrays=1,tempObjects=1,tempArrays=key==='motifs'?1:2,finalKeys=8,tempKeys=8,finalKeyUnits=128,tempKeyUnits=128,generated=1024,features=0,maxKeys=64,steps=0;
+ const shallow=node=>{if(node==null)return [0,0];const count=parent.ownKeyCounts.get(node),units=parent.ownKeyUnits.get(node);if(!Number.isSafeInteger(count)||!Number.isSafeInteger(units))throw abort();maxKeys=Math.max(maxKeys,count+16);return [count,units];};
+ for(const item of list){
+  if(!current())throw abort();const idUnits=typeof item?.id==='string'?item.id.length:64;
+  if(key!=='motifs'&&item?.coordinateDomain==='transcript'){
+   const map=layer.templateContext?.templateBaseMap;let count=0;
+   if(Array.isArray(map))for(const part of ['forward','reverse','amplicon']){
+    const interval=item[part];if(!Number.isInteger(interval?.start)||!Number.isInteger(interval?.end)||interval.start<0||interval.end<=interval.start||interval.end>map.length)continue;
+    let active=false,previous,exon;const step=layer.templateContext.strand==='-'?-1:1;
+    for(let index=interval.start;index<interval.end;index++){const base=map[index],coordinate=parent.body.source.domain==='project'?base.working:base.source;if(!Number.isInteger(coordinate)||coordinate<0)active=false;else{if(!active||base.exonIndex!==exon||coordinate!==previous+step)count=integer(count+1);active=true;previous=coordinate;exon=base.exonIndex;}if(++steps===2048){steps=0;yield Object.freeze({phase:'automatic-layer-sizing',work:2048});if(!current())throw abort();}}
+   }
+   finalObjects=integer(finalObjects+3*count);tempObjects=integer(tempObjects+7*count+5);tempArrays=integer(tempArrays+8);finalKeys=integer(finalKeys+29*count);tempKeys=integer(tempKeys+80*count+32);finalKeyUnits=integer(finalKeyUnits+512*count);tempKeyUnits=integer(tempKeyUnits+1536*count+512);generated=integer(generated+count*(idUnits+64));features=integer(features+count);
+  }else if(key==='primers'){
+   const [itemKeys,itemUnits]=shallow(item);
+   for(const part of ['forward','reverse','amplicon']){const [partKeys,partUnits]=shallow(item[part]);finalObjects++;tempObjects+=2;finalKeys=integer(finalKeys+itemKeys+partKeys+6);tempKeys=integer(tempKeys+2*(itemKeys+partKeys)+8);finalKeyUnits=integer(finalKeyUnits+itemUnits+partUnits+128);tempKeyUnits=integer(tempKeyUnits+2*(itemUnits+partUnits)+256);generated=integer(generated+idUnits+16);features++;}
+  }else{
+   const [count,units]=shallow(item),extra=key==='motifs'?3:5;finalObjects++;tempObjects++;finalKeys=integer(finalKeys+count+extra);tempKeys=integer(tempKeys+count+extra);finalKeyUnits=integer(finalKeyUnits+units+64);tempKeyUnits=integer(tempKeyUnits+units+64);features++;
+  }
+  if(++steps===2048){steps=0;yield Object.freeze({phase:'automatic-layer-sizing',work:2048});if(!current())throw abort();}
+ }
+ finalKeys=integer(finalKeys+features+1);tempKeys=integer(tempKeys+4*features+2);finalKeyUnits=integer(finalKeyUnits+16*features+6);tempKeyUnits=integer(tempKeyUnits+64*features+32);
+ const C=integer(finalObjects+finalArrays),T=integer(tempObjects+tempArrays),retainedBytes=integer(256*C+64*finalKeys+2*generated+2*finalKeyUnits+2048),retainedRows=integer(16*C+2*finalKeys+32);
+ const retained={readers:0,transientBytes:0,retainedBytes,rowSlots:retainedRows,keySlots:0},reservation={...retained,transientBytes:integer(retainedBytes+256*T+64*tempKeys+2*generated+2*tempKeyUnits+4096),rowSlots:integer(retainedRows+4*T+tempKeys+64),keySlots:integer(features+maxKeys+128)};
+ // Allocation-only counts. Original borrowed descendants are not recounted or
+ // serialized; these cannot be used as a native/full-result census certificate.
+ const bounds={objects:finalObjects,arrays:finalArrays,scalars:finalKeys,stringUnits:generated,totalOwnKeys:finalKeys,totalOwnKeyUnits:finalKeyUnits,maxOwnStringKeys:Math.max(maxKeys,features+1),maxOwnKeyUnits:finalKeyUnits,maxDepth:parent.counts.maxDepth+8,bytes:retainedBytes};
+ return Object.freeze({bounds:Object.freeze(bounds),retained:Object.freeze(retained),reservation:Object.freeze(reservation)});
+}
+function* freezeNewAutomaticLayerWork(body,parent,bounds,current,members){
+ const seen=new WeakSet(),frames=[];let objects=0,arrays=0,keys=0,steps=0;
+ const enter=node=>{if(parent.members.has(node)||seen.has(node))return;seen.add(node);members.add(node);const names=Reflect.ownKeys(node);keys=integer(keys+names.length);if(Array.isArray(node))arrays++;else objects++;if(keys>bounds.totalOwnKeys||arrays>bounds.arrays||objects>bounds.objects)throw Error('Original Automatic layer exceeded admitted shallow construction bounds.');frames.push({node,names,index:0});};
+ enter(body);
+ while(frames.length){if(!current())throw abort();const frame=frames.at(-1);if(frame.index===frame.names.length){Object.freeze(frame.node);frames.pop();continue;}const key=frame.names[frame.index++],descriptor=Object.getOwnPropertyDescriptor(frame.node,key);if(!descriptor||!Object.hasOwn(descriptor,'value'))throw TypeError('Original Automatic layer data property required.');const value=descriptor.value;if(value&&typeof value==='object')enter(value);if(++steps===2048){steps=0;yield Object.freeze({phase:'automatic-layer-freeze',work:2048});if(!current())throw abort();}}
+}
+/** Source-only ORIGINAL mapped layer constructor. The optional original Worker
+ * factory must have prepaid exact shallow member metadata before body transfer.
+ * This does not install Main applicability/publisher gates or selected-pair UI. */
+export async function prepareOwnedAutomaticLayer(receipt,key,{signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+ const parent=records.get(receipt);if(!parent||!receipt.isCurrent()||!parent.ownKeyCounts||!parent.ownKeyUnits||!['motifs','orfs','guides','primers'].includes(key))throw abort();
+ if(typeof isCurrent!=='function'||typeof schedule!=='function'||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Original Automatic layer lifetime required.');
+ let parentHeld=parent.purpose.retain();if(!parentHeld)throw abort();let layer=parent.body?.[key],source=parent.body?.source,controlTicket,payloadTicket,controlPin,payloadPin,body,members,purpose,work,transferred=false,retired=false;
+ const ownerCurrent=()=>{if(retired||signal?.aborted||!parentHeld?.isCurrent())return false;let allowed=false;try{allowed=isCurrent()===true;}catch{}if(!allowed)retired=true;return !retired&&allowed&&!signal?.aborted;};
+ const pendingCurrent=()=>ownerCurrent()&&receipt.isCurrent();
+ try{
+  if(!pendingCurrent())throw abort();if(!layer)return null;
+  const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:16}),combined=signal?AbortSignal.any([signal,parent.purpose.signal]):parent.purpose.signal;
+  controlTicket=parent.ledger.request({key:parent.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(controlTicket.ready,combined);if(!pendingCurrent())throw abort();
+  work=automaticLayerBoundsWork(parent,key,layer,pendingCurrent);let allocation;for(;;){const step=work.next();if(step.done){allocation=step.value;break;}await wait(schedule(step.value),combined);}work=null;
+  const {bounds,...cost}=allocation;payloadTicket=parent.ledger.request({key:parent.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});await wait(payloadTicket.ready,combined);if(!pendingCurrent())throw abort();
+  body=projectAutomaticLayer(key,layer,source);members=new WeakSet();work=freezeNewAutomaticLayerWork(body,parent,bounds,pendingCurrent,members);for(;;){const step=work.next();if(step.done)break;await wait(schedule(step.value),combined);}work=null;if(!pendingCurrent())throw abort();
+  controlPin=controlTicket.retainPhysical({token:Object.freeze({}),cost:envelope.retainedCost});payloadPin=payloadTicket.retainPhysical({token:Object.freeze({}),cost:cost.retained});purpose=createRecordedRunPurpose({ownerSignal:parent.purpose.signal,isOwnerCurrent:ownerCurrent,isCandidateCurrent:pendingCurrent});
+  const record={body,members,purpose,ledger:parent.ledger,allocationCounts:bounds,key:parent.key,origin:'AUTOMATIC-PROJECTED-LAYER'},heldParent=parentHeld,heldControl=controlPin,heldPayload=payloadPin;body=null;members=null;controlPin=null;payloadPin=null;
+  const first=purpose.commit(()=>{record.body=null;record.members=null;record.key=null;layer=null;source=null;heldParent.release();parentHeld=null;heldPayload.release();heldControl.release();isCurrent=null;schedule=null;});if(!first){record.body=null;record.members=null;heldPayload.release();heldControl.release();throw abort();}
+  const app=purpose.retain(),scene=purpose.retain();if(!app||!scene){app?.release();scene?.release();first.release();throw abort();}
+  const output={output:makeHolder(record,first),app:makeHolder(record,app),scene:makeHolder(record,scene)};for(const holder of Object.values(output))records.set(holder,record);transferred=true;return Object.freeze(output);
+ }finally{work?.return();work=null;if(!transferred){body=null;members=null;layer=null;source=null;parentHeld?.release();parentHeld=null;payloadPin?.release();controlPin?.release();purpose?.retire();isCurrent=null;schedule=null;}finish(payloadTicket);finish(controlTicket);}
 }
