@@ -1,6 +1,6 @@
 // A durable identity receipt is NOT a workspace body/source certificate.
 // A real document reload releases the old runtime before the original boot GET.
-export function reloadDurableImport(receipt,{actorId,oldWorkspaceId,oldRevision,isCurrent,hasVolatileWork,storage=globalThis.localStorage,session=globalThis.sessionStorage,location=globalThis.location,retireResumeWriter=()=>()=>{},notice}={}){
+export function reloadDurableImport(receipt,{actorId,oldWorkspaceId,oldRevision,isCurrent,hasVolatileWork,storage=globalThis.localStorage,session=globalThis.sessionStorage,location=globalThis.location,retireResumeWriter,notice}={}){
   if(receipt?.schema!=='biolens-durable-import-receipt/1'||receipt.actor!==actorId||typeof receipt.id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(receipt.id)||receipt.id===oldWorkspaceId||!Number.isSafeInteger(receipt.revision)||receipt.revision<0||!isCurrent())return false;
   const savedNotice=`Imported workspace ${receipt.id} is saved. Export or finish your unsaved work, then open it from Open workspace.`;
   const resumeKey=`biolens:resume:${actorId}`,target=JSON.stringify({workspaceId:receipt.id});let previousResume,wroteResume=false,completed=false,restoreWriter,recoveryText,previousRecovery,wroteRecovery=false;
