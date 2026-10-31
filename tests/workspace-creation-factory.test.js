@@ -115,3 +115,9 @@ for(const mode of ['current','dismiss','checksum','history'])test('actual native
  }finally{release();controller.retire();globalThis.fetch=originalFetch;}
  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
 });
+
+for(const mode of ['unsafe','newer-modal','safe'])test('validated durable import '+mode+' finishes only its own modal without accepting identity as body or reissuing POST',async()=>{
+ const f=fixture();let posts=0,reloads=0;const receipt={schema:'biolens-durable-import-receipt/1',id:'saved-import',actor:'u',revision:0,requestId:'request'},publicationOwner={captureDocumentFunding:()=>()=>true,discardReads(){},async readDocumentImport(request,options){posts++;assert.equal(options.reloadHandoff,true);if(mode==='newer-modal')f.session.intent();return receipt;}};
+ await f.create({publicationOwner,reloadImportedWorkspace:(value,guard)=>{assert.equal(value,receipt);assert.equal(guard.isCurrent(),true);reloads++;return mode==='safe';}}).importData({format:'project',preview:{project:{workspace:{id:'original',revision:0}}}});
+ assert.equal(posts,1);assert.equal(f.requests.length,0);assert.equal(f.calls.some(row=>row[0]==='accept'),false);assert.equal(f.input.workRef.current.id,'A');assert.equal(f.calls.some(row=>row[0]==='modal'&&row[1]===null),mode==='unsafe');assert.equal(reloads,mode==='newer-modal'?0:1);assert.equal(f.input.documentSubmissionRef.current,null);if(mode==='unsafe')assert.equal(f.calls.some(row=>row[0]==='list'),true);
+});

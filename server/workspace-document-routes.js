@@ -132,7 +132,13 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   const structures=archiveSupplement(bundle,'structureEvidence');
   if(Array.isArray(structures)&&structures.length<=32&&Buffer.byteLength(JSON.stringify(structures))<=8_000_000)w.structureEvidence=structuredClone(structures);
   const ack=captureWorkspaceAck(w,data);
-  await save({ workspaceIds: [w.id] }); res.status(201).json(ack);
+  await save({ workspaceIds: [w.id] });
+  const requestId=req.headers?.['x-biolens-import-handoff'];
+  if(req.headers?.['x-biolens-owned-source']==='import-v1'&&typeof requestId==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(requestId)){
+    res.set('X-BioLens-Import-Receipt','1');
+    return res.status(201).json({schema:'biolens-durable-import-receipt/1',id:w.id,actor:req.auth.userId,requestId,revision:w.revision,sourceId:source.id,sourceRevision:source.revision});
+  }
+  res.status(201).json(ack);
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
   if(req.headers?.['x-biolens-owned-source']==='copy-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};

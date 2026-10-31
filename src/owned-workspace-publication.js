@@ -164,9 +164,10 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   if(typeof sourceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(sourceId)||!Number.isSafeInteger(revision)||revision<0||!request||request.revision!==revision||typeof isCurrent!=='function'||typeof canPublish!=='function')throw unavailable();
   const cap=await beginRead({workspaceId:sourceId,isCurrent,signal}),context=contexts.get(cap);context.nativeTrackImport={request,revision,source,owner:own(source,'owner')?.value,members:own(source,'members')?.value,roles:own(source,'roles')?.value,path:'/workspaces/'+sourceId+'/import-tracks'};context.publishCurrent=canPublish;context.documentWorkflow=freeze({kind:'tracks',current:context.current});return cap;
  }
- async function beginDocumentImport({request,isCurrent,canPublish,signal}={}){
+ async function beginDocumentImport({request,isCurrent,canPublish,signal,reloadHandoff=false}={}){
   if(!request||typeof request!=='object'||typeof isCurrent!=='function'||typeof canPublish!=='function')throw unavailable();
-  const workspace=workRef.current,generation=loadRef.current,cap=await beginRead({isCurrent,signal,nativeBirth:{kind:'import',request,path:'/workspaces/import'}}),context=contexts.get(cap);
+  const sourceId=own(request.workspace??{},'id')?.value,sourceRevision=own(request.workspace??{},'revision')?.value;
+  const workspace=workRef.current,generation=loadRef.current,cap=await beginRead({isCurrent,signal,nativeBirth:{kind:'import',request,path:'/workspaces/import',...(reloadHandoff?{reloadHandoff:true,requestId:crypto.randomUUID(),sourceId,sourceRevision}: {})}}),context=contexts.get(cap);
   context.publishCurrent=()=>workRef.current===workspace&&loadRef.current===generation&&canPublish()===true&&workRef.current===workspace&&loadRef.current===generation;context.documentWorkflow=freeze({kind:'import',current:context.current});return cap;
  }
  async function beginDocumentCopy({sourceId,request,isCurrent,canPublish,signal}={}){
@@ -279,6 +280,7 @@ export function workspacePublicationCurrentFullTransport(cap){return contexts.ge
 export function workspacePublicationConflictResolutionTransport(cap){return !!contexts.get(cap)?.nativeConflictResolution;}
 export function workspacePublicationLegacyUndoTransport(cap){return !!contexts.get(cap)?.nativeLegacyUndo;}
 export function workspacePublicationTracksTransport(cap){return !!contexts.get(cap)?.nativeTrackImport;}
+export function workspacePublicationImportHandoffRequest(cap){const context=contexts.get(cap);return context?.nativeBirth?.reloadHandoff===true?context.nativeBirth.requestId:null;}
 export function workspacePublicationImportTransport(cap){return contexts.get(cap)?.nativeBirth?.kind==='import';}
 export function workspacePublicationCopyTransport(cap){return contexts.get(cap)?.nativeBirth?.kind==='copy';}
 export function workspacePublicationDocumentTransport(cap){return contexts.get(cap)?.action?.nativeOrigin==='durable-document-post';}
@@ -433,6 +435,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  const readChunk=()=>apply(read,reader,[]).catch(error=>{readErrored=true;throw error;});
  try{
   stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),construction=!context.action&&!context.nativeLegacyUndo&&!context.nativeConflictResolution&&!context.nativeRecoveryOperation&&!context.nativeTrackImport?'native-dfs':'legacy',cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function',construction});
+  if(context.nativeBirth?.reloadHandoff&&(shape.bytes>2048||shape.totalOwnKeys>32||shape.maxDepth>3))throw unavailable();
   const previousSource=owner.current;
   if(response.ok&&!context.action&&context.retainIdenticalCurrent&&previousSource?.validUTF8&&previousSource.cache?.bytes&&previousSource.shape.bytes===shape.bytes&&previousSource.workspace?.id===context.workspaceId&&previousSource.data===previousSource.workspace&&recordCurrent(previousSource)){
    const retained=workspaceSourceReservation(previousSource.shape).retained,capacity=scope.ledger.diagnostics().capacity;
@@ -489,6 +492,11 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   // they never become source candidates or trigger an unbudgeted r.json fallback.
   if(!response.ok&&!own(data,'workspace')?.value)return data;
   // Native JSON only: no arbitrary caller object can enter this source map.
+  if(context.nativeBirth?.reloadHandoff&&response.ok){
+   const original=context.nativeBirth;
+   if(ownKeys(data).length!==7||response.status!==201||response.headers.get('x-biolens-import-receipt')!=='1'||data?.schema!=='biolens-durable-import-receipt/1'||data.requestId!==original.requestId||data.actor!==owner.actorId||typeof data.id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(data.id)||!Number.isSafeInteger(data.revision)||data.revision<0||data.sourceId!==original.sourceId||data.sourceRevision!==original.sourceRevision)throw unavailable();
+   return freeze(data);
+  }
   if(context.nativeBirth){
    const id=data&&own(data,'id')?.value;
    if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(id)||!workspaceHasMember(data,owner.actorId)||['create','copy','import'].includes(context.nativeBirth.kind)&&own(data,'owner')?.value!==owner.actorId)throw unavailable();

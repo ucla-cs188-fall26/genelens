@@ -126,6 +126,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     entry=canonical(entry);rotateReceipt(entry);
     const token=receiptStates.get(entry).token;
     const previous=entry.value;entry.value=typeof next==='function'?next(entry.value):next;
+    if(origin==='user-edit')entry.reloadUserDraft=true;
     if(origin==='user-edit')entry.draftIntent='user-edit';
     else if(origin==='derived')entry.draftIntent=entry.draftIntent==='user-edit'?'user-edit':entry.draftIntent==='automatic'||entry.draftIntent===undefined&&!entry.saved?'automatic':entry.draftIntent??'unclassified';
     else if(!Object.is(previous,entry.value)&&['user-edit','automatic'].includes(entry.draftIntent))entry.draftIntent='unclassified';
@@ -263,6 +264,12 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       return Object.freeze({actorId:capturedActor,actorEpoch:capturedEpoch,workspaceId,panel,kind,get receipt(){return valid()?expectedReceipt:null;},get text(){return valid()?entry.value:null;},isCurrent:valid,
         subscribe(listener){if(typeof listener!=='function')throw TypeError('Original editable input observer required.');if(!valid())return()=>{};let input=entry,owner=kindEntry,live=true;input.listeners.add(listener);owner.listeners.add(listener);actorListeners.add(listener);const unsubscribe=()=>{if(!live)return;live=false;input.listeners.delete(listener);owner.listeners.delete(listener);actorListeners.delete(listener);input=null;owner=null;subscriptions.delete(unsubscribe);};subscriptions.add(unsubscribe);return unsubscribe;},
         release(){if(released)return;released=true;clear();}});
+    },
+    hasVolatileUserWork(workspaceId){
+      for(const entry of fields.values()){if(!current(entry)||workspaceId!==undefined&&entry.workspaceId!==workspaceId)continue;
+        if(entry.storageError||active(entry)||(entry.draftIntent==='user-edit'||entry.reloadUserDraft===true)&&!entry.saved)return true;
+        if(entry.persist&&entry.saved)try{if(wrapperDigest(storage().getItem(entry.storageKey))!==(entry.wrapperDigest??null))return true;}catch{return true;}
+      }return false;
     },
     inspectDeclaredField(workspaceId,panel,field){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,field));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
     subscribeToolInputs(workspaceId,listener){let group=inputObservers.get(workspaceId);if(!group){group={token:Object.freeze({}),listeners:new Set(),pending:false};inputObservers.set(workspaceId,group);}group.listeners.add(listener);return()=>{group.listeners.delete(listener);if(!group.listeners.size&&inputObservers.get(workspaceId)===group)inputObservers.delete(workspaceId);};},

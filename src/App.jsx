@@ -76,6 +76,7 @@ import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
+import {reloadDurableImport,observeDurableImportRecovery} from './durable-import-reload.js';
 import {createWorkspaceScience as buildWorkspaceScience} from './workspace-science.js';
 import {createWorkspaceAnnotationCommands as buildWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
 import {exactToolAvailability} from '../shared/exact-tool-availability.js';
@@ -564,7 +565,9 @@ export default function App() {
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null,user?.id);
   useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
-  useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
+  useEffect(()=>{if(user?.id)observeDurableImportRecovery({actorId:user.id,workspaceId:work?.id,workspaceRevision:work?.revision,ownedAccepted:!!work&&!!publicationOwner.readSupport(work),notice:setNotice});},[user?.id,work?.id,work?.revision,authDocumentError,publicationOwner]);
+  const documentResumeWriter=useRef(null);
+  useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,reloadWriterRef:documentResumeWriter,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
   useEffect(()=>{
     const epoch=++searchEpoch.current;
     setMatches([]);setSuggestionIndex(-1);
@@ -928,7 +931,7 @@ export default function App() {
     if(!savedRegionScope.isCurrent(index,region)||!savedRegionScope.readAvailability(index,region).canFrame||!savedRegionScope.isCurrent(index,region))return;
     frameWorkingDNA({center:region.start+region.sequence.length/2,span:Math.max(36,region.sequence.length*1.3),sceneLevel:'sequence',geneView:false,camera:null});
   }
-  const {documentInputIntent,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner,readSavedWorkspace});
+  const {documentInputIntent,copyDocument,copySavedAnnotationRegion,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner,readSavedWorkspace,reloadImportedWorkspace:(receipt,guard)=>reloadDurableImport(receipt,{...guard,actorId:statusIdentity.current?.userId,notice:setNotice,retireResumeWriter:()=>documentResumeWriter.current?.(),hasVolatileWork:()=>!!activeDockDraft()||hasPendingWorkingDraft(localDraft,workRef.current)||viewDirty.current||submittedActions.current.pending>0||recoveryJournal.list({userId:statusIdentity.current?.userId}).length>0||workspaceFieldStore.hasVolatileUserWork()})});
   const scientificInputIntent=(...args)=>{
     const current=recordedAppIntent.current;
     if(current?.owner===recordedAppOwner&&referenceAuthority.isCurrent()){current.intent=Symbol('recorded App intent');privateAppInspections?.optimization.cancelPending();privateAppInspections?.research.cancelPending();}

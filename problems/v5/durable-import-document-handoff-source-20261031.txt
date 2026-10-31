@@ -1,0 +1,54 @@
+DURABLE PROJECT IMPORT DOCUMENT HANDOFF - 2026-10-31
+
+Actual browser I: both old native heads stay charged at3,629,649 aggregate rows,
+while the physical reimport201 native-dfs+following needs3,723,759; unchanged
+aggregate4,448,032 cannot hold both. Incoming alone fits. First reload/export now
+succeeds (10,070,870 physical bytes, pageErrors[]); reimport remains OPEN.
+
+Opt-in import-v1 nonce header negotiates a bounded201 ID receipt AFTER original
+archive verification, full field-preserving import and durable save. Default
+native full-body route is unchanged. Original native response decoder admits and
+reads tiny JSON, checks exact7fields/nonce/actor/original archive id+revision and
+header/status. Receipt is not registered/staged/accepted as a workspace source.
+Receipt cap is closed; original old body remains fully charged until real teardown.
+Original controller mode is optional; legacy project form/default tests unchanged.
+
+Actual App uses its current actor/modal/generation and genuine receipt to request
+location.reload(), not assign/history navigation. Original document/runtime and
+Canvas teardown permit fresh boot's original ownedGET to reconstruct every field.
+The client never retries/reposts import. Old/new durable IDs/revisions only are
+recorded for recovery. No source DTO certificate, field drop or capacity increase.
+
+Guard: all current actor cached workspace field entries with storage errors,
+active submissions/busy/cancel or unsaved genuine user producer tags (sticky even
+after classification becomes unclassified). Ordinary generic bindingStatus and
+derived result slots are not guessed to be user work. Original raw common fields
+are persisted; failures remain memory-only and deny reload. App additionally denies
+focused sequence editor, pending working DNA, dirty view, pending actions, and all
+current actor recovery journal entries; corrupt/unavailable journal fails closed.
+Saved cached entries also recheck the ORIGINAL storage wrapper digest before reload;
+removed/replaced/unreadable wrappers deny, unchanged wrappers pass, memory unchanged.
+Unsafe durable completion refreshes workspace list and closes only its exact old
+modal even if list refresh fails, preventing repeat confirmation. Notice names
+saved ID and Open workspace. Unrelated failed-import previews are unchanged.
+
+Original resume writer claims reload synchronously; its immediate and250ms writes
+stop before target selection is stored. Failed handoff restores only its exact
+writer and unchanged-owned storage records. Recovery descriptor remains through
+fresh-read/auth failures, never crosses actors, and is cleared only after original
+native support accepted matching target at least receipt revision. Recovery guidance
+names saved old/new IDs without fabricating body authority or resubmitting POST.
+
+Original-source counterfactual receipt file:0PASS7FAIL719.9898ms; includes actual
+server missing negotiation and genuine15.5MB oldhead native source. Restored15new
+casesPASS1143.3663ms. Final original+new focused suite148PASS1824.5918ms. Three App/
+Canvas original mounted/extracted files12PASS2500.1038ms. All old assertions and
+source quotas/deadlines unchanged. New App pin review: all8 JSX subtrees byte-match
+prior755e after existing LF normalization, including full Canvas/GenomeScene props.
+Only actual App blob pin changes; Scene/layout pins unchanged.
+
+Additive original physical archive browser proof (UNRUN): each negotiated import
+requires different performance.timeOrigin, absent old runtime sentry, navigation
+type reload, pageshow.persistedfalse. Original180s/20s/32MB, exact physical file
+reimport, full rawsource23770calls/dosages and exact two3000-residue observations
+remain. No browser roundtrip/performance completion claim until matching build run.

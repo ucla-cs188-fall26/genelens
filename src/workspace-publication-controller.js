@@ -101,11 +101,12 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const ack=await requestWorkspaceAPI('/workspaces/'+sourceId+'/import-tracks',request,{workspacePublication:cap,signal:combined});if(!original.current())throw abort();entry.workspace=ack.workspace;staged.set(ack.workspace,{cap,entry});retained=true;return ack;
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
  }
- async function readDocumentImport(request,{isCurrent,canPublish,signal}={}){
+ async function readDocumentImport(request,{isCurrent,canPublish,signal,reloadHandoff=false}={}){
   if(typeof isCurrent!=='function'||typeof canPublish!=='function')throw TypeError('Original project import scope required.');
+  reloadHandoff=reloadHandoff===true&&typeof request?.workspace?.id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(request.workspace.id)&&Number.isSafeInteger(request.workspace.revision)&&request.workspace.revision>=0;
   const workspace=workRef.current,generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&isCurrent()===true,presentation=()=>workRef.current===workspace&&loadRef.current===generation&&canPublish()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
-  try{const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal:combined});cap=await original.owner.beginDocumentImport({request,isCurrent:original.current,canPublish:presentation,signal:combined});const entry={owner:original.owner,workspace:null,readScope:isCurrent,documentWorkflow:true};caps.set(cap,entry);
-   const born=await requestWorkspaceAPI('/workspaces/import',request,{workspacePublication:cap,signal:combined});if(!original.current())throw abort();entry.workspace=born;staged.set(born,{cap,entry});retained=true;return born;
+  try{const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal,original=await ownerFor({isCurrent:current,signal:combined});cap=await original.owner.beginDocumentImport({request,isCurrent:original.current,canPublish:presentation,signal:combined,reloadHandoff});const entry={owner:original.owner,workspace:null,readScope:isCurrent,documentWorkflow:true};caps.set(cap,entry);
+   const born=await requestWorkspaceAPI('/workspaces/import',request,{workspacePublication:cap,signal:combined});if(!original.current())throw abort();if(reloadHandoff)return born;entry.workspace=born;staged.set(born,{cap,entry});retained=true;return born;
   }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained)closeCap(cap);}
  }
  async function readDocumentCopy(workspace,request,{isCurrent,canPublish,signal}={}){

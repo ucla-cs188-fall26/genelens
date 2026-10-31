@@ -2,7 +2,7 @@ import {api} from './api.js';
 import {applyAction,initialState} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 
-export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner,readSavedWorkspace}){
+export function createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail,savedRegionOriginal,publicationOwner,readSavedWorkspace,reloadImportedWorkspace}){
   function beginDocumentSubmission(label){
     const previous=documentSubmissionRef.current;
     if(previous&&previous.actor===statusIdentity.current?.userId&&previous.workspaceId===workRef.current?.id&&previous.generation===loadGeneration.current&&isCurrentModalSession(previous.session)){
@@ -57,7 +57,7 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
       result=await publicationOwner.readDocumentTrackImport(workRef.current,payload,{isCurrent:intent.birthReadScope});
     }else if(publicationOwner&&url==='/workspaces/import'){
       intent.birthReadScope??=()=>documentActorCurrent(intent);
-      result=await publicationOwner.readDocumentImport(payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
+      result=await publicationOwner.readDocumentImport(payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent),reloadHandoff:typeof reloadImportedWorkspace==='function'});
     }else if(publicationOwner&&url===`/workspaces/${intent.workspaceId}/copy`){
       intent.birthReadScope??=()=>documentActorCurrent(intent);
       result=await publicationOwner.readDocumentCopy(workRef.current,payload,{isCurrent:intent.birthReadScope,canPublish:()=>documentIntentCurrent(intent)});
@@ -185,6 +185,11 @@ export function createWorkspaceCreation({work,user,historyIndex,newName,readNewS
       }
       await refreshDocumentList(intent);
       if(documentIntentCurrent(intent)){setModal(null);setNotice('Import saved with its coordinate convention and source.');}return;
+    }
+    if(format==='project'&&prepared?.schema==='biolens-durable-import-receipt/1'&&typeof reloadImportedWorkspace==='function'){
+      if(documentIntentCurrent(intent)){const reloading=reloadImportedWorkspace(prepared,{isCurrent:()=>documentIntentCurrent(intent),oldWorkspaceId:intent.workspaceId,oldRevision:workRef.current?.revision});if(reloading!==true){await refreshDocumentList(intent).catch(()=>{});if(documentIntentCurrent(intent))setModal(null);}}
+      else setNotice('Imported workspace saved. Open it from your workspaces when ready.');
+      return;
     }
     await finishDocumentCreation(intent,prepared,'Import saved with its coordinate convention and source.');
     }catch(error){await refreshDocumentList(intent).catch(()=>{});if(documentIntentCurrent(intent))throw error;}
