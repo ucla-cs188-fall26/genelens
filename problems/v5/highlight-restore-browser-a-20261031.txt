@@ -1,0 +1,31 @@
+Fresh production highlight/restoration review A, 2026-10-31
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-production-highlight-restore-20261031-a/{report.json,driver.log,artifacts}
+Original integrated-server config, normal buildM, real isolated API3111;
+original cases/assertions/deadlines, one worker. Launch used default SwiftShader
+(BIOLENS_E2E_NATIVE_GPU is not the baseline native flag); no native GPU or timing
+acceptance inferred. Terminal exit1,6PASS4FAIL,0skips/flakes,136364.315ms.
+
+Six restoration cases PASS: original version-restore-consequences two layouts,
+version-restore-conflicts four cases (two layouts). Real separately invited
+editor makes open preview stale, and delayed genuine issued request receives
+server409; no automatic retry or success notice, then explicit fresh review
+permits one restoration. Consequence/source checks retain history, tracks,
+annotations and sketch semantics with no external computation rerun.
+Root personally viewed Studio restore-consequence-preview.png: centered readable
+modal includes DNA/locus, genomic annotations, sketches, evidence consequences
+and explicit Cancel/Confirm. This is scoped visual evidence, not all UI parity.
+
+Four cross-level cases FAIL, retained unchanged. Custom cases lose captured
+Drag origin with 'A newer navigation owns the view. Highlight not saved.'
+Source investigation identifies own wheel callback's synchronous generation
+assumption versus later actual asynchronous producer activation. Fix pending;
+unrelated navigation must still invalidate the gesture.
+Reference cases stop earlier at projected() physical hit/visibility predicate
+before browse is issued. Old external adapters use bare overview JSON and
+incorrect capped region lengths; precise fixture investigation pending, not a
+proven reference gesture or biological source fix. Do not count these cases as
+functional success or weaken original cross-level/Save/Cancel assertions.
+
+Original full V5 scope and normal navigation performance P remain open.
