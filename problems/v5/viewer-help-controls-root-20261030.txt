@@ -1,0 +1,54 @@
+Focused viewer controls and private pins: root verification, 2026-10-30
+
+Production503eafc5 normal build38.41s includes actual card/Info avoidance and
+measured readable upper-left hint fallback. Original App/Canvas/science unchanged
+by the placement extension. Root related source cohort30PASS437.6173ms; optional
+Automatic input/default transcript pin review9PASS1518.7297ms. Full198 separately
+8425PASS122943.2691ms original defaults; see integration198 receipt.
+
+Archives all retained under D:/BioLens-Verification-Archive/audits/
+v5-viewer-help-controls-native-20261030-{g,i,j,k,l}.
+G0PASS2FAIL75314.448ms: both card209/info17 visible glyphs0covered and all enabled
+controls native-hit. Pin actually creates a private card, but author wrongly
+required a shared canonical VIEW. This is an author contract failure; original
+actor/workspace/layout presentation contract must remain private.
+I0collected: root shell incorrectly proceeded after a cherry-pick conflict;
+syntax infrastructure failure, no product result. Resolved without losing primary
+plus/minus fixtureSequence; local-storage fixture seeds only when absent.
+J0PASS2FAIL38837.470ms: all original science/source/export/Reset/Canvas gates and
+private pin0->1, original native Info clicks and no-drawer readability pass. LAST
+reload author tries to inspect the destroyed old document. Chromium correctly
+throws its exact execution-context-destroyed navigation error. Author49e7465a
+requires that exact lifecycle rejection plus genuine new Canvas ready instead.
+
+K2PASS40289.548ms, zero skipped/unexpected/flaky. Original actual guide discovery,
+HiGHS/result/raw export/source/tooltip/Reset/canonical-state/same-Canvas assertions
+all retained. Both layouts: card209 and Info17 glyphs0covered/0blocked; actual
+Info open/close; private actor/workspace/layout pin0->1, inactive layout unchanged,
+canonical state/events/revision EXACT unchanged; no-drawer pinned196/Info17 glyphs
+0covered/0blocked; LAST explicit reload restores exact original private snapshot,
+same actor/workspace, original Saved result exact export, one compute only.
+Root parsed all four relevant JSON receipt types and personally viewed six PNGs:
+adjacent controls, no-drawer, private-pin-reloaded for both layouts. Independent
+all-image review remains separate. This proves persistence, not all post-reload
+multi-card layout or biological validity of supplied scores.
+
+Visual review actually reveals an additional post-reload two-card overlap.
+Root additive author83990ae3 preserves coveredByHint semantics and independently
+records all other native glyph occluders plus actual enabled-control hits. Only
+synchronous pointer-hit probe styles change, exact finally restoration and
+unchanged rectangles; no layout/opacity/visibility forcing. LAST new assertion
+after all original reload/export gates checks both cards and Info together.
+L1PASS1FAIL40843.928ms on unchanged production503. Studio all clear: restored196,
+selected189, Info17 glyphs0obscured/0blocked. Immersive selected189 has55 visible
+glyphs obscured by Pinned comparison details and2 enabled blocked controls;
+restored196 and Info17 clear. Root viewed BOTH L coexistence PNGs and parsed exact
+native attribution. This is a real additional layout bug; K remains a valid
+limited persistence pass, not an all-layout certificate. Product correction and
+matching repeat remain pending with UI reviewer. No cards are hidden to pass.
+
+Project1-23 versus displayed1001-1023 labels may reflect legitimate working vs
+absolute anchors; visual difference alone does not prove a coordinate mutation.
+No source/scientific mapping is changed without tracing the original records.
+Original26families/18modes, loading activation, resource/performance/device/AT/
+human and all other V5 acceptance gates remain active.
