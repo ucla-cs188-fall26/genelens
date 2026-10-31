@@ -42,9 +42,16 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   pumping=true;
   try{
    for(const category of structureEnabled?['foreground','structure','evidence']:['foreground','evidence']){
+    const limit=category==='foreground'?maximum:category==='structure'?general:ordinary;let blockedHead=null;
     for(const resource of waiting){
      if(resource.status!=='waiting'||priority(resource)!==category)continue;
-     if(!fits(used,resource.reservation,category==='foreground'?maximum:category==='structure'?general:ordinary))break;
+     if(blockedHead){
+      // An admitted transport may need a zero-reader body constructor before
+      // it can finish. Reader FIFO remains intact; such a follower may consume
+      // only capacity beyond every currently available quota of the head.
+      if(resource.reservation.readers)continue;
+      if(!fields.every(key=>{const free=Math.max(0,limit[key]-used[key]);return resource.reservation[key]<=free-Math.min(free,blockedHead.reservation[key]);}))break;
+     }else if(!fits(used,resource.reservation,limit)){if(!resource.reservation.readers)break;blockedHead=resource;continue;}
      resource.status='admitted';resource.balance={...resource.reservation};debit(resource.balance);
      for(const sub of resource.subscribers)settle(sub);
     }
