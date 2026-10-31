@@ -1,0 +1,74 @@
+V5.194 - Loaded gene retention and source-body admission
+2026-10-31. Additive, bounded evidence; original V5 remains active.
+
+Purpose
+Zooming within the same actor/workspace/assembly/chromosome/source must not
+needlessly discard an already admitted complete gene overview. A current,
+registered full-resolution gene body may satisfy a smaller covered interval;
+old locus, version, incomplete coverage or coarse signal data must not become
+current complete evidence. Existing source identity, capacity, cleanup and
+scientific requirements remain unchanged. Classic Studio/Immersive remains.
+
+Confirmed source causes and bounded correction
+useChromosomeOverview previously included enabled in owner lifetime. Crossing
+the wide/narrow visibility boundary retired a READY overview and caused a
+same-source reopen fetch. READY ownership now survives hide/show; hidden output
+is still unavailable to rendering. Nonready work still cancels; genuine owner,
+actor/workspace/chromosome/context changes and unmount still retire ownership.
+Actual-hook RED 4 pass/1 fail became 6 pass including pending hide cancellation.
+
+Owned evidence cache originally looked up only exact tile keys. Changed zoom
+resolution could refetch an already loaded overlapping gene. Covering lookup
+now borrows only the original registered, nonempty genePred/bigGenePred raw
+body with exact native reference anchors, known consistent version and complete
+continuous retrieval coverage. Empty, partial, unverified, conflicting-version,
+wrong-locus and signal bodies remain ineligible. Original projection admission
+and physical ownership apply; no old viewport gate is promoted. Five focused
+files: 30 pass, 490.6634 ms after unchanged anchor guard was moved behind cheap
+version/coverage rejection. This timing is functional evidence, not speed proof.
+
+Independent native overview loading exposed a dependency deadlock: an admitted
+transport holds a reader while awaiting its readers=0 source-body reservation.
+A queued reader ahead of that body blocked FIFO progress despite fitting body
+quota. Scheduler 5560c6ac permits only noncompeting zero-reader backfill while
+protecting min(blocked-head demand, currently free quota) in every dimension.
+Reader FIFO, zero-reader-head blocking, category reserves, exact debits and
+confirmed physical cleanup remain. Peer four-file cohort: 42 pass. A broad
+break-to-continue or capacity/deadline increase is not the correction.
+
+Actual live browser evidence
+D:/BioLens-Verification-Archive/audits/v5-live-real-chr11-gene-browser-20261031-j
+report.json and page.png: actual Genome preset, native chr11 hover and wheel
+reach settled chromosome annotation within the original observer. Independent
+image review shows named gene controls, colored spans, coordinate ticks and
+working-locus marker without the former loading spinner; errors array empty.
+The report also retains HTTP416 track failures and aborted requests. This is
+one live provider overview journey, not an all-network or motif scan PASS.
+Dev bare-module/transform repair is separately owned and must retain its own
+exact source/proof receipt; this document does not infer a cause from a blank
+browser alone or claim production build equivalence from a dev capture.
+
+Browser retention verification still pending
+Native F retained 2 HTTP-recovery passes and 4 failures. Both gene cases stopped
+at an invalid wide-view raw-inspector setup: wide mode intentionally substitutes
+overview tracks. No zoom retention assertion was reached. Author 340f26c9 enters
+the real narrow view before inspecting original gene anchors, then zooms narrower
+to exercise changed tile resolution, returns wide with overview GET count one,
+and changes chromosome with new responses held to reject old gene display.
+This is an author correction, not another product fix. Both pending-VIEW setup
+failures are separate. No uninterrupted zero-frame paint claim is made.
+
+Automatic motifs qualification
+Automatic motif predictions are exact sequence/start/assembly/chromosome scoped.
+Current reference unavailability or a changed tile can correctly remove old
+predictions until a current scan binds. Human hg38 defaults to the assembly-
+compatible JASPAR collection; enabled does not mean models/current sequence are
+ready or hits exist. Gene retention does not authorize stale motif reuse.
+
+Remaining acceptance
+Run the corrected actual browser retention assertions in both layouts and
+review current-source gene identity, GET counts, canonical science/Canvas and
+wrong-chromosome evidence. Preserve all 26 families, 18 Design modes and
+applicable original AC02-25/source/resource requirements. External physical Mac,
+VoiceOver and moderated human checks remain actual unperformed external work.
+No whole-V5 completion, universal heap gate or all-state matrix is introduced.
