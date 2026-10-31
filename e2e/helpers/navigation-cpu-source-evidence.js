@@ -1,0 +1,11 @@
+import {createHash} from 'node:crypto';
+// Diagnostic only, invoked AFTER Profiler.stop. Fetches the exact loaded script
+// by the original profile scriptId, never another run's similarly named bundle.
+export async function retainNavigationCpuSources(session,profile,pageUrl,testInfo){
+ const origin=new URL(pageUrl).origin,maxScripts=16,maxTotalBytes=16*1024*1024,ids=new Map(),sources=[],errors=[];
+ for(const node of profile.nodes){const frame=node.callFrame;let url;try{url=new URL(frame.url);}catch{continue;}if(url.origin!==origin||!url.pathname.startsWith('/assets/')||!url.pathname.endsWith('.js'))continue;const old=ids.get(frame.scriptId);if(old&&old!==frame.url)throw Error('One CPU scriptId has conflicting source URLs');ids.set(frame.scriptId,frame.url);}
+ const report={originScope:'same-origin /assets/*.js only',maxScripts,maxTotalBytes,sources,errors,complete:false,totalBytes:0,qualification:'Exact original loaded JavaScript text returned by CDP Debugger.getScriptSource after the timed workload. SHA256 covers its UTF-8 encoding, not original HTTP transfer bytes. Does not map minified names across builds. No application props, DNA or source maps fetched.'};
+ if(ids.size>maxScripts){errors.push('Loaded script count exceeds diagnostic retention bound');return report;}
+ try{await session.send('Debugger.enable');for(const [scriptId,url]of ids){try{const {scriptSource}=await session.send('Debugger.getScriptSource',{scriptId});if(typeof scriptSource!=='string')throw Error('Loaded JavaScript source unavailable');const bytes=Buffer.from(scriptSource,'utf8');if(report.totalBytes+bytes.length>maxTotalBytes){errors.push('Loaded source bytes exceed diagnostic retention bound');break;}const sha256=createHash('sha256').update(bytes).digest('hex'),name='cpu-source-'+scriptId+'-'+sha256.slice(0,16)+'.js';await testInfo.attach(name,{body:bytes,contentType:'text/javascript'});sources.push({scriptId,url,sha256,bytes:bytes.length,attachment:name});report.totalBytes+=bytes.length;}catch(error){errors.push({scriptId,url,message:String(error)});}}}finally{try{await session.send('Debugger.disable');}catch(error){errors.push({message:String(error)});}}
+ report.complete=!errors.length&&sources.length===ids.size;return report;
+}
