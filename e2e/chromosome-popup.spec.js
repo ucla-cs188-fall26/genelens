@@ -127,9 +127,10 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
  await page.setViewportSize({width,height});
  const {work,errors}=await fixture(page,'genome',{hints:true,layout}),span=work.state.view.span;
  await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
- const help=page.locator('.first-use-hints'),chrome=layout==='studio'?help:page.locator('.immersive-topbar'),helpEntry=layout==='studio'?help.getByRole('button',{name:'Workspace hints',exact:true}):page.getByRole('button',{name:'Workspace menu',exact:true});
- if(layout==='studio')await expect(help).toBeVisible();else await expect(help).toHaveCount(0);
- const scene=await page.locator('.scene').boundingBox(),helpBox=await chrome.boundingBox();if(layout==='studio')expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(scene.y+1);else{expect(helpBox.y).toBeGreaterThanOrEqual(0);expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(height);}expect(helpBox.x).toBeGreaterThanOrEqual(0);expect(helpBox.x+helpBox.width).toBeLessThanOrEqual(width);expect(scene.height).toBeGreaterThan(0);
+ // The restored classic layouts share the original help entry and short-scene HUD.
+ const help=page.locator('.first-use-hints'),chrome=help,helpEntry=help.getByRole('button',{name:'Workspace hints',exact:true});
+ await expect(help).toBeVisible();
+ const scene=await page.locator('.scene').boundingBox(),helpBox=await chrome.boundingBox();expect(helpBox.y).toBeGreaterThanOrEqual(0);expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(height);expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(scene.y+1);expect(helpBox.x).toBeGreaterThanOrEqual(0);expect(helpBox.x+helpBox.width).toBeLessThanOrEqual(width);expect(scene.height).toBeGreaterThan(0);
  const labels=page.locator('button.atlas-chromosome-label');await expect(labels).toHaveCount(24);await expect.poll(()=>labels.evaluateAll(elements=>elements.every(element=>{const r=element.getBoundingClientRect();return r.width>0&&r.height>0&&element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}))).toBe(true);
  await expect(page.getByRole('dialog',{name:'Navigation and editing hints',exact:true})).toHaveCount(0);
  // A keyboard-focused viewer keeps its reset cue, including focus moving into
@@ -154,20 +155,17 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   const bounds=await button.boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);expect(bounds.y+bounds.height).toBeLessThanOrEqual(height);
   expect(await button.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
  }
- if(layout==='immersive'){await helpEntry.click();const menu=page.getByRole('dialog',{name:'Workspace menu',exact:true});await menu.locator('summary').filter({hasText:/^Help$/}).click();await menu.getByRole('button',{name:'Navigation and editing hints',exact:true}).click();}
- if(layout==='studio')await helpEntry.click();const hints=page.getByRole('dialog',{name:'Navigation and editing hints',exact:true}),guidance=hints.locator('.first-use-hints-text');await expect(hints).toBeVisible();await expect(guidance).toContainText('With a mouse, drag empty space to rotate; hold the right or middle button to pan.');await expect(guidance).toContainText('After closing this dialog, with workspace focus: F frames the selection and Home frames opened DNA.');await expect(guidance).toHaveAttribute('tabindex','0');if(height===520){await page.setViewportSize({width,height:360});await expect.poll(()=>guidance.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);await guidance.focus();await guidance.press('End');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1)).toBe(true);await guidance.press('Home');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop)).toBe(0);}const gotIt=hints.getByRole('button',{name:'Got it',exact:true});await gotIt.scrollIntoViewIfNeeded();expect(await gotIt.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);await gotIt.click();await expect(hints).toHaveCount(0);await expect(help).toHaveCount(0);if(height===520)await page.setViewportSize({width,height});
+ await helpEntry.click();const hints=page.getByRole('dialog',{name:'Navigation and editing hints',exact:true}),guidance=hints.locator('.first-use-hints-text');await expect(hints).toBeVisible();await expect(guidance).toContainText('With a mouse, drag empty space to rotate; hold the right or middle button to pan.');await expect(guidance).toContainText('After closing this dialog, with workspace focus: F frames the selection and Home frames opened DNA.');await expect(guidance).toHaveAttribute('tabindex','0');if(height===520){await page.setViewportSize({width,height:360});await expect.poll(()=>guidance.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);await guidance.focus();await guidance.press('End');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1)).toBe(true);await guidance.press('Home');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop)).toBe(0);}const gotIt=hints.getByRole('button',{name:'Got it',exact:true});await gotIt.scrollIntoViewIfNeeded();expect(await gotIt.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);await gotIt.click();await expect(hints).toHaveCount(0);await expect(help).toHaveCount(0);if(height===520)await page.setViewportSize({width,height});
  await expect(card.locator('header strong')).toHaveText('chr17');await card.getByRole('button',{name:'Close feature card',exact:true}).click();
  expect(work.state.view.span).toBe(span);expect(work.state.chrom).toBe('chr1');expect(errors).toEqual([]);
  if(height===520){
   const canvas=await page.locator('.scene canvas').elementHandle(),sceneHandle=await page.locator('.scene').elementHandle(),hud=page.locator('.short-scene-hud');
-  if(layout==='studio')await expect(hud).toBeVisible();else await expect(hud).toHaveCount(0);
+  await expect(hud).toBeVisible();
   const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox();
-  if(layout==='studio'){const hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);}
-  else{const header=await page.locator('.immersive-topbar').boundingBox(),entry=await page.getByRole('button',{name:'Workspace menu',exact:true}).boundingBox();expect(entry.height).toBeGreaterThanOrEqual(44);expect(header.y).toBeGreaterThanOrEqual(0);expect(header.y+header.height).toBeLessThanOrEqual(height);expect(sceneBounds.y).toBeGreaterThanOrEqual(0);expect(sceneBounds.y+sceneBounds.height).toBeLessThanOrEqual(height);}
+  const hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);expect(sceneBounds.y).toBeGreaterThanOrEqual(0);expect(sceneBounds.y+sceneBounds.height).toBeLessThanOrEqual(height);
   expect(Math.abs(canvasBounds.y-sceneBounds.y)).toBeLessThan(1);
   expect(Math.abs(canvasBounds.height-sceneBounds.height)).toBeLessThan(1);
-  if(layout==='studio')await hud.getByRole('button',{name:'Scene controls',exact:true}).click();
-  else{await page.getByRole('button',{name:'Workspace menu',exact:true}).click();await page.getByRole('dialog',{name:'Workspace menu',exact:true}).getByRole('button',{name:'Scene controls',exact:true}).click();}
+  await hud.getByRole('button',{name:'Scene controls',exact:true}).click();
   const controls=page.getByRole('dialog',{name:'Scene controls',exact:true});
   await expect(controls.getByRole('button',{name:'Genome',exact:true})).toBeVisible();
   await expect(controls).toContainText('Reference chromosome atlas · lengths scaled to bp · not physical folding');
@@ -182,7 +180,7 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   await expect(label).toBeVisible();await label.fill('Resize-retained preparation');
   const labelHandle=await label.elementHandle();
   await page.setViewportSize({width,height:844});await expect(hud).toBeHidden();await expect(label).toHaveValue('Resize-retained preparation');
-  await page.setViewportSize({width,height});if(layout==='studio')await expect(hud).toBeVisible();else await expect(page.getByRole('button',{name:'Workspace menu',exact:true})).toBeVisible();await expect(label).toHaveValue('Resize-retained preparation');
+  await page.setViewportSize({width,height});await expect(hud).toBeVisible();await expect(label).toHaveValue('Resize-retained preparation');
   expect(await labelHandle.evaluate(node=>node.isConnected&&node===document.querySelector('input[aria-label="Name highlighted DNA annotation"]'))).toBe(true);
   expect(await canvas.evaluate(node=>node.isConnected&&node===document.querySelector('.scene canvas'))).toBe(true);
   expect(await sceneHandle.evaluate(node=>node.isConnected&&node===document.querySelector('.scene'))).toBe(true);
