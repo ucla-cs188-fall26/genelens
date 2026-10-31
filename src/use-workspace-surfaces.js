@@ -6,6 +6,7 @@ import {createOrdinarySurfaceFocus} from './ordinary-surface-focus.js';
 // owner first; otherwise prefer the selected scientific/history task, then
 // inspector, automatic context, collection. Raw Studio flags are never edited.
 const entryPriority=Object.freeze(['history','tool','inspector','automatic','collection','evidence']);
+function declaredScrollOwner(node){const child=node.querySelector?.(':scope > [data-ordinary-scroll-owner]');return child?.parentElement===node&&node.contains?.(child)?child:node;}
 
 /** Private presentation arbitration. Never changes selected tool, saved DNA,
  * field stores, jobs, deliberate dock or pinned cards. No frame polling. */
@@ -14,18 +15,18 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  const [closed,setClosed]=useState(null),closedMemory=useRef(new WeakMap()),renderClosed=closed?.token===token?closed.ids:closedMemory.current.get(owner)?.get(layout);
  const remembered=ownerClaims.current.get(owner),entryOwner=remembered?.has(layout)?remembered.get(layout):entryPriority.find(id=>openStates[id])??null;
  const renderOwner=claim?.token===token?claim.id:entryOwner;
- const registrations=useMemo(()=>new Map(ordinarySurfaceIds.map(id=>[id,{id,token,node:null,listen:null,visible:false,key:null}])),[token]);
+ const registrations=useMemo(()=>new Map(ordinarySurfaceIds.map(id=>[id,{id,token,node:null,scrollNode:null,listen:null,visible:false,key:null}])),[token]);
  const current=()=>{try{return lifetime.current===token&&committed.current?.token===token&&committed.current.isCurrent()===true;}catch{return false;}};
  const cache=()=>{let layouts=positions.current.get(owner);if(!layouts){layouts=new Map();positions.current.set(owner,layouts);}if(!layouts.has(layout))layouts.set(layout,new Map());return layouts.get(layout);};
  const keyFor=id=>id==='tool'?'tool:'+committed.current.toolKey:id;
- const capture=()=>{if(!current())return;for(const record of registrations.values())if(record.node&&record.visible&&record.node.hidden!==true)cache().set(record.key,record.node.scrollTop);};
- const detach=record=>{if(record.listen)record.node?.removeEventListener?.('scroll',record.listen);record.node=null;record.listen=null;record.visible=false;record.key=null;};
+ const capture=()=>{if(!current())return;for(const record of registrations.values())if(record.node&&record.scrollNode&&record.visible&&record.node.hidden!==true)cache().set(record.key,record.scrollNode.scrollTop);};
+ const detach=record=>{if(record.listen)record.scrollNode?.removeEventListener?.('scroll',record.listen);record.node=null;record.scrollNode=null;record.listen=null;record.visible=false;record.key=null;};
  const reconcile=record=>{
   if(!current()||!record.node)return;
-  const node=record.node,shown=node.hidden!==true,key=keyFor(record.id);
+  const node=record.node,scrollNode=record.scrollNode,shown=node.hidden!==true,key=keyFor(record.id);
   if(shown&&(!record.visible||record.key!==key)){
-   const saved=cache().get(key);if(Number.isFinite(saved)&&node.scrollTop!==saved)node.scrollTop=saved;
-   cache().set(key,node.scrollTop);
+   const saved=cache().get(key);if(Number.isFinite(saved)&&scrollNode.scrollTop!==saved)scrollNode.scrollTop=saved;
+   cache().set(key,scrollNode.scrollTop);
   }
   record.key=key;record.visible=shown;
  };
@@ -35,10 +36,10 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  useLayoutEffect(()=>{const value=createOrdinarySurfaceFocus({document:globalThis.document,isCurrent:()=>current()&&committed.current.isFocusCurrent()===true,mayRestore:()=>!committed.current.modal,readRoot:()=>rootRef?.current,readSurface:id=>registrations.get(id)?.node});focus.current=value;return()=>{value.dispose();if(focus.current===value)focus.current=null;};},[token,registrations,rootRef,focusOwner]);
  const refs=useMemo(()=>Object.fromEntries([...registrations].map(([id,record])=>[id,node=>{
   if(record.node===node)return;
-  detach(record);if(!node||lifetime.current!==token)return;record.node=node;
-  record.listen=()=>{if(!current()||record.node!==node||node.hidden===true||!record.visible)return;cache().set(record.key,node.scrollTop);};node.addEventListener?.('scroll',record.listen,{passive:true});
+  detach(record);if(!node||lifetime.current!==token)return;record.node=node;const scrollNode=declaredScrollOwner(node);record.scrollNode=scrollNode;
+  const listen=()=>{if(!current()||record.node!==node||record.scrollNode!==scrollNode||record.listen!==listen||node.hidden===true||!record.visible)return;cache().set(record.key,scrollNode.scrollTop);};record.listen=listen;scrollNode.addEventListener?.('scroll',listen,{passive:true});
   reconcile(record);
-  return()=>{if(record.node===node)detach(record);};
+  return()=>{if(record.node===node&&record.scrollNode===scrollNode&&record.listen===listen)detach(record);};
  }])),[registrations,token]);
  useLayoutEffect(()=>{
   if(!current())return;

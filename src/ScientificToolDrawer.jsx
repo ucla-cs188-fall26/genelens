@@ -12,7 +12,8 @@ export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPan
   const destinationOwner=useMemo(()=>({}),[keyedPanelIdentity,annotationUserId,workspaceId,replayRevision,historyToken?.eventCount,historyToken?.headEventId]);
   return <ScientificDestinationProvider request={destinationRequest} open={open} panel={shownPanel} owner={destinationOwner}><div className="tool-drawer" hidden={!open} ref={scrollRef} data-ordinary-surface="tool">
     <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={toolsWidth}/>
-    <button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Close tool panel</button>
+    <div className="tool-drawer-header"><button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Close tool panel</button></div>
+    <div className="tool-drawer-content" data-ordinary-scroll-owner>
     {shownPanel === 'alphafold' ? (
       <Suspense fallback={<div className="loading-panel">Loading Protein tools…</div>}>
         <AlphaFoldPanel key={keyedPanelIdentity} replaySnapshot={replaySnapshot} mutationsAllowed={mutationsAllowed}
@@ -37,5 +38,6 @@ export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPan
           annotationUserId={annotationUserId} readAnnotationContext={readAnnotationContext} readAnnotationEvidence={readAnnotationEvidence} onOpenAnnotationRecovery={onOpenAnnotationRecovery}/>
       </Suspense>
     ) : null}
+    </div>
   </div></ScientificDestinationProvider>;
 }

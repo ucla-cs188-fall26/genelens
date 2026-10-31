@@ -5,11 +5,13 @@ import {createRoot} from '@react-three/fiber';
 import {useWorkspaceSurfaces} from '../src/use-workspace-surfaces.js';
 import {workspaceCommandSurface} from '../shared/workspace-command-surfaces.js';
 
+function innerScrollHost(parentElement){let offset=0;const listeners=new Set();return {parentElement,reads:0,writes:0,adds:0,removes:0,listeners,addEventListener(type,listener){assert.equal(type,'scroll');this.adds++;listeners.add(listener);},removeEventListener(type,listener){assert.equal(type,'scroll');this.removes++;listeners.delete(listener);},get scrollTop(){this.reads++;return offset;},set scrollTop(value){this.writes++;offset=Math.min(this.maximum??Infinity,value);},peek:()=>offset};}
+
 // Real hook/React lifetimes and bounded controlled scroll hosts, not native DOM
 // scroll geometry, device frames, focus restoration or all scientific forms.
-async function mounted(run,{initialOpen={}}={}){
+async function mounted(run,{initialOpen={},innerScroll=false}={}){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root,current,props={owner:{},layout:'immersive',modal:null,valid:true,toolKey:'training'},nodes=new Map(),blocked=[];
- const Host=React.forwardRef(function Host({id,hidden},ref){const value=useRef(null);if(!value.current){let offset=0;const listeners=new Set();value.current={id,hidden,reads:0,writes:0,adds:0,removes:0,listeners,addEventListener(type,fn){assert.equal(type,'scroll');this.adds++;listeners.add(fn);},removeEventListener(type,fn){assert.equal(type,'scroll');this.removes++;listeners.delete(fn);},get scrollTop(){this.reads++;return offset;},set scrollTop(v){this.writes++;offset=Math.min(this.maximum??Infinity,v);},peek:()=>offset};}const node=value.current;node.hidden=hidden;useImperativeHandle(ref,()=>node,[]);useLayoutEffect(()=>{nodes.set(id,node);return()=>nodes.delete(id);},[]);return null;});
+ const Host=React.forwardRef(function Host({id,hidden},ref){const value=useRef(null);if(!value.current){let offset=0;const listeners=new Set();value.current={id,hidden,reads:0,writes:0,adds:0,removes:0,listeners,addEventListener(type,fn){assert.equal(type,'scroll');this.adds++;listeners.add(fn);},removeEventListener(type,fn){assert.equal(type,'scroll');this.removes++;listeners.delete(fn);},get scrollTop(){this.reads++;return offset;},set scrollTop(v){this.writes++;offset=Math.min(this.maximum??Infinity,v);},peek:()=>offset};if(id==='tool'&&innerScroll){value.current.child=innerScrollHost(value.current);value.current.querySelector=selector=>{assert.equal(selector,':scope > [data-ordinary-scroll-owner]');return value.current.child;};value.current.contains=child=>child===value.current.child;}}const node=value.current;node.hidden=hidden;useImperativeHandle(ref,()=>node,[]);useLayoutEffect(()=>{nodes.set(id,node);return()=>nodes.delete(id);},[]);return null;});
  function View(){const [open,setOpen]=useState({tool:true,collection:false,automatic:false,inspector:false,history:false,...initialOpen}),s=useWorkspaceSurfaces({...props,isCurrent:()=>props.valid,openStates:open,runLocalPresentation:fn=>fn(),onBlocked:reason=>blocked.push(reason)});
   useLayoutEffect(()=>{current={s,open,change:(id,value)=>s.change(id,value,open[id],next=>setOpen(old=>({...old,[id]:next}))),activate:id=>s.activate(workspaceCommandSurface(id))};});
   return React.createElement(React.Fragment,null,...Object.keys(open).map(id=>React.createElement(Host,{key:id,id,hidden:!s.visible(id,open[id]),ref:s.refs[id]})));
@@ -18,6 +20,23 @@ async function mounted(run,{initialOpen={}}={}){
  try{const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({get current(){return current;},nodes,props,blocked,render,unmount:async()=>{await act(async()=>root.unmount());root=null;}});
  }finally{if(root)await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
+
+test('declared direct inner scroll owner retains offsets while outer surface remains the visibility owner',()=>mounted(async f=>{
+ const outer=f.nodes.get('tool'),inner=outer.child;assert.equal(inner.listeners.size,1);assert.equal(outer.listeners.size,0);
+ inner.scrollTop=173;for(const listener of inner.listeners)listener();await act(async()=>f.current.change('collection',true));inner.scrollTop=0;await act(async()=>f.current.change('tool',true));assert.equal(inner.peek(),173);assert.equal(outer.peek(),0);
+ await f.render({modal:'scene-controls'});assert.equal(outer.hidden,true);inner.scrollTop=0;await f.render({modal:null});assert.equal(inner.peek(),173);await f.unmount();assert.equal(inner.listeners.size,0);
+},{innerScroll:true}));
+
+test('old inner listener and returned ref cleanup cannot detach or overwrite a replacement child',()=>mounted(async f=>{
+ const outer=f.nodes.get('tool'),old=outer.child,oldListener=[...old.listeners][0],ref=f.current.s.refs.tool;const oldCleanup=ref(null);assert.equal(oldCleanup,undefined);outer.child=innerScrollHost(outer);const next=outer.child,cleanup=ref(outer);assert.equal(old.listeners.size,0);assert.equal(next.listeners.size,1);
+ next.scrollTop=91;for(const listener of next.listeners)listener();const before=old.reads;oldListener();assert.equal(old.reads,before);ref(null);outer.child=innerScrollHost(outer);const last=outer.child,lastCleanup=ref(outer),lastListener=[...last.listeners][0];cleanup();assert.equal(last.listeners.size,1,'old same-outer ref cleanup must not detach the successor scroller');assert.equal(last.peek(),91);
+ ref(null);ref(outer);const lastReads=last.reads;lastListener();assert.equal(last.reads,lastReads,'reattaching the identical host/child must not revive its old listener');lastCleanup();assert.equal(last.listeners.size,1,'identical-node ABA still owns a different exact listener');await f.unmount();assert.equal(last.listeners.size,0);oldListener();
+},{innerScroll:true}));
+
+test('owner retirement denies old inner reads and a non-direct declared child falls back to legacy outer',()=>mounted(async f=>{
+ const outer=f.nodes.get('tool'),inner=outer.child,old=[...inner.listeners][0];await f.render({owner:{}});const reads=inner.reads;old();assert.equal(inner.reads,reads);assert.equal(inner.listeners.size,1);
+ const ref=f.current.s.refs.tool;ref(null);outer.child=innerScrollHost({foreign:true});ref(outer);assert.equal(outer.child.listeners.size,0);assert.equal(outer.listeners.size,1);outer.scrollTop=37;for(const listener of outer.listeners)listener();await f.unmount();assert.equal(outer.listeners.size,0);
+},{innerScroll:true}));
 
 test('same-batch toggles use current private intent and hidden retained panel reopens without replacing tool key',()=>mounted(async f=>{
  const current=f.current;await act(async()=>{current.change('automatic',value=>!value);current.change('automatic',value=>!value);});assert.equal(f.current.open.automatic,false);assert.equal(f.nodes.get('automatic').hidden,true);

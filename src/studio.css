@@ -223,11 +223,9 @@
   position: absolute; top: 43px; right: 18px; bottom: 16px; z-index: 30;
   width: min(var(--tools-width, 650px), calc(100% - 80px)); padding: 16px;
   background: #303238fc; border: 1px solid #626774; border-radius: 4px;
-  overflow-y: auto; overscroll-behavior: contain; box-shadow: -10px 0 35px #0007;
-  /* Leave the focused field and its label below the sticky close control. */
-  scroll-padding-block-start: 96px;
-  scroll-padding-block-end: 32px;
+  overflow: hidden; box-shadow: -10px 0 35px #0007;
 }
+.studio-app .tool-drawer > .window-resize { position:absolute; top:16px; right:16px; margin:0; }
 .studio-app .tool-drawer :is(input,select,textarea) { scroll-margin-block: 16px; }
 .studio-app .tool-drawer-close { position: sticky; top: 0; z-index: 4; background: #454a54; margin-bottom: 12px; min-height: 44px; }
 .studio-app .tool-drawer .studio-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
