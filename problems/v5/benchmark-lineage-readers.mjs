@@ -1,16 +1,17 @@
 import {readFile as callbackReadFile,readFileSync} from 'node:fs';
 import {readFile,readdir,stat} from 'node:fs/promises';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
-import {LINEAGE_INPUTS} from '../../server/build-lineage.js';
-import {buildLineageAsync} from '../../server/build-lineage-async.js';
-import {orderedLineageReads} from '../../server/ordered-lineage-reads.js';
+const root=process.argv[4]?path.resolve(process.argv[4]):fileURLToPath(new URL('../../',import.meta.url));
+const {LINEAGE_INPUTS}=await import(pathToFileURL(path.join(root,'server/build-lineage.js')));
+const {buildLineageAsync}=await import(pathToFileURL(path.join(root,'server/build-lineage-async.js')));
+const {orderedLineageReads}=await import(pathToFileURL(path.join(root,'server/ordered-lineage-reads.js')));
 
 // Observation only. Actual source bytes, original manifest rules and original
 // four-active/eight-pending mechanism; no application identity or limit change.
-const root=fileURLToPath(new URL('../../',import.meta.url)),names=[];
+const names=[];
 async function visit(relative){
  let children;try{children=await readdir(path.join(root,relative),{withFileTypes:true});}catch(error){if(error.code==='ENOENT')return;throw error;}
  for(const child of children){if(child.isSymbolicLink()||child.name==='__pycache__'||child.name==='node_modules')continue;const name=relative+'/'+child.name;if(child.isDirectory())await visit(name);else if(/\.(?:js|jsx|mjs|py|css|json)$/.test(name))names.push(name);}
@@ -18,7 +19,7 @@ async function visit(relative){
 for(const relative of LINEAGE_INPUTS.roots)await visit(relative);
 for(const name of LINEAGE_INPUTS.files){try{await stat(path.join(root,name));names.push(name);}catch(error){if(error.code!=='ENOENT')throw error;}}
 names.sort();const [selected,expected]=process.argv.slice(2);
-if(selected&&(!['promises','callback'].includes(selected)||!/^[a-f0-9]{64}$/.test(expected??'')))throw Error('Invalid controlled reader experiment.');
+if(selected&&(!['promises','callback','synchronous'].includes(selected)||!/^[a-f0-9]{64}$/.test(expected??'')))throw Error('Invalid controlled reader experiment.');
 const reference=selected?{sourceFiles:names.length,sourceTreeSha256:expected}:await buildLineageAsync(root);
 if(reference.sourceFiles!==names.length)throw Error('Original manifest count mismatch.');
 const readers={promises:name=>readFile(path.join(root,name)),callback:name=>new Promise((resolve,reject)=>callbackReadFile(path.join(root,name),(error,bytes)=>error?reject(error):resolve(bytes))),synchronous:name=>readFileSync(path.join(root,name))};
