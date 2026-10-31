@@ -5,7 +5,7 @@ export function useViewerHintPlacement(sceneElement){
  const owned=useRef(null);
  const detach=()=>{const record=owned.current;owned.current=null;record?.dispose();};
  const reconcile=()=>{
-  const scene=sceneElement?.current,node=scene?.querySelector?.(':scope > #viewer-keyboard-hint'),root=scene?.closest?.('.app'),drawer=root?.querySelector?.('.tool-drawer');
+  let scene=sceneElement?.current,node=scene?.querySelector?.(':scope > #viewer-keyboard-hint'),root=scene?.closest?.('.app'),drawer=root?.querySelector?.('.tool-drawer');
   if(owned.current?.scene===scene&&owned.current?.node===node&&owned.current?.drawer===drawer){owned.current?.schedule();return;}
   detach();if(!scene||!node)return;
   let retired=false,frame=null;const original=node.style.getPropertyValue('max-width'),priority=node.style.getPropertyPriority('max-width');
@@ -24,7 +24,7 @@ export function useViewerHintPlacement(sceneElement){
   const schedule=()=>{if(current()&&frame===null)frame=requestAnimationFrame(place);};
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
   const focus=()=>schedule();
-  const record={scene,node,drawer,schedule,dispose(){retired=true;if(frame!==null)cancelAnimationFrame(frame);frame=null;observer?.disconnect();scene.removeEventListener('focusin',focus);scene.removeEventListener('focusout',focus);globalThis.window?.removeEventListener('resize',schedule);restore();}};
+  const record={scene,node,drawer,schedule,dispose(){retired=true;if(frame!==null)cancelAnimationFrame(frame);frame=null;observer?.disconnect();scene.removeEventListener('focusin',focus);scene.removeEventListener('focusout',focus);globalThis.window?.removeEventListener('resize',schedule);restore();record.scene=null;record.node=null;record.drawer=null;scene=null;node=null;drawer=null;root=null;}};
   owned.current=record;for(const target of [scene,node,drawer].filter(Boolean))observer?.observe(target);scene.addEventListener('focusin',focus);scene.addEventListener('focusout',focus);globalThis.window?.addEventListener('resize',schedule);place();
  };
  // Reconcile every actual commit: a stable ref object can acquire a new scene
