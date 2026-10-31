@@ -57,7 +57,7 @@ export async function refreshVisibleSequenceContact(page,state,contact){
  expect(declaredSequenceHit(snapshot,state,contact.expectedOffset,contact.expectedInstanceId),'The SAME captured fixture point must still intersect its original declared DNA instance and base').toBeTruthy();
  return {...contact,snapshot,point:await sequenceScreenPoint(canvas,snapshot)};
 }
-export async function dragVisibleSequenceRange(page,read,{cancel=false}={}){
+export async function dragVisibleSequenceRange(page,read,{cancel=false,whileHeld}={}){
  const state=(await read()).state;
  const first=await findVisibleSequenceContact(page,state,state.view.center-state.view.span*.15);
  const last=await findVisibleSequenceContact(page,state,state.view.center+state.view.span*.15);
@@ -66,8 +66,7 @@ export async function dragVisibleSequenceRange(page,read,{cancel=false}={}){
  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,new THREE.Vector3(...hit.point)),origin=new THREE.Vector3(...end.snapshot.position),direction=new THREE.Vector3(...end.worldPoint).sub(origin).normalize(),projectedEnd=new THREE.Ray(origin,direction).intersectPlane(plane,new THREE.Vector3());
  expect(projectedEnd,'Captured endpoint must reach the original camera-facing drag plane').toBeTruthy();
  expect(Math.floor(state.view.center+projectedEnd.x/22*state.view.span-state.start),'Endpoint mesh projection must retain its independently declared base on the INITIAL capture plane').toBe(last.expectedOffset);
- await page.mouse.move(start.point.x,start.point.y);await page.mouse.down();await page.mouse.move(end.point.x,end.point.y,{steps:12});
- if(cancel)await page.keyboard.press('Escape');
- await page.mouse.up();
+ await page.mouse.move(start.point.x,start.point.y);await page.mouse.down();
+ try{await page.mouse.move(end.point.x,end.point.y,{steps:12});if(whileHeld)await whileHeld({state,first,last,start,end});if(cancel)await page.keyboard.press('Escape');}finally{await page.mouse.up();}
  return {first:start,last:end,expectedRange:[Math.min(first.expectedOffset,last.expectedOffset),Math.max(first.expectedOffset,last.expectedOffset)+1]};
 }
