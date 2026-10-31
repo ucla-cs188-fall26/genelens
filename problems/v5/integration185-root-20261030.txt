@@ -1,0 +1,37 @@
+Full unit integration185 — FAILED; original evidence retained
+2026-10-30. Primary529a0c9e0844f0484bdc62f606320a8c2061c8f6 remained frozen
+through terminal; original3protected tracked edits unchanged. Agentlightauthoring
+in existing isolated trees occurred; no concurrent native/full/heavy tests.
+Original full node --test tests/*.test.js, explicit reviewed venvPython/fresh D
+temp; no filtering/retries/concurrency/deadline/capacity/threshold changes.
+8246PASS,1FAIL/8247tests;0cancelled/skipped/todo;137436.0105ms,exit1/passedfalse,
+environmentRestoredtrue; acceptanceEligiblefalse unchanged.
+
+Solefailure: primer-step-safety 'huge negative minimum' owned child,2425.2718ms.
+Actual recorded diagnostic: PID30544,timedOuttrue,exitCode0,signalnull. It does
+NOT establish actual validation latency or nativeexit-versusclose timeline.
+No algorithm source change or unsafe-loop cause claimed. Original unchanged
+isolated16cases subsequently16PASS1499.2276ms; full185 remains FAILED.
+
+Followup meaningful TESTONLY counterexample and correction
+The helper unconditionally labeled any fired2s watchdog as timedOut even when
+the owned child finally reported natural0/null. Added actual original-export
+child/protocol with controlled proxy ONLY delaying its close notification;
+the configured2000ms callback is explicitly triggered after actualnormalclose.
+RED17P1F3602.0754ms. Separate actual infinite owned child verifies the real2s
+watchdog still terminates it (no scientific or application performance claim).
+Corrected helper retains watchdogFired as a separate diagnostic and classifies
+normal0/null separately from watchdog termination. ALLoriginal15invalid-input
+rejected-protocol/caps/exit assertions, native2s killattempt and separate2s
+cleanup remain. Defaultrealspawn/pipes unchanged; injectedclock ONLYnewlifecycle
+test. GREEN18PASS3638.8168ms; actualinfinitechild case2020.9512ms.
+Independent parallelreview found no hiddennewtimebudget; correction is safety
+classification, NOT proofnormalvalidation finishedbefore2s or general startup
+closure. Full185cause/timing remains qualified; later fullrun required.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-fifth-integration-default-20261030-a/{test.log,result.json}.
+Adjacent v5-primer-step-185-followup-20261030-a.log and
+v5-primer-watchdog-normal-close-{red,green}-20261030-a.log.
+NativeRestoreK6PASS23064.172ms/source43 remain separate valid bounded evidence;
+all V5/physical/device/AT/human and other incomplete gates remain OPEN.
