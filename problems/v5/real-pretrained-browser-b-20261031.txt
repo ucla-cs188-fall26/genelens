@@ -1,0 +1,30 @@
+Actual pretrained completion/chat browser B, 2026-10-31
+
+Original native Chromium launch/integrated real server3111, one worker, normal
+buildS41.55s/runtime7bb5487c+d822ec12. Original120s case/20s assertion limits;
+no mocked routes/model output, no shorter prompt limit or reduced128token budget.
+HF_HUB_OFFLINE=1 and TRANSFORMERS_OFFLINE=1 inherited by actual Python backend;
+existing exact pinned base and provisioned official Instruct cache required.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-production-real-pretrained-20261031-b/{report.json,driver.log,artifacts}
+Terminal exit0,4PASS208855.991ms,0failed/skipped/flaky. Studio and Immersive each
+run both actual original base and instruction-chat modes through genuine model
+execution, exact input/run request identity, durable completed local-pretrained
+ledger, exact physical recorded-run export, immutable original DNA/tracks, same
+Canvas, reload retained result and no extra submission. Zero training/optimizer/
+research or sequence mutation writes. Bounded nonempty actual text/token checks
+do not certify biological accuracy or DNA-function prediction.
+
+Original real browser A remains0PASS4FAIL:120s first completion then3genuine429
+because original job still active. Global job limit was preserved. Original
+standalone diagnostic completes68.94s with PEFT import observed at40s; unrelated
+training imports removed in7bb5487c. This is not a controlled proof of sole
+cause/specific speedup, cold startup guarantee or general device latency.
+
+Root personally inspected actual Studio real-pretrained-chat.png after retained
+run: Models, No training required, Use pretrained, pinned mode selection, prompt
+and recorded text are visible; model limitations are explicit. Global navigation
+still says Training; intuition reviewer separately checking entry-label clarity.
+Neither source mutation nor new UI requirement is inferred from this picture.
+Full V5, large archive activation and normal zoom timing remain OPEN.
