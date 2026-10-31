@@ -1,4 +1,6 @@
-import { IUPAC_COMPLEMENT, createAnchor, createReferenceAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
+import { createAnchor, createReferenceAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
+import {dna,complement,reverseComplement} from './dna.js';
+export {dna,complement,reverseComplement};
 import { normalizeAnnotationProvenance } from './annotation-provenance.js';
 import { browseLocation } from './browsing.js';
 import { isImportedTrack } from './import-source-context.js';
@@ -12,23 +14,6 @@ export const BASE_COLORS = {
   G: "#ad9cfa",
   C: "#6bbdf7",
   N: "#87959f",
-};
-export const complement = (s) =>
-  s
-    .toUpperCase()
-    .replace(
-      /[ACGTRYSWKMBDHVN]/g,
-      (b) => IUPAC_COMPLEMENT[b],
-    );
-export const reverseComplement = (s) => {
-  // Uppercase first (including expansions), then reverse UTF-16 code units,
-  // exactly as complement(s).split('').reverse().join('') did.
-  const upper = s.toUpperCase(), result = new Array(upper.length);
-  for (let i = 0; i < upper.length; i++) {
-    const base = upper[upper.length - 1 - i];
-    result[i] = IUPAC_COMPLEMENT[base] || base;
-  }
-  return result.join('');
 };
 function validPresentation(value = {}) {
   if (!value || typeof value !== 'object' || JSON.stringify(value).length > 4000) throw new Error('Invalid annotation presentation.');
@@ -76,16 +61,6 @@ function validateSketch(p) {
   if (!Array.isArray(p.points) || p.points.length < 2 || p.points.length > 4096 || !p.points.every(point => Array.isArray(point) && point.length >= 2 && point.length <= 3 && point.every(Number.isFinite))) throw new Error('A locus sketch requires 2–4096 finite vector points.');
   if (!p.plane || !Array.isArray(p.plane.origin) || p.plane.origin.length !== 3 || !p.plane.origin.every(Number.isFinite) || !Array.isArray(p.plane.quaternion) || p.plane.quaternion.length !== 4 || !p.plane.quaternion.every(Number.isFinite)) throw new Error('A locus sketch requires an authoring plane.');
   if (JSON.stringify(p.style || {}).length > 2000) throw new Error('Sketch style is too large.');
-}
-export function dna(s, allowEmpty = false) {
-  if (
-    typeof s !== "string" ||
-    (!allowEmpty && !s.length) ||
-    /[^ACGTRYSWKMBDHVN]/i.test(s) ||
-    s.length > 100000
-  )
-    throw new Error("Use IUPAC DNA symbols A C G T R Y S W K M B D H V N; maximum 100,000 bases.");
-  return s.toUpperCase();
 }
 /** The exact canonical splice validation shared by mutation and explicit review. */
 export function canonicalEditSplice(state,payload){

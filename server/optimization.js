@@ -1,4 +1,4 @@
-import { dna, reverseComplement } from "../shared/model.js";
+import { dna, reverseComplement } from "../shared/dna.js";
 import { compatibility } from "./population.js";
 import {eligibleCoverGuide} from '../shared/guide-eligibility.js';
 import {assertCodonOptimizerEligibility} from '../shared/codon-optimizer-eligibility.js';

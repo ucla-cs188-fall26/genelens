@@ -50,7 +50,9 @@ const pins={
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
  // Reviewed annotation-only copied roster; original edit reducer and effects unchanged.
- '../shared/model.js':'6ba1a7e727d1bb0a6a7e2af02af239ca3dcb29dd',
+ // Reviewed exact pure DNA utility move/re-export; canonical reducer and
+ // geometry/edit effects are byte-identical and public helpers keep identity.
+ '../shared/model.js':'461b990a0e703ec994dbc5667d38e222654431c0',
  // Reviewed fixture compilation of actual new JSX observer, no stub or oracle change.
  // Reviewed actual registry/provider+stable DOM capture; geometry fixture/effect anchors and all lifecycle assertions retained.
  './static-scene-caption-mounted.test.js':'7da432ae4d6025520f39d34fa5a8ec1dd69d272c',

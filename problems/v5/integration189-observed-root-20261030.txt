@@ -1,0 +1,26 @@
+Full unit integration189 OBSERVED — FAILED, diagnostic scope
+2026-10-30. Frozen cddd9ababf115c43dd2f97c222ba696e0f98515e throughout.
+Original full command, explicit Python/fresh D evidence, unchanged deadlines,
+caps/retries/concurrency. Existing startup observation flag1 enabled for demo
+and evidence fixtures; this is NOT a default-disabled acceptance campaign.
+8315PASS1FAIL of8316,146606.1013ms. Original evidence fixture passes here.
+Evidence audits/v5-hundred-eighty-ninth-integration-observed-20261030-a/
+{test.log,result.json}; test.log SHA256
+C329A49542303F0DF088DCD26BEAC5E49FB9F8232866D28F2BA9EAF1E32E9F60.
+
+Actual observed evidence parent phases(ms): preload162.7404, lineage-begin
+1491.9302, walk1561.2663, hash3547.6118, lineage-end4074.9437,
+listening4199.2128, healthready4283.2134. Demo actual healthready6241.0966,
+walk2190.6964/hash5434.7704; that fixture waits stdout before first health.
+These prove slower observed discovery/hash/startup intervals under this run's
+load, not the uncaptured cause of default188's earlier startup cutoff.
+
+Only failure: actual zero-step primer child2547.8027ms, PID24688,
+timedOuttrue/watchdogFiredtrue/exitCodenull/signalSIGKILL/overflowfalse.
+This was actual termination, NOT the prior normal0/null delayed-close case.
+No marker establishes whether the child reached the exported function before
+termination; no unsafe validation-loop or exact scheduler/import cause claimed.
+The existing two-second watchdog and cleanup remain unchanged. The original
+public primerCandidates function/export and invalid-input assertions remain.
+Subsequent pure DNA dependency refactor is recorded separately; it must not
+retroactively relabel189 or imply all startup/liveness gates are closed.

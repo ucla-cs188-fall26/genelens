@@ -1,4 +1,4 @@
-import {dna,reverseComplement} from '../shared/model.js';
+import {dna,reverseComplement} from '../shared/dna.js';
 export function compatibility(guide,person,minEfficiency=0){
  if(!Number.isFinite(guide.efficiency)||guide.efficiency<minEfficiency)return false;
  if(Array.isArray(guide.compatibleIndividuals))return guide.compatibleIndividuals.includes(person.id);

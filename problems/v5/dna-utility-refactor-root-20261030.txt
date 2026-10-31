@@ -1,0 +1,33 @@
+Pure DNA dependency extraction — 2026-10-30
+The public optimizer import needed document mutation/recovery modules only to
+access pure DNA helpers. Moved complement, reverseComplement and dna verbatim
+to shared/dna.js, reusing SAME coordinate-model IUPAC_COMPLEMENT mapping.
+model.js imports/re-exports the same function objects; optimization/population
+import those pure helpers directly. Public primerCandidates body/export and
+all scientific algorithms remain unchanged. No validation or size limit change.
+
+Root exact textual verification: helper blocks byte-identical after newline
+normalization; remaining model is exactly the old source after only removing
+definitions and substituting import/re-export prefix. Public helper identities
+match by strict object equality. Moved text SHA256
+fed2cbec3b0334aadb6975c239bdb7fc997a1c24670bf3253eeb977d144abced.
+Independent UI source review confirms the same facts. The sole reviewed model
+pin is461b990a0e703ec994dbc5667d38e222654431c0; every original molecule lifecycle
+assertion and other pins remain unchanged.
+
+Actual static esbuild public server/optimization.js dependency graphs:
+old inputs24, new7, new graph does not import shared/model.js. Old graph uses
+the exact three old source files from cddd9aba, not duplicate helper logic.
+This is a dependency count, NOT runtime latency, CPU, heap or startup proof.
+
+Core2files20PASS3523.2681ms: original primer invalid child safety tests, default/
+valid outputs, real infinite-child kill and reverse complement parity including
+all65536 UTF16 units and compact/recovery envelope checks. Original2s watchdog,
+2s cleanup, protocol assertions and output caps untouched.
+Adjacent5files62PASS2655.7305ms: model, coordinates, population, optimization and
+actual mounted molecule lifecycle. No assertion or performance threshold lowered.
+Evidence audits/v5-dna-utility-refactor-20261030-a.log and
+v5-dna-utility-refactor-adjacent-20261030-a.log.
+Fresh full and build/browser verification remain separate. No cause of189's
+SIGKILL or188's startup failure, general startup reliability or fullV5 completion
+is claimed from this bounded refactor.
