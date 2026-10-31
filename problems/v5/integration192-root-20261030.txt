@@ -1,0 +1,37 @@
+Full integration192 FAILED — current source followups retained
+2026-10-30, frozen7d16d554 through terminal, only same three protected tracked
+modifications. Original full command/explicit Python/fresh D, observation0;
+no filters/retries/caps/deadlines/concurrency changes or native/heavy overlap.
+8367PASS4FAIL of8371,155815.7508ms; original failure evidence preserved at
+audits/v5-hundred-ninety-second-integration-default-20261030-a/{test.log,result.json}.
+test.log SHA256 D2E23142CE5AC5A5E15CBDB020AB9FD598D25EBB816891A5553EEEF47C05587E.
+
+Failure1: phase-diagnostic worker VM strips real imports and lacked the new
+AUTOMATIC_CACHE_PROTOCOL binding. Root added ACTUAL cache/output constants and
+construction function to that fixture's context; original assertions unchanged.
+No worker science, timing or diagnostic behavior changed to accommodate it.
+
+Failure2: real compatibility regression, reference-selected-envelope-bound.
+Unconditionally adding maxConsumers*8+8 optional presentation bookkeeping to
+the base store floor wrongly rejects original332legacy/333selected contracts.
+Donor b3d5b2cb/root5525d20b restores original basefloor and lazily permits typed
+bookkeeping only if original declared headroom covers it; no old assertions,
+caps, fees, ordinary delivery classes or readiness fallback changed. No-headroom
+typed calls deny before markers/tickets/WeakRefs/maps while ready lookup stays
+ready. Actual unchanged old regression RED1FAIL207.929ms->1PASS159ms; peer
+11file64PASS482.5065ms. Root actual VM/oldguard/newcompat3files11PASS189.5927ms.
+First root exploratory command named a nonexistent third test file; its7PASS
+covered only two existing files. The verified3-file11PASS log is the evidence.
+Evidence audits/v5-integration192-fixed-source-guards-20261030-a.log.
+
+Failures3/4: original startup-persistence five-second cutoff, cases5186.6576/
+5107.5965ms, stderr empty; exact failed process/import/hash/delivery phase absent.
+Unchanged tests subsequently pass with VM fixture in separate8PASS1888.1621ms
+targeted campaign; this does not establish failed-full cause or relabel192.
+Evidence audits/v5-integration192-phase-startup-followup-20261030-a.log.
+
+Both controlled startup experiments reject their hypotheses: synchronous reader
+and early hash/graph overlap showed no material readiness benefit. Production
+startup/identity barrier remains unchanged. Diagnostics/negative results recorded
+separately. Actual current Native4PASS default motif/Codon remains bounded valid
+evidence; fresh full verification after corrected guards is still required.

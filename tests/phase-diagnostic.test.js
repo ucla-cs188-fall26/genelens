@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {AUTOMATIC_CACHE_PROTOCOL} from '../shared/automatic-worker-cache-protocol.js';
+import {AUTOMATIC_OUTPUT_PROTOCOL,automaticOutputConstructionWork} from '../shared/automatic-output-construction.js';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {beginPhaseRender,endPhaseRender,recordPhaseCommit,phaseDiagnosticTask,beginWorkerPhase,endWorkerPhase,recordWorkerPhase} from '../shared/phase-diagnostic.js';
@@ -58,7 +60,7 @@ test('actual worker handler preserves disabled response and first-post clone-err
   for(const enabled of [false,true]){
     const output=[],result={exact:'scientific-output'};let calls=0;
     const self={performance:{timeOrigin:100,now:()=>{if(!enabled)throw Error('disabled clock read');return ++calls;}},postMessage:response=>output.push(response)};
-    vm.runInNewContext(source,{self,runAutomaticAnalysisWork:function*(){return result;},beginWorkerPhase,endWorkerPhase,Map});
+    vm.runInNewContext(source,{self,runAutomaticAnalysisWork:function*(){return result;},beginWorkerPhase,endWorkerPhase,Map,AUTOMATIC_CACHE_PROTOCOL,AUTOMATIC_OUTPUT_PROTOCOL,automaticOutputConstructionWork});
     self.onmessage({data:{id:2,key:'key',input:{},...(enabled?{phaseDiagnostic:{enabled:true,operationId:'Studio-key-1'}}:{})}});
     assert.equal(output[0].result,result);assert.equal(output[0].key,'key');assert.equal(Boolean(output[0].phaseDiagnostic),enabled);if(!enabled)assert.equal(calls,0);
     let posts=0;self.postMessage=response=>{if(++posts===1)throw new Error('DataCloneError');output.push(response);};
