@@ -7,7 +7,7 @@ const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 
 test('pretrained tutorial route names actual accessible task and existing playground controls, not a training prerequisite',async()=>{
  const app=await read('src/App.jsx'),panel=await read('src/TrainingPanel.jsx'),menu=await read('src/WorkspaceMenubar.jsx'),body=tutorialSteps({level:'advanced',goals:['pretrained']}).map(step=>step.body).join(' ');
- assert.match(app,/\["training", BrainCircuit, "Inverse design lab"\]/);assert.match(menu,/<StudioMenu label="Tools">/);assert.match(menu,/onActivatePanel\(id\)/);for(const label of ['Pretrained model playground','Pretrained mode','Pretrained model prompt','Run pretrained model']){assert.ok(panel.includes(label));assert.ok(body.includes(label));}assert.match(panel,/no training required/);assert.match(panel,/otherwise CPU/);assert.match(panel,/five-minute limit/);assert.match(panel,/not DNA design validators/);
+ assert.match(app,/\["training", BrainCircuit, "Models"\]/);assert.match(menu,/<StudioMenu label="Tools">/);assert.match(menu,/onActivatePanel\(id\)/);assert.ok(body.includes('Tools > Models'));assert.equal(resolveWorkspaceCommand('models.open').label,'Models');assert.doesNotMatch(body,/Tools > Inverse design lab/);for(const label of ['Pretrained model playground','Pretrained mode','Pretrained model prompt','Run pretrained model']){assert.ok(panel.includes(label));assert.ok(body.includes(label));}assert.match(panel,/no training required/);assert.match(panel,/otherwise CPU/);assert.match(panel,/five-minute limit/);assert.match(panel,/not DNA design validators/);
 });
 
 test('annotation tutorial names actual manager recovery controls and keeps view-ink removal separate',async()=>{

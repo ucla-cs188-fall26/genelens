@@ -57,3 +57,6 @@ remains separate under199. P normal navigation performance remains unmet despite
 diagnostic passes. Original83clauses/26families/18Designmodes/applicableAC02-25,
 physicalMac/VoiceOver and moderated user evidence remain; no fullV5 completion,
 new workflow, universal matrix or extra model calibration gate is claimed.
+
+2026-10-31 tutorial route followup
+Full215 retained: 8584 passed, one failure, 150256.5357 ms. The tutorial source contract exposed an actual remaining route sentence naming Tools > Inverse design lab. The sentence now names Tools > Models; all pretrained controls, no-training requirement, runtime limits and scientific caveats remain unchanged. The strengthened original tutorial test checks the current App family, actual Tools activation and registry family route. RED: 3 passed/1 failed, 127.8661 ms; after the one route-copy change, four focused files passed all 29 tests in 938.3374 ms. No App or Scene change or source pin update. Matching visible Models entry browser verification remains pending.
