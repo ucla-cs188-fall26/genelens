@@ -32,7 +32,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
    let body;try{body=request.postDataJSON();}catch{}
    if(request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`&&writes.length===1&&body?.revision===1&&body.type==='view'&&typeof body.id==='string'&&JSON.stringify(body.payload)===JSON.stringify({panel:'history'})){
     historySelection={...body,revision:2,userId:user.id,time:1700000001000};work.state=applyAction(work.state,historySelection);work.events.push(historySelection);work.revision=2;
-    return route.fulfill({json:{workspace:work,event:historySelection}});
+    return fulfillPublishedWorkspaceFixture(route,{workspace:work,event:historySelection},'actionAck');
    }
    return route.fulfill({status:400,json:{error:'Only the exact explicit History view action is admitted; no computation authorized'}});
   }
@@ -42,6 +42,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.includes('/alphafold/'))value=[];
   else{keep(unknown,path);return route.fulfill({status:404,json:{error:'Undeclared Models fixture read'}});}
+  if(path===`/api/workspaces/${work.id}`)return fulfillPublishedWorkspaceFixture(route,value);
   return route.fulfill({json:value});
  });
  const command=async label=>{await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();};

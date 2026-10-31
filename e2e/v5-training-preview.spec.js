@@ -32,6 +32,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else{unexpected.push({path,method:request.method()});return route.fulfill({status:404,json:{error:'Undeclared preview fixture read.'}});}
+  if(path==='/api/workspaces/'+work.id)return fulfillPublishedWorkspaceFixture(route,value);
   return route.fulfill({json:value});
  });
  const command=async label=>{await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();};
