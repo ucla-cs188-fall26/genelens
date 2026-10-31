@@ -1,0 +1,23 @@
+Original live viewer tools B/C/D browser review, 2026-10-31
+
+Evidence under D:/BioLens-Verification-Archive/audits/
+v5-production-viewer-tools-20261031-{b,c,d}, original buildW/nativeGPU/oneworker.
+All three campaigns terminal exit1,0PASS2FAIL,0skipped/flaky. Failed evidence
+is retained rather than relabeled as acceptance. No product changes between
+these runs; author corrections followed actual task visibility/ownership.
+
+B: actor-owned raw ancestry input now established; initial recorded ancestry
+inspection passed, all3 actual selected Models task actions disabled. Then old
+Find similar proteins locator was hidden because Existing structure was active.
+C: explicit protein task selection added, but Open DNA enabled check was placed
+in Existing structure instead of actual prediction task. This author mistake
+was corrected using source line285/hidden predicate, without weakening check.
+D: actual prediction task reached; disabled AF3 submission and enabled local
+DNA editor affordance passed. Both layouts then FAIL returning to Optimization:
+expected2 previously inspected ancestry rows, actual0. The original return
+assertion remains; selecting the saved result again would hide this failure.
+UI reviewer is investigating retained inspection behavior as a potential real
+product bug. Final canonical/noPOST/policy assertions were not reached; these
+campaigns do not establish their success or overall viewer acceptance.
+
+Four tutorial checks in separate cohortA remain PASS; they are not rerun here.
