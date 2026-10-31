@@ -1,0 +1,52 @@
+Keyboard leading-edge experiment: AA versus Z (2026-10-31)
+
+Scope: original normal navigation browser workload, twelve trusted keys per
+layout and unchanged 50/100/150 ms gates. These are failed campaigns, not passes.
+Artifacts: audits/v5-production-navigation-normal-20261031-z/report.json and
+           audits/v5-production-navigation-normal-20261031-aa/report.json.
+Read actual-http-navigation-budget-observations attachments, not screenshots.
+
+Z: Studio input p95 64 ms; Immersive 56 ms.
+Offending Studio rows (duration / input delay / handler / post-handler ms):
+0:64/0.1/0.7/63.2; 1:56/3.8/1.0/51.2; 9:56/1.4/0.2/54.4.
+Immersive row0:56/2.6/0.9/52.5.
+No observed longtask or long-animation-frame overlaps these event intervals.
+
+AA: Studio input p95 136 ms; Immersive 128 ms. ALL warm-key handlers now
+22.6-35.4 ms, compared with Z 0.1-1.0 ms. Studio rows6/9/10 each136 ms:
+0.1/30.1/105.8, 0.3/30.3/105.4, 0.1/28.3/107.6 (delay/handler/post).
+Immersive row9:128 ms =3.1/30.5/94.4. No overlapping longtasks; overlapping
+LoAFs do exist. Studio row0 LoAF explicitly attributes32.3 ms to DIV.onkeydown,
+index-CDa2_at9.js character1930768, including2.1 ms forced style/layout.
+This top-level script evidence is not a component stack or exact source SHA map.
+The asset is no longer present in current dist; do not map its offset onto a
+new regenerated bundle.
+
+Both campaigns: Windows10.0.26200, i7-12700H/20 logical processors, actual
+Intel Iris Xe ANGLE/D3D11, HeadlessChrome156.0.8078.4, viewport1440x1000.
+Original randomized loci differ: Z Studio13.1M/Immersive13.0M; AA13.7M/11.8M.
+Thus this is not a matched quantitative causal effect estimate. Nevertheless,
+the handler increase across all24 AA keys agrees with the actual source change:
+fresh keys invoked the existing DOM+Fiber flush committer inside keydown instead
+of the original owned RAF. Source semantics19 tests passed; they did not prove
+performance. Root reverted the whole leading source/fixture donor b38da41b in
+d8f7e4cb. Do not reapply4c277289/b38da41b as a performance fix.
+
+Source distinctions: frameCoalesced:true already skips a second view RAF;
+commitKeyboardFrame already wraps DOM and current Fiber committers. Installed
+Fiber9.8.1 and inspected production Canvas code render fulfilled roots in the
+layout effect synchronously, not through an async then continuation. Actual
+ready-root probe observed center100 during updater and101 immediately after
+existing committer returned; this is not full DOM/Canvas integration proof.
+
+Original readiness raycasts cannot explain Z's offending EventTiming windows:
+pan awaits three RAFs before readyPick, and recorded operation ends lie after
+those events' quantized presentation ends. The diagnostic bridge uses CPU
+THREE raycasts (lazy bounds possible), not gl.readPixels or explicit renderer
+render. These facts do not prove there is no other render/layout cost.
+
+Next bounded question: which existing Main/Fiber render/commit work and browser
+presentation scheduling occupies baseline Z's post-handler interval? Existing
+phase/CPU evidence can narrow it; no camera offset, stale-source reuse, new
+observer, threshold change, sample exclusion or performance cure is justified
+by this experiment. No new browser run was performed for this review.
