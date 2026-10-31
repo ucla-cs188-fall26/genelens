@@ -1,3 +1,4 @@
+import {savedInspectionHint,resolveSavedInspectionHint} from './recorded-inspection-resume.js';
 import {useRecordedReturnFocus} from './use-recorded-return-focus.js';
 import {useRecordedRunDownload} from './use-recorded-run-download.js';
 import {createRecordedInspectionCoordinator} from './recorded-inspection-coordinator.js';
@@ -123,6 +124,11 @@ export default function OptimizationPanel({
   const inspectionEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspection',null),[actorEpoch,workspaceId,panelScope]);
   const inspection=useSyncExternalStore(listener=>workspaceFieldStore.subscribe(inspectionEntry,listener),()=>workspaceFieldStore.value(inspectionEntry));
   const inspectionReceipt=useRef(null),inspectionValue=useRef(null);
+  const resumeEntry=useMemo(()=>workspaceFieldStore.acquire(workspaceId,panelScope,'recordInspectionSelection',null),[actorEpoch,workspaceId,panelScope]);
+  const resumeContext={workspaceId,actorEpoch,kindIntent,readOnly,replayRevision,mutationsAllowed},resumeAttempted=useRef(false);
+  function rememberSavedInspection(row){workspaceFieldStore.set(resumeEntry,savedInspectionHint(row,state,resumeContext));}
+
+
   const [admissionStatus,setAdmissionStatus]=useState(null);
   const admittedCoordinator=useMemo(()=>recordedInspection?createRecordedInspectionCoordinator({publisher:recordedInspection,entry:inspectionEntry,owner:dispatchOwner,isCurrent:ownsInspectionCommand,readOnly,onStatus:status=>{if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status});}}):null,[recordedInspection,inspectionEntry,dispatchOwner,inspectionPolicy]);
   useEffect(()=>()=>admittedCoordinator?.release(),[admittedCoordinator]);
@@ -130,6 +136,16 @@ export default function OptimizationPanel({
   const admittedRenderers=recordedInspection&&ownedInspection?readOwnedRecordedInspectionRenderers(ownedInspection):null;
   const admittedInspection=useOwnedRecordedPanelRenderer(admittedRenderers?.panelRenderer??null);
   const currentInspection=ownedInspectionRequired?admittedInspection:ownedInspection;
+  useEffect(()=>{
+    if(!ownsInspectionCommand())return;
+    const hint=workspaceFieldStore.value(resumeEntry);if(!hint){resumeAttempted.current=true;return;}
+    const resolved=resolveSavedInspectionHint(hint,state,state.analyses,resumeContext);
+    if(!resolved){workspaceFieldStore.set(resumeEntry,null);resumeAttempted.current=true;return;}
+    if(resumeAttempted.current||currentInspection||ownedInspectionRequired&&!admittedCoordinator)return;
+    resumeAttempted.current=true;
+    if(ownedInspectionRequired){if(admittedCoordinator)void inspectAdmittedSaved(resolved.row,resolved.index);}
+    else inspectRecorded(resolved.row);
+  },[dispatchOwner,admittedCoordinator,state,resumeEntry,mutationsAllowed]);
   const recordedDownloads=useRecordedRunDownload({owner:dispatchOwner,policy:inspectionPolicy,isCurrent:ownsInspectionCommand,readInspection:()=>workspaceFieldStore.value(inspectionEntry),onError});
   useLayoutEffect(()=>{if(inspectionValue.current!==currentInspection){inspectionValue.current=currentInspection;inspectionReceipt.current=currentInspection?workspaceFieldStore.receipt(inspectionEntry):null;}},[currentInspection,inspectionEntry]);
   useEffect(()=>{if(admittedCoordinator)recordedInspection?.acknowledgePanelRender(dispatchOwner,inspectionEntry,currentInspection,admittedCoordinator.consumerOwner);},[recordedInspection,admittedCoordinator,dispatchOwner,inspectionEntry,currentInspection]);
@@ -140,10 +156,10 @@ export default function OptimizationPanel({
     return()=>{if(!ownsDispatch()||!context())return false;if(readOnly&&Number.isSafeInteger(replayRevision))return true;const live=readRecordedWorkspace();return recordedInspection.ownsWorkspaceSource(live)&&live?.id===id&&live.state?.genome===genome&&live.state?.chrom===chrom&&live.state?.start===start&&live.state?.sequence===sequence&&live.state?.sequenceRevision?.id===revision;};
   }
   function refuseAdmitted(error){if(ownsInspectionCommand())setAdmissionStatus({owner:dispatchOwner,status:{phase:'refused',reason:error?.message||'The original source is unavailable.'}});return false;}
-  async function inspectAdmittedSaved(row,index){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{const source=readRecordedWorkspace();return acceptAdmitted(await(readOnly&&Number.isSafeInteger(replayRevision)?admittedCoordinator.openHistory(source,replayRevision,index,recordedSourceIntent(source)):admittedCoordinator.openSaved(row,source,recordedSourceIntent(source))));}catch(error){return refuseAdmitted(error);}}
-  async function inspectAdmittedRecovered({runId,inspectionCurrent}){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{return acceptAdmitted(await admittedCoordinator.openRecovered(runId,inspectionCurrent));}catch(error){return refuseAdmitted(error);}}
+  async function inspectAdmittedSaved(row,index){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{const source=readRecordedWorkspace();const accepted=acceptAdmitted(await(readOnly&&Number.isSafeInteger(replayRevision)?admittedCoordinator.openHistory(source,replayRevision,index,recordedSourceIntent(source)):admittedCoordinator.openSaved(row,source,recordedSourceIntent(source))));if(accepted)rememberSavedInspection(row);return accepted;}catch(error){return refuseAdmitted(error);}}
+  async function inspectAdmittedRecovered({runId,inspectionCurrent}){if(!ownsInspectionCommand()||!admittedCoordinator)return false;try{const accepted=acceptAdmitted(await admittedCoordinator.openRecovered(runId,inspectionCurrent));if(accepted)workspaceFieldStore.set(resumeEntry,null);return accepted;}catch(error){return refuseAdmitted(error);}}
   const returnFocus=useRecordedReturnFocus({owner:dispatchOwner,policy:inspectionPolicy,source:state,inspection:currentInspection,isCurrent:ownsInspectionCommand,readInspection:()=>workspaceFieldStore.value(inspectionEntry),sourceCurrent:()=>{if(!recordedInspection||readOnly&&Number.isSafeInteger(replayRevision))return true;const live=readRecordedWorkspace();return recordedInspection.ownsWorkspaceSource(live)&&live?.id===workspaceId&&live.state?.genome===state.genome&&live.state?.chrom===state.chrom&&live.state?.start===state.start&&live.state?.sequence===state.sequence&&live.state?.sequenceRevision?.id===state.sequenceRevision?.id;}});
-  function returnToDraft(){if(!ownsInspectionCommand())return;if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;returnFocus.restore(currentInspection);}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;returnFocus.restore(currentInspection);}}
+  function returnToDraft(){if(!ownsInspectionCommand())return;workspaceFieldStore.set(resumeEntry,null);if(admittedCoordinator){if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection){admittedCoordinator.returnToDraft();inspectionReceipt.current=null;inspectionValue.current=null;returnFocus.restore(currentInspection);}return;}const receipt=inspectionReceipt.current;if(ownsDispatch()&&workspaceFieldStore.value(inspectionEntry)===currentInspection&&receipt&&workspaceFieldStore.receiptCurrent(receipt)){workspaceFieldStore.set(inspectionEntry,null);inspectionReceipt.current=null;inspectionValue.current=null;returnFocus.restore(currentInspection);}}
   useLayoutEffect(()=>()=>{const value=inspectionValue.current;if(value?.owner===dispatchOwner)workspaceFieldStore.releaseTransient(inspectionEntry,value);inspectionReceipt.current=null;inspectionValue.current=null;},[dispatchOwner,inspectionEntry]);
   function inspectRecorded(record){
     if(ownedInspectionRequired||!ownsInspectionCommand())return false;
@@ -151,7 +167,7 @@ export default function OptimizationPanel({
       const value={owner:dispatchOwner,recordId:record.id??record.manifest?.id??null,kind:record.kind,input:JSON.stringify(record.input,null,record.spacing??2),result:record.result,resultInput:record.resultInput??record.input,manifest:record.manifest??null,source:analysisResultSource(record.manifest)};
       JSON.stringify(value); // Fail before publishing if an original is not serializable.
       inspectionReceipt.current=workspaceFieldStore.setWithReceipt(inspectionEntry,value);
-      if(inspectionReceipt.current)inspectionValue.current=value;
+      if(inspectionReceipt.current){inspectionValue.current=value;rememberSavedInspection(record);}
       return !!inspectionReceipt.current;
     }catch(error){onError?.('Recorded inspection could not be opened. Current draft and previous inspection were retained. '+error.message);return false;}
   }

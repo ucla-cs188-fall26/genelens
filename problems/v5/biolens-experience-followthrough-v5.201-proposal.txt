@@ -37,3 +37,33 @@ No new all-state/platform gate, layout redesign, raw retention, reselect workaro
 cap/deadline change or original scientific assertion removal is authorized by this
 revision. Original 83 clauses/26 families/18 Design modes and applicable AC02-25,
 normal-performance and physical/human acceptance retain independent status.
+
+Source followthrough, pending browser
+A single nonpersistent recordInspectionSelection field per original scoped panel
+holds only bounded primitive run/provenance/source-context metadata plus the
+original data-free kind-intent receipt. Existing field-store accounting/limits
+apply; no new raw body, session, publisher or strong run reference is retained.
+This hint identifies a unique CURRENT row; the original publisher still performs
+fresh source admission before rendering. It does not certify byte-identical DNA
+or result snapshots from scalar IDs. Source genome/chrom/start/version/revision
+and sequence length, actor/workspace, role/replay context and original manifest
+id/inputHash/modelVersion are checked. Native root identity is not required.
+
+Both full actual panel remount cases now pass and explicit Return to draft stays
+closed after a further remount. Original same-kind command and historical-owner
+checks stay intact. Four pure metadata cases cover native VIEW/root clones,
+changed manifest, duplicates, actor/workspace/role/history/revision changes and
+unbounded identity refusal. Five selected source files passed 21 cases in
+846.1145 ms. The original admitted-publisher file additionally passed 50 cases
+in 1651.7515 ms, including TWO new genuine native/current-publisher full-panel
+remount cases: old panel renderer cleared, fresh admitted renderer present,
+no non-GET and zero final resource debit. A one-attempt-per-mounted-panel guard
+preserves the original publisher-policy ABA negative; policy replacement alone
+does not automatically reopen an inspection. Recovered-run selection clears
+an older saved-row hint rather than silently returning to the wrong saved row.
+
+ENTIRE returned JSX of both panels is byte-identical to the reviewed original,
+including all result/disclosure/export controls. Only the two reviewed panel
+hashes in the original disclosure fixture changed; all nine disclosure/export
+cases passed in 605.4099 ms. These source proofs do not replace original D's
+complete live viewer browser gates. Matching browser remains PENDING.

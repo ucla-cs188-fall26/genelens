@@ -80,7 +80,8 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Full result, component disclosure and export JSX AST are unchanged.
 // Reviewed only the recorded Motif hits container/row preview guard. All three
 // original exercised disclosure/export subtrees remain byte-identical.
-const pins={ResearchPanel:'2f4245d2e64ba2d888fe56f8646b2802feb20a3a',OptimizationPanel:'5399afd6729767c642fa55868943e3017691577b'};
+// Reviewed saved-selection metadata and fresh re-admission only; ENTIRE returned JSX remains byte-identical.
+const pins={ResearchPanel:'8a8ed204600128e17e811160e71f1897506b7ac7',OptimizationPanel:'76cc929d231ced57d4494f4060635491b387c1be'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
