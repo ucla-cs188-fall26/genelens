@@ -1,0 +1,63 @@
+﻿ISOLATED MAIN / AUTOMATIC PRE-WAIT DEPENDENCY COMPOSITION
+2026-10-30. NO PRIMARY OR MAIN ACTIVATION.
+
+Exact base: b6fb3636354b1793671cbe05da52aae21498d6d7, actual isolated
+v5-root-main-cutover-review-20261030 HEAD when inspected. Its current Main,
+Scene, P/reference interfaces and legacy stable Automatic publisher are retained.
+Own clean tree: v5-automatic-prewait-main-source-20261030.
+Ordered donors on this base:
+33e66b21 prerequisite source aggregate (eight files, from staged59fdb6e8)
+6f501007 regression tests (original e58f0a06)
+c4e30aee physical-borrow correction (original12b2cc84)
+f033547d earlier bounded evidence receipt (original0440aa91)
+This map is appended independently. Use this aggregate instead of trying to
+apply a modify-only source patch to primary where its module does not exist.
+
+Original donor provenance / exact aggregate boundary
+454137a0: shared/automatic-output-construction.js census.
+18633118: src/automatic-analysis.worker.js opt-in offer/grant protocol.
+4c8efd3c: tests/automatic-worker-output-offer.test.js protocol/legacy parity.
+1d141951 -> 6ed080f3 -> a6ae4728 -> f4e08b2f -> 09d58935 -> 8db6ee0a
+ -> 1c8fd576: final src/owned-automatic-output-worker.js original output owner,
+exact-member borrowing, revision binding, original selector preparation, four
+independent consumer roles and exact cleanup settlement callback.
+09d58935: shared/automatic-feature-selection.js original six-line mapping ONLY.
+No src/AutomaticAnalysis.jsx migration from that commit is included.
+635494f3 -> 415f7386: final tests/helpers/owned-automatic-output-source-fixture.js.
+Final stage tests/owned-automatic-output-worker.test.js accompanies the module.
+Original test helper tests/helpers/automatic-analysis-original.js already exists
+in the b6fb base and is unchanged, as are original mathematics/model functions.
+
+Existing dependencies used directly, NEVER replaced from old donor
+shared/recorded-run-purpose.js, shared/evidence-projection-policy.js,
+shared/evidence-resource-governor.js, src/owned-workspace-publication.js,
+shared/automatic-analysis.js and all existing evidence policy capacities.
+No duplicate native16/48 controls, old native owner or native body pricing copied.
+
+Deliberately not included
+owned-automatic-output-queue.js, owned-automatic-presentation.js,
+use-owned-automatic-presentation.js, original publisher receipt extensions,
+AutomaticAnalysis JSX changes, App/GenomeScene/CSS edits or any default-path
+publisher replacement. The Worker change is opt-in: legacy requests still
+follow the original no-offer reply and original cancellation/science behavior.
+Primary missing-module exploratory test was a composition error, not a product
+regression; its retained root audit is not reclassified by these source tests.
+
+Actual composed verification
+Four source files (construction, offer protocol, original owner, new prewait):
+21 PASS / 0 FAIL, 2270.4172 ms.
+Original unchanged tests/automatic-analysis-worker-protocol.test.js:
+7 PASS / 0 FAIL, 226.4667 ms, including exact newest primer, ORF, motif,
+transcript-primer and guide outputs across original cancellation boundaries.
+No build/browser/native/full test was run for this composition.
+The meaningful prewait RED and isolated correction remain recorded in the
+adjacent automatic-prewait-source-holds-20261030.txt, not retested/renamed here.
+
+Remaining actual integration scope
+This source-only prerequisite is coherent inside the real isolated Main/P tree;
+it does not install a trustworthy all-85-prop Scene union. P loans still cover
+only their actual original reference source, not evidence.contextTracks merges,
+referenceAccess closures or callbacks. Automatic input/Worker/cache funding,
+mapped track/primer derivatives, actual App/Canvas frame/disposal cleanup and
+pre-grant metadata bootstrap remain OPEN. No DTO/equality/native certificate
+registrar or replacement computation is introduced.
