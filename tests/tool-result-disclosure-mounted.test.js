@@ -76,7 +76,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // exercises optional legacy mode; genuine admitted paths have publisher tests.
 // Reviewed two status-header guards for absent legacy inputHash; disclosure,
 // result, source and export implementations below are unchanged.
-const pins={ResearchPanel:'2f4245d2e64ba2d888fe56f8646b2802feb20a3a',OptimizationPanel:'6d6185618324764aca383d7193d62c68287d24df'};
+// Reviewed only selected-preview shape guards and mode-specific scalar units.
+// Full result, component disclosure and export JSX AST are unchanged.
+const pins={ResearchPanel:'2f4245d2e64ba2d888fe56f8646b2802feb20a3a',OptimizationPanel:'d7fd3c5c6e7514e815c136004499b51754bfe690'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
