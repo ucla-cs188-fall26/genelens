@@ -46,12 +46,12 @@ async function setup(page,layout,assembly='hg19'){
  classifierStep(page,'setup: before app navigation');await page.goto('/');classifierStep(page,'setup: app response received');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');classifierStep(page,'setup: actual scene ready');
  return {work,scientific,errors,read:async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json())};
 }
-async function importVCF(page,variantOnly=false,addExcluded=false,wrongBuildSubset=false){
+async function importVCF(page,workspaceId,variantOnly=false,addExcluded=false,wrongBuildSubset=false){
  classifierStep(page,'import: before shared import command');
  await invokeWorkspaceCommand(page,'Import sequence, tracks or project');
  const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:wrongBuildSubset?'public-HG00096-ten-GRCh37-calls-intentionally-misdeclared-hg38.vcf':'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded,wrongBuildSubset}))});
  classifierStep(page,'import: before explicit preview');await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();
- await expect(dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/})).toBeEnabled();classifierStep(page,'import: preview ready, before explicit attach');const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/}).click();const imported=await response;classifierStep(page,'import: attach response received');expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();classifierStep(page,'import: dialog hidden after successful attach');
+ await expect(dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/})).toBeEnabled();classifierStep(page,'import: preview ready, before explicit attach');const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname===`/api/workspaces/${workspaceId}/import-tracks`);await dialog.getByRole('button',{name:/^Attach [0-9]+ evidence records?$/}).click();const imported=await response;classifierStep(page,'import: attach response received');if(!imported.ok())expect(imported.ok(),await imported.text()).toBeTruthy();expect(imported.ok()).toBeTruthy();await expect(dialog).toBeHidden();classifierStep(page,'import: dialog hidden after successful attach');
 }
 async function tool(page){
  classifierStep(page,'tool: before shared command/search focus');
@@ -62,7 +62,7 @@ async function exportResult(page){const button=page.getByRole('button',{name:'Ex
 
 for(const layout of ['studio','immersive']){
  test(`${layout}: actual public all-sites sample prepares compact input, runs local classifier and retains nonspatial ledger/replay`,async({page})=>{
-  const f=await setup(page,layout);await importVCF(page,false,true);let panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);
+  const f=await setup(page,layout);await importVCF(page,f.work.id,false,true);let panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);
   await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText('23770 allele-aligned markers; 100.0% complete genotype calls.');expect(f.scientific).toEqual([]);
   await panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true}).click();await expect(panel.getByRole('status',{name:'Classifier run readiness',exact:true})).toContainText('Exact declared model input prepared');
   const raw=await panel.locator('#solver-input').inputValue(),input=JSON.parse(raw);expect(Buffer.byteLength(raw)).toBeLessThan(65536);expect(input.encoding).toBe('ordered-dosages');expect(input.sample).toBe(reference.sample);expect(input.dosages).toEqual(reference.dosages);expect(input.provenance.recordCount).toBe(23770);expect(input.provenance.sourceRecordsSha256).toMatch(/^[a-f0-9]{64}$/);
@@ -93,11 +93,11 @@ for(const layout of ['studio','immersive']){
   // or liftover. Variant-only retains all actual nonzero public calls.
   expect(reference.dosages.filter(v=>v!==0).length/23770).toBeLessThan(.9);
   for(const {assembly,variantOnly,reason} of [{assembly:'hg38',variantOnly:false,reason:'incompatible assembly'},{assembly:'hg19',variantOnly:true,reason:'Insufficient compatible genotype marker coverage'}]){
-   const f=await setup(page,layout,assembly);await importVCF(page,variantOnly,false,assembly==='hg38');const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText(reason);await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeDisabled();await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);
+   const f=await setup(page,layout,assembly);await importVCF(page,f.work.id,variantOnly,false,assembly==='hg38');const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText(reason);await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeDisabled();await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);
   }
  });
  test(`${layout}: a newer manual classifier draft supersedes pending real genotype packing`,async({page})=>{
-  const f=await setup(page,layout);await importVCF(page);const panel=await tool(page);
+  const f=await setup(page,layout);await importVCF(page,f.work.id);const panel=await tool(page);
   // Compact imports pack and hash inside the real worker before the explicit
   // Use button. Hold only delivery of its actual response, never fabricate it.
   await page.evaluate(()=>{
