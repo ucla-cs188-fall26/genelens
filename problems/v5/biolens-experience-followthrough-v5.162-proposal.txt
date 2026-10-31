@@ -131,3 +131,32 @@ Existing source-level handler permission-change negatives remain source evidence
 Genuine viewer join and real actor/workspace-switch proofs are useful separately,
 but neither certifies a same-actor same-workspace downgrade while Preview is open.
 No new member-management feature is authorized or implemented by this checkpoint.
+
+Native H bounded followup - independently reviewed
+Evidence: audits/v5-restore-consequences-native-20261030-h/report.json and its
+eight preview/result/stale/real409 PNGs. Independently parsed6PASS31688.152ms,
+zero skipped/unexpected/flaky, and personally opened ALL eight PNGs. Both layouts
+complete success, delivered-head-before-issue refusal, and deliberately ordered
+issued real409 followed by fresh review/retry. Existing real server replay,
+complete restored scientific fields, original event prefix, current bookmarks,
+Cancel/no duplicate restore, positive Saved and zero computations assertions pass.
+This is native success for those exact scenarios, not all-S24/roles acceptance.
+The stronger own-actor intervening VIEW assertion is being rerun separately in I;
+do not claim H already contained that additional author assertion.
+
+Rendered saved-view consequence remains qualified: BOTH success PNGs display
+the restored original chromosome but location2,001-2,096 and96bp. The historical
+target was seeded at start1000 with view center1048/span96, while the later
+presentation was center2048/span96. The accepted restore event's exact state is
+asserted, but the test allows subsequent VIEW/selection events and only checks
+the rendered location title contains the restored chromosome. It does not prove
+the final visible saved view was restored. Whether retained private presentation
+is intentional requires original source-contract review; do not infer a model
+failure or implement a fix from screenshots alone. Keep this consequence OPEN
+until actual view/source/receipt evidence resolves it.
+
+Additional visual candidate: the readonly DNA textarea is narrow and inline at
+the right of its bottom-aligned label in every preview PNG. Text remains visible;
+no clipping/hit/association geometry test was run, so this is a measured-work
+candidate rather than a newly proven accessibility or functional defect.
+Classic composition remains intact. Historical author failures remain retained.
