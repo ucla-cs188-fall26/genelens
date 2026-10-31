@@ -1,0 +1,91 @@
+﻿Actual Automatic P input / private Worker source interval, 2026-10-30
+
+Prerequisites: current genuine Native/current-display readers, original-family
+source, P Stage A including paid signal6cdc (rootcd20), bridge79ef/root625 for
+Main's actual completed pRoot lookup; source prewarm ea360ec8 separately.
+This commit edits NO Main/Scene/CSS and does NOT activate the Main intake.
+
+Main port: referenceInput={family,scope,workspaceId,root:receiver.readRoot(cell),
+owner:scientificTaskOwner,readWorkspace:stable()=>workRef.current,
+readDisplay:readRecordedDisplay}. Preserve intake presence while pending; NEVER
+supply merged raw reference sourceData in lieu of a genuine P root. readDisplay
+returns its genuine opaque display value. Visible P is independent of Auto wait.
+
+prepareOwnedAutomaticReferenceInput first claims the genuine family's already
+paid one-pending prefix (before new controllers/weak refs/requests). Opaque roots
+and ports only while serialized. All three authentic Native/display/P parent
+acquisitions begin before awaiting any sibling. P/actor/family retirement cancels
+siblings. Strict Native/display proof also cancels during CONSTRUCTION; its
+listeners are detached only after the original ready reference source succeeds.
+No caller current predicate, raw source registrar or equality certificate.
+
+The original ready reference branch retains no Native/display payload. Their
+aliases are cleared and physical validation loans ACKed before publication.
+Do not pin an unrelated giant Native history for a P Worker/cache interval.
+Ongoing permission is genuine actor/workspace + P/family currentness, never old
+Native canonical authority. Domain reference/sourceQualified:false explicitly.
+Actual original model applyAction(view), full Native read/accept, old canonical
+retirement, and original hook prove neutral VIEW preserves predicate/Worker/key.
+
+Prepaid new fixed controls: envelope aliasCount256 (263168 retained bytes,
+525312 transient bytes,4112 retained rows,8224 reservation rows,8224 key slots)
+for source cells/getters/roles/proxies/signals/private membership/primitive-reader
+controls. Existing family128 covers prefix while that grant waits. P child and
+Native/display reader wrappers pay their own existing grants; no full-parent
+unknown graph is rebilled. Primitive cache NEW strings are separately prepaid:
+for reference length L, 2*(36L+256) retained bytes,4x that transient, +4 retained
+and +8 reservation rows. Bound two original raw/double-escaped JSON slots for
+arbitrary UTF-16 (6L and12L units per slot); no DNA-dependent key-slot charge.
+No profile/range/transcript/variant/halo or full execution-key/Worker clone or
+scanner accounting is implied. Actual other-input/complete-cache debts remain.
+
+Constructor preholds owner/App/Worker roles. Only release-only exact role ports
+transfer; duplicate claims deny. Permission loss never refunds their backing.
+Original P state fields and private dispatched input frames share clearable
+getters. Their TWO primitive cache slots also clear before the final refund.
+Opt-in clearable key reader default API/algorithm remains unchanged. Each input
+has its own reader; old cleanup cannot clear a future source's cached slots.
+New React/Promise/admission bootstrap remains explicitly outside complete-heap
+certification; fixed controls/known new cached strings are the admitted scope.
+
+Actual useOwnedAutomaticReferenceInput drives the opt-in original Auto branch.
+Settings/range/models are original fresh render inputs after preparation, not
+captured by the async producer. Pending has explicit false source permission.
+Worker role spans private Worker incarnations for the selected P input. It is
+ACKed AFTER original queue/dispatched aliases clear and Worker termination,
+not on cancel ACK or a temporary source guard failure. App layout ACK follows
+actual input replacement. Original Worker results/frozenLayers/public snapshots
+are untouched; stale snapshot exports retain their own original cloned data.
+
+Actual main root is non-StrictMode. Fixed role claim-once is not proof of React
+StrictMode effect replay/reacquisition; independently admitted new input roots
+are required for a new component incarnation. No native Worker/GPU/heap proof.
+
+Meaningful counterfactuals (all restored):
+- Remove independent Worker prehold: actor-retire source case1FAIL301.7979ms,
+  App cleanup wrongly clears source while Worker owns it.
+- Capture/recheck old strict Native predicate after publication: neutral VIEW
+  case1FAIL257.9768ms; correct original source survives neutral metadata.
+- Move physical Worker role effect BEFORE transport effect: actual original
+  hook1FAIL540.9437ms; terminate observes already-null P sequence.
+- A first broad immutable body-held predicate counterfactual PASSED271.3196ms;
+  it did not test canonical strictness and is NOT counted as RED evidence.
+
+Final unchanged original + new source/hook/overlay/key-reader cohort:
+node --test tests/owned-automatic-reference-input.test.js
+ tests/automatic-analysis-hook-worker-mounted.test.js
+ tests/automatic-reference-scope-overlay-mounted.test.js
+ tests/automatic-analysis-hook.test.js tests/primitive-execution-key-reader.test.js
+42PASS612.5267ms,0fail/skip/cancel. Source9 cases include original projector byte
+parity, real full Native/model-view head, separate actor/global raw-role cleanup,
+P-only and head-during-queued-grant cancellation before capacity release, clone/
+Proxy denial, live-actor family retirement, old cleanup/future reader isolation,
+and actual exported original hook with controlled Worker postMessage clone +
+original canonical computation and source-failure/retry Worker incarnations.
+This is controlled source/React evidence, NOT live backend/browser/real Worker.
+Root authorized possible brief native scheduling overlap; no timing/perf claim.
+
+Remaining: compose exact current Main ports with P peer, actual Main mount and
+native reference browse/motif/selection/retire cases; original pinned JASPAR
+preparse/cache producer; other full input/Worker/scanner/output source budgets.
+No all-85 Scene, complete LOAD/R01, whole-JS-heap or default activation claim.

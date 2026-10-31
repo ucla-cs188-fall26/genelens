@@ -9,7 +9,7 @@ const prototypeJSONHook=prototype=>{
  * mutable ranges, settings, maps, profiles and toJSON-bearing nested values.
  * Output remains byte-identical to the existing double-encoded key protocol.
  */
-export function createPrimitiveExecutionKeyReader(){
+export function createPrimitiveExecutionKeyReader(options){
  const slots={sequence:null,reference:null},counts={sequence:0,reference:0};
  const encode=(name,value)=>{
   // Wrapping the value preserves JSON's property-name argument to toJSON.
@@ -41,5 +41,9 @@ export function createPrimitiveExecutionKeyReader(){
   const executionKey='["{'+fragments.map(fragment=>fragment.escaped).join(',')+'}",'+controls+']';
   return executionOnly?executionKey:{dependencyKey,executionKey};
  };
- return {read:input=>read(input),readExecutionKey:input=>read(input,true),diagnostics:()=>({primitiveEncodings:{...counts},retainedSlots:Object.values(slots).filter(Boolean).length})};
+ const output={read:input=>read(input),readExecutionKey:input=>read(input,true),diagnostics:()=>({primitiveEncodings:{...counts},retainedSlots:Object.values(slots).filter(Boolean).length})};
+ // Optional cleanup mechanism only. The original/default API stays unchanged;
+ // admitted input constructors prepay and own this additional control closure.
+ if(options?.clearable===true)output.clear=()=>{slots.sequence=null;slots.reference=null;};
+ return output;
 }

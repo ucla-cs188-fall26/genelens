@@ -1,4 +1,5 @@
 import {automaticAnalysisSourceManifest,automaticAnalysisStateFrame} from '../shared/automatic-input-state-frame.js';
+import {useOwnedAutomaticReferenceInput} from './use-owned-automatic-reference-input.js';
 import {automaticMotifStatus} from './automatic-motif-status.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import MotifThresholdField from './MotifThresholdField.jsx';
@@ -56,12 +57,13 @@ import MotifPredictionEvidence from './MotifPredictionEvidence.jsx';
 
 const EMPTY_MODELS=[];
 const EMPTY_SEGMENTS=[];
+const unavailableOwnedReference=()=>false;
 
 const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:false,orfMinLength:30,guides:false,primers:false,primerLength:20,paused:false};
 function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,navigationPlanOwner,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceReadAccess=undefined,referenceReadScope=null,referenceDependency=null}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,navigationPlanOwner,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceReadAccess=undefined,referenceReadScope=null,referenceDependency=null,ownedReferenceInput=null}) {
   // Actual App supplies verified actor/auth/load/history identity. Owner fallback
   // keeps legacy isolated callers compatible; workspace strings are not actors.
   const workerOwner=taskOwner??owner;
@@ -195,12 +197,14 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const workerQualification=referenceSegments.length?completedReference?.isCurrent:undefined;
   const qualificationByInput=useRef(new WeakMap());
   const completionCoverage=useMemo(()=>completedReference?{status:!completionCurrent?'unavailable':completedReference.error?'failed':'ready',versionStatus:completionCurrent?completedReference.versionStatus??'unverified':'unverified',sourceVersion:completionCurrent?completedReference.sourceVersion??null:null,limitation:completionCurrent&&completedReference.versionStatus==='verified'?null:'Transcript flank source version is unverified; no provider snapshot guarantee.'}:null,[completedReference,completionCurrent]);
-  const input=useMemo(()=>({state:automaticAnalysisStateFrame(state,sourceManifest,referenceSegments,currentHalo),range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage||completionCoverage?{...coverage,...(completionCoverage?{referenceCompletion:completionCoverage}:{}),halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage,completionCoverage,workerQualification]);
+  const input=useMemo(()=>({state:(ownedReferenceInput&&sourceIsCurrent(isSourceCurrent)?ownedReferenceInput.frameState(sourceManifest,referenceSegments,currentHalo):null)??automaticAnalysisStateFrame(state,sourceManifest,referenceSegments,currentHalo),range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage||completionCoverage?{...coverage,...(completionCoverage?{referenceCompletion:completionCoverage}:{}),halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage,completionCoverage,workerQualification,ownedReferenceInput]);
   // Compare the exact serialized mapping only when its immutable array changes.
   // Acknowledgment may replace draft segment objects without changing this key.
   const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
   const keyReader=useRef(null);
-  if(!keyReader.current)keyReader.current=createPrimitiveExecutionKeyReader();
+  const ownedKeyReader=ownedReferenceInput?.executionKeyReader;
+  if(ownedKeyReader)keyReader.current=ownedKeyReader;
+  else if(!keyReader.current||typeof keyReader.current.clear==='function')keyReader.current=createPrimitiveExecutionKeyReader();
   const key=useMemo(()=>keyReader.current.readExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[workerCompleted,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const completed=workerCompleted?.taskOwner===workerOwner?workerCompleted:null;
   const queueRef=useRef(null);
@@ -237,8 +241,13 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       },
     });
     queueRef.current=queue;
-    return()=>{queue.dispose();const retired=worker;worker=null;retired?.terminate();dispatched=null;if(queueRef.current===queue)queueRef.current=null;};
-  },[workerOwner,isSourceCurrent]);
+    return()=>{queue.dispose();let retired=worker;worker=null;dispatched=null;if(queueRef.current===queue)queueRef.current=null;retired?.terminate();retired=null;};
+  },[workerOwner,isSourceCurrent,ownedReferenceInput]);
+  // This exact source slot spans Worker incarnations while the P input remains
+  // selected. A temporary source guard failure may terminate/retry a Worker;
+  // it must not consume and then revive an already-released physical slot.
+  // Declared AFTER transport setup so actual cleanup terminates before ACK.
+  useEffect(()=>{const held=ownedReferenceInput?.claim('worker');return()=>held?.release();},[ownedReferenceInput]);
   useEffect(()=>{
     const queue=queueRef.current;queue?.invalidate();
     refreshNonce.current=nonce;
@@ -273,7 +282,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   return {navigationLayers,status:analysisStatus,result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,onNavigationLayers,reference,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio',guideDraftOwner,isGuideDraftCurrent}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,onNavigationLayers,reference,referenceInput,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio',guideDraftOwner,isGuideDraftCurrent}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -298,7 +307,14 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
   }});
   const [importError,setImportError]=useState('');
   const [annotationError,setAnnotationError]=useState(null);
-  const source=useMemo(()=>automaticSource({state:workingState,reference,referenceLocation,browsingReference,draft,owner,actorId,range:browsingReference?selected?.anchor:workingRange}),[workingState,reference,referenceLocation?.genome,referenceLocation?.chrom,browsingReference,draft,owner,actorId,selected?.anchor,workingRange]);
+  const ownedReference=useOwnedAutomaticReferenceInput(referenceInput);
+  const source=useMemo(()=>{
+    const options={state:workingState,reference,referenceLocation,browsingReference,draft,owner,actorId,range:browsingReference?selected?.anchor:workingRange};
+    if(!referenceInput)return automaticSource(options);
+    const owned=ownedReference.input?.project(options);
+    if(owned)return owned;
+    const unavailable=automaticSource({...options,reference:null,browsingReference:true});unavailable.isCurrent=unavailableOwnedReference;return unavailable;
+  },[workingState,reference,referenceLocation?.genome,referenceLocation?.chrom,browsingReference,draft,owner,actorId,selected?.anchor,workingRange,!!referenceInput,ownedReference.input]);
   const {state,range,domain,coverage}=source;
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
   const preferredReceipt=useWorkspaceFieldReceipt(owner,'preferred-transcript','input','');
@@ -335,7 +351,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
   const dependencyOwner=referenceReadAccess===undefined?referenceAccess??source.referenceAuthority:referenceReadAccess;
   const priorityCandidate=useMemo(()=>selectTranscriptPrioritySource(readCatalog.sources(),{workspaceId:owner,preferredTranscript,selectedModel,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,owner,preferredTranscript,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const referenceDependency=useTranscriptToolDependency({referenceOwner:dependencyOwner,remoteCurrent:dependencyOwner?.isCurrent??source.isCurrent,workspaceId:owner,actorId,preferredReceipt,selectionIntent,selected,candidate:priorityCandidate});
-  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,navigationPlanOwner,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceReadAccess,referenceReadScope,referenceDependency});
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,navigationPlanOwner,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceReadAccess,referenceReadScope,referenceDependency,ownedReferenceInput:ownedReference.input});
   useLayoutEffect(()=>{const release=onNavigationLayers?.(analysis.navigationLayers);return typeof release==='function'?release:undefined;},[analysis.navigationLayers,onNavigationLayers]);
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
