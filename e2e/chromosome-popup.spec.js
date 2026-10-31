@@ -8,6 +8,7 @@ import {serializedWorkspaceResponse} from '../tests/helpers/serialized-workspace
 
 const chromosomes=Array.from({length:24},(_,i)=>({name:`chr${i<22?i+1:i===22?'X':'Y'}`,size:250000000-i*4000000}));
 async function fixture(page,level='genome',{hints=false,layout}={}){
+  await page.addInitScript(()=>{window.popupPublicationErrors=[];const observe=()=>new MutationObserver(()=>{for(const node of document.querySelectorAll('.toast.error')){const message=node.textContent||'';if(message&&!window.popupPublicationErrors.includes(message)&&window.popupPublicationErrors.length<8)window.popupPublicationErrors.push(message);}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});if(document.documentElement)observe();else document.addEventListener('DOMContentLoaded',observe,{once:true});});
   await page.addInitScript(({hints,layout})=>{if(hints)localStorage.removeItem('biolens:hints-dismissed');else localStorage.setItem('biolens:hints-dismissed','1');if(layout)localStorage.setItem('biolens:layout:popup-user',JSON.stringify({layout}));},{hints,layout});
   const user={id:'popup-user',name:'Popup tester',color:'#66dfb1',guest:false};
   const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
@@ -173,7 +174,10 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   const canvas=await page.locator('.scene canvas').elementHandle(),sceneHandle=await page.locator('.scene').elementHandle(),hud=page.locator('.short-scene-hud');
   await expect(hud).toBeVisible();
   const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox();
-  const hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);expect(sceneBounds.y).toBeGreaterThanOrEqual(0);expect(sceneBounds.y+sceneBounds.height).toBeLessThanOrEqual(height);
+  const hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);if(layout==='studio')expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);else expect(sceneBounds.y).toBeGreaterThanOrEqual(hudBounds.y-1);expect(sceneBounds.y).toBeGreaterThanOrEqual(0);expect(sceneBounds.y+sceneBounds.height).toBeLessThanOrEqual(height);
+  // Immersive intentionally keeps its Canvas behind the compact HUD. Verify
+  // actual native targets instead of imposing Studio's different inset policy.
+  const atlasHits=await page.locator('button.atlas-chromosome-label').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {name:node.getAttribute('aria-label'),rect:{x:r.x,y:r.y,width:r.width,height:r.height},hit:top===node||node.contains(top)};}));await testInfo.attach('short-classic-native-targets',{body:JSON.stringify({layout,sceneBounds,canvasBounds,hudBounds,atlasHits}),contentType:'application/json'});expect(atlasHits).toHaveLength(24);expect(atlasHits.every(item=>item.hit)).toBe(true);
   expect(Math.abs(canvasBounds.y-sceneBounds.y)).toBeLessThan(1);
   expect(Math.abs(canvasBounds.height-sceneBounds.height)).toBeLessThan(1);
   await hud.getByRole('button',{name:'Scene controls',exact:true}).click();
@@ -197,6 +201,7 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   expect(await sceneHandle.evaluate(node=>node.isConnected&&node===document.querySelector('.scene'))).toBe(true);
   expect(errors).toEqual([]);
  }
+ const publicationErrors=await page.evaluate(()=>window.popupPublicationErrors);await testInfo.attach('classic-fixture-publication-errors',{body:JSON.stringify({layout,width,height,publicationErrors}),contentType:'application/json'});expect(publicationErrors).toEqual([]);
 });
 
 for(const layout of ['studio','immersive'])for(const width of [1440,760,390])test(`${layout}: ${width}px atlas labels have distinct native hit areas and touch-readable full inspection`,async({page},testInfo)=>{
