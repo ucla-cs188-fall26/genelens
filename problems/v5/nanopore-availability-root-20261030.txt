@@ -40,3 +40,13 @@ gates were not reached; C is not a full new-model success or product regression.
 Correct only that exact expected separator to JS Unicode escape u00b7; no runtime
 change, retry/deadline change or weaker text oracle. Fresh native D remains needed.
 Evidence audits/v5-nanopore-availability-native-20261030-c/report.json/test-results.
+
+Native D FINAL4PASS23904.718ms,0unexpected/skipped/flaky, same exact source23ca/
+buildC40.03s with corrected authorb61884f4. Original two real-model cases now
+reach ALL whole/prefix new-label/rawstate/source-preservation/draft/export/one
+model/zero candidate jobs gates in BOTHlayouts. Source revision3->3 for every
+return, errors[]. Both raw legacy-format cases likewise show unknown header/
+footer without rewriting original fields, no added unknownSequence or science.
+Root parsed all6receipts and personally viewed whole-model and legacy PNGs.
+Evidence audits/v5-nanopore-availability-native-20261030-d/report.json/test-results.
+Full default integration after this final state is recorded separately.
