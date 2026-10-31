@@ -147,7 +147,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // remains unchanged, as do the original Canvas and registration callbacks.
 // Reviewed constructor-owned transcript-span consumer only: import, small hook
 // wrapper and Canvas child; no Canvas key, registration or loss/retry changes.
-for(const [source,pin]of[[sceneSource,'fba414f84dd0e1bfc5f887afd10a12f584fed63d'],[appSource,'27fd0e0d5bb7049aa50fefb49cbb6166491482a3'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed only the exact canonical accepted-Restore presentation callback.
+// Entire original GenomeScene JSX/callback AST remains byte-equal after removing
+// source positions; Canvas, registration, recovery and dock policy unchanged.
+for(const [source,pin]of[[sceneSource,'fba414f84dd0e1bfc5f887afd10a12f584fed63d'],[appSource,'5bf3f2b1060588c3ddeca64c643025272ba150fd'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

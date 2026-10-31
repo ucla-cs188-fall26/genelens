@@ -1,0 +1,33 @@
+Full unit integration184 — FAILED, original evidence retained
+2026-10-30. Primary82c243fc6a601c16e9a5ef6205c426ba2e104ebf stayed frozen through
+terminal. Only original3protected tracked edits, unchanged SHA256; no primary
+mutations, native/browser/agent heavy tests or isolated composition during run.
+Original node --test tests/*.test.js, explicit reviewed venvPython, fresh D temp;
+no filters/retries/deadline/concurrency/capacity or threshold changes.
+8240PASS,2FAIL/8242tests;0cancelled/skipped/todo;130918.7258ms. exit1,passedfalse,
+environmentRestoredtrue; acceptanceEligiblefalse unchanged.
+
+Failure1: canvas-bridge-lifecycle-mounted file stopped before6case registration:
+App source pin expected27fd0e0d5bb7049aa50fefb49cbb6166491482a3 versus actual
+5bf3f2b1060588c3ddeca64c643025272ba150fd. Root read ENTIRE git blob delta: only
+the scoped canonical accepted-Restore presentation callback. Root independently
+parsed both completeApp blobs and compared entire GenomeScene JSX AST including
+all callbacks/key/children after dropping source-position/comment metadata:
+equal, SHA256 bc7eb8fd111a0a49cfddb2dbb82829c7e59f1810ded7c1b7e13a3270c64bff32.
+Actual Scene/dock sources/pins unchanged. Reviewed App pin only updated; original
+6 mounted cases now6PASS2665.547ms, assertions/lifecycle/retry checks unchanged.
+This is controlled Canvas/EventTarget evidence, separate from native Restore K.
+
+Failure2: tests/import-source-routes.test.js original startup readiness assertion
+at24,5166.1249ms. Original80attempt/50ms/300ms health and20s case unchanged.
+No phase observation means exact scheduling/import/listen cause unproven.
+Same UNCHANGED isolated case followup1PASS1038.2453ms. Does not turn184 green
+or establish its failed readiness cause. Further fresh full run is required.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-fourth-integration-default-20261030-a/{test.log,result.json}.
+test.log SHA256 7859043EB358E0E6ADC2BE9B72A3A9F52BED3E91673A129EB76A19296E9822DF.
+Adjacent logs: v5-import-source-184-followup-20261030-a.log and
+v5-canvas-184-reviewed-pin-20261030-a.log. Previous full183 remains prior-source.
+Restore nativeK6PASS23064.172ms retains separate final source/view/form scope.
+All original V5/physical/device/AT/human and other incomplete gates remain open.
