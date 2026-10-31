@@ -1,3 +1,4 @@
+import {useViewerHintPlacement} from './use-viewer-hint-placement.js';
 import {secondaryPointerActivation,isAppleKeyboardPlatform,framingGestureLabel} from '../shared/platform-shortcuts.js';
 import {useOwnedWorkingGeneStyles} from './use-owned-working-gene-styles.js';
 import {resolveSceneLevel} from '../shared/scene-level.js';
@@ -450,6 +451,7 @@ export default function App() {
     loadGeneration = useRef(0),documentOpenRead=useRef(null),
     workspaceListRequest = useRef(null),
     navigationPreviewRef = useRef(null);
+  useViewerHintPlacement(sceneElement);
   workRef.current = work;
   const inspectionDocument=useMemo(()=>work?(historyIndex===null?work.state:replay(work.initial,work.events,historyIndex)):initialState(),[work,historyIndex]);
   const state = useMemo(
