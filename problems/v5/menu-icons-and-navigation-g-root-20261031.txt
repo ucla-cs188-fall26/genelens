@@ -24,3 +24,10 @@ suite remains needed. Followthrough188 retains source/finite-native/unit scopes.
 Its observation overflow flag describes capped recording arrays, not horizontal
 DOM geometry. No new universal heap/implementation-framework gate is introduced.
 Next source work must follow actual render/commit evidence, not broad memo guesses.
+
+Matching menu H native2PASS12567.317ms: original longest-menu real browser zoom2
+first/tail focus, native hit, action/Escape/current layout and sameCanvas checks
+pass after the leaf change. Root personally viewed BOTH full-surface tail PNGs;
+complete two-line status action and focus outline remain readable. Archive
+audits/v5-menu-icons-real-zoom-native-20261031-h. This verifies the changed menu
+scope, not navigation latency, arbitrary menus or real Mac/AT acceptance.
