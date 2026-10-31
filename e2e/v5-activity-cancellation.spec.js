@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
+import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 
 // Actual App-owned controller and Activity native controls; controlled existing
 // endpoints only. No live compute/provider job is created or cancelled.
@@ -38,7 +39,7 @@ for(const layout of ['studio','immersive'])for(const kind of ['models','jobs'])t
   else if(path==='/api/alphafold/config'){keep(metadata,path);value=declaration;}
   else if(path==='/api/organisms'||path.endsWith('/chromosomes'))value=[];
   else{keep(unknown,path);return route.fulfill({status:404,json:{error:'Undeclared cancellation fixture read'}});}
-  return route.fulfill({json:value});
+  return path===base?fulfillPublishedWorkspaceFixture(route,value):route.fulfill({json:value});
  });
  async function open(){
   await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');
