@@ -1,0 +1,28 @@
+Original reference loading workload, bounded root evidence
+
+Native author37aa562d integrated2288306d. Matching production scientific source
+6a16650f, normal build39.26s. Native campaign
+audits/v5-reference-ten-locus-native-20261031-a: BOTH layouts PASS27651.204ms,
+zero unexpected/skipped/flaky. Root parsed both JSON receipts and personally
+viewed BOTH final PNGs. Original real auth/workspace/archive and native HTTP
+shape publication, actual Canvas/Molecule/Dock and original browser Worker.
+External UCSC-shaped C sequence transport explicitly SIMULATED.
+
+Each layout: first100kb plus ten disjoint100kb successor loci, exactly11visible
+DNA GETs and27observed original Worker inputs; original source metadata current,
+real Dock200bp preview, Bases72bp preview/current molecular samples, Saved and
+exact original working DNA/tracks/annotations/Canvas retained. First100kb->Bases
+contained view adds ZERO visible DNA GETs. No unintended scientific POST/error.
+No all-heap/GPU, native timing/p95 or live reference biology claim.
+
+Root original unchanged scheduling/acquisition files14PASS190.5259ms:
+tests/genome-provider-demand.test.js and tests/provider-start-broker.test.js.
+Actual UCSC acquisition with controlled disk misses and clock chooses visible
+DNA ahead of twenty queued background resources,1050ms between original starts;
+fairness, backoff, retry and independent subscriber cancellation retained.
+This is original controlled server acquisition evidence, NOT browser latency or
+twenty artificial frontend requests presented as a server-priority certificate.
+
+The later Molecule parameter-order-only correction426322a7 was not in this
+production bundle; body, geometry, source permission and navigation unchanged.
+All V5 and general LOAD/performance acceptance remain subject to their own gates.
