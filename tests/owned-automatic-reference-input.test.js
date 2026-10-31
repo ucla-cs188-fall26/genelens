@@ -31,7 +31,7 @@ async function fixture(run,{chrom='chr1'}={}){return nativeFixture(async native=
  }finally{pRoot?.abandon();consumer?.release();store?.dispose();ledger?.dispose();family?.release();display?.release();workspaceBase?.release();globalThis.fetch=originalFetch;}
  },{inputTask:task()});}
 
-const prepare=f=>prepareOwnedAutomaticReferenceInput({family:f.family,scope:f.native.scope,workspaceId:'A',root:f.pRoot,readWorkspace:()=>f.native.workspace,readDisplay:()=>f.display.value});
+const prepare=f=>prepareOwnedAutomaticReferenceInput({family:f.family,scope:f.native.scope,workspaceId:'A',root:f.pRoot,readWorkspace:()=>f.native.workspace,readDisplay:async()=>f.display.value});
 function cleanup(input,app,worker){input?.abandon();app?.release();worker?.release();}
 function viewHead(workspace,payload){const raw=JSON.parse(JSON.stringify(workspace)),event={id:'actual-view-'+(raw.revision+1),type:'view',payload,userId:'u',revision:raw.revision+1};raw.state=applyAction(raw.state,event);raw.events.push(event);raw.revision++;return raw;}
 
@@ -101,15 +101,15 @@ test('actual family retirement revokes input independently of live P and actor w
 
 test('actual original hook keeps one Worker through neutral VIEW and terminates before its P field-cell ACK',()=>fixture(async f=>{
  const previous={Worker:globalThis.Worker,window:globalThis.window,act:globalThis.IS_REACT_ACT_ENVIRONMENT},canvas={width:10,height:10},mounted=createRoot(canvas),workers=[];
- const settings={motifs:false,orfs:true,orfMinLength:3,guides:false,primers:false,suppressTranscriptLayer:true},taskOwner={},readWorkspace=()=>f.native.workspace,readDisplay=()=>f.display.value;
- let latest=null,rawFrame=null,publicResult=null,closed=false,cap,locationOverride=null;const noSource=()=>false;
+ const settings={motifs:false,orfs:true,orfMinLength:3,guides:false,primers:false,suppressTranscriptLayer:true},taskOwner={},readWorkspace=()=>f.native.workspace,readDisplay=async()=>f.display.value;
+ let latest=null,rawFrame=null,publicResult=null,closed=false,cap,locationOverride=null,displayFrameKey=Symbol('actual initial display');const noSource=()=>false;
  class ControlledWorker{
   constructor(){this.posts=[];this.cache=new Map();workers.push(this);}
   postMessage(message){if(message.type==='cancel')return;rawFrame=message.input.state;this.posts.push(structuredClone(message));}
   terminate(){assert.equal(rawFrame.sequence,'ACGTACGTACGTACGT','physical Worker slot is live through actual termination');this.terminated=true;this.cache.clear();}
  }
  function Harness(){
-  const owned=useOwnedAutomaticReferenceInput({family:f.family,scope:f.native.scope,workspaceId:'A',root:f.pRoot,owner:taskOwner,readWorkspace,readDisplay});
+  const owned=useOwnedAutomaticReferenceInput({family:f.family,scope:f.native.scope,workspaceId:'A',root:f.pRoot,owner:taskOwner,readWorkspace,readDisplay,displayFrameKey});
   const source=owned.input?.project({state:f.native.workspace.state,referenceLocation:locationOverride??f.native.workspace.state.browseLocation,owner:'A',actorId:'u'})??{state:{...f.native.workspace.state,sequence:'',reference:''},range:null,domain:'reference',isCurrent:noSource};
   const result=useActualHook({state:source.state,range:source.range,owner:'A',taskOwner,settings,domain:source.domain,coverage:source.coverage,isSourceCurrent:source.isCurrent,ownedReferenceInput:owned.input});
   useLayoutEffect(()=>{latest=result;return()=>{latest=null;};},[result]);return null;
@@ -121,10 +121,24 @@ test('actual original hook keeps one Worker through neutral VIEW and terminates 
  await act(async()=>worker.onmessage({data:{id:request.id,key:request.key,result:publicResult}}));assert.equal(latest.status,'ready');assert.equal(latest.result.source.sequence,'ACGTACGTACGTACGT');
  const originalFetch=globalThis.fetch,raw=viewHead(f.native.workspace,{center:13}),text=JSON.stringify(raw);
  try{globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});cap=await f.native.owner.beginRead({workspaceId:'A',isCurrent:()=>true});const next=await api('/workspaces/A',undefined,{workspacePublication:cap}),accepted=f.native.owner.prepareAccept(next);f.native.workRef.current=next;assert.equal(accepted.commit(),true);f.native.owner.finishRead(cap);cap=null;}finally{globalThis.fetch=originalFetch;}
- await render();assert.equal(workers.length,1);assert.equal(worker.posts.length,1,'neutral view does not rescan');assert.equal(latest.status,'ready');assert.equal(worker.terminated,undefined);
+ displayFrameKey=Symbol('actual neutral view display');await render();assert.equal(workers.length,1);assert.equal(worker.posts.length,1,'neutral view does not rescan');assert.equal(latest.status,'ready');assert.equal(worker.terminated,undefined);
  locationOverride={genome:'hg38',chrom:'chr2'};await render();assert.equal(worker.terminated,true);assert.equal(latest.status,'unavailable');assert.equal(rawFrame.sequence,'ACGTACGTACGTACGT','selected P interval retains its independent cache role across temporary source guard failure');
  locationOverride=null;await render();assert.equal(workers.length,2);assert.equal(workers[1].posts.length,1,'fresh valid original source can use a new Worker without reviving a released P slot');
  await act(async()=>f.pRoot.release());assert.equal(workers[1].terminated,true);assert.equal(rawFrame.sequence,null,'private old React input frame is cleared only after both roles ACK');assert.equal(publicResult.source.sequence,'ACGTACGTACGTACGT','original public result/export data remains intact');rawFrame=null;publicResult=null;
  await act(async()=>mounted.unmount());closed=true;
  }finally{if(cap)f.native.owner.finishRead(cap);if(!closed)await act(async()=>mounted.unmount());latest=null;rawFrame=null;publicResult=null;for(const [key,value]of Object.entries({Worker:previous.Worker,window:previous.window,IS_REACT_ACT_ENVIRONMENT:previous.act})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+}));
+
+test('pending intake retries its real Native head key and dispatches fresh original settings after admission',()=>fixture(async f=>{
+ const previous={Worker:globalThis.Worker,window:globalThis.window,act:globalThis.IS_REACT_ACT_ENVIRONMENT},canvas={width:10,height:10},mounted=createRoot(canvas),workers=[],displayRoots=[],taskOwner={},noSource=()=>false;
+ const p=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),ledger=f.native.scope.ledger,block=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,rowSlots:p.evidence.capacity.rowSlots-p.evidence.structureReserve.rowSlots-ledger.diagnostics().used.rowSlots}});await block.ready;
+ let settings={motifs:false,orfs:false,orfMinLength:3,guides:false,primers:false,suppressTranscriptLayer:true},displayFrameKey=Symbol('pending old head'),cacheReady=false,latest=null,cap,closed=false;
+ const readWorkspace=()=>f.native.workspace,readDisplay=async options=>{const value=await prepareOwnedCanonicalRecordedDisplayState(f.native.workspace,{scope:f.native.scope,signal:options.signal,isCurrent:()=>true,schedule:()=>Promise.resolve()});displayRoots.push(value);return value.value;};
+ class ControlledWorker{constructor(){this.posts=[];workers.push(this);}postMessage(message){if(message.type!=='cancel')this.posts.push(structuredClone(message));}terminate(){this.terminated=true;}}
+ function Harness(){const owned=useOwnedAutomaticReferenceInput({family:cacheReady?f.family:null,scope:f.native.scope,workspaceId:'A',root:f.pRoot,owner:taskOwner,readWorkspace,readDisplay,displayFrameKey});const source=owned.input?.project({state:f.native.workspace.state,referenceLocation:f.native.workspace.state.browseLocation,owner:'A',actorId:'u'})??{state:{...f.native.workspace.state,sequence:'',reference:''},range:null,domain:'reference',isCurrent:noSource};const result=useActualHook({state:source.state,range:source.range,owner:'A',taskOwner,settings,domain:source.domain,coverage:source.coverage,isSourceCurrent:source.isCurrent,ownedReferenceInput:owned.input});useLayoutEffect(()=>{latest=result;return()=>{latest=null;};},[result]);return null;}
+ const render=()=>act(async()=>{mounted.render(React.createElement(Harness));await new Promise(setImmediate);});
+ try{globalThis.Worker=ControlledWorker;globalThis.window={};globalThis.IS_REACT_ACT_ENVIRONMENT=true;await mounted.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render();assert.equal(workers.length,0,'cold real cache availability does not use a raw P fallback');cacheReady=true;await render();assert.equal(workers.length,0);
+ const originalFetch=globalThis.fetch,raw=viewHead(f.native.workspace,{center:14}),text=JSON.stringify(raw);try{globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});cap=await f.native.owner.beginRead({workspaceId:'A',isCurrent:()=>true});const next=await api('/workspaces/A',undefined,{workspacePublication:cap}),accepted=f.native.owner.prepareAccept(next);f.native.workRef.current=next;assert.equal(accepted.commit(),true);f.native.owner.finishRead(cap);cap=null;}finally{globalThis.fetch=originalFetch;}
+ displayFrameKey=Symbol('actual new pending Native head');settings={...settings,orfs:true};await render();assert.equal(workers.length,0);block.release();block.finish();await render();assert.equal(workers.length,1);assert.equal(workers[0].posts.length,1);assert.equal(workers[0].posts[0].input.settings.orfs,true,'settings are fresh render state, not the pre-wait snapshot');assert.equal(workers[0].posts[0].input.state.sequence,'ACGTACGTACGTACGT');assert.equal(latest.status,'pending');await act(async()=>mounted.unmount());closed=true;assert.equal(workers[0].terminated,true);
+ }finally{if(cap)f.native.owner.finishRead(cap);block.release();block.finish();if(!closed)await act(async()=>mounted.unmount());for(const root of displayRoots)root.release();latest=null;for(const [key,value]of Object.entries({Worker:previous.Worker,window:previous.window,IS_REACT_ACT_ENVIRONMENT:previous.act})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 }));

@@ -31,17 +31,30 @@ export async function prepareOwnedAutomaticReferenceInput({family,scope,workspac
   await claim.waitForAdmission();if(controller.signal.aborted||!claim.isCurrent())throw abort();
   root=roots[0]?.deref();readWorkspace=roots[1]?.deref();readDisplay=roots[2]?.deref();roots=null;
   if(!root||!readWorkspace||!readDisplay)throw abort();
-  source=readOwnedCurrentWorkspaceDisplaySource(readWorkspace(),scope);display=readOwnedRecordedDisplayState(readDisplay(),scope);presentation=readReferenceStreamPresentationRoot(root);
-  root=null;readWorkspace=null;readDisplay=null;
+  source=readOwnedCurrentWorkspaceDisplaySource(readWorkspace(),scope);presentation=readReferenceStreamPresentationRoot(root);
+  root=null;readWorkspace=null;
   actor=readOwnedNavigationActorPurpose(scope,workspaceId);
-  if(!source||!display||!presentation||!actor||display.kind==='historical-display')throw abort();
+  if(!source||!presentation||!actor)throw abort();
   listen(actor.retirementSignal);listen(presentation.retirementSignal);
-  listen(source.retirementSignal,true);listen(display.retirementSignal,true);
-  // Each genuine reader captures its physical parent synchronously before any
-  // sibling admission is awaited. A failure cancels the other pending wrappers.
-  capture(()=>source.acquire({signal:controller.signal}));capture(()=>display.acquire({signal:controller.signal}));capture(()=>presentation.prepareCapture('child',Symbol('automatic-input'),{signal:controller.signal}));
+  listen(source.retirementSignal,true);
+  // Native and P capture their physical parents before the actual async display
+  // cache is read. Its opaque result is validated and physically captured before
+  // the display wrapper wait. No raw display DTO crosses either wait.
+  capture(()=>source.acquire({signal:controller.signal}));capture(()=>presentation.prepareCapture('child',Symbol('automatic-input'),{signal:controller.signal}));
+  capture(async()=>{
+   let pendingDisplay,value;
+   try{
+    // Actual Main cache.read is asynchronous. Native and P physical captures
+    // above already own the backing before this introduced display wait.
+    pendingDisplay=readDisplay({signal:controller.signal});readDisplay=null;
+    value=await wait(pendingDisplay,controller.signal);pendingDisplay=null;
+    display=readOwnedRecordedDisplayState(value,scope);value=null;
+    if(!display||display.kind==='historical-display'||!display.isCurrent())throw abort();
+    listen(display.retirementSignal,true);return await display.acquire({signal:controller.signal});
+   }finally{readDisplay=null;pendingDisplay=null;value=null;}
+  });
   const settled=await Promise.allSettled(requests);requests.length=0;
-  bodyHeld=settled[0].status==='fulfilled'?settled[0].value:null;displayHeld=settled[1].status==='fulfilled'?settled[1].value:null;pHeld=settled[2].status==='fulfilled'?settled[2].value:null;
+  bodyHeld=settled[0].status==='fulfilled'?settled[0].value:null;pHeld=settled[1].status==='fulfilled'?settled[1].value:null;displayHeld=settled[2].status==='fulfilled'?settled[2].value:null;
   const failed=settled.find(value=>value.status==='rejected');if(failed)throw failed.reason;
   listen(bodyHeld.retirementSignal,true);listen(displayHeld.retirementSignal,true);
   if(!current()||!source.isCurrent()||!display.isCurrent()||!bodyHeld.isCurrent()||!displayHeld.isCurrent()||displayHeld.workspaceId!==workspaceId||displayHeld.historyIndex!==null||displayHeld.state?.browsingReference!==true)throw abort();

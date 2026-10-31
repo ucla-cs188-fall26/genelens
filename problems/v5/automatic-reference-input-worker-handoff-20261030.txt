@@ -89,3 +89,49 @@ Remaining: compose exact current Main ports with P peer, actual Main mount and
 native reference browse/motif/selection/retire cases; original pinned JASPAR
 preparse/cache producer; other full input/Worker/scanner/output source budgets.
 No all-85 Scene, complete LOAD/R01, whole-JS-heap or default activation claim.
+
+Follow-up: actual Main asynchronous display protocol (supersedes c9 sync port)
+
+Read-only actual App callback delegates recordedDisplayCache.read(options), which
+returns Promise<opaque>. c9 incorrectly treated that Promise as an opaque value.
+Do not activate c9 alone. Actual cache/controller/publisher source case on c9:
+0PASS1FAIL430.2436ms (unobserved cache read later rejects during cache cleanup).
+Correct source first preholds Native and P, invokes actual readDisplay({signal}),
+observes/cancels that Promise, validates the resolved PRIVATE display token, then
+captures its physical display loan before the display-wrapper wait. No raw DTO
+or speculative display graph is kept while waiting. This supersedes the earlier
+'all three acquisitions before any wait' wording: Native/P capture precede the
+async cache read; cache owns its original display producer interval, and typed
+input acquires its own resulting display loan before reading its payload.
+
+Exact Main extra ports agreed with P peer:
+- displayFrameKey: readRecordedDisplayFrame()?.key, RETRY METADATA ONLY.
+- family: recordedDisplayCache ? genuineFamily : null.
+- Intake object remains present while family/cache pending, never raw fallback.
+The constructor does not consume frameKey as authority. Hook uses key changes
+only until an input is ready; afterward it keeps the accepted attempt key, so a
+neutral VIEW does not destroy a Worker. Initial cache-null is an availability
+condition, not a body/currentness/source certificate. An actual pending Native
+head retirement cancels the old attempt; the new frame key retries fresh typed
+proofs and uses original settings from the post-wait render.
+
+New actual-controller/real-publisher/actual-display-cache case also completes P
+publication first (root.value===null), then calls the actual ASYNC cache reader,
+accepts an original model VIEW full native head, acknowledges the new actual
+cache pose, and verifies the reference-only input remains current. Final zero
+source/governor assertions preserved. Initial author used a reference browse
+window overlapping Native hg38 working DNA and was correctly refused; fixture
+was corrected to genuine custom working DNA with hg38 browsing, preserving the
+strict browsingReference:true oracle. No production guard weakened.
+
+New actual exported hook source test holds evidence capacity through genuine
+Native VIEW accept, changes frame key and ORF settings while blocked, and only
+then releases capacity: exactly one Worker dispatch sees current settings and
+actual P DNA. Removing ONLY pending-frame retry dependency produces0PASS1FAIL
+473.5567ms (Worker count0 vs1). The ready-context neutral-frame-key case remains
+unchanged and does not rescan. No delays/deadlines/caps/concurrency adjusted.
+
+Final SIX-file cohort (previous five + actual display-cache file):44PASS,
+736.8266ms,0fail/skip/cancel. Genuine controller/API source and controlled React/
+Worker tests only; no real browser/server/Worker/GPU/whole-heap claim. Brief
+root-native scheduling overlap authorized; no performance inference.
