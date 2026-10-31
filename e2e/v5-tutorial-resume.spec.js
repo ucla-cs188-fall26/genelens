@@ -1,3 +1,4 @@
+import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -11,14 +12,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
  const keep=(rows,value)=>{if(rows.length>=32)overflow=true;else rows.push(value);};
  const profileKey=`biolens:tutorial:v1:${encodeURIComponent(user.id)}`,foreignKey='biolens:tutorial:v1:SIMULATED-other-account';
  const foreign=JSON.stringify({version:1,level:'beginner',goals:['research'],layout:'keep',status:'skipped'});
- await page.addInitScript(({actor,layout,foreignKey,foreign})=>{
+ await page.addInitScript(({actor,id,layout,foreignKey,foreign})=>{
   if(!localStorage.getItem('SIMULATED-tutorial-fixture-seeded')){
    localStorage.setItem('biolens:hints-dismissed','1');
    localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
    localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
    localStorage.setItem(foreignKey,foreign);localStorage.setItem('SIMULATED-tutorial-fixture-seeded','1');
   }
- },{actor:user.id,layout,foreignKey,foreign});
+ },{actor:user.id,id:work.id,layout,foreignKey,foreign});
  page.on('pageerror',error=>keep(errors,error.message.slice(0,2000)));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
@@ -28,6 +29,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
   else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else{keep(unknown,path);return route.fulfill({status:404,json:{error:'Undeclared tutorial fixture read'}});}
+  if(path===`/api/workspaces/${work.id}`)return fulfillPublishedWorkspaceFixture(route,value);
   return route.fulfill({json:value});
  });
  const guide=page.getByRole('region',{name:'Personalized BioLens tutorial',exact:true});
