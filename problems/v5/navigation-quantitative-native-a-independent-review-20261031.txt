@@ -1,0 +1,20 @@
+Independent quantitative NativeA review (NOT a full performance pass)
+
+Archive v5-navigation-quantitative-native-20261031-a/report.json independently parsed; failed Immersive PNG actually viewed. Root owns execution/build lineage, actual handle1791; this review launched no browser and changed no product source. Stats1PASS/1FAIL, duration37529.836ms; Studio19111ms, Immersive14759ms. Total durations are NOT metric p95s.
+
+Actual hardware: Windows10.0.26200 x64, i7-12700H,20logical CPUs,16869548032 bytes RAM; Intel Iris Xe ANGLE D3D11, HeadlessChrome156.0.8078.4,1440x1000 viewport. This is a named Windows desktop observation, not native Mac/trackpad/VoiceOver acceptance.
+
+All12 trusted keydown entries observed in each layout (complete=true, no missing-entry excuse). Studio durations48,40,40,32,48,40,32,32,40,32,48,40ms -> nearest-rank p95=48 PASS. Immersive40,40,48,40,24,56,32,48,48,32,48,40ms -> p95=56 FAIL original<=50ms. With12 samples nearest-rank p95 is the maximum; this is a finite sample, not a population confidence claim. Browser Event Timing is quantized rendering-update latency, not screen-photon measurement.
+
+Failed Immersive operation5: trustedkeydown timestamp9337.3; processingStart9339.1; processingEnd9339.8; duration56ms. Input queue approximately1.8ms, handler0.7ms, post-handler/rendering-update remainder approximately53.5ms (quantized). No observed >50ms LongTask overlaps that keydown. Nearby tasks start9240.5 duration52 (ends9292.5), and9609.6 duration60. Thus raw receipt does not support claiming a long key handler, heavy Worker computation or a capacity wait caused the input failure.
+
+Original segmented readiness samples, including metrics after the failing assertion (not executed assertions in Immersive, independently computed raw values):
+Studio warm firstExact p95/max140.8ms; pick141ms; same-scene criticalFrame duration1.2ms; intent-relative critical-frame-end44.8ms.
+Immersive warm firstExact131ms; pick131.2ms; criticalFrame duration1.0ms; frame-end40.5ms. Failed op5 frame-end40.5ms, frame duration0.9ms.
+Cold one-observation winning-network-end -> exact usable: Studio325.5-226.9=98.6ms; Immersive236.7-208.1=28.6ms. Original100ms cold bound passed before input failure. No claim of broad cold population p95 from n=1.
+
+Observed LongTasks27Studio/26Immersive and LoAF50/43 include diagnostic modal/menu/focus/pointer operations. Maximum task100/103ms. Many LoAF script attributions show DOMWindow.onpointerdown/onpointerup and root onclick around diagnostics. These must not be relabeled core keyboard-pan application tasks without exact operation-window and script attribution. The no-app-task>50 requirement remains scoped/unclosed by this broad observer alone. Counts were not dropped according to helper report.
+
+Concrete next diagnostic: original createViewerKeyboardController schedules flush/applyView in requestAnimationFrame; applyView uses existing dual-root keyboard commit; NavigationFrameTiming observes same scene preframe/onAfterRender. Capture one separately labeled original input/timeline/compositor workload linking trusted keydown -> controller rAF flush -> DOM/Fiber commit -> browser rendering update. The failed operation's handler is short while post-handler gap dominates; do not optimize typed publication, raise budgets, alter thresholds or delete the failed sample on this evidence. Inspect render scheduling and full commit costs first. Existing a70 fresh-intent/recordingComplete author strengthens sample uniqueness on next run without changing product or thresholds.
+
+PNG visibly retains actual rendered nucleotide letters/bonds, current chr11 context, source status and Saved, consistent with functional readiness assertions. Screenshot is not a complete UI/AT/presentation-time proof.
