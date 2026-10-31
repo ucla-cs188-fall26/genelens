@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {automaticPublicationFixture as fixture} from './helpers/owned-automatic-publication-source-fixture.js';
 import {prepareOwnedOriginalAutomaticFamily} from '../src/owned-original-automatic-family.js';
-import {prepareOwnedAutomaticJasparAppCache,prepareOwnedAutomaticJasparConsumer,readOwnedAutomaticJasparCatalog} from '../src/owned-automatic-jaspar-catalog.js';
+import {prepareOwnedAutomaticJasparAppCache,prepareOwnedAutomaticJasparConsumer,readOwnedAutomaticJasparCatalog,hasOwnedAutomaticJasparWorkerBorrow} from '../src/owned-automatic-jaspar-catalog.js';
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,workspaceSourceReservation,readOwnedWorkspaceActorControlGovernor} from '../src/owned-workspace-publication.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
@@ -38,4 +38,11 @@ test('never-mounted cache/consumer abandon and late physical claims do not reviv
  const family=await prepareOwnedOriginalAutomaticFamily({scope:f.scope,workspaceId:'A'});let cache,consumer,app,worker;const before={...f.governor.diagnostics().used};
  try{cache=await prepareOwnedAutomaticJasparAppCache({family,scope:f.scope,workspaceId:'A'});consumer=await prepareOwnedAutomaticJasparConsumer(cache.value,{family,scope:f.scope,workspaceId:'A'});cache.release();assert.equal(consumer.library,null);app=consumer.claim('app');worker=consumer.claim('worker');assert.ok(app&&worker,'preheld cleanup-only slots transfer after retirement');assert.equal(consumer.isCurrent(),false);consumer.completePublication();app.release();worker.release();consumer.abandon();assert.deepEqual(f.governor.diagnostics().used,before);}
  finally{consumer?.abandon();app?.release();worker?.release();cache?.abandon();family.release();}
+}));
+
+test('worker-borrow witness is private cleanup ownership and cannot revive permission or inspect unknown metadata',()=>fixture(async f=>{
+ let reads=0;const proxy=new Proxy({},{get(){reads++;throw Error('foreign metadata');}});assert.equal(hasOwnedAutomaticJasparWorkerBorrow(proxy),false);assert.equal(hasOwnedAutomaticJasparWorkerBorrow({}),false);assert.equal(reads,0);
+ const family=await prepareOwnedOriginalAutomaticFamily({scope:f.scope,workspaceId:'A'});let cache,root,app,worker;
+ try{cache=await prepareOwnedAutomaticJasparAppCache({family,scope:f.scope,workspaceId:'A'});root=await prepareOwnedAutomaticJasparConsumer(cache.value,{family,scope:f.scope,workspaceId:'A'});assert.equal(hasOwnedAutomaticJasparWorkerBorrow(root.value),false);assert.equal(hasOwnedAutomaticJasparWorkerBorrow({...root.value}),false);app=root.claim('app');worker=root.claim('worker');root.completePublication();assert.equal(hasOwnedAutomaticJasparWorkerBorrow(root.value),true);cache.release();assert.equal(root.isCurrent(),false);assert.equal(readOwnedAutomaticJasparCatalog(root.value,f.scope),null);assert.equal(hasOwnedAutomaticJasparWorkerBorrow(root.value),true,'retired permission does not invent a physical ACK');root.abandon();app.release();assert.equal(hasOwnedAutomaticJasparWorkerBorrow(root.value),true);worker.release();assert.equal(hasOwnedAutomaticJasparWorkerBorrow(root.value),false);assert.equal(root.claim('worker'),null,'released claim-once role cannot be revived');}
+ finally{root?.abandon();app?.release();worker?.release();cache?.release();family.release();}
 }));

@@ -116,6 +116,12 @@ export async function prepareOwnedAutomaticJasparConsumer(cacheValue,{family,sco
  }finally{cacheValue=null;family=null;familySignal=null;workspaceId=null;signal=null;if(!transferred){stop();if(record){record.scope=null;record.delivery=null;}drop();claim.cancel();claim.release();}finish(ticket);ticket=null;claim=null;}
 }
 
+// Cleanup ownership only, never current read/source permission. Once a real
+// parsed input enters this Worker incarnation, its cache/dispatch can retain it
+// after the selected collection changes. Do not revive a released claim slot.
+export function hasOwnedAutomaticJasparWorkerBorrow(value){
+ const record=catalogs.get(value);value=null;return !!record&&record.claimed.worker===true&&record.released.worker===false;
+}
 export function readOwnedAutomaticJasparCatalog(value,scope){
  const record=catalogs.get(value);value=null;if(!record||record.scope!==scope||!record.current())return null;scope=null;
  return freeze({sourceQualified:false,counts:record.counts,isCurrent:record.current,get library(){return record.current()?record.delivery?.library:null;}});
