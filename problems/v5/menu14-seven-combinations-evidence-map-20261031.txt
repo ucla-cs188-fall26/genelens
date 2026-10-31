@@ -71,3 +71,21 @@ files are unchanged after frozen617600bd. This is actual mounted late-role-chang
 coverage, not a native unsupported role-update workflow or fabricated DB edit.
 No additional public role-changing API or every-role Cartesian matrix is required
 to describe this scoped original ownership proof. Physical-device gates remain.
+
+Root current-build case2 execution, 2026-10-31
+Native A0PASS2FAIL49010.505ms stopped before Inspector because the author did not
+open the existing collapsed short-window Transcript context disclosure. Final
+ownership assertions were unreached; this is retained as an author-route failure.
+Corrected author cd6e9d97 uses that actual summary, and captures camera/view before
+the first wheel. Native B2PASS9189.24ms,0unexpected/skipped/flaky:
+D:/BioLens-Verification-Archive/audits/v5-menu14-inspector-dropdown-native-20261031-b.
+Both layouts use actual129-part saved SIMULATED transcript dropdown within the
+original Inspector at1280x480. Original scrollHeight1946 exceeds clientHeight289/
+242; native wheel, pagination, AltDown/Escape and last actual record selection
+retain Inspector/native focus/current source, original pose/view, DNA/tracks/
+annotations and Canvas, with0jobs/errors. AltDown is not an OS-popup-visibility
+certificate; native clicking/End/Enter and actual selected part128 are explicit.
+Root viewed both final PNGs. A separate concrete visual concern was observed:
+the feature-card title/Close appears behind the viewport toolbar at this height.
+UI reviewer owns that placement/hit-bound investigation. The ownership pass does
+not certify that overlapping card chrome, all viewport sizes, or physical Mac/AT.
