@@ -1,0 +1,20 @@
+Current original quantitative LOAD workload: author checkpoint, NOT EXECUTED
+
+Isolated base355e0005. Product source untouched. Extends existing e2e/v5-navigation-http-readiness.spec.js rather than adding a second synthetic fixture. Root owns browser execution lease. Node syntax checks only; no timing measurements exist for this donor.
+
+Original workload retained in each layout: real guest/workspace/event/reference HTTP; initial compatible100kb coverage; original18 trusted wheel contacts; one actual native right-drag beyond ALL observed coverage; actual current half-bond UUID/instance ray hit;12 alternating trusted keyboard pans with no new visible requests. Automatic remains originally paused for the local-navigation segment. No route mocking, source certificate fabrication, cache clear/prewarm, CPU throttling or resource/runtime/deadline/concurrency overrides. Existing optional CPU diagnostic is not enabled by this donor; acceptance execution must keep it off and record flags.
+
+Original thresholds unchanged:
+- warm intent -> first exact usable bases p95<=150ms (now explicitly asserted)
+- actual required winning network-body completion -> first exact usable bases<=100ms (original cold assertion retained; one sample is NOT general population p95)
+- intent -> actual base-picking-ready p95<=150ms (original retained)
+- normal Fiber preframe -> same scene onAfterRender p95<=50ms (new explicit duration assertion; original stricter intent-relative frame-end<=50ms also retained)
+- trusted keydown -> browser Event Timing rendering-update duration p95<=50ms ONLY IF all12 measurements are observed. Event Timing reporting threshold16ms/quantization means missing entries are censored OR missing, never invented as zero. Incomplete input coverage emits input-p95-unverified annotation and p95=null; a green functional test with that annotation does NOT close the original input latency acceptance. observedSubsetP95 is explicitly noncertifying.
+
+The read-only bounded helper records event timestamps/trusted flags, not key strings or DNA. Matches actual keydown timestamps within1ms to original browser Event Timing records. Limits256 observer entries,32 operations,4 event metadata rows per operation; any browser/helper drop prevents completeness. No callback modifies app state or intercepts browser behavior.
+
+Existing long-frame helper is installed only around warm workload; emits bounded raw LongTask/LoAF observations and attribution. Dialog and automation overhead can overlap that window. Do not call every task application-origin, or absence of a supported/delivered entry a universal no-long-task proof. The original no application task>50ms requirement needs actual attribution review; this donor does not silently rewrite it to total-test duration or add an unsupported blanket pass.
+
+Hardware metadata is collected at execution: actual OS release/architecture, CPU model/logical count/RAM, actual browser user agent/WebGL renderer/version and viewport. No Mac/Safari/trackpad/VoiceOver certification from a Windows run. Record exact built source, browser version, physical machine, power state, foreground tabs, upstream/network conditions and execution flags in root receipt. Linux/container/software renderer cannot silently stand in for the supported desktop reference device. External UCSC latency is separated from local publication, not assigned a new deadline.
+
+Next finite acceptance step: root executes original two-layout case with this author; inspect all actual metric values and input coverage, diagnose any failure without raising thresholds. If input remains censored, obtain complete input/presentation linkage from the existing isolated compositor/timeline tooling in a separately labeled capture; do not force a 40ms workload into measured app handlers merely to generate Event Timing entries. Cold sample count remains one; additional independent cold trials are needed for a broader p95 claim.
