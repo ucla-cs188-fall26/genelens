@@ -1,3 +1,4 @@
+import {useSceneCardOverlayLayout} from './use-scene-card-overlay-layout.js';
 import {SceneAnnotationTimingContext} from './scene-annotation-timing-context.js';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import React, { useRef, useCallback, useLayoutEffect, useEffect,useMemo,useContext,useState } from "react";
@@ -87,6 +88,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
   const actions=useMemo(()=>({}),[owner,actionOwner]),committedActions=useRef(null);
   useLayoutEffect(()=>{committedActions.current=actions;return()=>{if(committedActions.current===actions)committedActions.current=null;};},[actions]);
   const ownsAction=()=>committedActions.current===actions&&(!isCurrentAction||isCurrentAction());
+  useSceneCardOverlayLayout(gl.domElement,invalidate,actions);
   const retire=()=>{const held=drag.current;drag.current=null;draftPlacement.current=null;if(held?.target?.hasPointerCapture(held.id))held.target.releasePointerCapture(held.id);};
   useLayoutEffect(()=>{committedOwner.current=owner;return()=>{if(committedOwner.current===owner)committedOwner.current=null;retire();};},[owner]);
   useEffect(()=>{const cancel=()=>{retire();invalidate();};window.addEventListener('blur',cancel);window.addEventListener('biolens-renderer-failed',cancel);return()=>{window.removeEventListener('blur',cancel);window.removeEventListener('biolens-renderer-failed',cancel);};},[invalidate]);

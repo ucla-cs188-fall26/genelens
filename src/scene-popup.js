@@ -32,7 +32,7 @@ export function clippedPopupObstacle(rect,bounds,padding=6) {
 export function scenePopupObstacles(scene,bounds) {
   const root=scene.closest('[data-scene-popup-root]')||scene.closest('.studio-app');
   if(!root)return [];
-  return [...root.querySelectorAll('.viewer-toolbar,.view-footer,.viewport-title,.genome-context,.scene-heading,.studio-toolrail,.annotation-help,.first-use-hints,.scene-evidence-browser,.automation-panel,.exact-tools,.scene-sequence-lens,.tool-drawer,.recovery-attention-badge')]
+  return [...root.querySelectorAll('.viewer-toolbar,.view-footer,.viewport-title,.genome-context,.scene-heading,.studio-toolrail,.annotation-help,.first-use-hints,.scene-evidence-browser,.scene-view-information,.automation-panel,.exact-tools,.scene-sequence-lens,.tool-drawer,.recovery-attention-badge')]
     .filter(node=>node.getClientRects().length)
     .map(node=>clippedPopupObstacle(node.getBoundingClientRect(),bounds)).filter(Boolean);
 }

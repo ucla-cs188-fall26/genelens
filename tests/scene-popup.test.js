@@ -64,3 +64,7 @@ test('embedded evidence browser obstacle stays inside its explicit scene root',(
  const scene={closest:selector=>selector==='[data-scene-popup-root]'?isolated:workspace};
  assert.deepEqual(scenePopupObstacles(scene,{rect,left:60,top:40,right:788,bottom:560}),[{left:94,top:94,width:212,height:112}]);assert.deepEqual(calls,['isolated']);
 });
+
+test('separate visible View information is a canonical card obstacle and disappears without reserving space',()=>{
+ const rect={left:0,top:0,right:1440,bottom:1000,width:1440,height:1000},info=element({left:64,top:865,right:248,bottom:909,width:184,height:44});let visible=true;const root={querySelectorAll:selector=>selector.split(',').includes('.scene-view-information')?[{...info,getClientRects:()=>visible?[info.getBoundingClientRect()]:[]}]:[]},scene={closest:()=>root},bounds={rect,left:60,top:40,right:1428,bottom:960};assert.deepEqual(scenePopupObstacles(scene,bounds),[{left:60,top:859,width:194,height:56}]);visible=false;assert.deepEqual(scenePopupObstacles(scene,bounds),[]);
+});

@@ -11,20 +11,23 @@ const require=createRequire(import.meta.url);
 const overflowFile=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
 const overflowSource=(await readFile(overflowFile,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowFile).href:pathToFileURL(require.resolve(specifier)).href)}`);
 const actualOverflowURL='data:text/javascript;base64,'+Buffer.from((await transform(overflowSource,{loader:'jsx',format:'esm'})).code).toString('base64');
+// Count calls while delegating to the original R3F invalidator. Controlled
+// frameloop never does not itself certify native demand scheduling.
 let source=await readFile(new URL('../src/SceneAnnotations.jsx',import.meta.url),'utf8');
 source=source.replace("import Line from './StableLine.jsx';",'const Line=()=>null;')
  .replace("import OverflowChoice from './SceneOverflowChoice.jsx';",`import OverflowChoice from ${JSON.stringify(actualOverflowURL)};`)
- .replace('import { useFrame, useThree } from "@react-three/fiber";','import {useThree} from "@react-three/fiber"; let frame; const useFrame=callback=>{frame=callback;}; export function drawCard(){frame();}')
+ .replace('import { useFrame, useThree } from "@react-three/fiber";','import {useThree as actualUseThree} from "@react-three/fiber"; let frame,invalidations=0; function useThree(){const state=actualUseThree(),invalidate=React.useMemo(()=>()=>{invalidations++;return state.invalidate();},[state.invalidate]);return {...state,invalidate};} const useFrame=callback=>{frame=callback;}; export function drawCard(){frame();} export function cardInvalidations(){return invalidations;}')
  .replace(/from "([^"\n]+)"|from '([^'\n]+)'/g,(_,a,b)=>{const name=a||b;return `from ${JSON.stringify(name.startsWith('data:')?name:name.startsWith('.')?new URL('../src/'+name,import.meta.url).href:pathToFileURL(require.resolve(name)).href)}`;});
 const {code}=await transform(source,{loader:'jsx',format:'esm'});
-const {SceneRecordCard,drawCard}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const {SceneRecordCard,drawCard,cardInvalidations}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 function nodes(node){if(Array.isArray(node))return node.flatMap(nodes);if(!node||typeof node!=='object')return [];return [node,...nodes(node.props?.children)];}
 async function fixture(){
- const priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
+ const priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,priorRO=globalThis.ResizeObserver,priorMO=globalThis.MutationObserver,observers=[],mutations=[];let infoRect=null,queries=0;
  globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const rect={left:0,top:0,right:1000,bottom:600,width:1000,height:600};
- const scene={querySelectorAll:()=>[]},canvas={width:1000,height:600,getBoundingClientRect:()=>rect,closest:selector=>selector==='.scene'?scene:null,ownerDocument:{querySelector:()=>null}};
- const root=createRoot(canvas),writes=[],capture=new Set();let tree,props;
+ globalThis.ResizeObserver=class{constructor(callback){this.callback=callback;this.targets=new Set();this.disconnected=false;observers.push(this);}observe(target){this.targets.add(target);}unobserve(target){this.targets.delete(target);}disconnect(){this.targets.clear();this.disconnected=true;}};globalThis.MutationObserver=class{constructor(callback){this.callback=callback;this.disconnected=false;mutations.push(this);}observe(){}disconnect(){this.disconnected=true;}};
+ const information={getBoundingClientRect:()=>infoRect,getClientRects:()=>infoRect?[infoRect]:[]},scene={querySelector:selector=>{queries++;return selector==='.scene-view-information'&&infoRect?information:null;},querySelectorAll:selector=>selector.split(',').includes('.scene-view-information')&&infoRect?[information]:[]},canvas={width:1000,height:600,getBoundingClientRect:()=>rect,closest:selector=>['.scene','.studio-app'].includes(selector)?scene:null,ownerDocument:{querySelector:()=>null}};
+ const root=createRoot(canvas),writes=[],capture=new Set();let tree,props,closed=false;
  const card={offsetWidth:288,offsetHeight:200,getBoundingClientRect:()=>({left:100,top:100,width:288,height:200,right:388,bottom:300}),style:{},dataset:{}};
  const target={setPointerCapture:id=>capture.add(id),hasPointerCapture:id=>capture.has(id),releasePointerCapture:id=>capture.delete(id)};
  function Html({children}){tree=children;return null;}
@@ -32,7 +35,7 @@ async function fixture(){
  const lookup=label=>nodes(tree).find(node=>node.props?.['aria-label']===label);
  async function render(next={}){props={record:{id:'record',genome:'hg38',chrom:'chr1',start:100,end:120},placementOwner:'workspace-A:record',position:[0,0,0],...props,...next};const destination=props.placementOwner;await act(async()=>root.render(React.createElement(SceneRecordCard,{...props,Html,onPlacementChange:value=>writes.push({destination,value})})));nodes(tree).find(node=>node.type==='article').props.ref(card);}
  const event=(id=1,x=100,y=100)=>({button:0,pointerId:id,clientX:x,clientY:y,currentTarget:target,stopPropagation(){},preventDefault(){}});
- return {render,lookup,event,writes,capture,card,draw:drawCard,async close(){try{await act(async()=>root.unmount());}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}}};
+ return {render,lookup,event,writes,capture,card,scene,information,observers,mutations,get invalidations(){return cardInvalidations();},get queries(){return queries;},setInfo(value){infoRect=value;},draw:drawCard,async close(){if(closed)return;closed=true;try{await act(async()=>root.unmount());}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;if(priorRO===undefined)delete globalThis.ResizeObserver;else globalThis.ResizeObserver=priorRO;if(priorMO===undefined)delete globalThis.MutationObserver;else globalThis.MutationObserver=priorMO;}}};
 }
 test('same-owner drag survives callback rerender and keeps optimistic placement until prop ACK',{timeout:10000},async()=>{
  const f=await fixture();try{
@@ -106,5 +109,10 @@ test('presentation action ABA retires retained callbacks independently of held p
   await act(async()=>move.props.onPointerUp(f.event()));assert.equal(f.writes.length,1,'Action retirement must not cancel legitimate same-placement drag');
   const currentTree=f.lookup('Anchored feature details');const focus=nodes(currentTree).find(node=>node.type==='button'&&node.props.children==='Focus');await act(async()=>focus.props.onClick());assert.deepEqual(calls,['focus']);
   current=false;await act(async()=>focus.props.onClick());assert.deepEqual(calls,['focus'],'Event-time canonical owner refusal works before rerender');
+ }finally{await f.close();}
+});
+
+test('actual card requests a demand frame when current View information appears/resizes, and retires old observers',{timeout:10000},async()=>{
+ const f=await fixture();try{await f.render();assert.ok(f.mutations.length,'actual card observes late native information attachment');f.setInfo({left:100,top:100,right:400,bottom:320,width:300,height:220});for(const observer of f.mutations)if(!observer.disconnected)observer.callback([{type:'childList',target:f.scene}]);assert.ok(f.observers.some(observer=>observer.targets.has(f.information)),'actual information geometry observed');const before=f.invalidations;for(const observer of f.observers)if(!observer.disconnected)observer.callback([{target:f.information}]);assert.ok(f.invalidations>before,'actual R3F invalidate requested in demand mode');const oldRO=f.observers.at(-1),oldMO=f.mutations.at(-1);await f.render({placementOwner:'replacement:record'});const count=f.invalidations,queries=f.queries;oldRO.callback([{target:f.information}]);oldMO.callback([{type:'childList',target:f.scene}]);assert.equal(f.invalidations,count);assert.equal(f.queries,queries);assert.ok(oldRO.disconnected&&oldMO.disconnected);const finalRO=f.observers.at(-1),finalMO=f.mutations.at(-1);f.setInfo(null);finalMO.callback([{type:'childList',target:f.scene}]);assert.equal(finalRO.targets.has(f.information),false,'removed Info is unobserved');await f.close();const stopped=f.invalidations,stoppedQueries=f.queries;finalRO.callback([{target:f.information}]);finalMO.callback([{type:'childList',target:f.scene}]);assert.equal(f.invalidations,stopped);assert.equal(f.queries,stoppedQueries);assert.ok(finalRO.disconnected&&finalMO.disconnected);
  }finally{await f.close();}
 });
