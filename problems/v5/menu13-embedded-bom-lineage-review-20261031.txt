@@ -1,0 +1,12 @@
+MENU13 EMBEDDED-BOM DELTA REVIEW,2026-10-31
+Source delta c7c1bf869cb4c1654d68e4f2e82b4c443d00bec4. Direct git parent/new text comparisons confirm each of five files differs ONLY by removal of one U+FEFF before import. This is reviewed semantic/development-transform repair, NOT byte equality or a re-executed Full209 claim.
+Current dedicated-field manifest menu13-dedicated-field-proof-groups-20261031.json has no bindings/references to any of these five files. Its21groups/53templates and historical Full209 source lineage need no offset/hash repair.
+Its referenced immutable inventoryG (SHA cf89619941153a67862f068ac9ea1a950594d6410d227aa510817c27374dd42d) contains15affected control templates: SnapshotRecordList.jsx10, NavigationInputControls.jsx5. The latter includes settings.navigation.input-profile and settings.navigation.scroll-direction plus3buttons. Every template follows the removed character: UTF16 start/end decrease1; original line numbers unchanged. All fileSHA values change. Preserve G as historical; final current regeneration must reflect new source, not relabel old byte equality.
+Other changed files recorded-display-frame-reader.js/navigation-base-observer.js/use-track-navigation.js have no control templates in G. use-track-navigation has one unresolved external-react boundary at oldoffset148, new147; external-module candidate is not behavior proof.
+New c7 source SHA256(raw git blobs):
+SnapshotRecordList.jsx929b4d33377da156d6f40d90ea30233d27e1e90363638a1702c387076984b40e
+NavigationInputControls.jsxede6639494f228412d3926f28bf824147ab304789a564a3e9372b0a64e932bb0
+recorded-display-frame-reader.jsb2488d46ddb53f6d7ea8023e389ea33c253901c9a90651432953cc126ed062cf
+navigation-base-observer.jsee313906c3088dff788b3b241e5185869e15ba6c7e4c8ef716474dc1353b8527
+use-track-navigation.js9d16c5655e1498e7bc5ffe65799480523187b017e709bd2a9c0b18321837b97e
+No generator/test/browser/build executed. No manifest/product/protected-file edit. Current final regeneration remains root-coordinated after code settles.
