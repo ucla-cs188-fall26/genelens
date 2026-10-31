@@ -3,7 +3,7 @@
 // Read-only diagnosis of the original composited page and existing mesh picker.
 // No DOM visibility/style edits, added mesh, renderer call or source authority.
 export async function inspectMotifLanePaint(page,capture){
- const title=page.locator('.scene-evidence-spatial-title').filter({hasText:'custom \u00b7 Automatic motifs \u00b7 predictions'});
+ const title=page.locator('.scene-evidence-spatial-title').filter({hasText:'Motif predictions'});
  const measured=await title.evaluate(node=>{
   const box=node.getBoundingClientRect(),style=getComputedStyle(node),canvas=document.querySelector('.scene canvas'),c=canvas.getBoundingClientRect(),walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),glyphs=[];let text;
   while((text=walker.nextNode()))for(let index=0;index<text.length&&glyphs.length<48;index++){
@@ -13,7 +13,7 @@ export async function inspectMotifLanePaint(page,capture){
   }
   const paintAncestors=[];for(let parent=node;parent&&paintAncestors.length<12;parent=parent.parentElement){const paint=getComputedStyle(parent);paintAncestors.push({tag:parent.tagName,className:String(parent.className).slice(0,160),opacity:paint.opacity,background:paint.backgroundColor,filter:paint.filter,mixBlendMode:paint.mixBlendMode});if(parent.classList.contains('scene'))break;}
   const detail={point:[0,0,0]};canvas.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));
-  return {text:node.textContent,paintAncestors,rect:{left:box.left,top:box.top,right:box.right,bottom:box.bottom},style:{color:style.color,background:style.backgroundColor,opacity:style.opacity,fontSize:style.fontSize,textShadow:style.textShadow,boxShadow:style.boxShadow,borderRadius:style.borderRadius,overflow:style.overflow,textOverflow:style.textOverflow},canvas:{left:c.left,top:c.top,width:c.width,height:c.height},glyphs,camera:detail.snapshot};
+  return {text:node.textContent,fullGlyphCount:Array.from(node.textContent).filter(character=>character.trim()).length,paintAncestors,rect:{left:box.left,top:box.top,right:box.right,bottom:box.bottom},style:{color:style.color,background:style.backgroundColor,opacity:style.opacity,fontSize:style.fontSize,textShadow:style.textShadow,boxShadow:style.boxShadow,borderRadius:style.borderRadius,overflow:style.overflow,textOverflow:style.textOverflow},canvas:{left:c.left,top:c.top,width:c.width,height:c.height},glyphs,camera:detail.snapshot};
  });
  const camera=measured.camera;
  if(!camera?.projectionMatrix||!camera?.matrixWorldInverse)throw Error('Existing actual camera snapshot is required for the lane probe.');
