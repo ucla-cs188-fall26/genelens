@@ -1,0 +1,24 @@
+Full unit integration191 — FAILED, qualified current-state verification
+2026-10-30. Primary0539ee0e4dd80ca7075261b774540cec5d48cf50 stayed frozen
+through terminal, only same three protected tracked modifications. No primary
+source/native/build or heavy agent tests overlapped. Original complete command,
+explicit Python/fresh D temp, observation0; no filters/retries/caps/deadlines or
+concurrency changes.8316PASS1FAIL of8317,150846.2159ms. Exit1/passedfalse,
+environmentRestoredtrue. Evidence audits/v5-hundred-ninety-first-integration-
+default-20261030-a/{test.log,result.json}; test.log SHA256
+801CE728FB3CC16870A674679C07DFCCBC3FB8F73A9EFE5224E56DFC27391C38.
+
+Sole failure: original evidence-routes HTTP track case readiness assertion
+'server starts',6283.9664ms at its unchanged cutoff. Exact failed startup phase,
+port/OS/scheduler cause was not captured in this observation-disabled run.
+No scientific route or source/visibility regression is established by this
+failure. Original pure-DNA step/watchdog cases pass; no new rule was waived.
+Observed189 earlier showed full-load source hashing/import phases taking much
+longer than standalone, but that does not establish191's exact cause.
+
+Full190 remains its earlier8316PASS exact source54fa result; it does not relabel
+191 or certify later copy/availability source. Current NativeB4PASS (Codon
+Apply/Undo+real nanopore creation), NativeD4PASS (real+legacy unknown labeling),
+and original Auto A2PASS remain valid bounded actual-browser evidence. No all
+V5 or current full-suite green claimed. Startup contention investigation and
+remaining actual loading/input/renderer/science/device/AT/human gates stay open.
