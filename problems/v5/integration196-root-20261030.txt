@@ -1,0 +1,25 @@
+Full196 original default verification, 2026-10-30
+
+Frozen primarybe5e22b671deee83a80c68f0b5b97868c2ebd154 through terminal.
+Archive: audits/v5-hundred-ninety-sixth-integration-default-20261030-a.
+Original node --test tests/*.test.js through explicit Python launcher;
+BIOLENS_STARTUP_FIXTURE_OBSERVATION=0; no test-runtime override. Original
+deadlines, assertions, retries, thresholds, capacity and default concurrency
+unchanged. No native/build/heavy overlap; peer test holds respected.
+Terminal8401PASS0FAIL122009.1027ms,0skip/cancel/todo; exit0, restoredtrue.
+Log SHA256:20C3B9D7F7B6B987402CE0A35766D94D5F18066F2D8B2954114AA36C7A0E230D.
+
+Source includes geometry-only hint hook, exact reviewed Canvas-preserving App
+import/call and prior saved Motif/strict-preview/reference-source changes.174
+and viewer-hint-drawer-root-20261030.txt retain independent browser scopes,
+all historical failures and faithful fixture corrections.195 remains a separate
+8397-case default pass. Different durations/workloads are not a speedup claim.
+Startup fixtures pass here;193's earlier cutoff cause is not established by
+this pass. No deadline, early-health, source-identity or provider-limit shortcut.
+
+The launcher's acceptanceEligible=false remains intentional. This is current
+original unit verification, not a complete device/AT/human/performance/science
+or full-V5 certificate. Narrow DRAWER-OPEN help placement, other overlay
+legibility, actual Main/Automatic reference-consumer activation and remaining
+original26families/18modes requirements stay active. Protected three files were
+left unchanged by root and launch environment restoration is recorded.
