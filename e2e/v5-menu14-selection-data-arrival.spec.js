@@ -10,6 +10,10 @@ import {dragVisibleSequenceRange,refreshVisibleSequenceContact,inspectSequencePo
 for(const layout of ['studio','immersive'])test(`${layout}: held original DNA range survives genuine optional-track HTTP publication`,async({page},testInfo)=>{
  const f=await ownedReferenceLoadingFixture(page,layout);let releaseGenes,requested=0,delivered=0,buttonHeld=false,arrivalWhileHeld=false;
  const gate=new Promise(resolve=>releaseGenes=resolve),posts=[],receipt={layout,scope:'Controlled SIMULATED provider HTTP -> original production decoder/publication while actual range pointer is held.'};
+ // Real supported VIEW setup:72bases uses original readable flat half-bonds
+ // (semanticDetail labels), avoiding a twisted120base fixture whose initial
+ // endpoint does not satisfy the unchanged independent capture-plane guard.
+ const initial=await f.read(),viewed=await page.request.post(`/api/workspaces/${f.work.id}/events`,{data:{id:crypto.randomUUID(),revision:initial.revision,type:'view',payload:{...initial.state.view,span:72}}});expect(viewed.ok(),await viewed.text()).toBe(true);receipt.fixtureViewSpan=72;
  await page.addInitScript(()=>{localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));const state=globalThis.__menu14PointerObservation={id:null,downs:0,ups:0,cancels:0,lastButtons:0};for(const type of ['pointerdown','pointerup','pointercancel'])document.addEventListener(type,event=>{if(event.target?.tagName!=='CANVAS')return;state.id=event.pointerId;state.lastButtons=event.buttons;if(type==='pointerdown')state.downs++;else if(type==='pointerup')state.ups++;else state.cancels++;},true);});
  // Override only the original provider catalog, leaving real native workspace,
  // source headers/auth/events and original sequence fixture route untouched.
