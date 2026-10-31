@@ -1,0 +1,32 @@
+Known-empty Automatic metadata scope: root review and matching native M
+
+Productionf1ba8f68, Automatic blob b88b39425ad85bd08ff17e204d073ab4c0acf357.
+Actual exported hook plus original parent registration RED two commits versus
+one caller commit; candidate one. Only enabled+known+empty layer plans stabilize
+within parent plan/worker task/workspace/enabled scope. ORIGINAL source-current
+callback and committed read callback unchanged; unknown/nonempty original owner
+dependencies unchanged. Tests cover false source, enable/unknown/nonempty/empty
+ABA and actual task/plan rotation. Implicit transcript/variant layers may make
+an actual source nonempty despite four local flags false; no default disabled.
+
+Root five actual files16PASS1319.9123ms, including original transcript primer/
+working disclosure tests. Exact two existing Automatic blob pins updated after
+review of the small metadata-owner-only delta; all original assertions retained.
+Production build38.66s PASS, audits/v5-empty-automatic-navigation-build-20261031-a.log.
+Full2088512PASS predates this source change; fresh combined verification pending.
+
+Matching original no-profiler M1PASS1FAIL42829.782ms:
+audits/v5-navigation-empty-automatic-native-20261031-m/report.json.
+Both layouts12complete trusted inputp9548ms and cold88.3/87.4ms within original
+50/100ms. Immersive passes all remaining original readiness and canonical checks.
+Studio warm op7 exact151.8ms>150; raw picking152ms also exceeds150 but that later
+assertion and final canonical assertions are unreached. No errors/scientific POSTs.
+No causal quantified speedup or full performance closure is inferred.
+
+Source review identifies a possible observer confound: readyPick currently proves
+one current center half-bond, while original base readiness needs all points,
+glyph visibility/count and actual rendered current model; picking also requires
+unoccluded input. A diagnostics modal may therefore open before full readiness.
+This is NOT a retrospective excuse/pass for M. A controlled negative and a
+read-only original-mark check are under investigation; original clocks/thresholds
+must remain unchanged. V5.189 preserves the explicit failure and original scope.
