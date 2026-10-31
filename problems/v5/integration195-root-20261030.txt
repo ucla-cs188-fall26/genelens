@@ -1,0 +1,25 @@
+Full195 original default verification, 2026-10-30
+
+Frozen primary27e36051673e8e405bc6287a6fdbb33c6c0e63ca throughout terminal.
+Archive: audits/v5-hundred-ninety-fifth-integration-default-20261030-a.
+Original node --test tests/*.test.js via explicit Python verification launcher.
+BIOLENS_STARTUP_FIXTURE_OBSERVATION=0; BIOLENS_TEST_RUNTIME absent. Original
+deadlines, assertions, retries, thresholds, capacity and default concurrency
+unchanged. No native/build/heavy overlap during this run; reviewers held tests.
+Terminal8397PASS0FAIL139387.9888ms,0skip/cancel/todo, exit0, restoredtrue.
+Log SHA256:259CF86620295B67264844DBFC4D4CDDA6891767B0B7B30C74908A84D0F06DEA.
+
+This current source includes the actual saved Motif crash repair, real-child
+test seam, reviewed unchanged disclosure/export subtrees, strict effect-replay
+preview lifecycle and exact original reference root bridge. Separate browser
+Motif B10PASS27145.589ms and previous guide/tooltip/reverse receipts retain their
+own build/author scopes. Original server startup fixtures pass in this default
+run;193's earlier timeout is not erased or causally explained.194 remains an
+observer-enabled diagnostic with its separately recorded phase observations.
+
+The launcher marks acceptanceEligible=false by design: this is original unit
+verification with explicit interpreter selection, not certification of datasets,
+upstream biology, all physical input/device/AT/human/performance gates or full
+V5. Actual Main/Automatic reference-consumer activation and other listed original
+requirements remain active work. Protected three verification files were left
+unchanged by root and the launcher restored its environment on completion.
