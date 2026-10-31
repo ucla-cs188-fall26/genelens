@@ -23,3 +23,19 @@ Two Molecule derivation/signature fixtures, one App cutover fragment, and two
 offline frontend inventory file-cap failures assigned separate review. No broad
 passing claim follows from the repaired subsets. Matching fresh full rerun is
 required after all corrections. Full202 remains FAILED, not superseded in place.
+
+Remaining targeted corrections now integrated:
+ -426322a7 imports real molecular hook into extracted derivation and restores
+ original navigationMeasurement-first destructuring order (body unchanged).
+ Reviewed renderer pin follows only that parameter-order diff, a29122c6;
+ root3files7PASS1088.6971ms, original forwarding regex/assertions retained.
+ -2abe8c02 makes isolated reference-authority fixture's legacy ports explicit,
+ adds separate actual Main owned-port AST checks; original assertions retained.
+ Original frontend closure is769files/4,857,627bytes, one above previous768
+ READ-ONLY audit processing bound. Separately recorded1024-file offline audit
+ retains1171controls/26families/zero unreadable imports. Only offline capacity
+ changes; application resource/performance policies and16/48MiB source caps,
+ fail-closed zero/one-byte negatives remain. Root2files8PASS4710.6463ms.
+
+All27 original failures now have targeted passing checks. This is not a fresh
+full-suite pass; the next original-default combined run remains required.
