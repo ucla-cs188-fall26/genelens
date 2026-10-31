@@ -1,0 +1,30 @@
+Full205 original-default verification: PASS
+
+Frozen source72acf46e82214928e8f5608640c60415cf1a8955. Original explicit
+workspace Python launcher and node --test tests/*.test.js. No filtering,
+deadline/retry/concurrency/threshold changes or simultaneous heavy campaign.
+Authoritative result.json: exit0, signalnull, passedtrue, environmentRestoredtrue.
+Root inspected original TAP:8506PASS,0fail/cancel/skip/todo,115036.9233ms.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-fifth-integration-default-20261031-a.
+test.log SHA25620B1234C0BEE59F10F0CB4D80EF08E738F3EB32C794916C798861F90764C4D0E.
+Full204 remains FAILED; its auth-observer author correction retained the exact
+existing static checker and genuine server viewer role assertion.
+
+Root subsequently personally inspected all four F raw CDP full-surface menu
+PNGs:1422x904 each, first and tail View menu actions readable within the surface
+in both layouts at genuine browser zoom2. Original F report2PASS11519.1ms.
+Archive audits/v5-real-menu-zoom-native-20261031-f. Prior E captures were cropped
+artifacts and do not establish this full-surface visual result.
+
+Root also personally inspected both Pause footer D PNGs, correcting the earlier
+pending-image statement in footer-and-catalog-root-20261031.txt. That bounded
+geometry proof does not establish Pause functional behavior or universal sizes.
+
+New CPU diagnostic D terminal FAILED before profiling: cold network-end260.8ms,
+decode-end261ms, exact365.5ms =>104.7ms exceeds original100ms. One observed75ms
+long task overlaps navigation; causal app/script attribution is unproven.
+No warm CPU profile/sources/input summary exists in this run. Archive
+audits/v5-navigation-cpu-diagnostic-20261031-d. Original A/C input56>50 remains
+unresolved. No threshold changes or product speedup claimed. Full V5 ACTIVE;
+real Mac/VoiceOver and moderated usability evidence remain unverified.
