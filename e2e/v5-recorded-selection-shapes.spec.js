@@ -1,0 +1,55 @@
+import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import {applyAction} from '../shared/model.js';
+import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
+import {validateProjectBundle} from '../shared/import-format.js';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
+
+const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+const cases=[
+ {name:'string-container',selected:'Original selected-candidate diagnostic',unavailable:true},
+ {name:'object-container',selected:{originalRows:2},unavailable:true},
+ {name:'null-row',selected:[null],unavailable:true},
+ {name:'object-id',selected:[{id:{original:'sample-A'}}],unavailable:true},
+ {name:'object-position',selected:[{id:'sample-A',position:{original:12}}],unavailable:true},
+ {name:'object-depth',selected:[{id:'sample-A',depth:{original:12.5}}],unavailable:true},
+ {name:'object-pool',selected:[{id:'sample-A',pool:{original:1}}],unavailable:true},
+ {name:'boolean-id',selected:[{id:false}],unavailable:true},
+ {name:'string-depth',selected:[{id:'sample-A',depth:'12.5'}],unavailable:true},
+ {name:'boolean-pool',selected:[{id:'sample-A',pool:false}],unavailable:true},
+ {name:'empty',selected:[],unavailable:false},
+ {name:'valid-row',selected:[{id:'sample-A',depth:12.5,unknown:{retained:[17,false]}}],cell:'12.5\u00d7'},
+ {name:'zero-depth',selected:[{id:'sample-A',depth:0}],cell:'0\u00d7'},
+ {name:'declared-zero-pool',selected:[{id:'sample-A',pool:0}],cell:'Pool 0'},
+ {name:'zero-position-id',selected:[{id:0,position:0}],cell:'0'},
+ {name:'legacy-string-row',selected:['sample-A'],cell:'\u2014'},
+];
+
+for(const layout of ['studio','immersive'])test(`${layout}: imported original selection shapes stay inspectable and export exactly`,async({page},testInfo)=>{
+ const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED original selection shapes'}}));
+ const append=(type,payload)=>{const event={id:crypto.randomUUID(),type,payload,userId:user.id,time:Date.now(),revision:work.revision+1};work={...work,state:applyAction(work.state,event),events:[...work.events,event],revision:event.revision};};
+ append('load',{genome:'custom',chrom:'SIMULATED-selection-shapes',start:0,sequence:'AACCGGTT',source:'SIMULATED',tracks:[]});
+ append('view',{center:4,span:36,sceneLevel:'sequence',dockOpen:false,camera:null,panel:'analysis'});
+ const records=cases.map((item,index)=>{const input={original:'SIMULATED accepted record '+item.name},result={status:'SIMULATED stored '+item.name,feasible:true,selected:item.selected,unknown:{original:[17,false,null]}},manifest={id:'original-selected-'+index,module:'sequencing',inputs:input};const record={kind:'sequencing',input,result,manifest};append('analysis',record);return {...item,...record};});
+ const archive=await createProjectArchive(work);validateProjectBundle(archive);expect(await verifyProjectArchive(archive)).toBe(true);work=await json(await page.request.post('/api/workspaces/import',{data:archive}));
+ expect(work.state.analyses.map(record=>record.result)).toEqual(records.map(record=>record.result));
+ await page.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{actor:user.id,id:work.id,layout});
+ const jobs=[],errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const path=new URL(request.url()).pathname;if(request.method()==='POST'&&(/^\/api\/(?:optimize|research|train|generate)(?:\/|$)/.test(path)||/\/(?:train|generate)$/.test(path)))jobs.push(path);});
+ await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas').first();await expect(canvas).toHaveAttribute('data-interaction-ready','true');const originalCanvas=await canvas.elementHandle();
+ try{
+  await invokeWorkspaceCommand(page,'Sequencing strategy');await expectWorkspaceSaved(page,layout);const panel=page.locator('section.optimization'),editor=panel.locator('#solver-input'),draft='{ "private incomplete":';await editor.fill(draft);const before=await json(await page.request.get(`/api/workspaces/${work.id}`));
+  for(const record of records){
+   await panel.locator('.saved-analyses > button').filter({hasText:record.result.status}).click();await expect(editor).toHaveJSProperty('readOnly',true);expect(JSON.parse(await editor.inputValue())).toEqual(record.input);
+   const table=panel.locator('.result-table'),unavailable=panel.getByText('Recorded selection preview unavailable. Inspect the full result or export the original record.',{exact:true});
+   if(record.unavailable){await expect(unavailable).toBeVisible();await expect(table).toHaveCount(0);}
+   else{await expect(unavailable).toHaveCount(0);await expect(table).toBeVisible();if(!record.selected.length)await expect(table).toContainText('Feasible solution: no candidates selected.');else await expect(table.locator('.table-row:not(.header) > span').nth(1)).toHaveText(record.cell);}
+   const summary=panel.locator('summary').filter({hasText:/^Full result and solver model$/});await summary.click();const full=summary.locator('..').locator('pre');await expect(full).toBeVisible();expect(JSON.parse(await full.textContent())).toEqual(record.result);
+   if(['object-id','zero-depth'].includes(record.name))await testInfo.attach('original-selection-'+record.name,{body:await page.screenshot({path:testInfo.outputPath('original-selection-'+record.name+'.png')}),contentType:'image/png'});
+   const downloading=page.waitForEvent('download');await panel.getByRole('button',{name:'Export solution',exact:true}).click();const artifact=JSON.parse(await readFile(await(await downloading).path(),'utf8'));expect(artifact.result).toEqual(record.result);expect(artifact.input).toEqual(record.input);expect(artifact.manifest.id).toBe(record.manifest.id);
+   await panel.getByRole('button',{name:'Return to current draft',exact:true}).click();await expect(editor).toHaveValue(draft);await expect(editor).toHaveJSProperty('readOnly',false);
+  }
+  const after=await json(await page.request.get(`/api/workspaces/${work.id}`));expect(after.state).toEqual(before.state);expect(after.events).toEqual(before.events);expect(after.revision).toBe(before.revision);expect(await canvas.evaluate((node,original)=>node===original&&node.isConnected,originalCanvas)).toBe(true);expect(jobs).toEqual([]);expect(errors).toEqual([]);expect((await json(await page.request.get(`/api/workspaces/${work.id}/computation-policies`))).runs).toEqual([]);
+  await testInfo.attach('original-selection-shapes',{body:JSON.stringify({layout,recordNames:records.map(record=>record.name),scope:'Real project archive/import and original Saved full-result/export/draft/Canvas; explicitly SIMULATED records, not scientific execution or validation.',jobs,errors,revision:after.revision}),contentType:'application/json'});
+ }finally{await originalCanvas.dispose();}
+});
