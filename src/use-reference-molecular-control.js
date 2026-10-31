@@ -6,6 +6,8 @@ import {prepareReferenceMolecularControl} from './reference-molecular-control.js
 // points produced by it contain no coverage/lookup closure.
 export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
  const [record,setRecord]=useState(null);
+ // Diagnostic presence only: never probe permission or mutate the pending cell.
+ if(enabled&&receiver&&cell&&record?.cell!==cell)recordDiagnosticTrigger(globalThis.window,'reference-canvas-receipt-render');
  useLayoutEffect(()=>{
   if(!enabled||!receiver||!cell)return;
   const owner=Symbol('reference molecular setup');
