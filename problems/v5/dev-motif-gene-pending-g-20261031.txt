@@ -1,0 +1,42 @@
+Actual development browser cohort G, 2026-10-31
+
+Launch source 52ae9cf8, actual isolated Vite5174/API3111, native Chromium D3D11,
+one worker and original deadlines. Evidence D:/BioLens-Verification-Archive/
+audits/v5-dev-motif-genes-pending-20261031-g/{report.json,driver.log,artifacts}.
+Terminal: 2 PASS / 4 FAIL, no skips/flakes; 321388.188ms whole run.
+
+Both original automatic-motif-resume cases PASS with real Worker, actual bound
+result, Show results keyboard destination and native motif lane paint before,
+during and after zoom. Root viewed both motif-lane-before-zoom.png images:
+Studio and Immersive have the displayed prediction lane and bound result.
+These custom restriction-site fixtures do not prove a positive default human
+regulatory prediction or represent measured binding.
+
+Both gene cases reach and pass the stronger same-source positive checks:
+original native raw gene/anchor before and after real resolution-changing
+wheel, narrow spans about85704 then34845bp, return above100000bp and original
+Chromosome preset. Exactly one chr1 overview GET and two raw track GETs, bounded
+at 0..1048576 and1048576..2000000; no additional overlapping gene request.
+Both FAIL later before wrong-chromosome publication: Enter creates the locally
+validated coordinate search preview but the author never selects its option.
+Original App949-956/GenomeSearch option semantics confirmed. Author863b6f66
+adds actual option click; wrong-chromosome guards remain and need a fresh run.
+
+Both pending-VIEW cases expose real failure; DO NOT dismiss as author-only.
+Bundled original human demo supplies genuine hg38/chr11, held VIEW commits on
+server, then actual native hover-wheel issues BROWSE while VIEW ACK is held.
+Studio records EXACT user notice 'Owned workspace publication is unavailable.'
+Immersive records saved-workspace-refresh unavailable. Both return Working DNA
+instead of the expected chromosome reference preview before ACK release.
+VIEW and BROWSE each occur once in captured POSTs; held VIEW200 committed with
+request revision2. Report records genuine aborted obsolete requests; no unknown
+network error is silently filtered. No browser pageerrors occurred.
+
+The failed predicates prevent successful release/final Saved assertions from
+being reached; neither case is an eventual-navigation PASS. Actual error is now
+reproduced for causal source review. In particular do not switch chromosome
+target merely to evade this failure or classify all unavailable as cancellation.
+Source hypothesis: private native BROWSE metadata can receive a revision-gap ACK
+after superseded VIEW; its controller lacks the ordinary typed-action gap path.
+This remains a hypothesis until exact source regression and fresh browser prove
+the correction. No capacity, source authority or deadline relaxation is allowed.
