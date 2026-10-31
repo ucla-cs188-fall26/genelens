@@ -24,7 +24,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual Main selects 
   const final=await json(await page.request.get(`/api/workspaces/${work.id}`));expect(final.state.sequence).toBe(sequence);expect(final.state.reference).toBe(sequence);expect(final.events.filter(event=>['analysis','research','edit','annotation'].includes(event.type))).toEqual([]);expect((await json(await page.request.get(`/api/workspaces/${work.id}/computation-policies`))).runs).toEqual([]);expect(scientific).toEqual([]);expect(errors).toEqual([]);await testInfo.attach('owned-jaspar-main',{body:await page.screenshot({path:testInfo.outputPath('owned-jaspar-main.png')}),contentType:'image/png'});
   // LAST additive presentation phase after every original Worker/scientific gate.
   const beforeReadability=await json(await page.request.get('/api/workspaces/'+work.id)),outer=page.getByRole('region',{name:'Automatic context controls',exact:true});
-  await outer.hover();await page.mouse.wheel(0,-20000);await expect.poll(()=>outer.evaluate(n=>n.scrollTop)).toBe(0);
+  await outer.hover({position:{x:8,y:8}});await page.mouse.wheel(0,-20000);await expect.poll(()=>outer.evaluate(n=>n.scrollTop)).toBe(0);
   const beforeFocus=await measureAutomaticPanelReadability(panel);
   const threshold=panel.getByRole('textbox',{name:'Global profile log2-odds threshold',exact:true});await threshold.focus();await expect(threshold).toBeFocused();
   const afterFocus=await measureAutomaticPanelReadability(panel);
