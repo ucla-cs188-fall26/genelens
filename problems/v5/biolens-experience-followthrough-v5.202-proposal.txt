@@ -52,3 +52,31 @@ alias, automatic duplicate POST or broad success notice is permitted. This is an
 original import completion/recovery clarification, not a new acceptance gate.
 Normal navigation performance and original external human/device acceptance remain
 independently OPEN. Retain all83clauses/26families/18Designmodes/applicableAC02-25.
+
+2026-10-31 actual Main unsafe-draft browser verification
+The finite memory-only draft protection path is VERIFIED in both classic layouts:
+audits/v5-production-import-unsaved-draft-20261031-a/report.json, two passed,
+10184.102 ms, zero skipped/unexpected/flaky. Each actual Motif editor receives a
+270018-character unfinished user input, raises the genuine 256 KB persistence
+failure and retains exact memory-only raw bytes. The real small project import
+returns201/version1 with one original request nonce and creates exactly one new
+saved workspace. The completed import modal closes; saved-not-activated guidance
+is visible; original document timeOrigin and Canvas identity remain unchanged;
+exact raw draft and original canonical workspace remain unchanged; jobs/errors
+are empty and bounded observers did not overflow. No retry import is dispatched.
+
+Both actual PNGs were personally inspected: original working-source header and
+classic scene remain, the large unfinished JSON is still visible, and the notice
+identifies the new saved workspace while directing the user to finish/export
+unsaved work before opening it. This is not an activation or manual Open workspace
+proof. The notice temporarily overlays an upper tool row; no whole-panel/control
+occlusion certificate is inferred from this case.
+
+Safe large-import handoff and full physical roundtrip are separately verified by
+V5.199 workflow K (two passed324600.911 ms). Source guard tests cover cross-tab
+stored-wrapper deletion/replacement/read failure, derived-status nonblocking,
+genuine user-origin sticky protection, missing resume writer, exact rollback and
+expected native revision recovery; these are not all browser-tested permutations.
+The manual large-to-large Open workspace coexistence risk remains separately
+under investigation and is not closed by a recovery-route label. Original normal
+performance and external human/device acceptance remain independently OPEN.
