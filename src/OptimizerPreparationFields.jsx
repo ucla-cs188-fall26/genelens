@@ -1,3 +1,4 @@
+import {patchVariantPanelGenotype} from '../shared/variant-panel-genotype.js';
 import {useOptimizerPendingSection} from './optimizer-pending-edits.js';
 import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {readLosslessJSONObject} from '../shared/lossless-json-object.js';
@@ -30,12 +31,12 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  useLayoutEffect(()=>{const pending=weightAck.current;if(!pending)return;if(pending.scope!==draftScope||!current()||input!==pending.before&&input!==pending.text){weightAck.current=null;return;}if(input!==pending.text)return;weightAck.current=null;const form=fragmentBuffer?.read('OptimizerPreparationFields'),keys=Object.keys(pending.record).filter(key=>!['newHaplotypeRead','newHaplotypeWeight'].includes(key));if(fragmentBuffer?.currentEditToken?.()===pending.token&&form&&Object.keys(form).length===keys.length&&keys.every(key=>form[key]===pending.record[key]))setStored({...form,owner:lifetime,scope:draftScope,preparedHaplotypeWeight:pending.value,preparedHaplotypeWeightApplied:true,error:null});},[input,local,fragmentBuffer]);
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
- const pendingRoot=useRef(null),pendingFields=Object.entries(local.drafts).filter(([token,raw])=>{try{const[key,index,field]=JSON.parse(token),group=model.collections.find(group=>group.key===key),row=group?.rows?.[index],value=index===null?model.fields.find(item=>item.key===key)?.value:field==='$value'?group?.dictionary?row?.value:row:field==='firstHaplotype'?row?.haplotypes?.[0]:field==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field];return raw!==(['string','number','boolean'].includes(typeof value)?String(value):'');}catch{return false;}});
+ const pendingRoot=useRef(null),pendingFields=Object.entries(local.drafts).filter(([token,raw])=>{try{const[key,index,field]=JSON.parse(token),group=model.collections.find(group=>group.key===key),row=group?.rows?.[index],value=index===null?model.fields.find(item=>item.key===key)?.value:field==='$value'?group?.dictionary?row?.value:row:field==='firstHaplotype'?row?.haplotypes?.[0]:field==='secondHaplotype'?row?.haplotypes?.[1]:field?.startsWith('genotype:')?row?.genotypes?.[model.samples?.[Number(field.slice(9))]]:row?.[field];return raw!==(['string','number','boolean'].includes(typeof value)?String(value):'');}catch{return false;}});
  useOptimizerPendingSection({order:40,count:pendingFields.length+[...(kind==='assembly'?['newAssemblyRead']:kind==='haplotype'?['newHaplotypeRead','newHaplotypeWeight']:[])].filter(key=>typeof local[key]==='string'&&local[key]!=='').length,current,rootRef:pendingRoot});
  function change(token,value){if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[token]:value},error:null});}
  function update(key,field,index=null){
   if(!current())return;const token=JSON.stringify([key,index,field.key]);if(!Object.hasOwn(local.drafts,token))return;const raw=local.drafts[token],value=field.type==='boolean'?(raw==='true'?true:raw==='false'?false:raw):raw;
-  const result=patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});else if(result.text===input){const drafts={...local.drafts};delete drafts[token];setStored({...local,drafts,error:null});}
+  const result=kind==='variant-panel'&&field.key.startsWith('genotype:')?patchVariantPanelGenotype(input,{markerIndex:index,sampleIndex:Number(field.key.slice(9)),value}):patchOptimizerInputField(input,kind,key,value,{index,field:field.key});if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text!==input&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});else if(result.text===input){const drafts={...local.drafts};delete drafts[token];setStored({...local,drafts,error:null});}
  }
  function control(key,field,value,index=null,unavailable=false){
   const token=JSON.stringify([key,index,field.key]),raw=local.drafts[token]??(['string','number','boolean'].includes(typeof value)?String(value):'');
@@ -70,12 +71,38 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    {unfinished&&<><p>Unfinished {phased?'read and weight':'read'} edits are retained. Update or discard them explicitly before changing row positions.</p><button type="button" onClick={()=>{if(current())setStored({...local,drafts:clearReads(),error:null});}}>{phased?'Discard unfinished read and weight edits':'Discard unfinished read edits'}</button></>}
   </fieldset>;
  }
+ function sampleGenotype(index,row){
+  if(kind!=='variant-panel')return null;
+  const samples=model.samples;
+  if(!samples?.length)return <p>Supply explicit sample identities in Advanced JSON before editing genotype calls.</p>;
+  const selected=Math.max(0,Math.min(local.indices.genotypeSample??0,samples.length-1)),sample=samples[selected],start=Math.floor(selected/pageSize)*pageSize,stop=Math.min(samples.length,start+pageSize);
+  const validSample=typeof sample==='string'&&!!sample&&samples.filter(name=>name===sample).length===1;
+  const field={key:'genotype:'+selected,type:'number',label:'Sample allele dosage',hint:'Explicit numeric 0, 1 or 2 for the selected sample and marker. Other supplied call encodings remain available in Advanced JSON. No call is inferred.'},token=JSON.stringify(['snps',index,field.key]),present=row?.genotypes!==null&&typeof row?.genotypes==='object'&&Object.hasOwn(row.genotypes,sample),value=present?row.genotypes[sample]:undefined;
+  const original=['string','number','boolean'].includes(typeof value)?String(value):'',unfinished=Object.hasOwn(local.drafts,token)&&local.drafts[token]!==original;
+  function select(next){if(current()&&Number.isSafeInteger(next)&&next>=0&&next<samples.length)setStored({...local,indices:{...local.indices,genotypeSample:next},error:null});}
+  function missing(){
+   if(!current()||unfinished)return;
+   const result=patchVariantPanelGenotype(input,{markerIndex:index,sampleIndex:selected,remove:true});
+   if(!current())return;if(!result.ok){setStored({...local,error:result.error});return;}
+   if(result.text===input)return;
+   const drafts={...local.drafts};delete drafts[token];setStored({...local,drafts,error:null});
+   if(delegate.current?.owner===lifetime)delegate.current.onChange(result.text,current,{primerEditToken:fragmentBuffer?.editToken||local.token});
+  }
+  return <fieldset><legend>Sample genotype calls</legend>
+   <label>Genotype sample<select aria-label="Genotype sample" value={String(selected)} onChange={event=>select(Number(event.target.value))}>{samples.slice(start,stop).map((name,offset)=><option key={start+offset} value={String(start+offset)}>{typeof name==='string'?name:'Unsupported sample identity'}</option>)}</select></label>
+   <div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>select(Math.max(0,start-pageSize))}>Previous genotype samples</button><button type="button" disabled={stop>=samples.length} onClick={()=>select(stop)}>Next genotype samples</button></div>
+   <p>Marker {typeof row?.id==='string'?row.id:'without a declared identity'}; sample {typeof sample==='string'?sample:'unsupported identity'}. {present?'A call is explicitly supplied.':'Call is missing; it does not distinguish this sample from another.'}</p>
+   {validSample?<>{control('snps',field,value,index)}
+   <button type="button" disabled={!present||unfinished} onClick={missing}>Mark sample call missing</button></>:<p role="status">Choose a sample with one unique nonempty string identity. Other sample rows remain available; repair unsupported identities in Advanced JSON.</p>}
+   <small>Missing removes only this call. Zero remains an explicit numeric call. Update or discard an unfinished dosage before marking it missing. Editing calls does not infer ancestry or submit optimization.</small>
+  </fieldset>;
+ }
  function section(group){const index=local.indices[group.key]??0,rows=group.rows,start=Math.floor(index/pageSize)*pageSize,stop=rows?Math.min(rows.length,start+pageSize):0,row=rows?.[index];
   function select(next){if(current()&&rows&&Number.isSafeInteger(next)&&next>=0&&next<rows.length)setStored({...local,indices:{...local.indices,[group.key]:next},error:null});}
   return <fieldset key={group.key}><legend>{group.label}</legend>{!rows?<p>Supply the original {group.key} {group.dictionary?'object':'array'} in Advanced JSON; no data is inferred.</p>:!rows.length?<p>No {group.key} rows supplied.</p>:<>
    <p>{rows.length} original rows; rows {start+1}–{stop} shown. All rows remain available.</p><label>{group.label} row<select data-optimizer-collection={group.key} value={String(index)} onChange={event=>select(Number(event.target.value))}>{rows.slice(start,stop).map((value,offset)=><option key={start+offset} value={String(start+offset)}>Row {start+offset+1}{typeof value?.id==='string'?': '+value.id:''}</option>)}</select></label>
    <div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>select(Math.max(0,start-pageSize))}>Previous {group.label.toLowerCase()} page</button><button type="button" disabled={stop>=rows.length} onClick={()=>select(stop)}>Next {group.label.toLowerCase()} page</button></div>
-   {group.fields.map(field=>control(group.key,field,field.key==='$value'?group.dictionary?row?.value:row:field.key==='firstHaplotype'?row?.haplotypes?.[0]:field.key==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field.key],index,kind==='metabolic'&&field.key==='objective'&&row?.id===model.fields.find(value=>value.key==='product')?.value))}
+   {group.fields.map(field=>control(group.key,field,field.key==='$value'?group.dictionary?row?.value:row:field.key==='firstHaplotype'?row?.haplotypes?.[0]:field.key==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field.key],index,kind==='metabolic'&&field.key==='objective'&&row?.id===model.fields.find(value=>value.key==='product')?.value))}{group.key==='snps'&&sampleGenotype(index,row)}
   </>}</fieldset>;
  }
  return <fieldset ref={pendingRoot} tabIndex={-1} className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>

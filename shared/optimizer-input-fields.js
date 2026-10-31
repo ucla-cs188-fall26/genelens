@@ -37,7 +37,7 @@ function parseValue(field,draft,model){
  return draft;
 }
 export function readOptimizerInputFields(input,kind){
- try{if(!Object.hasOwn(scalar,kind))throw Error('Structured preparation is unavailable for this mode.');const {model}=readLosslessJSONObject(input);return {ok:true,fields:scalar[kind].map(field=>({...field,provided:Object.hasOwn(model,field.key),value:model[field.key]})),collections:collection[kind].map(group=>({...group,rows:group.dictionary?model[group.key]&&typeof model[group.key]==='object'&&!Array.isArray(model[group.key])?Object.entries(model[group.key]).map(([id,value])=>({id,value})):null:Array.isArray(model[group.key])?model[group.key]:null}))};}catch(error){return {ok:false,error:error.message,fields:[],collections:[]};}
+ try{if(!Object.hasOwn(scalar,kind))throw Error('Structured preparation is unavailable for this mode.');const {model}=readLosslessJSONObject(input);return {ok:true,...(kind==='variant-panel'?{samples:Array.isArray(model.samples)?model.samples:null}:{}),fields:scalar[kind].map(field=>({...field,provided:Object.hasOwn(model,field.key),value:model[field.key]})),collections:collection[kind].map(group=>({...group,rows:group.dictionary?model[group.key]&&typeof model[group.key]==='object'&&!Array.isArray(model[group.key])?Object.entries(model[group.key]).map(([id,value])=>({id,value})):null:Array.isArray(model[group.key])?model[group.key]:null}))};}catch(error){return {ok:false,error:error.message,fields:[],collections:[]};}
 }
 export function patchOptimizerInputField(input,kind,key,draft,{index=null,field=null}={}){
  try{
