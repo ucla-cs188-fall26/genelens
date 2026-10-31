@@ -7,6 +7,15 @@ it does not remove parity, privacy, scientific truth, editing or loading behavio
 No source edits/tests/browser/build executed for this audit. This is an evidence
 reconciliation, not a replacement specification or declaration of completion.
 
+Root current addendum: local artifact3 is now supplied by
+original-v5-final-evidence-ledger-20261031.json/.txt with actual source/build/
+device/network conditions and N/O/Full209 hashes. The historical remaining-item3
+below is closed as an artifact, without certifying missing external devices.
+NAV07 hint correction e7e7631b uses the existing platform helper: MacIntel gives
+Command K, Win32 Ctrl K; original menu tests16PASS780.5299ms and build40.96s PASS.
+Actual Mac activation/VoiceOver remains untested. Local item4 per-control linkage
+is being completed; external items1/2 remain unverified. This is not whole-V5 completion.
+
 Current anchors read directly:
 - Full209 test.log:8515PASS,0fail/cancel/skip/todo,118056.9611ms. result.json exit0,
   passedtrue/environmentRestoredtrue. Launcher scopes source identity to package

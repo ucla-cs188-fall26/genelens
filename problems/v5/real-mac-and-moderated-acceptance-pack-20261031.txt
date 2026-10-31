@@ -85,3 +85,8 @@ Summary: all actual results UNKNOWN until performed. List completed combinations
 
 Known source-backed NAV07 follow-up (not a hardware result)
 Manual-pack review identified WorkspaceMenubar's Command palette hint hardcoded as Ctrl K although the original handler already uses the platform Command-K route. Root is correcting only that hint through the existing platform-shortcuts helper. This is a source-level label mismatch, not proof actual Mac keyboard/VoiceOver behavior passed. On the eventual real Mac run, record the visible Command label and actual command activation separately; no session result above changes from UNKNOWN. Preserve existing Mac secondary-pointer behavior and original Windows Ctrl-based framing/zoom semantics rather than rewriting them for this checklist.
+
+Root source update: e7e7631b implements that hint correction. Direct helper reads
+produce Command K for MacIntel and Ctrl K for Win32; original two menu-mounted
+files16PASS780.5299ms and production build40.96s PASS. Actual Mac label visibility,
+activation and VoiceOver session results remain UNKNOWN until this pack is executed.

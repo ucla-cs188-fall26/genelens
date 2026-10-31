@@ -1,7 +1,7 @@
 Original V5 FINAL EVIDENCE LEDGER -- local artifact3, 2026-10-31
 
 Machine-readable companion: original-v5-final-evidence-ledger-20261031.json
-SHA256 c1d3b03a6627359cc38dc358c52e82d0e80629a55c912b597c96993fec123b83
+SHA256 383d0787f62e8fa675b34885ad9a2217d879feca5c0cd38233c8ff8865c1a840
 This is a named evidence ledger, NOT a completion certificate or new gate.
 
 Production freeze a653b70940820d6ea70402d51c0f0d85465d422d; build40.10s PASS,
@@ -17,7 +17,7 @@ reference-device certification. Formal network/device segment tags unavailable;
 no throttled profile/bandwidth/latency inferred. One cold+12trusted warm perlayout.
 Both inputp9548ms. N cold82.3/84.5, O83.4/31.5; all original100/150/50ms oracles
 pass. O13complete/drop0 corewindows perlayout, zero longtask overlaps; actual
-LoAF overlap8/4 retained. SameCanvas/source/canonical/export/privacy oracles stay.
+LoAF overlap8/4 retained. Source/canonical/export/privacy oracles stay. Canvas persistence has separate lifecycle/native evidence; N/O do not separately assert DOM node identity.
 All original report/build/log/index paths+computed hashes in JSON; no huge data.
 
 83clauses/26families/18modes/AC02-25 indices retained, classic UI override explicit.
