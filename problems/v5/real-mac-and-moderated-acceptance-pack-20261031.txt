@@ -1,0 +1,84 @@
+REAL MAC AND MODERATED V5 ACCEPTANCE PACK - 2026-10-31
+Status: PREPARED, NOT EXECUTED. Every result below is UNKNOWN until an actual session supplies evidence.
+Authority: specs/v5/biolens-experience-spec-v5.txt section4/NAV01-07, original AC02-25, and section10 lines508-514. Preserve original26 families/all18 Design modes. This pack makes original hardware/user gates executable; it adds no participant minimum, biological model, numerical threshold or universal certification requirement. The user's classic Studio/Immersive composition override controls the earlier minimal-chrome direction.
+
+1. Reproducible local build, without modifying production data
+On the actual Mac, record repository commit and dirty status; retain the intended source version throughout each comparison. Use Node20.19+ or22+ as README declares. In a terminal at the repository:
+  git rev-parse HEAD
+  git status --short
+  node --version
+  npm --version
+  npm ci
+  npm run build
+  export BIOLENS_DATA="$(mktemp -d "${TMPDIR:-/tmp}/biolens-manual.XXXXXX")"
+  export HOST=127.0.0.1
+  export PORT=3001
+  npm start
+Open http://127.0.0.1:3001 in each actual browser. Keep this data directory for the session and recovery checks; never run two server processes against it. Stop deliberately with Control-C after evidence is retained; do not delete data as part of the task. Do not expose the local server publicly. If dependencies/build/start fail, record that failure and mark dependent tasks NOT RUN; do not replace the app with a mock.
+For ordinary iterative development only, README also provides npm run dev at5173/API3001; do not mix a dev result with production-build timing. No Playwright synthetic gesture is a substitute for this pack's physical input evidence. Python/model setup is not required for navigation/editing tasks; if an actual additional scientific task needs it, follow the existing README separately and record actual interpreter/model/provenance, not an invented result.
+
+2. Session identity and privacy
+Use fresh local guest accounts and a disposable, explicitly SIMULATED construct via the real visible New/import workflow. Example ordinary editable DNA: ACGT repeated24 times (96 bases); record the exact accepted sequence/export and displayed coordinate convention. Use a real reference locus separately for browse/source/LOD checks, recording assembly/chromosome/interval and actual source availability. Never call unavailable reference bases known DNA or treat simulated annotations as measured biology.
+Give participants anonymous codes, not names/emails. Retain no cookies, tokens, private workspace payloads, unrelated tabs, identifying screen content or raw network credentials in shared evidence. Keep any necessary exact workspace/event identity in a local restricted evidence record; use stable anonymous labels in the report. Ask consent before recording or quoting, and record consent status. UNKNOWN and NOT RUN are valid explicit entries; never infer a pass from source presence or an earlier Windows Chrome campaign.
+
+3. Actual hardware/environment record (one per session)
+Anonymous session/participant code: UNKNOWN
+Date/time/time zone: UNKNOWN
+Source commit/dirty state/build command and outcome: UNKNOWN
+macOS version; Mac model; display size/scaling: UNKNOWN
+Safari exact version/support status: UNKNOWN
+Chrome exact version/support status: UNKNOWN
+Actual MacBook trackpad; external mouse model/settings: UNKNOWN
+OS ordinary/natural-scroll setting for each run: UNKNOWN
+BioLens Trackpad/Mouse/legacy profile and direction preference: UNKNOWN
+Browser zoom; reduced-motion OS/browser setting: UNKNOWN
+VoiceOver on/off, version/settings and actual input route: UNKNOWN
+Network/source availability, cold/warm cache state, local data isolation: UNKNOWN
+Layout at EACH task start/end: UNKNOWN
+Evidence filenames and observer notes: UNKNOWN
+
+4. Physical-input checklist, in actual Safari AND Chrome
+Use both real trackpad and external mouse where applicable, ordinary and natural scrolling. Record each actual combination; do not silently multiply one observation into all combinations. Preserve browser/system gestures and visible alternative routes. Compare both layouts, reverse-complement display and relevant data/LOD transitions.
+- Focus viewer by actual click/Tab: visible focus/hint; arrows pan/zoom in viewer only. Search, DNA editor, menu, slider, dialog and composition retain their native ownership (AC04/NAV01).
+- Two-finger horizontal/vertical scroll under declared Trackpad profile: documented genomic direction; no hidden second natural-scroll inversion. Diagonal gesture owner remains stable, momentum continues/ends without takeover. Panel/card/lens scrolling keeps ownership at BOTH edges (AC05-06/NAV05-06).
+- Physical trackpad pinch: stable valid genomic anchor through LOD/data arrival; outside viewer preserves browser/control behavior. Mouse wheel follows explicit selected Mouse profile. No duplicate gesture handling or phantom fetch/view operation for a no-op/clamped gesture (AC05/NAV03-06).
+- Actual secondary click and Control-click: locus menu in viewer, native text context menu in fields. Empty-scene drag or visible tool follows declared mode; text selection does not become a camera gesture.
+- Command/Option caret movement and deletion, Command-A/C/V/Z/Shift-Z, composition input, function-key variants/Fn and visible Frame route. Test both strands and an editor-window boundary; record exact selected/edited interval before committing (AC07-09/NAV07).
+- Actual browser Command-plus/minus/zero zoom: longest menus/active item/tail command remain reachable/readable, Escape closes one owner level and restores focus. Do not count a cropped screenshot as a product overflow; retain full-surface captures and actual zoom/device scale (AC21/23).
+- VoiceOver plus keyboard/reduced-motion: navigate named landmarks, tool settings, status, menus/nested surfaces, editor and equivalent non-drag inter-base annotation; read actual labels/reasons and focus return. Record inaccessible or ambiguous controls individually, not a blanket module pass (AC20-25).
+Each row: browser/device/profile/layout/source context; exact action; expected original behavior; actual behavior; PASS/FAIL/UNKNOWN/NOT RUN; accidental actions; evidence; recovery outcome.
+
+5. Moderated task script - real newcomers AND experienced browser users
+Record actual sample size and experience, not a prescribed minimum. Explain only safety/privacy and the task goal. Do not teach a route before an unassisted attempt. Ask the participant to think aloud if comfortable. After each attempt ask, BEFORE hints: What changed? Where did it change? Is it saved? Record their exact anonymous answer and the actual acknowledged/pending state separately. A hint/rescue makes that attempt assisted; retain failure/abandonment instead of deleting it. Reading a tutorial is not task completion.
+T01 Navigate to the declared locus without replacing working DNA; identify assembly/source and coordinates.
+T02 Zoom to readable bases and explain selected coordinates/strand; pan and return with a stable anchor.
+T03 Replace ONE specified base in the simulated working construct; verify the exact intended canonical change once and actual saved/unknown state.
+T04 Insert THREE specified bases at a declared inter-base boundary; verify exact resulting sequence/target, no unintended replacement.
+T05 Undo during delayed saving. Before attempting, use an explicitly documented reversible local network-delay/offline condition and show actual pending/issued state; never tell the participant an unconfirmed operation is saved. Observe queued/issued behavior and recovery; do not claim cancellation of an issued request. Restore connectivity and verify original operation identities/outcome, without issuing blind duplicate edits.
+T06 Place an inter-base annotation through an actual supported pointer or equivalent numeric/keyboard route; explain its anchor and persistence.
+T07 Inspect evidence provenance and distinguish available/partial/unavailable source from enabled visibility.
+T08 Open the existing 2D view, relate it to the same locus/strand and return without DNA mutation.
+T09 Find and inspect an advanced setting; preserve an incomplete local draft and unknown advanced fields; do not submit a wrong-scope analysis merely to finish a task.
+T10 Switch Studio/Immersive with the current draft/selection; verify retained work and original permission outcome, not shared layout changes.
+Apply the original full feature-route parity requirement using existing command/settings inventory for both layouts; these ten tasks alone are not an all26/all18 control certificate. Unsupported role-changing public workflows remain explicitly untested, never simulated by editing browser/DB roles.
+
+6. Per-attempt evidence template
+Session/task/attempt index: UNKNOWN
+Participant experience category and relevant prior tools: UNKNOWN
+Layout/browser/input/settings/source version: UNKNOWN
+Task prompt and declared target/expected exact sequence or interval: UNKNOWN
+Initial canonical/draft/save state, source limitations: UNKNOWN
+Actual actions in order; elapsed observation; hints/rescues and when given: UNKNOWN
+Completion: unassisted / assisted / failed / abandoned / not run / unknown
+Participant's pre-hint what/where/saved answer: UNKNOWN
+Actual acknowledged/pending/failed/unknown save status and exact edit outcome: UNKNOWN
+Wrong-scope submission? actual input summary and whether submitted: UNKNOWN
+Accidental action, owner/focus/gesture route, recovery/loss: UNKNOWN
+Evidence filenames (full screenshot/recording/export/local trace), privacy review: UNKNOWN
+Observer vs participant interpretation; unresolved cause: UNKNOWN
+Comparable before/after revision and environmental differences: UNKNOWN
+
+7. Original targets and honest summary
+For core navigation and single-edit tasks, report successful UNASSISTED attempts / actual attempted tasks, with numerator, denominator, exclusions and reasons. Original initial target: at least90 percent unassisted success. Do not turn assistance, abandoned attempts or missing observations into passes; report core navigation and single-edit outcomes distinctly. Do not fabricate an outcome or a participant minimum.
+Original additional targets: no mistaken belief that an unconfirmed edit is saved; no wrong-scope analysis submission; full feature-route parity across layouts. Report each actual false belief/wrong scope and actual current state, even if eventual recovery succeeds. Record sample size, experience/device/settings and failure causes; compare task success and accidental actions before/after alongside existing loading traces/chrome measurements. A small or convenience sample does not establish universal intuition, physical-device coverage or all-mode scientific validity.
+Summary: all actual results UNKNOWN until performed. List completed combinations, failures, unsupported/unavailable prerequisites and remaining gates. Existing native Windows Chrome/units/long-frame campaigns remain separate named evidence, never real Mac/Safari/VoiceOver or moderated-human proof. No completion certificate follows from preparing this pack.
