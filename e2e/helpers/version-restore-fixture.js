@@ -34,11 +34,11 @@ export async function installRestoreResume(page,{user,work},layout){
 }
 
 export async function openRestorePreview(page,revision){
- const slider=page.getByLabel('History revision',{exact:true});
+ const panel=page.locator('.history-panel'),slider=panel.getByLabel('History revision',{exact:true});
  if(!await slider.isVisible())await invokeWorkspaceCommand(page,'History & replay');
  await expect(slider).toBeVisible();await slider.focus();await slider.press('Home');
  for(let index=0;index<revision;index++)await slider.press('ArrowRight');
  await expect(slider).toHaveValue(String(revision));
- await page.getByRole('button',{name:'Restore this version',exact:true}).click();
+ await panel.getByRole('button',{name:'Restore this version',exact:true}).click();
  const preview=page.getByRole('dialog',{name:'Preview version restoration',exact:true});await expect(preview).toBeVisible();return preview;
 }
