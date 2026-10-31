@@ -2,7 +2,11 @@ import {undoShortcutLabel} from '../shared/platform-shortcuts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
-import {createRoot} from '@react-three/fiber';
+import {createRoot,extend} from '@react-three/fiber';
+import {Group} from 'three';
+import * as ActualIcons from 'lucide-react';
+class SvgHost extends Group{constructor(){super();this["aria-label"]="";}}
+extend({Svg:SvgHost,Path:Group,Line:Group,Circle:Group,Rect:Group,Polyline:Group,Polygon:Group,Ellipse:Group});
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
@@ -12,22 +16,23 @@ import {workspaceMenuRoutes,createWorkspaceMenuCommandHandlers} from '../shared/
 import {resolveWorkspaceCommand} from '../shared/workspace-command-registry.js';
 import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
-async function fixture(run){
+async function fixture(run,{actualIcons=false}={}){
  const key='__menuAvailabilityFixture',prior=globalThis[key],priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,host=createMountedNativeHost(),calls=[];let root;
  function adapt(node){if(!React.isValidElement(node))return node;const children=React.Children.map(node.props.children,adapt);return typeof node.type==='string'?host.create(node.type,node.props,children):React.cloneElement(node,{},children);}
- globalThis[key]={create:host.create,adapt};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const rebase=(source,url)=>source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const '+binding.replace(/[{}]/g,'').split(',').map(name=>name.trim()+'=()=>null').join(',')+';':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
+ const iconRenders={};globalThis[key]={create:host.create,adapt,icons:ActualIcons,iconRenders};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const rebase=(source,url)=>source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const '+binding.replace(/[{}]/g,'').split(',').map(name=>actualIcons?name.trim()+'=React.forwardRef((props,ref)=>{const f=globalThis.'+key+';f.iconRenders.'+name.trim()+'=(f.iconRenders.'+name.trim()+'||0)+1;return React.createElement(f.icons.'+name.trim()+',{...props,ref});})':name.trim()+'=()=>null').join(',')+';':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
  try{
   const chromeURL=new URL('../src/StudioChrome.jsx',import.meta.url),chromeSource=rebase(await readFile(chromeURL,'utf8'),chromeURL)+`\nconst {create}=globalThis.${key};`,chrome=await transform(chromeSource,{loader:'jsx',format:'esm',jsxFactory:'create'}),chromeData='data:text/javascript;base64,'+Buffer.from(chrome.code).toString('base64');
   const url=new URL('../src/WorkspaceMenubar.jsx',import.meta.url);let source=await readFile(url,'utf8');const ast=parse(source,{sourceType:'module',plugins:['jsx']}),returns=[];
   for(const statement of ast.program.body){const fn=statement.type==='ExportDefaultDeclaration'?statement.declaration:statement;if(fn.type==='FunctionDeclaration'&&['WorkspaceMenubar','ResolvedMenuItem'].includes(fn.id.name))for(const item of fn.body.body)if(item.type==='ReturnStatement')returns.push(item.argument);}
   assert.equal(returns.length,2,'adapt only actual component output, not event handlers or metadata');for(const node of returns.sort((a,b)=>b.start-a.start))source=source.slice(0,node.start)+'adapt('+source.slice(node.start,node.end)+')'+source.slice(node.end);
-  source=rebase(source,url).replace(JSON.stringify(new URL('./StudioChrome.jsx',url).href),JSON.stringify(chromeData));source+=`\nconst {adapt}=globalThis.${key};`;const {code}=await transform(source,{loader:'jsx',format:'esm'}),{default:Menu}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#menu-'+(++serial));
+  source=rebase(source,url).replace(JSON.stringify(new URL('./StudioChrome.jsx',url).href),JSON.stringify(chromeData));source+=`\nconst {adapt}=globalThis.${key};\nconst TestMenuIcons=typeof MenuIcons==="undefined"?{FilePlus}:MenuIcons;export {TestMenuIcons};`;const {code}=await transform(source,{loader:'jsx',format:'esm'}),{default:Menu,TestMenuIcons:LoadedIcons}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#menu-'+(++serial));
   const callbacks=Object.fromEntries([...new Set(workspaceMenuRoutes.map(route=>route.prop))].map(prop=>[prop,(...args)=>calls.push({prop,args})]));let context={canEdit:true,commandState:{}},props={...callbacks,replaying:false,conflictCount:0,peers:[{connectionId:'self',user:{id:'self',name:'Self'}},{connectionId:'peer',user:{id:'peer-A',name:'Peer A'}}],userId:'self',activeStrand:'+',theme:'dark',reducedMotion:false,nav:[['analysis',()=>null,'Design'],['training',()=>null,'Models'],['alphafold',()=>null,'Protein'],['research',()=>null,'Research']],busy:false};const handlers=createWorkspaceMenuCommandHandlers(callbacks);
   const resolve=(id,...args)=>{const result=resolveWorkspaceCommand(id,context,handlers);return id==='collaboration.follow'?{...result,checked:args[0]==='peer-A'}:result;};props.resolveCommand=resolve;
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Menu,props)));};await render({});
   const all=()=>host.snapshot().children,buttons=()=>all().filter(node=>node.type==='button'),button=id=>buttons().find(node=>node.props['data-workspace-command']===id),click=async node=>act(async()=>node.props.onClick({preventDefault(){},stopPropagation(){}}));
-  await run({all,buttons,button,click,calls,render,setContext:value=>{context=value;},resolve});
+  const renderIcon=async(props,ref)=>{await act(async()=>root.render(React.createElement(LoadedIcons.FilePlus,{...props,ref})));};
+  await run({all,buttons,button,click,calls,render,renderIcon,iconRenders,setContext:value=>{context=value;},resolve});
  }finally{if(root)await act(async()=>root.unmount());if(prior===undefined)delete globalThis[key];else globalThis[key]=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
 test('every actual fixed and dynamic menu item uses shared ID metadata and preserves original arguments',()=>fixture(async f=>{
@@ -77,3 +82,23 @@ test('same current recovery route names all recovery and labels only the actual 
 test('actual Edit hints use the current platform labels while original undo and redo callbacks stay exact',()=>fixture(async f=>{
  assert.equal(f.button('edit.undo').children[0],'Undo my last change '+undoShortcutLabel());assert.equal(f.button('edit.redo').children[0],'Redo my change '+undoShortcutLabel(true));await f.click(f.button('edit.undo'));await f.click(f.button('edit.redo'));assert.deepEqual(f.calls,[{prop:'onUndo',args:[false]},{prop:'onUndo',args:[true]}]);
 }));
+
+
+test('actual menu stable SVG leaves skip neutral rerenders while checked state and guarded handlers update',()=>fixture(async f=>{
+ const before={...f.iconRenders};assert.ok(before.FilePlus>0);
+ await f.render({conflictCount:1});assert.deepEqual(f.iconRenders,before,'unchanged actual lucide icon props must not reconstruct SVG leaves');
+ f.setContext({canEdit:false,readOnly:true,commandState:{'view.theme':{checked:true}}});
+ await f.render({theme:'light',replaying:true});assert.deepEqual(f.iconRenders,before);assert.equal(f.button('edit.dna').props['aria-disabled'],true);assert.equal(f.button('view.theme').props['aria-pressed'],true);
+ await f.click(f.button('edit.dna'));assert.deepEqual(f.calls,[]);
+ await f.render({readCommand:id=>({id,enabled:false,disabledReason:'Retired owner'})});await f.click(f.button('view.frame'));assert.deepEqual(f.calls,[],'icon memo cannot bypass current owner admission');
+ },{actualIcons:true}));
+
+
+test('actual memoized lucide leaf preserves dynamic SVG props forwarded refs and current callbacks',()=>fixture(async f=>{
+ let current=null,next=null;const firstRef=value=>{current=value;},nextRef=value=>{next=value;},calls=[];
+ const props={size:14,color:'red',strokeWidth:2,'aria-label':'first',onClick:()=>calls.push('first')};
+ await f.renderIcon(props,firstRef);const node=current,count=f.iconRenders.FilePlus;assert.ok(node);assert.equal(node.width,14);assert.equal(node.stroke,'red');assert.equal(node.__r3f.props['aria-label'],'first');
+ await f.renderIcon({...props},firstRef);assert.equal(f.iconRenders.FilePlus,count,'all equal icon props bail out');
+ await f.renderIcon({...props,size:20,color:'blue',strokeWidth:3,'aria-label':'second',onClick:()=>calls.push('second')},firstRef);assert.equal(f.iconRenders.FilePlus,count+1);assert.equal(current,node);assert.equal(node.width,20);assert.equal(node.stroke,'blue');assert.equal(node.strokeWidth,3);assert.equal(node.__r3f.props['aria-label'],'second');node.__r3f.handlers.onClick({});assert.deepEqual(calls,['second']);
+ const changed={size:20,color:'blue',strokeWidth:3,'aria-label':'second',onClick:node.__r3f.handlers.onClick};await f.renderIcon(changed,nextRef);assert.equal(current,null);assert.equal(next,node,'ref replacement forwards to the same actual SVG host');
+ },{actualIcons:true}));

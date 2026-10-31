@@ -5,6 +5,10 @@ import {StudioMenu} from './StudioChrome.jsx';
 import {workspaceMenuRoutes} from '../shared/workspace-menu-commands.js';
 import {undoShortcutLabel} from '../shared/platform-shortcuts.js';
 
+// Static leaf optimization only. Default React comparison keeps every prop,
+// forwarded ref and context update live; command availability still rerenders.
+const MenuIcons={FilePlus:React.memo(FilePlus),Layers:React.memo(Layers),Download:React.memo(Download),Dna:React.memo(Dna),Scissors:React.memo(Scissors),Settings2:React.memo(Settings2),History:React.memo(History),Maximize2:React.memo(Maximize2),RotateCcw:React.memo(RotateCcw),MousePointer2:React.memo(MousePointer2),Tag:React.memo(Tag)};
+
 const AppearanceOpen=createContext(false),appearanceIds=['settings.appearance','settings.appearance.theme','settings.appearance.motion'];
 function AppearanceMenu({children}){
  const element=useRef(null),[open,setOpen]=useState(false);
@@ -43,24 +47,24 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
   const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
-            <button {...menuRoute('onNew')} onClick={onNew}><FilePlus size={14} />New DNA workspace</button>
+            <button {...menuRoute('onNew')} onClick={onNew}><MenuIcons.FilePlus size={14} />New DNA workspace</button>
             {typeof onRenameWorkspace==='function'&&<button {...menuRoute('onRenameWorkspace')} onClick={onRenameWorkspace}>Rename workspace</button>}
-            <button {...menuRoute('onOpenControls')} onClick={onOpenControls}><Layers size={14} />Open workspace controls</button>
-            <button {...menuRoute('onImport')} onClick={onImport}><FilePlus size={14} />Import sequence, tracks or project</button>
+            <button {...menuRoute('onOpenControls')} onClick={onOpenControls}><MenuIcons.Layers size={14} />Open workspace controls</button>
+            <button {...menuRoute('onImport')} onClick={onImport}><MenuIcons.FilePlus size={14} />Import sequence, tracks or project</button>
             <button {...menuRoute('onCopy')} onClick={onCopy}>Create my copy</button>
-            <button {...menuRoute('onExportCenter')} onClick={onExportCenter}><Download size={14} />Export…</button>
-            <button {...menuRoute('onExportWorkspace')} onClick={onExportWorkspace}><Download size={14} />Export workspace</button>
-            <button title={!replaying ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} {...menuRoute('onExportFasta')} onClick={onExportFasta}><Dna size={14} />Export DNA FASTA</button>
-            <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." {...menuRoute('onExportAnnotations')} onClick={onExportAnnotations}><Download size={14} />Export interval annotations (mapped BED)</button>
+            <button {...menuRoute('onExportCenter')} onClick={onExportCenter}><MenuIcons.Download size={14} />Export…</button>
+            <button {...menuRoute('onExportWorkspace')} onClick={onExportWorkspace}><MenuIcons.Download size={14} />Export workspace</button>
+            <button title={!replaying ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} {...menuRoute('onExportFasta')} onClick={onExportFasta}><MenuIcons.Dna size={14} />Export DNA FASTA</button>
+            <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." {...menuRoute('onExportAnnotations')} onClick={onExportAnnotations}><MenuIcons.Download size={14} />Export interval annotations (mapped BED)</button>
             <button title="Saved working construct or selected historical snapshot: one complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." {...menuRoute('onExportVcf')} onClick={onExportVcf}>Export compatible difference (VCF)</button>
           </StudioMenu>
           <StudioMenu label="Edit">
-            <button {...menuRoute('onEditDNA')} onClick={onEditDNA}><Scissors size={14} />Edit DNA directly</button>
+            <button {...menuRoute('onEditDNA')} onClick={onEditDNA}><MenuIcons.Scissors size={14} />Edit DNA directly</button>
             <button {...menuRoute('onUndo',false)} onClick={()=>onUndo(false)}>Undo my last change <kbd>{undoShortcutLabel()}</kbd></button>
             <button {...menuRoute('onUndo',true)} onClick={()=>onUndo(true)}>Redo my change <kbd>{undoShortcutLabel(true)}</kbd></button>
             <button {...menuRoute('onConflicts')} onClick={onConflicts}>Recovery & conflicts ({serverConflicts})</button>
-            <button {...menuRoute('onAdvancedEditor')} onClick={onAdvancedEditor}><Settings2 size={14} />Advanced range editor</button>
-            <button {...menuRoute('onActivatePanel','history')} onClick={()=>onActivatePanel("history")}><History size={14} />History & replay</button>
+            <button {...menuRoute('onAdvancedEditor')} onClick={onAdvancedEditor}><MenuIcons.Settings2 size={14} />Advanced range editor</button>
+            <button {...menuRoute('onActivatePanel','history')} onClick={()=>onActivatePanel("history")}><MenuIcons.History size={14} />History & replay</button>
           </StudioMenu>
           <AppearanceMenu>
             {peers.filter(peer=>peer.user.id!==userId).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command {...menuRoute('onFollow',peer.user.id)} onClick={()=>onFollow(peer.user.id)}>Follow {peer.user.name}</button>)}
@@ -68,12 +72,12 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button data-follow-presentation {...menuRoute('onRequestLayout','immersive')} onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
             <button {...menuRoute('onCommands')} onClick={onCommands}>Command palette <kbd>Ctrl K</kbd></button>
             <button {...menuRoute('onArrange')} onClick={onArrange}>Arrange this layout</button>
-            <button {...menuRoute('onFrame')} onClick={onFrame}><Maximize2 size={14} />Frame opened DNA</button>
+            <button {...menuRoute('onFrame')} onClick={onFrame}><MenuIcons.Maximize2 size={14} />Frame opened DNA</button>
             <button {...menuRoute('onChooseTool','orbit')} onClick={()=>onChooseTool('orbit')}>Orbit molecule</button>
-            <button {...menuRoute('onResetHeadOn')} onClick={onResetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
-            <button {...menuRoute('onToggleProperties')} onClick={onToggleProperties}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
-            <button {...menuRoute('onToggleDock')} onClick={onToggleDock}><Scissors size={14} />Sequence dock</button>
-            <button {...menuRoute('onToggleCollection')} onClick={onToggleCollection}><Layers size={14} />Scene collection</button>
+            <button {...menuRoute('onResetHeadOn')} onClick={onResetHeadOn}><MenuIcons.RotateCcw size={14} />Reset to head-on view</button>
+            <button {...menuRoute('onToggleProperties')} onClick={onToggleProperties}><MenuIcons.Settings2 size={14} />Properties panel <kbd>N</kbd></button>
+            <button {...menuRoute('onToggleDock')} onClick={onToggleDock}><MenuIcons.Scissors size={14} />Sequence dock</button>
+            <button {...menuRoute('onToggleCollection')} onClick={onToggleCollection}><MenuIcons.Layers size={14} />Scene collection</button>
             <button {...menuRoute('onReverseComplement')} onClick={onReverseComplement}>Reverse-complement display · {activeStrand}</button>
             <button {...menuRoute('onToggleTheme')} onClick={onToggleTheme}>{theme === "light" ? "Dark" : "Light"} theme</button>
             <button {...menuRoute('onToggleMotion')} onClick={onToggleMotion}>{reducedMotion ? "Allow" : "Reduce"} motion</button>
@@ -91,12 +95,12 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
           </StudioMenu>
           <StudioMenu label="Annotate">
             <button disabled={!!busy} {...menuRoute('onChooseTool','select')} onClick={()=>onChooseTool('select')}>Select DNA in 3D</button>
-            <button disabled={!!busy} {...menuRoute('onSelect')} onClick={onSelect}><MousePointer2 size={14} />Base-snapped range</button>
+            <button disabled={!!busy} {...menuRoute('onSelect')} onClick={onSelect}><MenuIcons.MousePointer2 size={14} />Base-snapped range</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','pin')} onClick={()=>onChooseTool("pin")}>Pin between bases</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','highlight')} onClick={()=>onChooseTool("highlight")}>Highlight interval</button>
             {typeof onHighlightClicks==='function'&&<button disabled={!!busy} {...menuRoute('onHighlightClicks')} onClick={onHighlightClicks}>Highlight by two clicks</button>}
             <button disabled={!!busy} {...menuRoute('onChooseTool','text')} onClick={()=>onChooseTool("text")}>Anchored text</button>
-            <button disabled={!!busy} {...menuRoute('onChooseTool','draw')} onClick={()=>onChooseTool("draw")}><Tag size={14} />Locus sketch</button>
+            <button disabled={!!busy} {...menuRoute('onChooseTool','draw')} onClick={()=>onChooseTool("draw")}><MenuIcons.Tag size={14} />Locus sketch</button>
             <button disabled={!!busy} {...menuRoute('onChooseTool','view-sketch')} onClick={()=>onChooseTool("view-sketch")}>View sketch (camera attached)</button>
             <button {...menuRoute('onAnnotations')} onClick={onAnnotations}>Search and manage annotations</button>
           </StudioMenu>
