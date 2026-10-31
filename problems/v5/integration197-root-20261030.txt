@@ -1,0 +1,28 @@
+Full197 original-default verification, 2026-10-30
+
+Frozen primary503eafc5; no concurrent build/native/heavy campaign or primary
+mutation. Explicit original Python, startup observation0, no runtime override,
+unchanged node --test tests/*.test.js concurrency/deadlines/capacity/assertions.
+Archive: D:/BioLens-Verification-Archive/audits/
+v5-hundred-ninety-seventh-integration-default-20261030-a
+
+FAILED8424PASS1FAIL/8425,125009.8782ms, launcher environmentRestored:true.
+Only transcript-tool-component-junction failed: its extracted actual analysis
+expression now references optional ownedReference, but the manually constructed
+legacy fragment omitted that local. Product default input is unchanged.
+Fixture explicitly supplies ownedReference={input:null}, alongside its existing
+omitted navigation owner. Original transcript/receipt/scientific assertions
+unchanged. Targeted original case then1PASS410.8014ms. This does not turn the
+failed full197 into a pass; a new full campaign remains required.
+
+Matching production503 build38.41s. Adjacent original Automatic motif resume
+nativeH2PASS13584.625ms, actual Worker and pause/layer restoration both layouts.
+Root viewed both resumed PNGs (not all sixteen artifacts). Guide controls G
+remains0PASS2FAIL75314.448ms: card209 and information17 visible glyphs each
+layout have0covered and0blocked enabled controls, both PNGs personally viewed.
+Actual Pin produced the local card, but author incorrectly demanded a shared
+canonical VIEW event; original presentation-owned pin contract is being restored
+in the author. No product pin-sharing change or no-drawer acceptance claim.
+
+These campaigns do not complete original26families/18modes, P activation,
+scientific/resource/performance/device/AT/human gates or full V5.
