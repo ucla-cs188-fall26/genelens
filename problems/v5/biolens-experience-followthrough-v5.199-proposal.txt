@@ -1,0 +1,63 @@
+V5.199 - Durable project import and truthful workspace activation
+2026-10-31. OPEN: confirmed user consequence, cause not yet established.
+
+Original requirement
+Import preview states destination, coordinate/source scope and record/workspace
+count. Deliberate confirmation creates one intended operation; completion must
+identify its result without losing original fields or confusing a saved server
+record with an activated current workspace. Errors retain original input, and
+closing presentation must not repeat or falsely cancel an issued durable import.
+These are existing S21/S22/S25 and original source/recovery requirements.
+
+Actual counterexample
+Fresh large-archive browser B and C retain actual201 from original project-import
+route and a durable saved new workspace, while original progress dialog remains
+pending beyond its20s completion assertion. This is no longer the earlier A
+obsolete confirmation-label failure (Import previewed data versus actual explicit
+Import1projectworkspace). Preview and the real browser submission were reached.
+Durable201 does NOT establish successful native decode, accepted source, current
+workspace activation, preserved current UI draft/focus or confirmed completion.
+B/C remain failed campaigns; current cause is OPEN. Initial resource diagnostic
+failed to find minified App by displayname, so queued admission versus native
+construction is not established by that missing observation. No timeout/cap or
+response-cache workaround is inferred from the incomplete diagnostic.
+
+Source and UI consequences to preserve
+Original WorkspaceImportDialog says Import in progress and Closing does not
+cancel records already being saved. ImportPreview prevents duplicate submit
+while its original onImport promise/global document claim is pending. The
+original claim captures actor/workspace/generation/modal ownership; late success
+must not overwrite newer inputs or steal focus/activate another actor's result.
+No change is authorized solely by an HTTPstatus or a matching workspace name.
+Current generic progress copy does not independently identify a verified native
+activation stage. Any future phase feedback must follow actual existing owned
+producer evidence, not a timer, optimistic guessed saved flag or fabricated source.
+
+Bounded acceptance for the actual repair
+Keep the original physical download bytes, reimport that exact file through the
+real file input/preview/POST, then reload and physically reexport. Preserve both
+full3000-residue declared SIMULATED structure observations, original coordinate/
+query maps, exact checksums/supplements and all23770 real public VCF calls/source
+text/hash/dosages. This is not liveAF3 evidence. Compact representation, unknown
+fields and unavailable external artifacts must remain lossless/explicit.
+Only one deliberate importPOST/newworkspace; no automatic duplicate retry, silent
+record truncation/filtering, dropped provenance, cap raise or deadline increase.
+A failed or unknown activation retains original input and truthful recovery;
+a confirmed activation requires its exact native source/current-owner proof.
+Closing a pending dialog is a presentation action, not evidence of server cancel.
+
+Existing related repairs remain distinct
+V5.197 fixed an intrinsic expanded VCF native-cost overflow before durable save
+using existing lossless compact representation. That does not prove large project
+archive import uses the same path or has the same cause. Same-head socket GET,
+modal-token retirement, resource waiting and body construction remain hypotheses
+until the actual B/C operation is attributed. Do not add an unrelated UI redesign
+or a success notice that hides the original incomplete outcome.
+
+Verification status
+Root owns bounded cause diagnostics and matching native rerun; no product patch
+or new browser run is supplied by this reviewer. This version records the actual
+still-open original interaction and preserves failed history, not a new gate.
+P normal navigation timing remains unmet; diagnostics are not acceptance. Keep
+all83clauses/26families/18Designmodes/applicableAC02-25 and physicalMac/VoiceOver/
+moderated user requirements. No fullV5 or all-import completion claim.
