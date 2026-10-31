@@ -1,6 +1,6 @@
 import {workspaceHasMember} from '../shared/workspace-membership.js';
 import {ownedWorkspaceActionProtocol,ownedWorkspaceEventProtocol} from '../shared/owned-workspace-action-protocol.js';
-import {isWorkspaceSourceRetirement,preservesOwnedAuthContinuity,createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,readOwnedWorkspaceNavigationSource,readOwnedCurrentNavigationBodySource,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
+import {isWorkspaceSourceRetirement,preservesOwnedAuthContinuity,createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication,readOwnedWorkspaceHistorySource,readOwnedPrivateWorkspaceHistorySource,readOwnedWorkspaceNavigationSource,readOwnedCurrentNavigationBodySource,hasOwnedCurrentNativeMetadataParent,isWorkspacePublicationCandidate} from './owned-workspace-publication.js';
 import {createSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {api as requestWorkspaceAPI} from './api.js';
 import {ownedEventReadPath,ownedNextEventReadPath} from '../shared/owned-event-read-path.js';
@@ -122,6 +122,20 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
    const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,...(signal?{signal}:{})});if(!original.current())throw abort();const next=await original.owner.prepareWorkspaceActionWorkspace(cap,ack);entry.workspace=next;staged.set(next,{cap,entry});retained=true;return ack;
   }finally{if(cap&&!retained)closeCap(cap);}
  }
+ async function readCurrentNativeMetadataAction(workspace,request,options={}){
+  const context=currentOwner,auth=authRef.current,actor=auth?.userId,scope=context?.owner&&workspacePublicationScope(context.owner),id=request?.id,revision=request?.revision;
+  if(request?.type!=='browse'||!context||context.auth!==auth||!sessionCurrent(auth,actor)||typeof options.isCurrent!=='function'||!hasOwnedCurrentNativeMetadataParent(workspace,scope))throw Object.assign(Error('Actual current native browse prefix required.'),{name:'UnpreparableInputError'});
+  const generation=loadRef.current,controller=new AbortController(),current=()=>currentOwner===context&&sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&request.type==='browse'&&request.id===id&&request.revision===revision&&request.compact===true&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
+  try{
+   const signal=options.signal?AbortSignal.any([options.signal,controller.signal]):controller.signal;
+   // Call synchronously: the original owner captures the genuine physical
+   // parent before its first metadata wait; ownerFor/bootstrap is not involved.
+   const pending=context.owner.beginCurrentNativeMetadataAction({workspace,request,isCurrent:current,signal});cap=await pending;if(!current())throw abort();
+   const entry={owner:context.owner,workspace:null,kind:'browse',actionId:id,actor};caps.set(cap,entry);
+   const ack=await requestWorkspaceAPI('/workspaces/'+workspace.id+'/events',request,{workspacePublication:cap,signal});if(!current())throw abort();
+   const next=await context.owner.prepareMetadataActionWorkspace(cap,ack);if(!current())throw abort();entry.workspace=next;staged.set(next,{cap,entry});retained=true;return Object.freeze({...ack,workspace:next});
+  }finally{pendingLoadScopes.delete(attempt);if(cap&&!retained){if(caps.has(cap))closeCap(cap);else context.owner.finishRead(cap);}}
+ }
  async function readCurrentWorkspaceAction(workspace,request,options={}){
   if(workspace!==workRef.current||typeof options.isCurrent!=='function')throw Object.assign(Error('Actual current workspace action required.'),{name:'UnpreparableInputError'});
   const generation=loadRef.current,auth=authRef.current,actor=auth?.userId,controller=new AbortController(),current=()=>sessionCurrent(auth,actor)&&workRef.current===workspace&&loadRef.current===generation&&workspaceHasMember(workspace,actor)&&!(workspace.owner!==actor&&workspace.roles?.[actor]==='viewer')&&options.isCurrent()===true,attempt={controller,isCurrent:current,auth};pendingLoadScopes.add(attempt);let cap,retained=false;
@@ -166,6 +180,7 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   readRecoveryOperation,readConflictResolution,readLegacyUndoAction,releaseDocumentResponse(workspace){const saved=staged.get(workspace);if(saved?.entry.documentWorkflow)closeCap(saved.cap);},readBootstrapLoad:(workspace,request,options)=>readDocumentAction(workspace,request,options,true),readDocumentTrackImport,readDocumentImport,readDocumentCopy,readDocumentAction,captureDocumentFunding(){const auth=authRef.current,actor=auth?.userId;return()=>sessionCurrent(auth,actor);},readDocumentBirth:(request,options)=>readBirth('create',request,options,true),
   readBirth,readRetainedUndoAction,hasPendingSourceAction,hasPendingViewAction:(id,actor)=>hasPendingSourceAction(id,actor,'view'),
   finishSourceAction,finishViewAction:finishSourceAction,
+  readCurrentNativeMetadataAction,readCurrentNativeMetadataSupport(workspace,type){const context=currentOwner;if(type!=='browse'||!context||!sessionCurrent(context.auth,context.auth.userId))return null;const scope=workspacePublicationScope(context.owner);return hasOwnedCurrentNativeMetadataParent(workspace,scope)?Object.freeze({scope}):null;},
   readCurrentWorkspaceAction,readMetadataAction:(workspace,request,options)=>readTypedAction(workspace,request,options,request.type),
   readWorkspaceAction:(workspace,request,options)=>request.type==='load'?readCurrentLoadAction(workspace,request,options):readTypedAction(workspace,request,options,request.type),
   readViewAction:(workspace,request,options)=>readTypedAction(workspace,request,options,'view'),

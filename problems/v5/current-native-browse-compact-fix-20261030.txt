@@ -1,0 +1,55 @@
+Current native-prefix compact BROWSE correction - 2026-10-30
+
+Prerequisite: genome shallow-pricing fix7e94a2f8 (root99b6fce0).
+No App/Scene/UI/cap defaults changed. Server/API wire protocols unchanged.
+
+Actual browser99 zoomed and saved the server state but remained Syncing. The
+navigation generation retired strict old native READ. Original transport chose
+current-action-v1 fallback, whose actual server route overrides compact:true and
+returns a full workspace. A3M-row old held body and fresh3M-row full ACK cannot
+coexist under the unchanged4.37M-row capacity. Shallow navigation pricing alone
+could not complete saving.
+
+New dispatch is eligible ONLY for BROWSE, an actual sourceQualified native record
+in the private sources WeakMap, exact current owner/workRef/auth/member and the
+captured current generation. Ordinary still-native-current paths remain unchanged.
+PRIVATE import bodies, clones, foreign/stale bodies and unsupported types retain
+the original full fallback. Core revalidates independently of the dispatch hint.
+
+Original native body ref is captured synchronously inside acquireOriginalRunPurpose
+BEFORE any new wait. New exactCurrentBody flag applies only to this loan, with its
+own four-alias wrapper grant/currentBody retirement marker; existing immutable
+snapshot/run purposes keep their broad lifetime and two-alias wrapper. Type is
+fixed BROWSE, original id/revision/compact are captured before waiting and checked
+again by current/dispatch. Caller request is never frozen or modified. Source or
+auth retirement cancels pending acquisition; cleanup clears/releases the exact
+loan. Old pointer's READ is never revived.
+
+The original compact native ACK constructor verifies id/type/actor and exact next
+revision against the held prefix, then runs the original metadata reducer under
+its existing grants. Only the NEW actual native ACK pointer can qualify current.
+Scientific/history aliases share original backing, with no second full-body debit.
+Full noneligible fallback, server durable save/broadcast and normal ACK accounting
+are retained. This does not solve arbitrary gap/full-body/concurrency capacity or
+all-source physical/GPU acceptance.
+
+Actual Node HTTP+Express ORIGINAL mutation/import routes and native serializers,
+real publication controller, original transport, actual navigation and125k history:
+old3-file source counterfactual0P1F1048.7007ms: current-action-v1 fullACK and actual
+ledger waiting behind held old native parent; test explicitly canceled after
+observing this state. Corrected source1PASS828.14ms: one compact browse-v1 POST,
+event/revision-only reply, Pending0, real save+broadcast1, native chr11 saved,
+DNA/tracks/history aliases retained; oldREADnull/newREADready. Platform localStorage
+is a controlled in-memory shim; HTTP/API/action/route/reducer are not mocked.
+Initial author stranded on missing storage and was terminated after its own10s
+timeout; corrected author races POST observation against actual navigation outcome
+and closes on test abort. This was harness evidence, not product acceptance.
+
+Seven original/new files376PASS27220.5907ms BEFORE final request snapshot guard.
+Final nine chain/guard cases9PASS1353.0267ms AFTER capture guard include clone/Proxy
+(no traps), wrong prefix, unsupported VIEW, retired auth, actual wrong-server-actor
+ACK, queued source physical hold, genuine original PRIVATE track import refusal,
+and four blocked-grant request type/id/revision/compact mutation negatives. The
+mutation test expectation accounts for original best-effort transport-cache
+eviction; final fixture debit-zero oracle remains unchanged. Actual browser same
+OLD/NEW wheel cases + positive Saved remain the root shipping gate.
