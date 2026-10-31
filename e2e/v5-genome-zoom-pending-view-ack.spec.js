@@ -32,7 +32,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: chromosome wheel int
   // Do not release HTTP early to conceal a stale-parent failure. A genuine
   // native socket/GET may independently reconcile the committed VIEW; record
   // whether browse dispatched, rather than treating HTTP as its sole authority.
-  await expect(page.locator('.scene-heading .eyebrow')).toHaveText(/^CHR11.*WHOLE CHROMOSOME$/);await expect(page.locator('.scene-heading .scene-live')).toContainText('135.09 Mb');expect(released).toBe(false);browsePostsBeforeHttpRelease=posts.filter(row=>row.type==='browse').length;expect(browsePostsBeforeHttpRelease).toBeLessThanOrEqual(1);
+  await expect(page.locator('.scene-heading .eyebrow')).toHaveText(/^CHR11.*WHOLE CHROMOSOME$/);await expect(page.locator('.viewer-toolbar .zoom-level')).toHaveText('135.09 Mb');expect(released).toBe(false);browsePostsBeforeHttpRelease=posts.filter(row=>row.type==='browse').length;expect(browsePostsBeforeHttpRelease).toBeLessThanOrEqual(1);
   release();await expect.poll(()=>posts.filter(row=>row.type==='browse').length).toBe(1);await expectWorkspaceSaved(page,layout);
   const final=await json(await page.request.get(`/api/workspaces/${work.id}`));expect(final.state.browseLocation).toMatchObject({genome:'hg38',chrom:'chr11',start:0,end:135086622});expect(final.state.sequence).toBe(sequence);expect(final.state.reference).toBe(work.state.reference);expect(new Set(posts.map(row=>row.id)).size).toBe(posts.length);expect(final.events.filter(event=>event.id===held.id)).toHaveLength(1);expect(final.events.filter(event=>event.id===posts.find(row=>row.type==='browse').id)).toHaveLength(1);expect(errors).toEqual([]);
   // Original viewport retirement can cancel obsolete GETs or this superseded
