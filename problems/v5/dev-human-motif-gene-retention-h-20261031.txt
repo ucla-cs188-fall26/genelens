@@ -1,0 +1,35 @@
+Actual development browser cohort H, 2026-10-31
+
+Launch source863b6f66 (only documentation changed during run), isolated actual
+Vite5174/API3111/native Chromium D3D11, original deadlines and one worker.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-dev-human-motif-gene-retention-20261031-h/{report.json,driver.log,artifacts}.
+Terminal4 PASS, zero failures/skips/flakes; whole run263299.883ms.
+
+Gene retention, both layouts: actual wheel crosses from2Mb to<100kb, then<40kb,
+inspects original current raw gene and native anchor, returns wide/Chromosome
+with exactly one overview GET and only two original chr1 raw GETs. Actual local
+coordinate preview option selects chr2 while its new data responses are held.
+Old chr1 gene labels absent before and after release; new chr2 fetches occur,
+saved browse correct, canonical working DNA/science and Canvas unchanged.
+Final receipts: overviewReads chr1 thenchr2, four total raw requests (two each),
+otherRequested3, oldGeneLabels0, pageerrors[]. SIMULATED provider data are
+explicit; original workspace/event/socket and original progressive decoder run.
+
+Default human motifs, both layouts: actual server bundled verified human demo,
+hg38/chr11 start5225367 length1800. No motif preference or threshold mutation.
+Real Worker evaluates five default JASPAR2026 profiles MA0106.3/MA0139.2/
+MA1929.2/MA1930.2/MA0147.4; initial and returned working source have8900evaluated
+windows, zero skipped, two model/position predictions. Genome/Chromosome stages
+retain explicit loaded-source scope; reference halo stage records9890windows,
+198halo bases, not a whole-chromosome scan. Actual current status reads two
+predictions; original source/canonical science and same Canvas preserved.
+
+Qualification: human author proves Worker/current result status/navigation,
+not actual human motif mesh visibility. Root inspected human-initial-dna.png:
+status displays two predictions, but central1.8kb scene has thin lines and no
+obvious motif lane. Independent source/visual investigation requested before
+claiming the user's human highlight issue resolved. Custom restriction-site
+native lane geometry was separately proven in G; do not substitute that proof.
+The sourcegap fixfc74f391 was integrated only AFTER H terminated; unchanged
+pending-VIEW browser retest is separately recorded, not implied by this PASS.
