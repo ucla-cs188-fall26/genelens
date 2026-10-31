@@ -1,0 +1,13 @@
+MENU14(7) actual workspace History / original completion author, 2026-10-31
+
+Author-only, UNEXECUTED. New e2e/v5-history-original-job-completion.spec.js, both classic layouts, no production changes. Node syntax check PASS. Existing computation-completion-intent mounted tests cover readOnly/replayRevision parent handoff but not actual workspace cursor/Canvas. Existing v4native case inspects another stored RUN, not actual workspace History; it is not substituted for this named combination.
+
+Original real guest auth/create/actions/server source serialization.96synthetic C bases; target revision2 has recorded History view; live revision3 replaces first4 withAAAA. Actual Motif detection entry, Use open sequence and explicit IUPAC pattern Update; original Run optimization while live/eligible. Original outgoing optimize request is paused at browser transport ONLY. No auth/ACL/job/solver/ledger/HTTP response is forged. Actual source/explicit user trigger/workspace ID/original request ID/history invocation captured before replay.
+
+While pending request is held, use actual workspace History range via Home/ArrowRight to target revision2 and open original exact recorded DNA edit comparison. Record current cursor/comparison DOM+text/Canvas/camera. Release original request to original server authorization/source verification/local Motif solver; real private completed ledger and one analysis event must retain exact actor/job/source/input/output. Live canonical DNA staysAAAA+C92, actual historical state remainsC96, cursor and original comparison not stolen, no Original run snapshot takeover or extra solver submission.
+
+This deliberately proves completion AFTER workspace replay is selected; it does NOT claim a server computation was already RUNNING before releasing the transport. The submission is an actual explicit live authorized UI intent, and server independently authorizes/validates it when delivered. VIEW-tail source verification stays original; no source guard bypass if it legitimately refuses. Input is SIMULATED, result is actual original local software execution, not biological validation. No heavy ML, DB/DOM role edits, timeouts/caps/threshold changes or direct app invocation.
+
+Run only under root runtime lease against matching original server/dist:
+npx playwright test e2e/v5-history-original-job-completion.spec.js --workers=1 --retries=0 --reporter=json --output <fresh-absolute-output>
+Original Playwright120s test/20s expect bounds inherited, no new override. Root records source/build/report lineage. Failure could be author selector/readiness or genuine completion/recording/history ownership; inspect actual receipt before changing production.
