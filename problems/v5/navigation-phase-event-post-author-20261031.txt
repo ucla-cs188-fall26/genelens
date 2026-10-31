@@ -1,0 +1,26 @@
+Optional navigation phase POST timing, 2026-10-31
+
+Separate followup to3e1b35ec. ONLY when existing BIOLENS_PHASE_TRACE=1 is enabled,
+register Playwright request/response/requestfinished/requestfailed observations
+beforegoto. Actual API untouched; no fetch monkeypatch, routes/mocks, timers,
+body/postData/headers retention or new browser requests. Regex inspects pathname
+only to select original POST event endpoint, discarding URL/workspace identity.
+Keeps fixed route label, local ordinal, status/state and numeric timing. No event
+body is inspected, so eventType explicitly remains uninspected, not assumed VIEW.
+
+Installed Playwright primary type documentation independently checked:
+node_modules/playwright-core/types/types.d.ts Request.timing, startTime epoch ms,
+remaining timing offsets relative to startTime and -1 unavailable; API authority
+https://playwright.dev/docs/api/class-request#request-timing .
+Derived performanceNow uses actual existing phase capture timeOrigin ONLY:
+startEpochMs-timeOrigin. EOF coordinate adds responseEndOffsetMs only after
+actual requestfinished; pending/failed/unavailable finish remains null/explicit.
+No relation to private navigation intent.started inferred. Network timing overlap
+with render/commit observations is temporal evidence, not automatic causality.
+
+WeakMap request identity -> plain metadata row (no retained Request object/body),
+64-row diagnostic limit plus drop count, listener teardown in finally. Original
+input-phase helper contracts/limits/privacy unchanged, CPU/timeline isolation
+guards and original workload/thresholds unchanged. Default flag-off path inert.
+node --check helper+author PASS; no tests/browser/build while root full207 live.
+Root owns one later combined phase diagnostic run; not performance acceptance.
