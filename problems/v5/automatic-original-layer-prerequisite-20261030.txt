@@ -1,0 +1,84 @@
+﻿ORIGINAL AUTOMATIC MAPPED-LAYER — ADDITIVE ISOLATED PREREQUISITE
+2026-10-30. Source-only staged increment 2ce8a7bf on coherent370390ad.
+Tree: v5-automatic-prewait-main-source-20261030. No primary/Main/Scene activation.
+
+Boundary
+createOwnedAutomaticOutputWorker optionally accepts mappedLayerCounts:true.
+The default is false: existing staged owner costs and legacy Worker requests are
+unchanged. An enabled actual job prepays two fixed maps in its original control
+and64*C retained bytes,64*C construction transient bytes,2*C row slots in the
+actual original output grant, where C=offered objects+arrays. This grant exists
+BEFORE the Worker can transfer its body. The existing admitted freeze frames
+then record key count/key units in two private weak scalar maps, without a
+second property enumeration. Cleanup clears these maps before backing refund.
+No native workspace decoder, policy capacity or scientific algorithm changes.
+
+prepareOwnedAutomaticLayer(receipt,key,{signal,isCurrent,schedule}) accepts only
+actual private enabled source membership and motifs/orfs/guides/primers. Missing
+opt-in metadata and copied/DTO receipts fail closed. It captures a physical
+parent hold synchronously before its control/sizing/payload waits. The external
+predicate can only narrow that genuine source; observed retirement is latched.
+It invokes ORIGINAL shared/automatic-presentation.js projectAutomaticLayer.
+Returned output/app/scene are three independent preheld roles sharing the exact
+one original mapped result. They deny reads on source/owner retirement; physical
+backing survives until all role aliases are cleared and releases acknowledged.
+They expose allocationCounts, deliberately NOT full-native/result counts.
+
+Analytical allocation boundary
+Original motifs copy each hit shallowly; genomic guides/ORFs copy each candidate;
+genomic primers copy candidate+part shallowly before the final feature copy.
+Transcript projection groups ORIGINAL source map coordinates into separate runs
+for each part. The sizing walk counts these runs without constructing geometry;
+only the original projector later builds geometry. Source holes and exon breaks
+reset runs. Output and original projector math are never replaced.
+Per original input object, prepaid private shallow counts bound actual copied
+keys, including unknown keys and repeated references. Original nested objects,
+large primitive strings and unrelated branches remain paid ONLY by the held
+parent. They are not recounted as newly allocated payload or serialized again.
+For transcript segments, final new graph is feature+templateInterval+one range
+or anchor, plus the output array/track. Grouped/rest/mapped/offset intermediates,
+part dictionaries and arrays have a separate transient allocation bound.
+Only newly created containers are frozen; known immutable original descendants
+are borrowed directly. New key lists/property tables/generated id and index
+strings/control aliases are priced before builder invocation. This is virtual
+logical allocation accounting, not a whole JS heap/GC/GPU certificate.
+
+Meaningful author counterexample and correction
+An initial generic native-JSON reservation for400 separated features from100
+actual transcript candidates demanded approximately64MB transient and rejected
+the otherwise supported10MB controlled source fixture. No fixture cap/deadline
+was raised. Replaced that wrong native-serialization/full-graph accounting with
+the actual shallow builder allocation inventory; the unchanged candidate test
+now passes with the original capacities. Earlier versions also used interval
+length as a segment upper bound; the final sizing counts actual original runs.
+
+Final source verification
+Six files38 PASS /0 FAIL,2914.9197ms:
+automatic-output-construction, automatic-worker-output-offer,
+owned-automatic-output-worker, automatic-prewait-physical-hold,
+owned-automatic-layer, and original unchanged automatic-analysis-worker-protocol.
+Ten new layer cases include all four original builders/output parity; invalid
+receipt/disabled source zero-allocation denial; exact optional prepayment delta;
+blocked grant+last root release+cancel; old cleanup versus genuine successor;
+independent roles through owner abort AND global governor dispose; observed
+predicate ABA denial; spliced genomic offsets; reference-domain insertion holes;
+and identical new layer debit with an unrelated2000-row original coverage graph.
+A100000-character original motif label and nested strandScores stay exact borrowed
+aliases and have the same NEW mapped-layer debit as a4-character label. That
+large source and reference-edit fixture use ORIGINAL desktop-wire-logical-v2-
+selected policy; the artificial10MB helper cannot admit their original source.
+Those initial-source refusals were author precondition failures, not relabeled
+as derivative or production regressions. No capacity policy was modified.
+
+Qualification / next genuine ports
+Controlled Node host runs canonical Worker source with structuredClone messages;
+this is not browser/native Worker clone, GPU, performance or full-input funding.
+selectedPrimerTracks remains OPEN: it requires genuine original publisher/latest
+generation authority, which is not fabricated from this output receipt, source
+equality or a caller boolean. No publisher-only swap or Main default change.
+Actual App/Canvas queue, abandoned render, retry/incarnation and Fiber disposal
+ACK ports are not installed or claimed. Each future consumer must clear raw
+aliases before releasing its exact role. Constructor/admission Promise/call-stack
+bootstrap and arbitrary callback closure ownership remain explicit staged debt.
+P/reference loans still do not fund evidence merges, Automatic input/cache, all
+85 Scene props or the original raw resume writer union.
