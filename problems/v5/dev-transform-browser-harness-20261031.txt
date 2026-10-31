@@ -8,3 +8,9 @@ Remove-Item Env:BIOLENS_E2E_PORT -ErrorAction SilentlyContinue
 Remove-Item Env:BIOLENS_E2E_PRODUCTION -ErrorAction SilentlyContinue
 npx playwright test --config problems/v5/dev-transform-browser.config.mjs e2e/v5-automatic-motif-resume.spec.js e2e/v5-large-history-genome-zoom.spec.js
 Only syntax checks performed for this donor; no process/server/browser launched.
+
+Root followup: dependency prebundling also uses evidence/vite-cache, keeping the
+isolated server separate from the user's node_modules/.vite cache. This changes
+test storage only; original Vite plugins/transforms still execute. The first
+four-case dev campaign predates this cache-location isolation and retains that
+qualification. Future runs require a fresh evidence directory as above.
