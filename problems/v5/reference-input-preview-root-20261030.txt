@@ -1,0 +1,27 @@
+Current reference input/preview source integration, 2026-10-30
+
+8de84af1 integrated39767652 after root source review. Real source union uses
+the existing Native workspace base, independently typed current display and
+private P reference source with the original scientific applicability guard.
+Wrong chromosome, foreign/copied tokens, cancellation and retained independent
+children are tested. It supplies a source-base leg, not a complete range/model/
+settings/variant/halo input or permission to bypass original source guards.
+Root existing reference/workspace base files13PASS617.1118ms.
+
+72d39230 integratede2f2186c: actual P retirementSignal participates in the
+existing union cancellation. Root reference base+P retirement files10PASS
+332.5547ms, including blocked P-only retirement and publication notification
+before polling. Retained raw P App/Scene consumers remain charged until cleanup.
+
+4985543b integratedad26b690 after source review: separately priced original
+200-base read-only preview, exact source label lengths, genuine source child
+hold before wrapper wait. Reuses original referenceExcerpt/reverseComplement.
+DOM ownership recorded before setters; late A cleanup cannot clear B. Throwing
+clear retains the source debit until successful retry. Root preview/receiver/
+legacy-floor/compatibility files14PASS413.4114ms;332/333-row floors unchanged.
+The actual new React preview child/Main/Canvas activation is not installed by
+this increment. Mounted current-callsite and native navigation proof remain.
+
+These commits FOLLOW full194; that observed full-suite pass does not certify
+this later source tree. Production behavior remains covered only within the
+specific default/native and focused source evidence actually recorded.
