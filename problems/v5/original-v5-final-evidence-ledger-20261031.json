@@ -1,0 +1,345 @@
+{
+  "schema": "biolens-original-v5-final-evidence-ledger/1",
+  "date": "2026-10-31",
+  "completionCertificate": false,
+  "status": "LOCAL_EVIDENCE_RECONCILED_EXTERNAL_AND_PER_CONTROL_RECORDS_REMAIN",
+  "authority": {
+    "spec": {
+      "path": "C:/Safe Room/Code/BioLens Example/specs/v5/biolens-experience-spec-v5.txt",
+      "bytes": 97433,
+      "sha256": "6d1cb2b2022814f386972eaeb4c0283811bbd71195508b88b8de34cae989751e"
+    },
+    "menuAudit": {
+      "path": "C:/Safe Room/Code/BioLens Example/specs/v5/biolens-menu-audit-v5.txt",
+      "bytes": 43735,
+      "sha256": "5b4bb5aac505bdcbc710c27937b46d0f233feea2bf7ebbfdac390dd7a58ea631"
+    },
+    "namedClauses": 83,
+    "surfaceFamilies": 26,
+    "designModes": 18,
+    "acceptanceScenarios": "AC02-25; original AC01 minimal composition superseded by accepted classic Studio/Immersive instruction",
+    "noNewGates": "No universal calibration/wholeheap/typed-framework/control-Cartesian/minimum-human-sample requirement."
+  },
+  "sourceAndBuild": {
+    "productionSourceFreeze": "a653b70940820d6ea70402d51c0f0d85465d422d",
+    "freezeAuthority": "problems/v5/integration209-root-20261031.txt; root caller source/build review, not launcher package-only metadata",
+    "reviewedGenomeSceneGitBlob": "80065b966ab4b6c8cc736543a27bb24acc35076a",
+    "productionBuild": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-full-readiness-observation-build-20261031-a.log",
+      "bytes": 4390,
+      "sha256": "4dc40ac35fa3f2f4ec1f3ebd0c38b8bb8fc111830b527c18ca629e156c76e9cc"
+    },
+    "buildStatus": "PASS 40.10s; existing chunk-size warning retained",
+    "OAuthorChange": "Test-only donor2959de0e moves existing observer and adds gesture windows; production build unchanged",
+    "laterNAV07Delta": {
+      "status": "PENDING_COMMIT_BUILD_RECEIPT",
+      "description": "Root platform-appropriate Command-search label correction; source/menu functional proof reported, no new production-build claim in this ledger."
+    }
+  },
+  "full209": {
+    "result": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-two-hundred-ninth-integration-default-20261031-a/result.json",
+      "bytes": 1513,
+      "sha256": "5a5358542876cc57e9637d2e6db07ec9527d874d55c4d98c365b765d0b19edda"
+    },
+    "testLog": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-two-hundred-ninth-integration-default-20261031-a/test.log",
+      "bytes": 2480785,
+      "sha256": "bbf10d7aee361c2419a428d0df402361a18ebee17b4214897d54e4967b418110"
+    },
+    "passed": 8515,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 118056.9611,
+    "exitCode": 0,
+    "environmentRestored": true,
+    "scope": "Original unfiltered tests/*.test.js, original default caps/deadlines/concurrency. Does not certify native/human/device acceptance; launcher acceptanceEligiblefalse denotes package-only identity without independent caller freeze."
+  },
+  "actualWindowsEnvironment": {
+    "hardware": {
+      "platform": "win32",
+      "release": "10.0.26200",
+      "arch": "x64",
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "logicalProcessors": 20,
+      "totalMemoryBytes": 16869548032,
+      "browser": "",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    "renderer": {
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    "budgets": {
+      "inputP95Ms": 50,
+      "warmExactP95Ms": 150,
+      "bytesToExactP95Ms": 100,
+      "criticalFrameP95Ms": 50,
+      "pickP95Ms": 150
+    }
+  },
+  "networkAndSource": {
+    "browserToApp": "Actual HTTP 127.0.0.1:3111",
+    "upstreamSource": "Original UCSC reference route; hg38 chr11; actual provider/browser/store flow, no response mocks or fixture prewarm in navigation author",
+    "formalNetworkProfile": "UNAVAILABLE in recorder; no inferred bandwidth/latency or controlled-fast designation",
+    "formalDeviceProfile": "UNAVAILABLE in recorder; actual hardware above retained without claiming supported-reference-device population",
+    "workload": "Initial genuine100kb containment precondition,18original boundary zoom wheel gestures,1cold adjacent right-drag,12contained alternating trusted arrow operations; status dialogs outside core gesture windows",
+    "sampleQualification": "One cold observation per layout, not a population p95; twelve trusted input events observed. No external UCSC latency promise."
+  },
+  "nativeN": {
+    "artifact": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-navigation-full-readiness-native-20261031-n/report.json",
+      "bytes": 883760,
+      "sha256": "e00dfbefe321f74030772804a01d2d6f3ad899470d8c59cfc0594430395b35d5"
+    },
+    "stats": {
+      "startTime": "2026-10-31T11:48:09.780Z",
+      "duration": 41968.185,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "rows": [
+      {
+        "layout": "studio",
+        "caseStatus": "passed",
+        "coldBytesToExactMs": 82.30000001192093,
+        "trustedInputP95Ms": 48,
+        "trustedInputsObserved": 12,
+        "trustedInputsComplete": true,
+        "warmSampleCount": 12,
+        "maxWarmExactMs": 128.20000004768372,
+        "maxWarmPickMs": 128.30000001192093,
+        "maxCriticalFrameDurationMs": 1.100000023841858,
+        "maxCriticalFrameEndMs": 42.10000002384186,
+        "errorsCount": 0,
+        "scientificPostsCount": 0,
+        "overflow": false,
+        "recordedSegments": {
+          "intervalSize": 31,
+          "lodFrom": "sequence",
+          "lodTo": "sequence",
+          "device": "unavailable",
+          "network": "unavailable",
+          "source": "ucsc-reference",
+          "cache": "cold"
+        }
+      },
+      {
+        "layout": "immersive",
+        "caseStatus": "passed",
+        "coldBytesToExactMs": 84.5,
+        "trustedInputP95Ms": 48,
+        "trustedInputsObserved": 12,
+        "trustedInputsComplete": true,
+        "warmSampleCount": 12,
+        "maxWarmExactMs": 129.60000002384186,
+        "maxWarmPickMs": 129.60000002384186,
+        "maxCriticalFrameDurationMs": 1.199999988079071,
+        "maxCriticalFrameEndMs": 42.10000002384186,
+        "errorsCount": 0,
+        "scientificPostsCount": 0,
+        "overflow": false,
+        "recordedSegments": {
+          "intervalSize": 31,
+          "lodFrom": "sequence",
+          "lodTo": "sequence",
+          "device": "unavailable",
+          "network": "unavailable",
+          "source": "ucsc-reference",
+          "cache": "cold"
+        }
+      }
+    ]
+  },
+  "nativeO": {
+    "artifact": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-navigation-core-windows-native-20261031-o/report.json",
+      "bytes": 880468,
+      "sha256": "c562bf9b49844f186a941e40c779962df8b31bf224a49706629dc3e86ea22837"
+    },
+    "stats": {
+      "startTime": "2026-10-31T11:55:22.439Z",
+      "duration": 35772.396,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "rows": [
+      {
+        "layout": "studio",
+        "caseStatus": "passed",
+        "coldBytesToExactMs": 83.39999997615814,
+        "trustedInputP95Ms": 48,
+        "trustedInputsObserved": 12,
+        "trustedInputsComplete": true,
+        "warmSampleCount": 12,
+        "maxWarmExactMs": 144,
+        "maxWarmPickMs": 144.10000002384186,
+        "maxCriticalFrameDurationMs": 1.0999999642372131,
+        "maxCriticalFrameEndMs": 41.19999998807907,
+        "errorsCount": 0,
+        "scientificPostsCount": 0,
+        "overflow": false,
+        "recordedSegments": {
+          "intervalSize": 31,
+          "lodFrom": "sequence",
+          "lodTo": "sequence",
+          "device": "unavailable",
+          "network": "unavailable",
+          "source": "ucsc-reference",
+          "cache": "cold"
+        },
+        "coreTaskEvidence": {
+          "windows": 13,
+          "windowRecordingComplete": true,
+          "windowDrops": 0,
+          "observerIncomplete": false,
+          "observerErrors": 0,
+          "supported": {
+            "longtask": true,
+            "long-animation-frame": true
+          },
+          "sessionLongtasks": 27,
+          "longtasksOverlappingCoreWindows": 0,
+          "coreWindowsOverlappingLoAF": 8,
+          "interpretation": "Finite no observed longtask >50ms in complete core windows; NOT no long-animation-frames."
+        }
+      },
+      {
+        "layout": "immersive",
+        "caseStatus": "passed",
+        "coldBytesToExactMs": 31.5,
+        "trustedInputP95Ms": 48,
+        "trustedInputsObserved": 12,
+        "trustedInputsComplete": true,
+        "warmSampleCount": 12,
+        "maxWarmExactMs": 122.39999997615814,
+        "maxWarmPickMs": 122.69999998807907,
+        "maxCriticalFrameDurationMs": 1.5,
+        "maxCriticalFrameEndMs": 42.5,
+        "errorsCount": 0,
+        "scientificPostsCount": 0,
+        "overflow": false,
+        "recordedSegments": {
+          "intervalSize": 31,
+          "lodFrom": "sequence",
+          "lodTo": "sequence",
+          "device": "unavailable",
+          "network": "unavailable",
+          "source": "ucsc-reference",
+          "cache": "cold"
+        },
+        "coreTaskEvidence": {
+          "windows": 13,
+          "windowRecordingComplete": true,
+          "windowDrops": 0,
+          "observerIncomplete": false,
+          "observerErrors": 0,
+          "supported": {
+            "longtask": true,
+            "long-animation-frame": true
+          },
+          "sessionLongtasks": 28,
+          "longtasksOverlappingCoreWindows": 0,
+          "coreWindowsOverlappingLoAF": 4,
+          "interpretation": "Finite no observed longtask >50ms in complete core windows; NOT no long-animation-frames."
+        }
+      }
+    ]
+  },
+  "retainedOracles": [
+    "Original exact/pick marks on current navigation measurement AND real Three physical hit",
+    "Same actual Canvas; current intent/retired source guards",
+    "No extra contained visible-DNA GET and finite source recording",
+    "Canonical sequence/reference/sequenceRevision/annotation/track preservation",
+    "Original diagnostics export privacy; zero errors/scientific POSTs",
+    "Original100/150/50ms assertions unchanged",
+    "Core-task support/coverage/no drops checked independently; LoAF presence retained"
+  ],
+  "scopeIndices": [
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/original-v5-explicit-clause-completion-review-20261031.txt",
+      "bytes": 96865,
+      "sha256": "d4333751bec1eac3566b4de8ebc874c9d8ee2edac1156def1ff4198bfe64c5d3"
+    },
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/current-v5-finite-requirement-map-20261031.txt",
+      "bytes": 17853,
+      "sha256": "19542f569bab920c0401660da340cb9585c0d853e34d61829b1861171abc7478"
+    },
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/design18-completion-evidence-review-20261031.txt",
+      "bytes": 6178,
+      "sha256": "ac0dcc3ee04834e478904c6858ff4ac459cbd8f8ff18b19fd91c6bc402dd12c8"
+    },
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/ac25-shared-control-evidence-reconciliation-20261031.txt",
+      "bytes": 9012,
+      "sha256": "bf0a56efc1506d6326d813ac2ba3115c1ac79e1a24fa008f9f61494e51b74343"
+    },
+    {
+      "path": "problems/v5/original-v5-final-scope-reconciliation-20261031.txt",
+      "sourceCommit": "dd4637b4",
+      "hashScope": "Exact Git blob bytes at named donor, not claimed merged primary artifact",
+      "bytes": 11445,
+      "sha256": "515d4a7d5c64791556e6571a416a1bfd00ece47e5cfad7e009d1746930d6a0f9"
+    },
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/integration209-root-20261031.txt",
+      "bytes": 2022,
+      "sha256": "2ad1c4f26a334d0e8aad2fd527c45846dcb1e2e3e295841a672024303ba834e6"
+    },
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/navigation-full-readiness-native-n-independent-review-20261031.txt",
+      "bytes": 2372,
+      "sha256": "f16afa1bb557a82f108e441a9b8aec04094402f9f3b8d369b65a548c3dbd3886"
+    },
+    {
+      "path": "C:/Safe Room/Code/BioLens Example/problems/v5/navigation-core-windows-native-o-independent-review-20261031.txt",
+      "bytes": 1952,
+      "sha256": "5263ef8f532e555d4c7a9499e074e166723e6c43e9f806ff816ee5c061851761"
+    },
+    {
+      "path": "problems/v5/real-mac-and-moderated-acceptance-pack-20261031.txt",
+      "sourceCommit": "5d79d617",
+      "hashScope": "Exact Git blob bytes at named donor, not claimed merged primary artifact",
+      "bytes": 11886,
+      "sha256": "2b139b6a1a4f9c1449733ba19ab140cd9e1ff5196da3af93fb2a7e1a1a76ebc0"
+    }
+  ],
+  "externalUnknown": [
+    {
+      "requirement": "section10/NAV/EDIT/MENU/AC05/AC20",
+      "status": "UNKNOWN_NOT_EXECUTED",
+      "artifact": "problems/v5/real-mac-and-moderated-acceptance-pack-20261031.txt",
+      "needed": "Actual supported Mac Safari+Chrome, trackpad+mouse, natural scrolling/momentum/pinch/secondary click, modifiers/function keys, reverse view, composition/browser zoom/VoiceOver."
+    },
+    {
+      "requirement": "section10 moderated task acceptance",
+      "status": "UNKNOWN_NOT_EXECUTED",
+      "artifact": "problems/v5/real-mac-and-moderated-acceptance-pack-20261031.txt",
+      "needed": "Original newcomer+experienced tasks; original>=90% unassisted core navigation/single edit and no false-save/wrong-scope understanding; anonymous actual sample/device/failure records, no invented minimum sample."
+    }
+  ],
+  "artifact4": {
+    "status": "SEPARATE_OWNER_ACTIVE",
+    "requirement": "MENU13/14/AC25 actual per-control evidence linkage",
+    "owner": "parallel reviewer",
+    "scope": "Exact shared delegation may group semantic routes; destination behavior/focus/role/draft/keyboard evidence must be linked. No blanket module-mount acceptance."
+  },
+  "history": "Prior failed timing/cropped screenshot/auth/fixture campaigns remain retained. Current N/O positives do not retroactively pass them or prove causal speedup. Source/API allocation qualifications are not independent invented acceptance vetoes.",
+  "hashQualification": "SHA256 values computed from the named artifact bytes during this read, or exact Git blob at explicitly named donor. Hashes identify evidence only; no private payloads/cookies/tokens copied, no binary-build identity inferred from build-log digest."
+}
