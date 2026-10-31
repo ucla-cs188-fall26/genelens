@@ -21,17 +21,62 @@
       "additionalClassifierSafeguardCases": 4,
       "qualification": "Separate original campaigns, not a single 40-case run or 40 positive modes.",
       "campaigns": [
-        {"path": "D:/BioLens-Verification-Archive/audits/v5-dev-design-seven-modes-20261031-a", "passed": 14},
-        {"path": "D:/BioLens-Verification-Archive/audits/v5-production-design-ten-modes-20261031-b", "passed": 20},
-        {"path": "D:/BioLens-Verification-Archive/audits/v5-production-classifier-compact-20261031-f", "passed": 6}
+        {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-design-seven-modes-20261031-a",
+          "passed": 14
+        },
+        {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-production-design-ten-modes-20261031-b",
+          "passed": 20
+        },
+        {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-production-classifier-compact-20261031-f",
+          "passed": 6
+        }
       ]
     },
     "freshFeatureBrowser": [
-      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-freeform-tutorial-20261031-a", "passed": 6, "durationMs": 19978.457, "renderer": "Default SwiftShader; native flag misspelled, no native or timing claim"},
-      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-highlight-restore-20261031-a", "passed": 6, "failed": 4, "durationMs": 136364.315, "qualification": "Six restoration cases pass; four cross-level failures retained. Default SwiftShader."},
-      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-caption-crosslevel-20261031-b", "passed": 6, "failed": 0, "durationMs": 122927.408, "qualification": "Four original cross-level gestures plus two human-default motif journeys; normal buildP, explicit BIOLENS_NATIVE_GPU=1 launch. Complete16glyph caption proof; not overall contrast/accessibility certification."},
-      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-annotation-drafts-permissions-20261031-b", "passed": 16, "failed": 0, "durationMs": 49824.086, "qualification": "Both layouts: interval edits/invalid crossing/drag/cancel/sketch undo, note recovery/older ACK/history, actual viewer/replay no writes. Author adaptations preserve current explicit draft discard and native read-only keyboard behavior; product guards unchanged."},
-      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-real-pretrained-20261031-b", "passed": 4, "failed": 0, "durationMs": 208855.991, "qualification": "Actual pinned local base and instruction-chat inference, both layouts; offline execution, exact ledger/export/reload/no training. Not mocked output, biological validation or general latency certification. Later Models label has separate source proof; fresh entry browser pending."}
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-freeform-tutorial-20261031-a",
+        "passed": 6,
+        "durationMs": 19978.457,
+        "renderer": "Default SwiftShader; native flag misspelled, no native or timing claim"
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-highlight-restore-20261031-a",
+        "passed": 6,
+        "failed": 4,
+        "durationMs": 136364.315,
+        "qualification": "Six restoration cases pass; four cross-level failures retained. Default SwiftShader."
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-caption-crosslevel-20261031-b",
+        "passed": 6,
+        "failed": 0,
+        "durationMs": 122927.408,
+        "qualification": "Four original cross-level gestures plus two human-default motif journeys; normal buildP, explicit BIOLENS_NATIVE_GPU=1 launch. Complete16glyph caption proof; not overall contrast/accessibility certification."
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-annotation-drafts-permissions-20261031-b",
+        "passed": 16,
+        "failed": 0,
+        "durationMs": 49824.086,
+        "qualification": "Both layouts: interval edits/invalid crossing/drag/cancel/sketch undo, note recovery/older ACK/history, actual viewer/replay no writes. Author adaptations preserve current explicit draft discard and native read-only keyboard behavior; product guards unchanged."
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-real-pretrained-20261031-b",
+        "passed": 4,
+        "failed": 0,
+        "durationMs": 208855.991,
+        "qualification": "Actual pinned local base and instruction-chat inference, both layouts; offline execution, exact ledger/export/reload/no training. Not mocked output, biological validation or general latency certification. Later Models label has separate source proof; fresh entry browser pending."
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-models-entry-20261031-b",
+        "passed": 4,
+        "failed": 0,
+        "durationMs": 21665.243,
+        "qualification": "Controlled backend, no computation: both layouts task/draft/model selection and 1005-row preview/export; LAST actual accessible Models entry has exactly one native VIEW training event. Distinct from real pretrained inference B."
+      }
     ],
     "fixes": [
       "Adaptive lossless compact VCF admission before canonical save; no quota increase, filtering or automatic POST retry",
@@ -40,14 +85,56 @@
       "Typed-ready loading settles with the accepted publication in the existing transition; current error and stale-owner guards preserved",
       "PEFT imports are local to training/adapter generation; pretrained mathematics, pinned weights and generation budget unchanged",
       "Native no-action full-body constructor reserves simultaneous DFS scratch; retained data/bytes/keys/capacities unchanged, action comparators retain original conservative profile. Full archive roundtrip still pending.",
-      "Original Models primary noun aligned across family entry points, preserving task IDs, training behavior and legacy search alias"
+      "Original Models primary noun aligned across family entry points, preserving task IDs, training behavior and legacy search alias",
+      "Native full-body run membership reservation follows the actual two direct analyses/researchRuns arrays, with declared-width and actual member guards; no field loss or quota increase. Legacy callers unchanged."
     ],
     "stillOpen": [
-      "Original normal navigation timing P misses; instrumented passes do not waive them",
-      "Supported large archive import/save activation and complete physical-file roundtrip; source pricing regression passes but browser completion remains unproven",
-      "Fresh full-unit/build and original normal navigation verification after latest source fixes; original Models entry browser proof pending",
+      "Original normal navigation input timing; Z64/56ms fails original50ms threshold, failed leading experiment reverted",
+      "Supported large archive usable reload and full physical roundtrip; actual G establishes React185 crash, dev source diagnosis underway",
+      "Fresh full-unit217 after source settles; Full215/216 each had one stale assertion now corrected and focused checks pass",
+      "Actual live viewer Models task permissions after faithful current task-selection author update",
       "Actual external Mac/VoiceOver and moderated newcomer/experienced acceptance"
-    ]
+    ],
+    "fullUnitFollowups": [
+      {
+        "run": 215,
+        "passed": 8584,
+        "failed": 1,
+        "durationMs": 150256.5357,
+        "cause": "Old actual-control-label assertion; tutorial guide and assertion corrected42be2704."
+      },
+      {
+        "run": 216,
+        "passed": 8584,
+        "failed": 1,
+        "durationMs": 138316.3303,
+        "cause": "Separate old adaptive tutorial assertion corrected8ae90423; focused146 pass. Fresh full217 pending."
+      }
+    ],
+    "largeArchiveWorkflowG": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-large-archive-workflow-20261031-g",
+      "passed": 0,
+      "failed": 1,
+      "originalTimeoutMs": 180000,
+      "causeEstablished": "Reload React185 maximum update depth crash leaves blank root before export command resolved. Looping component not yet identified.",
+      "review": "problems/v5/archive-workflow-g-reload-crash-20261031.txt"
+    },
+    "normalNavigationCurrent": {
+      "Z": {
+        "passed": 0,
+        "failed": 2,
+        "studioInputP95Ms": 64,
+        "immersiveInputP95Ms": 56
+      },
+      "AA": {
+        "passed": 0,
+        "failed": 2,
+        "studioInputP95Ms": 136,
+        "immersiveInputP95Ms": 128,
+        "qualification": "Leading-key experiment worsened handler work; fully reverted d8f7e4cb. Randomized loci differ; no controlled quantitative treatment claim."
+      },
+      "review": "problems/v5/keyboard-leading-aa-versus-z-review-20261031.txt"
+    }
   },
   "authority": {
     "spec": {
