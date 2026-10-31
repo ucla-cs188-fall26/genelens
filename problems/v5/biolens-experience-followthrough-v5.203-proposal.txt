@@ -46,3 +46,20 @@ source retention. Manual large-to-large safety and runtime recovery are separate
 from label formatting. This is original recovery usability, not a new universal
 picker/platform requirement. All original83clauses/26families/18modes and external
 human/device/normal-performance acceptance retain independent status.
+
+2026-10-31 preserved original small-workspace failure/retry behavior
+The unchanged original owned-workspace network recovery journey passes both layouts
+on matching build AB: v5-production-small-workspace-network-20261031-a, two passed
+16543.117 ms, zero skipped/unexpected/flaky. Studio receives the genuine controlled
+HTTP503; Immersive receives the controlled network failure. The exact original
+explicit Retry reads target A while current B remains usable; original same-Canvas,
+current-source and no-POST/no-job checks pass. Both actual receipts have empty
+posts/jobs/errors. The destination-read recovery intentionally pauses syncing;
+Resume syncing is NOT activated. Do not describe this as an unpaused Saved state.
+
+Both actual recovered-workspace PNGs were personally inspected: classic target-base
+scene/sidebar retained, visible truthful saved-workspace-opened explanation and
+paused-sync/Resume controls. This proves normal small/failure navigation remains
+in-page after conditional large-source handoff was added. It does not certify
+large-to-large reload, duplicate-name visible selection or all network outcomes.
+Those original manual-choice consequences remain PENDING under this revision.
