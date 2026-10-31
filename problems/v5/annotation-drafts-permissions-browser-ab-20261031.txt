@@ -1,0 +1,39 @@
+Actual annotation drafts/interval/permission browser review A and B, 2026-10-31
+
+Original integrated production server3111, normal buildP, real guest/workspace/
+event routes, one worker, original120s cases/20s assertions. Explicit native
+GPU launch flag retained; no timing or physical-platform certification inferred.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-production-annotation-drafts-permissions-20261031-a/report.json:
+12PASS4FAIL126702.914ms,0skipped/flaky, exit1. Failures retained.
+Numeric cases correctly rejected crossing40..20 and retained the invalid draft;
+switching rows was intentionally refused. Author omitted explicit discard.
+Historical note cases correctly returned readonly Historical B but old author
+expected disabled; copyable native readOnly is the current product contract.
+
+Author-only64abe3b9 explicitly discards tested invalid draft AFTER unchanged
+rejection/no-event/source checks, verifies canonical15..35/events unchanged,
+then switches row. Author-only4f391268 checks native readOnly plus real keyboard
+x and Backspace each cannot change text/raw recovery. Neither guard weakened,
+no force/state injection/source change or new timeout. Current row/menu adapters
+open actual Edit details and verify exact saved annotation identity.
+
+v5-production-annotation-drafts-permissions-20261031-b/report.json:
+16PASS49824.086ms,0failed/skipped/flaky, exit0.
+Six interval cases: numeric project/reference exact coordinates and invalid
+crossing; reverse-strand endpoint drag exactly one update, cancellation none;
+numeric locus sketch exactly one anchored operation and undo. All both layouts.
+Six note cases: newer draft survives old ACK and reload before debounce;
+recovered draft requires explicit review after new saved baseline; historical
+equality cannot acknowledge live recovery, exact journal retained/no autosave.
+Four permission cases: actual separately invited viewer and historical replay
+in each layout permit inspection but no edit, event or recovery write.
+Original canonical DNA, source identity and browser-error assertions remain.
+
+Root personally viewed A Studio numeric failure PNG: centered readable manager,
+explicit retained-draft switch warning, invalid40..20 and Discard endpoint draft
+visible. B authors attach no success screenshot; no invented visual certification.
+This round changes browser interactions only, not product behavior. Full214
+8576PASS remains applicable unit/runtime evidence; subsequent browser-author
+edits are separate. Original navigation budgets and remaining V5 review OPEN.
