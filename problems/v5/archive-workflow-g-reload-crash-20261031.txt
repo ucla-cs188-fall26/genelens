@@ -1,0 +1,23 @@
+Large archive workflow G: reload crash, not established export failure
+
+Observed source HEAD d8f7e4cb; production build W, original Studio case,
+native GPU flag enabled. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-production-large-archive-workflow-20261031-g
+
+Original 180000ms case failed waiting for download, terminal process exit1.
+The bounded workflow attachment changes the next investigation:
+- Initial import201 completed and setup resolved at49972ms.
+- Reload1 resolved at56499ms; canonical API read resolved at58219ms.
+- Export helper started at58219ms but never recorded command resolved.
+- Reload native workspace headers arrived at59430ms, body15529411bytes.
+- Browser pageerror at61248ms: minified React error185 (maximum update depth).
+- At reload+5000/10000/15000 the root had no app, no hook owners, and
+  only2 fibers. Root personally viewed the failure PNG: entirely dark blank.
+- No workflow/error records were dropped; no pending resource/header probes.
+
+The command helper first needs the rendered Search genome control. Therefore
+the Promise.all download timeout does not establish that export ran. Current
+evidence instead establishes a React reload crash after the large native read.
+It does not identify the looping component or prove an export implementation
+defect. Archive reviewer is investigating that source cause. Full archive
+roundtrip and v5 completion remain open; no timeout/quota/assertion changed.
