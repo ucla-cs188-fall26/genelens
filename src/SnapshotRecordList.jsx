@@ -1,6 +1,6 @@
 import {humanSequenceTarget} from '../shared/human-sequence-target.js';
 import {secondaryPointerActivation,framingActivation,framingGestureLabel} from '../shared/platform-shortcuts.js';
-﻿import React,{useId,useInsertionEffect,useMemo,useRef,useState} from 'react';
+import React,{useId,useInsertionEffect,useMemo,useRef,useState} from 'react';
 import {snapshotRecordIndex,snapshotRecordPage} from './snapshot-record-pages.js';
 
 /** Read-only recorded occurrences; navigation remains in the original snapshot. */

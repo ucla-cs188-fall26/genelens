@@ -1,5 +1,5 @@
 import {download} from './api.js';
-﻿import React from 'react';
+import React from 'react';
 import {SettingsControl} from './settings-destination-context.js';
 import {useNavigationPreferencesContext} from './navigation-preferences.js';
 import {NAVIGATION_PROFILES,NAVIGATION_DIRECTIONS} from '../shared/navigation-wheel.js';

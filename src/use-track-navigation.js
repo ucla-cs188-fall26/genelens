@@ -1,6 +1,6 @@
 import {genomicScreenTransform} from '../shared/genomic-screen-transform.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
-﻿import {useCallback,useContext,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useContext,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {NavigationViewAdmissionContext,useNavigationPreferencesContext} from './navigation-preferences.js';
 import {useViewerWheel} from './use-viewer-wheel.js';
 import {useViewerKeyboard} from './use-viewer-keyboard.js';

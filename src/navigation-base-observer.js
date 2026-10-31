@@ -1,5 +1,5 @@
 import {observeSceneAfterRender} from './scene-after-render-observer.js';
-﻿// Observe a real completed molecular render. Rendering alone never proves bases:
+// Observe a real completed molecular render. Rendering alone never proves bases:
 // the original exact model, uploaded instance counts, readable glyph visibility
 // and installed native interaction owner must all independently remain current.
 export function currentDetailedBaseModel(points,detailed){

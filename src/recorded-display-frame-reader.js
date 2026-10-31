@@ -1,5 +1,5 @@
 import {readOwnedCurrentWorkspaceDisplaySource} from './owned-workspace-publication.js';
-﻿import {isOwnedRecordedInspectionPublisher} from './owned-recorded-inspection-publisher.js';
+import {isOwnedRecordedInspectionPublisher} from './owned-recorded-inspection-publisher.js';
 const weak=value=>value&&typeof value==='object'?new WeakRef(value):value;
 const same=(held,value)=>held instanceof WeakRef?held.deref()===value:Object.is(held,value);
 
