@@ -1,0 +1,19 @@
+BioLens V5.172 ? Reverse-strand guide consequences, bounded verification
+2026-10-30
+
+Scope and requirements
+Preserve the user's restored classic Studio and Immersive composition. Keep all original 26 feature families, all 18 Design modes, applicable AC02?25 and scientific/source/role/resource/device/AT gates. The classic composition override does not remove those functional requirements. This additive evidence covers reverse-strand CRISPR, Minimal guide set and Multiplex CRISPR consequences; it introduces no new product feature or scientific model.
+
+A genuine local discovery result and original HiGHS selection must retain their original oriented guide/PAM intervals and declared source. Explicit View selected may frame the selected source and enable the original layer. Ordinary hover and inspection must preserve the whole displayed canonical view. The actual complex tooltip must describe the selected reverse strand, retain every original character and remain readable beside an open drawer. Raw inputs, results, unknown fields, exports, original DNA and source identity remain unchanged; inspection must not rerun the solver.
+
+Evidence
+Root author fa271c92 preserved the six original positive-strand test names and added six reverse cases using the reverse complement of the complete declared SIMULATED fixture. No fabricated candidates were injected. Initial reverse Native A failed an author-only expected-word-order assertion: the original tooltip says 'strand -.', rather than '- strand'. That failed campaign remains historical and is not a product failure or successful complete consequence proof.
+
+Corrected Native B: D:/BioLens-Verification-Archive/audits/v5-guide-reverse-native-20261030-b/report.json. Six PASS, zero unexpected/skipped/flaky, 47745.520 ms; matching production build 41.94 s. This is the six reverse cases, not a claim that all twelve cases ran in one campaign. Independent review parsed all six consequence, ordinary-inspection-view and tooltip-paint receipts and viewed all twelve PNGs (actual-guide-complex and guide-tooltip-open-drawer for every case).
+
+Both layouts selected 4/2/4 guides for CRISPR/minimal/multiplex respectively. Every selected strand was '-'. The inspected g1 site-start was 1399, guide interval [1402,1422), PAM interval [1399,1402); the original human-readable tooltip showed 1,400?1,422 and 'strand -.'. Each case recorded one optimization and three genuine discovery preparations, with errors[]. Canonical view center1410/span72/rotation0/sequence2d true/geneView false/sceneLevel sequence/camera null was exactly unchanged after ordinary hover and inspection. Original source/export/science gates passed before the added paint phase. All six paint receipts retained 218 of 218 nonspace glyphs, zero covered or clipped glyphs and original hover text.
+
+Limits and remaining work
+This verifies supplied SIMULATED local SpCas9 sites and original HiGHS behavior. It does not establish measured editing efficacy, genome-wide specificity, arbitrary origins/nucleases, all 18 mode consequences, physical backing admission, all 85 retention unions, device/AT/human acceptance or startup reliability. Earlier default full193 failed its unchanged evidence-server readiness cutoff; observer-enabled full194 passed diagnostically and does not replace that default failure.
+
+Classic layout, original feature card, drawer and annotations remain visible. The Studio keyboard-focus hint can still extend beneath a deliberately open drawer; this is an OPEN readability candidate, separate from the actual complex tooltip's verified clearance. Temporary world-space annotation coverage by the tooltip itself is not certified as universal label clearance. No z-index/layout redesign or further product change is authorized by this receipt alone.
