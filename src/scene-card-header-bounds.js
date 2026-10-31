@@ -16,7 +16,7 @@ export function cardHeaderSafeBounds(bounds,target,header,chrome){
 export function measuredCardHeaderBounds(canvas,bounds,target,node){
  const header=node.querySelector(':scope > header');if(!header)return bounds;
  const root=canvas.closest('[data-scene-popup-root]')||canvas.closest('.studio-app');if(!root)return bounds;
- const chrome=[...root.querySelectorAll('.viewer-toolbar,.viewport-title,.scene-heading')].filter(element=>element.getClientRects().length).map(element=>clippedPopupObstacle(element.getBoundingClientRect(),bounds)).filter(Boolean);
+ const chrome=[...root.querySelectorAll('.viewer-toolbar,.view-footer,.viewport-title,.scene-heading')].filter(element=>element.getClientRects().length).map(element=>clippedPopupObstacle(element.getBoundingClientRect(),bounds)).filter(Boolean);
  const style=node.ownerDocument.defaultView.getComputedStyle(node),bottom=(Number.parseFloat(style.paddingBottom)||0)+(Number.parseFloat(style.borderBottomWidth)||0);
  return cardHeaderSafeBounds(bounds,target,{left:header.offsetLeft,top:header.offsetTop,width:header.offsetWidth,height:header.offsetHeight,bottom},chrome);
 }
