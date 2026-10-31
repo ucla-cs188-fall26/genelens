@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {EventEmitter} from 'node:events';
 import {PerspectiveCamera,Vector3,MathUtils} from 'three';
 import {initialState,replay} from '../shared/model.js';
-import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,sendChromosomeOverviewJSON} from '../server/workspace-json-publication.js';
 import {installWorkspaceMutationRoutes} from '../server/workspace-mutation-routes.js';
 import {serializedWorkspaceResponse} from '../tests/helpers/serialized-workspace-response.js';
 
@@ -24,7 +24,7 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
     else if(path==='/api/organisms')data=[{id:'hg38',name:'Human'}];
     else if(path==='/api/workspaces')data=[work];
     else if(path.endsWith('/chromosomes'))data=chromosomes;
-    else if(path.endsWith('/chromosome-overview')){const chrom=url.searchParams.get('chrom'),descriptor=chromosomes.find(item=>item.name===chrom);if(!descriptor)return route.fulfill({status:400,json:{error:'Unknown simulated fixture chromosome'}});data={genome:'hg38',chrom,size:descriptor.size,genes:[],bins:[]};}
+    else if(path.endsWith('/chromosome-overview')){const chrom=url.searchParams.get('chrom'),descriptor=chromosomes.find(item=>item.name===chrom);if(!descriptor)return route.fulfill({status:400,json:{error:'Unknown simulated fixture chromosome'}});const response=serializedWorkspaceResponse({});sendChromosomeOverviewJSON(response,{genome:'hg38',chrom,size:descriptor.size,genes:[],bins:[]});return route.fulfill({headers:Object.fromEntries(response.headers),body:response.wireBody});}
     else if(path.endsWith('/events')&&route.request().method()==='POST'){
       // Original route chooses compact/full acknowledgement from the actual
       // owned-action headers; a bare echoed request is not that protocol.
@@ -175,6 +175,7 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   await expect(hud).toBeVisible();
   const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox();
   const hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);if(layout==='studio')expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);else expect(sceneBounds.y).toBeGreaterThanOrEqual(hudBounds.y-1);expect(sceneBounds.y).toBeGreaterThanOrEqual(0);expect(sceneBounds.y+sceneBounds.height).toBeLessThanOrEqual(height);
+  await expect(page.getByRole('button',{name:'Select chr1',exact:true})).toHaveAttribute('aria-description',/0 gene regions/);await expect(page.getByRole('button',{name:/^Retry genes for/})).toHaveCount(0);
   // Immersive intentionally keeps its Canvas behind the compact HUD. Verify
   // actual native targets instead of imposing Studio's different inset policy.
   const atlasHits=await page.locator('button.atlas-chromosome-label').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {name:node.getAttribute('aria-label'),rect:{x:r.x,y:r.y,width:r.width,height:r.height},hit:top===node||node.contains(top)};}));await testInfo.attach('short-classic-native-targets',{body:JSON.stringify({layout,sceneBounds,canvasBounds,hudBounds,atlasHits}),contentType:'application/json'});expect(atlasHits).toHaveLength(24);expect(atlasHits.every(item=>item.hit)).toBe(true);await testInfo.attach('short-classic-native-targets-view',{body:await page.screenshot({path:testInfo.outputPath('short-classic-native-targets.png')}),contentType:'image/png'});
