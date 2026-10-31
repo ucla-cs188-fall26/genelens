@@ -1,0 +1,95 @@
+V5.162 - S24 original Restore consequences and concurrent-head acceptance
+2026-10-30. Additive, source-reviewed acceptance requirements; NOT a new UI.
+
+Authority and status
+The user-requested classic Studio/Immersive composition remains authoritative.
+This does not restore the superseded AC01 minimal visual composition. Preserve
+all original26 feature families,18 Design modes, AC02-25 and applicable science,
+source, role, resource, loading, device, accessibility and human acceptance gates.
+No source change, new runtime test, browser result or demonstrated new defect is
+claimed here. This bounded lane is OPEN pending actual composed/native evidence.
+
+Reviewed baseline: fa7bf78a. Original S24 requires previewing actual restoration
+consequences, restoring as a NEW revision and never rerunning external jobs.
+Current VersionRestoreDialog.jsx already describes captured workspace/head,
+sequence/locus, annotation/sketch counts, tracks/view/analysis metadata and the
+no-rerun consequence. The readonly preview is limited to the first1000 bases;
+that presentation limit must not truncate the restored state or exports.
+
+Existing source and test coverage, kept qualified
+workspace-revision-commands.js captures workspace, actor, parent revision and
+modal session. Confirmation rechecks those guards and viewer permission, consumes
+the modal session synchronously, and rejects repeated old-render confirmation.
+Current failure can leave a retryable preview; stale completion cannot close a
+newer dialog or announce success for another actor/workspace.
+version-restore-preview-handlers.test.js and workspace-revision-commands.test.js
+exercise those original handlers; version-restore-dialog-boundary.test.js checks
+readouts and current/readonly/submitting disabling. They are not real remote-head
+or full rendered successful-restoration proofs. No tests were rerun for this doc.
+
+Original e2e/v4-restore-preview-ownership.spec.js covers A-to-B same-head refusal
+and history intent retiring an older destination read. Preserve every oracle.
+Its current source does not provide the successful full-consequence or issued
+remote-head race proof below. This inventory does not re-certify old executions.
+
+Server workspace-mutation-routes.js reconstructs the requested state with original
+replay, rejects a stale restore with409, and uses the original durable event path.
+shared/model.js restores the replayed state while retaining CURRENT named-version
+bookmarks. Do not replace server replay with caller-provided restored state.
+
+Required bounded proof: successful restoration, BOTH classic layouts
+1. Use real authorized server workspaces and supported original actions. Seed a
+   known historical target containing DNA/locus, genomic annotations, view
+   sketches, track settings, saved view and a recorded analysis. Change these at
+   later revisions and add a named version. Recorded results may be synthetic,
+   explicitly labeled fixtures; observing restoration is not solver validation.
+2. Select that actual history revision through visible original controls. Verify
+   captured workspace/head and actual consequence readouts against original server
+   replay, including changed and unchanged DNA cases where appropriate. Preserve
+   current source identity, coordinate meanings and readonly preview semantics.
+3. Cancel once: no restore request/event, no DNA mutation and no computation.
+   Open a fresh preview and explicitly Confirm. One accepted original restore
+   creates exactly one NEW revision; no duplicate from repeated confirmation.
+4. Compare the complete accepted state with original replay, allowing only the
+   documented current-bookmark preservation and original transport semantics.
+   Keep prior events and named-version identities. Verify tracks, annotations,
+   sketches, view and recorded analysis, not only the first1000 DNA characters.
+5. Require positive Saved after genuine acknowledgement, Return live and actual
+   rendered restored locus. Observe zero NEW scientific jobs/external analysis
+   calls during restoration; distinguish any explicit fixture setup jobs.
+   Preserve normal exports, full original records and classic layout. Do not
+   require identical Canvas across legitimate source/mount transitions without
+   first establishing the original lifecycle contract.
+
+Required independent negative proofs
+A. BEFORE issue: a real authorized second actor advances this workspace while
+   its preview is open. After original collaboration/head delivery settles,
+   show stale-current guidance and disabled Confirm; an old retained callback
+   dispatches nothing. Captured readouts remain about their original preview.
+B. AFTER issue: hold only the issued original restore transport, commit a real
+   remote head change, then release it. Verify genuine409 and no restore event,
+   no success notice and no silent overwrite. Original recovery/error handling
+   stays visible. A new explicit preview/review can then retry deliberately;
+   never automatically replay the stale confirmation or suppress conflicts.
+C. Change the actual role to viewer before confirmation. Original canonical role
+   delivery must prevent mutation while the captured readonly preview remains
+   inspectable/copyable. Do not simulate permission by changing DOM attributes.
+D. Preserve original cross-workspace/account/session and late-completion tests.
+   Missing membership and removed access must fail through genuine authorization;
+   same numeric revision or matching DNA is never actor/source permission.
+
+Evidence discipline
+Native authoring/execution must retain original deadlines, retries, concurrency,
+capacities, source headers and server authorization. Count actual restore POSTs,
+accepted events, durable revisions and jobs; record exact response status/type/id.
+An intercepted request gate must be single-claim and released during cleanup.
+Read-only observers must capture transient false success/error notices instead
+of accepting eventual disappearance. Failed prerequisites or unreachable later
+assertions are not positive evidence. Separate component/controller, real server,
+native DOM and physical resource claims. Keep any measured defect OPEN until its
+actual counterexample and bounded correction have independent evidence.
+
+This lane does not duplicate S19 live model cancellation or the separate urgent
+whole-genome zoom/native compact BROWSE correction. Those retain their own failed
+and successful histories. No all-S24, all26, all18, AT or resource closure follows
+from this proposed acceptance packet.
