@@ -850,6 +850,63 @@
     "qualification": "ONLY exact tested parameter/context domains; presence-only, actual field changes, parent binding, original predicate and native focus are separate."
   },
   "currentControlInventory": {
+    "sourceFreeze": "1e24090a",
+    "productionAndTestFreeze": "cdcc1f343405149c88b3570cb965f3534e6d84e9",
+    "artifact": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-j.json",
+      "bytes": 18968338,
+      "sha256": "b70a0116db01151df6859b1474c6d7df71ca19a2485e1c811f396406ff2ab806"
+    },
+    "sourceInventory": {
+      "schema": "biolens-workspace-control-source-inventory-v1",
+      "root": "file:///C:/Safe%20Room/Code/BioLens%20Example/",
+      "files": 770,
+      "bytes": 4857294,
+      "controlTemplates": 1171,
+      "boundaries": 1052,
+      "limits": {
+        "maxFiles": 1024,
+        "maxSourceBytes": 16777216,
+        "maxTotalBytes": 50331648
+      }
+    },
+    "summary": {
+      "families": 26,
+      "commands": 206,
+      "controls": 1171,
+      "controlsWithLiteralEvidence": 475,
+      "controlsWithDeclaredRoutes": 91,
+      "controlsWithDeclaredPersistence": 43,
+      "controlsWithActualAppComponentPath": 1171,
+      "commandsWithOriginalAppBinding": 206,
+      "fieldEvidenceCounts": {
+        "namedDeclarationOwners": 1171,
+        "explicitNativeFocusBindings": 128,
+        "explicitLocalEnabledPredicate": 418,
+        "declaredInputScope": 91,
+        "exactNativeValueBindings": 439,
+        "originalEventBindings": 898,
+        "ancestorFormSubmit": 24
+      },
+      "controlKinds": {
+        "native-action-template": 580,
+        "native-field-template": 198,
+        "interaction-target-template": 102,
+        "registered-command": 48,
+        "native-disclosure-template": 200,
+        "registered-setting": 43
+      },
+      "selectorReferences": 3742,
+      "commandsWithAnyReviewedScopedEvidence": 206,
+      "controlsWithReviewedAssertedGroup": 98,
+      "commandsWithReviewedAssertedGroup": 205,
+      "controlsWithDedicatedFieldProofGroup": 53,
+      "dedicatedFieldProofGroups": 21
+    },
+    "scope": "Actual per-control source inventory and bounded assertion/native links. Conditional focus/permission/effect records are not a universal live-state or runtime certificate. Exact field parameter domains remain explicit.",
+    "validation": "Root final current-tree generator PASS; all 21 dedicated field groups/53 source template identities validate. Current full2118524PASS and native E8PASS remain separate named execution scopes."
+  },
+  "previousCurrentControlInventory": {
     "sourceFreeze": "9308dc66",
     "artifact": {
       "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-i.json",

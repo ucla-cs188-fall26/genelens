@@ -34,6 +34,31 @@ loghash in JSON. Original keyboard handler unchanged; actual Mac activation
 remains UNKNOWN. Full209a653 plus this separate bounded delta, not a fake rerun.
 No product edits, tests, browser, build or external jobs executed for this ledger.
 
+Final current local append, 2026-10-31
+Full211 frozen cdcc1f34:8524PASS0fail/cancel/skip/todo114515.2841ms, exit0,
+environmentRestoredtrue; exact log541ef28c7e222eeb9281ebcf54385e4579eadf9307bdc8d4ba9d3a5321bd043f.
+Card-only source5e03b714+b7f1dcc4, final build44.32s, current E8PASS32992.302ms.
+Both layouts: complete unoccluded title/Close and actual Close preserving
+Inspector/Canvas/camera/source; genuine held-pointer HTTP arrival and one range;
+actual modal draft/focus through edit ACK; actual historical revision/comparison
+through original user-authorized local Motif completion. Prior C/D remain failed/
+partial historical campaigns. Original short-card scroller retains all content;
+its cramped appearance at1280x480 is qualified, not a perfect-usability claim.
+MENU14's other named cells retain distinct Q, original raw-draft4 and actual
+mounted late-role-change proof. No unsupported role API or Cartesian gate added.
+
+Final current source inventory J18,968,338bytes, SHA256
+b70a0116db01151df6859b1474c6d7df71ca19a2485e1c811f396406ff2ab806,
+770source files/1171templates/206commands/26families;21exact field groups/53IDs.
+All field template source identities validated; new card helper adds one source
+file, no native controls. Exact source/callsite/conditional records remain
+distinct from runtime/native proof. Current JSON appends these records without
+rewriting immutable older scopeIndices/donor identities or G/H/I snapshots.
+Local inventory/linkage and named-combination evidence are supplied; the final
+goal is NOT certified. Original physical Mac/input/VoiceOver and actual moderated
+novice/experienced acceptance remain UNKNOWN. No local test is substituted for
+those real sessions. Manual acceptance pack remains prepared and unexecuted.
+
 Additive update through617600bd / Full210 (original scopeIndices hashes unchanged):
 Menu-only source25f532e7 productionbuild43.86sPASS; Q6PASS21393.54ms, all original
 owner/viewer/scroll/role/focus/camera/canonical/no-job assertions reached. Both

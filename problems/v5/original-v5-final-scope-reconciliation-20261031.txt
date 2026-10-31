@@ -166,3 +166,17 @@ with an assigned correction, not a universal missing platform-control matrix.
 This donor does not claim root's unreported patch/tests passed. Other literal
 shortcut reads found no additional independently demonstrated failure; all
 uncertain cells above remain unverified rather than fabricated defects.
+
+Current local artifact followup, 2026-10-31
+The earlier artifact4-in-progress status is superseded by current MENU13 source
+inventory J (root9308/I retained historically; final770files/1171templates and
+206actual commands) and the seven-named-combinations MENU14 evidence map.
+Exact shared controls, dynamic parameter domains and conditional source records
+are enumerated without parent-module or all-native blanket passes. Root full211
+8524PASS114515.2841ms and current E8PASS32992.302ms establish their named source/
+native scopes; source card-header obstruction C0P2F/D1P1F was corrected and its
+actual Close interaction verified. Final ledger JSON/TXT carries actual paths,
+hashes, source/build lineages and remaining limitations. Local artifact3/4 are
+supplied, not new unbounded framework requirements. External original items1/2
+remain UNKNOWN: actual Mac/input/AT and moderated human sessions. No whole-V5
+completion certificate or invented participant minimum follows from local passes.
