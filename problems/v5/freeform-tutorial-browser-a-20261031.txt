@@ -1,0 +1,26 @@
+Fresh production freeform and tutorial browser review, 2026-10-31
+
+Original integrated-server-browser configuration, normal buildM, isolated real
+API3111/data, native Chromium D3D11; one worker and original deadlines. No route
+mocking, scientific state injection, threshold change or retry was added.
+
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-production-freeform-tutorial-20261031-a/{report.json,driver.log,artifacts}
+Terminal exit0; report expected6, unexpected0, flaky0, skipped0;
+duration19978.457ms. Source launch includes dbc73c61 runtime and docs87163861.
+
+v5-owned-freeform-sources: two layouts PASS. Genuine visible pointer sketch
+creates freeformAnnotation-v1 with multiple normalized points; actual annotation
+manager deletion submits removeFreeformAnnotation-v1. Server re-read preserves
+original DNA/reference/source/unknown nested gene fields and records exactly one
+creation/deletion without reload around acknowledgements.
+
+v5-tutorial-task-handoffs: Studio and Immersive at1440 and390 widths PASS.
+Search preserves hidden selected goals; read-only guide keeps input profile;
+actual pretrained-task handoff collapses guide and focuses prompt; reopening and
+replay retain selected guide steps. No training/optimization/scientific job POST,
+source mutation or page error. This proves original automated journeys, not
+moderated newcomer success, physical trackpad behavior or VoiceOver acceptance.
+
+Original26 families/18 modes/83 clauses remain; navigation timing P remains open.
+Cross-level held highlights and restoration/conflict review are separate runs.
