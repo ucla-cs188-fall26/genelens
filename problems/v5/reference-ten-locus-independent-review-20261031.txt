@@ -1,0 +1,17 @@
+Independent review: actual owned reference loading, 2026-10-31
+
+Author: parallel_review_resume. Documentation only; no rerun or product change.
+Archive: D:/BioLens-Verification-Archive/audits/v5-reference-ten-locus-native-20261031-a
+Author source: 37aa562d37de4f24f0987aa3c8dfbcf5dbe418cb (fixture/helper only).
+
+Independently parsed the original UTF-8-BOM report.json and viewed BOTH actual owned-reference-ten-loci.png files. Report: 2 passed, 0 unexpected/flaky/skipped, duration 27651.204 ms, retry 0. Studio 9596 ms; Immersive 11529 ms. These are functional campaign durations, not isolated responsiveness benchmarks.
+Each layout reports 11 disjoint 100kb loci (initial plus ten successors), 11 reference requests, 27 actual Worker observations, containedVisibleRequests=0, errors=[], unintended posts=[]. Bounds start at [100000,200000) then advance 150000 bases through [1600000,1700000). The first contained Bases transition therefore adds zero visible-DNA GETs. Assertions also retain owned source, same Canvas, current source bounds, Saved, original canonical working DNA and full 200bp Dock excerpt.
+
+Both PNGs show final chr2:1649965-1650036, actual C/G molecular letters and the reference read-only Dock alongside the original hg38 chr1 working construct. This is SIMULATED external provider DNA using the original UCSC schema/validator, not live biological validation. The original basic owned-Main case separately checks C/G picking and Ctrl selection. Screenshot inspection is not an all-control geometry or accessibility pass; Immersive's upper-left informational surfaces remain a separate UI review area.
+
+SHA256:
+report 7F33C11E240A8A276061614FEC26E80A5D258ACDB5DD7B3C2C42F9F6C26F470F
+Studio PNG 3ADA16B18085AEF5DE4C91E5B91019D6D851EB754AC4B7804068A0D788E65B5F
+Immersive PNG A37465DC7D33DCE945407C18EF30EC36818792889689128D7A759E8AC93EE34B
+
+Does not establish p95 input/frame/pick thresholds, heap/GPU conservation, native Mac trackpad behavior, live-provider correctness, or browser execution of the separate 20-background-job server-priority workload. Original provider/broker controlled-clock/disk tests remain separate evidence. Root owns exact built-source lineage and execution receipt; this review does not infer a build hash from the author commit.

@@ -1,0 +1,82 @@
+Current finite V5 requirement map, 2026-10-31
+
+Authority: original specs/v5/biolens-experience-spec-v5.txt and biolens-menu-audit-v5.txt, plus subsequent accepted followthrough receipts. User's classic Studio/Immersive instruction supersedes old AC01 minimal-three-control composition only. AC02-25, original feature visibility, source permissions, exact edits and loading requirements remain. This map is not a blanket acceptance claim.
+
+Checkpoint: root reports original-default Full203 8504 PASS, 0 fail/skip, 116479.3035 ms, frozen43619f35. Full202 8476P/27F remains a failed record; its fixture/import/inventory corrections are not retroactive success. Full-suite success verifies its assertions, not real-device, scientific calibration or human usability.
+
+What changed materially since older remainder maps
+Actual Main P/reference path IS installed: opaque publication, owned header, per-Canvas molecular loan, Dock loan, Automatic reference intake; original other Scene props continue flowing. Cold-header reacquisition, failed same-query retry/coalescing and old metadata-port cleanup have source proofs. Native basic owned-Main, 200bp Dock, actual base picking/Ctrl selection and same Canvas pass both layouts. Native initial100kb plus ten uncached successors now passes both layouts; first contained Bases transition makes zero visible GETs. Whole-genome 125k-history zoom/J sync both layouts was repaired without cap increases. JASPAR actual Main now loads full1019 catalog once and executes real Worker scans. Genotype cells AND linkage-marker controls are shipped; do not list either as absent.
+
+26 surface families: current implementation and finite remaining evidence
+S01 Header/layout/modes: implemented; current checkbox hit/occlusion review next, exhaustive responsive geometry remains separate.
+S02 Search/location: implemented, native locus workload passes; IME/native Mac ownership evidence still needed.
+S03 Workspace/source collection: implemented; complete role/source transition matrix is not inferred from one guest path.
+S04 Reference picker: implemented genuine source validation; changed-large-body/reconnect fallback liveness remains qualified.
+S05 Inspector: exact selected/provenance disclosure repair implemented; audit remaining source-owned raw backing by actual consumer, not DTO promotion.
+S06 Scales/rotation/context/features: implemented; real gesture and quantitative input/frame measurements pending.
+S07 Arrangement/layout: implemented; preserve draft/selection/job parity; device/size matrix not universally verified.
+S08 Scene metadata/graphics/saved-read recovery: implemented, status off-flow and genuine failure/Retry verified; late incarnation and interruption evidence is scoped to its actual cases.
+S09 Exact annotation: implemented; native non-drag/VoiceOver completion remains external.
+S10 Annotation management: real rename-conflict/tombstone-restore native evidence exists; do not duplicate as missing feature.
+S11 Notes/locus/numeric/sketch: implemented; actual keyboard/AT placement matrix remains.
+S12 Lens/Dock/advanced editor: implemented, owned 200bp preview and exact editing routes; arbitrary writer resource-origin coverage remains a finite source task.
+S13 Automatic settings: implemented, real P/JASPAR intake active; legacy derived keys/results/cache-copy accounting remains explicitly qualified.
+S14 Design18: all dedicated control/result/export routes implemented; genotype and linkage conveniences now native verified; numerical/provider validation must remain per mode.
+S15 Prepared proposals/snapshots: implemented; real codon/assembly/new construct/raw export native receipts exist; do not equate all proposal science with these cases.
+S16 Models/training/inverse: implemented, real classifier/training/cancellation receipts exist; accuracy/calibration/device performance not universal.
+S17 Protein/BLAST/AF3: existing routes retained; real external-provider reliability/science claims require their own evidence.
+S18 Research3: structured controls and retained run/export routes implemented; per-project numerical evidence separate.
+S19 Policies/Activity/recovery: real collaborator idle discovery, pause/resume, private HiGHS and running SmolLM2 cancellation already proven; avoid duplicate implementation.
+S20 New/rename: implemented source-guarded commands; permission matrix evidence scoped.
+S21 Import: implemented lossless legacy shape handling; recent null/likelihood/motif guards repaired real crashes.
+S22 Export: recorded/private/raw/recovered complete packet controls implemented; Blob/URL cleanup is not OS download completion.
+S23 Account/share: acknowledged token/role, same-actor continuity and cross-actor privacy implemented; real-device multi-role matrix remains.
+S24 History/replay/bookmarks/compare/restore: implemented; RestoreK6 actual pose/form both layouts exists; not an absent feature.
+S25 Pending/conflict/recovery: implemented explicit states; no universal interruption/liveness claim from happy paths.
+S26 Tutorial/hints: implemented, measured actual155-glyph/Reset and Dock hint repairs; AT/mobile coverage remains.
+
+18 modes: feature routes versus further evidence
+Population-aware CRISPR / guide selection / minimal guide set / multiplex CRISPR: structured constraints and source/run/result/export routes exist; genuine guide orientation/constraint/HiGHS receipts are scoped, not all-population calibration.
+Primer design / multiplex PCR: dedicated forms and result/proposal routes exist; actual constraint/source cases do not validate every thermodynamic dataset.
+Codon optimization / genome assembly: real apply/new construct/raw-export cases exist; preserve unknown inputs and per-run provenance.
+Haplotype assembly: weighted, missing/duplicate/trailing-row and known-objective cases exist; biological generalization remains external.
+Genetic cross planner / knockout selection: dedicated explicit inputs/results exist; no implicit calls; per-case numerical acceptance required.
+Metabolic engineering: genuine HiGHS and real cancellation exist; model/environment correctness remains dataset-specific.
+Sequencing strategy: dedicated depth/cost inputs exist; recommendation validity needs its own modeled assumptions.
+Variant panel: genotype0/1/2/missing edits and linkage selection now shipped; real linkage runs2->3->2 preserve raw/export/ledger. Not deferred.
+Regulatory intervention: explicit non-intervenable/infeasible and nullable-objective truth cases exist; no invented optimization score.
+Motif detection: genuine P/JASPAR and imported Saved shape repairs exist; measured scientific sensitivity/specificity separate.
+Genetic ancestry classifier: actual VCF/artifact/parser/model cases exist; no universal accuracy or ancestry interpretation claim.
+Ancestry estimation: relative likelihood interpretation retained; not an admixture/calibration claim.
+No row is declared science-complete merely because its form mounts. Next audit should enumerate missing consequence/Run/export/Apply assertions per mode, not rebuild 18 already-present forms.
+
+AC02-25 acceptance partition
+02-03: route/layout parity implemented and many native journeys; complete per-control/per-role matrix remains (offline inventory26 families is not blanket runtime proof).
+04,06: focus/scroll ownership implemented with source/mounted/native cases; finish actual current checkbox/footer hit geometry and device matrix.
+05: REAL supported Mac Safari+Chrome trackpad/mouse (natural scroll, momentum, pinch, secondary click) remains external; Windows synthetic events cannot close it.
+07-09: exact draft/transaction/undo/window-scope behavior implemented; interruption and native Option/Command behavior must retain original case-specific evidence.
+10-12: historical diff/consequence/bigGenePred/dense-edge fixes have source/native receipts; do not infer every provider or transcript calibration.
+13: scoped tool preparation exists; enumerate each remaining actual tool action, preserve manual inputs.
+14-15: acknowledged sharing/account privacy implemented; retain role/failed-replacement and same-actor/cross-actor distinctions.
+16-18: functional current DNA independence, source validation, cache, retry, ten-locus and optional failure implementations exist. Quantitative deadlines and full contention traces remain distinct below.
+19: actual idle Activity discovery already proven.
+20-21: keyboard/reduced-motion/menu source/native cases exist; full VoiceOver and all nested focus tasks on actual Mac remain external.
+22-24: genomic/native text selection, search/IME and numeric/structured drafts implemented; complete platform/control matrix not inferred from module tests.
+25: current offline audit explicitly769 frontend files/1171 controls/1052 boundaries/26 families; 1024 offline processing bound is not an application resource-cap change. Per-control runtime acceptance remains separate.
+
+LOAD04/06/07/12/17: concrete next work
+04 bounded/coalesced priority: shipped store/broker/receiver and actual failure cleanup. Preserve original source20-background-job fairness tests; add current actual workload traces only where acceptance is missing. Fixed old metadata ports and pressure behavior are finite scopes, not whole-heap proof.
+06 directional speculation: retain bounded settle/reverse/new-locus/pressure cancellation tests; obtain source/current browser traces for original directional journeys before calling all cache modes accepted.
+07 independent publication: actual DNA/Molecule/Dock/Auto does not wait for unrelated Scene; same Canvas native verified. Remaining actual output/geometry consumer loans should be integrated per origin without retaining whole Scene or hiding features.
+12 exact source/shared store: native cold100kb, ten successors, contained0GET and genuine slice/source validation demonstrated. Multi-subscriber/abort/failed/gap/N cases retain original tests. Changed large full-body replacement and reconnect after compact-derived body without original UTF8 cache are explicitly not solved by identical-byte reuse.
+17 Worker priority: latest-only and genuine P/JASPAR paths installed. Remaining copied key/fullBaseline/result retention and selected/output consumer activation need concrete existing publisher boundaries, not generic DTO certification.
+Quantitative original p95 input<=50ms, warm bases<=150ms, bytes-to-publication<=100ms, frame<=50ms, pick<=150ms and core-navigation long-task bounds need segmented current-source/device evidence. Functional total test durations do not establish those thresholds.
+
+Shortest actionable order
+1 Root/UI: measured current checkbox occlusion fix and original hit/geometry assertions; footer only if reproduced. No visual redesign.
+2 Current loading acceptance: retain native ten-locus receipt, review original directional/shared-subscriber/optional-error/20-background scheduling cases, measure actual remaining quantitative LOAD thresholds under named hardware/workload.
+3 Source implementation: finite actual legacy resume/view writer origin and Automatic derived output/key/cache consumer boundaries. Typed resume and geometrySlots foundations are NOT automatically active: current App still calls legacy useWorkspaceResume; publisher has no geometrySlots:true. Preserve working privacy/camera/Restore behavior; introduce only constructor-owned ports and actual cleanup proof, not all-Scene waits or arbitrary JS whole-heap completion gates.
+4 Per-mode evidence: enumerate one remaining real action/consequence at a time; do not mark already-shipped genotype/linkage/S19/S24 missing.
+5 External acceptance: supported Mac Safari/Chrome, trackpad/mouse, VoiceOver and moderated newcomers+experienced users. Original >=90% unassisted navigation/single-edit success, no false saved belief, no wrong-scope submission, full route parity require sample size/device/failure records. No repository-only substitute.
+
+R01-R07 in original spec are SOURCE REGISTER references (composition, menus, drafts, wheels, keyboard, inline editor, advanced editor), not seven newly invented release gates. Their old immutable links describe the audit baseline. Current evidence must trace changed callsites and accepted functional/loading invariants; no blanket closure from repinning source hashes.
