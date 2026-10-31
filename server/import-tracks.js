@@ -19,7 +19,7 @@ export async function prepareImportedTracks({request,workspace,readContigs,datas
  const expected=await createImportContext({workspaceId:workspace.id,revision:context.revision,assembly:context.assembly,contigs,minimums,format:request.format,name:request.name,text:request.text,reference});
  for(const key of Object.keys(expected))if(context[key]!==expected[key])fail(`Import ${key} changed since preview. Preview this import again.`);
  if(context.revision!==workspace.revision)fail('Workspace changed while validating the import. Preview it again.');
- const parsed=parseImport(request.text,{format:context.format,assembly:context.assembly,allowUnresolved:context.coordinatePolicy==='unresolved',contigs:contigs||undefined,minimums,name:context.name,reference,vcfStorage:vcfStorage??request.vcfStorage,vcfRange:request.vcfRange});
+ const parsed=parseImport(request.text,{format:context.format,assembly:context.assembly,allowUnresolved:context.coordinatePolicy==='unresolved',contigs:contigs||undefined,minimums,name:context.name,reference,vcfStorage});
  if(!parsed.records)fail('Choose an interval format for track import.',400);
  const tracks=partitionImportedRecords(parsed,context,datasetId);
  if(tracks.length>1000)fail('Import contains more than 1000 contigs; split the source file explicitly.',400);

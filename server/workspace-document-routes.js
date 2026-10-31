@@ -70,24 +70,25 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   if(req.headers?.['x-biolens-owned-source']==='tracks-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};
   const w = workspace(req);
   if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed. Preview this import again."):res.status(409).json({ error: "Workspace changed. Preview this import again." });
+  const ownedImport=req.headers?.['x-biolens-owned-source']==='tracks-v1',vcfStorage=ownedImport&&['expanded','compact'].includes(req.body.vcfStorage)?req.body.vcfStorage:undefined;
   const datasetId=crypto.randomUUID();
-  let prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId});
+  let prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId,vcfStorage});
   if(workspace(req)!==w)throw Object.assign(new Error('Workspace changed while validating import.'),{status:409});
   if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed while validating the import. Preview it again."):res.status(409).json({ error: "Workspace changed while validating the import. Preview it again." });
   const id=crypto.randomUUID(),time=Date.now();
   const proposed=()=>{
     const event={id,type:'batch',payload:{actions:prepared.tracks.map(track=>({type:'track',payload:track}))},userId:req.auth.userId,userName:req.auth.user.name,time,revision:w.revision+1};
     event.inverse=inverseAction(w.state,event);
-    const candidate={...w,state:applyAction(w.state,event),events:[...w.events,event],revision:event.revision,updatedAt:time};
+    const candidate={...w,snapshots:[...(w.snapshots||[])],state:applyAction(w.state,event),events:[...w.events,event],revision:event.revision,updatedAt:time};
     return {event,candidate,ack:{workspace:captureWorkspaceAck(candidate,data)}};
   };
   let next=proposed();
-  if(req.headers?.['x-biolens-owned-source']==='tracks-v1'){
+  if(ownedImport){
     const capacity=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.capacity;
     // Exact native ACK and GET constructor costs, not a VCF row heuristic.
     // Retain the original head during decode; unrelated cache pressure remains
     // ordinary client scheduling, not a new server capacity guarantee.
-    const old=workspaceSourceReservation(workspaceJSONShape(JSON.stringify(data(w)))).retained;
+    const old=workspaceSourceReservation(workspaceJSONShape(JSON.stringify(data({...w,snapshots:[...(w.snapshots||[])]})))).retained;
     const fits=value=>Object.entries(value).every(([key,count])=>count+(old[key]||0)<=(capacity[key]??Infinity));
     const admissible=()=>fits(workspaceSourceReservation(workspaceJSONShape(JSON.stringify(next.ack))).reservation)&&fits(workspaceSourceReservation(workspaceJSONShape(JSON.stringify(next.ack.workspace)),{following:true}).reservation);
     let admitted=admissible();
@@ -100,6 +101,7 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   }
   const {event,ack,candidate}=next;
   w.state=candidate.state;w.events.push(event);w.revision=candidate.revision;w.updatedAt=candidate.updatedAt;
+  for(const field of ['snapshots','documentEvents','presentationEvents'])if(Object.hasOwn(candidate,field))w[field]=candidate[field];
   const packet={type:'event',event:structuredClone(event),revision:event.revision};
   await save({ workspaceIds: [w.id] }); broadcast(w.id,packet); res.json(ack);
 });
