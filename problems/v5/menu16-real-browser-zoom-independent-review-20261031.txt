@@ -1,0 +1,41 @@
+MENU16 bounded native completion review, 2026-10-31
+
+Independently parsed BOTH original report cases and embedded JSON attachments:
+D:/BioLens-Verification-Archive/audits/v5-real-menu-zoom-native-20261031-d/report.json
+SHA256 a75528c95e2ffd7aa2b1e4cbcb1cac4ea8535624b9ba8cc8aef1f9bc6060923d.
+Terminal2PASS,0unexpected/skipped/flaky,8889.477ms,1actualworker. Individual
+Studio2560ms/Immersive2809ms are observations, not performance acceptance targets.
+
+Both receipts independently contain:
+- Actual chrome.tabs.getZoom factor2, automatic/per-tab mode; native Control+Equal
+  attempts remained[1,1], so official chrome.tabs.setZoom fallback supplied zoom.
+  DPR2, visualViewport scale1, root/body computed zoom1, CSS711x452 inside physical
+  outer1440x1000. No CSS/deviceMetrics scale substituted for browser zoom.
+- Actual six-menu counts File10/Edit6/View18/Tools6/Annotate9/Help2, so View is
+  genuinely longest in this current no-peer workspace.18actual native Tab stops.
+- First and tail controls inside viewport, native center hit, ancestor-unclipped
+  and focused. First layout action/restore, tail status activation and owned Escape
+  back to summary passed. Progress ends all-menu-checks-passed in both cases.
+- Direct classic menubar selected in both; optional dialog fallback was not used.
+  Original sameCanvas assertions passed, errors/jobs/shared events arrays empty.
+
+Independently VIEWED both actual final PNGs in the report's two test directories
+(ending10789 and4466e), file real-browser-zoom-final.png. They show the enlarged
+classic controls and final closed-menu workspace at200percent. These are final
+screenshots after status close, not open-menu visual proofs; live DOM native-hit/
+clipping/focus assertions above establish the exercised open-menu cells.
+
+Historical evidence retained: combined85311 had2viewerPASS/2menuTIMEOUT at original
+120s; author incorrectly awaited a hidden compact button. SubsequentC1PASS1FAIL
+included a false exact first-item text oracle (current Studio adds a checkmark).
+Root corrected the author to original layout.studio/checked identity. These failures
+are not rewritten as production regressions or retroactively passed.
+
+Closes the located MENU16/AC25 evidence cell for the longest current fixed menu,
+actual Chromium browser zoom200percent, both classic layouts and tested workspace.
+No product change was needed to establish this positive. Does NOT certify menus
+with arbitrary collaborator counts, every popup/device/browser, physical Mac
+shortcuts/trackpad/VoiceOver, human task success, full performance or whole V5.
+Official API authority/isolated zero-permission profile contract remains in
+menu16-real-browser-zoom-author-20261031.txt. Root owns browser execution; this
+review ran only light artifact reads and image inspection, no new runtime jobs.

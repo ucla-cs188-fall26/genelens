@@ -80,7 +80,7 @@ These are source-reviewed author scopes here. Existing terminal root receipts mu
 remain attached before marking any native cell passed; this audit ran none and
 does not infer terminal status from author existence.
 
-ONE CONCRETE REQUIRED CELL NOT CLOSED BY THE ABOVE
+HISTORICAL REQUIRED CELL (NOW CLOSED IN THE BOUNDED CAMPAIGN BELOW)
 MENU16 explicitly requires the longest actual menu at200percent BROWSER zoom.
 For each classic layout, prove its real tail active item is visible and hit-
 operable, scroll does not transfer to scene, Escape closes one owned level and
@@ -114,3 +114,13 @@ WHAT MUST NOT BE DECLARED MISSING OR COMPLETE WITHOUT ADDITIONAL EVIDENCE
 No product patch is justified by the read-only cell gap. Keep AC25 evidence-level
 distinctions and original physical/human/performance acceptance open; no extra
 universal runtime-all-combinations or whole-heap gate is introduced.
+
+2026-10-31 completion addendum: actual v5-real-menu-zoom-native-20261031-d
+2PASS8889.477ms closes the previously located longest-menu200percent cell in
+both classic layouts. Independent report/JSON/image review is recorded in
+menu16-real-browser-zoom-independent-review-20261031.txt. ActualgetZoom2,
+automatic/per-tab, CSS711x452, root/bodyzoom1; View18 vs10/6/6/9/2, first/tail
+native-hit/unclipped/focus/actions/Escape, sameCanvas and0jobs/writes/errors.
+This is actual browser zoom via official tabs API, not physical Mac shortcut
+proof. The old missing-cell paragraph remains historical; no new missing
+product defect follows from it, and no all-popup/all-device completion claim.

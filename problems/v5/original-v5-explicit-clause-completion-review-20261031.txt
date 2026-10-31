@@ -602,3 +602,12 @@ Supersession precision: quoted IMM01-03 and the minimal-resting-composition
 portions of IMM05/IMM11/AUTO02 are historical context, not a demand to remove
 restored classic controls or reinstate three-control/5% chrome. Their independent
 focus, retention, parity, truth and explicit-action rules remain applicable.
+
+2026-10-31 MENU16/AC25 bounded evidence update: the previously identified
+longest-menu real200percent browser-zoom cell now has genuine native2PASS
+(Studio+Immersive), v5-real-menu-zoom-native-20261031-d. Independent review:
+menu16-real-browser-zoom-independent-review-20261031.txt. Actual automatic
+per-tabgetZoom2, first/tail actions/visibility/focus/Escape and sameCanvas
+with0jobs/writes/errors. No product repair was needed. This supplies one real
+browser control-condition cell; it does not replace the still-explicit physical
+Mac/Safari/VoiceOver, designated-device performance or moderated-user gates.
