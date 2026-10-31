@@ -63,13 +63,13 @@ const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A
 function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,navigationPlanOwner,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceReadAccess=undefined,referenceReadScope=null,referenceDependency=null,ownedReferenceInput=null}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,navigationPlanOwner,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceReadAccess=undefined,referenceReadScope=null,referenceDependency=null,ownedReferenceInput=null,ownedCatalogConsumer=null}) {
   // Actual App supplies verified actor/auth/load/history identity. Owner fallback
   // keeps legacy isolated callers compatible; workspace strings are not actors.
   const workerOwner=taskOwner??owner;
   const referenceReader=referenceAccess===undefined?acquireReference:referenceAccess?.acquire;
   const referenceAuthority=referenceDependency??referenceAccess;
-  const sourceIsCurrent=predicate=>{try{return predicate==null||predicate()===true;}catch{return false;}};
+  const sourceIsCurrent=predicate=>{try{return (!ownedCatalogConsumer||ownedCatalogConsumer.isCurrent())&&(predicate==null||predicate()===true);}catch{return false;}};
   const remoteIsCurrent=()=>{try{return sourceIsCurrent(isSourceCurrent)&&(referenceAccess===undefined||!!referenceAccess&&referenceAccess.source?.assembly===state.genome&&referenceAccess.chrom===state.chrom&&referenceAccess.isCurrent()===true);}catch{return false;}};
   const paired=referenceReadAccess!==undefined&&referenceReadScope?.qualified===true;
   const physicalAccess=paired?referenceReadAccess:referenceAccess;
@@ -242,12 +242,13 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     });
     queueRef.current=queue;
     return()=>{queue.dispose();let retired=worker;worker=null;dispatched=null;if(queueRef.current===queue)queueRef.current=null;retired?.terminate();retired=null;};
-  },[workerOwner,isSourceCurrent,ownedReferenceInput]);
+  },[workerOwner,isSourceCurrent,ownedReferenceInput,ownedCatalogConsumer]);
   // This exact source slot spans Worker incarnations while the P input remains
   // selected. A temporary source guard failure may terminate/retry a Worker;
   // it must not consume and then revive an already-released physical slot.
   // Declared AFTER transport setup so actual cleanup terminates before ACK.
   useEffect(()=>{const held=ownedReferenceInput?.claim('worker');return()=>held?.release();},[ownedReferenceInput]);
+  useEffect(()=>{const held=ownedCatalogConsumer?.claim('worker');return()=>held?.release();},[ownedCatalogConsumer]);
   useEffect(()=>{
     const queue=queueRef.current;queue?.invalidate();
     refreshNonce.current=nonce;
@@ -282,7 +283,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   return {navigationLayers,status:analysisStatus,result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,onNavigationLayers,reference,referenceInput,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio',guideDraftOwner,isGuideDraftCurrent}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,onNavigationLayers,reference,referenceInput,jasparInput,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio',guideDraftOwner,isGuideDraftCurrent}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -332,7 +333,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
   const compactVariantRequest=useCompactVariantRequest(rawImportedTracks,workingState.overlays||{},state,variantSample,owner);
   const variantRequest=useMemo(()=>compactVariantRequest||prepareVariantRequest(state,importedVariants.records,variantSample),[compactVariantRequest,importedVariants.records,variantSample,state.genome,state.chrom,state.start,state.reference.length]);
   const collectionId=settings.motifBankQuarantined?settings.collection:settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
-  const jasparController=useJasparCollectionController({enabled:collectionId===JASPAR_LIBRARY.id,scope:JSON.stringify([owner,layout,collectionId])});
+  const jasparController=useJasparCollectionController({enabled:collectionId===JASPAR_LIBRARY.id,scope:JSON.stringify([owner,layout,collectionId]),jasparInput});
   usePublishProfileSettingsCatalog(jasparController);
   const catalog=jasparController.library;
   const presentation=useMemo(()=>({
@@ -351,7 +352,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
   const dependencyOwner=referenceReadAccess===undefined?referenceAccess??source.referenceAuthority:referenceReadAccess;
   const priorityCandidate=useMemo(()=>selectTranscriptPrioritySource(readCatalog.sources(),{workspaceId:owner,preferredTranscript,selectedModel,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,owner,preferredTranscript,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const referenceDependency=useTranscriptToolDependency({referenceOwner:dependencyOwner,remoteCurrent:dependencyOwner?.isCurrent??source.isCurrent,workspaceId:owner,actorId,preferredReceipt,selectionIntent,selected,candidate:priorityCandidate});
-  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,navigationPlanOwner,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceReadAccess,referenceReadScope,referenceDependency,ownedReferenceInput:ownedReference.input});
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,navigationPlanOwner,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceReadAccess,referenceReadScope,referenceDependency,ownedReferenceInput:ownedReference.input,ownedCatalogConsumer:jasparController.ownedCatalogConsumer});
   useLayoutEffect(()=>{const release=onNavigationLayers?.(analysis.navigationLayers);return typeof release==='function'?release:undefined;},[analysis.navigationLayers,onNavigationLayers]);
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});

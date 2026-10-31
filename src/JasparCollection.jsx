@@ -1,3 +1,4 @@
+import {useOwnedJasparCollection} from './use-owned-jaspar-collection.js';
 import React,{useEffect,useState,useMemo,useRef,useLayoutEffect,useCallback} from 'react';
 import {usePublishProfileSettingsCatalog} from './use-publish-profile-settings-catalog.js';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
@@ -6,23 +7,25 @@ import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {useResultPresentation,useAutomaticDetail} from './automatic-result-presentation-context.js';
 import {SettingsControl,SettingsUnavailableTargets,useSettingsDisclosure,useSettingsDestinationContext} from './settings-destination-context.js';
 
-export function useJasparCollectionController({enabled=true,scope=''}){
+export function useJasparCollectionController({enabled=true,scope='',jasparInput}){
+  const owned=useOwnedJasparCollection(jasparInput,enabled,scope);
   const [snapshot,setSnapshot]=useState(null),[epoch,setEpoch]=useState(0),owner=useMemo(()=>({}),[enabled,scope]),committed=useRef(null),flight=useRef(null);
   useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   useEffect(()=>{
-    if(!enabled)return;
+    if(!enabled||jasparInput!==undefined)return;
     const token={owner,status:'pending'};flight.current=token;
     const current=()=>committed.current===owner&&flight.current===token&&token.status==='pending';
     setSnapshot({owner,status:'pending',library:null,error:''});
     loadJasparVertebrates().then(library=>{if(current()){token.status='ready';setSnapshot({owner,status:'ready',library,error:''});}}).catch(error=>{if(current()){token.status='failed';setSnapshot({owner,status:'failed',library:null,error:typeof error?.message==='string'?error.message.slice(0,2000):'Pinned collection unavailable.'});}});
     return()=>{token.status='retired';if(flight.current===token)flight.current=null;};
-  },[owner,epoch]);
+  },[owner,epoch,jasparInput!==undefined]);
   const retry=useCallback(()=>{
     const token=flight.current;if(!enabled||committed.current!==owner||token?.owner!==owner||token.status!=='failed')return;
     token.status='retired';setSnapshot({owner,status:'pending',library:null,error:''});setEpoch(value=>value+1);
   },[enabled,owner]);
   const current=enabled&&snapshot?.owner===owner?snapshot:null;
-  return useMemo(()=>({status:!enabled?'disabled':current?.status||'pending',library:current?.library||null,error:current?.error||'',retry}),[enabled,current,retry]);
+  const legacy=useMemo(()=>({status:!enabled?'disabled':current?.status||'pending',library:current?.library||null,error:current?.error||'',retry}),[enabled,current,retry]);
+  return jasparInput===undefined?legacy:owned;
 }
 function JasparCollection({value,onChange,sequenceLength,controller,presentation}){
   const owned=useResultPresentation(),providedController=controller||owned?.jasparController;

@@ -6,5 +6,7 @@ import {verifiedJasparCatalog} from '../shared/jaspar-library.js';
  * whether its ordinary settings rows are currently drawn. No load or retry. */
 export function usePublishProfileSettingsCatalog(controller,enabled=true){
  const channel=useContext(ProfileSettingsCatalogContext);
- useEffect(()=>enabled?channel?.claim({status:controller.status,library:controller.library,rowTargetsReady:controller.status==='ready'&&!!verifiedJasparCatalog(controller.library)}):undefined,[channel,enabled,controller.status,controller.library]);
+ useEffect(()=>{const current=!controller.ownedCatalogConsumer||controller.ownedCatalogConsumer.isCurrent(),library=current?controller.library:null;return enabled?channel?.claim({status:current?controller.status:'pending',library,rowTargetsReady:current&&controller.status==='ready'&&!!verifiedJasparCatalog(library)}):undefined;},[channel,enabled,controller.status,controller.library,controller.ownedCatalogConsumer]);
+ // Declared after the actual channel effect: context aliases clear first.
+ useEffect(()=>{const held=controller.ownedCatalogConsumer?.claim('profile');return()=>held?.release();},[controller.ownedCatalogConsumer]);
 }

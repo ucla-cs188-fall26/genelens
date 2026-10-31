@@ -107,12 +107,12 @@ export async function prepareOwnedAutomaticJasparConsumer(cacheValue,{family,sco
   backing=cache.borrow();signals.push(cache.signal);cache.signal.addEventListener('abort',stop,{once:true});if(cache.signal.aborted)stop();
   await claim.waitForAdmission();if(controller.signal.aborted||!claim.isCurrent())throw abort();
   actor=readOwnedNavigationActorPurpose(scope,workspaceId);if(!actor)throw abort();signals.push(actor.retirementSignal);actor.retirementSignal.addEventListener('abort',stop,{once:true});
-  const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:128});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,controller.signal);if(!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
-  record={scope,counts:cache.counts,current,delivery:{get library(){return backing?.library;}},references:3,claimed:{app:false,worker:false},released:{owner:false,app:false,worker:false}};
+  const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:160});ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(ticket.ready,controller.signal);if(!current())throw abort();pin=ticket.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
+  record={scope,counts:cache.counts,current,delivery:{get library(){return backing?.library;}},references:4,claimed:{app:false,worker:false,profile:false},released:{owner:false,app:false,worker:false,profile:false}};
   const release=kind=>{if(record.released[kind])return;record.released[kind]=true;if(--record.references)return;record.scope=null;record.delivery=null;drop();};
   const value=freeze({});catalogs.set(value,record);constructing=false;claim.complete();transferred=true;
   return freeze({value,origin:'SCOPED-PINNED-JASPAR-CONSUMER',sourceQualified:false,counts:record.counts,retirementSignal:controller.signal,isCurrent:current,get library(){return current()?backing.library:null;},
-   claim(kind){if(!['app','worker'].includes(kind)||record.claimed[kind]||record.released[kind])return null;record.claimed[kind]=true;let live=true;return freeze({release(){if(!live)return;live=false;release(kind);}});},completePublication(){release('owner');},abandon(){stop();release('owner');for(const kind of ['app','worker'])if(!record.claimed[kind])release(kind);}});
+   claim(kind){if(!['app','worker','profile'].includes(kind)||record.claimed[kind]||record.released[kind])return null;record.claimed[kind]=true;let live=true;return freeze({release(){if(!live)return;live=false;release(kind);}});},completePublication(){release('owner');},abandon(){stop();release('owner');for(const kind of ['app','worker','profile'])if(!record.claimed[kind])release(kind);}});
  }finally{cacheValue=null;family=null;familySignal=null;workspaceId=null;signal=null;if(!transferred){stop();if(record){record.scope=null;record.delivery=null;}drop();claim.cancel();claim.release();}finish(ticket);ticket=null;claim=null;}
 }
 

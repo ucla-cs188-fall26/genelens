@@ -1,0 +1,24 @@
+Actual JASPAR controller / App / Worker / profile-publication handoff
+Prerequisites in order: 780ac2c3 (primary df2829f7), dc0a204c, ba6229eb.
+
+No Main/App/Scene file changed. Optional jasparInput is always present from the eventual Main first render, including port:null/family:null; omission preserves original loader. Original parser, profile selector, calibration, settings and scientific builders are unchanged. No default legacy swap.
+
+Main API:
+ useOwnedAutomaticInputFamily({scope,workspaceId,owner:recordedAppOwner}) creates a DEDICATED JASPAR family (not P family / scientific generation / layout).
+ useOwnedAutomaticJasparAppPort({governor:runtimeResources.governor,family,scope,workspaceId}) returns {port,error}; the port survives scoped-family/workspace changes while the actual App governor is unchanged. Release is actual App/governor teardown.
+ AutomaticAnalysis receives jasparInput:{port,family,scope,workspaceId,owner:recordedAppOwner}.
+
+The original useJasparCollectionController has an optional genuine source path. It waits for the private App port, claims the prepaid App slot before publishing raw profiles, and retains one scoped consumer across layout and collection disable/enable. Fresh actor/workspace/family creates a new scoped consumer; the public parsed backing is shared once, old tokens remain retired. Typed Retry uses exact committed UI generation plus synchronous single-use status, preserving original disabled/scope ABA semantics without restarting biological work for layout.
+
+Actual exported useAutomaticAnalysis claims the scoped catalog Worker role. It keeps that role across same-source Worker incarnations and terminates/clears original transport aliases before ACK. Existing public structured-cloned input/result is not destructively mutated. The original profile-settings context has a distinct prepaid publication role; its original raw context alias clears before role ACK, including App teardown before passive child cleanup. The scoped envelope is now160 aliases (128 prior +32 named profile-publication controls); no body re-billing or policy/cap change. Original pinned source and source port retain their128-alias envelope.
+
+Controlled source/React evidence (not browser/native Worker/GPU):
+ - Worker physical counterfactual: omit exact Worker-role effect, actual raw input still retained after caller App/cache cleanup but parsed body charge gone: RED0P1F1795.6029ms, audit v5-jaspar-worker-role-red-20261031-b.log.
+ - Profile physical counterfactual: omit publication-role effect, actual original context cleanup sees its library after charge gone: RED0P1F2274.6383ms, audit v5-jaspar-profile-role-red-20261031-b.log.
+ - Retry counterfactual: omit exact committed UI-owner check, stale disabled/scope retry changes failed to pending: RED0P1F907.7747ms, audit v5-jaspar-retry-owner-red-20261031-a.log. Exact source restored afterward.
+ - Coherent restored26-case cohort PASS3134.0793ms: new mounted/controller/Worker/port, source cache/port, original6 JASPAR, original10 P/Worker hooks, junction.
+ - After typed Retry/error parity refinement: all11 actual controller/profile/Worker/App-port + original recovery + junction PASS4435.4449ms. Counterfactual afterward restored exact same source bytes.
+
+Extracted transcript-tool-component-junction fixture adds the actual optional default jasparController={ownedCatalogConsumer:null}; preserve primary's existing ownedReference={input:null} binding on merge. No scientific assertions weakened. Default legacy UI tests remain unchanged.
+
+Remaining scope: actual Main callsite is not installed by this donor; root/peer own that integration and native proof. Original settings/catalog selected-array/collection shallow copies, key strings, fullBaseline/dispatched keys, Worker clone/scanner/cache buffers, imported profiles and other input origins remain separate allocation debts. React/Promise/ledger bootstrap and arbitrary alternate/external alias/whole-heap/GC closure are not certified by these roles. Actual source role tests clear their owned aliases and fixture final teardown still enforces exact zero after independently live fixture publisher/Native purposes ACK.
