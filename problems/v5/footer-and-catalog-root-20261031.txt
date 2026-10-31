@@ -1,0 +1,40 @@
+Current footer and actual catalog-worker root verification
+
+Recovery footer A:1PASS1FAIL14031.362ms. Studio original44px button inside viewport;
+Immersive button extended to1015.5 in1000px viewport, all20label glyphs clipped.
+Source355e0005 shares the EXISTING Studio recovery-badge placement with Immersive,
+without resizing footer or changing command permission. Normal build36.72s.
+Matching B2PASS16132.561ms: both20glyph0clip/full44pxrect/nativeHittrue. Root parsed
+both receipts and personally viewed BOTH original A and corrected B screenshots.
+Archives audits/v5-recovery-footer-native-20261031-{a,b}.
+
+Actual JASPAR default metadata originally caused2 Workers instead of1 (genuine
+mounted RED1967ms). Source44e2a5bc/49173fe2 passes catalog ownership to Worker only
+for real parsed input or an already-held physical borrow. Existing private flags
+describe cleanup ownership, never read permission; release cannot be revived.
+Pure current-field-only conditional separately failed collection-away/back;
+actual source preserves existing Worker interval across those choices. Root six
+actual files17PASS3831.4143ms include default Main, private borrow negatives,
+original primer/transcript junctions and real same-key handoff. Build39.78s.
+Combined C36,655.522ms has TWO JASPAR PASSES and TWO independent Pause failures.
+Both JASPAR layouts: default dispatch1, parsed catalog1019/selected5, inflation1,
+Worker2 only after genuine parsed borrow, no replacement on restriction/return,
+current300evaluated0skipped output, same Canvas, no jobs/errors. Independent
+review records actual JSON/PNG; no claim this fixes all-paused navigation timing.
+Archive audits/v5-jaspar-borrow-pause-native-20261031-c.
+
+Pause C: both12label glyphs clipped at1001.703; original31.59375px control extends
+to1009.297, despite native center hit. Source9631815f resets inherited top margin
+and bottom-aligns ONLY direct main-footer save-state, leaving status-modal clone
+and original button size/handlers intact. Build38.13s. Matching D2PASS16254.455ms:
+both12glyph0clip/fullrect top968.40625bottom1000/nativeHittrue, aria-disabled absent
+and enabled. All original three deliberate HiGHS2->3->2/raw/export/ledger/working
+DNA/Canvas and canonical invariance gates retained. Root parsed both D receipts;
+independent UI reviewer personally viewed both D PNGs. Root images pending.
+Archive audits/v5-pause-footer-native-20261031-d. No Pause invocation or blanket
+all-footer/all-overlay/device/AT proof is inferred from this placement gate.
+
+All8504 default unit cases passed in full203 before these later functional
+catalog and footer changes; a fresh combined full run is next. Quantitative
+navigation A separately FAILS Immersive input56>50; CPU/timeline diagnostic runs
+do not erase that result or establish a causal speedup. Full V5 remains ACTIVE.
