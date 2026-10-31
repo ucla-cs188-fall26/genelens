@@ -1,3 +1,4 @@
+import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -7,6 +8,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
  const user={id:'SIMULATED-model-task-'+layout,name:'SIMULATED Models owner',guest:false};
  const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-models',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),event={id:'SIMULATED-existing-view',type:'view',payload:{panX:1},revision:1,userId:user.id,time:1700000000000};
  const work={id:'SIMULATED-model-task-'+layout,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state:applyAction(initial,event),initial:structuredClone(initial),revision:1,events:[event]},original=structuredClone(work);
+ let modelsEntryEnabled=false,modelsEntry=null;
  const models=['A','B'].map((suffix,index)=>({id:'SIMULATED-recorded-model-'+suffix,status:'complete',createdAt:1,completedAt:2,baseModel:'SIMULATED recorded base',metrics:{steps:20,pairs:2,validationPairs:0,baseModelRevision:'SIMULATED-base-'+suffix},manifest:{modelVersion:'SIMULATED recorded training method',inputHash:String(index+1).repeat(64),inputs:{pairs:[{function:'SIMULATED one',dna:'ACGT'},{function:'SIMULATED two',dna:'TGCA'}],validationPairs:[]}}}));
  const reads=[],writes=[],unknown=[],errors=[];let overflow=false,historySelection=null;
  const keep=(rows,value)=>{if(rows.length>=96)overflow=true;else rows.push(value);};
@@ -19,6 +21,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
  page.on('request',request=>{if(request.method()!=='POST')return;const body=request.postData()||'';if(Buffer.byteLength(body)>8192)overflow=true;keep(writes,{path:new URL(request.url()).pathname,bytes:Buffer.byteLength(body)});});
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
+  if(modelsEntryEnabled&&request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`){
+   const body=request.postDataJSON();
+   expect(modelsEntry).toBe(null);expect(body.revision).toBe(work.revision);expect(body.type).toBe('view');expect(body.payload).toEqual({panel:'training'});expect(typeof body.id).toBe('string');
+   modelsEntry={...body,revision:work.revision+1,userId:user.id,time:1700000002000};work.state=applyAction(work.state,modelsEntry);work.events.push(modelsEntry);work.revision=modelsEntry.revision;
+   return fulfillPublishedWorkspaceFixture(route,{workspace:work,event:modelsEntry},'actionAck');
+  }
+
   if(request.method()!=='GET'){
    let body;try{body=request.postDataJSON();}catch{}
    if(request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`&&writes.length===1&&body?.revision===1&&body.type==='view'&&typeof body.id==='string'&&JSON.stringify(body.payload)===JSON.stringify({panel:'history'})){
@@ -63,5 +72,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
   await command('Train model');await expect(config).toHaveValue(raw);
   expect(writes).toHaveLength(1);expect(writes[0].path).toBe(`/api/workspaces/${work.id}/events`);expect(historySelection).not.toBe(null);
   expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);expect(work.state).toEqual(applyAction(original.state,historySelection));expect(work.events).toEqual([...original.events,historySelection]);expect(work.state.sequence).toBe(original.state.sequence);expect(work.state.reference).toBe(original.state.reference);
+
+  // LAST: preserve every original no-computation/draft/export gate above, then
+  // exercise the actual visible and accessible primary family entry.
+  const entryBaseline=structuredClone(work);modelsEntryEnabled=true;
+  const modelsEntryButton=page.getByRole('navigation',{name:'Workspace modes',exact:true}).getByRole('button',{name:'Models',exact:true});
+  await expect(modelsEntryButton).toBeVisible();await expect(modelsEntryButton).toHaveText('Models');await modelsEntryButton.click();
+  await expect.poll(()=>modelsEntry?.revision).toBe(entryBaseline.revision+1);
+  await expect(page.locator('.tool-drawer > section.optimization').getByRole('heading',{name:'Models',exact:true})).toBeVisible();
+  expect(work.state).toEqual(applyAction(entryBaseline.state,modelsEntry));expect(work.events).toEqual([...entryBaseline.events,modelsEntry]);expect(work.state.sequence).toBe(entryBaseline.state.sequence);
+  await testInfo.attach('actual-primary-models-entry',{body:JSON.stringify({event:modelsEntry,revision:work.revision}),contentType:'application/json'});
  }finally{await testInfo.attach('bounded-model-task-diagnostics',{body:JSON.stringify({reads,writes,unknown,errors,overflow}),contentType:'application/json'});}
 });
