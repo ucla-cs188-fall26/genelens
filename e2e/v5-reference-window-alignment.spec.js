@@ -24,7 +24,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: nonuniform reference
  const viewed=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'view',payload:{center:1060,span:120,sceneLevel:'sequence',dockOpen:true,geneView:false,camera:null,reducedMotion:true}}});expect(viewed.ok(),await viewed.text()).toBe(true);
  const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBe(true);return response.json();};
  const baseline=await read(),requests=[],errors=[],unintended=[],nativeReads=[];
- page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&/\/api\/.*(?:optimize|research|train|generate|alphafold|similarity)/.test(new URL(request.url()).pathname))unintended.push(request.url());});
+ page.on('pageerror',error=>{errors.push(error.message);console.error('Alignment browser pageerror:',error.message);});page.on('request',request=>{if(request.method()==='POST'&&/\/api\/.*(?:optimize|research|train|generate|alphafold|similarity)/.test(new URL(request.url()).pathname))unintended.push(request.url());});
  page.on('response',response=>{if(new URL(response.url()).pathname===`/api/workspaces/${work.id}`&&response.request().method()==='GET')nativeReads.push(response.headers()[WORKSPACE_SHAPE_HEADER.toLowerCase()]);});
  await page.route('**/api/organisms',route=>route.fulfill({json:[{id:'hg38',name:'SIMULATED external reference'}]}));
  await page.route('**/api/genome/hg38/**',route=>{

@@ -1,0 +1,23 @@
+Root JASPAR Main integration checkpoint
+
+Primary source donors dc0a204c, ba6229eb, 86432400, 84ca6d7c and native author
+05e48e60 integrated through54ec6910. The extracted legacy transcript fragment
+keeps BOTH explicit ownedReference null input and jasparController null consumer.
+Actual App diff fromd5cdb851 is one import, three scoped intake declarations and
+one added AutomaticAnalysis prop; original GenomeScene JSX is untouched.
+
+Root seven actual files13PASS4561.9507ms: public cache, lazy port, original
+controller/profile publication, App port hook, exported Worker, actual Main
+source junction and original transcript component junction. Normal production
+build PASS40.61s; original chunk-size warning remains.
+
+Independent review subsequently found disabled nested JasparCollection can claim
+the profile publication role before its enabled parent. Correction and a real
+disabled-child/parent-enabled regression are pending. This checkpoint does NOT
+claim final native JASPAR acceptance or whole V5 completion.
+
+Root personally viewed both native I focused Dock screenshots. Keyboard help is
+above the Dock with all text and Reset visible in both classic layouts; the
+selected card remains accessible. The all-C fixture cannot prove coordinate/base
+alignment. Separate absolute-coordinate ACGT native authorb8ba7d1d is integrated
+and baseline execution is pending. No rendering math changed on that inference.
