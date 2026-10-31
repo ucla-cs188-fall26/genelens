@@ -1,3 +1,4 @@
+import {measureRecoveryFooterButton} from './helpers/recovery-footer-readability.js';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {inputHash} from '../shared/analysis-run.js';
@@ -39,5 +40,11 @@ for(const layout of ['studio','immersive'])test(layout+': explicit linkage choic
   await cost.fill('-');await panel.getByRole('button',{name:'Remove selected linkage conflict',exact:true}).click();input.linkageConflicts=[];await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(input);await expect(cost).toHaveValue('-');expect(submissions).toHaveLength(2);await cost.press('Escape');await run(2,['rs1','rs2'],'removed-conflict-optimum');
   const final=await read();for(const key of ['sequence','reference','sequenceRevision','annotations','tracks'])expect(final.state[key]).toEqual(work.state[key]);expect(final.events.filter(e=>['edit','annotation','research'].includes(e.type))).toEqual([]);expect(final.events.filter(e=>e.type==='analysis')).toHaveLength(3);expect(submissions).toHaveLength(3);expect(new Set(receipts.map(r=>r.job)).size).toBe(3);expect(errors).toEqual([]);expect(await canvas.evaluate((n,old)=>n===old&&n.isConnected,originalCanvas)).toBe(true);
   await testInfo.attach('actual-linkage-consequences',{body:JSON.stringify({layout,declaredSynthetic:true,receipts,solverJobs:submissions.length,sameCanvas:true,errors,scope:'Three deliberate Run actions, exactly one real job/owned ledger each. Live-result exports after unsubmitted draft, not Saved navigation or biological linkage inference.'}),contentType:'application/json'});
+
+  // LAST presentation-only footer gate, after all original three-run/source/export gates.
+  const beforeFooter=await read(),recovery=page.locator('.studio-statusbar').getByRole('button',{name:'Retained recovery data',exact:true});await expect(recovery).toBeVisible();
+  const footerPaint=await measureRecoveryFooterButton(recovery);await testInfo.attach('retained-recovery-footer',{body:JSON.stringify({layout,...footerPaint}),contentType:'application/json'});await testInfo.attach('retained-recovery-footer',{body:await page.screenshot({path:testInfo.outputPath('retained-recovery-footer.png')}),contentType:'image/png'});
+  const afterFooter=await read();expect(afterFooter.state).toEqual(beforeFooter.state);expect(afterFooter.events).toEqual(beforeFooter.events);expect(afterFooter.revision).toBe(beforeFooter.revision);expect(submissions).toHaveLength(3);expect(errors).toEqual([]);expect(await canvas.evaluate((n,old)=>n===old&&n.isConnected,originalCanvas)).toBe(true);
+  expect(footerPaint.capped).toBe(false);expect(footerPaint.glyphCount).toBe(Array.from(footerPaint.text).filter(c=>c.trim()).length);expect(footerPaint.clipped,'Original retained recovery label must remain inside the viewport').toEqual([]);expect(footerPaint.fullRectInsideViewport).toBe(true);expect(footerPaint.enabled).toBe(true);expect(footerPaint.nativeHit).toBe(true);
  }finally{await originalCanvas.dispose();}
 });

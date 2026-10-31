@@ -1,0 +1,8 @@
+// Read-only original recovery button layout; never invokes or hides recovery.
+export async function measureRecoveryFooterButton(button){return button.evaluate(node=>{
+ const r=node.getBoundingClientRect(),rect={left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},viewport={width:innerWidth,height:innerHeight},glyphs=[],clipped=[];let capped=false;
+ const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let text;
+ while(text=walker.nextNode()){let offset=0;for(const char of text.textContent){if(char.trim()){const range=document.createRange();range.setStart(text,offset);range.setEnd(text,offset+char.length);for(const g of range.getClientRects()){if(g.width<=0||g.height<=0)continue;if(glyphs.length>=128){capped=true;break;}const value={char,left:g.left,top:g.top,right:g.right,bottom:g.bottom};glyphs.push(value);if(g.left<0||g.top<0||g.right>innerWidth||g.bottom>innerHeight)clipped.push(value);}}offset+=char.length;if(capped)break;}if(capped)break;}
+ const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,top=document.elementFromPoint(x,y),footer=node.closest('.studio-statusbar'),f=footer?.getBoundingClientRect(),s=getComputedStyle(node);
+ return {text:node.textContent,rect,viewport,glyphCount:glyphs.length,clipped,capped,fullRectInsideViewport:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,nativeHit:!!top&&(top===node||node.contains(top)),enabled:!node.disabled,position:s.position,minHeight:s.minHeight,footer:f?{left:f.left,top:f.top,right:f.right,bottom:f.bottom,height:f.height}:null,scope:'Original retained recovery control in classic footer; viewport clipping and native center hit only, not whole-overlay/AT certificate.'};
+ });}
