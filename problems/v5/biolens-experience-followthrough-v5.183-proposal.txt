@@ -1,0 +1,16 @@
+V5.183 - Keep the original Automatic motif checkbox reachable during scrolling
+
+Evidence-based additive original menu/control usability repair. Preserve classic Studio/Immersive, all26 families/all18 Design modes and applicable AC02-25/source/role/resource/device/AT/human gates. No motif setting, scientific input, Worker, currentness guard, checkbox behavior or new panel is proposed. V5.182 remains a bounded horizontal-provenance repair; its three named control checks did not include the motif checkbox.
+
+Actual new counterexample
+A further LAST readonly phase measures the ORIGINAL Automatic motifs label and native checkbox in the same actual after-threshold-focus scroll state, AFTER every previous real JASPAR/default-five/Clear/Restore/scanner/source and horizontal-text/native-control assertion. No scroll/focus/style mutation is added by this diagnostic. JSON and PNG precede its assertions, while exact canonical state/events/revision, zero scientific server submissions and pageerrors remain checked.
+Independently parsed audits/v5-automatic-checkbox-native-20261031-a/report.json and personally viewed automatic-motif-toggle-readability.png. Actual Studio RED0PASS1FAIL12330.556ms: all15 nonwhite label glyphs measured, one A glyph is obscured by BUTTON.window-resize.window-resize-left. The original checkbox remains enabled and checked, but nativeHit=false and nativeTop is that actual resize button. Checkbox rect1039.5,185.6875..1052.5,198.6875 (13x13); sticky resize rect1021,187..1065,231 (44x44). This is native control obstruction, not a scientific model failure or inferred screenshot-only defect.
+
+Bounded candidate
+Root donor1a161d48 adds only .studio-app .automation-panel > .window-resize { position:relative }. The existing resize handle stays in its original normal-flow location and remains available by scrolling to it or keyboard focus; it no longer stays painted over later scrolled controls. Original pointer/keyboard/size-entry resizing, labels,44px target, source/camera/Canvas, panel dimensions, all text and scroll behavior remain. No z-index fight, hidden checkbox, changed checked value, alternate model or automatic scan. Matching build58551/nativeB pending at this checkpoint.
+
+Remaining acceptance
+Matching BOTH layouts must retain every original scientific and V5.182 text/control gate, then all15 original motif label glyphs readable and actual enabled checked native checkbox hittable in the after-focus state, with canonical/source invariants. This establishes this precise control state, not all content/scroll positions/narrow drawers/AT/device/human tasks. Existing resize functionality and original focus routes must remain available; no full-panel usability certificate follows from this one control proof.
+
+Integration metadata qualification
+Full203 independently reviewed8504PASS116479.3035ms remains a unit integration checkpoint, not wholeV5 acceptance. Its acceptanceEligible=false metadata is intentional in the original unit launcher (root clarification), not an additional product failure or reason to alter the harness/rerun. Historical full20227failures remain retained; all original families/modes and remaining acceptance gates stay ACTIVE.
