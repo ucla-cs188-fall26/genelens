@@ -102,3 +102,11 @@ test('actual memoized lucide leaf preserves dynamic SVG props forwarded refs and
  await f.renderIcon({...props,size:20,color:'blue',strokeWidth:3,'aria-label':'second',onClick:()=>calls.push('second')},firstRef);assert.equal(f.iconRenders.FilePlus,count+1);assert.equal(current,node);assert.equal(node.width,20);assert.equal(node.stroke,'blue');assert.equal(node.strokeWidth,3);assert.equal(node.__r3f.props['aria-label'],'second');node.__r3f.handlers.onClick({});assert.deepEqual(calls,['second']);
  const changed={size:20,color:'blue',strokeWidth:3,'aria-label':'second',onClick:node.__r3f.handlers.onClick};await f.renderIcon(changed,nextRef);assert.equal(current,null);assert.equal(next,node,'ref replacement forwards to the same actual SVG host');
  },{actualIcons:true}));
+
+test('actual Tools Models entry uses current App family name and keeps its original training destination',()=>fixture(async f=>{
+ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']});let model;
+ function visit(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'&&node.id?.name==='nav'&&node.init?.type==='ArrayExpression')model=node.init.elements.find(row=>row.elements[0]?.value==='training');for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}
+ visit(ast);assert.ok(model);const label=model.elements[2].value;await f.render({nav:[['training',()=>null,label]]});const button=f.button('models.open');assert.ok(button);
+ function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node==='string'||typeof node==='number')return String(node);if(Array.isArray(node))return node.map(text).join('');return text(node.children??node.props?.children);}
+ assert.equal(text(button),'Models');await f.click(button);assert.deepEqual(f.calls.at(-1),{prop:'onActivatePanel',args:['training']});
+}));

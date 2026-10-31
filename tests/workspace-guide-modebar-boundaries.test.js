@@ -71,3 +71,11 @@ test('App retains guide mount/focus policy and placement under existing context/
   assert.ok(source.lastIndexOf('</header>',modebar)<modebar&&modebar<source.indexOf('<div className="app-body">',modebar));
   assert.ok(source.indexOf('<StudioContextMenu ')<tutorial&&tutorial<source.indexOf("{modal === 'commands'"));
 });
+
+test('actual App Models family has the same visible and accessible modebar name and retains internal training activation',async()=>{
+ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),{parse}=require('@babel/parser');let entries;
+ function visit(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'&&node.id?.name==='nav'&&node.init?.type==='ArrayExpression')entries=node.init.elements.map(row=>row.elements.map(value=>value.type==='StringLiteral'?value.value:value.name));for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}
+ visit(parse(source,{sourceType:'module',plugins:['jsx']}));assert.ok(entries);const training=entries.find(row=>row[0]==='training');assert.equal(training[2],'Models');
+ const calls=[],tree=Modebar({nav:[[training[0],'test-models-icon',training[2]]],shownPanel:'training',projectName:'P',onActivatePanel:id=>calls.push(id)}),button=tree.props.children.find(node=>node?.type==='nav').props.children[0];
+ assert.equal(button.props['aria-label'],'Models');assert.equal(button.props.children[1].props.children,'Models');assert.equal(button.props.className,'active');button.props.onClick();assert.deepEqual(calls,['training']);
+});

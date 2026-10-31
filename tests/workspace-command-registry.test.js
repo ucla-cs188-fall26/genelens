@@ -45,3 +45,8 @@ test('inspection remains available in replay and no handler is invoked by search
  assert.equal(dispatchWorkspaceCommand('history.open',{readContext:()=>context,readHandlers:()=>handlers}).executed,true);assert.equal(calls,1);
 });
 test('two-click preparation command is discoverable and fails closed on unavailable editing authority',()=>{let calls=0;const handlers={'annotate.highlight.clicks':()=>++calls},owner={};let context={ownerToken:owner,canEdit:true};assert.equal(resolveWorkspaceCommand('annotate.highlight.clicks',context,handlers).label,'Highlight by two clicks');assert.ok(searchWorkspaceCommands('click start end',context,handlers).some(command=>command.id==='annotate.highlight.clicks'));assert.equal(dispatchWorkspaceCommand('annotate.highlight.clicks',{expectedOwner:owner,readContext:()=>context,readHandlers:()=>handlers}).executed,true);context={...context,readOnly:true};assert.equal(dispatchWorkspaceCommand('annotate.highlight.clicks',{expectedOwner:owner,readContext:()=>context,readHandlers:()=>handlers}).executed,false);assert.equal(calls,1);});
+
+test('Models remains discoverable by original family names without merging the three explicit tasks',()=>{
+ for(const query of ['Models','Training','Inverse design lab'])assert.ok(searchWorkspaceCommands(query).some(command=>command.id==='models.open'),query);
+ for(const [id,label]of [['models.pretrained','Use pretrained model'],['models.train','Train model'],['models.generate','Generate candidate']])assert.equal(resolveWorkspaceCommand(id).label,label);
+});
