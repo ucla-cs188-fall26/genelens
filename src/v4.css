@@ -192,3 +192,7 @@
 .exact-tools .highlight-placement-choice button[aria-pressed="true"] { outline:2px solid #66dfb1; outline-offset:-2px; }
 
 .studio-app .automatic-analysis .automatic-motif-results-jump { min-width:44px; min-height:44px; }
+.studio-app .modal .restore-dna-preview { display:grid; gap:8px; min-width:0; margin:12px 0; }
+.studio-app .modal .restore-dna-preview textarea { display:block; box-sizing:border-box; width:100%; max-width:100%; min-height:100px; resize:vertical; }
+.studio-app .modal .restore-preview-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.studio-app .modal .restore-preview-actions > button { min-height:44px; }
