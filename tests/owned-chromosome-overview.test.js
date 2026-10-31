@@ -57,3 +57,20 @@ test('actual owned overview hook keeps ready source current and retires aliases 
   lease.release();lease=null;assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{if(!unmounted)await act(async()=>root.unmount());lease?.release();globalThis.fetch=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;f.close();}
 });
+
+test('actual overview survives same-source wide narrow wide visibility, but never another chromosome',async()=>{
+ const f=fixture(),prior=globalThis.fetch,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,canvas={width:20,height:20},root=createRoot(canvas);let latest,lease,enabled=true,chrom='chr11',reads=0;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ function Harness(){latest=useChromosomeOverview({genome:'hg38',chrom,size:100,enabled,ownerKey:'same-actor-workspace',publicationScope:f.scope});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(Harness)));
+ try{
+  globalThis.fetch=async url=>{reads++;return response({genome:'hg38',chrom:new URL(url,'http://fixture').searchParams.get('chrom'),size:100,sourceVersion:'SIMULATED-v1',genes:[{start:10,end:20}]});};
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();
+  for(let step=0;step<20&&latest.status!=='ready';step++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1));});
+  assert.equal(latest.status,'ready');const original=latest.overview;lease=await readOwnedChromosomeOverview(original,f.scope).acquire();
+  enabled=false;await render();assert.equal(latest.status,'disabled');assert.equal(latest.overview,null,'hidden overview is not published as current visible output');assert.equal(lease.isCurrent(),true,'hiding the same source must not discard already admitted genes');
+  enabled=true;await render();assert.equal(latest.status,'ready');assert.equal(latest.overview,original);assert.equal(reads,1,'zooming back must reuse the original owned source without another GET');
+  enabled=false;await render();chrom='chr12';await render();assert.equal(lease.isCurrent(),false,'another chromosome retires the old source even while hidden');
+  enabled=true;await render();for(let step=0;step<20&&latest.status!=='ready';step++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1));});assert.equal(latest.overview.chrom,'chr12');assert.notEqual(latest.overview,original);assert.equal(reads,2);
+ }finally{await act(async()=>root.unmount());lease?.release();assert.deepEqual(f.governor.diagnostics().used,zero);globalThis.fetch=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;f.close();}
+});
