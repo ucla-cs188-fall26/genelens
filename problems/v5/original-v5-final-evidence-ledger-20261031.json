@@ -76,6 +76,21 @@
         "failed": 0,
         "durationMs": 21665.243,
         "qualification": "Controlled backend, no computation: both layouts task/draft/model selection and 1005-row preview/export; LAST actual accessible Models entry has exactly one native VIEW training event. Distinct from real pretrained inference B."
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-viewer-tutorial-20261031-a",
+        "passed": 4,
+        "failed": 2,
+        "durationMs": 58480.308,
+        "qualification": "Adaptive tutorial2 and resume2 pass both layouts; viewer2 fail unowned legacy fixture before role flow, retained as failures."
+      },
+      {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-production-viewer-tools-20261031-e",
+        "passed": 2,
+        "failed": 0,
+        "durationMs": 11901.843,
+        "source": "9d9e82a7/buildY",
+        "qualification": "Original actual invited viewer: raw draft/export, retained ancestry after tool return, visible Models3 and protein task gates, final noPOST/canonical/policy assertions. Earlier B/C author failures and D real return-loss remain recorded."
       }
     ],
     "fixes": [
@@ -86,13 +101,14 @@
       "PEFT imports are local to training/adapter generation; pretrained mathematics, pinned weights and generation budget unchanged",
       "Native no-action full-body constructor reserves simultaneous DFS scratch; retained data/bytes/keys/capacities unchanged, action comparators retain original conservative profile. Full archive roundtrip still pending.",
       "Original Models primary noun aligned across family entry points, preserving task IDs, training behavior and legacy search alias",
-      "Native full-body run membership reservation follows the actual two direct analyses/researchRuns arrays, with declared-width and actual member guards; no field loss or quota increase. Legacy callers unchanged."
+      "Native full-body run membership reservation follows the actual two direct analyses/researchRuns arrays, with declared-width and actual member guards; no field loss or quota increase. Legacy callers unchanged.",
+      "Field value/receipt snapshot reads do not resurrect evicted entries; synchronous listener detach followed by one coalesced microtask sweep prevents actual React update-depth rebind loop. Original cache limits/actor guards retained.",
+      "Saved inspection return retains bounded selection hint only and freshly admits original current native run; old raw session/renderers released. Actual original viewerE2 passes; no byte-identical arbitrary reused-revision DNA claim."
     ],
     "stillOpen": [
-      "Original normal navigation input timing; Z64/56ms fails original50ms threshold, failed leading experiment reverted",
-      "Supported large archive usable reload and full physical roundtrip; actual G establishes React185 crash, dev source diagnosis underway",
-      "Fresh full-unit217 after source settles; Full215/216 each had one stale assertion now corrected and focused checks pass",
-      "Actual live viewer Models task permissions after faithful current task-selection author update",
+      "Original normal navigation timing: Z64/56ms misses50ms; failed leading experiment reverted. One existing CPU diagnostic AB2p9532ms does not reproduce failure or establish a cure.",
+      "Large archive exact physical reimport and second export: I first reload/download succeeds, but old+incoming source coexistence deadlocks. Negotiated durable201 metadata plus protected real-document reload and fresh ownedGET under implementation, not yet integrated.",
+      "Fresh full218 after durable-import source settles; Full2178601P1F harness repaired by genuine binding and focused5PASS, not a synthetic full pass.",
       "Actual external Mac/VoiceOver and moderated newcomer/experienced acceptance"
     ],
     "fullUnitFollowups": [
@@ -109,6 +125,15 @@
         "failed": 1,
         "durationMs": 138316.3303,
         "cause": "Separate old adaptive tutorial assertion corrected8ae90423; focused146 pass. Fresh full217 pending."
+      },
+      {
+        "run": 217,
+        "sourceFreeze": "9d9e82a7",
+        "passed": 8601,
+        "failed": 1,
+        "durationMs": 134675.3244,
+        "testLogSha256": "602fae27bb435dde3410bc0ea7e0b6a1e59683e461b62475d97b208182175ed7",
+        "cause": "Extracted invocation callback harness omitted new real selection helper. Genuine closure binding corrected19ae4106, original five-case file5PASS137.8564ms; no production callback change. Fresh full218 pending durable-import protocol."
       }
     ],
     "largeArchiveWorkflowG": {
@@ -134,6 +159,17 @@
         "qualification": "Leading-key experiment worsened handler work; fully reverted d8f7e4cb. Randomized loci differ; no controlled quantitative treatment claim."
       },
       "review": "problems/v5/keyboard-leading-aa-versus-z-review-20261031.txt"
+    },
+    "largeArchiveWorkflowI": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-large-archive-roundtrip-20261031-i",
+      "source": "27837a28/buildX",
+      "passed": 0,
+      "failed": 2,
+      "durationMs": 282732.548,
+      "firstPhysicalDownloadBytes": 10070870,
+      "pageErrors": [],
+      "qualification": "Both survive reload1 and validate first physical export. Exact reimport gets durable201 but body cannot coexist with held old native within original row capacity; dialog20s assertion fails. No second export/full roundtrip acceptance.",
+      "review": "problems/v5/archive-roundtrip-i-after-snapshot-fix-20261031.txt"
     }
   },
   "authority": {

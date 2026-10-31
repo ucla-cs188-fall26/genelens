@@ -113,3 +113,18 @@ viewed. This is a reload crash, not established export processing failure.
 Native DFS/run-membership accounting corrections retain full data and original
 capacities; physical archive roundtrip remains open. See current JSON checkpoint
 for exact evidence paths and scoped qualifications. Goal not certified complete.
+
+Later matching source9d9e82a7 / buildY update
+Original invited-viewer E2PASS11901.843ms verifies retained ancestry after tool
+return, original raw draft/export, actual Models/protein role gates and final
+noPOST/canonical/policy assertions. B/C stale author visibility failures and D
+actual retained-result loss stay historical failures; fix uses bounded hint plus
+fresh admission, releases old sessions and changes no returned panel JSX.
+Full2178601PASS1FAIL134675.3244ms; extracted callback fixture repaired19ae4106
+with real helper/store binding, original focused5PASS137.8564ms. Full218pending.
+Archive I0PASS2FAIL282732.548ms: field-store correction fixes actual reload,
+both layouts download10070870B first file with no pageerrors. Exact reimport201
+cannot coexist with held old source within original capacity; second export
+unreached. Protected durable metadata/reload/freshGET handoff under development,
+not current acceptance. Original timing Z remains open; profiled AB2fast run
+does not reproduce failure. Full objective/external acceptance remain open.
