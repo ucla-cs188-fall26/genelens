@@ -78,7 +78,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // result, source and export implementations below are unchanged.
 // Reviewed only selected-preview shape guards and mode-specific scalar units.
 // Full result, component disclosure and export JSX AST are unchanged.
-const pins={ResearchPanel:'2f4245d2e64ba2d888fe56f8646b2802feb20a3a',OptimizationPanel:'d7fd3c5c6e7514e815c136004499b51754bfe690'};
+// Reviewed only the recorded Motif hits container/row preview guard. All three
+// original exercised disclosure/export subtrees remain byte-identical.
+const pins={ResearchPanel:'2f4245d2e64ba2d888fe56f8646b2802feb20a3a',OptimizationPanel:'5399afd6729767c642fa55868943e3017691577b'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
