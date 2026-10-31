@@ -25,8 +25,8 @@ export async function prepareReferenceStreamRootReceiver(root,{signal}={}){
 function createReceiver(control){
  try{
   const queue=createClearableDirectStateQueue(),entries=new WeakMap(),cellEntries=new WeakMap(),appPorts=new Set(),state={control,references:1};control=null;
-  let closed=false,generation=0,pendingIntent=null;
-  const drop=()=>{if(--state.references)return;const held=state.control;state.control=null;held.release();};
+  let closed=false,generation=0,pendingIntent=null,currentCell=null,releasedListener=null;
+  const drop=()=>{if(--state.references)return;const held=state.control;state.control=null;const notify=releasedListener?.deref();releasedListener=null;try{notify?.();}finally{held.release();}};
   function installRoot(root,metadataOnly=false){
    const descriptor=readReferenceStreamPresentationRoot(root);
    if(closed||!state.control?.isCurrent()||!descriptor?.readPreparedRoot()||!descriptor.matchesControl(state.control))throw retired();
@@ -34,11 +34,14 @@ function createReceiver(control){
    const token=Object.freeze({}),entry={app,root,descriptor,metadataOnly,frame:null,exposed:false,canvas:new Map()};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
    entry.releaseApp=()=>{if(!entry.app)return;const held=entry.app;entry.root=null;entry.app=null;appPorts.delete(entry);held.release();drop();};
    const cell=queue.enqueue(token,()=>{entry.app?.retireBody?.();if(!entry.exposed)entry.releaseApp();if(!entry.frame)entry.descriptor.acknowledgeUnused('scene');});
-   cellEntries.set(cell,entry);
+   cellEntries.set(cell,entry);currentCell=cell;
    publications.set(cell,{receiver,descriptor,isCurrent:()=>!closed&&queue.isLatest(cell)&&entry.app?.isCurrent()===true,abandon(){if(entry.exposed||entry.frame)return false;return queue.discard(cell);}});
    root.completePublication();return cell;
   }
   const receiver=Object.freeze({queue,
+   metadataPortCount:()=>appPorts.size,
+   onReleased(listener){if(!state.references||releasedListener||typeof listener!=='function')return false;releasedListener=new WeakRef(listener);return true;},
+   discardCurrent(){const cell=currentCell;if(!cell||!queue.isLatest(cell))return false;currentCell=null;return queue.discard(cell);},
    acceptsRoot:root=>!closed&&state.control?.isCurrent()===true&&readReferenceStreamPresentationRoot(root)?.matchesControl(state.control)===true,
    readApp(cell){const entry=entries.get(queue.read(cell));if(entry?.metadataOnly||!entry?.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
    readMetadata(cell){const entry=entries.get(queue.read(cell));if(!entry?.metadataOnly||!entry.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
@@ -53,9 +56,9 @@ function createReceiver(control){
    async prepareFrame(cell,owner,{signal}={}){
     const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')throw retired();
     const previous=entry.canvas.get(owner);if(previous)return previous.promise;
-    const capture={promise:null};entry.canvas.set(owner,capture);
+    const capture={promise:null};entry.canvas.set(owner,capture);state.references++;
     const pending=entry.descriptor.prepareCapture('scene',owner,{signal});
-    capture.promise=pending.then(held=>canvasLoan(held,cell,()=>{if(entry.canvas.get(owner)===capture)entry.canvas.delete(owner);}),error=>{if(entry.canvas.get(owner)===capture)entry.canvas.delete(owner);throw error;});
+    capture.promise=pending.then(held=>canvasLoan(held,cell,()=>{if(entry.canvas.get(owner)===capture)entry.canvas.delete(owner);drop();}),error=>{if(entry.canvas.get(owner)===capture)entry.canvas.delete(owner);drop();throw error;});
     return capture.promise;
    },
    prepareRoot(root,{signal}={}){

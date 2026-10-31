@@ -1,10 +1,12 @@
 import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {prepareReferenceStreamRootReceiver,referenceStreamPublicationReceiver} from './reference-stream-presentation-receiver.js';
-// Opaque Main state only. Old exposed App ports are conservatively held until
-// actual subtree teardown; layout replacement alone is NOT child alias proof.
+// Opaque Main state only. Layout replacement retires the old App field cell;
+// independent Canvas/preview/Worker purposes continue to own their own backing.
+// Existing derived scalar copies remain separately qualified.
 export function useReferenceStreamPublication(){
- const [published,setPublished]=useState(null),active=useRef(null),pending=useRef(null),all=useRef(null),lifetime=useRef(0),mounted=useRef(false);
+ const [published,setPublished]=useState(null),active=useRef(null),pending=useRef(null),all=useRef(null),lifetime=useRef(0),mounted=useRef(false),committed=useRef(null),releaseObservers=useRef(null);
  if(!all.current)all.current=new Set();
+ if(!releaseObservers.current)releaseObservers.current=new WeakMap();
  const prepare=useCallback(async(root,options)=>{
   const generation=lifetime.current,current=()=>mounted.current&&lifetime.current===generation&&!options.signal?.aborted;
   const earlier=pending.current;if(earlier)try{await earlier;}catch{}
@@ -12,12 +14,16 @@ export function useReferenceStreamPublication(){
   let receiver=active.current;
   if(!receiver?.acceptsRoot(root)){
    const job=prepareReferenceStreamRootReceiver(root,options);pending.current=job;
-   try{receiver=await job;if(!current()){receiver.close();receiver.acknowledgeAppUnmount();throw new DOMException('Reference publication retired.','AbortError');}const old=active.current;active.current=receiver;all.current.add(receiver);if(old&&old!==receiver)old.close();}finally{if(pending.current===job)pending.current=null;}
+   try{receiver=await job;if(!current()){receiver.close();receiver.acknowledgeAppUnmount();throw new DOMException('Reference publication retired.','AbortError');}const old=active.current;active.current=receiver;all.current.add(receiver);const captured=receiver,done=()=>{all.current.delete(captured);releaseObservers.current.delete(captured);if(active.current===captured)active.current=null;};releaseObservers.current.set(receiver,done);receiver.onReleased(done);if(old&&old!==receiver)old.close();}finally{if(pending.current===job)pending.current=null;}
   }
-  return receiver.prepareMetadataRoot(root,options);
+  try{return receiver.prepareMetadataRoot(root,options);}finally{root=null;options=null;}
  },[]);
- const publish=useCallback(cell=>{const receiver=cell?referenceStreamPublicationReceiver(cell):null;if(cell&&!receiver)throw Error('Original reference receipt required.');if(!cell)active.current?.close();setPublished(cell?Object.freeze({cell,receiver}):null);},[]);
+ const publish=useCallback(cell=>{const receiver=cell?referenceStreamPublicationReceiver(cell):null;if(cell&&!receiver)throw Error('Original reference receipt required.');if(!cell)active.current?.discardCurrent();setPublished(cell?Object.freeze({cell,receiver}):null);},[]);
  useLayoutEffect(()=>{const generation=++lifetime.current;mounted.current=true;return()=>{mounted.current=false;queueMicrotask(()=>{if(lifetime.current!==generation)return;for(const receiver of all.current){receiver.close();receiver.acknowledgeAppUnmount();}all.current.clear();active.current=null;});};},[]);
- useLayoutEffect(()=>{if(published)published.receiver.commit(published.cell);},[published]);
+ useLayoutEffect(()=>{
+  const previous=committed.current;committed.current=published;
+  if(published)published.receiver.commit(published.cell);
+  if(previous&&previous!==published)previous.receiver.acknowledgeAppReplacement(previous.cell);
+ },[published]);
  return {prepare,publish,source:published,stream:published?.receiver.readMetadata(published.cell)??null};
 }

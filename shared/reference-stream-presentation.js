@@ -1,6 +1,11 @@
 import {referenceViewportRegion} from './reference-viewport-region.js';
 import {retainReferencePresentationRootBacking,retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,retainReferenceCoveragePreviewBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
 const owners=new WeakMap(),roots=new WeakMap();
+// A retired App token may remain in React/DOM bookkeeping. Its header owns
+// only this clearable field cell, never the biological record. The fixed
+// original 18-field expression and accessor bookkeeping fit the preadmitted
+// root control envelope; borrowed scientific graphs are never traversed.
+function headerView(cell,keys){const descriptors={};for(const key of keys)descriptors[key]={enumerable:true,get(){const owner=cell.owner?.deref();if(!owner?.headerCurrent())return undefined;return cell.value?.[key];}};return Object.freeze(Object.defineProperties({},descriptors));}
 const retired=()=>new DOMException('Reference stream presentation retired.','AbortError');
 
 // The actual source-intent region expression from useReferenceViewport. Optional
@@ -18,20 +23,23 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
   // The source-intent constructor owns only this header and these two new
   // arrays. Admission is complete; do not recurse into the borrowed coverage.
   Object.freeze(region.tracks);Object.freeze(region.warnings);Object.freeze(region);
-  let metadata=Object.freeze({...region,sequence:undefined,referenceCoverage:undefined});
+  const metadataCell={value:Object.freeze({...region,sequence:undefined,referenceCoverage:undefined}),owner:null};
+  let metadata=headerView(metadataCell,Object.keys(metadataCell.value));
   coverage=null;
   const record={body:region,metadata,backing,permission:true,closed:false,republisher:null,root:true,references:3,metadataReferences:0,slots:{app:{owner:null,lease:null,live:true},scene:{owner:null,lease:null,live:true}}};backing=null;metadata=null;
+  metadataCell.owner=new WeakRef(record);
   const retire=()=>{if(!record.permission)return;record.permission=false;retirement.abort(retired());};
   const current=()=>{if(!record.permission)return false;if(record.backing?.isCurrent())return true;retire();return false;};
   const metadataCurrent=()=>!record.closed&&record.metadataReferences>0&&record.republisher?.deref()?.isCurrent()===true;
+  record.headerCurrent=()=>record.metadataReferences>0&&(current()||metadataCurrent());
   const requestBody=()=>metadataCurrent()&&record.republisher.deref().request();
-  const finish=()=>{if(record.references||record.metadataReferences)return;record.metadata=null;record.republisher?.deref()?.retire();record.republisher=null;const held=record.backing;record.backing=null;retire();held.release();};
+  const finish=()=>{if(record.references||record.metadataReferences)return;metadataCell.value=null;record.metadata=null;record.republisher?.deref()?.retire();record.republisher=null;const held=record.backing;record.backing=null;retire();held.release();};
   const drop=()=>{if(--record.references)return;record.body=null;record.republisher?.deref()?.idle();record.backing.releaseBody();retire();finish();};
   const captureMetadata=owner=>{
    const slot=record.slots.app;if(!current()||!slot.live||typeof owner!=='symbol'||slot.owner)return null;
    slot.owner=owner;record.metadataReferences++;let bodyLive=true;
    const retireBody=()=>{if(!bodyLive)return;bodyLive=false;drop();};
-   slot.lease=Object.freeze({retirementSignal:retirement.signal,get value(){return slot.live&&(current()||metadataCurrent())?record.metadata:null;},isCurrent:()=>slot.live&&(current()||metadataCurrent()),retireBody,release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;retireBody();record.metadataReferences--;finish();}});
+   slot.lease=Object.freeze({retirementSignal:retirement.signal,get value(){return slot.live&&(current()||metadataCurrent())?record.metadata:null;},isCurrent:()=>slot.live&&(current()||metadataCurrent()),retireBody,release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;retireBody();record.metadataReferences--;if(!record.metadataReferences)metadataCell.value=null;finish();}});
    return slot.lease;
   };
   const capture=(kind,owner)=>{

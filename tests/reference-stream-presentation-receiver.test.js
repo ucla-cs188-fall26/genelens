@@ -150,3 +150,17 @@ test('producer completion identity cannot clear a future same-query demand',()=>
   assert.equal(control.settle(future),true);f.retire();assert.equal(control.request(),false);assert.equal(control.pending(),null);
  }finally{control?.retire();root?.abandon();}
 }));
+
+
+test('old header field ACK does not refund receiver control or either actual Canvas body early',()=>fixture(async f=>{
+ let a,b,receiver,firstFrame,secondFrame,rawA,rawB;let released=0;const notice=()=>released++;
+ try{
+  a=await prepareReferenceStreamPresentation(f.source.coverage());receiver=await prepareReferenceStreamRootReceiver(a);assert.equal(receiver.onReleased(notice),true);
+  const first=await receiver.prepareMetadataRoot(a);receiver.commit(first);const headerA=receiver.readMetadata(first);firstFrame=await receiver.prepareFrame(first,Symbol('old actual Canvas'));rawA=firstFrame.value;
+  b=await prepareReferenceStreamPresentation(f.source.coverage());const next=await receiver.prepareMetadataRoot(b);receiver.commit(next);const headerB=receiver.readMetadata(next);secondFrame=await receiver.prepareFrame(next,Symbol('new actual Canvas'));rawB=secondFrame.value;
+  assert.equal(receiver.acknowledgeAppReplacement(first),true);assert.equal(headerA.genome,undefined);assert.equal(headerB.genome,'hg38');assert.equal(receiver.metadataPortCount(),1);assert.equal(rawA.sequence,'ACGT'.repeat(4));
+  receiver.close();receiver.acknowledgeAppUnmount();f.retire();assert.equal(released,0,'private receiver callback/maps remain paid while either Canvas loan exists');
+  rawA=null;firstFrame.release();firstFrame=null;assert.equal(released,0);assert.equal(rawB.sequence,'ACGT'.repeat(4));
+  rawB=null;secondFrame.release();secondFrame=null;assert.equal(released,1);assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{rawA=null;rawB=null;firstFrame?.release();secondFrame?.release();receiver?.close();receiver?.acknowledgeAppUnmount();a?.abandon();b?.abandon();}
+}));

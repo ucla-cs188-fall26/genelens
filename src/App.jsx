@@ -1041,6 +1041,7 @@ export default function App() {
     setModal("tracks");
   }
   async function openStream() {
+    if(referencePublication.source&&!referencePublication.source.receiver.readMetadata(referencePublication.source.cell))return;
     if (!canOpenStream || navigationPreview || historyIndex!==null) return;
     stopFollowing();
     try { await loadRegion(stream.genome,stream.chrom,stream.start,stream.end,shownView.span); setStream(null); }

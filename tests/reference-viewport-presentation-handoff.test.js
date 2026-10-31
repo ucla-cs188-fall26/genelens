@@ -264,3 +264,18 @@ test('failed same-query cold provider demand preserves metadata and can retry wi
 });
 
 
+
+test('actual Main metadata debit stays bounded across ten source loci after old App and body cleanup',async()=>{
+ await fixture(async f=>{
+  await f.fire();await f.flush();let source=f.publication.source,header=f.publication.stream;
+  source.receiver.acknowledgeUnusedScene(source.cell);await f.flush();const baseline={...f.governor.diagnostics().used};
+  for(let locus=1;locus<=10;locus++){
+   const oldHeader=header,oldSource=source;
+   await f.render({view:{center:50000+locus*80000,span:100000}});await f.flush();
+   if(f.timers.size)await f.fire();await f.flush();source=f.publication.source;header=f.publication.stream;
+   assert.ok(source&&source!==oldSource,'successor publication: '+JSON.stringify(f.errors));assert.equal(header.genome,'hg38');source.receiver.acknowledgeUnusedScene(source.cell);await f.flush();
+   assert.deepEqual(f.governor.diagnostics().used,baseline,'committed replacement cannot accumulate live App metadata debits');
+   assert.equal(oldHeader.genome,undefined,'retained old header has severed its owned field cell before refund');
+  }
+ },{mainPublication:true});
+});
