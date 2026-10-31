@@ -68,8 +68,14 @@ function readableLikelihoodRows(scores){
 }
 const selectionScalar=value=>typeof value==='string'||Number.isFinite(value);
 const optionalSelectionScalar=value=>value==null||selectionScalar(value);
-function readableSelectedRows(selected){
-  return Array.isArray(selected)&&selected.every(row=>typeof row==='string'||row!==null&&typeof row==='object'&&!Array.isArray(row)&&selectionScalar(row.id)&&optionalSelectionScalar(row.position)&&optionalSelectionScalar(row.pool)&&(row.depth==null||Number.isFinite(row.depth)));
+function readableSelectedRows(selected,kind){
+  return Array.isArray(selected)&&selected.every(row=>{
+    if(typeof row==='string')return true;
+    if(!row||typeof row!=='object'||Array.isArray(row)||!selectionScalar(row.id))return false;
+    if(kind==='sequencing')return row.depth==null||Number.isFinite(row.depth);
+    if(isGuideResultKind(kind)&&Object.hasOwn(row,'position'))return optionalSelectionScalar(row.pool);
+    return row.pool!=null?selectionScalar(row.pool):optionalSelectionScalar(row.position);
+  });
 }
 export default function OptimizationPanel({
   state,
@@ -213,7 +219,7 @@ export default function OptimizationPanel({
   const input=currentInspection?currentInspection.input:readOnly?JSON.stringify(historical.input,null,2):storedInput,result=currentInspection?currentInspection.result:readOnly?historical.result:storedResult,
     resultInput=currentInspection?currentInspection.resultInput:readOnly?historical.input:storedResultInput,resultSource=currentInspection?currentInspection.source:readOnly?historical.source:storedResultSource,
     runManifest=currentInspection?currentInspection.manifest:readOnly?historical.manifest:storedManifest;
-  const readableSelection=readableSelectedRows(result?.selected);
+  const readableSelection=readableSelectedRows(result?.selected,kind);
   const preparationInput=readOnly?JSON.stringify(historical.input,null,2):storedInput;
   const preparationModel=useMemo(()=>{try{return JSON.parse(preparationInput);}catch{return null;}},[preparationInput]);
   const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed]);
@@ -610,9 +616,9 @@ export default function OptimizationPanel({
                     <div key={i} className="table-row">
                       <span>{typeof s === "string" ? s : s.id}</span>
                       {position?<div>{s.pool!=null?`Pool ${s.pool} · `:null}{position.label}<ToolResultDisclosure owner={runManifest} value={s}><summary>Native supplied guide record</summary></ToolResultDisclosure></div>:<span>
-                        {s.pool!=null
+                        {kind==='sequencing'?(s.depth!=null?s.depth+"×":"—"):s.pool!=null
                           ? "Pool " + s.pool
-                          : s.position!=null?s.position.toLocaleString():s.depth!=null?s.depth+"×":"—"}
+                          : s.position!=null?s.position.toLocaleString():"—"}
                       </span>}
                     </div>
                   );})}
