@@ -9,7 +9,7 @@ export function useSceneCardOverlayLayout(canvas,invalidate,owner){
   if(!scene)return;
   let active=true;
   const request=()=>{if(active)notify?.();};
-  const resize=typeof ResizeObserver==='function'?new ResizeObserver(request):null;
+  const resize=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{if(active&&information&&entries.some(entry=>entry.target===information))request();}):null;
   const bind=()=>{
    if(!active)return;
    const next=scene.querySelector?.('.scene-view-information')??null;
