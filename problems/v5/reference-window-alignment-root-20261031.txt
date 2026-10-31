@@ -27,4 +27,13 @@ This standardizes the declared integer preview interval. Intermediate cold
 145..180 views can use sampled non-detailed geometry, while retained detailed
 geometry uses the integer lattice. No claim that every coarse sample equals an
 excerpt base, no new source permission or inferred biology. Matching corrected
-production native acceptance remains pending; all V5 remains active.
+production native acceptance was pending at the source checkpoint.
+
+Matching corrected production campaign D: ALL4PASS28477.347ms, zero unexpected,
+skipped or flaky, two alignment plus two linkage-consequence cases. Archive
+audits/v5-alignment-linkage-native-20261031-d. BOTH actual original raycaster
+edge IDs/coordinate/base tooltips now agree with exact read-only Dock label and
+ACGT text [8431,8467). Original core source/DNA/Canvas/state gates remain intact.
+Root personally viewed BOTH final edge screenshots. This closes the reproduced
+detailed36bp offset, not every coarse sampling or general boundary condition;
+the additional boundary tests are source evidence. All V5 remains active.
