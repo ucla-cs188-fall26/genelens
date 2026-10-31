@@ -74,3 +74,17 @@ test('actual overview survives same-source wide narrow wide visibility, but neve
   enabled=true;await render();for(let step=0;step<20&&latest.status!=='ready';step++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1));});assert.equal(latest.overview.chrom,'chr12');assert.notEqual(latest.overview,original);assert.equal(reads,2);
  }finally{await act(async()=>root.unmount());lease?.release();assert.deepEqual(f.governor.diagnostics().used,zero);globalThis.fetch=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;f.close();}
 });
+
+test('hiding an unready overview cancels its actual transport and reopening can retry',async()=>{
+ const f=fixture(),prior=globalThis.fetch,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,canvas={width:20,height:20},root=createRoot(canvas);let latest,enabled=true,reads=0,firstSignal;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ function Harness(){latest=useChromosomeOverview({genome:'hg38',chrom:'chr11',size:100,enabled,ownerKey:'original',publicationScope:f.scope});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(Harness)));
+ try{
+  globalThis.fetch=async(_url,{signal})=>{reads++;if(reads===1){firstSignal=signal;return new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('Cancelled original transport','AbortError')),{once:true}));}return response({genome:'hg38',chrom:'chr11',size:100,genes:[{start:10,end:20}]});};
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();
+  for(let step=0;step<20&&!firstSignal;step++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1));});assert.ok(firstSignal);assert.equal(latest.status,'pending');
+  enabled=false;await render();assert.equal(firstSignal.aborted,true);assert.equal(latest.overview,null);
+  enabled=true;await render();for(let step=0;step<20&&latest.status!=='ready';step++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1));});assert.equal(latest.status,'ready');assert.equal(reads,2);
+ }finally{await act(async()=>root.unmount());assert.deepEqual(f.governor.diagnostics().used,zero);globalThis.fetch=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;f.close();}
+});
