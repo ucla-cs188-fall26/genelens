@@ -1,0 +1,38 @@
+Full211 original-default verification: PASS
+
+Frozen cdcc1f343405149c88b3570cb965f3534e6d84e9. Original explicit workspace
+Python launcher/unfiltered node --test tests/*.test.js. No filter/retry/deadline/
+concurrency/threshold/capacity changes and no parallel heavy build/browser/tests.
+8524PASS,0fail/cancel/skip/todo,114515.2841ms; exit0/environmentRestoredtrue.
+Archive D:/BioLens-Verification-Archive/audits/v5-two-hundred-eleventh-integration-default-20261031-a
+test.log SHA256541EF28C7E222EEB9281EBCF54385E4579EADF9307BDC8D4BA9D3A5321BD043F.
+Root inspected TAP/result and retained intentional unit-only acceptanceEligiblefalse.
+
+Includes the card-only automatic-header correction and five new source cases;
+existing manual placement, generic popup/tooltip bounds, scorer, scientific/
+source/role/selection behavior remain unchanged. Initial actual native C0P2F
+showed26/26 title glyphs obscured and Close nativeHitfalse in both layouts.
+First source correction D1P1F fixed Immersive but omitted existing Studio
+Window presets/Precision .view-footer. Its measured-adapter regression was RED
+before that exact selector fix; final six-file source cohort32PASS560.185ms.
+Those historical failures are retained, not relabeled as passed.
+
+Final matching production b7f1dcc4 build44.32s PASS, original warning retained.
+Build log D:/BioLens-Verification-Archive/audits/v5-short-card-header-build-20261031-b.log.
+Current native E eight cases8PASS32992.302ms,0unexpected/skipped/flaky:
+D:/BioLens-Verification-Archive/audits/v5-menu14-current-combinations-native-20261031-e.
+Both layouts reach all original dropdown/camera/Canonical/Canvas assertions,
+26actual header glyphs/0obscured, native Close hit and actual Close activation
+without source/events/camera/Inspector takeover. Root personally viewed BOTH
+header PNGs; short-card body remains the original internal scroller, not removed.
+
+Same current E also verifies three original MENU14 overlaps in both layouts:
+genuine optional HTTP evidence becomes ready during captured range pointer,
+then exactly one range49..71 commits with no observation overflow; actual modal
+draft/focus survive an ordinary edit ACK; actual workspace History cursor2 and
+exact edit comparison survive original user-authorized local Motif completion
+and canonicalhead5 acknowledgment. Earlier standalone and failed-author reports
+retain their exact scopes. No physical Mac/AT/human proof is inferred.
+Protected v4 files were neither edited nor staged; only their unchanged hashes
+and preexisting dirty status were observed. Whole V5 remains uncertified pending
+original external acceptance and final evidence currency review.
