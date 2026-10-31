@@ -296,3 +296,29 @@ test('ready notification dedupe is local to each real query and chromosome sourc
   await f.render({state:{...f.props.state,chrom:'chr2'},chromosomes:[{name:'chr2',size:1000000}]});await f.fire();await f.flush();assert.equal(observedReadyPreparations-before,3);assert.equal(f.publication.stream.chrom,'chr2');assert.deepEqual(f.errors,[]);
  },{observeStore:true,mainPublication:true});
 });
+
+// Observe only the existing bounded phase collector while the original producer,
+// receiver and actual Canvas control execute; no injected publication source.
+test('current reference handoff emits ordered phase seams and retired intake cannot emit later ready seams',async()=>{
+ const oldWindow=globalThis.window,host=new EventTarget();host.performance=performance;
+ const collector={enabled:true,operationId:'operation-1',records:[],counts:{},dropped:{},errors:[]};host.__BIOLENS_PHASE_DIAGNOSTIC__=collector;globalThis.window=host;
+ const labels=()=>collector.records.filter(row=>row.type==='trigger').map(row=>row.label);
+ let receiver,record;const receipts=[];
+ function Child(){record=useReferenceMolecularControl({receiver,cell:receipts.at(-1),actorId:'actor-A',enabled:!!receiver});return null;}
+ try{
+  await fixture(async f=>{
+   await f.fire();await f.flush();await f.render({});await f.flush();
+   assert.ok(record?.control);assert.equal(record.control.readBase(123).base,'N');
+   assert.deepEqual(labels(),['reference-native-coverage-ready','reference-root-prepared','reference-receipt-enqueue','reference-canvas-control-ready']);
+   const count=collector.records.length;await f.render({actorId:'actor-B',sessionToken:{},resources:null});await f.flush();
+   assert.equal(record.control.readBase(123),null);assert.equal(collector.records.length,count,'retirement cannot announce a new ready handoff');assert.deepEqual(f.errors,[]);
+  },{child:Child,presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){receiver?.close();receiver?.acknowledgeAppUnmount();}});
+  collector.records=[];collector.counts={};receiver=null;let resume;const gate=new Promise(resolve=>resume=resolve);
+  await fixture(async f=>{
+   await f.fire();await f.flush();assert.deepEqual(labels(),['reference-native-coverage-ready','reference-root-prepared']);
+   await f.render({actorId:'actor-B',sessionToken:{},resources:null});await act(async()=>resume());await f.flush();
+   assert.deepEqual(labels(),['reference-native-coverage-ready','reference-root-prepared'],'obsolete delayed intake cannot enqueue or create a Canvas control');assert.deepEqual(f.errors,[]);
+  },{presentation:{prepareStreamPresentation:async(root,options)=>{await gate;return prepareReferenceStreamRootReceiver(root,options);},publishStreamReceipt:cell=>{if(cell)assert.fail('obsolete intake published');}},cleanup(){resume();}});
+  assert.deepEqual(collector.errors,[]);assert.deepEqual(collector.dropped,{});
+ }finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;}
+});
