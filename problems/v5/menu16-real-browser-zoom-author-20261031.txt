@@ -1,0 +1,44 @@
+MENU16 real browser zoom author, 2026-10-31
+
+Original requirement: longest menu at200percent browser zoom, safe margins,
+internal scrolling and active-item visibility. Existing small CSS viewport tests
+explicitly did not establish browser zoom. No product defect inferred before run.
+
+Author764f7d18 + guaranteed-browser-cleanup71181e9b:
+e2e/v5-menu-real-browser-zoom.spec.js; e2e/helpers/real-browser-zoom.js.
+Two classic layouts; own persistent temporary Chromium profile, never user data.
+Local test-only unpacked MV3 worker has NO permissions, host permissions, content
+scripts or external recipients. No CSS zoom, Emulation/device metrics or manual
+page transform. viewport:null leaves actual window/zoom viewport calculation.
+
+Official primary documentation inspected before API implementation:
+https://playwright.dev/docs/chrome-extensions
+Persistent context is required; bundled Chromium supports loading test extensions;
+channel chromium supports headless extensions. The author follows that documented
+launch/service-worker acquisition pattern, retaining original GPU environment args.
+https://developer.chrome.com/docs/extensions/reference/api/tabs#method-setZoom
+https://developer.chrome.com/docs/extensions/reference/api/tabs#method-getZoom
+https://developer.chrome.com/docs/extensions/reference/api/tabs#type-ZoomSettingsMode
+https://developer.chrome.com/docs/extensions/reference/api/tabs#type-ZoomSettingsScope
+Automatic mode means the browser handles actual page scaling; manual mode would
+leave scaling to the extension and is deliberately not used. Per-tab scope keeps
+the change confined to this test tab and resets upon navigation. tabs namespace
+does not itself require tabs permission; that permission would expose sensitive
+tab URL/title properties, which this helper neither requests nor reads.
+
+Helper first attempts native Control+Equal, observing actual chrome.tabs.getZoom
+after each bounded key attempt. If it cannot reach exactly2, official tabs.setZoom
+sets2 in automatic/per-tab mode; getZoom must independently read exactly2 before
+any menu acceptance assertion. Receipt names the mechanism and logs only zoom,
+window geometry/DPR/visualViewport scale/root/body computed zoom. It does not
+infer browser zoom from DPR or a guessed viewport ratio.
+
+Actual menu counts select longest current menu, first and tail actions operate
+through native keyboard Tab/Enter, nested Escape restores summary then dialog
+opener focus; same Canvas/no scientific jobs/no errors/no shared events retained.
+Test finally closes own context even if evidence attachment throws. Test profile
+remains in its isolated output directory as diagnostic artifact.
+
+Validation here: both files node --check passed. Browser UNRUN by this author;
+root will run against its exact current production source/build/server. No native,
+performance, physical Mac, human or release-completion claim from syntax/source.
