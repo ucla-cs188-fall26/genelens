@@ -1,0 +1,33 @@
+﻿Automatic input family prewarm, 2026-10-30
+
+Prerequisite: existing genuine owned-original-automatic-family.js, already in
+current primary. This donor adds only one React hook and its mounted tests.
+No Main/AutomaticAnalysis/Worker/default protocol activation.
+
+API: useOwnedAutomaticInputFamily({scope,workspaceId,owner,enabled=true}) returns
+{family,error,scope,workspaceId,owner}. Main passes actual publication scope and
+scientificTaskOwner. Pending returns family:null; callers must keep typed intake
+presence and must not fall back to raw merged reference data while pending.
+
+Each effect invokes the existing admitted family constructor, which accepts no
+source DTO or caller current predicate. Cleanup aborts its exact pending request
+and releases its own family root; any independent acquired children retain their
+own backing until cleanup. Late completion releases rather than publishes.
+Owner/scope/workspace/enable matching prevents an old family appearing as new.
+This hook's ordinary React closure/Promise bootstrap is not a whole-heap funding
+proof. It certifies no body, settings, catalogue, model, variant or range input.
+
+Controlled genuine Native decoder/governor plus actual React/R3F mounted cases:
+3 PASS 2033.1964 ms, restored final 3 PASS 1979.746 ms. No performance claim.
+Counterfactual omitted exact held.release cleanup: selected replacement case
+0 PASS 1 FAIL 878.5129 ms; original final-zero assertion observed retainedBytes
+264192 / rowSlots4128 after teardown. Source restored before final GREEN.
+All original fixture zero assertions remain unchanged. R3F is a controlled host;
+this is not live browser, native Worker, GPU, full Main or StrictMode evidence.
+
+Next required runtime boundary: genuine P/native/display input intake, fresh
+original settings after its wait, independent App and private Worker/cache P
+physical roles. Cancel ACK is not cache eviction; actual private Worker
+termination or confirmed cache clear closes that role after its aliases clear.
+Do not clear retained original public snapshots/local exports or mutate stale
+user-accessible baseline payloads merely to refund the App role.
