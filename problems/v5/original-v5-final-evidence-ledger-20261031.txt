@@ -1,7 +1,7 @@
 Original V5 FINAL EVIDENCE LEDGER -- local artifact3, 2026-10-31
 
 Machine-readable companion: original-v5-final-evidence-ledger-20261031.json
-SHA256 f9275bfb78f6d072aa038afc134893481374e7af1422e2d63849976794563b89
+SHA256 9a17956ac726ebb532ea84593078052546ec69b47564f1154e82af6e0e4a120e
 This is a named evidence ledger, NOT a completion certificate or new gate.
 
 Production freeze a653b70940820d6ea70402d51c0f0d85465d422d; build40.10s PASS,
@@ -68,3 +68,14 @@ reviewed ASSERTED_CONTROL / scoped NATIVE distinctions and domainchecked keys.
 Full2108519PASS0fail/skip/cancel/todo126312.4725ms source617600bd, exit0 and
 environmentRestoredtrue, exact log/result hashes added in JSON. Full209/N/O remain
 immutable source-scoped records. Actual external Mac/human sessions still UNKNOWN.
+
+Current development recovery checkpoint, 2026-10-31
+Full213:8555PASS0fail/skip/cancel126628.9359ms, frozen 0ec3a44ddd698b54a44bda048de09ab45e66f63a.
+Normal buildK PASS39.77s; current source linkageK26families/206commands/1171templates,
+21dedicatedgroups/53IDs retained. Source-only inventory is not runtime parity.
+Latest native pending-VIEW N2PASS106921.418ms: strengthened error notices absent,
+exact unique VIEW+BROWSE, final Saved and unchanged canonical science/Canvas.
+Default-human J2PASS verifies scan and visible motif lane; DesignA14PASS covers
+seven genuine modes in both layouts. Remaining11 fresh Design modes and other
+original feature journeys/external physical-human acceptance remain OPEN.
+All earlier entries are historical scoped checkpoints, not current completion.

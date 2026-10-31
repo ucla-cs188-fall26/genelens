@@ -2,7 +2,7 @@
   "schema": "biolens-original-v5-final-evidence-ledger/1",
   "date": "2026-10-31",
   "completionCertificate": false,
-  "status": "CURRENT_LOCAL_EVIDENCE_UPDATED_EXTERNAL_ACCEPTANCE_UNVERIFIED",
+  "status": "CURRENT_DEV_RECOVERY_VERIFIED_REMAINING_FEATURE_REVIEW_AND_EXTERNAL_ACCEPTANCE_OPEN",
   "authority": {
     "spec": {
       "path": "C:/Safe Room/Code/BioLens Example/specs/v5/biolens-experience-spec-v5.txt",
@@ -736,5 +736,177 @@
       "qualification": "Short-card body retains original internal scrolling and is cramped at1280x480; no unreachable body control demonstrated. C0PASS2FAIL and D1PASS1FAIL remain historical; E does not retroactively pass them."
     },
     "externalAcceptance": "Original actual Mac/Safari/Chrome/trackpad/mouse/VoiceOver and moderated novice/experienced task sessions UNKNOWN; manual pack is prepared, not executed. completionCertificate remains false."
+  },
+  "currentDevelopmentRecoveryCheckpoint": {
+    "date": "2026-10-31",
+    "completionCertificate": false,
+    "sourceFreeze": "0ec3a44ddd698b54a44bda048de09ab45e66f63a",
+    "freezeScope": "Tracked runtime/test source held during Full213; only preexisting protected-three status entries, no untracked src/shared/server/tests/e2e files. Launcher itself certifies package metadata only.",
+    "sourceDeltas": {
+      "embeddedBOM": "c7c1bf86",
+      "httpError": "ad3c4e7d",
+      "fetchAttemptClassification": "efe915b9",
+      "readyOverviewRetention": "2164d8d8/40a63cd2/9a5b48b6",
+      "anchoredGeneCacheReuse": "b959aa64/d86b9ecf/787961fc",
+      "zeroReaderCompletion": "5560c6ac",
+      "qualifiedChromosomeBounds": "c377c343",
+      "nativeBrowseGap": "fc74f391",
+      "cooperativeTaskYield": "7495e933",
+      "defaultTaskCancellationProof": "0ec3a44d"
+    },
+    "fullUnit": {
+      "tests": 8555,
+      "passed": 8555,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 126628.9359,
+      "log": {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-full-unit-213-20261031/test.log",
+        "bytes": 2491047,
+        "sha256": "4a337b834a722376a0a1db60e6464c53c255b98845e53a3f50d24842a7fef163"
+      },
+      "result": {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-full-unit-213-20261031/result.json",
+        "bytes": 1461,
+        "sha256": "4c3eaa30ab4e2ef11c0c8c42177fa3d06ac3789e706533aeab11aa33782a7e60"
+      },
+      "originalUnfilteredCommand": [
+        "node",
+        "--test",
+        "tests/*.test.js"
+      ],
+      "launcherAcceptanceEligible": false
+    },
+    "productionBuild": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-build-20261031-k/build.log",
+      "bytes": 4390,
+      "sha256": "87c2b4c0ef07a5da6abf9a230f055fded31012cc060c3236c6ebed448a351fca",
+      "passed": true,
+      "durationSeconds": 39.77,
+      "warning": "Original chunk-size warning retained; no warning/threshold suppression."
+    },
+    "sourceInventory": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-k.json",
+      "bytes": 18976054,
+      "sha256": "97153efa3141c912eaf6dbf42099b488d9719cd7ed75d112159d13e7955cddc9",
+      "sourceOnly": true,
+      "acceptance": false,
+      "completeRuntimeParity": false,
+      "sourceInventory": {
+        "schema": "biolens-workspace-control-source-inventory-v1",
+        "root": "file:///C:/Safe%20Room/Code/BioLens%20Example/",
+        "files": 771,
+        "bytes": 4863615,
+        "controlTemplates": 1171,
+        "boundaries": 1052,
+        "limits": {
+          "maxFiles": 1024,
+          "maxSourceBytes": 16777216,
+          "maxTotalBytes": 50331648
+        }
+      },
+      "summary": {
+        "families": 26,
+        "commands": 206,
+        "controls": 1171,
+        "controlsWithLiteralEvidence": 475,
+        "controlsWithDeclaredRoutes": 91,
+        "controlsWithDeclaredPersistence": 43,
+        "controlsWithActualAppComponentPath": 1171,
+        "commandsWithOriginalAppBinding": 206,
+        "fieldEvidenceCounts": {
+          "namedDeclarationOwners": 1171,
+          "explicitNativeFocusBindings": 128,
+          "explicitLocalEnabledPredicate": 418,
+          "declaredInputScope": 91,
+          "exactNativeValueBindings": 439,
+          "originalEventBindings": 898,
+          "ancestorFormSubmit": 24
+        },
+        "controlKinds": {
+          "native-action-template": 580,
+          "native-field-template": 198,
+          "interaction-target-template": 102,
+          "registered-command": 48,
+          "native-disclosure-template": 200,
+          "registered-setting": 43
+        },
+        "selectorReferences": 3759,
+        "commandsWithAnyReviewedScopedEvidence": 206,
+        "controlsWithReviewedAssertedGroup": 98,
+        "commandsWithReviewedAssertedGroup": 205,
+        "controlsWithDedicatedFieldProofGroup": 53,
+        "dedicatedFieldProofGroups": 21
+      },
+      "qualification": "Current linkage K, not all-control execution proof. Preserve immutable G/J and original21 groups/53 field IDs."
+    },
+    "browsers": {
+      "fetchRecoveryF": {
+        "report": {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-core-recovery-genes-pending-20261031-f/report.json",
+          "bytes": 662794,
+          "sha256": "4459aab7624417006614528e76b987ab2cd159efb45a13259f67c4195c0eca75"
+        },
+        "passed": 2,
+        "scope": "Two real HTTP/network recovery cases passed; same report retains four unreached author failures."
+      },
+      "editsAnnotationsA": {
+        "report": {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-edit-annotation-20261031-a/report.json",
+          "bytes": 62884,
+          "sha256": "63665c323ee2c4080cdf93f83f7ef4bd4c682e281e9ae06f871ac44c1efa2f5d"
+        },
+        "passed": 6,
+        "scope": "Actual local/peer edits, annotation lifecycle and native boundary rosters; pre-task-yield source."
+      },
+      "humanAndGeneH": {
+        "report": {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-human-motif-gene-retention-20261031-h/report.json",
+          "bytes": 3338443,
+          "sha256": "2c84125d94e1a1a3c15a771787cf302400ed9b00cc7a6d36a11f84195970e565"
+        },
+        "passed": 4,
+        "scope": "Native source/Worker/navigation and anchored gene reuse plus wrong-contig negative; human mesh visibility separately J."
+      },
+      "humanVisibleJ": {
+        "report": {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-human-motif-visible-20261031-j/report.json",
+          "bytes": 3969951,
+          "sha256": "2d1ec124ae4023fbf4c28d89cbe14b33b84db7597c05206e66897fdc5541f7ae"
+        },
+        "passed": 2,
+        "scope": "Actual default five-profile human scan and visible lane initial/returned; no exact-profile mesh/blanket contrast claim; pre-task-yield source."
+      },
+      "pendingViewN": {
+        "report": {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-cooperative-saved-read-20261031-n/report.json",
+          "bytes": 385446,
+          "sha256": "8f93c842106d11d77c7353073a01c9194ba3c6f8782b2198c498bb0d255d666d"
+        },
+        "passed": 2,
+        "scope": "Latest runtime source; strengthened no publication/fetch/saved-timeout notices in both layouts, notices/errors empty, exact unique VIEW+BROWSE and finalSaved/canonical/Canvas preserved."
+      },
+      "designSevenA": {
+        "report": {
+          "path": "D:/BioLens-Verification-Archive/audits/v5-dev-design-seven-modes-20261031-a/report.json",
+          "bytes": 31554,
+          "sha256": "26b5b96cc5b789ecdd076112987e3dc9d0fc7ba54f1eeb0163b5f3df9170ee86"
+        },
+        "passed": 14,
+        "scope": "Genuine Run/result/export for seven modes both layouts; supplied ancestry likelihood is numerical only, not genealogy; pre-task-yield source."
+      }
+    },
+    "remainingReview": {
+      "freshDesignModes": 11,
+      "freshDesignCases": 24,
+      "scope": "Original26 families/18 modes/83 named clauses/AC02-25 retained. Remaining fresh UI/API journeys and real physical Mac/AT/moderated sessions are not proven by inventory or full units.",
+      "noNewGates": true
+    },
+    "qualifications": [
+      "Historical failed G/I/K/M/Full212 evidence retained; later passes do not erase them.",
+      "Actual Vite-transform and normal production-build evidence are distinct.",
+      "No original workQuantum2048, saved-read20s deadline, resource caps, assertions or scientific/source/privacy authority were relaxed."
+    ]
   }
 }
