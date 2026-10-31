@@ -1,0 +1,32 @@
+Actual development browser cohort F, 2026-10-31
+
+Source b63e60ed; actual isolated Vite5174/API3111, native Chromium D3D11,
+real guest/server/socket, original 120s case/20s expect deadlines, one worker.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-dev-core-recovery-genes-pending-20261031-f/{driver.log,report.json,artifacts}.
+Terminal: 2 PASS, 4 FAIL, 0 skipped/flaky; 110214.366ms entire run.
+
+PASS: Studio genuine headerless HTTP503 and Immersive genuine failed transport
+during owned workspace switch. Both explicitly Retry the saved read, accept
+the native source, retain canvas/science, issue no uncertain POST replay and
+report no page errors. Each records five target GETs; raw causal receipt is
+owned-source-network-recovery in report attachments. Read-only recovery may
+intentionally retain the original paused-sync state; this is not a forced
+Resume or a silent scientific write. Initial successful syncing remains checked.
+
+FAIL: both stronger gene-retention authors looked for raw source Inspector
+while still in wide chromosome mode. Actual Collection presented the loaded
+full-chromosome gene overview and density, as designed. Neither reached its
+new raw-resolution retention assertion. Correct setup must first navigate to
+a narrow view, inspect the raw source, then genuinely zoom further and verify
+reuse, return to wide overview and exercise a different-chromosome negative.
+
+FAIL: both pending-VIEW acknowledgment authors attempted a normal reference
+load with simulated DNA. Server rejected setup with 'Imported or simulated DNA
+must use a custom sequence identity.' Cases ended in 211ms/191ms before App
+navigation. Preserve the validation; establish a legitimate reference source
+through supported native fixture setup before testing the delayed ACK.
+
+This is a mixed outcome, not a six-case PASS or proof of a product failure in
+either unreached scenario. No assertion, timeout or server source guard was
+relaxed. Corrected authors require a fresh recorded execution.
