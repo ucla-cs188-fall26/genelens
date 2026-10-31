@@ -1,0 +1,23 @@
+Existing phase diagnostic I: retained failure and bounded source evidence
+
+Matching production1c2d30e6. Test-only5e229035/23095e99 enable existing phase
+hooks and payload-free event POST timing; original gestures/assertions unchanged.
+Terminal0PASS2FAIL38867.03ms, original inputp9556>50 in BOTH layouts; complete
+12 trusted EventTiming observations each. Cold Studio95.5ms/Immersive24.5ms.
+Diagnostic, not performance acceptance. Archive
+D:/BioLens-Verification-Archive/audits/v5-navigation-phase-diagnostic-20261031-i.
+
+Original1000-record per-type limit retained. Both traces contain2000 retained
+render+commit rows, with render drops814/821 and commit drops136/140. Entire
+campaign attribution is INCOMPLETE, not zero; many records concern null-operation
+status dialogs. Cold operation1 and first failed-key prefix are retained.
+Root inspected raw records/counts: cold App render attempts20/21 and App commits
+13/14, first warm operations commonly5 App attempts and4 App commits over their
+broader gesture-through-pick window. Attempts/commits are not exclusive CPU.
+
+Independent reviewer finds no observed event POST overlapping cold operation1 or
+first failed-key EventTiming window. This does not support350ms save-network/ACK
+overlap as cause of these I failures; prior D/G cannot be retroactively inferred.
+Multiple App commits after the first key are a source investigation candidate,
+not yet a proven redundant state cycle. Absolute cold intent anchor still absent.
+No timer/cap/threshold change or causal speedup claimed. Full V5 ACTIVE.
