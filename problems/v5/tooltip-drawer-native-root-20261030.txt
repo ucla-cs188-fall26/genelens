@@ -1,0 +1,33 @@
+Pointer tooltip drawer occlusion repair, 2026-10-30
+
+Actual Native A on old productiondist07af, new author21032a3e:
+audits/v5-guide-tooltip-native-20261030-a/report.json.
+0PASS2FAIL17861.693ms, both layouts generic CRISPR. Every original source/
+solver/export/view/no-rerun oracle executes before the additive readability
+assertion. Both fail exactly there:218 nonspace tooltip glyphs,103 painted
+behind the real open drawer. Root viewed actual Immersive failure screenshot.
+
+Runtime donorbfe14502 integrated1b9bfe4b. SceneTooltip retains original adjacent
+placement when unobstructed; actual collision reuses the existing context-card
+obstacle layout. Existing drawer is observed for open/close/resize. No z-index,
+CSS, scientific model,300ms stillness, automatic gate or camera change.
+Root three current popup/tooltip/projection files18PASS402.3178ms.
+Normal productionbuild1b9bfe4b PASS40.92s; normal chunk warning retained.
+
+Actual Native B, same author21032a3e and new production1b9bfe4b:
+audits/v5-guide-tooltip-native-20261030-b/report.json.
+6PASS53547.665ms, zero skipped/unexpected/flaky. Both layouts and all three
+guide modes. All original genuine guide/HiGHS/source/export/ordinary inspection/
+canonical view/retained DNA+annotations/onejob/sameCanvas oracles still pass.
+Root independently decoded only JSON attachments, all six actual paint receipts:
+each218 visible nonspace glyphs equals the entire tooltip text's218 nonspace
+Unicode codepoints;0 covered by drawer;0 partially clipped raw-vs-visible glyph
+rectangles;exact tooltip text equals original actual mesh hover text;errors[].
+Root personally viewed final Studio screenshot, complete tooltip left of drawer.
+Independent reviewer all-six screenshot inspection is recorded separately.
+
+Later test-only donor6225e186 incorporates exact original text, total glyph count
+and partial/full clipping assertions into future runs. Node syntax checks pass.
+Native B predates that author increment; the independent all-six receipt audit
+above proves those predicates for B without mislabeling its source version.
+No all-viewports/AT/contrast/performance/full-V5 certification is claimed.
