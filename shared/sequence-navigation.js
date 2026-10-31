@@ -53,13 +53,14 @@ export function referenceCoordinateAvailable(coordinate,project,reference,{actor
 /** Bounded reference excerpt for the genomic viewport, never an editable target. */
 export function referenceExcerpt(reference, view, limit = 200) {
   if(!reference?.sequence || !Number.isFinite(view.center) || !Number.isFinite(view.span))return null;
-  // Detailed molecular instances use integer base indices from ceil(min) to
-  // ceil(max). Match that lattice within its 180-base safety cap; wider views
-  // retain the original centered, bounded excerpt contract.
+  // Use the integer base interval within the molecular detail safety cap.
+  // This matches detailed instances; intermediate non-detailed views still
+  // show sampled geometry rather than one instance for every excerpt base.
+  // Wider views retain the original centered, bounded excerpt contract.
   const detailed=view.span>0&&view.span<=180&&view.span<=limit;
   const count=detailed?Math.max(1,Math.ceil(view.center+view.span/2)-Math.ceil(view.center-view.span/2)):Math.max(1,Math.min(limit,Math.ceil(view.span)));
   const start=Math.max(reference.start,detailed?Math.ceil(view.center-view.span/2):Math.floor(view.center-count/2));
-  const end=Math.min(reference.start+reference.sequence.length,start+count);
+  const end=Math.min(reference.start+reference.sequence.length,detailed?Math.ceil(view.center-view.span/2)+count:start+count);
   if(end<=start || view.center<reference.start || view.center>=reference.start+reference.sequence.length)return null;
   return {start,end,sequence:reference.sequence.slice(start-reference.start,end-reference.start),excerpt:view.span>limit};
 }

@@ -24,6 +24,9 @@ test('fractional detailed viewport preview includes the physically rendered base
   assert.equal(retainedDetail.start,8411);assert.equal(retainedDetail.end,8590);
   const wide=referenceExcerpt(reference,{center:8500.25,span:5000});
   assert.equal(wide.start,8400);assert.equal(wide.end,8600);assert.equal(wide.excerpt,true);
+  const partial=referenceExcerpt({start:8440,sequence:'ACGT'.repeat(20)},{center:8448.5,span:36});
+  assert.equal(partial.start,8440);assert.equal(partial.end,8467);
+  assert.equal(partial.sequence.length,27,'clip the requested interval instead of shifting its right edge');
 });
 
 test('reference preview never fabricates bases or displays stale tiles', () => {
