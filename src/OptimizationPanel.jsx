@@ -632,7 +632,8 @@ export default function OptimizationPanel({
                   <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} isExportCurrent={ownsDisplayedRun} onApply={mutationsAllowed?onApplyProposal:undefined} onCreate={onCreateProposal} onError={onError} />
                 </>
               )}
-              {result.hits && (
+              {result.hits!==undefined&&!(Array.isArray(result.hits)&&result.hits.every(hit=>hit!==null&&typeof hit==='object'&&!Array.isArray(hit)))&&<p role="status">Recorded motif preview unavailable. Inspect the full result or export the original record.</p>}
+              {Array.isArray(result.hits)&&result.hits.every(hit=>hit!==null&&typeof hit==='object'&&!Array.isArray(hit)) && (
                 <>
                   <p>{result.hits.length} motif matches on both strands.</p>
                   <MotifAnnotationBatch workspaceId={workspaceId} userId={annotationUserId} toolScope={panelScope} run={runManifest} input={resultInput} result={result} source={resultSource} inputText={input} currentInput={policyInput?.input}
