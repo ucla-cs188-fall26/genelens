@@ -1,0 +1,39 @@
+Actual cross-level highlight repair and motif-caption browser B, 2026-10-31
+
+Normal buildP PASS37.27s (existing chunk warning), runtime through47cf30b2;
+test author through0f172f67. Later39f228c5 presence marker is not in this build.
+Original integrated-server config/real API3111, isolated data, explicit correct
+BIOLENS_NATIVE_GPU=1 launch, original one-worker/assertion/test deadlines.
+No new CPU/phase diagnostic flags or budget changes.
+
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-production-caption-crosslevel-20261031-b/{report.json,driver.log,artifacts}
+Terminal exit0,6PASS122927.408ms,0failed/skipped/flaky.
+
+Four original cross-level tests PASS in both layouts. Actual left-held project
+highlight survives right-button camera navigation and wheel transitions through
+chromosome/genome/sequence with original immutable drag anchor and exactly one
+annotation commit. Reference gestures retain original anchor across a held real
+browse ACK, require explicit Save, keep Save/Cancel physically reachable through
+all original viewport sizes, and preserve no-annotation-on-Cancel behavior.
+Only external overview wire serializer and exact requested sequence lengths were
+corrected in the clearly SIMULATED reference provider; workspace/event routes
+remain real. Custom own-generation failure is repaired by actual producer
+activation callback, not weakened generation/currentness checks. Stale/intervening
+same-source activation remains denied; source strict root cohort76PASS1245.5706ms.
+
+Two original human-default motif navigation tests PASS: bundled human source,
+default five JASPAR profiles, unchanged thresholds; exact initial/returned-DNA
+caption asserts full16 nonwhitespace glyphs and all16 unclipped, stable camera,
+original current source/scientific guards. Concise spatial caption preserves full
+underlying source/legend/export and changes no predictions or reporting policy.
+Earlier captionA1PASS1FAIL remains retained: early detached/replaced title read
+returned zero glyphs. Author now awaits connected full-caption geometry within
+the original20s; final actual paint assertions remain intact.
+
+Root personally inspected Immersive continuous-project-highlight.png and Studio
+human-returned-dna-lane.png. Complete 'Motif predictions' is visible lower-left;
+gray marks and transcript card remain. This is not blanket 3D contrast, exact
+profile-to-mesh identity, accessible UI or biological binding certification.
+Gesture case elapsed times are not navigation-budget acceptance measurements.
+Normal performance P and all remaining original V5/external review stay open.
