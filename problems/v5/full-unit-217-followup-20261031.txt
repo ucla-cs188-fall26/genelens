@@ -18,3 +18,12 @@ prove retained ancestry inspection + raw draft/role gates/noPOST/canonicalpolicy
 in both layouts. They do not replace the failed full-suite evidence. Original
 archive I first physical download/reload works; reimport coexistence remains
 open with negotiated durable handoff being implemented in an isolated lane.
+
+Followup19ae4106: original fixture now extracts the real production
+rememberSavedInspection helper and binds original savedInspectionHint/store/
+resumeEntry/context, rather than stubbing it. All original source/currentness/
+restoration assertions remain, with added bounded hint record/source checks.
+Original five-case file5PASS137.8564ms. No production callback changed. Full218
+will follow the pending durable-import protocol source rather than certifying
+an intermediate full run as final. Full217 log SHA256:
+602fae27bb435dde3410bc0ea7e0b6a1e59683e461b62475d97b208182175ed7.
