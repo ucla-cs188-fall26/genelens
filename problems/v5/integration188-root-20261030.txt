@@ -1,0 +1,24 @@
+Full unit integration188 — FAILED, qualified source verification
+2026-10-30. Primary87a2bcfda8b2080ced5a0717eb94a75722f052e4 frozen through
+terminal, only three same protected tracked modifications. No source mutation,
+native/build or heavy agent tests overlapped. Original full command and explicit
+Python/fresh D temp; no filters/retries/deadline/cap/concurrency changes.
+8315PASS1FAIL of8316,136710.7861ms; original publisher count test now passes.
+Evidence audits/v5-hundred-eighty-eighth-integration-default-20261030-a/
+{test.log,result.json}; test.log SHA256
+DABFD89B76F9361C3DA29D6A225B2E82C62D3C40FA6F7C9BECBC2DDAD1A9AF10.
+
+Only failure: evidence-routes original HTTP track case,5650.5159ms, assertion
+'server starts' at existing readiness cutoff. No exact startup phase/port/OS
+cause was captured in this default-disabled observation run. This is not proof
+of a scientific route regression or a timing claim about ordinary user startup.
+No production startup change or deadline increase is inferred from one failure.
+
+Unchanged standalone case with existing explicit observation flag1 then passes
+1case1135.9534ms (case1057.5255ms). Actual parent healthready903.4359ms,
+preload51.4271/lineage-begin542.5343/hash-end747.4452/lineage-end865.7749/
+listening894.4557ms. Original protocol/route assertions all retained.
+Evidence audits/v5-evidence-startup-188-observed-20261030-a.log.
+This separate low-contention observation neither establishes the failed full
+run's cause nor relabels188. A contended observed full campaign is the next
+diagnostic action, with same original tests/limits and explicit diagnostic scope.
