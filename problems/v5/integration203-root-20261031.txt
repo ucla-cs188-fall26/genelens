@@ -1,0 +1,35 @@
+Full203 original-default verification (PASS)
+
+Frozen primary43619f355567ca5bd91b1129cc078cd28112b80c. Original explicit Python
+launcher; original node --test tests/*.test.js concurrency/caps/deadlines, no
+runtime override or test filtering. No concurrent build/native/heavy campaign;
+primary source held throughout. Terminal ALL8504PASS, zero failures/cancelled/
+skipped/todo,116479.3035ms,exit0,environmentRestored:true.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-third-integration-default-20261031-a.
+test.log SHA25675A305A35A0D1EDBCBA35E2F1210797DD5852D3B0F1C26AF1A6A4846AAF774A3.
+
+This fresh combined source suite includes actual Main owned reference activation,
+retry/metadata bounds, pinned JASPAR App/controller/Worker cutover with default
+preset queue handoff and cold-scope guard, explicit regulatory target and variant
+genotype/linkage preparation, detailed reference preview alignment and current
+viewer hint/Automatic wrapping source. Full202 remains separately FAILED; its
+27 original failures and scoped fixture/offline-audit corrections are recorded
+in integration202-root-20261031.txt. Behavioral assertions were retained.
+
+Matching production Automatic wrap build PASS40.11s. Native readability B BOTH
+layouts2PASS20453.605ms: original default5 then parsed1019->Clear0->Restore5,
+one decode, real Worker300evaluated/0skipped/currentready, same Canvas/no remote
+jobs/errors, exact canonical state preserved by focus/scroll inspection.
+Outer clientWidth418=scrollWidth418 and scrollLeft0 in both measured phases;
+original vertically visible heading/provenance glyphs324before/341after focus,
+zero horizontal clipping, no probe cap. After focus all three measured native
+motif controls hit their original elements. Root parsed both receipts and
+personally viewed BOTH focused screenshots. Archive
+audits/v5-automatic-panel-readability-native-20261031-b.
+
+This closes the reproduced text overflow, not all controls/widths/occlusion/AT.
+Sticky resize-handle/checkbox overlap observed in screenshots needs its own
+actual native-hit counterexample; recovery footer visibility also remains a
+bounded candidate. Original26-family/18-mode, science/loading/performance and
+device/AT/human gates retain their own scope. Full V5 remains ACTIVE.
