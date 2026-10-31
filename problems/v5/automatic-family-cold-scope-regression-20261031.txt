@@ -1,0 +1,6 @@
+Actual Main cold publisher/scope regression.
+Prerequisite root834f059d (local equivalent from cherry noted in Git history). The original hook expression prepared?.scope===scope compares true when both are undefined, then dereferences null prepared.workspaceId. Newly always-present JASPAR intake makes that real initial App path reachable. Root Native startup stderr identified the same fatal error; no import evaluation attribution is claimed.
+
+Actual mounted enabled:true/undefinedscope with known workspace, then undefined workspace, produces original RED0P1F828.9777ms; raw audit v5-automatic-family-cold-scope-red-20261031-a.log. Explicit root prepared!==null guard corrects this without minting pending authority or reservation. Family hook original3 + newcold1 and actualMainjunction2 PASS2549.9729ms.
+
+Main junction now begins with recordedPublishers:null and asserts intake always exists, family/port null, zero decoder/Worker activity. Only after actual genuine recorded publisher is exposed can original parser/controller/Worker proceed; compact VIEW and actor/workspace replacement assertions remain unchanged. Controlled source/React evidence, not browser startup replacement.

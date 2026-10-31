@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useLayoutEffect} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -29,4 +29,8 @@ test('same-scope task-owner replacement never exposes the old admitted family',(
 test('unknown copied scope cannot prewarm authority and actual actor retirement revokes a captured family',()=>fixture(f=>mounted(f,async m=>{
  await m.render({scope:{...f.scope},workspaceId:'A',owner:'copy'});assert.equal(m.read().family,null);
  await m.render({scope:f.scope,workspaceId:'A',owner:'actual'});const family=m.read().family;assert.ok(family);f.owner.retire();assert.equal(family.isCurrent(),false);
+})));
+
+test('enabled cold family without scope/workspace stays pending without dereferencing null preparation or minting authority',()=>fixture(f=>mounted(f,async m=>{
+ const before={...f.governor.diagnostics().used},owner={};await m.render({scope:undefined,workspaceId:'A',owner,enabled:true});assert.equal(m.read().family,null);assert.equal(m.read().scope,undefined);await m.render({scope:undefined,workspaceId:undefined,owner,enabled:true});assert.equal(m.read().family,null);assert.equal(m.read().workspaceId,undefined);assert.deepEqual(f.governor.diagnostics().used,before);
 })));
