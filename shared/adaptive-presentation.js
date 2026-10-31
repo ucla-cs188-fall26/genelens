@@ -8,7 +8,11 @@ export function interactionEnvelope(points,bounds,padding=8){
   return right>left&&bottom>top?{left,top,width:right-left,height:bottom-top}:null;
 }
 
-/** Presentation-only placement. Existing user placements win, never biological priority. */
+/** Presentation-only placement. Existing user placements win, never biological priority.
+ * Callers may mark existing card rectangles protectedUI: keep the original
+ * anchor-first policy, then avoid covering their controls before comparing
+ * aggregate soft-obstacle overlap. Unmarked callers retain their old ordering.
+ */
 export function placeContextCards(cards,bounds,obstacles=[]) {
   const occupied=[...obstacles],placed=[];
   const anchors=[...cards,...obstacles].filter(card=>Number.isFinite(card.anchor?.x)&&Number.isFinite(card.anchor?.y)).map(card=>({left:card.anchor.x-24,top:card.anchor.y-24,width:48,height:48}));
@@ -22,8 +26,8 @@ export function placeContextCards(cards,bounds,obstacles=[]) {
       ...occupied.flatMap(item=>[rect(item.left+item.width+gap,item.top),rect(item.left-width-gap,item.top),rect(item.left,item.top+item.height+gap),rect(item.left,item.top-height-gap)]),
       rect(bounds.left,bounds.top),rect(bounds.right-width,bounds.top),rect(bounds.left,bounds.bottom-height),rect(bounds.right-width,bounds.bottom-height),
     ];
-    const score=position=>({anchorArea:anchors.reduce((sum,item)=>sum+overlap(position,item),0),area:occupied.reduce((sum,item)=>sum+overlap(position,item),0),distance:Math.hypot(position.left+width/2-x,position.top+height/2-y)});
-    candidates.sort((a,b)=>score(a).anchorArea-score(b).anchorArea||score(a).area-score(b).area||score(a).distance-score(b).distance);
+    const score=position=>({anchorArea:anchors.reduce((sum,item)=>sum+overlap(position,item),0),protectedArea:occupied.reduce((sum,item)=>sum+(item.protectedUI?overlap(position,item):0),0),area:occupied.reduce((sum,item)=>sum+overlap(position,item),0),distance:Math.hypot(position.left+width/2-x,position.top+height/2-y)});
+    candidates.sort((a,b)=>score(a).anchorArea-score(b).anchorArea||score(a).protectedArea-score(b).protectedArea||score(a).area-score(b).area||score(a).distance-score(b).distance);
     const position=candidates[0],occluded=score(position).area>0;
     placed.push({id:card.id,...position,occluded,placement:card.saved?'user':'automatic',anchor:card.anchor});occupied.push(position);
   }

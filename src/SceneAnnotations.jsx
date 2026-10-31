@@ -122,7 +122,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     card.current.style.maxWidth=`${Math.max(1,bounds.right-bounds.left)}px`;
     card.current.style.maxHeight=`${Math.max(1,bounds.bottom-bounds.top)}px`;
     card.current.dataset.anchorX=String(x);card.current.dataset.anchorY=String(y);
-    const previousCards=[...gl.domElement.closest('.scene').querySelectorAll('.scene-record-card')].filter(node=>node!==card.current).map(node=>{const r=node.getBoundingClientRect(),prior=Number(node.dataset.cardOrder)<cardIndex;return {left:r.left-bounds.rect.left,top:r.top-bounds.rect.top,width:prior?r.width:0,height:prior?r.height:0,anchor:node.dataset.anchorX===undefined?null:{x:Number(node.dataset.anchorX),y:Number(node.dataset.anchorY)}};});
+    const previousCards=[...gl.domElement.closest('.scene').querySelectorAll('.scene-record-card')].filter(node=>node!==card.current).map(node=>{const r=node.getBoundingClientRect(),prior=Number(node.dataset.cardOrder)<cardIndex;return {left:r.left-bounds.rect.left,top:r.top-bounds.rect.top,width:prior?r.width:0,height:prior?r.height:0,protectedUI:prior,anchor:node.dataset.anchorX===undefined?null:{x:Number(node.dataset.anchorX),y:Number(node.dataset.anchorY)}};});
     if(protectSequence){
       // Molecule's editable hit surface spans x=-11..11; protect its actual
       // camera projection, including oblique views, not a fixed screen stripe.

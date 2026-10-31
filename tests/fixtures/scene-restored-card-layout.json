@@ -1,0 +1,216 @@
+[
+  {
+    "layout": "studio",
+    "bounds": {
+      "rect": {
+        "left": 0,
+        "top": 82,
+        "right": 1440,
+        "bottom": 952,
+        "width": 1440,
+        "height": 870
+      },
+      "left": 60,
+      "top": 40,
+      "right": 1428,
+      "bottom": 830
+    },
+    "cards": [
+      {
+        "label": "Anchored feature details",
+        "order": 0,
+        "anchor": {
+          "x": 288.8997370676895,
+          "y": 435
+        },
+        "collision": "false",
+        "rect": {
+          "left": 286.109375,
+          "top": 640,
+          "right": 574.109375,
+          "bottom": 912.375,
+          "width": 288,
+          "height": 272.375
+        },
+        "offsetWidth": 288,
+        "offsetHeight": 272
+      },
+      {
+        "label": "Pinned comparison details",
+        "order": 1,
+        "anchor": {
+          "x": 288.8997370676895,
+          "y": 435
+        },
+        "collision": "true",
+        "rect": {
+          "left": 468.71875,
+          "top": 171,
+          "right": 756.71875,
+          "bottom": 411.375,
+          "width": 288,
+          "height": 240.375
+        },
+        "offsetWidth": 288,
+        "offsetHeight": 240
+      }
+    ],
+    "obstacles": [
+      {
+        "left": 60,
+        "top": 89,
+        "width": 376.71875,
+        "height": 64.796875
+      },
+      {
+        "left": 766,
+        "top": 40,
+        "width": 662,
+        "height": 790
+      },
+      {
+        "left": 60,
+        "top": 147,
+        "width": 1368,
+        "height": 28.796875
+      },
+      {
+        "left": 60,
+        "top": 213.796875,
+        "width": 170.671875,
+        "height": 74
+      },
+      {
+        "left": 60,
+        "top": 776,
+        "width": 194.109375,
+        "height": 54
+      },
+      {
+        "left": 60,
+        "top": 173,
+        "width": 277,
+        "height": 44.796875
+      },
+      {
+        "left": 60,
+        "top": 40,
+        "width": 737.21875,
+        "height": 57
+      }
+    ],
+    "protectedEnvelope": {
+      "left": 60,
+      "top": 316.89068692799736,
+      "width": 1355.84274419517,
+      "height": 240.64590333996745
+    }
+  },
+  {
+    "layout": "immersive",
+    "bounds": {
+      "rect": {
+        "left": 0,
+        "top": 82,
+        "right": 1440,
+        "bottom": 952,
+        "width": 1440,
+        "height": 870
+      },
+      "left": 60,
+      "top": 40,
+      "right": 1428,
+      "bottom": 830
+    },
+    "cards": [
+      {
+        "label": "Anchored feature details",
+        "order": 0,
+        "anchor": {
+          "x": 288.8997370676895,
+          "y": 435
+        },
+        "collision": "false",
+        "rect": {
+          "left": 286.109375,
+          "top": 640,
+          "right": 574.109375,
+          "bottom": 912.375,
+          "width": 288,
+          "height": 272.375
+        },
+        "offsetWidth": 288,
+        "offsetHeight": 272
+      },
+      {
+        "label": "Pinned comparison details",
+        "order": 1,
+        "anchor": {
+          "x": 288.8997370676895,
+          "y": 435
+        },
+        "collision": "true",
+        "rect": {
+          "left": 60,
+          "top": 640,
+          "right": 348,
+          "bottom": 880.375,
+          "width": 288,
+          "height": 240.375
+        },
+        "offsetWidth": 288,
+        "offsetHeight": 240
+      }
+    ],
+    "obstacles": [
+      {
+        "left": 60,
+        "top": 135,
+        "width": 376.71875,
+        "height": 64.796875
+      },
+      {
+        "left": 766,
+        "top": 40,
+        "width": 662,
+        "height": 790
+      },
+      {
+        "left": 60,
+        "top": 40,
+        "width": 1368,
+        "height": 45
+      },
+      {
+        "left": 60,
+        "top": 193,
+        "width": 1368,
+        "height": 28.796875
+      },
+      {
+        "left": 60,
+        "top": 776,
+        "width": 194.109375,
+        "height": 54
+      },
+      {
+        "left": 60,
+        "top": 217,
+        "width": 277,
+        "height": 44.796875
+      },
+      {
+        "left": 60,
+        "top": 79,
+        "width": 737.21875,
+        "height": 64
+      }
+    ],
+    "protectedEnvelope": {
+      "left": 60,
+      "top": 316.89068692799736,
+      "width": 1355.84274419517,
+      "height": 240.64590333996745
+    }
+  }
+]
