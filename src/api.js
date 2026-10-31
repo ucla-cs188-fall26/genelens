@@ -23,7 +23,9 @@ export async function api(url, body, options = {}) {
   try{j=publication===undefined?await r.json():await readWorkspacePublicationResponse(r,publication,{signal:options.signal,onCancelledCleanup:()=>transport.abort()});}catch(error){
     if(error?.name==='AbortError')throw viewCancellation(error,typedView,sourceSignal);
     if(r.ok){if(error?.name==='TypeError')error.transportFailure=true;throw error;}
-    j={};
+    // A failed native error decode must not obscure an actual HTTP failure or
+    // turn an unqualified proxy body into a workspace/conflict candidate.
+    j=publication===undefined?{}:{error:`Workspace request failed (HTTP ${r.status}).`};
   }
   if (!r.ok) {
     const error = new Error(j?.error || "Request failed");

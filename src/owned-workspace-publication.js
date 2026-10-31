@@ -35,7 +35,12 @@ const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ti
 function finishTransport(context){if(context.transportFinished)return;context.transportFinished=true;context.nativeTicket.release();context.nativeTicket.finish();if(context.closed)contexts.delete(context.cap);}
 function wait(value,signal,cancel=abort){const promise=Promise.resolve(value);if(signal.aborted){promise.catch(()=>{});return Promise.reject(cancel());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(cancel());};signal.addEventListener('abort',stop,{once:true});promise.then(result=>{signal.removeEventListener('abort',stop);signal.aborted?reject(cancel()):resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 function shapeOf(response,shapeHeader=header){
- const text=response.headers.get(shapeHeader);if(typeof text!=='string'||text.length>1024)throw unavailable();
+ const text=response.headers.get(shapeHeader);
+ // Proxy/server failures are not native workspace publications. Report their
+ // HTTP status without decoding or adopting an unqualified error body; the
+ // original transport finally still confirms body cleanup before refund.
+ if(text===null&&!response.ok)throw Object.assign(Error(`Workspace request failed (HTTP ${response.status}).`),{status:response.status});
+ if(typeof text!=='string'||text.length>1024)throw unavailable();
  const value=parse(text),keys=['bytes','objects','arrays','scalars','stringUnits','totalOwnKeys','totalOwnKeyUnits','maxOwnStringKeys','maxOwnKeyUnits','maxDepth'];
  if(!value||ownKeys(value).length!==keys.length)throw unavailable();
  for(const key of keys)integer(value[key]);if(value.bytes<1||value.maxDepth<1)throw unavailable();return freeze(value);
