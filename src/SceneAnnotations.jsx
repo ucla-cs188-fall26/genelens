@@ -7,6 +7,7 @@ import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
 import { scenePopupBounds,scenePopupObstacles } from "./scene-popup.js";
+import {measuredCardHeaderBounds} from './scene-card-header-bounds.js';
 import { placeContextCards, interactionEnvelope } from '../shared/adaptive-presentation.js';
 import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
@@ -132,7 +133,17 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     }
     previousCards.push(...scenePopupObstacles(gl.domElement,bounds));
     const manual=draftPlacement.current||placement;
-    const target=manual?placedCard(manual,bounds,card.current.offsetWidth,card.current.offsetHeight):placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],bounds,previousCards).cards[0];
+    let target;
+    if(manual)target=placedCard(manual,bounds,card.current.offsetWidth,card.current.offsetHeight);
+    else{
+      // Reconsider the full natural content each frame, not the prior clamped
+      // height: otherwise a short-scene fallback would expand/shrink forever.
+      const naturalHeight=Math.max(card.current.offsetHeight,card.current.scrollHeight+card.current.offsetHeight-card.current.clientHeight);
+      const full=placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:naturalHeight}],bounds,previousCards).cards[0];
+      const safe=measuredCardHeaderBounds(gl.domElement,bounds,full,card.current);
+      card.current.style.maxHeight=`${Math.max(1,safe.bottom-safe.top)}px`;
+      target=safe===bounds?full:placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],safe,previousCards).cards[0];
+    }
     card.current.dataset.collision=String(target.occluded);
     card.current.style.transform=`translate(${target.left}px,${target.top}px)`;
     if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(Math.max(target.left,Math.min(target.left+target.width,x))));leader.current.setAttribute("y2",String(Math.max(target.top,Math.min(target.top+target.height,y))));}
