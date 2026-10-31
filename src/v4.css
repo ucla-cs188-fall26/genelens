@@ -67,6 +67,7 @@
 .studio-app.layout-immersive .studio-toolrail:not(:hover):not(:focus-within) { opacity:.75; }
 .studio-app .automation-panel { position:absolute; z-index:24; right:14px; top:90px; bottom:45px; width:min(420px,calc(100% - 76px)); overflow:auto; background:var(--panel,#303238); border:1px solid var(--border); border-radius:6px; padding:14px; }
 .studio-app .automation-panel header { display:flex; align-items:center; justify-content:space-between; }
+.studio-app .automation-panel > .window-resize { position:relative; }
 .studio-app .automatic-analysis .automatic-motif-toggle { margin-inline-end:12px; }
 .studio-app .automation-panel .automatic-analysis { min-width:0; overflow-wrap:anywhere; }
 .studio-app .automation-panel .automatic-analysis :is(fieldset,section,details) { min-width:0; max-width:100%; box-sizing:border-box; }
