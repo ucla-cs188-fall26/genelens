@@ -1,0 +1,48 @@
+V5.203 - Identify the saved workspace and open it without losing current work
+2026-10-31. OPEN; matching actual recovery choice browser proof pending.
+
+Concrete original recovery/discoverability gap
+The actual V5.202 unsafe-import A saved shards show each actor's original and new
+imported workspace both named SIMULATED volatile import source. Their UUIDs differ.
+The native Select workspace option shows only the summary name. The saved-import
+notice identifies a UUID, so the user cannot distinguish these actual same-name
+options from visible text. Server import temporarily names a new workspace with
+an imported suffix but then assigns the original imported state, preserving its
+original name. Preserve that complete scientific/history source; do not rename
+imported state just to repair presentation.
+
+Bounded presentation correction
+Unique visible workspace names remain unchanged. Same-name native options append
+an ID prefix of at least eight characters, extended through actual prefix collisions
+until distinct IDs are distinguishable. Native option values and onChange continue
+using the full original UUID. Whitespace-collapsed native option names are treated
+as equal for this presentation grouping. The prefix must visibly match the same
+full UUID in saved/recovery guidance. The formatter does not grant source authority
+or select a workspace. Original actual-collection lookup must independently reject
+missing/duplicate target IDs and preserve current actor/navigation ownership.
+
+Original manual Open consequence
+Open workspace must eventually read and activate the exact selected current native
+workspace, or truthfully retain the original work/recovery state. Source review
+shows current changeWorkspace keeps the old native body until the target GET is
+admitted and accepted; optional cache eviction does not release that body. Large
+to large source coexistence is a concrete structural risk, with a controlled actual
+budget counterexample assigned separately. Do not call it repaired from label tests
+or the safe import document-handoff proof alone. If an explicit document handoff is
+used, original volatile-draft/pending-action/source guards, owned durable identity,
+resume rollback and fresh native GET must remain; no cap/deadline increase, blind
+POST replay, old-locus/current-source substitution or raw data omission.
+
+Evidence and remaining proof
+Mounted actual Sidebar option RED dc18386c: zero passed/one failed533.5833 ms,
+identical Project labels. With the scoped formatter, five source files passed15
+cases723.1632 ms: actual native option labels and full-ID original callback;
+prefix collision extension/reordered list stability; unchanged unique names and
+original rows; original overlay/evidence role and source-owner checks. No App,
+server state, selection handler or imported source mutation in this UI patch.
+Matching browser must select the uniquely identified saved import from actual
+Open workspace, prove target identity/qualified native activation and original
+source retention. Manual large-to-large safety and runtime recovery are separate
+from label formatting. This is original recovery usability, not a new universal
+picker/platform requirement. All original83clauses/26families/18modes and external
+human/device/normal-performance acceptance retain independent status.

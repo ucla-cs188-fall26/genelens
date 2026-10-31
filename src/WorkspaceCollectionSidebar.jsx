@@ -1,3 +1,4 @@
+import {workspaceChoiceLabels} from '../shared/workspace-choice-labels.js';
 import React,{useId} from 'react';
 import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
 import {overlaySettingsSnapshot as readOverlaySettingsSnapshot} from '../shared/overlay-settings.js';
@@ -11,6 +12,7 @@ import {useImmersivePanelClearance} from './use-immersive-panel-clearance.js';
 
 export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,referenceUnavailableReason,onReferenceRetry,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,scaleSettingsCatalog,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
+  const workspaceLabels=workspaceChoiceLabels(workspaces);
   const assemblyDescriptionId=useId();
   const panelRef=useImmersivePanelClearance(scrollRef,{enabled:open&&layout==='immersive'});
   const overlayRows=overlaySettingsSnapshot?.rows||readOverlaySettingsSnapshot(workspaceId,{overlays,tracks}).rows;
@@ -28,9 +30,9 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
               {!workspaces.some((w) => w.id === workspaceId) && (
                 <option value={workspaceId}>{workspaceName}</option>
               )}
-              {workspaces.map((w) => (
+              {workspaces.map((w,index) => (
                 <option key={w.id} value={w.id}>
-                  {w.name}
+                  {workspaceLabels[index]}
                 </option>
               ))}
             </select>
