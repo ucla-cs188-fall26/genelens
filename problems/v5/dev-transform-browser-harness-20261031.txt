@@ -14,3 +14,9 @@ isolated server separate from the user's node_modules/.vite cache. This changes
 test storage only; original Vite plugins/transforms still execute. The first
 four-case dev campaign predates this cache-location isolation and retains that
 qualification. Future runs require a fresh evidence directory as above.
+
+Root socket-origin followup: set the API's existing PUBLIC_ORIGIN to the actual
+isolated frontend http://127.0.0.1:5174. This uses the original explicit origin
+policy, not a security bypass. Earlier network B/C runs without that setting
+could not establish genuine socket readiness/recovery and remain failed. The
+user's regular5173 origin was already permitted and is unchanged.

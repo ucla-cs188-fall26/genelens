@@ -13,7 +13,7 @@ export default defineConfig({...baseline,testDir:path.join(root,'e2e'),workers:1
  use:{...baseline.use,baseURL:'http://127.0.0.1:5174'},
  webServer:[
   {command:'node server/index.js',cwd:root,url:'http://127.0.0.1:3111/api/health',reuseExistingServer:false,timeout:baseline.webServer.timeout,
-   env:{NODE_ENV:'development',PORT:'3111',HOST:'127.0.0.1',BIOLENS_DATA:path.join(output,'server-data')}},
+   env:{NODE_ENV:'development',PORT:'3111',HOST:'127.0.0.1',PUBLIC_ORIGIN:'http://127.0.0.1:5174',BIOLENS_DATA:path.join(output,'server-data')}},
   {command:'node problems/v5/dev-transform-vite.mjs',cwd:root,url:'http://127.0.0.1:5174',reuseExistingServer:false,timeout:baseline.webServer.timeout}
  ]
 });
