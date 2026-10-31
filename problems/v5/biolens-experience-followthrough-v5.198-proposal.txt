@@ -1,0 +1,56 @@
+V5.198 - Preserve the prediction meaning in the compact motif lane caption
+2026-10-31. Matching browser verification PENDING.
+
+Concrete visual evidence
+V5.195/J actual bundled human navigation passed in both classic layouts. The
+reviewer personally viewed all four initial/returned DNA lane images. Original
+spatial caption 'custom - Automatic motifs - predictions' (middle-dot separators
+in actual UI) was ellipsized inside the existing180px cap, visibly ending around
+'pr...'. Four original paint receipts recorded26 visible glyphs; the complete
+scientific word predictions was not readable in the compact caption. Underlying
+gray hit bars, full panel count2 and Show motif results were already visible.
+This is a bounded caption-legibility issue, not lost scan output or evidence
+that gray colors, geometry or biological thresholds should change.
+
+Minimal implementation
+Only the exact generated lane identity (id automatic-motifs, kind custom, source
+Local versioned motif scan, original full Automatic motifs / predictions label)
+receives short spatial caption 'Motif predictions'. User tracks sharing a name,
+other IDs/kinds/sources/labels and all other track titles retain original behavior.
+The complete original track label/source/legend, hover, features, coordinates,
+export, currentness/visibility gates, scan and model settings are unchanged.
+Existing backplate, width, location, gray identity and classic layout remain.
+Source donorca07b16b; primarycbdffa79. Formatter3PASS153.1575ms uses original
+projectAutomaticLayer output, verifies exact coordinates/fulllegend/immutability,
+and checks user/other-source identity negatives. No source authority is minted.
+
+Required matching browser proof - pending
+Human navigation author/helper44c4a5b9 changes spatial caption selectors only,
+retains full legend text assertions, original defaultfive models/thresholds,
+source identity/count/coverage, actual Genome/chromosome/coordinate-option/DNA
+route and canonical/Canvas/no-job guards. Initial and returned DNA must show all
+16 nonwhitespace caption glyphs, independently counted from DOMtext and matched
+to original unclipped Range glyph measurements. Original camera/picker/pixel
+receipts remain diagnostic; this is not a general contrast or exactprofile-mesh
+hit certificate. No old title-based assertion is silently discarded: original
+full source label remains independently checked in the full evidence legend.
+Root owns next matching build/browser. No browser launched by this reviewer.
+
+Other current functional review, kept separate
+Production freeform/tutorial A:6PASS19978.457ms, zero skips/unexpected/flaky,
+independently parsed. Both layouts execute native sketch creation/removal with
+exactlyone freeformAnnotation andone removeFreeformAnnotation, original fullsource
+and DNA preserved. Both1440/390 tutorial task handoffs reach focused pretrained
+prompt and restore reading step, with scientificJobs/errors empty/sourceunchanged.
+Original success configuration recordsJSON only; no invented visual screenshot
+review or all-tutorial/device certification. Historical K inventory is source
+linkage, not these current executed consequences.
+
+Limitations retained
+P unprofiled navigation remains FAILED (56ms inputp95/100.8ms coldpublication);
+matched diagnosticCPU/phase passes are not normal acceptance or speedup proof.
+Resize-arrow appearance in Restore is not a missing accessible label: original
+WindowResize already supplies Resize+dialogname, explicit usage tooltip and native
+keyboard/size-entry route. No unrelated cosmetic change is introduced. Original
+83clauses/26families/18Designmodes/applicableAC02-25 and external physicalMac/
+VoiceOver/moderated user work remain. This revision does not claim fullV5 completion.
