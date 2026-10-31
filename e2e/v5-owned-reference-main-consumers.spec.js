@@ -45,7 +45,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: owned reference rece
  await expect.poll(async()=>(await sequenceSamples())?.samples?.length??0).toBeGreaterThan(0);
  let contact;
  for(const sample of (await sequenceSamples()).samples){const snapshot=await inspectSequencePoint(canvas,sample.point),hit=snapshot?.geometry?.hits?.find(hit=>hit.genomicTarget);if(hit?.genomicTarget==='sequence'&&hit.instanceId===sample.instanceId){contact={sample,point:await sequenceScreenPoint(canvas,snapshot)};break;}}
- expect(contact,'Actual current half-bond must be reachable through the original raycaster').toBeTruthy();await page.mouse.click(contact.point.x,contact.point.y);await expect(page.getByText('C · G',{exact:true}).first()).toBeVisible();
+ expect(contact,'Actual current half-bond must be reachable through the original raycaster').toBeTruthy();await page.mouse.click(contact.point.x,contact.point.y);await expect(page.getByText('C \u00b7 G',{exact:true}).first()).toBeVisible();
  const currentContact=await inspectSequencePoint(canvas,contact.sample.point),ctrlPoint=await sequenceScreenPoint(canvas,currentContact);expect(currentContact.geometry.hits.find(hit=>hit.genomicTarget)?.genomicTarget).toBe('sequence');
  await page.keyboard.down('Control');await page.mouse.click(ctrlPoint.x,ctrlPoint.y);await page.keyboard.up('Control');await expect.poll(async()=>(await read()).state.view.span).toBe(36);
  await expectWorkspaceSaved(page,layout);expect(await canvas.evaluate((node,old)=>node===old,originalCanvas)).toBe(true);
