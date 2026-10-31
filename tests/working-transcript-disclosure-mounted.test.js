@@ -40,7 +40,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // disclosure JSX, codon/consequence and original action arguments unchanged.
 // Reviewed typed human residue labels and exact native detail only; actual scientific producer pins unchanged.
 // Reviewed Automatic's sole motif-label class; transcript disclosure unchanged.
-const pins={'../src/AutomaticAnalysis.jsx':'17c45e98c88377aa21c504364d61d1a9644b6393','../src/WorkingTranscriptDisclosure.jsx':'52873909c1689d3e92979c4c2c59f23cafc3700f','../shared/transcript-consequences.js':'7c4b01ad5b11f0317b237b1a3e4878fb3b9d54ae','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+// Reviewed optional genuine reference-input intake/Worker ownership only.
+// Original transcript/disclosure subtrees and all scientific producers unchanged.
+const pins={'../src/AutomaticAnalysis.jsx':'cc1e66ab5c89a2ba8b3e25f2c817b72386736783','../src/WorkingTranscriptDisclosure.jsx':'52873909c1689d3e92979c4c2c59f23cafc3700f','../shared/transcript-consequences.js':'7c4b01ad5b11f0317b237b1a3e4878fb3b9d54ae','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,`Review actual exercised source before updating ${path}`);}
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),found=[];
 function visit(node){if(!node||typeof node!=='object')return;if(typeof node.type==='string')found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
