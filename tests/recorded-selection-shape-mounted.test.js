@@ -11,8 +11,19 @@ const cases=[
  {name:'null selected row',selected:[null],unavailable:true},
  {name:'valid empty selection',selected:[],unavailable:false},
  {name:'valid original row',selected:[{id:'sample-A',depth:12.5,cost:12.5,unknown:{retained:[17,false]}}],unavailable:false},
+ {name:'object candidate ID',selected:[{id:{original:'sample-A'}}],unavailable:true},
+ {name:'object candidate position',selected:[{id:'sample-A',position:{original:12}}],unavailable:true},
+ {name:'object candidate depth',selected:[{id:'sample-A',depth:{original:12.5}}],unavailable:true},
+ {name:'object candidate pool',selected:[{id:'sample-A',pool:{original:1}}],unavailable:true},
+ {name:'boolean candidate ID',selected:[{id:false}],unavailable:true},
+ {name:'string candidate depth',selected:[{id:'sample-A',depth:'12.5'}],unavailable:true},
+ {name:'boolean candidate pool',selected:[{id:'sample-A',pool:false}],unavailable:true},
+ {name:'valid zero depth',selected:[{id:'sample-A',depth:0}],unavailable:false,cell:'0\u00d7'},
+ {name:'valid declared zero pool',selected:[{id:'sample-A',pool:0}],unavailable:false,cell:'Pool 0'},
+ {name:'valid zero position and ID',selected:[{id:0,position:0}],unavailable:false,cell:'0'},
+ {name:'valid legacy string row',selected:['sample-A'],unavailable:false,cell:'\u2014'},
 ];
-for(const [index,{name,selected,unavailable}]of cases.entries())test(`accepted project selection ${name}: actual Saved inspection stays readable and exports original`,async()=>{
+for(const [index,{name,selected,unavailable,cell}]of cases.entries())test(`accepted project selection ${name}: actual Saved inspection stays readable and exports original`,async()=>{
  const actor='recorded-selection-owner-'+index,workspaceId='recorded-selection-'+index,kind='sequencing',input={individuals:[{id:'sample-A',cost:1,variants:{v:1}}],depths:[{depth:12.5}],budget:20},result={status:'SIMULATED recorded selection '+index,feasible:true,selected,unknown:{original:[null,17,false]}},manifest={id:'original-selection-'+index,module:kind,inputs:input},record={id:manifest.id,kind,input,result,manifest};
  const state={...applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'SIMULATED-selection-shape',start:0,sequence:'AACCGGTT',tracks:[]}}),analyses:[record]};
  const imported=validateProjectBundle(JSON.parse(JSON.stringify({state,initial:state,events:[],revision:0})));assert.deepEqual(imported.state.analyses[0],record,'the original importer genuinely accepts and retains this stored result');
@@ -26,7 +37,7 @@ for(const [index,{name,selected,unavailable}]of cases.entries())test(`accepted p
   assert.equal(editor().props.readOnly,true);assert.deepEqual(JSON.parse(editor().props.value),input);
   const unavailableCopy='Recorded selection preview unavailable. Inspect the full result or export the original record.';
   if(unavailable){assert.ok(ui.find(node=>node.props?.role==='status'&&text(node)===unavailableCopy));assert.equal(ui.find(node=>node.props?.className==='result-table'),undefined,'an unrecognized shape is not a fabricated empty solution');}
-  else{assert.equal(ui.find(node=>node.props?.role==='status'&&text(node)===unavailableCopy),undefined);assert.ok(ui.find(node=>node.props?.className==='result-table'));if(!selected.length)assert.ok(ui.find(node=>text(node)==='Feasible solution: no candidates selected.'));else assert.ok(ui.find(node=>node.props?.className==='table-row'&&text(node).includes('sample-A')&&text(node).includes('12.5')));}
+  else{assert.equal(ui.find(node=>node.props?.role==='status'&&text(node)===unavailableCopy),undefined);assert.ok(ui.find(node=>node.props?.className==='result-table'));if(!selected.length)assert.ok(ui.find(node=>text(node)==='Feasible solution: no candidates selected.'));else if(cell!==undefined){const row=ui.find(node=>node.props?.className==='table-row');assert.ok(row);assert.equal(text(row.children[1]),cell);}else assert.ok(ui.find(node=>node.props?.className==='table-row'&&text(node).includes('sample-A')&&text(node).includes('12.5')));}
   // This mounted parent harness captures the original disclosure boundary; it
   // does not claim to exercise the separately rendered disclosure child/DOM.
   assert.ok(ui.find(node=>node.type?.name==='ToolResultDisclosure'&&node.props.value===originalRecord.result),'full result keeps the exact imported result reference');

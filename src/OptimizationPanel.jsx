@@ -66,8 +66,10 @@ import MotifAnnotationBatch from './MotifAnnotationBatch.jsx';
 function readableLikelihoodRows(scores){
   return Array.isArray(scores)&&scores.every(row=>row!==null&&typeof row==='object'&&!Array.isArray(row)&&(typeof row.population==='string'||typeof row.population==='number'&&Number.isFinite(row.population)));
 }
+const selectionScalar=value=>typeof value==='string'||Number.isFinite(value);
+const optionalSelectionScalar=value=>value==null||selectionScalar(value);
 function readableSelectedRows(selected){
-  return Array.isArray(selected)&&selected.every(row=>typeof row==='string'||row!==null&&typeof row==='object'&&!Array.isArray(row));
+  return Array.isArray(selected)&&selected.every(row=>typeof row==='string'||row!==null&&typeof row==='object'&&!Array.isArray(row)&&selectionScalar(row.id)&&optionalSelectionScalar(row.position)&&optionalSelectionScalar(row.pool)&&(row.depth==null||Number.isFinite(row.depth)));
 }
 export default function OptimizationPanel({
   state,
@@ -607,12 +609,10 @@ export default function OptimizationPanel({
                   {result.selected.map((s, i) => {const position=guideResultPosition(kind,s);return (
                     <div key={i} className="table-row">
                       <span>{typeof s === "string" ? s : s.id}</span>
-                      {position?<div>{s.pool?`Pool ${s.pool} · `:null}{position.label}<ToolResultDisclosure owner={runManifest} value={s}><summary>Native supplied guide record</summary></ToolResultDisclosure></div>:<span>
-                        {s.pool
+                      {position?<div>{s.pool!=null?`Pool ${s.pool} · `:null}{position.label}<ToolResultDisclosure owner={runManifest} value={s}><summary>Native supplied guide record</summary></ToolResultDisclosure></div>:<span>
+                        {s.pool!=null
                           ? "Pool " + s.pool
-                          : s.position?.toLocaleString() ||
-                            (s.depth && s.depth + "×") ||
-                            "—"}
+                          : s.position!=null?s.position.toLocaleString():s.depth!=null?s.depth+"×":"—"}
                       </span>}
                     </div>
                   );})}
