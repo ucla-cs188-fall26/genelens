@@ -1,3 +1,5 @@
+// Reviewed optional private P lookup/guide/label-ready port; default original lookup retained.
+// Complete BasePairs body is byte-identical; actual owned caller parity tested separately.
 // Reviewed applyAction default wrapper and private metadata copy mode; original molecule/edit reducer paths unchanged.
 // Reviewed selected annotation header copy and restore roster routing; original edit/base effects retained.
 // Reviewed annotation-removal copy-on-write routing; original molecule/edit assertions retained.
@@ -45,7 +47,7 @@ const pins={
  // Reviewed status/caption prose relocation only; all original BasePairs effects and geometry are unchanged.
  // Reviewed constructor-owned GeneStructure span buffers/gates and label wrapper;
  // original Molecule/BasePairs geometry, edits and lifecycle effects unchanged.
- '../src/SceneMolecularRenderers.jsx':'570317a2444f429271d6ebdd89c2c8442f76c459',
+ '../src/SceneMolecularRenderers.jsx':'1e7dff07b1874adf7f6bb2afc7c191ebcbecdc9f',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
