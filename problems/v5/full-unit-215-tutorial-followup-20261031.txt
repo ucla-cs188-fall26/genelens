@@ -1,0 +1,23 @@
+Full215 preserved failure and tutorial alignment, 2026-10-31
+
+Original unfiltered suite at primary c623fd3f (later commits during run docs
+only), explicit repository Python, original concurrency/deadlines. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-full-unit-215-20261031/{test.log,result.json}
+Terminal exit1;8584PASS1FAIL,0skip/cancel/todo;150256.5357ms. Not a PASS.
+
+Only failure: tutorial-actual-control-labels.test.js expected old App navigation
+tuple 'Inverse design lab'. Source inspection found the guide also still said
+Tools > Inverse design lab after the family was aligned under Models. Genuine
+copy mismatch, not a resource/pricing/model failure. Original Models requirement
+in menu audit G2/S16 remains authority.
+
+42be2704 changes one guide route to Tools > Models and updates/strengthens the
+actual-control test to check current Models App tuple, registry noun and guide
+route. All original playground/limits/no-training/control assertions retained.
+Four focused files29PASS938.3374ms in independent review. No App/pin change.
+Fresh original unfiltered Full216 at42be2704 is separate PENDING proof; never
+combine8584 and29 into a fictional successful full run.
+
+All native accounting/scientific/ownership/data-preservation source cases in
+Full215 passed, including the finite actual public/simulated archive graph.
+That source evidence is not full browser archive roundtrip acceptance.
