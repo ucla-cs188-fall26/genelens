@@ -564,7 +564,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
           if(intent.factor<1&&!highlight.navigationPending&&data.onHighlightNavigate){
             highlight.navigationRequested=true;highlight.navigationPending=true;highlight.navigationError=null;
             try{let activated=false;const onActivated=generation=>{
-              if(activated||!Number.isSafeInteger(generation)||(gesture.current!==highlight&&pendingHighlight.current!==highlight))return;
+              if(activated||!Number.isSafeInteger(generation)||generation!==highlight.generation+1||(gesture.current!==highlight&&pendingHighlight.current!==highlight))return;
               const owner=highlightOwner();if(owner.generation!==generation)return;
               const prior=highlight.generation;highlight.generation=generation;
               if(highlightOwnerStatus(highlight,owner).status==='invalid'){highlight.generation=prior;return;}
