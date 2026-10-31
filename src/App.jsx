@@ -1056,7 +1056,7 @@ export default function App() {
     ["explore", BookOpen, "Genome browser"],
     ["edit", Scissors, "Sequence editor"],
     ["analysis", FlaskConical, "Optimization studio"],
-    ["training", BrainCircuit, "Inverse design lab"],
+    ["training", BrainCircuit, "Models"],
     ["alphafold", Dna, "AlphaFold"],
     ["research", LineChart, "Research prototypes"],
     ["history", History, "Version history"],

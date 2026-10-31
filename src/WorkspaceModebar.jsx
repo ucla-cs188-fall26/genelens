@@ -14,7 +14,7 @@ export default function WorkspaceModebar({nav,shownPanel,projectName,onActivateP
     }}>
       {nav.map(([id, Icon, label]) => <button key={id} aria-label={label}
         className={shownPanel === id ? "active" : ""} onClick={() => onActivatePanel(id)}>
-        <Icon size={13} /><span>{{ explore: "Layout", edit: "Sequence", analysis: "Design", training: "Training", alphafold: "AlphaFold", research: "Research", history: "History" }[id]}</span>
+        <Icon size={13} /><span>{{ explore: "Layout", edit: "Sequence", analysis: "Design", training: "Models", alphafold: "AlphaFold", research: "Research", history: "History" }[id]}</span>
       </button>)}
     </nav>
     <span className="studio-project-name">{projectName}</span>

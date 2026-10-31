@@ -50,7 +50,7 @@ const rows=[
  ['collaboration.follow','Follow collaborator','View','peer following camera'],
  ['automatic.open','Automatic local context','Tools','motifs orf transcripts guides primers'],
  ['design.open','Design / analysis','Tools','optimization scientific tools'],
- ['models.open','Models','Tools','pretrained train generate training'],
+ ['models.open','Models','Tools','pretrained train generate training inverse design lab'],
  ['protein.open','Protein tools','Tools','alphafold blast structures'],
  ['research.open','Research prototypes','Tools','simulation experiments'],
  ['annotate.select','Base-snapped range','Annotate','select temporary bases'],
