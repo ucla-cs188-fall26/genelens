@@ -1,0 +1,26 @@
+Live chr11 overview after bounded zero-reader backfill, 2026-10-31
+
+Source b63e60ed, actual existing Vite5173/API3001 development servers; fresh
+Playwright Chromium D3D11 context, no user profile or existing workspace edits.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-live-real-chr11-gene-browser-20261031-j/{report.json,page.png}.
+
+Actual controls: Genome preset, native chr11 hover, wheel zoom into chromosome.
+Original 20-second observer waited for chromosome annotation loading to settle.
+Result: settled; exception null; pageerrors empty. Actual gene controls include
+LINC01001, RRAS2, LINC02735, KLC2, GPR83, STT3A-AS1. Root visually inspected
+page.png: chr11 whole-chromosome view has many colored annotation regions,
+named gene labels, coordinate ticks and the current working-locus marker.
+The former loading spinner is absent. This is actual live provider data,
+not a route-fulfilled chromosome fixture or a direct-API-only assertion.
+
+Qualification: the same report records four /api/track HTTP416 responses and
+seven ERR_ABORTED requests (one events, six tracks). Those require separate
+causal review; they do not establish an all-network PASS. This capture proves
+the reported overview-loading deadlock no longer prevents this chr11 journey,
+not all chromosome interactions, motif predictions or full V5 acceptance.
+The earlier direct overview response contained 1,802 genes/128 bins; this
+browser report does not independently enumerate every rendered annotation.
+
+Prior I probe timed out before canvas and lacked a report; no cause is inferred
+from that incomplete observation. J reached the actual canvas and chromosome.
