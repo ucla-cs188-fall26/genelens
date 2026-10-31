@@ -1,0 +1,13 @@
+﻿CONTROLLED SYNCHRONOUS LINEAGE READER DIAGNOSTIC — 2026-10-30
+Diagnostic only; no production changes, startup/deadline/health/cap changes, source cache or acceptance claim.
+Author f2b312e7 extends existing diagnostic reader selector to synchronous, uses an explicit root to load actual primary lineage/scheduler modules, and preserves original sorted name/NUL/length/bytes hashing, original four-active/eight-pending scheduler, eight children and original per-child30s kill. Synchronous calls serialize actual I/O (at most1), never exceed4. ABBA groups promises/synchronous/synchronous/promises; filesystem warmth uncontrolled. Timed child interval is read/hash consumption after discovery, not total process/import/walk/Git/listen/readiness. No sibling application servers or original full-suite contention modeled.
+
+Actual primary root C:/Safe Room/Code/BioLens Example frozen26b35cd3eebaf389566f06400b6ecc597312ab1b. All32 children in each campaign read873 files/5596460 bytes and validated against the parent's complete digest. A separate post-campaign original buildLineageAsync read (364ms tool wall, not a performance sample) reported sourceTreeSha256 7f7fbbedbb23355768d83f843b8ddc71b61dda0a54dce801883c157113903eb2,873 files,same revision,sourceDirtyfalse. The original driver reports match booleans rather than serializing its parent digest; this later independent identity read is qualified as such.
+
+First run: exit0, toolwall3607.355ms. Root's lease release collided with a peer's six-case source cohort; a correction arrived after terminal. Preserve lineage-sync-contention-overlap-20261030.json as POTENTIALLY CONTAMINATED, not uncontended performance proof. Its medians486.2578/766.5030/549.93165/523.66425ms are historical only.
+Clean repeat: explicitly after peer6PASS393.5275ms terminal/release and root confirmed no heavy jobs or primary changes. Exit0, toolwall2959.9763ms; no yielded live handle. Original30s guard unchanged, all32 children completed; no child timeout/error. lineage-sync-contention-clean-20261030.json SHA256311906D29DA7C441A2FC502BC1310DC80BD38B2352C6BE896576C42DD4EADDDA.
+Group1 promises min422.4948 median453.4209 max477.1489ms.
+Group2 synchronous min513.7171 median519.67445 max526.7913ms.
+Group3 synchronous min518.2324 median522.9071 max525.6073ms.
+Group4 promises min432.6136 median475.5455 max511.0038ms.
+No material synchronous benefit observed; this clean campaign instead favors existing promises. Leave production unchanged. No statistical/general performance certificate, cold-cache conclusion, full-suite startup reliability, or cause of failed188/191 or primer189 SIGKILL follows. Observed189 slow discovery/hash phases remain observations from that distinct workload. Complete exact identity stays before listen.
