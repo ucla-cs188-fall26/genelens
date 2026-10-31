@@ -1,5 +1,5 @@
 import {referenceViewportRegion} from './reference-viewport-region.js';
-import {retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
+import {retainReferencePresentationRootBacking,retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
 const owners=new WeakMap(),roots=new WeakMap();
 const retired=()=>new DOMException('Reference stream presentation retired.','AbortError');
 
@@ -8,9 +8,11 @@ const retired=()=>new DOMException('Reference stream presentation retired.','Abo
 export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
  let backing;
  try{
-  const pending=retainReferenceCoverageStreamBacking(coverage,{signal});
+  const pending=retainReferencePresentationRootBacking(coverage,{signal});
   backing=await pending;
   if(signal?.aborted||!backing.isCurrent())throw retired();
+  // The root-only twelve-alias control was prepaid in the accepted backing.
+  const retirement=new AbortController();
   const coverageReference=new WeakRef(coverage);
   let region=referenceViewportRegion(coverage,{genome:coverage.source.assembly,chrom:coverage.chrom,governed:true});
   // The source-intent constructor owns only this header and these two new
@@ -18,13 +20,14 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
   Object.freeze(region.tracks);Object.freeze(region.warnings);Object.freeze(region);
   coverage=null;
   const record={body:region,backing,permission:true,root:true,references:3,slots:{app:{owner:null,lease:null,live:true},scene:{owner:null,lease:null,live:true}}};backing=null;
-  const current=()=>record.permission&&!!record.backing?.isCurrent();
-  const drop=()=>{if(--record.references)return;record.body=null;const held=record.backing;record.backing=null;held.release();};
+  const retire=()=>{if(!record.permission)return;record.permission=false;retirement.abort(retired());};
+  const current=()=>{if(!record.permission)return false;if(record.backing?.isCurrent())return true;retire();return false;};
+  const drop=()=>{if(--record.references)return;record.body=null;const held=record.backing;record.backing=null;retire();held.release();};
   const capture=(kind,owner)=>{
    const slot=record.slots[kind];if(!current()||!slot?.live||typeof owner!=='symbol')return null;
    if(slot.owner)return slot.owner===owner?slot.lease:null;
    slot.owner=owner;
-   slot.lease=Object.freeze({get value(){return slot.live&&current()?record.body:null;},isCurrent:()=>slot.live&&current(),release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;drop();}});
+   slot.lease=Object.freeze({retirementSignal:retirement.signal,get value(){return slot.live&&current()?record.body:null;},isCurrent:()=>slot.live&&current(),release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;drop();}});
    return slot.lease;
   };
   const acknowledgeUnused=kind=>{const slot=record.slots[kind];if(!slot?.live||slot.owner)return false;slot.live=false;drop();return true;};
@@ -42,17 +45,17 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
     try{
      borrowed=await pending;if(signal?.aborted||!current())throw retired();
      let held=borrowed;borrowed=null;
-     const output=Object.freeze({get value(){return held&&current()?record.body:null;},isCurrent:()=>!!held&&current(),release(){if(!held)return;const own=held;held=null;if(replacements.get(owner)===entry)replacements.delete(owner);own.release();drop();}});
+     const output=Object.freeze({retirementSignal:retirement.signal,get value(){return held&&current()?record.body:null;},isCurrent:()=>!!held&&current(),release(){if(!held)return;const own=held;held=null;if(replacements.get(owner)===entry)replacements.delete(owner);own.release();drop();}});
      accepted=true;return output;
     }finally{borrowed?.release();if(!accepted){if(replacements.get(owner)===entry)replacements.delete(owner);drop();}}
    })();return entry.promise;
   }
-  const descriptor=Object.freeze({isCurrent:current,capture,prepareCapture,acknowledgeUnused,hasRoot:()=>record.root,readPreparedRoot:()=>record.root&&current()?record.body:null,matchesControl:control=>referenceStreamReceiverMatches(control,coverageReference.deref()),prepareControl:options=>prepareReferenceStreamReceiverControl(coverageReference.deref(),options)});owners.set(region,descriptor);
+  const descriptor=Object.freeze({retirementSignal:retirement.signal,isCurrent:current,capture,prepareCapture,acknowledgeUnused,hasRoot:()=>record.root,readPreparedRoot:()=>record.root&&current()?record.body:null,matchesControl:control=>referenceStreamReceiverMatches(control,coverageReference.deref()),prepareControl:options=>prepareReferenceStreamReceiverControl(coverageReference.deref(),options)});owners.set(region,descriptor);
   let rootValue=region;region=null;
-  const root=Object.freeze({get value(){return rootValue&&current()?rootValue:null;},isCurrent:current,capture,
+  const root=Object.freeze({retirementSignal:retirement.signal,get value(){return rootValue&&current()?rootValue:null;},isCurrent:current,capture,
    completePublication(){if(!record.root||!current())return false;record.root=false;rootValue=null;drop();return true;},
-   release(){record.permission=false;rootValue=null;if(record.root){record.root=false;drop();}},
-   abandon(){record.permission=false;rootValue=null;if(record.root){record.root=false;drop();}acknowledgeUnused('app');acknowledgeUnused('scene');},
+   release(){retire();rootValue=null;if(record.root){record.root=false;drop();}},
+   abandon(){retire();rootValue=null;if(record.root){record.root=false;drop();}acknowledgeUnused('app');acknowledgeUnused('scene');},
    acknowledgeUnused});
   roots.set(root,descriptor);return root;
  }finally{coverage=null;backing?.release();}

@@ -1,0 +1,51 @@
+P permission-retirement notification — 2026-10-30
+
+Parent b3d5b2cb; isolated v5-reference-envelope-compat-20261030 only.
+This adds notification, not a new body identity, native READ permission or data ACK.
+No App/Scene/default branch, cap, legacy332/333 floor or provider policy changes.
+
+Pricing and allocation
+The old128-alias stream envelope is not retroactively declared spare. A new
+root-only backing helper prepays an explicitly named12-alias retirement control
+alongside it:140 aliases before constructor allocation. Generic stream/Canvas and
+child backing keep their existing128 price; plain backing remains4. The native
+private core forwards this fixed constructor requirement, not a caller priority
+or public mode flag. The AbortController is created only AFTER that admission.
+The fixed control covers controller/signal, exposure references and fixed abort
+reason/control links; subscribers own their own waiter/listener bookkeeping.
+This is conservative logical accounting, not a claim about AbortSignal VM internals.
+
+Contract
+The constructor root, its exact private descriptor and captured base/extra child
+leases expose the SAME data-free retirementSignal. Explicit release/abandon
+irreversibly revokes permission and aborts synchronously once. Observing source
+currentness false also latches that abort. The reason contains fixed operation
+text, not DNA. A final data drop clears its body/backing pointer before release.
+
+Signal abortion NEVER releases another consumer's data hold. Root release drops
+only the root's own original reference; App/Canvas/extras still require their exact
+raw-alias cleanup and physical ACK. Unclaimed slots follow original abandonment
+rules. This signal enables prompt cancellation of P-dependent admission waits;
+it does not prove every possible underlying source change is asynchronously
+observed without polling. No source authority is inferred from signal identity.
+
+Meaningful counterexample
+Only the old constructor was restored while current source/resource code and test
+were retained. A real resource ticket was blocked by actual capacity; the caller
+subscribed to available parent retirement notification. P-only root.release left
+that ticket WAITING:0PASS1FAIL235.8566ms. This failed the synchronous cancellation
+oracle before any new-price assertion, not merely an absent property/API test.
+
+Corrected ten-file source/selected/default/P cohort39PASS670.7888ms,0fail/skip/
+cancel/todo. New proofs:
+- Actual blocked ticket is released synchronously from root permission retirement,
+  with one abort event; root/descriptor/App/Canvas signal identities agree.
+- Exact recorded debit matches the140-alias root reservation, including the new12.
+- Getters deny after retirement while already-held raw App/THREEGroup data remain
+  readable and charged. App cleanup alone leaves Canvas debit; final actual alias
+  clear plus Canvas ACK returns zero after source/governor retirement.
+- Source consumer release followed by isCurrent polling aborts once and stays
+  retired, without refunding held raw data. Repeated release/abandon is idempotent.
+These are controlled source/ledger and raw-consumer proofs, not native UI, GPU,
+physical heap or whole-V5 acceptance. Brief possible root build overlap is not a
+performance claim. Full192 remains its original failed receipt.

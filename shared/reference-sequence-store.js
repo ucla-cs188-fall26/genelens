@@ -31,6 +31,13 @@ export async function prepareReferenceStreamReceiverControl(value,{signal}={}){
  const current=reference.deref();if(signal?.aborted||!current||!coverageOwners.get(current)?.isCurrent()){control.release();throw snapshotRetired();}
  return control;
 }
+export function retainReferencePresentationRootBacking(value,{signal}={}){
+ const owner=value&&typeof value==='object'?coverageOwners.get(value):null;value=null;
+ if(!owner)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner.captureBacking)return Promise.reject(owner.presentationUnavailable?presentationUnavailable():TypeError('Original governed ready reference coverage required.'));
+ if(!owner.isCurrent())return Promise.reject(snapshotRetired());
+ return owner.captureBacking({signal,readCurrent:owner.isCurrent,stream:true,retirementControl:true});
+}
 export function retainReferenceCoverageStreamBacking(value,{signal}={}){
  const owner=value&&typeof value==='object'?coverageOwners.get(value):null;value=null;
  if(!owner)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
@@ -152,7 +159,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   if(consumer.done||consumer.tasks.size)return;
   consumer.done=true;const value=consumerSnapshot(consumer);trace('consumer-settled',null,consumer,null,value.status);consumer.resolve(value);
  }
- async function captureBacking(consumer,value,{signal,readCurrent,stream=false,child=false}={}){
+ async function captureBacking(consumer,value,{signal,readCurrent,stream=false,child=false,retirementControl=false}={}){
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native reference snapshot cancellation required.');
   if(!current()||!readCurrent()||consumer.released||value.status!=='ready'||signal?.aborted)throw snapshotRetired();
   // This distinct ready snapshot remains in the ORIGINAL snapshot budget even
@@ -165,7 +172,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   const drop=()=>{if(physicalSnapshots.delete(marker))reservedBytes-=amount;};
   try{
    // The governed hook captures its original pool BEFORE its metadata wait.
-   backing=await hooks.captureSnapshotBacking({signal,stream,child},consumer);
+   backing=await hooks.captureSnapshotBacking({signal,stream,child,retirementControl},consumer);
    if(signal?.aborted||!current()||!readCurrent()||consumer.released)throw snapshotRetired();
    const reference=new WeakRef(consumer);consumer=null;let live=true,readable=true;const output=Object.freeze({isCurrent:()=>{const held=reference.deref();if(!readable)return false;const ready=live&&!!held&&current()&&readCurrent()&&!held.released;if(!ready)readable=false;return ready;},release(){if(!live)return;live=false;readCurrent=null;drop();const held=backing;backing=null;held.release();}});accepted=true;return output;
   }finally{if(!accepted){readCurrent=null;value=null;consumer=null;drop();backing?.release();}}
