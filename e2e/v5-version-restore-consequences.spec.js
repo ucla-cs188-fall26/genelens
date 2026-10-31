@@ -3,6 +3,8 @@ import {replay} from '../shared/model.js';
 import {createRestoreFixture,installRestoreResume,openRestorePreview} from './helpers/version-restore-fixture.js';
 import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
 
+test.afterEach(async({page},testInfo)=>{await testInfo.attach('history-native-input-diagnostic',{body:JSON.stringify(await page.evaluate(()=>window.restoreHistoryKeys||[]).catch(()=>[])),contentType:'application/json'});});
+
 for(const layout of ['studio','immersive'])test(`${layout}: explicit Restore creates one new revision with original full consequences and no computation`,async({page},testInfo)=>{
  const fixture=await createRestoreFixture(page.request),{work,target,targetRevision}=fixture;
  await installRestoreResume(page,fixture,layout);

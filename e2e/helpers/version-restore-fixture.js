@@ -28,6 +28,8 @@ export async function createRestoreFixture(request){
 
 export async function installRestoreResume(page,{user,work},layout){
  await page.addInitScript(({actor,id,layout})=>{
+  window.restoreHistoryKeys=[];const ids=new WeakMap();let next=0;const identity=node=>{if(!node)return null;if(!ids.has(node))ids.set(node,++next);return {id:ids.get(node),tag:node.tagName,label:node.getAttribute?.('aria-label')};};
+  for(const type of ['keydown','keyup','input','change'])document.addEventListener(type,event=>{const node=event.target;if(!node.matches?.('.history-panel .timeline-slider')||window.restoreHistoryKeys.length>=100)return;const style=getComputedStyle(node),row={type,key:event.key,value:node.value,min:node.min,max:node.max,step:node.step,disabled:node.disabled,inert:!!node.closest('[inert]'),direction:style.direction,target:identity(node),active:identity(document.activeElement)};window.restoreHistoryKeys.push(row);queueMicrotask(()=>{row.defaultPrevented=event.defaultPrevented;row.after=node.value;row.activeAfter=identity(document.activeElement);});requestAnimationFrame(()=>{row.frameValue=node.value;row.connected=node.isConnected;row.frameActive=identity(document.activeElement);});},true);
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));
   localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
  },{actor:user.id,id:work.id,layout});
