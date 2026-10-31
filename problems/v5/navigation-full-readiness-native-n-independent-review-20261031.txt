@@ -1,0 +1,12 @@
+Current quantitative navigation requirement update ? native N, 2026-10-31
+
+Independent raw report review: audits/v5-navigation-full-readiness-native-20261031-n/report.json. Original unprofiled both-layout workload, 2 PASS, zero skipped/flaky/unexpected, duration41968.185ms. Duration is not a performance percentile.
+
+Current Windows fixture metrics, unchanged accepted thresholds:
+Studio: cold bytes-to-exact82.300ms<=100; all12 trusted key Event Timing observations, inputp9548ms<=50; maximum warm exact128.200ms and picking128.300ms<=150; maximum critical-frame CPU1.100ms and frame-end42.100ms<=50.
+Immersive: cold84.500ms; all12 trusted observations/inputp9548; maximum warm exact/picking129.600ms; maximum frame CPU1.200ms/frame-end42.100ms.
+The reported warm maxima are stronger finite sample bounds than the original p95 assertions. No population p95 certification follows from one cold observation.
+
+Actual full-mark accessor evidence:14/14 probes reported fullReadinessObserved=true in each layout. Current center ray hit preceded original full readiness in3Studio/5Imm probes. This demonstrates the center-only/full-mark distinction occurs in the real workload. It does not establish which earlier failure was caused by observer interference. Original physical raycasts, current measurement ownership, twelve warm intents, cache/visible-request assertions, canonical DNA/reference/annotations/tracks preservation, export privacy and finite-record completeness assertions all remain in the executed test. Both errors/scientificPosts arrays empty; overflowfalse.
+
+Requirement status: the current finite Windows HTTP fixture now satisfies the original input/warm-bases/bytes-publication/frame/picking metric gates. Prior A/C/F/G/I/K/L/M failed runs remain evidence history; do not keep current input gate marked failed after this new pass, or claim a measured speedup from cross-run variance. Remaining no-app-task>50ms obligation requires raw core-window task attribution, not all diagnostic dialog tasks, missing samples or broad test duration. Root assigned that finite observer-window followup separately. Native Mac Safari/Chrome, actual trackpad/VoiceOver and moderated novice/experienced task-success evidence remain external and unverified. Source/body-budget measurements and other original LOAD journeys are not replaced by this timing pass.
