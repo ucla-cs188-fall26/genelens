@@ -1,0 +1,42 @@
+Accepted saved Motif result crash repair, root verification 2026-10-30
+
+New e2e/v5-recorded-motif-shapes.spec.js uses actual guest/workspace APIs,
+createProjectArchive/validateProjectBundle/verified archive, real import and
+original Saved UI. Five accepted original hit shapes in both classic layouts:
+object container, string container, null row, genuine empty and original row.
+Declared SIMULATED stored results; no new scientific execution is fabricated.
+
+Native A, productionfa271c92 and authordcb3a868:
+audits/v5-saved-motif-shapes-native-20261030-a/report.json.
+4PASS6FAIL31773.09ms, zero skipped/flaky. Empty and valid pass both layouts.
+Each unsupported shape crashes the actual page exactly as source reproduction:
+object .slice is not a function; string .map is not a function; null.strand.
+Independent reviewer viewed all six blank-page failure PNGs and four positives.
+
+Source donorsd996a5b9/51b3fc56/c4ba4cad integrated6291d3f5/fd3a4565/2a372c34.
+Parent guards structural array/object-row preview before mounting real batch or
+navigation. Unsupported data remains unchanged behind explicit unavailable
+status and Full result/export. Empty remains zero and original rows unchanged.
+No biological validity or annotation authority comes from this structural guard.
+Separate Automatic profile-scanning path is untouched. Root Motif/selection/
+reference receiver files33PASS1431.7989ms. Reviewed only the original Panel blob
+pin after proving all three disclosure/component/export source subtrees exactly
+byte-identical; original disclosure tests9PASS657.0003ms, assertions unchanged.
+Normal productionbuild6256995a PASS37.22s, normal chunk warning retained.
+
+Native B, unchanged test author and production6256995a, primarye27da432:
+audits/v5-saved-motif-shapes-native-20261030-b/report.json.
+10PASS27145.589ms, zero skipped/unexpected/flaky. Every case reaches exact raw
+FullResult/export/manifest/input equality, Return to original incomplete private
+draft, same connected Canvas, unchanged canonical state/events/revision, no jobs
+or computation ledger entries and errors[]. Unsupported batch/Focus controls
+absent; genuine empty/original row previews remain. Root decoded all ten JSON
+receipts and viewed repaired Studio string-container PNG; independent all-image
+review is recorded separately. No arbitrary accepted nested coordinate validity,
+all row schemas, actual annotation success, performance/device/AT/human or full
+V5 completion is inferred.
+
+79ef9476 independently integrated6256995a: exact original P root bridge under
+existing paid receiver control, clears root alias before App ACK. Genuine child
+hold and foreign/old-cell denial source tests are included in the33 above.
+Actual Main/Automatic/Canvas activation remains separate unfinished source work.
