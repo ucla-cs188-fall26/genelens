@@ -15,15 +15,15 @@ const bindModalSetter=new Function('session','writeModal','return ('+modalSource
 function fixture(initialHistory){
  const state={name:'A',genome:'custom',chrom:'A',sequence:'ACGT',annotations:[],freeformAnnotations:[]};
  const a={id:'A',owner:'u',revision:5,state},b={id:'B',owner:'u',revision:5,state:{...state,name:'B',chrom:'B',sequence:'TTGG'}};
- const workRef={current:a},statusIdentity={current:{userId:'u',workspaceId:'A'}},loadGeneration={current:0},session=createModalSession(modalOwnerKey('u','A'));
+ const authIdentity={current:{phase:'verified',userId:'u'}},workRef={current:a},statusIdentity={current:{userId:'u',workspaceId:'A'}},loadGeneration={current:0},session=createModalSession(modalOwnerKey('u','A'));
  let history=initialHistory,preview=null,resolve,playing=true,modal=null;const gate=new Promise(yes=>{resolve=yes}),calls=[];
- const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef,statusIdentity,loadGeneration,readHistory:()=>history,readAccept:()=>assert.fail,setStatus:()=>{},request:async path=>{calls.push(['GET',path]);return gate}});
+ const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef,statusIdentity,authIdentity,loadGeneration,readHistory:()=>history,readAccept:()=>assert.fail,setStatus:()=>{},request:async path=>{calls.push(['GET',path]);return gate}});
  const setHistoryIndex=value=>{history=value};
  const setPlaying=value=>{playing=value};
  // Actual useModalSession callback; only its React state publication is a
  // controlled scalar boundary in this existing pure reader/revision fixture.
  const setModal=bindModalSetter({current:session},value=>{modal=typeof value==='function'?value(modal):value;});
- const env={user:{id:'u'},statusIdentity,loadGeneration,workRef,readSavedWorkspace:reader.readSavedWorkspace,setHistoryIndex,setPlaying,setModal,
+ const env={user:{id:'u'},authIdentity,statusIdentity,loadGeneration,workRef,readSavedWorkspace:reader.readSavedWorkspace,setHistoryIndex,setPlaying,setModal,
   invalidateModalOwner:(actor,id)=>session.observeOwner(modalOwnerKey(actor,id)),pauseReadRetryRecovery:()=>assert.fail('No explicit retry'),setStream:()=>{},fail:message=>assert.fail(message),
   accept:next=>{workRef.current=next;statusIdentity.current.workspaceId=next.id;session.observeOwner(modalOwnerKey('u',next.id));calls.push(['accept',next.id])}};
  const changeWorkspace=Function(...Object.keys(env),changeBody+'\nreturn changeWorkspace;')(...Object.values(env));

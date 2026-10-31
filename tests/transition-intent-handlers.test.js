@@ -19,7 +19,7 @@ const bodies=navigationLifecycle+extract('  async function changeWorkspace(','  
 function fixture(){
  const calls=[],pending=[],session=createModalSession(modalOwnerKey('u','A'));
  const work={id:'A',owner:'u',state:{start:900000,sequence:'ACGT',view:{center:900002,span:36}}};
- const env={work,workRef:{current:work},user:{id:'u'},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,state:{genome:'hg38',chrom:'chrA',browsingReference:false},inspectionDocument:{start:50,sequence:'AAAAAA',view:{center:53}},loadGeneration:{current:4},viewTimer:{current:null},gestureSamples:{current:[1]},navigationPreviewRef:{current:{pending:true}},viewRef:{current:{center:1}},viewDirty:{current:false},inviteRole:'viewer',location:{origin:'http://example.test'},trackData:{tracks:[]},selected:null,shownView:{center:10},workingTargets:{current:new Map()},search:'sentinel'};
+ const env={work,workRef:{current:work},user:{id:'u'},authIdentity:{current:{phase:'verified',userId:'u'}},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,state:{genome:'hg38',chrom:'chrA',browsingReference:false},inspectionDocument:{start:50,sequence:'AAAAAA',view:{center:53}},loadGeneration:{current:4},viewTimer:{current:null},gestureSamples:{current:[1]},navigationPreviewRef:{current:{pending:true}},viewRef:{current:{center:1}},viewDirty:{current:false},inviteRole:'viewer',location:{origin:'http://example.test'},trackData:{tracks:[]},selected:null,shownView:{center:10},workingTargets:{current:new Map()},search:'sentinel'};
  env.inviteFlight={current:null};env.retireDocumentOpenRead=retireDocumentOpenRead;env.documentOpenRead={current:null};
  for(const name of ['setInviteStatus','setInviteEffectiveRole','setInviteRole','setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.playing=true;env.setPlaying=value=>{env.playing=value;};
@@ -27,7 +27,7 @@ function fixture(){
  env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;env.resolveWorkingTarget=resolveWorkingTarget;env.committedDraftAcceptance={get current(){return {historyIndex:env.historyIndex};}};env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;
  env.pauseReadRetryRecovery=identity=>calls.push(['sync-pause',identity,true]);
  env.api=(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}));env.action=(...args)=>{calls.push(['action',...args]);return Promise.resolve();};
- env.savedReader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:env.workRef,statusIdentity:env.statusIdentity,loadGeneration:env.loadGeneration,readAccept:()=>env.accept,setStatus(){},request:(...args)=>env.api(...args)});env.readSavedWorkspace=env.savedReader.readSavedWorkspace;
+ env.savedReader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:env.workRef,statusIdentity:env.statusIdentity,authIdentity:env.authIdentity,loadGeneration:env.loadGeneration,readAccept:()=>env.accept,setStatus(){},request:(...args)=>env.api(...args)});env.readSavedWorkspace=env.savedReader.readSavedWorkspace;
  const handlers=new Function('env',`with(env){${bodies};return {changeWorkspace,share,frameWorkingDNA,frameOpenedDNA,frameGene,navigate};}`)(env);
  return {env,handlers,calls,pending};
 }
