@@ -5,7 +5,7 @@ const preparedConflictResolutions=new WeakMap();
 const conflictFields=record=>[record?.id,record?.operationId,record?.parentRevision,record?.actor,record?.payload?.start,record?.payload?.end,record?.payload?.sequence];
 const sameConflict=(record,fields)=>record?.status==='open'&&conflictFields(record).every((value,index)=>Object.is(value,fields[index]));
 
-export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,publicationOwner,readFollowing,queue,accept,action,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope,conflictAttempts,conflictReferences,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,publicationOwner,readFollowing,queue,accept,action,onRestoreAccepted,captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope,conflictAttempts,conflictReferences,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
   const bookmarkRenderIntent=bookmarkNameIntent.current;
   const targetReady=!!selectionIntent&&!!exactSelectionScope&&['object','function'].includes(typeof exactSelectionScope)&&['capture','isCurrent','getSelectionSnapshot'].every(key=>typeof selectionIntent[key]==='function')&&typeof captureModalSession==='function'&&typeof isCurrentModalSession==='function';
   const originalTarget=targetReady?selectionIntent.capture():null,originalSource=targetReady?createSettingsSourceGuard(work):null,originalGeneration=loadGeneration?.current,originalRange=Object.freeze({start:range?.start,end:range?.end});
@@ -112,8 +112,13 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     setRestorePreview({...preview,session,submitting:true});
     const ownsCompletion=()=>isCurrentModalSession(session)&&workRef.current?.id===preview.workspaceId&&statusIdentity.current?.userId===preview.userId;
     try{
-      await action('restore',{revision:preview.revision});
+      const event=await action('restore',{revision:preview.revision});
       if(!ownsCompletion())return;
+      const current=workRef.current,saved=Number.isSafeInteger(event?.revision)&&event.revision>0?current.events?.[event.revision-1]:null;
+      // Canonical history updates do not move a historical inspection's camera.
+      // This exact still-owned, accepted Restore is the deliberate return-live
+      // handoff; a newer head or another completion must keep its own pose.
+      if(typeof onRestoreAccepted==='function'&&event?.type==='restore'&&typeof event.id==='string'&&event.id&&event.userId===preview.userId&&event.payload?.revision===preview.revision&&current.revision===event.revision&&saved?.id===event.id&&saved.type==='restore'&&saved.userId===preview.userId&&saved.payload?.revision===preview.revision)onRestoreAccepted(current,event);
       setHistoryIndex(null);setPlaying(false);setModal(null);setRestorePreview(null);setNotice('Version restored as a new revision.');
     }catch{
       if(ownsCompletion())setRestorePreview({...preview,session,submitting:false});

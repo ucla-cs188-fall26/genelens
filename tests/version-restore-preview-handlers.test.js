@@ -85,3 +85,18 @@ test('actual restore dialog uses captured source readouts and current-owner conf
   assert.match(presenter,/preview\.source\.chrom/);assert.doesNotMatch(dialog,/work\.state\./);
   assert.match(presenter,/This restoration preview is no longer current/);
 });
+
+test('accepted Restore completion hands its exact current canonical saved view to the live presentation',async()=>{
+  const f=fixture(),adopted=[];f.env.onRestoreAccepted=(...args)=>adopted.push(args);
+  f.handlers.previewRestore();const promise=f.handlers.confirmVersionRestore();
+  const event={id:'restore-six',type:'restore',revision:6,userId:'u',payload:{revision:2}},state={...f.env.state,view:{center:1048,span:96,strand:'+',camera:null}},canonical={...f.env.workRef.current,state,revision:6,events:[...Array.from({length:5},(_,index)=>({id:'old-'+index,revision:index+1})),event]};
+  f.env.workRef.current=canonical;f.pending[0].resolve({...event});await promise;
+  assert.equal(adopted.length,1);assert.equal(adopted[0][0],canonical);assert.equal(adopted[0][1].id,event.id);
+});
+
+for(const change of ['new-dialog','workspace','actor','newer-head','wrong-ack'])test('Restore pose handoff refuses '+change+' after an issued completion',async()=>{
+  const f=fixture(),adopted=[];f.env.onRestoreAccepted=(...args)=>adopted.push(args);f.handlers.previewRestore();const promise=f.handlers.confirmVersionRestore();
+  const event={id:'restore-six',type:'restore',revision:6,userId:'u',payload:{revision:2}},canonical={...f.env.workRef.current,revision:6,events:[...Array.from({length:5},(_,index)=>({id:'old-'+index,revision:index+1})),event]};f.env.workRef.current=canonical;
+  if(change==='new-dialog')f.env.setModal('rename');if(change==='workspace')f.env.workRef.current={...canonical,id:'B'};if(change==='actor')f.env.statusIdentity.current.userId='other';if(change==='newer-head')f.env.workRef.current={...canonical,revision:7,events:[...canonical.events,{id:'newer-view',revision:7,type:'view'}]};
+  f.pending[0].resolve(change==='wrong-ack'?{...event,id:'different-operation'}:{...event});await promise;assert.equal(adopted.length,0);
+});
