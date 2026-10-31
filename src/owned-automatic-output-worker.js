@@ -258,3 +258,11 @@ export async function prepareOwnedAutomaticLayer(receipt,key,{signal,isCurrent,s
   const output={output:makeHolder(record,first),app:makeHolder(record,app),scene:makeHolder(record,scene)};for(const holder of Object.values(output))records.set(holder,record);transferred=true;return Object.freeze(output);
  }finally{work?.return();work=null;if(!transferred){body=null;members=null;layer=null;source=null;parentHeld?.release();parentHeld=null;payloadPin?.release();controlPin?.release();purpose?.retire();isCurrent=null;schedule=null;}finish(payloadTicket);finish(controlTicket);}
 }
+
+// Original private source loan used only by the admitted publication bridge.
+// The supplied ledger narrows exact membership; it cannot register a body/DTO.
+export function captureOwnedAutomaticPublicationSource(receipt,ledger){
+ const record=records.get(receipt);if(!record||record.ledger!==ledger||!['AUTOMATIC-WORKER-OUTPUT','AUTOMATIC-BOUND-OUTPUT'].includes(record.origin)||!receipt.isCurrent())throw abort();
+ let held=record.purpose.retain();if(!held)throw abort();let source=receipt;
+ return Object.freeze({retirementSignal:record.purpose.signal,isCurrent:()=>!!held&&held.isCurrent()&&source?.isCurrent()===true,prepareConsumers(options){const value=source;if(!held||!held.isCurrent()||!value?.isCurrent())throw abort();return prepareOwnedAutomaticConsumers(value,options);},release(){if(!held)return;source=null;const captured=held;held=null;captured.release();}});
+}

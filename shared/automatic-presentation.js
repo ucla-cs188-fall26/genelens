@@ -58,15 +58,23 @@ export function captureAutomaticEvidence(publisher,owner,context,overview){
 }
 
 /** Immediate scientific snapshot; only its UI presentation may be interruptible. */
-export function createAutomaticPublisher({setPresentation,transition,readContext}){
-  let latest=null,generation=0,literalClearEnqueued=false,sceneInvalidated=false;
+export function createAutomaticPublisher(options){return constructAutomaticPublisher(options);}
+// Mechanism only; genuine native-bound control membership is minted by its
+// admitted original factory. Legacy construction creates no extra identity.
+export function constructAutomaticPublisherControl(options,isCurrent){
+ if(typeof isCurrent!=='function')throw TypeError('Original publisher control currentness required.');let control;
+ const publisher=Object.freeze(constructAutomaticPublisher(options,value=>{control=value;},isCurrent));
+ return Object.freeze({publisher,absenceGeneration:()=>control.absenceGeneration(),activeGeneration:(result,key)=>control.activeGeneration(result,key),publishOwned:(result,status)=>control.publishOwned(result,status),retirePayload:()=>control.retirePayload(),requireOwned:()=>control.requireOwned(),clearGeneration:generation=>control.clearGeneration(generation)});
+}
+function constructAutomaticPublisher({setPresentation,transition,readContext},capture,controlCurrent){
+  let latest=null,generation=0,literalClearEnqueued=false,sceneInvalidated=false,ownedRequest=null,ownedOnly=false;
   const sceneListeners=new Set();
   const notifyScene=()=>{for(const listener of [...sceneListeners])try{listener();}catch{/* Presentation listeners cannot interrupt scientific edits. */}};
   const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
   const publisher={
     subscribeScene(listener){sceneListeners.add(listener);return()=>sceneListeners.delete(listener);},
     sceneDiagnostics(){return {subscribers:sceneListeners.size};},
-    isSceneLayerActive(owner,source,key,layer){return !!latest&&!!owner&&!!source&&!!layer&&['motifs','orfs','guides','primers'].includes(key)&&Object.hasOwn(latest,key)&&!sceneInvalidated&&latest.owner===owner&&latest.source===source&&latest[key]===layer&&compatible(latest,readContext());},
+    isSceneLayerActive(owner,source,key,layer){const expected=generation,active=!!latest&&!!owner&&!!source&&!!layer&&['motifs','orfs','guides','primers'].includes(key)&&Object.hasOwn(latest,key)&&!sceneInvalidated&&latest.owner===owner&&latest.source===source&&latest[key]===layer&&compatible(latest,readContext());return active&&(!controlCurrent||controlCurrent()&&generation===expected&&!sceneInvalidated&&latest?.owner===owner&&latest.source===source&&latest[key]===layer);},
     invalidateDraft(next){
       const context=readContext();
       if(!context||context.historyIndex!==null||context.domain!=='project'||!next||
@@ -80,17 +88,25 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       return true;
     },
     publish(result,status){
+      if(ownedOnly&&!ownedRequest&&result!==null)throw TypeError('Original owned Automatic publication source required.');
       const context=readContext();
-      if(!compatible(result,context))return;
+      if(!compatible(result,context)||controlCurrent&&!controlCurrent())return;
       latest=result;sceneInvalidated=false;const token=++generation;
       // Only a literal urgent clear proves the pending presentation is null.
       // A conditional reconciliation updater may preserve compatible state.
       if(result)literalClearEnqueued=false;
       else if(literalClearEnqueued){notifyScene();return;}
+      if(ownedRequest){
+       const request=ownedRequest;let queuedResult=result,queueLive=true;
+       const receipt=Object.freeze({generation:token,isCurrent:()=>queueLive&&(!controlCurrent||controlCurrent())&&token===generation&&compatible(queuedResult,readContext())&&queueLive&&controlCurrent()&&token===generation,releaseQueue(){queueLive=false;queuedResult=null;}});request.receipt=receipt;request.generation=token;
+       const apply=()=>{if(!queueLive)return;const update=previous=>{if(!queueLive)return previous;const accepted=(!controlCurrent||controlCurrent())&&token===generation&&compatible(queuedResult,readContext())&&queueLive&&controlCurrent()&&token===generation;return accepted?queuedResult:previous;};return setPresentation(update,receipt);};
+       try{if(result&&status==='ready')transition(apply,receipt);else apply();}finally{result=null;}
+       notifyScene();return;
+      }
       const apply=()=>{
         recordDiagnosticTrigger(globalThis.window,result&&status==='ready'?'automatic-enqueue-ready':'automatic-enqueue-immediate');
         if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'enqueue',reason:result&&status==='ready'?'ready':'immediate',publisher,generation:token,result});
-        return setPresentation(previous=>{const accepted=token===generation&&compatible(result,readContext()),returned=accepted?result:previous;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'updater',reason:result&&status==='ready'?'ready':'immediate',publisher,generation:token,result,previous,returned,accepted});return returned;});
+        return setPresentation(previous=>{const accepted=(!controlCurrent||controlCurrent())&&token===generation&&compatible(result,readContext())&&(!controlCurrent||controlCurrent()&&token===generation),returned=accepted?result:previous;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'updater',reason:result&&status==='ready'?'ready':'immediate',publisher,generation:token,result,previous,returned,accepted});return returned;});
       };
       if(result&&status==='ready')transition(apply);else apply();
       notifyScene();
@@ -100,12 +116,13 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // explicit urgent clear must supersede that queued presentation too.
       if(latest&&!compatible(latest,readContext())){
         ++generation;sceneInvalidated=true;
-        if(!literalClearEnqueued){const token=generation;recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-reconcile');if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'enqueue',reason:'reconcile',publisher,generation:token,result:null});setPresentation(previous=>{const accepted=!!previous&&!compatible(previous,readContext()),returned=accepted?null:previous;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'updater',reason:'reconcile',publisher,generation:token,result:null,previous,returned,accepted});return returned;});}
+        if(!literalClearEnqueued){const token=generation;recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-reconcile');if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'enqueue',reason:'reconcile',publisher,generation:token,result:null});setPresentation(previous=>{const accepted=(!controlCurrent||controlCurrent())&&!!previous&&!compatible(previous,readContext())&&(!controlCurrent||controlCurrent()&&token===generation),returned=accepted?null:previous;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'updater',reason:'reconcile',publisher,generation:token,result:null,previous,returned,accepted});return returned;});}
         notifyScene();
       }
     },
-    getLatest(owner){return latest?.owner===owner?latest:null;},
-    getActive(owner){return latest?.owner===owner&&compatible(latest,readContext())?latest:null;}
+    getLatest(owner){return (!controlCurrent||controlCurrent())&&latest?.owner===owner?latest:null;},
+    getActive(owner){return (!controlCurrent||controlCurrent())&&latest?.owner===owner&&compatible(latest,readContext())?latest:null;}
   };
+  if(capture)capture({requireOwned(){ownedOnly=true;},absenceGeneration:()=>!sceneInvalidated&&latest===null?generation:null,clearGeneration(expected){if(generation!==expected)return false;latest=null;sceneInvalidated=true;++generation;notifyScene();return true;},activeGeneration:(result,key)=>{if(key!==undefined&&!['motifs','orfs','guides','primers'].includes(key))return null;const expected=generation;if(!controlCurrent()||sceneInvalidated||latest!==result||!compatible(latest,readContext())||key!==undefined&&!publisher.isSceneLayerActive(result?.owner,result?.source,key,result?.[key]))return null;return controlCurrent()&&!sceneInvalidated&&latest===result&&generation===expected?expected:null;},publishOwned(result,status){const prior=ownedRequest,request={receipt:null,generation:null};ownedRequest=request;try{publisher.publish(result,status);return request;}finally{ownedRequest=prior;result=null;}},retirePayload(){latest=null;sceneInvalidated=true;++generation;notifyScene();}});
   return publisher;
 }

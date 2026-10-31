@@ -707,6 +707,18 @@ export function readOwnedPrivateRunConsumerOwner(scope,workspaceId){
 }
 // Permission only, called after the navigation metadata control grant. No body
 // or scientific source is registered by this actor/workspace purpose.
+export function readOwnedWorkspaceActorControlLedger(scope,workspaceId){
+ const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
+ if(!owner||owner.scope!==scope||owner.current?.workspace?.id!==workspaceId||!privateCurrentNavigationBody(owner.current))return null;
+ return owner.ledger;
+}
+// Existing source-retirement signal only: no pre-admission purpose object or
+// body alias. Used solely while an original constructor is waiting to be born.
+export function readOwnedWorkspaceActorControlSignal(scope,workspaceId){
+ const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
+ if(!owner||owner.scope!==scope||owner.current?.workspace?.id!==workspaceId||!privateCurrentNavigationBody(owner.current))return null;
+ return owner.current.retirement.signal;
+}
 export function readOwnedNavigationActorPurpose(scope,workspaceId){
  const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
  if(!owner||owner.scope!==scope||owner.current?.workspace?.id!==workspaceId||!privateCurrentNavigationBody(owner.current))return null;
