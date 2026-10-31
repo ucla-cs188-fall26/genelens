@@ -142,13 +142,18 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  },[actorToken,enabled,active]);
  useEffect(()=>{
   if(!active||!enabled||session?.token!==actorToken||!session.live||!viewCurrent())return;
+  if(!intents.length){
+   // Keep the actor cache itself, but retain the original disabled-source
+   // cleanup without constructing a publication store only to publish empty.
+   session.cache.retainSourceKeys([]);drop(session.raw);drop(session.projections);return;
+  }
   const store=createEvidencePublicationStore({ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,isCurrent:()=>session.live&&viewCurrent(),initialSnapshot:initial});
   setPublication({token:viewToken,store});return()=>store.dispose();
- },[session,viewToken]);
- const store=publication?.token===viewToken?publication.store:idle;
+ },[session,viewToken,intents.length]);
+ const store=intents.length&&publication?.token===viewToken?publication.store:idle;
  const snapshot=useEvidencePublicationSnapshot(store);
  useEffect(()=>{
-  if(!active||!enabled||session?.token!==actorToken||!session.live||publication?.token!==viewToken||!viewCurrent())return;
+  if(!intents.length||!active||!enabled||session?.token!==actorToken||!session.live||publication?.token!==viewToken||!viewCurrent())return;
   let dead=false,pressureReleased=false;const fundScope={ledger,actorId:scope.actorId,sessionToken:scope.sessionToken},controllers=new Map(remote.map(intent=>[intent.id,new AbortController()]));
   const byId=new Map(remote.map(intent=>[intent.id,intent]));
   const current=id=>!dead&&viewCurrent()&&session.live&&(!id||byId.has(id)&&!stopped.current.has(sourceKey(byId.get(id))))&&!controllers.get(id)?.signal.aborted;
@@ -262,7 +267,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    }
   },cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));retirePreparation(session.projections.get(projectionKey(intent))?.preparation);controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,dependencyState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
   return()=>{dead=true;for(const stateOwner of dependencyStateOwners.values())stateOwner.retire();clearTimeout(timer);for(const controller of controllers.values())controller.abort();factory.dispose();if(runtime.current===control)runtime.current=null;};
- },[session,publication,viewToken,retry,dependencyScope?.workspaceId,dependencyScope?.isCurrent]);
+ },[session,publication,viewToken,retry,dependencyScope?.workspaceId,dependencyScope?.isCurrent,intents.length]);
  useEffect(()=>{if(resources?.preparationSupport===true&&viewCurrent()&&runtime.current?.token===viewToken)runtime.current.prepare();},[routing,session,publication,viewToken,resources?.preparationSupport]);
  useEffect(()=>{
   const control=runtime.current;if(control?.token!==viewToken)return;
