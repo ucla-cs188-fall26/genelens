@@ -12,7 +12,7 @@ async function nativePair(run,{schedule}={}){
  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),authRef={current:{phase:'verified',userId:'u'}},statusRef={current:{userId:'u'}},workRef={current:{id:'A'}},loadRef={current:0},owner=createWorkspacePublicationOwner({actorId:'u',sessionToken:{},authRef,statusRef,workRef,loadRef,governor,policy:policy.evidence,priority:'foreground',retainTransportBytes:true,...(schedule?{schedule}:{})}),scope=workspacePublicationScope(owner),original=globalThis.fetch;
  const state={...initialState(),genome:'custom',chrom:'SIMULATED-yield-census',sequence:'C'.repeat(1800),tracks:[{id:'supplied-conservation',kind:'conservation',features:Array.from({length:1800},(_,i)=>({id:'feature'+i,start:i,end:i+1,value:0.5,details:{original:'KEEP'.repeat(150)}}))}]},raw={id:'A',owner:'u',members:['u'],roles:{u:'owner'},revision:0,initial:state,state,events:[]},text=JSON.stringify(raw),shape=workspaceJSONShape(text);let cap;
  globalThis.fetch=async()=>new Response(text,{headers:{'x-biolens-workspace-shape':JSON.stringify(shape)}});
- try{cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const first=await api('/workspaces/A',undefined,{workspacePublication:cap}),accept=owner.prepareAccept(first);workRef.current=first;assert.equal(accept.commit(),true);owner.finishRead(cap);cap=null;await run({owner,scope,shape,first,async identical(){cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});const value=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.equal(value,first);owner.finishRead(cap);cap=null;assert.ok(readOwnedWorkspacePublication(first,scope));}});}
+ try{cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true});const first=await api('/workspaces/A',undefined,{workspacePublication:cap}),accept=owner.prepareAccept(first);workRef.current=first;assert.equal(accept.commit(),true);owner.finishRead(cap);cap=null;await run({owner,scope,shape,first,governor,async identical(){cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true});const value=await api('/workspaces/A',undefined,{workspacePublication:cap});assert.equal(value,first);owner.finishRead(cap);cap=null;assert.ok(readOwnedWorkspacePublication(first,scope));}});}
  finally{if(cap)owner.finishRead(cap);globalThis.fetch=original;owner.retire();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);}
 }
 
@@ -42,3 +42,22 @@ test('default original native producer uses available cooperative task yield ins
  try{await nativePair(async f=>{await f.identical();assert.ok(tasks>1000);assert.equal(timers,0);});}
  finally{globalThis.setTimeout=originalTimer;if(originalScheduler)Object.defineProperty(globalThis,'scheduler',originalScheduler);else delete globalThis.scheduler;}
 });
+for(const retirement of ['read-abort','owner-retire'])test(`default held native task cannot resume an obsolete ${retirement} comparison or refund its accepted parent early`,()=>withTaskGlobals(async()=>{
+ let hold=false,enteredResolve,releaseTask,held=0,tasks=0;const entered=new Promise(resolve=>enteredResolve=resolve);
+ Object.defineProperty(globalThis,'scheduler',{configurable:true,value:{yield(){tasks++;if(!hold)return new Promise(setImmediate);held++;enteredResolve();return new Promise(resolve=>releaseTask=resolve);}}});
+ await nativePair(async({owner,scope,first,governor})=>{
+  hold=true;const signal=new AbortController(),cap=await owner.beginRead({workspaceId:'A',isCurrent:()=>true,retainIdenticalCurrent:true,signal:signal.signal});let resolved=false;
+  const pending=api('/workspaces/A',undefined,{workspacePublication:cap,signal:signal.signal}).then(value=>{resolved=true;return value;});
+  try{
+   await entered;assert.equal(held,1);assert.ok(readOwnedWorkspacePublication(first,scope),'original accepted source remains current while comparison waits');
+   const heldCost={...governor.diagnostics().used};assert.ok(heldCost.readers>0);
+   if(retirement==='read-abort'){signal.abort();assert.deepEqual(governor.diagnostics().used,heldCost,'abort intent cannot refund a held native continuation');}else owner.retire();
+   // The native task itself has no cancellation API. The existing producer
+   // rechecks retirement after its captured task settles; do not refund early.
+   if(retirement==='read-abort')assert.ok(readOwnedWorkspacePublication(first,scope),'cancelling the observation must not retire its accepted parent');else assert.equal(readOwnedWorkspacePublication(first,scope),null);
+   const beforeLate=tasks;releaseTask();await assert.rejects(pending,error=>error?.name==='AbortError');owner.finishRead(cap);await new Promise(setImmediate);await new Promise(setImmediate);
+   assert.equal(resolved,false);assert.equal(tasks,beforeLate,'late native task must not resume another work slice');assert.equal(held,1);owner.finishRead(cap);
+   if(retirement==='read-abort')assert.ok(readOwnedWorkspacePublication(first,scope));
+  }finally{releaseTask?.();owner.finishRead(cap);}
+ });
+}));
