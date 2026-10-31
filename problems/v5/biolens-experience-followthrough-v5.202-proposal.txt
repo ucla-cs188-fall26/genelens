@@ -1,0 +1,54 @@
+V5.202 - Complete a durable project import without losing current work
+2026-10-31. OPEN; protocol implementation and matching browser proof pending.
+
+Original requirement and concrete source gap
+V5.199 preserves the complete project source through import, usable activation,
+reload and physical re-export. Durable server save and current native activation
+are separate outcomes. Actual workflow G imported durably, then React185 crashed
+on reload before the export command resolved. Resource/accounting corrections and
+source-only tests do not certify this original physical roundtrip.
+
+The bounded proposed document handoff negotiates a small durable identity receipt
+ONLY from the original authorized import route. It is not a workspace body or READ
+certificate. Releasing the old document before the original fresh native GET can
+avoid requiring two full workspace graphs to coexist; no fields/capacities or source
+validation may be removed. Receipt nonce, actor, source identity/revision, schema,
+status and new durable workspace identity must match the exact issued import.
+Old servers retain the original path; receipt negotiation cannot silently treat
+an arbitrary HTTP201 body as accepted source or automatically repeat the POST.
+
+Concrete completion/recovery behavior
+The reviewed initial handoff WIP returned from an unsafe reload while leaving the
+completed import modal and its prepared confirmation enabled. ImportPreview then
+cleared saving, making Import 1 project workspace appear actionable again despite
+an already saved project. This is a specific misleading completion affordance,
+not evidence that a second POST actually occurred. The corrected flow must finish
+ONLY the exact current completed import modal after a validated durable receipt.
+Ordinary rejected/failed imports retain their original preview and raw source.
+
+Before any document reload, preserve actor-owned unsaved/error/unpersisted drafts,
+pending edits/actions/recovery, active operations and dirty presentation. A failed
+or unavailable safety check refuses the reload. Safe persisted drafts remain in
+their original owned storage; no source bodies or drafts enter handoff metadata.
+An unsafe import says the new workspace is SAVED and identifies the existing
+Open workspace route; it does not say it is active/current or silently discard
+current work. A storage/navigation failure must not falsely blame unsaved work:
+say reopening could not start, and give the same saved-workspace recovery route.
+Do not dispatch another import or add an approval/retry flow.
+
+Retire the old delayed resume writer before replacing its target. If handoff setup
+fails, restore only that exact writer/previous target and own session metadata,
+without overwriting a newer actor/workspace intent. Handoff metadata holds only
+bounded durable identities/revisions; it does not promote native source authority.
+Only a genuinely new document and the original qualified native GET can establish
+activation. Actual usable reload precedes dispatch and completion of physical
+export, whose exact original structures/variants/unknown fields remain required.
+
+Evidence and scope
+Parallel implementation has corrected exact-modal completion and own-metadata
+rollback following this source review; tests and native proof are pending here.
+No new product layout, payload omission, capacity/deadline increase, unowned source
+alias, automatic duplicate POST or broad success notice is permitted. This is an
+original import completion/recovery clarification, not a new acceptance gate.
+Normal navigation performance and original external human/device acceptance remain
+independently OPEN. Retain all83clauses/26families/18Designmodes/applicableAC02-25.
