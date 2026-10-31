@@ -1,9 +1,16 @@
+import {AUTOMATIC_CACHE_PROTOCOL} from '../shared/automatic-worker-cache-protocol.js';
 import { runAutomaticAnalysisWork } from '../shared/automatic-analysis.js';
 import {beginWorkerPhase,endWorkerPhase} from '../shared/phase-diagnostic.js';
 import {AUTOMATIC_OUTPUT_PROTOCOL,automaticOutputConstructionWork} from '../shared/automatic-output-construction.js';
 const cache=new Map();
-let active=null,pendingOutput=null;
+let active=null,pendingOutput=null,cacheResetEnabled=false;
 self.onmessage = ({data}) => {
+  if(data.type==='automatic-cache-reset'){
+    if(!cacheResetEnabled||data.protocol!==AUTOMATIC_CACHE_PROTOCOL||typeof data.nonce!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(data.nonce))return;
+    if(active||pendingOutput){self.postMessage({type:'automatic-cache-busy',protocol:AUTOMATIC_CACHE_PROTOCOL,nonce:data.nonce});return;}
+    const entries=cache.size;cache.clear();
+    self.postMessage({type:'automatic-cache-cleared',protocol:AUTOMATIC_CACHE_PROTOCOL,nonce:data.nonce,entries});return;
+  }
   if(data.type==='automatic-output-grant'||data.type==='automatic-output-reject'){
     const pending=pendingOutput;
     if(!pending||data.protocol!==AUTOMATIC_OUTPUT_PROTOCOL||data.id!==pending.id||data.key!==pending.key||data.nonce!==pending.nonce)return;
@@ -20,6 +27,7 @@ self.onmessage = ({data}) => {
   if(active||pendingOutput){self.postMessage({id:data.id,key:data.key,error:'Worker already has an active task.'});return;}
   const admission=data.outputAdmission;
   if(admission&&(admission.protocol!==AUTOMATIC_OUTPUT_PROTOCOL||typeof admission.nonce!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(admission.nonce))){self.postMessage({id:data.id,key:data.key,error:'Invalid owned automatic output request.'});return;}
+  if(admission?.cacheProtocol===AUTOMATIC_CACHE_PROTOCOL)cacheResetEnabled=true;
   const timing=beginWorkerPhase(data.phaseDiagnostic,self);
   const send=response=>{
     const diagnostic=endWorkerPhase(timing,self);

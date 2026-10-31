@@ -1,3 +1,4 @@
+import {AUTOMATIC_CACHE_PROTOCOL} from '../shared/automatic-worker-cache-protocol.js';
 import {readOwnedAutomaticPrimerPublication} from './owned-automatic-publication-bridge.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {selectPrimerPair,selectedPrimerTracks} from '../shared/primer-pair-selection.js';
@@ -25,9 +26,9 @@ function wait(promise,signal){if(signal.aborted){Promise.resolve(promise).catch(
  * can mint its opaque output receipts. No DTO/Worker registration API exists.
  * Input, Worker computation/cache and fatal in-flight transfer cleanup remain
  * separate gates; this module funds only Main output/control backing. */
-export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurrent,onMessage,onError,onSettled=()=>{},mappedLayerCounts=false,ownedDelivery=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
- if(typeof mappedLayerCounts!=='boolean'||typeof ownedDelivery!=='boolean'||!(ownerSignal instanceof AbortSignal)||typeof isOwnerCurrent!=='function'||typeof onMessage!=='function'||typeof onError!=='function'||typeof onSettled!=='function'||typeof schedule!=='function')throw TypeError('Original Automatic owner and delegates required.');
- let worker=null,retired=false,faulted=false;const jobs=new Map(),purposes=new Set();
+export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurrent,onMessage,onError,onSettled=()=>{},mappedLayerCounts=false,ownedDelivery=false,ownedCacheReset=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+ if(typeof mappedLayerCounts!=='boolean'||typeof ownedDelivery!=='boolean'||typeof ownedCacheReset!=='boolean'||!(ownerSignal instanceof AbortSignal)||typeof isOwnerCurrent!=='function'||typeof onMessage!=='function'||typeof onError!=='function'||typeof onSettled!=='function'||typeof schedule!=='function')throw TypeError('Original Automatic owner and delegates required.');
+ let worker=null,retired=false,faulted=false,cachePin=null,cacheReset=null;const jobs=new Map(),purposes=new Set();
  const current=()=>{if(retired||ownerSignal.aborted)return false;try{return isOwnerCurrent()===true;}catch{return false;}};
  function notify(error,job=null,phase='transport'){try{onError(error,freeze(job?{id:job.id,key:job.key,phase}:{phase}));}catch{}}
  function closeJob(job,outcome='closed'){if(job.closed)return;if(jobs.get(job.id)===job)jobs.delete(job.id);if(job.purpose.phase!=='committed'){job.purpose.retire();purposes.delete(job.purpose);}job.input=null;job.counts=null;job.work?.return();job.work=null;finish(job.outputTicket);job.outputTicket=null;finish(job.controlTicket);job.controlTicket=null;job.closed=true;
@@ -51,6 +52,13 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
   created.addEventListener('messageerror',()=>fatal(Error('Original Automatic Worker output could not be decoded.')));
  }
  async function receive(data){
+  if(data?.type==='automatic-cache-cleared'||data?.type==='automatic-cache-busy'){
+   const pending=cacheReset;if(!pending||data.protocol!==AUTOMATIC_CACHE_PROTOCOL||data.nonce!==pending.nonce)return;
+   cacheReset=null;
+   if(data.type==='automatic-cache-busy'){pending.reject(Error('Original Automatic cache still has a live task or pending body.'));return;}
+   if(!Number.isSafeInteger(data.entries)||data.entries<0||data.entries>12){pending.reject(Error('Original Automatic cache cleanup receipt is invalid.'));return;}
+   const complete=pending.resolve;pending.resolve=null;pending.reject=null;pending.promise=null;pending.nonce=null;const held=cachePin;cachePin=null;held?.release();complete(freeze({entries:data.entries}));return;
+  }
   const job=jobs.get(data?.id);if(!job||data.key!==job.key||data.outputAdmission?.protocol!==AUTOMATIC_OUTPUT_PROTOCOL||data.outputAdmission.nonce!==job.nonce)return;
   if(data.type==='automatic-output-discarded'){if(job.granted)return;closeJob(job,'worker-discarded');if(current())onMessage(freeze({id:job.id,key:job.key,cancelled:true}));return;}
   if(data.error){if(job.granted)return;closeJob(job,'worker-error');if(current())onMessage(freeze({id:job.id,key:job.key,error:data.error}));return;}
@@ -70,7 +78,7 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
    let actual;for(;;){const step=job.work.next();if(step.done){actual=step.value;break;}await wait(schedule(step.value),job.purpose.signal);}
    job.work=null;if(fields.some(key=>actual[key]!==job.counts[key]))throw Error('Original Automatic output census changed across its transfer.');
    pin=job.outputTicket.retainPhysical({token:freeze({}),cost:job.retainedCost});
-   controlPin=job.controlTicket.retainPhysical({token:freeze({}),cost:job.envelope.retainedCost});
+   controlPin=job.controlTicket.retainPhysical({token:freeze({}),cost:job.controlRetainedCost??job.envelope.retainedCost});
    const record={body,members,pin,controlPin,purpose:job.purpose,ledger,counts:actual,key:job.key,origin:'AUTOMATIC-WORKER-OUTPUT'};if(mappedLayerCounts){record.ownKeyCounts=ownKeyCounts;record.ownKeyUnits=ownKeyUnits;}body=null;members=null;ownKeyCounts=null;ownKeyUnits=null;pin=null;controlPin=null;
    const first=job.purpose.commit(()=>{record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.key=null;record.pin.release();record.controlPin.release();record.pin=null;record.controlPin=null;purposes.delete(record.purpose);});
    if(!first){record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.pin.release();record.controlPin.release();throw abort();}
@@ -87,17 +95,28 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
  }
  return freeze({
   async dispatch({id,key,input,isCandidateCurrent}){
-   if(!current()||faulted)throw abort();if(jobs.size)throw Error('Original Automatic Worker already has an active owned job.');if(!Number.isSafeInteger(id)||typeof key!=='string'||typeof isCandidateCurrent!=='function')throw TypeError('Exact original Automatic job required.');
-   const nonce=crypto.randomUUID(),purpose=createRecordedRunPurpose({ownerSignal,isOwnerCurrent:current,isCandidateCurrent}),envelope=estimateEvidenceEnvelope({intentUnits:key.length+nonce.length,aliasCount:(mappedLayerCounts?10:8)+(ownedDelivery?16:0)});purposes.add(purpose);
+   if(!current()||faulted)throw abort();if(jobs.size||cacheReset)throw Error('Original Automatic Worker already has an active owned job or cache cleanup.');if(!Number.isSafeInteger(id)||typeof key!=='string'||typeof isCandidateCurrent!=='function')throw TypeError('Exact original Automatic job required.');
+   const cacheSlot=ownedCacheReset&&!cachePin,nonce=crypto.randomUUID(),purpose=createRecordedRunPurpose({ownerSignal,isOwnerCurrent:current,isCandidateCurrent}),envelope=estimateEvidenceEnvelope({intentUnits:key.length+nonce.length,aliasCount:(mappedLayerCounts?10:8)+(ownedDelivery?16:0)+(cacheSlot?16:0)});purposes.add(purpose);
    const job={id,key,input,nonce,purpose,envelope,dispatched:false,granted:false,offered:false,received:false};jobs.set(id,job);
-   try{job.controlTicket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(job.controlTicket.ready,purpose.signal);if(!purpose.isCurrent())throw abort();ensureWorker();job.dispatched=true;worker.postMessage({id,key,input,outputAdmission:{protocol:AUTOMATIC_OUTPUT_PROTOCOL,nonce}});job.input=null;}
-   catch(error){if(!job.dispatched){discard(job,'dispatch-error');purpose.retire();purposes.delete(purpose);}throw error;}
+   try{job.controlTicket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(job.controlTicket.ready,purpose.signal);if(!purpose.isCurrent())throw abort();if(cacheSlot){job.controlRetainedCost={...envelope.retainedCost,retainedBytes:envelope.retainedCost.retainedBytes-16384,rowSlots:envelope.retainedCost.rowSlots-256};cachePin=job.controlTicket.retainPhysical({token:freeze({}),cost:{readers:0,transientBytes:0,retainedBytes:16384,rowSlots:256,keySlots:0}});}ensureWorker();job.dispatched=true;worker.postMessage({id,key,input,outputAdmission:{protocol:AUTOMATIC_OUTPUT_PROTOCOL,nonce,...(ownedCacheReset?{cacheProtocol:AUTOMATIC_CACHE_PROTOCOL}:{})}});job.input=null;}
+   catch(error){if(!job.dispatched){discard(job,'dispatch-error');purpose.retire();purposes.delete(purpose);if(!worker){const held=cachePin;cachePin=null;held?.release();}}throw error;}
   },
   cancel(id){const job=jobs.get(id);if(!job)return false;job.purpose.cancelPending();if(job.dispatched)worker.postMessage({type:'cancel',id,nonce:job.nonce});else discard(job);return true;},
   retire:revoke,
+  // Cleanup-only port. Permission may already be revoked; only the exact
+  // internally created Worker's idle cache-clear response acknowledges it.
+  resetCache(){
+   if(!ownedCacheReset)return Promise.reject(TypeError('Original owned cache cleanup was not enabled.'));
+   if(cacheReset)return cacheReset.promise;
+   if(jobs.size)return Promise.reject(Error('Original Automatic cache cleanup requires an idle job boundary.'));
+   if(!cachePin)return Promise.resolve(freeze({entries:0}));
+   if(!worker)return Promise.reject(Error('Original Automatic Worker cache cannot acknowledge cleanup.'));
+   let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;}),pending={nonce:crypto.randomUUID(),promise,resolve,reject};cacheReset=pending;
+   try{worker.postMessage({type:'automatic-cache-reset',protocol:AUTOMATIC_CACHE_PROTOCOL,nonce:pending.nonce});}catch(error){cacheReset=null;pending.reject(error);}return promise;
+  },
   // After all native responses AND final consumer cleanup, the owning caller
   // may close this idle Worker. A queued-body/fatal job deliberately denies it.
-  closeIdle(){if(jobs.size||purposes.size)return false;worker?.terminate();worker=null;ownerSignal.removeEventListener('abort',revoke);retired=true;return true;}
+  closeIdle(){if(jobs.size||purposes.size||cachePin||cacheReset)return false;worker?.terminate();worker=null;ownerSignal.removeEventListener('abort',revoke);retired=true;return true;}
  });
 }
 function makeHolder(record,held,metadataPin=null){let live=true;return freeze({
