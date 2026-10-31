@@ -20,9 +20,9 @@ function bindDiagnosticSignal(host,signal,ids){
 function vector(value){if(!value||typeof value!=='object'||Reflect.ownKeys(value).length!==5)throw TypeError('Exact reference resource vector required.');return Object.freeze(Object.fromEntries(fields.map(key=>{const d=Object.getOwnPropertyDescriptor(value,key);if(!d||!Object.hasOwn(d,'value')||!Number.isSafeInteger(d.value)||d.value<0)throw TypeError('Exact reference resource vector required.');return [key,d.value];})));}
 function mapping(input,expected){if(!input||Reflect.ownKeys(input).length!==4)throw TypeError('Finite reference demand mapping required.');for(const key of Object.keys(expected)){const d=Object.getOwnPropertyDescriptor(input,key);if(!d||!Object.hasOwn(d,'value')||d.value!==expected[key])throw TypeError('Reference demand mapping differs from trusted finite purposes.');}return Object.freeze({...expected});}
 
-const presentationControls=new WeakMap();
-export const isReferencePresentationControl=value=>!!value&&presentationControls.has(value);
-function presentationControl(pin,state){let held=pin;pin=null;const output=Object.freeze({isCurrent:()=>!!held&&state.live,release(){if(!held)return;const own=held;held=null;state.busy=false;own.release();}});presentationControls.set(output,state);return output;}
+let presentationControls;
+export const isReferencePresentationControl=value=>!!value&&presentationControls?.has(value)===true;
+function presentationControl(pin,state){let held=pin;pin=null;const output=Object.freeze({isCurrent:()=>!!held&&state.live,release(){if(!held)return;const own=held;held=null;state.busy=false;own.release();}});(presentationControls??=new WeakMap()).set(output,state);return output;}
 
 // Private adapter for the actual original store core. No App/default activation.
 export function createGovernedReferenceStore(options,createCore){
@@ -46,16 +46,18 @@ export function createGovernedReferenceStore(options,createCore){
  // Each pending canonical task can retain one delivery per physical class.
  // Captured selected scope adds a fourth; legacy callers retain three.
  const deliveryClasses=dependencyScope===undefined?3:4;
- // At most maxConsumers presentation loans (including pending admission). Their
- // marker, waiter, callback and cleanup bookkeeping is prepaid in this original
- // store envelope; the separate four-alias grant pays each accepted loan wrapper.
+ // Preserve the original three/four-class store contract. Typed presentation
+ // bookkeeping may use only already declared headroom; it is not a legacy fee.
+ // A typed entry without that reserve denies before allocating its new maps.
  const presentationControlRows=maxConsumers*8+8;
- const retainedFloor=2*(maxBytes+maxSnapshots),referenceFloor=maxConsumers*(64+maxPending)+maxConsumers*maxPending+deliveryClasses*maxPending+64+maxPending+presentationControlRows;
+ const retainedFloor=2*(maxBytes+maxSnapshots),referenceFloor=maxConsumers*(64+maxPending)+maxConsumers*maxPending+deliveryClasses*maxPending+64+maxPending;
+ const presentationFloor=referenceFloor+presentationControlRows,presentationSupported=Number.isSafeInteger(presentationFloor)&&storeCost.rowSlots>=presentationFloor;
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError,poolReferences=1;
  const dropPool=()=>{if(--poolReferences)return;envelopePin?.release();envelopePin=null;};
  let presentationControlState=null;
- const snapshotWaiters=new Set(),records=new Map(),consumerErrors=new WeakMap(),dependencyErrors=new WeakMap();
+ let snapshotWaiters;
+ const records=new Map(),consumerErrors=new WeakMap(),dependencyErrors=new WeakMap();
  const trace=(event,record,delivery,cause=null,status=null)=>{if(referenceStoreDiagnosticEnabled(globalThis.window)){const ids=recordReferenceStoreCause(globalThis.window,{event,cause,status,task:record.task,delivery,source:record.task.query.source,start:record.task.query.start,end:record.task.query.end,kind:delivery.kind,winner:delivery.winner===true,subscribers:delivery.subscribers.size});if(event==='delivery-queued'&&ids)bindDiagnosticSignal(globalThis.window,delivery.controller.signal,ids);}};
  const clock=options.timingNow??referenceTimingNow;
  function physical(record,delivery,event){
@@ -182,28 +184,31 @@ export function createGovernedReferenceStore(options,createCore){
    for(const task of consumer.tasks){const record=records.get(task);if(record?.chosen)continue;const delivery=record?.deliveries.get(kindOf(consumer)),ticket=delivery?.subscribers.get(consumer),state=ticket?.snapshot();if(state?.status==='waiting'||state?.status==='refused')return Object.freeze({...state,kind:'reader'});}
    return null;
   },
-  ownsPresentationControl(value){return presentationControls.get(value)===presentationControlState;},
+  presentationSupported:()=>presentationSupported,
+  ownsPresentationControl(value){return presentationControls?.get(value)===presentationControlState;},
   async capturePresentationControl({signal}={},consumer){
+   if(!presentationSupported)throw Object.assign(Error('Reference presentation bookkeeping is outside the declared store envelope.'),{name:'ResourceLimitError'});
    const plannedPriority=presentationPriority(consumer),reference=new WeakRef(consumer);consumer=null;
    if(!live()||!envelopePin||signal?.aborted)throw abort();
    presentationControlState??={busy:false,live:true};if(presentationControlState.busy)throw Object.assign(Error('Reference presentation receiver already exists.'),{name:'ResourceLimitError'});
-   presentationControlState.busy=true;let ticket,pin,accepted=false;const stop=()=>ticket?.release();snapshotWaiters.add(stop);signal?.addEventListener('abort',stop,{once:true});
+   presentationControlState.busy=true;let ticket,pin,accepted=false;const stop=()=>ticket?.release();(snapshotWaiters??=new Set()).add(stop);signal?.addEventListener('abort',stop,{once:true});
    try{const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:64});ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(signal?.aborted||!live())stop();await ticket.ready;if(signal?.aborted||!live()||!reference.deref()||!consumerCurrent(reference.deref()))throw abort();pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});const result=presentationControl(pin,presentationControlState);pin=null;accepted=true;return result;}
    finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}if(!accepted){presentationControlState.busy=false;pin?.release();}}
   },
   async captureSnapshotBacking({signal,stream=false,child=false}={},consumer){
+   if(!presentationSupported)throw Object.assign(Error('Reference presentation bookkeeping is outside the declared store envelope.'),{name:'ResourceLimitError'});
    const plannedPriority=presentationPriority(consumer,child),reference=new WeakRef(consumer);consumer=null;
    if(!live()||!envelopePin||signal?.aborted)throw abort();
    // Existing fixed store pool is shared, not charged again for the same DNA.
    poolReferences++;let ticket,pin,accepted=false;const stop=()=>ticket?.release();
-   signal?.addEventListener('abort',stop,{once:true});snapshotWaiters.add(stop);
+   signal?.addEventListener('abort',stop,{once:true});(snapshotWaiters??=new Set()).add(stop);
    try{
     const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:stream?128:4});ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(signal?.aborted||!live())stop();await ticket.ready;if(signal?.aborted||!live()||!reference.deref()||!consumerCurrent(reference.deref()))throw abort();
     pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});let held=true;const output=Object.freeze({release(){if(!held)return;held=false;const own=pin;pin=null;own.release();dropPool();}});accepted=true;return output;
    }finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const state=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(state))ticket.finish();}if(!accepted){pin?.release();dropPool();}}
   },
   dispose(){
-   if(disposed)return;disposed=true;if(presentationControlState)presentationControlState.live=false;for(const stop of snapshotWaiters)stop();for(const record of records.values()){record.active=false;record.reject(abort());for(const delivery of record.deliveries.values())retireDelivery(delivery,'store-disposed');releaseBodies(record);}records.clear();
+   if(disposed)return;disposed=true;if(presentationControlState)presentationControlState.live=false;for(const stop of snapshotWaiters??[])stop();for(const record of records.values()){record.active=false;record.reject(abort());for(const delivery of record.deliveries.values())retireDelivery(delivery,'store-disposed');releaseBodies(record);}records.clear();
    envelope.release();dropPool();if(envelopeGranted)envelope.finish();
   }
  };

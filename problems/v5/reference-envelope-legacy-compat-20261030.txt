@@ -1,0 +1,43 @@
+Preserve the original reference envelope contract — 2026-10-30
+
+Isolated tree v5-reference-envelope-compat-20261030, base7d16d554. No primary edits.
+Full192's compatibility failure is real: new optional presentation bookkeeping
+was added unconditionally to the original store minimum. The original332-row
+three-class and333-row selected four-class stores became invalid even when no
+presentation API was used. Unchanged original test reproduced0P1F207.929ms.
+
+Fix
+- Keep the ORIGINAL referenceFloor and retainedFloor. No old assertion, budget,
+  fee, global/local cap, reserved capacity or public mode flag changes.
+- Derive optional presentation support from already-declared row headroom:
+  referenceFloor + maxConsumers*8 +8. Standard8192-row policies still support it.
+- A genuine typed entry lacking that reserve fails intrinsically before a new
+  snapshot marker or resource ticket. Legacy readiness, lookup and native
+  delivery continue. This does not grant an unpriced optional API to tiny stores.
+- physicalSnapshots and snapshotWaiters are allocated only on a supported typed
+  entry; the presentation control WeakMap is lazy after its admitted pin.
+  No new control map is allocated merely to instantiate a legacy minimum store.
+- Ready private owner metadata records lack of this budget without retaining a
+  consumer WeakRef. Unbranded/consumerless/ungoverned source errors retain their
+  original contract; the original /Original/ negative remains unchanged.
+
+Evidence
+Original reference-selected-envelope-bound.test.js is unmodified and passes:
+332 still rejects a fourth selected class,332 legacy works,333 selected works,
+and four physical classes still share one canonical task with all original
+purpose/cleanup/zero-ledger assertions.
+Four new cases verify exact332/333 ready sources and cache lookup remain usable;
+unfunded typed snapshot/receiver calls add no ticket, snapshot bytes or debit.
+Declared372/373 headroom supports actual typed source and independent App/Scene
+holds. These are new opt-in cases, not increased old test budgets or defaults.
+Initial new fixture3P2F270ms wrongly expected ready lookup to returnnull; corrected
+only that new oracle to REQUIRE ready data. An intermediate63P1F found an existing
+negative's /Original/ contract; it is preserved in source, not loosened in tests.
+Final eleven-file selected/default/reference/P cohort64PASS482.5065ms,0fail/skip/
+cancel/todo. The original test independentlypassed1P159.2136ms after the floor fix.
+No performance, native browser, arbitrary JS heap or full-suite acceptance claim.
+No failure attribution for full192's other VM fixture/startup cases follows.
+
+Typed source entry still requires actual original ready-consumer membership and
+current source; headroom is bookkeeping capacity, not source identity or a way to
+raise privilege. New retirement notification work is a separate liveness followup.

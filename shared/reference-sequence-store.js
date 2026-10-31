@@ -7,6 +7,7 @@ import {recordReferenceStoreCause,referenceStoreDiagnosticEnabled} from './refer
 const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','prefetch']);
 const coverageOwners=new WeakMap();
 const snapshotRetired=()=>new DOMException('Reference presentation snapshot retired.','AbortError');
+const presentationUnavailable=()=>Object.assign(Error('Reference presentation bookkeeping is outside the declared store envelope.'),{name:'ResourceLimitError'});
 const timingPlans=new WeakMap();
 export function readReferenceTimingPlan(plan){const entry=plan&&timingPlans.get(plan);try{return entry?.lifetime.current?.()===true?entry.descriptor:null;}catch{return null;}}
 export function referenceTimingPlanMatches(plan,clock,generation){const entry=plan&&timingPlans.get(plan);return !!readReferenceTimingPlan(plan)&&entry.clock===clock&&entry.generation===generation;}
@@ -23,7 +24,8 @@ export function referenceStreamReceiverMatches(control,value){const owner=value&
 export async function prepareReferenceStreamReceiverControl(value,{signal}={}){
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native reference receiver cancellation required.');
  let owner=value&&typeof value==='object'?coverageOwners.get(value):null;
- if(!owner?.captureControl||!owner.isCurrent())throw snapshotRetired();
+ if(!owner||!owner.isCurrent())throw snapshotRetired();
+ if(!owner.captureControl){if(owner.presentationUnavailable)throw presentationUnavailable();throw snapshotRetired();}
  const pending=owner.captureControl({signal}),reference=new WeakRef(value);owner=null;value=null;
  const control=await pending;
  const current=reference.deref();if(signal?.aborted||!current||!coverageOwners.get(current)?.isCurrent()){control.release();throw snapshotRetired();}
@@ -31,19 +33,22 @@ export async function prepareReferenceStreamReceiverControl(value,{signal}={}){
 }
 export function retainReferenceCoverageStreamBacking(value,{signal}={}){
  const owner=value&&typeof value==='object'?coverageOwners.get(value):null;value=null;
- if(!owner?.captureBacking)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner.captureBacking)return Promise.reject(owner.presentationUnavailable?presentationUnavailable():TypeError('Original governed ready reference coverage required.'));
  if(!owner.isCurrent())return Promise.reject(snapshotRetired());
  return owner.captureBacking({signal,readCurrent:owner.isCurrent,stream:true});
 }
 export function retainReferenceCoverageChildBacking(value,{signal}={}){
  const owner=value&&typeof value==='object'?coverageOwners.get(value):null;value=null;
- if(!owner?.captureBacking)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner.captureBacking)return Promise.reject(owner.presentationUnavailable?presentationUnavailable():TypeError('Original governed ready reference coverage required.'));
  if(!owner.isCurrent())return Promise.reject(snapshotRetired());
  return owner.captureBacking({signal,readCurrent:owner.isCurrent,stream:true,child:true});
 }
 export function retainReferenceCoverageBacking(value,{signal}={}){
  const owner=value&&typeof value==='object'?coverageOwners.get(value):null;value=null;
- if(!owner?.captureBacking)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner)return Promise.reject(TypeError('Original governed ready reference coverage required.'));
+ if(!owner.captureBacking)return Promise.reject(owner.presentationUnavailable?presentationUnavailable():TypeError('Original governed ready reference coverage required.'));
  if(!owner.isCurrent())return Promise.reject(snapshotRetired());
  return owner.captureBacking({signal,readCurrent:owner.isCurrent});
 }
@@ -86,9 +91,9 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
  const trace=(event,task,consumer,cause=null,status=null)=>{if(referenceStoreDiagnosticEnabled(globalThis.window)){const query=task?.query??consumer.query;recordReferenceStoreCause(globalThis.window,{event,cause,status,task,consumer,source:query.source,start:query.start,end:query.end,generation:consumer?.generation,purpose:consumer?.purpose,ordinary:consumer?.consumerId==='automatic-transcript-flank',subscribers:task?.subscribers.size});}};
  if(typeof actorId!=='string'||!actorId.length||!sessionToken||typeof sessionToken!=='object'||typeof request!=='function')throw Error('Reference store requires explicit actor/session ownership and transport.');
  for(const value of [maxBytes,maxPending,maxConsumers,maxSnapshotBytes,maxRequestBases])if(!Number.isSafeInteger(value)||value<=0)throw Error('Invalid reference store bound.');
- const cache=new Map(),tasks=new Set(),consumers=new Set(),conflicts=new Set(),sourcePredicates=new Map();let cacheBytes=0,reservedBytes=0,serial=0,disposed=false,publicationErrors=0;const physicalSnapshots=new Set();
+ const cache=new Map(),tasks=new Set(),consumers=new Set(),conflicts=new Set(),sourcePredicates=new Map();let cacheBytes=0,reservedBytes=0,serial=0,disposed=false,publicationErrors=0;let physicalSnapshots=null;
  const current=()=>{try{return !disposed&&isCurrent()===true;}catch{return false;}};
- const brand=(value,consumer=null)=>{const key=value.source?JSON.stringify([value.source,value.chrom]):null;let predicate=sourcePredicates.get(key);if(!predicate){if(sourcePredicates.size>=64)sourcePredicates.delete(sourcePredicates.keys().next().value);predicate=()=>current()&&!conflicts.has(key);sourcePredicates.set(key,predicate);}const consumerReference=consumer&&hooks?.captureSnapshotBacking&&value.status==='ready'?new WeakRef(consumer):null;consumer=null;coverageOwners.set(value,{actorId,isCurrent:predicate,...(consumerReference?{ownsControl:value=>hooks.ownsPresentationControl(value),captureControl:options=>{const live=consumerReference.deref();return live&&!live.released&&predicate()?hooks.capturePresentationControl(options,live):Promise.reject(snapshotRetired());},captureBacking:options=>{const live=consumerReference.deref();return live&&!live.released?captureBacking(live,value,options):Promise.reject(snapshotRetired());}}:{}),acquire:input=>{if(!predicate())throw Error('Reference source authority retired.');return acquire({...input,source:value.source,chrom:value.chrom});}});return value;};
+ const brand=(value,consumer=null)=>{const key=value.source?JSON.stringify([value.source,value.chrom]):null;let predicate=sourcePredicates.get(key);if(!predicate){if(sourcePredicates.size>=64)sourcePredicates.delete(sourcePredicates.keys().next().value);predicate=()=>current()&&!conflicts.has(key);sourcePredicates.set(key,predicate);}const eligible=!!consumer&&!!hooks?.captureSnapshotBacking&&value.status==='ready',funded=eligible&&hooks.presentationSupported(),consumerReference=funded?new WeakRef(consumer):null;consumer=null;coverageOwners.set(value,{actorId,isCurrent:predicate,...(eligible&&!funded?{presentationUnavailable:true}:{}),...(consumerReference?{ownsControl:value=>hooks.ownsPresentationControl(value),captureControl:options=>{const live=consumerReference.deref();return live&&!live.released&&predicate()?hooks.capturePresentationControl(options,live):Promise.reject(snapshotRetired());},captureBacking:options=>{const live=consumerReference.deref();return live&&!live.released?captureBacking(live,value,options):Promise.reject(snapshotRetired());}}:{}),acquire:input=>{if(!predicate())throw Error('Reference source authority retired.');return acquire({...input,source:value.source,chrom:value.chrom});}});return value;};
  const remove=key=>{const entry=cache.get(key);if(entry){cacheBytes-=entry.bytes;cache.delete(key);}};
  const chunksFor=key=>[...cache.values()].filter(entry=>entry.chunk.key===key).map(entry=>entry.chunk);
  const knownChunks=key=>[...new Set([...chunksFor(key),...[...consumers].flatMap(consumer=>consumer.chunks.filter(chunk=>chunk.key===key))])];
@@ -152,9 +157,10 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   if(!current()||!readCurrent()||consumer.released||value.status!=='ready'||signal?.aborted)throw snapshotRetired();
   // This distinct ready snapshot remains in the ORIGINAL snapshot budget even
   // when the producer consumer leaves. The store/policy bounds never increase.
+  if(hooks?.presentationSupported?.()!==true)throw presentationUnavailable();
   const amount=4*(consumer.query.end-consumer.query.start);
-  if(physicalSnapshots.size>=maxConsumers||reservedBytes+amount>maxSnapshotBytes)throw Object.assign(Error('Reference presentation snapshot exceeds the original snapshot budget.'),{name:'ResourceLimitError'});
-  const marker={amount};physicalSnapshots.add(marker);reservedBytes+=amount;value=null;
+  if((physicalSnapshots?.size??0)>=maxConsumers||reservedBytes+amount>maxSnapshotBytes)throw Object.assign(Error('Reference presentation snapshot exceeds the original snapshot budget.'),{name:'ResourceLimitError'});
+  const marker={amount};(physicalSnapshots??=new Set()).add(marker);reservedBytes+=amount;value=null;
   let backing=null,accepted=false;
   const drop=()=>{if(physicalSnapshots.delete(marker))reservedBytes-=amount;};
   try{
