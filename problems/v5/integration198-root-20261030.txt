@@ -1,0 +1,21 @@
+Full198 original-default verification, 2026-10-30
+
+Frozen primary108653b2; only the three previously protected V4 local files
+remain tracked dirt. No primary mutation, build/native or heavy peer campaign
+overlap. Explicit original Python, startup observation0, no runtime override,
+original node --test tests/*.test.js concurrency, limits and assertions.
+
+Archive: D:/BioLens-Verification-Archive/audits/
+v5-hundred-ninety-eighth-integration-default-20261030-a
+8425PASS,0FAIL/SKIP/CANCEL/TODO,122943.2691ms; exit0,
+environmentRestored:true. test.log SHA256:
+933C423A6123303D58A6B01351C215870EEAA7CFC0461335D283EEF33EB0808C
+
+Full197 remains failed8424P1F; this fresh campaign verifies its explicit
+absent optional-input component-fixture correction. No production assertion,
+scientific math, startup budget, resource capacity or retry was relaxed.
+This unit campaign does not certify all V5 browser/science/resource/performance/
+device/AT/human gates. Original launcher acceptanceEligible:false is retained.
+UI author must still verify private presentation pin persistence and no-drawer
+controls using the original local contract; P Main/Canvas activation and other
+original26families/18modes work remains active.
