@@ -10,7 +10,9 @@ const annotationSource=app.match(/const submitPreparedAnnotation=(.*);\r?\n/)?.[
 assert.ok(streamSource);assert.ok(annotationSource);
 
 function streamCommand(overrides={}){
-  const calls=[],scope={canOpenStream:true,navigationPreview:null,historyIndex:null,
+  // This callback fixture exercises the original legacy stream path. Genuine
+  // owned publication/retirement is covered by the mounted Main/native cases.
+  const calls=[],scope={referencePublication:{source:null},canOpenStream:true,navigationPreview:null,historyIndex:null,
     stream:{genome:'hg38',chrom:'chr11',start:10,end:50},shownView:{span:72},
     stopFollowing:()=>calls.push('stop'),loadRegion:async(...args)=>calls.push(['load',...args]),
     setStream:value=>calls.push(['stream',value]),fail:message=>calls.push(['error',message]),...overrides};
