@@ -68,6 +68,9 @@
 .studio-app .automation-panel { position:absolute; z-index:24; right:14px; top:90px; bottom:45px; width:min(420px,calc(100% - 76px)); overflow:auto; background:var(--panel,#303238); border:1px solid var(--border); border-radius:6px; padding:14px; }
 .studio-app .automation-panel header { display:flex; align-items:center; justify-content:space-between; }
 .studio-app .automatic-analysis .automatic-motif-toggle { margin-inline-end:12px; }
+.studio-app .automation-panel .automatic-analysis { min-width:0; overflow-wrap:anywhere; }
+.studio-app .automation-panel .automatic-analysis :is(fieldset,section,details) { min-width:0; max-width:100%; box-sizing:border-box; }
+.studio-app .automation-panel .automatic-analysis :is(select,input[type="text"],input[type="number"]) { min-width:0; max-width:100%; box-sizing:border-box; }
 .studio-app .command-list { display:grid; gap:8px; }
 .studio-app .command-list button { justify-content:flex-start; }
 .follow-status { position:absolute; top:116px; left:65px; z-index:20; background:#303238ed; border:1px solid #777; padding:6px; }
