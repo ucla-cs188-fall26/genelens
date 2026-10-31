@@ -32,8 +32,24 @@
     "buildStatus": "PASS 40.10s; existing chunk-size warning retained",
     "OAuthorChange": "Test-only donor2959de0e moves existing observer and adds gesture windows; production build unchanged",
     "laterNAV07Delta": {
-      "status": "PENDING_COMMIT_BUILD_RECEIPT",
-      "description": "Root platform-appropriate Command-search label correction; source/menu functional proof reported, no new production-build claim in this ledger."
+      "status": "BOUNDED_SOURCE_FUNCTIONAL_AND_BUILD_PROOF",
+      "sourceCommit": "e7e7631b",
+      "recordingHeadReported": "3a00554e",
+      "description": "Platform helper and menu label reader only; original keyboard handler unchanged. MacIntel returns Command K; Win32 returns Ctrl K in direct functional verification. Actual Mac activation remains UNKNOWN.",
+      "functionalProof": {
+        "scope": "Root reported original two menu-mounted files plus direct platform labels",
+        "testsPassed": 16,
+        "durationMs": 780.5299,
+        "separateTestArtifactPath": "NOT_NAMED; do not fabricate a log"
+      },
+      "build": {
+        "path": "D:/BioLens-Verification-Archive/audits/v5-command-shortcut-label-build-20261031-a.log",
+        "bytes": 4390,
+        "sha256": "5f944b8744a6c99deb0d6efaa2585536173eab1b1d6ba0e4d9b2dbec50458b32",
+        "status": "PASS",
+        "seconds": 40.96
+      },
+      "qualification": "Full209 remains the combined critical-source checkpoint a653; this bounded later delta has separate source/functional/build evidence, not a rerun of Full209 or real Mac."
     }
   },
   "full209": {

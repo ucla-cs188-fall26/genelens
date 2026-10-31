@@ -1,7 +1,7 @@
 Original V5 FINAL EVIDENCE LEDGER -- local artifact3, 2026-10-31
 
 Machine-readable companion: original-v5-final-evidence-ledger-20261031.json
-SHA256 0d350ab2f0241bd405528297dfbc8fbe66615b527c66978476cd29b21767c654
+SHA256 c1d3b03a6627359cc38dc358c52e82d0e80629a55c912b597c96993fec123b83
 This is a named evidence ledger, NOT a completion certificate or new gate.
 
 Production freeze a653b70940820d6ea70402d51c0f0d85465d422d; build40.10s PASS,
@@ -28,6 +28,8 @@ artifact4 is separately owned; no module-mount or universal Cartesian acceptance
 RealMac/Safari/Chrome/trackpad/mouse/VoiceOver and moderated newcomer+experienced
 sessions UNKNOWN/NOT EXECUTED. Manual templates exist at named donor, not outcomes.
 Original>=90% task target retained; no invented minimum participant count.
-NAV07 platform label source proof reported16tests/directlabels, but root commit/
-build receipt PENDING at this snapshot. Do not extend a653/N/O build claims to it.
+NAV07 label-only sourcee7e7631b has reported original16tests PASS780.5299ms,
+MacIntel Command K/Win32 Ctrl K direct labels, build40.96s PASS with computed
+loghash in JSON. Original keyboard handler unchanged; actual Mac activation
+remains UNKNOWN. Full209a653 plus this separate bounded delta, not a fake rerun.
 No product edits, tests, browser, build or external jobs executed for this ledger.
