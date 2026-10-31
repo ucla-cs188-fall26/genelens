@@ -1,7 +1,7 @@
 Original V5 FINAL EVIDENCE LEDGER -- local artifact3, 2026-10-31
 
 Machine-readable companion: original-v5-final-evidence-ledger-20261031.json
-SHA256 1f1392be75f529388dd9c84f88c1def9aba322a86f4daf1c20fbf1bd517e8f56
+SHA256 e7ed2821195ff1f55d6b8d8ca4f4bf8f2be39ad4430d211d5bf7ddcb7c2fe205
 This is a named evidence ledger, NOT a completion certificate or new gate.
 
 Latest continuation: JSON latestContinuationCheckpoint supersedes older freshness
@@ -13,6 +13,14 @@ qualified separately; earlier failed runs retained. Specs197/198 record lossless
 VCF admission and generated motif caption improvements. Original performance P,
 remaining feature review and actual external platform/human acceptance remain
 OPEN; no full-V5 completion claim. See named JSON paths and root review notes.
+
+Later bounded followup: actual annotation16PASS49824.086ms and REAL offline
+pretrained base/chat4PASS208855.991ms (both layouts, exact ledger/export/reload,
+no training) now recorded. Specs199/200 retain actual large-project activation
+failure and original Models-family noun repair. Full archive roundtrip and
+original normal navigation timings remain OPEN; DFS constructor scratch pricing,
+loading coherence and lazy PEFT imports have focused source proof, not invented
+browser acceptance. Current full215/build/Models-entry verification separate.
 
 Production freeze a653b70940820d6ea70402d51c0f0d85465d422d; build40.10s PASS,
 original warning retained. Full2098515PASS/0fail/skip/cancel/todo118056.9611ms,

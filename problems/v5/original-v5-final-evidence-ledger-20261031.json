@@ -29,17 +29,23 @@
     "freshFeatureBrowser": [
       {"path": "D:/BioLens-Verification-Archive/audits/v5-production-freeform-tutorial-20261031-a", "passed": 6, "durationMs": 19978.457, "renderer": "Default SwiftShader; native flag misspelled, no native or timing claim"},
       {"path": "D:/BioLens-Verification-Archive/audits/v5-production-highlight-restore-20261031-a", "passed": 6, "failed": 4, "durationMs": 136364.315, "qualification": "Six restoration cases pass; four cross-level failures retained. Default SwiftShader."},
-      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-caption-crosslevel-20261031-b", "passed": 6, "failed": 0, "durationMs": 122927.408, "qualification": "Four original cross-level gestures plus two human-default motif journeys; normal buildP, explicit BIOLENS_NATIVE_GPU=1 launch. Complete16glyph caption proof; not overall contrast/accessibility certification."}
+      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-caption-crosslevel-20261031-b", "passed": 6, "failed": 0, "durationMs": 122927.408, "qualification": "Four original cross-level gestures plus two human-default motif journeys; normal buildP, explicit BIOLENS_NATIVE_GPU=1 launch. Complete16glyph caption proof; not overall contrast/accessibility certification."},
+      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-annotation-drafts-permissions-20261031-b", "passed": 16, "failed": 0, "durationMs": 49824.086, "qualification": "Both layouts: interval edits/invalid crossing/drag/cancel/sketch undo, note recovery/older ACK/history, actual viewer/replay no writes. Author adaptations preserve current explicit draft discard and native read-only keyboard behavior; product guards unchanged."},
+      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-real-pretrained-20261031-b", "passed": 4, "failed": 0, "durationMs": 208855.991, "qualification": "Actual pinned local base and instruction-chat inference, both layouts; offline execution, exact ledger/export/reload/no training. Not mocked output, biological validation or general latency certification. Later Models label has separate source proof; fresh entry browser pending."}
     ],
     "fixes": [
       "Adaptive lossless compact VCF admission before canonical save; no quota increase, filtering or automatic POST retry",
       "Highlight adopts only its own exact next admitted navigation generation; unrelated/stale callbacks still rejected",
-      "Generated local motif lane caption shortened while full scientific label/source/export remain intact"
+      "Generated local motif lane caption shortened while full scientific label/source/export remain intact",
+      "Typed-ready loading settles with the accepted publication in the existing transition; current error and stale-owner guards preserved",
+      "PEFT imports are local to training/adapter generation; pretrained mathematics, pinned weights and generation budget unchanged",
+      "Native no-action full-body constructor reserves simultaneous DFS scratch; retained data/bytes/keys/capacities unchanged, action comparators retain original conservative profile. Full archive roundtrip still pending.",
+      "Original Models primary noun aligned across family entry points, preserving task IDs, training behavior and legacy search alias"
     ],
     "stillOpen": [
       "Original normal navigation timing P misses; instrumented passes do not waive them",
-      "Remaining original feature browser review, including current annotation drafts/interval/permissions campaign",
-      "Fresh matching production build and source/control inventory after latest diagnostic marker",
+      "Supported large archive import/save activation and complete physical-file roundtrip; source pricing regression passes but browser completion remains unproven",
+      "Fresh full-unit/build and original normal navigation verification after latest source fixes; original Models entry browser proof pending",
       "Actual external Mac/VoiceOver and moderated newcomer/experienced acceptance"
     ]
   },
