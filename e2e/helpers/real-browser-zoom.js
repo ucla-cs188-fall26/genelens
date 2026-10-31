@@ -33,5 +33,21 @@ export async function realBrowserZoomContext(testInfo){
   await expect.poll(async()=>(await zoom()).factor).toBe(2);const state=await zoom();expect(state.settings.mode).toBe('automatic');expect(state.settings.scope).toBe('per-tab');
   await mark('zoom200-confirmed',{method,factor:state.factor});return {method,steps,...state,geometry:await page.evaluate(()=>({innerWidth,innerHeight,outerWidth,outerHeight,devicePixelRatio,visualScale:visualViewport?.scale,rootZoom:getComputedStyle(document.documentElement).zoom,bodyZoom:getComputedStyle(document.body).zoom}))};
  };
- return {context,page,zoom,set200,mark,progress};
+ // No Playwright screenshot clip: capture the actual compositor surface at
+ // the existing HostZoomMap zoom. Never resize/unzoom/emulate device metrics.
+ // https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-captureScreenshot
+ const captureFullSurface=async name=>{
+  await mark('full-surface-capture:before',{name});const client=await context.newCDPSession(page);
+  try{
+   const before=await zoom(),geometry=await page.evaluate(()=>({innerWidth,innerHeight,outerWidth,outerHeight,devicePixelRatio,visualScale:visualViewport?.scale,rootZoom:getComputedStyle(document.documentElement).zoom,bodyZoom:getComputedStyle(document.body).zoom}));
+   const metrics=await client.send('Page.getLayoutMetrics');
+   const {data}=await client.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});
+   const png=Buffer.from(data,'base64');if(png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Expected actual CDP PNG');
+   const dimensions={width:png.readUInt32BE(16),height:png.readUInt32BE(20)};
+   await writeFile(testInfo.outputPath(name+'.png'),png);await testInfo.attach(name,{body:png,contentType:'image/png'});
+   const after=await zoom(),record={name,method:'Page.captureScreenshot',clipSupplied:false,fromSurface:true,captureBeyondViewport:false,dimensions,geometry,zoomBefore:before.factor,zoomAfter:after.factor,cssLayoutViewport:metrics.cssLayoutViewport,cssVisualViewport:metrics.cssVisualViewport};
+   await mark('full-surface-capture:after',record);return record;
+  }finally{await client.detach();}
+ };
+ return {context,page,zoom,set200,mark,progress,captureFullSurface};
 }
