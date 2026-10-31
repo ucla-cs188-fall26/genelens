@@ -1,0 +1,71 @@
+V5.197 - Source-complete VCF attachment that remains natively readable
+2026-10-31. Original import/UNKNOWN consequence correction, not a new feature.
+
+Observed failure and corrected diagnosis
+Production classifier D reached actual public variant-only VCF attachment:
+5371 records, HTTP200, then native saved-read failure and import dialog remaining
+open beyond original20s. Both failure screenshots retain import staging rather
+than confirmed completion. HTTP200 alone was not accepted as UI success. Earlier
+socket/current-head or modal-token hypotheses were NOT established causes;
+source-head-only controller tests passed. No actor/modal permission patch is used.
+
+Exact cause
+The original parser selected compact representation above10000 sample-variant
+rows. This5371-row source instead expanded into22 contig tracks, producing an
+18.218MB native head. Original workspaceSourceReservation required8701500 row
+slots against unchanged4374304 capacity. Other dimensions fit. Both nativeACK
+and savedGET could not admit the durable head. A larger23770-row source already
+used compact storage, so row count alone was an unreliable admission heuristic.
+
+Bounded implementation
+Chain22b46537,808185a9,dbc73c61 uses actual proposed nativeACK and followingGET
+constructor reservations plus original retained head, with the unchanged shared
+client formula. If an owned tracks-v1 VCF candidate cannot fit, choose the existing
+lossless compact source representation and recheck before mutation/save/broadcast.
+Same rawtext, hash, normalization context, dataset/event identity and counts remain.
+No row filtering, raised quota, automatic POST retry or scientific threshold change.
+
+Explicit expanded and range requests cannot silently trigger fallback; still-
+unreadable owned imports fail413 before state/event/save/broadcast. Preview-unbound
+vcfRange is NOT forwarded into the server parser; existing direct parser/range
+materialization semantics remain unchanged. Storage override is trusted internal
+input only; unowned legacy request storage/range fields retain original ignored
+behavior. Candidate/oldhead indexing use independent snapshot arrays, so refused
+preflight cannot mutate original revision50 snapshot/history. Small admissible
+VCF sources retain their original expanded representation.
+
+Scientific and source preservation
+Compact storage retains original fullsource chunks/parserVersion/sourceVersion,
+cryptographic source/context identity, all5371 records and samples, unknownINFO
+and FORMAT fields, GT missingness/phasing and REF unevaluated information.
+First100 records are preview only, not the persisted source limit. Tests reparse
+all5371, inspect/materialize the late record and retain exact original text/hash.
+Variant-only calls remain UNKNOWN/notprepared with compactInput null; missing
+hom-reference observations are not invented. No classifier job is submitted from
+an unprepared input. Archive/export and original fullsource remain lossless.
+Preflight does not repair already stored unreadable historical heads or guarantee
+all unrelated concurrent client cache pressure fits.
+
+Actual evidence
+Source chain:35 focused tests PASS, including exact installed native route,
+original-controller accept, lossless late-record/UNKNOWN, explicitexpanded413,
+smallsource/range compatibility and precommit snapshot isolation assertions.
+Original real failure D is retained, not retroactively green.
+Matching normal buildM PASS44.58s. Production classifier F archive:
+D:/BioLens-Verification-Archive/audits/v5-production-classifier-compact-20261031-f
+report.json:6PASS121226.364ms,zero skipped/unexpected/flaky, independently parsed.
+Both layouts execute the actual public all-sites positive preparation/classifier
+run+ledger/replay, original wrong-build and variant-only UNKNOWN/nojob cases,
+and newer manual draft superseding pending genuine genotype packing. The same
+negative attachment path that failedD now reaches all original final assertions.
+Successful original configuration attaches progressJSON, no successPNG; no new
+visual/readability certification is inferred from the six PASS results.
+
+Remaining scope
+Existing thresholds, model mathematics,20s assertions/caps and original source/
+privacy/role guards remain. P normal-build navigation performance is STILL OPEN:
+Studio56ms inputp95 against50, Immersive100.8ms publication against100. Diagnostic
+profile/phase passes do not close those failures. Preserve all83 originalclauses,
+26families,18 Designmodes and applicableAC02-25; no universalnew matrix or biological
+calibration introduced. Physical Mac/VoiceOver and moderated users remain actual
+external work. This revision does not claim fullV5 completion.
