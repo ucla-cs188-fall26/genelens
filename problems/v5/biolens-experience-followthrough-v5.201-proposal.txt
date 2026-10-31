@@ -67,3 +67,28 @@ including all result/disclosure/export controls. Only the two reviewed panel
 hashes in the original disclosure fixture changed; all nine disclosure/export
 cases passed in 605.4099 ms. These source proofs do not replace original D's
 complete live viewer browser gates. Matching browser remains PENDING.
+
+2026-10-31 matching original live viewer journey E
+The bounded retain-inspection correction is VERIFIED for the original complete
+viewer tool journey in both classic layouts. Matching production 9d9e82a7/build Y,
+archive audits/v5-production-viewer-tools-20261031-e/report.json: two passed,
+11901.843 ms, zero skipped/unexpected/flaky; both result error arrays empty.
+No success screenshots or JSON receipts were emitted by this original author;
+this is actual assertion/report evidence, not an invented visual review.
+
+All final original checks were reached: actual guest owner/second guest invited
+as viewer; exact actor-owned raw ancestry draft and export; saved ancestry two
+rows; owner-private policy remains unseen/unrevoked; three deliberately selected
+visible Models actions disabled; public protein lookup/structure GET inspection;
+visible similarity/AF3 mutation actions disabled, local DNA-copy affordance enabled;
+return to Optimization studio retains the original two ancestry rows and disabled
+Run. Canonical revision, sequence and saved analyses remain exact; viewer POSTs
+and browser errors remain empty; original owner policy stays enabled.
+
+Earlier A failures from unowned legacy fixture seed and B/C failures from hidden
+nonselected task locators are retained as author adaptation history. D's actual
+FINAL lost-inspection assertion is the distinct product RED repaired here. E
+passes that unchanged original assertion without reselecting the saved result.
+No browser Research-family, all-mode, arbitrary same-id/raw-DNA equivalence,
+normal-performance or external human/device closure follows. Original session
+cleanup remains physical; only bounded logical selection survives navigation.
