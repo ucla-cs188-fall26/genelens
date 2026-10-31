@@ -30,6 +30,7 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='./RareResearchPreparationFields.jsx')return `import ${binding} from ${JSON.stringify(rarePreparationURL)};`;
   if(path==='./TissuePreparationPreview.jsx')return `import ${binding} from ${JSON.stringify(tissuePreviewURL)};`;
   if(path==='./NanoporePreparation.jsx')return `import ${binding} from ${JSON.stringify(nanoporePreparationURL)};`;
+  if(services.jsxModules?.[path])return `import ${binding} from ${JSON.stringify(services.jsxModules[path])};`;
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
   if(path==='./use-workspace-field.js')return `${services.realWorkspaceFields?'':`const useWorkspaceField=globalThis.__providerUI.field;`}import {${services.realWorkspaceFields?'useWorkspaceField,':''}useWorkspaceToolField,useWorkspaceToolWriter,workspaceToolFieldWriterMatches,writeWorkspaceToolUserDraft,writeWorkspaceToolDerivedDraft} from ${JSON.stringify(new URL(path,url).href)};`;
