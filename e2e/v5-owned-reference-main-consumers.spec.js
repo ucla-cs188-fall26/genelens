@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {measureViewerHelpOcclusion} from './helpers/viewer-help-occlusion.js';
 import {applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
@@ -51,5 +52,20 @@ for(const layout of ['studio','immersive'])test(`${layout}: owned reference rece
  await expectWorkspaceSaved(page,layout);expect(await canvas.evaluate((node,old)=>node===old,originalCanvas)).toBe(true);
  const final=await read();for(const key of ['genome','chrom','start','sequence','reference','sequenceRevision','source','tracks','annotations'])expect(final.state[key],key).toEqual(baseline.state[key]);expect(final.events.filter(event=>['load','edit','annotation','analysis'].includes(event.type))).toEqual(baseline.events.filter(event=>['load','edit','annotation','analysis'].includes(event.type)));
  expect(browsingState(final.state).chrom).toBe('chr2');expect(requests.length).toBeGreaterThan(0);expect(requests.every(query=>query.end>query.start&&query.end-query.start<=100000&&query.tracks==='false')).toBe(true);await testInfo.attach('owned-reference-main-consumers',{body:JSON.stringify({layout,source:await page.locator('.scene').getAttribute('data-reference-source'),workingSequencePreserved:final.state.sequence===original,browsedChrom:browsingState(final.state).chrom,span:final.state.view.span,referenceRequests:requests,nativeShapeHeaders:nativeReads,sequenceSamples:(await sequenceSamples()),sameCanvas:await canvas.evaluate((node,old)=>node===old,originalCanvas),scientificPosts:unintended,errors,qualification:'Real original HTTP/workspace/publication and original current sequence raycaster; external UCSC transport is SIMULATED C payload. No live biological retrieval, general timing, all-input or allocation certificate.'}),contentType:'application/json'});await testInfo.attach('owned-reference-main-canvas-dock',{body:await page.screenshot({path:testInfo.outputPath('owned-reference-main-canvas-dock.png')}),contentType:'image/png'});expect(nativeReads.some(Boolean),'Real workspace HTTP publication must carry original source shape headers').toBe(true);expect(unintended).toEqual([]);expect(errors).toEqual([]);
- await page.screenshot({path:testInfo.outputPath('owned-reference-main-canvas-dock.png')});
+ // LAST additive keyboard-help gate, after all original source/click/zoom gates.
+ const beforeHelp=await read(),scene=page.getByRole('region',{name:'3D genome viewport',exact:true});
+ await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();let tabs=0;
+ while(tabs<80&&!await scene.evaluate(node=>document.activeElement===node)){await page.keyboard.press('Tab');tabs++;}
+ await expect(scene).toBeFocused();expect(await scene.evaluate(node=>node.matches(':focus-visible'))).toBe(true);
+ const hint=page.locator('#viewer-keyboard-hint');await expect(hint).toBeVisible();
+ const paint=await measureViewerHelpOcclusion(hint),fullGlyphCount=Array.from(await hint.textContent()).filter(character=>character.trim()).length;
+ const dock=await page.locator('.studio-bottom-dock').evaluate(node=>{const r=node.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};});
+ await testInfo.attach('viewer-help-open-dock-paint',{body:JSON.stringify({layout,tabs,fullGlyphCount,paint,dock,view:beforeHelp.state.view,previewText:await page.getByRole('region',{name:'Visible reference preview',exact:true}).textContent(),scope:'Actual native keyboard focus with the real reference Dock open; full original guidance/Reset and synchronous pointer-probe styles restored exactly.'}),contentType:'application/json'});
+ await testInfo.attach('viewer-help-open-dock',{body:await page.screenshot({path:testInfo.outputPath('viewer-help-open-dock.png')}),contentType:'image/png'});
+ expect(paint.glyphs.length).toBe(fullGlyphCount);
+ expect(paint.obscured,'Full focused-viewer guidance must not paint behind the visible reference Dock').toEqual([]);
+ expect(paint.controls.filter(control=>control.visible&&control.enabled&&!control.nativeHit),'Actual Reset must remain natively hittable with the reference Dock open').toEqual([]);
+ for(const probe of paint.probe){expect(probe.after).toEqual(probe.before);expect(probe.restored).toBe(probe.original);}
+ const afterHelp=await read();expect(afterHelp.state).toEqual(beforeHelp.state);expect(afterHelp.events).toEqual(beforeHelp.events);expect(afterHelp.revision).toBe(beforeHelp.revision);
+ expect(await canvas.evaluate((node,old)=>node===old&&node.isConnected,originalCanvas)).toBe(true);expect(unintended).toEqual([]);expect(errors).toEqual([]);
 });
