@@ -66,6 +66,9 @@ import MotifAnnotationBatch from './MotifAnnotationBatch.jsx';
 function readableLikelihoodRows(scores){
   return Array.isArray(scores)&&scores.every(row=>row!==null&&typeof row==='object'&&!Array.isArray(row)&&(typeof row.population==='string'||typeof row.population==='number'&&Number.isFinite(row.population)));
 }
+function readableSelectedRows(selected){
+  return Array.isArray(selected)&&selected.every(row=>typeof row==='string'||row!==null&&typeof row==='object'&&!Array.isArray(row));
+}
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -208,6 +211,7 @@ export default function OptimizationPanel({
   const input=currentInspection?currentInspection.input:readOnly?JSON.stringify(historical.input,null,2):storedInput,result=currentInspection?currentInspection.result:readOnly?historical.result:storedResult,
     resultInput=currentInspection?currentInspection.resultInput:readOnly?historical.input:storedResultInput,resultSource=currentInspection?currentInspection.source:readOnly?historical.source:storedResultSource,
     runManifest=currentInspection?currentInspection.manifest:readOnly?historical.manifest:storedManifest;
+  const readableSelection=readableSelectedRows(result?.selected);
   const preparationInput=readOnly?JSON.stringify(historical.input,null,2):storedInput;
   const preparationModel=useMemo(()=>{try{return JSON.parse(preparationInput);}catch{return null;}},[preparationInput]);
   const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,kindIntent,readOnly,mutationsAllowed]);
@@ -579,7 +583,7 @@ export default function OptimizationPanel({
                   </strong>
                 </div>
               )}
-              {isGuideResultKind(kind)&&result.selected?.some(
+              {isGuideResultKind(kind)&&readableSelection&&result.selected.some(
                 (g) => g.sequence && Number.isFinite(g.position),
               ) && (
                 <button disabled={mutationBlocked||currency!=='current'||!guidesMatchWorkspace(result.selected, resultSource, state)}
@@ -590,10 +594,11 @@ export default function OptimizationPanel({
                   View selected CRISPR guides in 3D
                 </button>
               )}
-              {isGuideResultKind(kind)&&mutationBlocked&&result.selected?.some(g=>g.sequence&&Number.isFinite(g.position))&&<p id={`guide-display-permission-${kind}`} className="assumption">{readOnly?'Historical view: shared guide overlays cannot be changed. Return to the live workspace with editing permission to display these guides.':'Editing permission is required to change the shared guide overlay. Result inspection and export remain available.'}</p>}
-              {isGuideResultKind(kind)&&result.selected?.some(g => g.sequence && Number.isFinite(g.position)) && !guidesMatchWorkspace(result.selected, resultSource, state) &&
+              {isGuideResultKind(kind)&&mutationBlocked&&readableSelection&&result.selected.some(g=>g.sequence&&Number.isFinite(g.position))&&<p id={`guide-display-permission-${kind}`} className="assumption">{readOnly?'Historical view: shared guide overlays cannot be changed. Return to the live workspace with editing permission to display these guides.':'Editing permission is required to change the shared guide overlay. Result inspection and export remain available.'}</p>}
+              {isGuideResultKind(kind)&&readableSelection&&result.selected.some(g => g.sequence && Number.isFinite(g.position)) && !guidesMatchWorkspace(result.selected, resultSource, state) &&
                 <p className="assumption">3D display unavailable: guide sequence, strand, PAM and genomic coordinates are not verified against this workspace. Use open sequence to discover real matching candidates; example guide coordinates are synthetic.</p>}
-              {result.selected && (
+              {result.selected!==undefined&&!readableSelection&&<p role="status">Recorded selection preview unavailable. Inspect the full result or export the original record.</p>}
+              {readableSelection && (
                 <div className="result-table">
                   <div className="table-row header">
                     <span>{kind==='sequencing'?'Selected individual':'Selected candidate'}</span>
