@@ -50,14 +50,18 @@ for(const layout of ['studio','immersive'])test(`${layout}: imported original se
    else{await expect(unavailable).toHaveCount(0);await expect(table).toBeVisible();await expect(table.locator('.table-row.header > span').nth(1)).toHaveText(record.kind==='sequencing'?'Sequencing depth (\u00d7)':'Position / pool');if(!record.selected.length)await expect(table).toContainText('Feasible solution: no candidates selected.');else await expect(table.locator('.table-row:not(.header) > span').nth(1)).toHaveText(record.cell);}
    const summary=panel.locator('summary').filter({hasText:/^Full result and solver model$/}),disclosure=summary.locator('..');if(!await disclosure.evaluate(node=>node.open))await summary.click();const full=disclosure.locator('pre');await expect(full).toBeVisible();expect(JSON.parse(await full.textContent())).toEqual(record.result);
    if(record.name==='sequencing-borrowed-metadata'){
-    const heading=table.locator('.table-row.header > span').first();await heading.scrollIntoViewIfNeeded();
-    const geometry=await heading.evaluate(node=>{
+    const heading=table.locator('.table-row.header > span').first();
+    const measure=node=>{
      const rect=value=>({left:value.left,top:value.top,right:value.right,bottom:value.bottom,width:value.width,height:value.height}),intersects=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top),inside=(a,b)=>a.left>=b.left&&a.top>=b.top&&a.right<=b.right&&a.bottom<=b.bottom;
      const close=node.closest('.tool-drawer').querySelector('.tool-drawer-close'),closeBox=rect(close.getBoundingClientRect()),range=document.createRange();range.selectNodeContents(node);const glyphs=[...range.getClientRects()].map(rect);let clip={left:0,top:0,right:innerWidth,bottom:innerHeight};
      for(let ancestor=node.parentElement;ancestor;ancestor=ancestor.parentElement){const style=getComputedStyle(ancestor);if(!/(auto|scroll|hidden|clip)/.test(style.overflow+' '+style.overflowX+' '+style.overflowY))continue;const box=ancestor.getBoundingClientRect();clip={left:Math.max(clip.left,box.left),top:Math.max(clip.top,box.top),right:Math.min(clip.right,box.right),bottom:Math.min(clip.bottom,box.bottom)};}
-     return {headerText:node.textContent,close:closeBox,glyphs,clip,fullyVisible:glyphs.length>0&&glyphs.every(box=>inside(box,clip)),covered:glyphs.filter(box=>intersects(box,clip)&&intersects(box,closeBox))};
-    });
+     const visibleGlyphs=glyphs.map(box=>({left:Math.max(box.left,clip.left),top:Math.max(box.top,clip.top),right:Math.min(box.right,clip.right),bottom:Math.min(box.bottom,clip.bottom)})).filter(box=>box.right>box.left&&box.bottom>box.top);
+     return {headerText:node.textContent,close:closeBox,glyphs,clip,visibleGlyphs,fullyVisible:glyphs.length>0&&glyphs.every(box=>inside(box,clip)),covered:visibleGlyphs.filter(box=>intersects(box,closeBox))};
+    };
+    const natural=await heading.evaluate(measure);await testInfo.attach('selection-header-close-natural-geometry',{body:JSON.stringify({layout,geometry:natural}),contentType:'application/json'});await testInfo.attach('selection-header-close-natural',{body:await page.screenshot({path:testInfo.outputPath('selection-header-close-natural.png')}),contentType:'image/png'});
+    await heading.scrollIntoViewIfNeeded();const geometry=await heading.evaluate(measure);
     await testInfo.attach('selection-header-close-geometry',{body:JSON.stringify({layout,geometry}),contentType:'application/json'});await testInfo.attach('selection-header-close',{body:await page.screenshot({path:testInfo.outputPath('selection-header-close.png')}),contentType:'image/png'});
+    expect(natural.headerText).toBe('Selected individual');expect(natural.covered,'Close must not cover any naturally visible header text after FullResult opens').toEqual([]);
     expect(geometry.headerText).toBe('Selected individual');expect(geometry.fullyVisible,'Actual header text must be inside viewport and every scrolling clip').toBe(true);expect(geometry.covered,'Close must not cover the visible original selected-individual header').toEqual([]);
    }
    if(['object-id','zero-depth','sequencing-borrowed-metadata','primer-depth-only'].includes(record.name))await testInfo.attach('original-selection-'+record.name,{body:await page.screenshot({path:testInfo.outputPath('original-selection-'+record.name+'.png')}),contentType:'image/png'});
