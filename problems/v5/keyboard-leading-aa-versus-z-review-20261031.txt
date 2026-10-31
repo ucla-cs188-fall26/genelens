@@ -50,3 +50,35 @@ presentation scheduling occupies baseline Z's post-handler interval? Existing
 phase/CPU evidence can narrow it; no camera offset, stale-source reuse, new
 observer, threshold change, sample exclusion or performance cure is justified
 by this experiment. No new browser run was performed for this review.
+
+Single reverted-baseline diagnostic AB2 (2026-10-31)
+Root-authorized one existing warm CPU run, Immersive only. First AB launch
+selected no tests because anchored grep matched no full Playwright title; no
+browser/workload ran. AB2 corrected only grep to immersive:, not a repeated
+measurement. Preserved both folders. Command: node node_modules/@playwright/test/
+cli.js test --config problems/v5/integrated-server-browser.config.mjs
+ e2e/v5-navigation-http-readiness.spec.js --grep immersive:
+BIOLENS_NATIVE_GPU=1; BIOLENS_NAVIGATION_CPU_DIAGNOSTIC=1. Cold CPU, phases,
+timeline and actual BIOLENS_NAVIGATION_DIAGNOSTIC_BOUNDARY explicitly absent.
+Fresh real server3111/data, original deadlines/12keys/oracles unchanged.
+
+Source36756f79c249eb4f963b4644a411738b48b9e73c (reverted leading change).
+Artifact audits/v5-production-navigation-reverted-warm-cpu-20261031-ab2:
+report.json SHA2569f633645608726912497f69bf42e0ad3f9a2673653f61a1ddf81b42afa940b48.
+Terminal1PASS16.1s, actualcase13.6s, exit0. Random boundary13.4M; coldbytes-to-
+exact80.4ms. Same observed IrisXe/D3D11/Chrome156/1440x1000 environment.
+Complete trusted-key durations32,24,24,32,32,16,32,24,32,24,16,24; p9532ms.
+This instrumented diagnostic did NOT reproduce Z latency and is NOT normal
+acceptance/cure evidence. No retry was made.
+
+CPU source completeness true. Both retained script bytes independently SHA
+verified: cb4910d086e6689205c7883f72ddb40200b04f3fc09b064fd24854a92817dda7
+and25a17b2de68f7a58351c021e3d95a16a7bc75ebc1b403fd48fb4cfa676e7fda7.
+Existing named before/after clock markers sampled7/8times; bounded exploratory
+inspection found their samples consistent with actual clock brackets. This is
+not a new precision guarantee for CPU interval endpoints.
+Actual handlers first1.1ms, subsequent0-0.3ms; post-handler15.7-31.8ms. Exploratory
+sample overlap contains2.4-13.6ms idle per window and distributed React/layout/
+program samples, including getBoundingClientRect. No dominant leaf establishes
+a safe optimization; these faster windows cannot identify the cause of Z's
+extra delay. No product source change/new marker/observer/framework resulted.
