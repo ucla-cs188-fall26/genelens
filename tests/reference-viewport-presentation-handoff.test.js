@@ -237,15 +237,20 @@ test('actual Molecule caller gets bases and original guide matching from its opa
 
 test('actual Main publication hook drives metadata-only Molecule props and clears its own producer family on teardown',async()=>{
  const {Mounted}=await actualReferenceMolecularCaller();let current;
- const oldWindow=globalThis.window;globalThis.window=new EventTarget();
+ const oldWindow=globalThis.window;globalThis.window=new EventTarget();globalThis.window.performance=performance;
+ const collector={enabled:true,operationId:'operation-1',records:[],counts:{},dropped:{},errors:[]};globalThis.window.__BIOLENS_PHASE_DIAGNOSTIC__=collector;
+ const markers=()=>collector.records.filter(row=>row.type==='trigger').map(row=>row.label);
  const state={...initialState(),genome:'hg38',chrom:'chr1',start:200000,sequence:'',reference:'',browsingReference:true};
  const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
  function Child(){return current?.stream?React.createElement(Mounted,{referenceSourceReceipt:current.source,state,view:{center:16,span:32,reducedMotion:true},data:current.stream,workspaceId:'work',userId:'actor-A',peers:[],onSelect(){},onHover(){},onRange(){},selectedRange:{start:0,end:1}}):null;}
  try{await fixture(async f=>{
   await f.fire();await f.flush();assert.ok(f.publication.source);assert.equal(f.publication.stream.sequence,undefined);
   const pairs=nodes(globalThis.__referenceMolecularTree).find(node=>node.type?.name==='BasePairs');assert.ok(pairs);assert.ok(pairs.props.points.every(point=>point.base==='N'&&point.isCurrent()));
-  const source=f.publication.source,requests=f.requests().length;
+  assert.deepEqual([...new Set(markers())],['reference-native-coverage-ready','reference-root-prepared','reference-receipt-enqueue','reference-main-receipt-render','reference-canvas-receipt-render','reference-canvas-frame-requested','reference-canvas-frame-captured','reference-canvas-control-prepared']);
+  const source=f.publication.source,requests=f.requests().length,markerCount=markers().length;
   await f.render({view:{center:50000,span:100000}});await f.flush();assert.equal(f.publication.source,source);assert.equal(f.requests().length,requests,'neutral view does not replace source or fetch');
+  assert.equal(markers().length,markerCount,'steady alreadycommitted receipt does not announce pending Main state');
+  await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.notEqual(f.publication.source,source);assert.equal(markers().filter(label=>label==='reference-main-receipt-render').length,2,'new source can announce pending Main state while original receipt existed before navigation');assert.deepEqual(collector.errors,[]);assert.deepEqual(collector.dropped,{});
   assert.deepEqual(f.errors,[]);
  },{mainPublication:true,child:Child,observePublication:value=>current=value});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
 });

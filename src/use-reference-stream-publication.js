@@ -1,3 +1,4 @@
+import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {prepareReferenceStreamRootReceiver,referenceStreamPublicationReceiver} from './reference-stream-presentation-receiver.js';
 // Opaque Main state only. Layout replacement retires the old App field cell;
@@ -5,6 +6,8 @@ import {prepareReferenceStreamRootReceiver,referenceStreamPublicationReceiver} f
 // Existing derived scalar copies remain separately qualified.
 export function useReferenceStreamPublication(){
  const [published,setPublished]=useState(null),active=useRef(null),pending=useRef(null),all=useRef(null),lifetime=useRef(0),mounted=useRef(false),committed=useRef(null),releaseObservers=useRef(null);
+ // Pending state presence only; an aborted render is not a committed/current source.
+ if(published&&published!==committed.current)recordDiagnosticTrigger(globalThis.window,'reference-main-receipt-render');
  if(!all.current)all.current=new Set();
  if(!releaseObservers.current)releaseObservers.current=new WeakMap();
  const prepare=useCallback(async(root,options)=>{
