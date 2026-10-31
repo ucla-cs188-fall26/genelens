@@ -1,0 +1,7 @@
+App JASPAR lazy port, prerequisite dc0a204c.
+
+Actual source tests: automatic-jaspar-port.test.js 3 PASS1929.0465ms. Genuine original parser starts only on collection demand, one cold flight survives canceled layout consumer without early native-decoder refund or second decode. Exact private port rejects clones/unknown proxies without property access. Scoped children require actual same-budget Native family. Unused port releases fixed metadata. No Main activation or browser proof.
+
+Port metadata is admitted separately before the App cell is constructed. Weak governor identity only; no original Native scope/family/body retained in the long-lived public port. Cold source still has its original genuine scoped family and cancellation. Global React/Promise/ledger bootstrap, selected-profile shallow copies, Worker clones/scanner/key storage remain separate debts. Concurrent original public catalog App+Worker roles are owned by genuine scoped consumers, not the port identity.
+
+Next controller/Worker source changes remain a separate donor and proof; do not install the hook without genuine stable Main family/scope/governor callsite.
