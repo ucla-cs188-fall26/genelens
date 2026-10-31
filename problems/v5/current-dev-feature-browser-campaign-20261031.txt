@@ -26,6 +26,14 @@ range input, conventional sequence editing and selection while source arrives.
 annotation-lifecycle; freeform-annotations; v4-annotation-rename-conflict;
 v4-annotation-tombstone-restore; v4-annotation-note-drafts;
 v5-menu14-selection-data-arrival; v5-menu14-modal-during-save.
+Explicit actual editing cohort (previous list omitted its execution authors):
+v5-owned-edit-sources (both layouts, local and peer DNA edits/native publication),
+v5-edit-feedback (both layouts/strands, exact explanation through canonical ACK).
+Add current native annotation v5-owned-annotation-mutations (resolve/delete/
+restore) and v5-annotation-boundary-coordinates (pin boundaries/domain), retaining
+all original identity/source/no-unrelated-write assertions. These are planned
+journeys, not fresh passes. editor-boundaries separately covers empty/edge/
+outside-window editing availability, not a substitute for an actual edit.
 Use real authenticated writes where the original author does; record exact IDs
 and canonical events, no role/DOM/data-store fabrication.
 
@@ -87,6 +95,11 @@ not an invented server-running-before-replay condition.
 intercepting existing controls: v5-first-visit-tutorial;
 v5-tutorial-task-handoffs; v5-tutorial-preference-recovery;
 v5-contextual-navigation-hints. Preserve genuine current preference behavior.
+Qualification: v5-first-visit-tutorial uses SIMULATED auth/workspace route bodies;
+it tests optional onboarding behavior, not fresh real auto-guest/server bootstrap.
+Task-handoffs tests actual guide-to-pretrained-task destination without starting
+training; preference-recovery tests original malformed/unsupported bytes. Keep
+these exact scopes distinct from successful execution of the destination tool.
 
 Prioritization: current root dev motif+large-history run first; then source
 retention/toggle regression from UI lane and explicit GET recovery; then groups
