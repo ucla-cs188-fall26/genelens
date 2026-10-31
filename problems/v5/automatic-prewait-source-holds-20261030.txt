@@ -1,0 +1,50 @@
+﻿AUTOMATIC ORIGINAL-OUTPUT PRE-WAIT PHYSICAL BORROW — ADDITIVE SOURCE RECEIPT
+2026-10-30. Isolated branch fix/v5-automatic-prewait-holds-20261030.
+Foundation: existing staged Automatic source tree 59fdb6e8b5484cae30c9b4218d022a6fe2b573fb.
+Ordered donors: e58f0a06 (actual regression tests), 12b2cc84 (bounded helper fix).
+These are not standalone primary/Main activation commits. Original source modules,
+Worker protocol and fixture dependencies must already be composed as staged.
+
+Observed defect
+The three original-output acquisition helpers captured their backing reference
+only after a wrapper metadata grant. With the actual ledger row capacity held,
+releasing the last public root refunded the original graph while acquisition
+still awaited admission. Selection also retained the exact original member in
+its private pending local cell. New regression: original source 1 pass / 3 fail,
+1024.655 ms; all three failures were the positive physical-backing assertion.
+An earlier author run failed only because blocker admission confirmation had not
+yet completed; that fixture issue was corrected before the meaningful RED.
+
+Bounded correction
+retainOwnedAutomaticOutput and retainOwnedAutomaticSelection capture the exact
+private purpose reference synchronously before requesting/awaiting wrapper
+admission. That reference is transferred on success, or released only by the
+helper cleanup. Selection clears its private selected cell before releasing it.
+prepareOwnedAutomaticConsumers captures one temporary parent reference before
+waiting; successful preparation owns four independent original roles before the
+temporary reference is released. Existing owner/source/read permission checks
+still govern every handoff. A physical borrow grants no native/scientific source
+authority and cannot revive a released original receipt.
+
+Evidence (Node source tests, not browser/native Worker/GPU evidence)
+New original-source fixture uses canonical Worker source in a controlled Node
+host and structuredClone messages, actual governor/ledger and purpose machinery.
+Corrected new file: 4 pass / 0 fail, 1320.3345 ms. Three blocked acquisitions
+retain positive debit after last-root release and synchronous owner retirement;
+actual rejected cleanup clears the alias and refunds its own backing. Fourth
+case proves cancelled old-selection cleanup does not free a committed successor.
+Existing tests/owned-automatic-output-worker.test.js: 11 pass / 0 fail,
+2527.0461 ms, including original result parity, independent fixed roles,
+selection/member DTO denial, revision binding and cancellation behavior.
+No deadline, capacity, dependency, model or algorithm changes. No primary edits,
+Main installation, build, browser run or native job performed for this packet.
+
+Remaining qualification
+This fixes original payload backing through these three metadata waits only.
+It does not prepay general Promise/call-stack/admission bootstrap or certify all
+metadata allocations made before the existing wrapper grant. No new body copy,
+source registrar, capacity lift, reservation or scientific certificate is added.
+Actual Main still uses its stable legacy publisher/projection reader. Worker
+input cloning/source union, mapped primer/track derivatives, original latest/
+baseline queue ancestry, abandoned React renders and actual Canvas/Fiber disposal
+remain separate activation prerequisites. All 85 Scene props are not covered.
