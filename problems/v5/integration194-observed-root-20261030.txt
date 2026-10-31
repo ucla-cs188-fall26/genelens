@@ -1,0 +1,27 @@
+Full194 observed startup diagnostic, 2026-10-30
+
+Frozen primary cc9c6b16 through terminal. Archive:
+audits/v5-hundred-ninety-fourth-integration-observed-20261030-a.
+Existing BIOLENS_STARTUP_FIXTURE_OBSERVATION=1 adds bounded phase observation
+to original demo/evidence startup fixtures. Original command, assertions,
+deadlines, retry policy, capacity and default concurrency stay unchanged.
+Terminal8377PASS0FAIL130959.8831ms, zero skipped/cancelled. Explicit Python
+launcher exit0; this OBSERVED diagnostic does not relabel default193 as passed.
+Log SHA256:651CA5C90923258401A16D2A8DF6F47BC2809B391B7F01C4B929334C19DE881B.
+One peer light functional test completion may briefly overlap the beginning;
+no uncontended benchmark or performance acceptance is claimed.
+
+Actual evidence fixture parent milliseconds from spawn:
+preload99.202;lineage-begin2012.7229;walk-end2059.3162;
+hash-end4027.4583;git-root-end4254.1875;git-status-end4500.0519;
+lineage-end4501.5781;init-end4503.7446;recovery-end4504.1025;
+listen-request4518.3702;listening4635.7879;health-ready4675.8999.
+This occurrence spent about1.91s between preload and lineage entry and1.97s
+hashing. Initialization/recovery were short. It establishes this observed
+occurrence, not the exact cause of193's uninstrumented failure. Actual demo
+health-ready3852.017ms. Full identity still precedes initialization/listen;
+no early-health path, cached identity or diagnostic optimization was installed.
+
+Next source work targets actual import/read cost and the remaining genuine
+source consumers. All original26 families/18 modes and outstanding science,
+resource, device/AT/human gates remain in scope. This is not all V5 completion.
