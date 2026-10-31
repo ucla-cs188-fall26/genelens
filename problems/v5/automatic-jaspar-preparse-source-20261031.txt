@@ -1,0 +1,95 @@
+﻿Pinned ORIGINAL JASPAR preparse/cache-body source, 2026-10-31
+
+Source-only finite stage. NO Main, JasparCollection controller, selected-profile,
+Worker input or default mode swap. Existing P cutover remains independent.
+Parent allowed immutable compressed codeasset/ES module cache outside scientific
+parsed-cache ownership; parsed library/provenance/cache are NOT excluded.
+
+API prepareOwnedAutomaticJasparCatalog({family,scope,workspaceId,signal}) needs a
+DEDICATED actual original Automatic family, not the P input one-pending family.
+No catalog/source/count/boolean/callback DTO is accepted. Actual family WeakMap
+membership/current Native actor/workspace gate precedes new constructor controls.
+One pending family claim serializes body admission behind predecessor cleanup.
+External Promise/admission/bootstrap complete-heap costs remain explicitly open.
+
+The ORIGINAL parseJaspar body is byte-identical to reviewed d5a13d99:
+SHA25662db9ce747f8a0b0915575d8e896dcc0ae137ec42f84f6e79c841e066feb081b
+(all field order/pseudocount1/uniform prior/threshold0/pValue1e-4 unchanged).
+Legacy loadJasparVertebrates still returns one cached Promise, same raw library
+API and original UI verification. New path does NOT adopt that unqualified cache
+or verifiedJasparCatalog as ownership. It invokes fresh ORIGINAL construction
+AFTER its body grant, with fresh authored metadata/assemblies, not borrowed
+mutable exported metadata. Default parser and legacy metadata behavior preserved.
+
+Owned loader checks own data descriptors and captures original codeasset fields
+before async phases, validates compressed hash BEFORE decompression (prevents a
+same-length mutated zip payload bypassing the preparse bound), then ORIGINAL raw
+SHA/count/parser. Pin:336314 bytes,95976 gzip bytes,127968 base64 units,1019
+models,10542 columns,maxwidth33,rawSHA4005b5449ba07d9b58495f51143186e7e3959efd0ad670770fbddf57bf941e8f,
+gzipSHAa541fc99cc45c827e841ec1909a7f21eaa3920e94d104569a75782cc73b20444.
+Original retrieval date2026-10-08; no external fetch/new matrix/threshold.
+
+Owned kernel returns a clearable delivery cell, not a settled Promise holding a
+raw library forever. It clears byte/stream/buffer/parser locals on exit. Final
+cache/App/Worker ACK clears delivery+original UI provenance BEFORE refund.
+Original legacy cached Promise intentionally remains its original unqualified
+path; this packet does not claim all global/default parsed data is now owned.
+
+Analytic preparse shape bounds use ORIGINAL new graph only:
+M1019,C10542; objects3M+C+32;arrays5M+16;scalars13M+8C+128;
+keys27M+9C+128;keyUnits147M+14C+512;depth12;
+valueUnits4*idUnits+2*nameUnits+urlUnits+4096;
+stringUnits=valueUnits+109M+4C+512; idUnits8152,nameUnits5473.
+Standard construction bytes6*(S+U)+32V+2*(objects+arrays+keys)+32.
+All actual original graph dimensions verified<=bounds before publication.
+No workspace/evidence/Native unknown subtree is rebilled as new parsed storage.
+Separate fixed128-alias controls; retained2D+2S+64K+256N+32V+4096+controls;
+rows16N+2K+V+32+controls. Decode/parser scratch includes4D+2U+retained+
+12*rawBytes+8*gzipBytes+8192, plus row/key scratch. No caps/policy changes.
+Actual smaller immutable count vector sets final physical retained cost.
+
+Grant BEFORE atob/decompression/TextDecoder/parse. Do NOT race kernel against
+abort and refund a still-running read: phase checks reject canceled construction,
+but original finite native stream actually completes/throws before finish ACK.
+Actual owner revalidated each2048-field census quantum and before publication;
+latched lifecycle signal checked every field. Private parser graph contains no
+caller callbacks/getters/borrowed mutable nodes. Cooperative freeze/count covers
+all profiles AND original verification rows, not only selected subset.
+
+Cache/App/Worker roles are preheld before return. Claim-once release-only ports
+remain physical cleanup capabilities after permission loss; future reads deny.
+Consumers must claim BEFORE exposing raw frozen library/model references, clear
+actual raw aliases BEFORE role ACK. Retire never refunds their body. Abandon may
+release unclaimed roles only when no raw publication occurred. A new independent
+root/child protocol is required for retries/multiple actual consumer roots; fixed
+slots are NOT revived. No StrictMode replay/actual UI lifecycle proof implied.
+
+Controlled genuine Native-owner/governor source results:
+initial6PASS4665.3725ms; final7PASS4678.747ms including parser source pin.
+All1019 full profiles deep-equal ORIGINAL legacy loader,10542 columns/max33;
+legacy cache Promise identity and borrowed metadata non-freeze preserved.
+Blocked actual grant has0atob/0decompression before release. Counterfactual start
+kernel BEFORE grant:0PASS1FAIL984.6639ms (actual decode1 vs0).
+Held real native decoder across actor/global retirement remains reserved until
+actual read finishes. Counterfactual race kernel through abortable wait and
+finish early:0PASS1FAIL203.9134ms (settledtrue while native read still held).
+Both counterfactuals restored. Final raw UI/Worker graph aliases remain readable
+and charged separately through revocation; last ACK deletes original provenance.
+Same-length compressed mutation refuses before decompression; unknown Proxy
+family0reads; cloned scopes/legacy library cannot become source; old cleanup
+cannot revoke a future genuine catalog. Original source fixture zero assertions
+preserved; legacy oracle memory itself is outside targeted ownership counters.
+No performance inference (possible root light-source overlap authorized).
+
+Original standalone JASPAR recovery/profile settings UI tests are NOT yet run
+on this donor (root build/native lease resumed). No browser/real Worker/GPU/
+whole-heap/GC/all-input/all-cache/LOAD completion claim.
+
+Next actual integration: one scoped catalog cache above UI layout/collection
+replays; keep current opaque loader root while pending, no raw legacy fallback.
+Use actual ORIGINAL catalog.motifs.filter(profileIds.includes) with genuine
+parent loan and price ONLY its new shallow selected array/collection wrappers;
+do not certify arbitrary settings/imported collection/transcript/variant/halo.
+Prehold actual UI/profile-settings/Worker intervals before raw publication; stale
+public Worker snapshots/exports remain unchanged. Named full execution-key,
+Worker clone/scanner caches and other input origin debts remain V5 work.
