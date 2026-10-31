@@ -30,7 +30,7 @@ export function preservesOwnedAuthContinuity(lease,workspace,previousAuth,actorI
 }
 const documentHandoffs=new WeakSet();
 export function isWorkspaceDocumentHandoffRequired(error){return !!error&&typeof error==='object'&&documentHandoffs.has(error);}
-function documentHandoffRequired(workspaceId){const error=Object.assign(Error('This workspace requires a separate document to open within the current capacity.'),{name:'WorkspaceDocumentHandoffRequired',workspaceId});documentHandoffs.add(error);return error;}
+function documentHandoffRequired(workspaceId){const error=Object.assign(Error('This workspace requires a separate document to open within the current capacity.'),{name:'WorkspaceDocumentHandoffRequired',workspaceId});return error;}
 const publicationRetirements=new WeakSet();
 const abort=()=>{const error=new DOMException('Workspace source publication retired.','AbortError');apply(weakSetAdd,publicationRetirements,[error]);return error;};
 export function isWorkspaceSourceRetirement(error){return apply(weakSetHas,publicationRetirements,[error]);}
@@ -434,7 +434,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  const typedView=context.action?.type==='view',cancellation=()=>typedView?(controller.signal.aborted?controller.signal.reason:new DOMException('Workspace VIEW source is no longer current.','AbortError')):abort();
  const stop=()=>controller.abort(typedView?(context.controller.signal.aborted?context.controller.signal.reason:signal?.reason):undefined);context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
  const current=()=>!controller.signal.aborted&&context.current();
- let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin,byteTicket,byteLoan,sourceLoan,comparisonSignal,prefetched=false,prepaidBytes=0,readErrored=false;
+ let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin,byteTicket,byteLoan,sourceLoan,comparisonSignal,prefetched=false,prepaidBytes=0,readErrored=false,navigationHint;
  const readChunk=()=>apply(read,reader,[]).catch(error=>{readErrored=true;throw error;});
  try{
   stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),construction=!context.action&&!context.nativeLegacyUndo&&!context.nativeConflictResolution&&!context.nativeRecoveryOperation&&!context.nativeTrackImport?'native-dfs':'legacy',cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function',construction});
@@ -442,9 +442,9 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   const previousSource=owner.current;
   // A navigation hint only, never a workspace candidate or source certificate.
   // Count the mandatory paid FULL native backing, not optional caches/other work.
-  if(response.ok&&context.workspaceChoice&&!context.action&&!context.nativeBirth&&previousSource?.nativeBodyRetained&&previousSource.sourceQualified===true&&previousSource.data===previousSource.workspace&&previousSource.workspace?.id!==context.workspaceId&&privateCurrentNavigationBody(previousSource)){
+  if(stream&&response.ok&&context.workspaceChoice&&!context.action&&!context.nativeBirth&&previousSource?.nativeBodyRetained&&previousSource.sourceQualified===true&&previousSource.data===previousSource.workspace&&previousSource.workspace?.id!==context.workspaceId&&privateCurrentNavigationBody(previousSource)){
    const retained=previousSource.nativeBodyRetained,capacities=[scope.ledger.diagnostics().capacity,owner.governor.diagnostics().capacity],dimensions=['transientBytes','retainedBytes','rowSlots','keySlots'];
-   if(capacities.every(capacity=>dimensions.every(key=>cost.reservation[key]<=capacity[key]))&&capacities.some(capacity=>dimensions.some(key=>retained[key]>capacity[key]-cost.reservation[key])))throw documentHandoffRequired(context.workspaceId);
+   if(capacities.every(capacity=>dimensions.every(key=>cost.reservation[key]<=capacity[key]))&&capacities.some(capacity=>dimensions.some(key=>retained[key]>capacity[key]-cost.reservation[key]))){navigationHint=documentHandoffRequired(context.workspaceId);throw navigationHint;}
   }
 
   if(response.ok&&!context.action&&context.retainIdenticalCurrent&&previousSource?.validUTF8&&previousSource.cache?.bytes&&previousSource.shape.bytes===shape.bytes&&previousSource.workspace?.id===context.workspaceId&&previousSource.data===previousSource.workspace&&recordCurrent(previousSource)){
@@ -558,7 +558,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);comparisonSignal?.removeEventListener('abort',stop);comparisonSignal=null;buffer=null;transportBytes=null;body=null;const oldCache=byteLoan,oldSource=sourceLoan;byteLoan=null;sourceLoan=null;releaseRawCache(oldCache);if(oldSource)owner.drop(oldSource);byteTicket?.release();pin?.release();followingPin?.release();cachePin?.release();finish(comparison?.ticket);comparison=null;finish(cacheTicket);ticket?.release();
   if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
   if(reader)try{apply(unlock,reader,[]);}catch{confirmed=false;readErrored=false;}
-  if(confirmed||readErrored||!stream){byteTicket?.finish();ticket?.finish();finishTransport(context);}
+  if(confirmed||readErrored||!stream){byteTicket?.finish();ticket?.finish();finishTransport(context);if(navigationHint&&confirmed)documentHandoffs.add(navigationHint);}
  }
 }
 // PRIVATE scientific continuity, never a renewed native-head certificate. The

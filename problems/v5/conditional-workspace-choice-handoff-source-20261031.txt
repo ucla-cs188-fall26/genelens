@@ -49,3 +49,15 @@ Scene/layout pins unchanged. Browser large manual selection plus ORIGINAL small
 network recovery remain OPEN until matching build/current actual browser cases.
 Project physical K2PASS is separately scoped. Large track-import/full ACK and other
 whole-body flows remain separate investigation; no allflows/performance closure.
+
+CONFIRMED-CANCEL BRAND FOLLOWUP
+The navigation error receives private handoff membership ONLY after the original
+native finally confirms stream cancellation and finishes transport. Missing body
+or unconfirmed cancel cannot emit that capability. A rejecting HWM0 underlying
+cancel is an actual counterexample to97: RED0PASS1FAIL736.0186ms (handoff1vs0).
+Fixed9PASS2386.5292ms actualchoice/native/neutralVIEW/retry/failure/forgery cases.
+Cancel-reject stays unavailable with explicit Retry,0incomingbodypulls,reader1
+physically charged. The test then observes actual closed-streamEOF, releases its
+reader, and acknowledges the original transport completion port before asserting
+reader0 and eventually original oldloan ACK/allzero. No forced governor refund,
+early source release, new budget or automatic navigation on unconfirmed cleanup.
