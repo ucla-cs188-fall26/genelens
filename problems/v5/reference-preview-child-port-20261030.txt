@@ -1,0 +1,47 @@
+Reference preview child port — isolated StageB increment, 2026-10-30
+
+Base6cdc9676 on7d16d554; branchfeature/v5-reference-preview-child-20261030.
+No primary edits, Main/Scene replacements, UI activation, policy/cap/default
+changes or native acceptance claim. Selective source composition is required.
+
+Receiver.preparePreview accepts only an actual private publication cell. Its
+descriptor retains the actual source pool before the metadata wait. The governed
+adapter adds a named32 aliases and2048+2*(actual assembly/chrom name lengths)
+copy units to the existing child envelope BEFORE the original referenceExcerpt
+(limit200) and reverseComplement execute. This pays bounded excerpt/complement,
+label and DOM copies separately from the original128-alias child metadata.
+It does not recensus or repay the borrowed source DNA. Legacy/custom store floors
+and ordinary child captures remain unchanged. No public caller-provided count or
+source DTO can select this constructor origin.
+
+The returned control exposes only isCurrent/release/attach. React receives no
+raw DNA, excerpt object, label text or DOM parent graph. It registers weak DOM
+ownership before writing; late A cleanup cannot blank B text. Release denies new
+reads immediately, clears owned DOM aliases and private strings, THEN releases
+its source loan. A failed DOM clear remains charged and release can retry. One
+attachment per control is allowed. This is controlled-host source protocol proof,
+not browser paint, accessibility/focus, React/Fiber disposal or literal heap size.
+
+Missing-copy-price counterfactual: original two-case test narrowed to price case,
+0PASS1FAIL218.5913ms, retained164864 versus expected168992. Restored source:
+seven-file cohort24PASS440.127ms, zero fail/skip/cancel/todo. Tests preserve the
+unchanged332/333 legacy envelope positives, optional372/373 typed headroom,
+root retirement signal, actual original viewport, receiver and source lifetimes.
+New cases verify exact original16bp output/4bp reverse complement and source
+label; two controls share the same actual text nodes; actor/governor retirement
+with failed DOM clearing keeps nonzero debit until successful exact cleanup0.
+
+Next finite steps: mounted original preview component proof, parent preparation
+retry/error routing, blocked obsolete intake and never-mounted cleanup. Then
+selectively wire current WorkspaceSequenceDock and Main callbacks with opaque
+tokens; join the existing independently admitted Frame/Canvas P ports. Do not
+activate all of Main from this source increment. The current component/hook WIP
+is deliberately excluded from the tested donor until mounted proof exists.
+
+Other origin boundaries remain explicit: EditDock editor/track native inputs,
+Automatic reference inputs, scientific/evidence merges and original view/range
+writers retain their own origins and lifetimes. P is a physical reference loan,
+not native READ renewal or a source certificate for those other graphs. No
+arbitrary whole-JS-heap requirement replaces the accepted LOAD journeys. Native
+contained100kb/cache/source-switch/subscriber/pan responsiveness acceptance and
+changed-large-body/reconnect liveness remain separate.

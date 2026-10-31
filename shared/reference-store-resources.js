@@ -196,15 +196,18 @@ export function createGovernedReferenceStore(options,createCore){
    try{const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:64});ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(signal?.aborted||!live())stop();await ticket.ready;if(signal?.aborted||!live()||!reference.deref()||!consumerCurrent(reference.deref()))throw abort();pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});const result=presentationControl(pin,presentationControlState);pin=null;accepted=true;return result;}
    finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}if(!accepted){presentationControlState.busy=false;pin?.release();}}
   },
-  async captureSnapshotBacking({signal,stream=false,child=false,retirementControl=false}={},consumer){
+  async captureSnapshotBacking({signal,stream=false,child=false,retirementControl=false,preview=false}={},consumer){
    if(!presentationSupported)throw Object.assign(Error('Reference presentation bookkeeping is outside the declared store envelope.'),{name:'ResourceLimitError'});
+   // Original limit200: excerpt/complement/DOM strings and the two label
+   // copies fit this named fixed copy allowance plus both actual source names.
+   const previewUnits=preview?2*(consumer.query.source.assembly.length+consumer.query.chrom.length)+2048:0;
    const plannedPriority=presentationPriority(consumer,child),reference=new WeakRef(consumer);consumer=null;
    if(!live()||!envelopePin||signal?.aborted)throw abort();
    // Existing fixed store pool is shared, not charged again for the same DNA.
    poolReferences++;let ticket,pin,accepted=false;const stop=()=>ticket?.release();
    signal?.addEventListener('abort',stop,{once:true});(snapshotWaiters??=new Set()).add(stop);
    try{
-    const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:stream?128+(retirementControl?presentationRootRetirementAliases:0):4});ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(signal?.aborted||!live())stop();await ticket.ready;if(signal?.aborted||!live()||!reference.deref()||!consumerCurrent(reference.deref()))throw abort();
+    const cost=estimateEvidenceEnvelope({intentUnits:previewUnits,aliasCount:stream?128+(retirementControl?presentationRootRetirementAliases:0)+(preview?32:0):4});ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(signal?.aborted||!live())stop();await ticket.ready;if(signal?.aborted||!live()||!reference.deref()||!consumerCurrent(reference.deref()))throw abort();
     pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});let held=true;const output=Object.freeze({release(){if(!held)return;held=false;const own=pin;pin=null;own.release();dropPool();}});accepted=true;return output;
    }finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const state=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(state))ticket.finish();}if(!accepted){pin?.release();dropPool();}}
   },

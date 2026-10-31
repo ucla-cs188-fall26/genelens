@@ -1,5 +1,5 @@
 import {referenceViewportRegion} from './reference-viewport-region.js';
-import {retainReferencePresentationRootBacking,retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
+import {retainReferencePresentationRootBacking,retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,retainReferenceCoveragePreviewBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
 const owners=new WeakMap(),roots=new WeakMap();
 const retired=()=>new DOMException('Reference stream presentation retired.','AbortError');
 
@@ -33,14 +33,14 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
   const acknowledgeUnused=kind=>{const slot=record.slots[kind];if(!slot?.live||slot.owner)return false;slot.live=false;drop();return true;};
     const replacements=new Map();
   async function prepareCapture(kind,owner,{signal}={}){
-   if(!['scene','child'].includes(kind)||typeof owner!=='symbol'||signal?.aborted||!current())throw retired();
+   if(!['scene','child','preview'].includes(kind)||typeof owner!=='symbol'||signal?.aborted||!current())throw retired();
    const initial=capture(kind,owner);if(initial)return initial;
    const existing=replacements.get(owner);if(existing){if(existing.kind!==kind)throw retired();return existing.promise;}
    const original=coverageReference.deref();if(!original)throw retired();
    // Original snapshot limits prepay/bound pending loans; each accepted wrapper
    // has its own128-alias grant. Retain exact region before any source wait.
    record.references++;const entry={promise:null,kind};replacements.set(owner,entry);
-   const pending=(kind==='child'?retainReferenceCoverageChildBacking:retainReferenceCoverageStreamBacking)(original,{signal});
+   const pending=(kind==='preview'?retainReferenceCoveragePreviewBacking:kind==='child'?retainReferenceCoverageChildBacking:retainReferenceCoverageStreamBacking)(original,{signal});
    entry.promise=(async()=>{let borrowed,accepted=false;
     try{
      borrowed=await pending;if(signal?.aborted||!current())throw retired();

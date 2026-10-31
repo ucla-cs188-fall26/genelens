@@ -1,0 +1,46 @@
+import {referenceViewportRegion} from '../shared/reference-viewport-region.js';
+import {prepareReferenceStreamPresentation,readReferenceStreamPresentation} from '../shared/reference-stream-presentation.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Group} from 'three';
+import {createReferenceSequenceStore,retainReferenceCoverageBacking,readReferenceSequenceCoverage,scopeReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
+import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
+import {fetchReferenceRegion} from '../src/reference-region-client.js';
+import {prepareReferenceStreamRootReceiver} from '../src/reference-stream-presentation-receiver.js';
+import {prepareReferenceStreamPreviewControl} from '../src/reference-stream-preview-control.js';
+const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},capacity={readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi},foregroundReserve={readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi};
+const resources={nativeReservation:{readers:1,transientBytes:64*Mi,retainedBytes:2*Mi,rowSlots:8192,keySlots:4*Mi},storeReservation:{...zero,retainedBytes:32*Mi,rowSlots:8192},priorityByPurpose:{'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'},serverClassByPurpose:{'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'}};
+async function fixture(run){const previous=globalThis.fetch,token={},governor=createEvidenceResourceGovernor({capacity,foregroundReserve});let current=true,store,source;const ledger=createGovernedEvidenceResourceLedger({governor,actorId:'actor',sessionToken:token,isCurrent:()=>current,capacity,foregroundReserve});
+ try{globalThis.fetch=async url=>{const q=new URL(url,'http://fixture');return new Response(JSON.stringify({genome:'hg38',chrom:q.searchParams.get('chrom'),start:Number(q.searchParams.get('start')),end:Number(q.searchParams.get('end')),sequence:'ACGT'.repeat(4),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-30T00:00:00Z'}),{headers:{'content-type':'application/json'}});};
+ store=createReferenceSequenceStore({actorId:'actor',sessionToken:token,isCurrent:()=>current,resources:{ledger,...resources},request:fetchReferenceRegion});const query={source:{provider:'UCSC',assembly:'hg38',hubUrl:null,version:null},chrom:'chr1',start:0,end:16,consumerId:'viewport',generation:{},purpose:'visible-sequence'};source=store.acquire(query);await source.ready;await run({store,source,query,governor,ledger,retire(){current=false;store.dispose();ledger.dispose();governor.dispose();}});
+ }finally{source?.release();store?.dispose();ledger.dispose();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}}
+
+test('actual preview prepays original excerpt and DOM copies; late A cleanup cannot erase B',()=>fixture(async f=>{
+ const root=await prepareReferenceStreamPresentation(f.source.coverage()),receiver=await prepareReferenceStreamRootReceiver(root);
+ let a,b,clearA,clearB;
+ try{
+  const cell=await receiver.prepareRoot(root),source={cell,receiver},before={...f.governor.diagnostics().used};
+  a=await prepareReferenceStreamPreviewControl(source,{center:8,span:16,strand:'+'});
+  const expected=estimateEvidenceEnvelope({intentUnits:2*('hg38'.length+'chr1'.length)+2048,aliasCount:160}).retainedCost;
+  const after=f.governor.diagnostics().used;for(const key of Object.keys(zero))assert.equal(after[key]-before[key],expected[key]);
+  const label={textContent:''},input={value:''};clearA=a.attach(label,input);
+  assert.equal(input.value,'ACGT'.repeat(4));assert.equal(label.textContent,'hg38 chr1:1–16 · + strand · Read-only');
+  b=await prepareReferenceStreamPreviewControl(source,{center:8,span:4,strand:'-'});clearB=b.attach(label,input);
+  assert.equal(input.value,'GTAC');clearA();clearA=null;assert.equal(input.value,'GTAC');assert.match(label.textContent,/7–10 · - strand/);
+  clearB();clearB=null;assert.equal(input.value,'');assert.equal(label.textContent,'');
+ }finally{clearA?.();clearB?.();a?.release();b?.release();root.abandon();receiver.close();receiver.acknowledgeAppUnmount();}
+}));
+
+test('failed real text clear holds the source debit through retirement until successful explicit cleanup',()=>fixture(async f=>{
+ const root=await prepareReferenceStreamPresentation(f.source.coverage()),receiver=await prepareReferenceStreamRootReceiver(root);
+ let control,cleanup,failClear=false,text='';
+ try{
+  const cell=await receiver.prepareRoot(root);control=await prepareReferenceStreamPreviewControl({cell,receiver},{center:8,span:16});
+  const input={get value(){return text;},set value(value){if(failClear&&value==='')throw Error('DOM clear failed');text=value;}},label={textContent:''};
+  cleanup=control.attach(label,input);failClear=true;root.release();receiver.close();receiver.acknowledgeAppUnmount();f.source.release();f.retire();
+  assert.equal(text,'ACGT'.repeat(4));assert.ok(f.governor.diagnostics().used.retainedBytes>0);assert.equal(control.release(),false);
+  failClear=false;assert.equal(control.release(),true);assert.equal(text,'');assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{failClear=false;cleanup?.();control?.release();root.abandon();receiver.close();receiver.acknowledgeAppUnmount();}
+}));
+

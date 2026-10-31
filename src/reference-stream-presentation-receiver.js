@@ -42,6 +42,7 @@ function createReceiver(control){
    acceptsRoot:root=>!closed&&state.control?.isCurrent()===true&&readReferenceStreamPresentationRoot(root)?.matchesControl(state.control)===true,
    readApp(cell){const entry=entries.get(queue.read(cell));if(!entry?.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
    prepareChild(cell,owner,{signal}={}){const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')return Promise.reject(retired());return entry.descriptor.prepareCapture('child',owner,{signal});},
+   preparePreview(cell,owner,{signal}={}){const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')return Promise.reject(retired());return entry.descriptor.prepareCapture('preview',owner,{signal});},
    async prepareFrame(cell,owner,{signal}={}){
     const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')throw retired();
     const previous=entry.canvas.get(owner);if(previous)return previous.promise;
