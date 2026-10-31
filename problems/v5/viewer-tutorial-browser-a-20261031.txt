@@ -1,0 +1,24 @@
+Original viewer/tutorial cohort A, 2026-10-31
+
+Evidence: D:/BioLens-Verification-Archive/audits/v5-production-viewer-tutorial-20261031-a
+Production buildW, nativeGPU launch, one worker, original deadlines/assertions.
+Terminal exit1:4PASS2FAIL58480.308ms,0skipped/flaky.
+
+PASS: original adaptive tutorial in both layouts: skill/goals, preview and local
+Apply, keyboard ownership, modal/focus, minimize/restore, replay and explicit
+alternate-layout Apply without changing scientific events.
+PASS: tutorial saved-step resume in both layouts, reload without applying setup
+and foreign-profile isolation. Fixture undefined workspaceID/native header were
+corrected before this run; no product/tutorial behavior changed.
+
+FAIL: both original live viewer tool journeys stop at expected raw ancestry
+input; actual current default is CRISPR. The author still seeds unowned v1
+local drafts while application uses actor-owned v2 entries. Root personally
+viewed Studio failure2 PNG: explicit unowned-legacy recovery banner confirms
+those bytes were preserved and not assigned to the viewer. This is not evidence
+of data loss or a reason to bypass legacy ownership. UI reviewer is updating
+fixture ownership faithfully. Models task permission assertions were not reached
+and remain unverified here; prior failure must not be called a permission PASS.
+
+No success screenshots were emitted by these tutorial authors; the PASS claims
+refer to their actual interaction assertions, not invented visual review.
