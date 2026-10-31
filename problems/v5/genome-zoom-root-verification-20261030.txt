@@ -13,5 +13,12 @@ Further corrected-room browser result pending. No claim of all V5, physical/GPU/
 
 Native D matching controlled room:0P2F54009.681ms, both fail INITIAL Saved before wheel; one owned-get room, no posts/ACKs/errors/capacity. Browser constructor-wrapper diagnostic F0P1F30730.878ms could not observe lifecycle because Playwright overrides constructor. Infrastructure E0P1F3094ms connection refused is not product evidence.
 Diagnostic G ONLY omits sync packet (presence kept), original initial/final Saved and all final preservation checks unchanged:1PASS11996.134ms, one GET, one actual original compact381-byte ACK, correct chr11, no errors/capacity. This isolates sync involvement; G is NOT acceptance of the original handshake and does not establish capacity mechanism. Original sync restored in isolated author. Further source/native completion pending.
+H challenged the inference that sync itself inherently fails: TRUE original sync,
+no constructor wrapper, explicit route onMessage/onClose handlers gave1PASS
+11101.427ms, two workspaceGETs, one room, one381-byte ACK, both positive Saved and
+all final125k preservation gates. HOWEVER its logging-only onClose handler could
+suppress Playwright's normal close propagation; H is NOT acceptance. Matching
+root both-layout campaign with explicit faithful socket.close propagation pending.
+No extra production sync fix justified from these conflicting author outcomes.
 Full182 separately FAILED8232P1F/8233; receipt integration182-root-20261030.txt.
 

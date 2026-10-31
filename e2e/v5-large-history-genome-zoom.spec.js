@@ -26,6 +26,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
  // clone it into initial/state or manufacture125k biological/history events.
  const history=Array.from({length:125000},(_,index)=>({index,value:index+0.25}));
  const work={id:'large-history-zoom',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},name:'SIMULATED large history zoom',initial,state:initial,revision:0,events:[],history,unknownRoot:{complete:['UNCHANGED',null]}};
+ let workspaceGets=0;
  const oldWorkState=work.state,historyHash=digest(history),errors=[],posts=[],acknowledgements=[],regionRequests=[];
  const data=value=>{indexWorkspaceHistory(value);return {...publicGenerationWorkspace(value),invite:undefined,members:publicWorkspaceMembers(value,id=>id===user.id?user:null,value=>value)};};
  const shape=workspaceJSONShape(JSON.stringify(data(work))),nativeBudget=workspaceSourceReservation(shape),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected');
@@ -52,7 +53,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
    acknowledgements.push({ownedSource:request.headers()['x-biolens-owned-source']??null,ownedAction:request.headers()['x-biolens-owned-action']??null,keys:Object.keys(response.body),bytes:Buffer.byteLength(response.wireBody),shape:response.headers.get('x-biolens-action-ack-shape')});
    return route.fulfill({status:response.statusCode,headers:Object.fromEntries(response.headers),body:response.wireBody});
   }
-  if(request.method()==='GET'&&path===`/api/workspaces/${work.id}`)return fulfillPublishedWorkspaceFixture(route,data(work));
+  if(request.method()==='GET'&&path===`/api/workspaces/${work.id}`){workspaceGets++;return fulfillPublishedWorkspaceFixture(route,data(work));}
   if(path.endsWith('/chromosome-overview')){const chrom=url.searchParams.get('chrom')||work.state.chrom,size=chromosomes.find(item=>item.name===chrom)?.size||sizes[0],response=serializedWorkspaceResponse({});sendChromosomeOverviewJSON(response,{genome:'hg38',chrom,size,genes:[],bins:[]});return route.fulfill({headers:Object.fromEntries(response.headers),body:response.wireBody});}
   let value;if(path==='/api/auth/me')value={user};
   if(value)return route.fulfill({json:value});
@@ -71,6 +72,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
  await page.routeWebSocket(url=>url.pathname==='/socket'&&url.searchParams.get('workspace')===work.id,socket=>{
   const url=new URL(socket.url());socketRooms.push({workspaceId:url.searchParams.get('workspace'),source:url.searchParams.get('source')});
   expect(url.searchParams.get('source')).toBe('owned-get');
+  const record=socketRooms.at(-1);socket.onClose((code,reason)=>{record.closed={code:code??null,reason:reason??null};void socket.close({...(code===undefined?{}:{code}),...(reason===undefined?{}:{reason})});});socket.onMessage(()=>{record.messages=(record.messages||0)+1;});
   socket.send(JSON.stringify({type:'sync',workspaceId:work.id}));
   socket.send(JSON.stringify({type:'presence',peers:[]}));
  });
@@ -91,6 +93,6 @@ for(const layout of ['studio','immersive'])test(`${layout}: whole-genome hover w
   expect(work.history).toBe(history);expect(work.history).toHaveLength(125000);expect(digest(work.history)).toBe(historyHash);expect(work.unknownRoot).toEqual({complete:['UNCHANGED',null]});expect(work.state.sequence).toBe(oldWorkState.sequence);expect(work.state.reference).toBe(oldWorkState.reference);expect(work.state.tracks).toBe(oldWorkState.tracks);expect(work.state.unknownState).toBe(oldWorkState.unknownState);expect(oldWorkState.view.sceneLevel).toBe('genome');expect(oldWorkState.browseLocation).toBeNull();expect(regionRequests.filter(item=>item.chrom==='chr11')).toEqual([]);
  }finally{
   await testInfo.attach('large-history-genome-zoom',{body:await page.screenshot({path:testInfo.outputPath('large-history-genome-zoom.png')}),contentType:'image/png'});
-  await testInfo.attach('large-history-genome-zoom-receipt',{body:JSON.stringify({layout,scope:'Actual App/Canvas and original controlled HTTP serializers/model and exact-room controlled socket handshake (not live collaboration); synthetic unrelated metadata, no biology or performance claim.',historyRows:history.length,historyHash,shape,nativeBudget,posts,acknowledgements,socketRooms,toLocus:work.state.browseLocation,errors,capacity:await page.evaluate(()=>window.largeZoomCapacity||[]),regionRequests}),contentType:'application/json'});await canvas?.dispose();
+  await testInfo.attach('large-history-genome-zoom-receipt',{body:JSON.stringify({layout,scope:'Actual App/Canvas and original controlled HTTP serializers/model and exact-room controlled socket handshake (not live collaboration); synthetic unrelated metadata, no biology or performance claim.',historyRows:history.length,historyHash,shape,nativeBudget,posts,acknowledgements,socketRooms,workspaceGets,toLocus:work.state.browseLocation,errors,capacity:await page.evaluate(()=>window.largeZoomCapacity||[]),regionRequests}),contentType:'application/json'});await canvas?.dispose();
  }
 });
