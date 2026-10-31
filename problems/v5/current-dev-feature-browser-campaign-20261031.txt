@@ -1,0 +1,98 @@
+Current full-feature browser revalidation plan (author-only), 2026-10-31
+
+Purpose: rerun meaningful existing UI journeys against the actual Vite transform
+and real API/socket path after the reported dev regression. Historical native
+passes remain historical; no file-list or parent-open action is a fresh PASS.
+Use the isolated dev harness ecf4c8f4/e5fb and original specs/config. Root owns
+serial browser leases. No campaign below has been executed by this author.
+
+Group / original families / actual feature journeys and existing authors
+1 S01,S02,S04,S06,S07,S08: actual classic menus/layout, search result navigation,
+whole-genome chromosome wheel, scales and reference body/Dock/source readiness.
+v5-menu-responsive-role-visual; v5-large-history-genome-zoom;
+v5-owned-reference-loading-loci; v4-transcripts-scales; v5-workspace-layout-isolation.
+Prerequisites: original published workspace/overview serializers and faithful
+owned-get socket fixture for controlled rooms; never plain JSON as native proof.
+
+2 S03,S05,S13: actual collection toggles, Inspector result/provenance and automatic
+motif Worker/pause/resume, not training or manual Run substituted for scanning.
+v5-automatic-motif-resume; v5-automatic-motif-inspect-frame;
+v5-automatic-inspector-original-provenance; v5-evidence-scale-settings-arrival;
+v5-menu14-inspector-dropdown. Preserve default compatible gene intent and source
+guards; SIMULATED provider fixtures prove rendering/interaction, not live biology.
+
+3 S09,S10,S11,S12: exact annotation create/edit/rename/conflict/restore, notes and
+range input, conventional sequence editing and selection while source arrives.
+annotation-lifecycle; freeform-annotations; v4-annotation-rename-conflict;
+v4-annotation-tombstone-restore; v4-annotation-note-drafts;
+v5-menu14-selection-data-arrival; v5-menu14-modal-during-save.
+Use real authenticated writes where the original author does; record exact IDs
+and canonical events, no role/DOM/data-store fabrication.
+
+4 S14 all18 modes: existing genuine Run/result authors, in bounded solver cohorts:
+ guide4: population-crispr,crispr,minimal-guides,multiplex-crispr ->
+ v5-guide-target-membership (+guide-display-consequences for applicable display).
+ primer2: primer,multiplex-pcr -> v5-primer-pcr-real-run.
+ sequence2: codon,assembly -> v5-codon-preference-controls,
+ v5-assembly-read-membership; S15 real consequence v5-codon-linked-proposal-apply.
+ population4: haplotype,breeding,knockout,metabolic ->
+ v5-haplotype-weighted-result,v5-breeding-route-result,v5-knockout-empty-result,
+ v5-metabolic-preparation-controls (+respective membership/preparation authors).
+ groupC4: sequencing,variant-panel,regulatory,motif ->
+ v5-optimizer-groupc-real-run; targeted new genotype/linkage forms via
+ v5-variant-panel-genotype-controls/v5-variant-linkage-membership-controls.
+ ancestry2: ancestry-classifier,ancestry -> v4-ancestry-classifier,
+ v5-ancestry-likelihood-real-run. Actual classifier model asset required;
+ UNKNOWN/QC refusal is not a successful biological prediction.
+This enumerates18, not18 new solver implementations. Preserve original numerical
+assertions and result/export checks; real original HiGHS/model execution may
+need a separate lease. v5-design18-recorded-role-results is72 synthetic recorded
+presentation/export/role cases; never substitute it for the genuine Run cohort.
+
+5 S15,S16,S17: actual codon Apply/Undo/construct birth, model task preparation
+and real training/cancellation, protein task/structure lookup and original
+permission/source refusal. v5-codon-linked-proposal-apply;
+v5-nanopore-separate-construct; v5-models-task-chooser; v5-training-preview;
+v5-activity-live-model-cancellation; v5-protein-task-chooser;
+v4-alphafold-history. Heavy cached model training separately scheduled; external
+BLAST/AF3/provider availability remains explicit, never a mock science PASS.
+
+6 S18: all three Research projects use research/v4-research-outcomes,
+v5-tissue-complete-preparation,v5-tissue-candidate-arrival,
+v5-nanopore-new-truth-keyboard and v5-nanopore-separate-construct.
+Preserve explicit calibration/data assumptions, result selection and actual
+numeric outputs. Recorded chart fixtures alone prove layout, not computation.
+
+7 S19: actual policies/monitoring/stop/resume/cancel and exact original job ID.
+v5-activity-collaborator-idle; v5-activity-live-model-cancellation;
+v5-primer-policy-numeric. Distinguish Stop monitoring from cancel computation;
+real cached model/guest collaborators required by original authors.
+
+8 S20,S21,S22,S23: actual create/rename, staged import source/conflicts, exact
+export and account/private workspace switch. workspace;
+v5-workspace-rename-owned; v4-import-staging; v4-import-source-context;
+v5-export-center-owned; v5-export-reference-vcf-review;
+v5-workspace-private-position-switch. Retain raw export bytes and unknown fields;
+do not count opening Export/Account as exercising their actions.
+
+9 S24,S25: actual workspace replay/comparison/restore and pending/conflict/retry.
+v5-history-original-job-completion; v5-version-restore-consequences;
+v5-version-restore-conflicts; v4-conflict-resolution-ownership;
+v5-recovery-history-retained-export; new v5-owned-workspace-network-recovery.
+New author is UNRUN: one GET fails, explicit Retry, no uncertain POST replay.
+Original history case is live-authorized request delivered after replay entry,
+not an invented server-running-before-replay condition.
+
+10 S26: actual tutorial task handoff/Reset/recovery and hint placement without
+intercepting existing controls: v5-first-visit-tutorial;
+v5-tutorial-task-handoffs; v5-tutorial-preference-recovery;
+v5-contextual-navigation-hints. Preserve genuine current preference behavior.
+
+Prioritization: current root dev motif+large-history run first; then source
+retention/toggle regression from UI lane and explicit GET recovery; then groups
+3/8/9 and cheap solver cohorts; schedule models/HiGHS separately. Enumerating
+groups is not claiming all authors share fixtures or can run in parallel.
+Record per-case terminal status/reached oracles/current source and screenshots.
+No production capacity/deadline/threshold or execution-mode override is proposed.
+Original actual Mac/input/VoiceOver and moderated human sessions remain separate
+external requirements. This campaign is Windows/dev freshness, not their proof.
