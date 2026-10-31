@@ -77,3 +77,20 @@ No all-control/all-mode, arbitrary-content, narrow/light-theme, AT, frame latenc
 physical funding or whole-goal certificate follows. Full baseline acceptance
 remains separate. Preserve prior failed runs and unproved requirements, including
 the unsupported public same-actor member-role-change workflow recorded in162.
+
+Native E scroll followup - independently reviewed
+Evidence: audits/v5-recorded-selection-native-20261030-e/report.json/test-results.
+Independently parsed2PASS30738.289ms,0skip/unexpected/flaky, both scroll receipts
+and personally opened BOTH drawer-inner-scroll-restored PNGs. Actual wheel moves
+the inner viewport (height721/total3132) from1232 to cached1072; BOTH restored and
+final offsets equal1072 after explicit Close and generic Design navigation.
+Original private incomplete JSON remains visible and editable, with honest local
+parse guidance; no source/scientific mutation or new job is inferred from typing.
+Outer/inner/Canvas retained-identity, positive Saved and separate own-VIEW/event-
+prefix/scientific-state guards pass. All original20-record/geometry/immutable gates
+also pass BEFORE that later navigation phase. Their immutability was not relaxed
+to accommodate it. D's natural clipped vs explicit visible distinction remains.
+This closes the exact native scroll-reopen contract in both tested layouts, not
+all forms, viewport sizes, themes, AT or physical-resource acceptance. Full-suite
+status remains a separate root receipt; no historical failed run is retroactively
+passed. No additional source/UI change is part of this evidence append.
