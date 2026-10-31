@@ -32,6 +32,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: real wheel zoom reus
   async function inspectLoadedSource(){
    await invokeWorkspaceCommand(page,'Open workspace controls');const collection=page.locator('[data-ordinary-surface=\"collection\"]:visible');await expect(collection).toBeVisible();const evidence=collection.locator('summary').filter({hasText:/^Evidence sources and coverage/});if(await evidence.evaluate(node=>!node.parentElement.open))await evidence.click();const summary=collection.locator('summary').filter({hasText:/SIMULATED complete gene source|ncbiRefSeqCurated/}).last();await expect(summary).toContainText(/\bready\b|\bcomplete\b/);if(await summary.evaluate(node=>!node.parentElement.open))await summary.click();const disclosure=summary.locator('..').locator('summary').filter({hasText:/^Original source record inspector/});if(await disclosure.evaluate(node=>!node.parentElement.open))await disclosure.click();const rows=JSON.parse(await disclosure.locator('..').locator('pre').innerText());expect(rows).toHaveLength(1);expect(rows[0].id).toBe(gene.id);expect(rows[0].anchor).toMatchObject({assembly:'hg38',contig:'chr1',start0:gene.start,end0:gene.end,coordinateDomain:'reference'});await collection.getByRole('button',{name:'Close workspace controls',exact:true}).click();return rows;
   }
+  // Wide chromosome mode deliberately presents overview tracks instead of the
+  // raw source inspector. Enter the original narrow view before inspecting it.
+  await wheelUntil(-1200,span=>span<100000);
   const loadedBefore=await inspectLoadedSource(),beforeTracks=trackReads.length;
   const before=await f.read();await testInfo.attach('loaded-gene-before-wheel',{body:await page.screenshot({path:testInfo.outputPath('loaded-gene-before-wheel.png')}),contentType:'image/png'});
   async function wheelUntil(delta,predicate){
@@ -42,7 +45,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: real wheel zoom reus
    }
    expect(predicate((await f.read()).state.view.span)).toBe(true);
   }
-  await wheelUntil(-1200,span=>span<100000);const loadedNarrow=await inspectLoadedSource();expect(overviewReads).toHaveLength(1);expect(trackReads.slice(beforeTracks).filter(read=>read.chrom==='chr1'&&read.start<gene.end&&read.end>gene.start)).toHaveLength(0);await wheelUntil(1200,span=>span>100000);await expectWorkspaceSaved(page,layout);
+  await wheelUntil(-1200,span=>span<40000);const loadedNarrow=await inspectLoadedSource();expect(overviewReads).toHaveLength(1);expect(trackReads.slice(beforeTracks).filter(read=>read.chrom==='chr1'&&read.start<gene.end&&read.end>gene.start)).toHaveLength(0);await wheelUntil(1200,span=>span>100000);await expectWorkspaceSaved(page,layout);
   // Return through the original visible preset only after both real wheel
   // crossings, so the same full-chromosome gene label can be inspected again.
   await page.locator('.view-footer:visible').getByRole('button',{name:'Chromosome',exact:true}).click();await expect(label).toBeVisible();await expectWorkspaceSaved(page,layout);
