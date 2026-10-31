@@ -1,0 +1,29 @@
+FIELD SNAPSHOT PRESSURE / REACT UPDATE-DEPTH SOURCE FIX 2026-10-31
+
+RED donor 579a7de4: original pure snapshots resurrect alternating evicted fields;
+actual original field+receipt hooks over 8.2MB at unchanged 8MB cache target throw
+Maximum update depth exceeded. Original RED 0 PASS / 2 FAIL, 1210.26ms.
+This reproduces the external-store stack seen after archive reload in G/H;
+archive physical roundtrip remains OPEN until a matching browser run.
+
+Fix: value/receipt read the existing canonical field when present, otherwise the
+captured same-incarnation entry. Reading does not acquire, evict or mint receipts.
+An evicted receipt remains noncurrent. Explicit subscribe/write acquisition still
+uses original canonical routing and original actor/epoch checks.
+
+Subscription cleanup removes its exact listener synchronously, but coalesces the
+resulting dormant-cache sweep into ONE microtask per store. This preserves entries
+during React passive cleanup/setup in the same commit; otherwise rebind continually
+rotated receipts. After the handoff the original sweep/targets/exemptions apply.
+Actor retirement, receipt invalidation, writes, explicit sweep, and status listener
+cleanup remain synchronous. No budget/cap increase, source authority, new body pin,
+POST retry or hook API change. The scheduled closure carries no field value.
+
+Validation: nine workspace-field*.test.js files 24 PASS / 0 FAIL, 361.7327ms.
+Five direct protected-run/inspection/scope dependencies 53 PASS / 0 FAIL, 334.7135ms.
+All existing assertions unchanged. New lifecycle proves rebind receipt stability,
+dormant eviction after microtask, current canonical replacement reads, retired old
+receipt denial, immediate pending-auth read denial and actor ABA late-write refusal.
+A first new-test oracle incorrectly expected actor draft loss on ABA; corrected to
+assert the original current value remains unchanged by the old writer.
+No browser/performance closure is claimed from these source tests.

@@ -67,6 +67,11 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     return entry;
   }
   function canonical(entry){return fields.get(entry.key)||acquire(entry.workspaceId,entry.panel,entry.field,entry.value);}
+  // React may detach/rebind subscriptions within one passive commit. Keep the
+  // original field until that synchronous handoff finishes, then apply the same
+  // dormant-cache limits once; snapshots themselves never resurrect entries.
+  let sweepQueued=false;
+  function queueSweep(){if(sweepQueued)return;sweepQueued=true;queueMicrotask(()=>{sweepQueued=false;sweep();});}
   function persist(entry){
     if(!entry.persist)return;
     try{const currentText=storage().getItem(entry.storageKey);if(wrapperDigest(currentText)!==(entry.wrapperDigest??null))throw Error('Original local field changed outside its current writer; retained bytes remain unchanged.');const text=updateToolDraftWrapper(currentText,{version:requireActor?2:1,value:entry.value,updatedAt:now(),intent:entry.draftIntent});if(text.length>262144)throw new Error('This draft exceeds the 256 KB local field limit. Export it before closing the browser.');storage().setItem(entry.storageKey,text);entry.wrapperDigest=wrapperDigest(text);entry.storageError=null;entry.saved=true;}
@@ -209,7 +214,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     // Generic stores intentionally retain their pre-actor compatibility contract.
     actorAvailable:(expectedActor)=>!requireActor||(actor!==null&&(expectedActor===undefined||actor===expectedActor)),
     subscribeActor(listener){actorListeners.add(listener);return()=>actorListeners.delete(listener);},
-    acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
+    acquire,value:entry=>current(entry)?(fields.get(entry.key)||entry).value:undefined,
     // PRIVATE protected originals, never native source authority. Read existing
     // exact entries/receipts without constructing fields or parsing raw drafts.
     inspectPrivateRun(workspaceId,panel,kind){
@@ -224,7 +229,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
         subscribeData(listener){if(typeof listener!=='function')throw TypeError('Private receipt listener required.');const entries=captured.map(item=>item.entry);for(const entry of entries)entry.listeners.add(listener);return()=>{for(const entry of entries)entry.listeners.delete(listener);};},
         releaseData(){released=true;captured.length=0;}});
     },
-    receipt:entry=>current(entry)?receiptStates.get(canonical(entry))?.token:null,
+    receipt:entry=>current(entry)?receiptStates.get(fields.get(entry.key)||entry)?.token:null,
     receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
     // An unmount may follow actor retirement. Release only the exact original
     // nonpersistent entry/value; never canonicalize into a replacement owner.
@@ -262,7 +267,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     inspectDeclaredField(workspaceId,panel,field){if(requireActor&&actor===null)return null;const entry=fields.get(keyFor(workspaceId,panel,field));return entry&&current(entry)?{receipt:receiptStates.get(entry)?.token,value:entry.value,intent:entry.draftIntent??'unclassified',saved:entry.saved,storageError:entry.storageError}:null;},
     subscribeToolInputs(workspaceId,listener){let group=inputObservers.get(workspaceId);if(!group){group={token:Object.freeze({}),listeners:new Set(),pending:false};inputObservers.set(workspaceId,group);}group.listeners.add(listener);return()=>{group.listeners.delete(listener);if(!group.listeners.size&&inputObservers.get(workspaceId)===group)inputObservers.delete(workspaceId);};},
     toolInputsSnapshot:workspaceId=>inputObservers.get(workspaceId)?.token??null,
-    subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
+    subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);queueSweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},
     sweep,
