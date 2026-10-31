@@ -87,7 +87,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: historical note equa
  const startingRevision=Number(await slider.inputValue());for(let revision=startingRevision;revision>1;revision--)await slider.press('ArrowLeft');
  await expect(context.editor).toBeHidden();expect(await page.evaluate(key=>localStorage.getItem(key),context.key)).toBe(raw);
  for(let revision=1;revision<context.historicalRevision;revision++)await slider.press('ArrowRight');
- await expect(context.editor).toBeVisible();await expect(context.editor).toBeDisabled();await expect(context.editor).toHaveValue('Historical B');
+ await expect(context.editor).toBeVisible();await expect(context.editor).toBeEnabled();await expect(context.editor).toHaveJSProperty('readOnly',true);await expect(context.editor).toHaveValue('Historical B');await context.editor.focus();await context.editor.press('End');await context.editor.press('x');await expect(context.editor).toHaveValue('Historical B');await context.editor.press('Backspace');await expect(context.editor).toHaveValue('Historical B');expect(await page.evaluate(key=>localStorage.getItem(key),context.key)).toBe(raw);
  await expect(note.getByRole('status')).toContainText('Local draft retained during read-only inspection');expect(await page.evaluate(key=>localStorage.getItem(key),context.key)).toBe(raw);
  await page.getByRole('region',{name:'Historical playback',exact:true}).getByRole('button',{name:'Return to live',exact:true}).click();
  await expect(context.editor).toBeEnabled();await expect(context.editor).toHaveValue('Historical B');await expect(note.getByRole('status')).toContainText('Annotation changed remotely');await expect(note.getByRole('textbox',{name:'Current saved annotation text',exact:true})).toHaveValue('Live C');
