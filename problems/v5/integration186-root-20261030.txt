@@ -1,0 +1,26 @@
+Full unit integration186 — PASS, qualified source verification
+2026-10-30. Primary HEAD e125b17f99cd14749f721eef24541c07749361e2
+stayed frozen through terminal, with only the same three protected tracked
+modifications. No primary/source mutations, native/browser/build runs or agent
+heavy tests overlapped. Isolated agents performed light source authoring only.
+
+Original node --test tests/*.test.js via run-unit-verification.mjs, explicit
+C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe and fresh D evidence/temp.
+No filter, retries, startup deadlines, caps, concurrency or thresholds changed.
+8272PASS,0FAIL/cancelled/skipped/todo;144401.807ms. Process exit0/signalnull,
+passedtrue/environmentRestoredtrue; launcher acceptanceEligiblefalse unchanged.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-sixth-integration-default-20261030-a/{test.log,result.json}.
+test.log SHA256
+3E8F24212F657976C4D49D048253623FB5484369DF4A687102F56A7398D8182D.
+
+This covers integrated Restore saved-view handoff/form fixes, recorded selection
+shape/mode-unit preview guards and fixed drawer header/owned scroll source.
+Separate matching native RestoreK6PASS23064.172ms and selectionD2PASS33793.827ms
+are bounded actual-browser evidence, not all scientific/device/AT/human gates.
+Native drawer close/reopen scroll phase was authored/integrated AFTER full186;
+it changes only the e2e author, not the source tested here, and is separately
+recorded. Full184 and185 retain their original FAILED status/qualified causes.
+No all26-family/all18-mode, fullMain source/controller activation, physical
+heap/GPU, general performance or remote biology completion is claimed.
+Goal and parallel/UI review lanes remain active.

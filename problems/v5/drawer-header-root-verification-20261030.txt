@@ -1,0 +1,52 @@
+Drawer close/header source and native verification — 2026-10-30
+Primary source e125b17f; donor62f74bf3 reviewed in full by root.
+Fixed header and resize controls remain outside separately owned scrolling
+content. Outer geometry, visibility/focus and WindowResize parent remain intact.
+Scroll registration uses the declared contained direct child; fallback preserves
+all old surfaces. Exact node+scroll-node+listener identity denies stale ABA
+listeners/cleanup. No new scientific action, source authority or layout redesign.
+
+Root focused actual six-file cohort65PASS1114.592ms: workspace-surfaces,
+ordinary-surface-hook-focus, ordinary-surface-app, window-resize-intent,
+window-resize-click-alternative, app-scientific-destination mounted checks.
+Original primary full suite is recorded separately; this cohort is not all V5.
+
+Original natural-overlap native C:0PASS2FAIL25890.394ms. Both actual header
+glyph826,174–904.765625,186 was visibly inside old clip812,163–1382,233.984375
+and covered by actual Close789,142–938.140625,186. Post-reveal geometry alone
+had passed in B2PASS31828.394ms; B was not a natural-overlap RED.
+C fails before later final original oracles, unlike complete A/B data proofs.
+
+Matching corrected native D2PASS33793.827ms,0unexpected/skipped/flaky.
+Production build PASS38.75s, normal original build command. Both layouts,
+all20 actual imported original record shapes retain exact Full result,
+result/input/manifest-id export, private incomplete draft, readonly input,
+connected original Canvas, unchanged inspection state/events/revision and
+zero scientific requests/empty computation ledger. SIMULATED records only,
+not optimizer execution or biological validation.
+Natural original glyph174–186 now lies above legitimate content cliptop198:
+visibleGlyphs0,covered0. This is clipped content, NOT positive visible clearance.
+Explicitly revealed glyph544–556 is fully inside clip533–603.984375 with one
+visible glyph and covered0: actual readable header proof in BOTH layouts.
+Root personally viewed4 final PNGs, UI reviewer independently ALL12 and four
+geometry receipts. Classic Studio/Immersive retained; no new visual issue
+inferred merely from ordinarily clipped scroll content.
+
+Evidence audits/v5-recorded-selection-native-20261030-{a,b,c,d}/report.json and
+test-results, under D:/BioLens-Verification-Archive. The stronger close/reopen
+native inner-scroll restoration phase remains separately pending; mounted
+scroll retention is not substituted for that native proof.
+All26 families/18 modes, physical/source/controller activation, all output
+schemas, performance/device/AT/human/scientific acceptance remain open.
+
+Native E stronger close/reopen followup:2PASS30738.289ms,0unexpected/skip/flaky.
+Same production runtime/dist as D; author aad85390->27312245 integrated as
+9f990910->f2759c37. Every original immutable inspection oracle executes BEFORE
+this separately qualified presentation phase. Real wheel1232->1072, Close header
+and generic Design reopen restore1072 exactly in BOTH classic layouts. Partial
+private draft, exact outer/inner/Canvas nodes retained, only original own panel
+VIEW allowed after original eventprefix, otherwise exact state/zero science.
+Root personally viewed BOTH restored PNGs and parsed both actual receipts.
+Evidence audits/v5-recorded-selection-native-20261030-e/report.json/test-results.
+The earlier pending native scroll clause above records D-time scope; E supplies
+that finite missing proof, not all possible tool/mode/narrow-screen behavior.
