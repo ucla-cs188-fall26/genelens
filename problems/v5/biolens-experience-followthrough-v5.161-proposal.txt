@@ -28,5 +28,10 @@ It must not pretend to establish real durable collaboration authorization. Initi
 and final positive Saved are retained. Any failure of original sync/socket source
 ownership must be diagnosed from real lifecycle evidence before attribution.
 
-Current bounded source:99b6fce0 and dd087f82. Native completion remains PENDING.
+Current bounded source:99b6fce0,dd087f82,b7984190. Matching normal-sync faithful-
+close root native J completes2PASS19016.537ms with ALL final preservation and
+positive Saved oracles; root source8PASS2419.2691ms. See genome-zoom-root-
+verification-20261030.txt for exact failed/counterfactual campaigns and limits.
+Original capacity limits remain. Optional intrinsically noncoexisting native
+byte-cache construction inherits original foreground priority, still best effort.
 The larger Main/Scene ownership cutover remains HOLD; no whole-goal completion.

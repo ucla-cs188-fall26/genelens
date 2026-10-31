@@ -30,3 +30,27 @@ byte comparison. Pending read explicitly aborted for cleanup. A bounded paid
 comparison-before-full-copy correction is under review; native acceptance OPEN.
 Full182 separately FAILED8232P1F/8233; receipt integration182-root-20261030.txt.
 
+J FINAL matching root native campaign:2PASS19016.537ms, zero unexpected/skipped/
+flaky. Source b7984190 (donor2b44bb98), root guard/author HEAD092c0983; normal
+production build PASS28.55s. Original sync/presence, explicit faithful socket
+close propagation, original positive Saved before AND after wheel unchanged.
+Both Studio and Immersive reach ALL final oracles: correct chr11 whole-range,
+one actual compact browse-v1 original server ACK, no capacity/pageerror, exact
+connected Canvas, unchanged125k history ref/hash, DNA/reference/tracks/unknowns
+and old state, no chr11 DNA request. Root personally viewed BOTH final PNGs;
+classic layout retained and correct chromosome/header/footer agree.
+J archive: audits/v5-large-history-zoom-native-20261030-j/report.json and results.
+
+Frozen source root tests8PASS2419.2691ms: actual largeHTTP identical sync, real
+same-length changed response denial/full-budget fallback, auth/head/abort during
+comparison, controlled shortEOF/overflow/native-read-error zero-cleanup cases.
+Optional intrinsically noncoexisting large source byte cache now inherits its
+original native priority; it remains best effort, does not wait on capacity or
+raise limits. Refcounted cache loan remains paid during comparison/eviction.
+Native intrinsic read rejection proves terminal error separately from wait-abort;
+stream cancellation/unlock confirmation retains the byte debit until cleanup.
+
+This closes the reproduced whole-genome hover-wheel capacity/save regression,
+not arbitrary changed large-body/reconnect/aggregate-pressure liveness, all V5,
+physical heap/GPU ownership, performance, devices/AT/humans or live remote science.
+
