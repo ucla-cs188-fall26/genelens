@@ -30,3 +30,13 @@ Main/frame/child cleanup, reconnect/changed-body liveness and original cache/
 priority/subscriber/source-fault journeys remain open before consumer activation.
 Build/native/full verification for this exact integration is recorded separately.
 Earlier full191 remains FAILED; no broad PASS or performance claim is inferred.
+
+Matching production build125651f0 PASS36.70s. Actual native D3D11 four-case
+legacy-workflow campaign4PASS30061.125ms,0unexpected/skipped/flaky. Both layouts
+original real-Worker motif collection/pause/resume/coverage/visible destination/
+Canvas/science-preservation gates pass, errors/scientific[],overflowfalse.
+Both genuine linked complete-CDS Codon DP->one exact Apply->original Undo pass
+revisions3->4->5 with original raw exports/source mapping/one-model/Canvas gates.
+Evidence audits/v5-current-p-auto-native-20261030-a/{report.json,test-results}.
+Root parsed all4final receipts; this exercises preserved DEFAULT workflows after
+integration, NOT installation or browser acceptance of the inactive typed path.
