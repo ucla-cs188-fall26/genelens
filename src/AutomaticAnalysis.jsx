@@ -259,7 +259,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     qualificationByInput.current.set(input,workerQualification);
     queue?.submit({key,input});
     return()=>{queue?.invalidate();};
-  },[key,nonce,settings.paused,enabled,isSourceCurrent,workerOwner,workerQualification]);
+  },[key,nonce,settings.paused,enabled,isSourceCurrent,workerOwner,workerQualification,ownedCatalogConsumer]);
   const resultQualificationCurrent=value=>!value?.qualifiedCurrent||value.qualifiedCurrent===workerQualification&&sourceIsCurrent(value.qualifiedCurrent);
   const current=completed?.key===key&&completed?.sourceCurrent===isSourceCurrent&&sourceIsCurrent(isSourceCurrent)&&resultQualificationCurrent(completed);
   const fullResult=useMemo(()=>enabled&&sourceIsCurrent(isSourceCurrent)&&resultQualificationCurrent(completed)&&completed?.sourceCurrent===isSourceCurrent&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending,isSourceCurrent,workerQualification,completionCurrent]);
