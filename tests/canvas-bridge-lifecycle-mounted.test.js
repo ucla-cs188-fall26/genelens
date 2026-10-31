@@ -1,3 +1,5 @@
+// Reviewed sole added Open guard: reject cleared/retired owned metadata before the existing action.
+// Original Canvas callbacks and all85 GenomeScene attributes are unchanged.
 // Reviewed selective owned P metadata/Auto/Dock ports and nonvisual source marker.
 // All85 original GenomeScene attributes are byte-identical; GenomeScene source unchanged.
 // Reviewed shared synthetic availability label read only; entire original GenomeScene JSX remains identical.
@@ -155,7 +157,7 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // source positions; Canvas, registration, recovery and dock policy unchanged.
 // Reviewed only the geometry-only viewer hint hook import/call. Removing those
 // two lines restores the exact previous App source, including all Canvas JSX.
-for(const [source,pin]of[[sceneSource,'fba414f84dd0e1bfc5f887afd10a12f584fed63d'],[appSource,'49a35137486dfce703c6362d63a6edaa1a872e45'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+for(const [source,pin]of[[sceneSource,'fba414f84dd0e1bfc5f887afd10a12f584fed63d'],[appSource,'ba6c64aef8a0bc0a3b9daa8a27f21b5660abf7b7'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
