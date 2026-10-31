@@ -1,0 +1,26 @@
+Full214 original unit verification, 2026-10-31
+
+Root held primary runtime/test source at51d4a133 during entire original
+unfiltered node --test tests/*.test.js run. Later commits cdb488ac,1c3c1c00,
+fbcbfa34 during run were documentation only; no tracked runtime/test mutation.
+The three preexisting protected v4 files remained untouched. No runtime/test
+untracked file was introduced during this run. Original concurrency/deadlines
+and explicit repository Python path retained; no skip/filter/retry changes.
+
+Evidence D:/BioLens-Verification-Archive/audits/v5-full-unit-214-20261031/
+{test.log,result.json}. Terminal exit0. TAP8576PASS,0FAIL/skip/cancel/todo,
+duration141021.822ms. Test log SHA256:
+95fc60f9d4fd988f34f4ce6ca17ee716381115f76a7cefcc3e525be1570c5f11.
+Launcher acceptanceEligible:false is intentional package-only identity scope;
+this caller source freeze is separate evidence, not a whole-V5 certificate.
+
+Includes adaptive lossless VCF admission, actual highlight activation/stale-
+generation rejection, motif caption formatter, new handoff diagnostic markers
+and reviewed exact App pins. Normal production buildP predates only latest
+render-presence marker; matching fresh build remains separate future action.
+
+After terminal,0175f8bf/d6d6b7f3 update browser authors only (not unit/runtime):
+actual row Edit details entry and native read-only keyboard no-edit assertions.
+Browser evidence for those16cases is separately running, not claimed PASS.
+Original26families/18modes/83clauses and AC02-25 unchanged. Navigation timing P,
+remaining feature review and actual external platform/human acceptance stay open.
