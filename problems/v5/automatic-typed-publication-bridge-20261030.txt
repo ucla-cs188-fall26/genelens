@@ -26,8 +26,10 @@ refused; callers cannot stamp an arbitrary result as a typed publication.
 Genuine constructor and roles
 prepareOwnedAutomaticPublicationBridge accepts only actual native-actor/family
 publisher membership with exact scope. Its one construction claim belongs to
-that already-admitted publisher control. Bridge metadata128 is admitted before
-its entry map/adapter handoff; per-publication metadata32 plus status text are
+that already-admitted publisher control. Fixed entry-map/controller/adapter scaffolding is created only after its
+prepaid publisher-construction256 claim succeeds. Bridge metadata128 is then
+admitted before adapter installation/retained handoff; it does not retroactively
+prepay earlier scaffolding. Per-publication metadata32 plus status text are
 admitted before original publication/queued wrappers. Fake/copied publisher,
 scope, bridge and output values never enter the private source maps.
 Each request captures the exact private original-output physical loan before
