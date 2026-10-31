@@ -17,6 +17,19 @@ async function fixture(run){const previous=globalThis.fetch,token={},governor=cr
  }finally{source?.release();store?.dispose();ledger.dispose();governor.dispose();globalThis.fetch=previous;assert.deepEqual(governor.diagnostics().used,zero);}}
 
 extend({Group});
+test('current receipt exposes only the exact consumed constructor root and independent child holds survive old App cleanup',()=>fixture(async f=>{
+ let a,b,receiver,child,raw;
+ try{
+  a=await prepareReferenceStreamPresentation(f.source.coverage());receiver=await prepareReferenceStreamRootReceiver(a);const first=await receiver.prepareRoot(a);
+  assert.equal(a.value,null,'producer root completed publication before Main reads its identity');assert.equal(receiver.readRoot(first),a);assert.equal(receiver.readRoot({...first}),null);assert.equal(readReferenceStreamPresentationRoot({...a}),null);
+  child=await readReferenceStreamPresentationRoot(receiver.readRoot(first)).prepareCapture('child',Symbol('actual Automatic input'));raw=child.value;
+  b=await prepareReferenceStreamPresentation(f.source.coverage());const next=await receiver.prepareRoot(b);
+  assert.equal(receiver.readRoot(first),null,'old intent cannot retrieve a new or stale root');assert.equal(receiver.readRoot(next),b);assert.equal(raw.sequence,'ACGT'.repeat(4));assert.equal(child.isCurrent(),true);
+  receiver.close();receiver.acknowledgeAppUnmount();assert.equal(receiver.readRoot(next),null);assert.equal(b.isCurrent(),false,'cleared App/root identity does not preserve the unused B body');
+  f.source.release();f.retire();assert.equal(raw.sequence,'ACGT'.repeat(4));assert.ok(f.governor.diagnostics().used.retainedBytes>0);
+  raw=null;child.release();child=null;assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{raw=null;child?.release();a?.abandon();b?.abandon();receiver?.close();receiver?.acknowledgeAppUnmount();}
+}));
 async function canvasRoot(){const canvas={width:20,height:20};const root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});return root;}
 test('actual opaque App queue plus separately mounted Canvas keep retired P until each raw consumer ACK',()=>fixture(async f=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;

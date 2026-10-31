@@ -1,0 +1,39 @@
+Actual P publication→Automatic root-origin port — 2026-10-30
+
+Selective receiver followup after700/9cc, agreed with Automatic lane. Actual
+useReferenceViewport intake sees a constructor root, then receiver.prepareRoot
+completes publication BEFORE Main receives the opaque cell. Automatic reference
+base needs genuine original root membership; a region/sourceData DTO is invalid.
+
+installRoot now keeps that exact original root HANDLE in its existing paid entry,
+AFTER synchronously capturing the original App backing. readRoot(cell) returns
+only that original identity for the current genuine held publication. It neither
+reads a region nor certifies native/scientific source or caller data. The original
+root has completed publication (its public value is null). Root/receipt clones,
+old/future-mismatched entries, closed or retired sources cannot get an identity.
+entry.releaseApp clears the borrowed root handle BEFORE its actual App loan ACK.
+No new token, WeakMap, wrapper, DTO registrar, public override or capacity increase.
+One additional borrowed field is within the existing64-alias fixed receiver entry
+control; original independent body/root grants remain unchanged. This does not
+close preexisting constructor/bootstrap metadata qualification or literal heap.
+
+Automatic can use the identity's original private descriptor to independently
+prepareCapture('child') when its genuine family/source guard permits. P visible
+publication does NOT wait on Automatic wrapper admission. An already acquired
+child independently keeps its source after the App/root entry clears; Main must
+not substitute the App's release authority for the Automatic child's own ACK.
+
+Actual source test: after completePublication the port returns EXACT root and
+public root.value remains null; clones reject. Real child acquisition precedes B;
+oldA lookup cannot return either root after B publication. Receiver close clears
+unused B body; A child/raw reference survives actor/store/governor retirement
+until explicit raw-clear+childrelease, then exact governorzero. Original receiver
+queue/future-intent/Canvas and actual strict-preview cases retained.
+Two-file cohort12PASS696.965ms, zero fail/skip/cancel/todo. No new missing-API test
+is claimed as an old product bug; this is an absent integration contract added
+with real lifetime/identity proof. No Main/Scene activation, native or timing claim.
+
+Main next supplies this opaque receipt port plus existing actual typed display
+cache/readWorkspace/scope/family. Full Automatic input still separately requires
+actual range/settings/models/variants/halo/JASPAR and original Worker/cache
+lifetime; BASEONLY does not certify raw sourceData or the remaining union legs.

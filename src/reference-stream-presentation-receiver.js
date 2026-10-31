@@ -31,8 +31,8 @@ function createReceiver(control){
    const descriptor=readReferenceStreamPresentationRoot(root);
    if(closed||!state.control?.isCurrent()||!descriptor?.readPreparedRoot()||!descriptor.matchesControl(state.control))throw retired();
    let app=descriptor.capture('app',Symbol('reference App'));if(!app)throw retired();
-   const token=Object.freeze({}),entry={app,descriptor,frame:null,exposed:false,canvas:new Map()};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
-   entry.releaseApp=()=>{if(!entry.app)return;const held=entry.app;entry.app=null;appPorts.delete(entry);held.release();drop();};
+   const token=Object.freeze({}),entry={app,root,descriptor,frame:null,exposed:false,canvas:new Map()};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
+   entry.releaseApp=()=>{if(!entry.app)return;const held=entry.app;entry.root=null;entry.app=null;appPorts.delete(entry);held.release();drop();};
    const cell=queue.enqueue(token,()=>{if(!entry.exposed)entry.releaseApp();if(!entry.frame)entry.descriptor.acknowledgeUnused('scene');});
    cellEntries.set(cell,entry);
    publications.set(cell,{receiver,descriptor,isCurrent:()=>!closed&&queue.isLatest(cell)&&entry.app?.isCurrent()===true,abandon(){if(entry.exposed||entry.frame)return false;return queue.discard(cell);}});
@@ -41,6 +41,9 @@ function createReceiver(control){
   const receiver=Object.freeze({queue,
    acceptsRoot:root=>!closed&&state.control?.isCurrent()===true&&readReferenceStreamPresentationRoot(root)?.matchesControl(state.control)===true,
    readApp(cell){const entry=entries.get(queue.read(cell));if(!entry?.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
+   // A constructor-minted identity, never a region DTO/READ certificate. Its
+   // backing is already captured above; clear this alias BEFORE the App ACK.
+   readRoot(cell){const entry=cellEntries.get(cell);return !closed&&queue.isLatest(cell)&&entry?.app?.isCurrent()?entry.root:null;},
    prepareChild(cell,owner,{signal}={}){const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')return Promise.reject(retired());return entry.descriptor.prepareCapture('child',owner,{signal});},
    preparePreview(cell,owner,{signal}={}){const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')return Promise.reject(retired());return entry.descriptor.prepareCapture('preview',owner,{signal});},
    retirementSignal(cell){return cellEntries.get(cell)?.descriptor.retirementSignal??null;},
