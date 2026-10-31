@@ -200,7 +200,7 @@ export function createGovernedReferenceStore(options,createCore){
    if(!presentationSupported)throw Object.assign(Error('Reference presentation bookkeeping is outside the declared store envelope.'),{name:'ResourceLimitError'});
    // Original limit200: excerpt/complement/DOM strings and the two label
    // copies fit this named fixed copy allowance plus both actual source names.
-   const renderActor=options.actorId,metadataSession=options.sessionToken;
+   const renderActor=options.actorId,renderGenome=consumer.query.source.assembly,renderChrom=consumer.query.chrom,metadataSession=options.sessionToken;
    const previewUnits=preview?2*(consumer.query.source.assembly.length+consumer.query.chrom.length)+2048:0;
    const plannedPriority=presentationPriority(consumer,child),reference=new WeakRef(consumer);consumer=null;
    if(!live()||!envelopePin||signal?.aborted)throw abort();
@@ -212,9 +212,9 @@ export function createGovernedReferenceStore(options,createCore){
     pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});let held=true,output;
     if(!stream)output=Object.freeze({release(){if(!held)return;held=false;const own=pin;pin=null;own.release();dropPool();}});
     else{
-     let bodyHeld=true,producer=null;const producerGrants=new WeakSet();
+     let bodyHeld=true,auxiliary=null,producer=null;const producerGrants=new WeakSet();
      const bodyCurrent=()=>held&&bodyHeld&&live()&&!!reference.deref()&&consumerCurrent(reference.deref());
-     const releaseBody=()=>{if(!bodyHeld)return;bodyHeld=false;if(producer?.pending)producer.ticket?.release();dropPool();};
+     const releaseBody=()=>{if(!bodyHeld)return;bodyHeld=false;if(auxiliary?.pending)auxiliary.ticket?.release();if(producer?.pending)producer.ticket?.release();dropPool();};
      async function prepareProducerControl({signal}={}){
       if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Reference producer cancellation required.');
       if(!bodyCurrent()||signal?.aborted)throw abort();
@@ -230,7 +230,25 @@ export function createGovernedReferenceStore(options,createCore){
        if(!transferred){producerPin?.release();if(producer===entry)producer=null;}
       }
      }
-     output=Object.freeze({releaseBody,prepareProducerControl,ownsProducerControl:value=>producerGrants.has(value)&&value.isCurrent(),release(){if(!held)return;held=false;const own=pin;pin=null;own.release();releaseBody();}});
+     async function prepareRenderControl({signal,actorId,genome,chrom}={}){
+      if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Reference render cancellation required.');
+      if(!bodyCurrent()||signal?.aborted||actorId!==renderActor||genome!==renderGenome||chrom!==renderChrom)throw abort();
+      if(auxiliary)throw Object.assign(Error('Reference render control already has an owner.'),{name:'ResourceLimitError'});
+      // This fixed single pending slot is created under the already admitted
+      // stream wrapper. No caller count/priority or unbounded waiter collection.
+      const entry={ticket:null,pending:true};auxiliary=entry;let controlPin,transferred=false;
+      const stop=()=>entry.ticket?.release();signal?.addEventListener('abort',stop,{once:true});snapshotWaiters.add(stop);
+      try{
+       const cost=estimateEvidenceEnvelope({intentUnits:2*(actorId.length+genome.length+chrom.length),aliasCount:32});actorId=null;genome=null;chrom=null;
+       entry.ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(!bodyCurrent()||signal?.aborted)stop();await entry.ticket.ready;if(!bodyCurrent()||signal?.aborted)throw abort();
+       controlPin=entry.ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});entry.pending=false;let own=controlPin;controlPin=null;
+       const control=Object.freeze({release(){if(!own)return;const pin=own;own=null;pin.release();if(auxiliary===entry)auxiliary=null;}});transferred=true;return control;
+      }finally{
+       signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);const ticket=entry.ticket;entry.ticket=null;if(ticket){const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
+       if(!transferred){controlPin?.release();if(auxiliary===entry)auxiliary=null;}
+      }
+     }
+     output=Object.freeze({releaseBody,prepareRenderControl,prepareProducerControl,ownsProducerControl:value=>producerGrants.has(value)&&value.isCurrent(),release(){if(!held)return;held=false;const own=pin;pin=null;own.release();releaseBody();}});
     }
     accepted=true;return output;
    }finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const state=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(state))ticket.finish();}if(!accepted){pin?.release();dropPool();}}

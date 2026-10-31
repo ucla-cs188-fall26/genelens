@@ -38,7 +38,7 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
    const slot=record.slots[kind];if(!current()||!slot?.live||typeof owner!=='symbol')return null;
    if(slot.owner)return slot.owner===owner?slot.lease:null;
    slot.owner=owner;
-   slot.lease=Object.freeze({retirementSignal:retirement.signal,get value(){return slot.live&&current()?record.body:null;},isCurrent:()=>slot.live&&current(),release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;drop();}});
+   slot.lease=Object.freeze({retirementSignal:retirement.signal,...(kind==='scene'?{prepareRenderControl:options=>record.backing?.prepareRenderControl(options)??Promise.reject(retired())}:{}),get value(){return slot.live&&current()?record.body:null;},isCurrent:()=>slot.live&&current(),release(){if(!slot.live)return;slot.live=false;slot.lease=null;slot.owner=null;drop();}});
    return slot.lease;
   };
   const acknowledgeUnused=kind=>{const slot=record.slots[kind];if(!slot?.live||slot.owner)return false;slot.live=false;drop();return true;};
@@ -56,7 +56,7 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
     try{
      borrowed=await pending;if(signal?.aborted||!current())throw retired();
      let held=borrowed;borrowed=null;
-     const output=Object.freeze({retirementSignal:retirement.signal,get value(){return held&&current()?record.body:null;},isCurrent:()=>!!held&&current(),release(){if(!held)return;const own=held;held=null;if(replacements.get(owner)===entry)replacements.delete(owner);own.release();drop();}});
+     const output=Object.freeze({retirementSignal:retirement.signal,...(kind==='scene'?{prepareRenderControl:options=>held?.prepareRenderControl(options)??Promise.reject(retired())}:{}),get value(){return held&&current()?record.body:null;},isCurrent:()=>!!held&&current(),release(){if(!held)return;const own=held;held=null;if(replacements.get(owner)===entry)replacements.delete(owner);own.release();drop();}});
      accepted=true;return output;
     }finally{borrowed?.release();if(!accepted){if(replacements.get(owner)===entry)replacements.delete(owner);drop();}}
    })();return entry.promise;

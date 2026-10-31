@@ -1,3 +1,6 @@
+import {useReferenceMolecularControl} from '../src/use-reference-molecular-control.js';
+import {prepareReferenceMolecularControl} from '../src/reference-molecular-control.js';
+import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
 import {prepareReferenceStreamRootReceiver} from '../src/reference-stream-presentation-receiver.js';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -29,7 +32,7 @@ async function fixture(run,options={}){
  props.resources=options.pending?options.pendingValue:makeResources(props.actorId,sessionToken);
  if(options.block&&props.resources)blocker=props.resources.ledger.request({key:'owned-reader-blocker',subscriber:{},priority:'foreground',reservation:{...zero,readers:3}});
  const flush=async()=>{await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});};
- function Harness(){(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport)(props);return null;}
+ function Harness(){(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport )(props);return options.child?React.createElement(options.child):null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
  const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return {pending:job};};
  const regionRequests=()=>requests.filter(request=>request.url.pathname==='/api/region');
@@ -139,4 +142,56 @@ test('late old-body cleanup cannot release the newer original viewport publicati
   assert.equal(newLoan.value.sequence,'N'.repeat(100000));assert.equal(receipts.length,2);assert.deepEqual(f.errors,[]);
   newLoan.release();newLoan=null;
  },{presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){oldLoan?.release();newLoan?.release();receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+
+test('actual Canvas molecular control preserves original scalar lookup and independently clears old incarnation',async()=>{
+ let receiver,firstControl,secondControl;const receipts=[];
+ await fixture(async f=>{
+  await f.fire();await f.flush();const cell=receipts[0];receiver.commit(cell);receiver.readMetadata(cell);
+  const first=await receiver.prepareFrame(cell,Symbol('first molecular Canvas'));
+  firstControl=await prepareReferenceMolecularControl(first,cell,{actorId:'actor-A'});
+  const point=firstControl.readBase(1234);assert.equal(point.base,'N');assert.equal(point.isCurrent(),true);
+  const second=await receiver.prepareFrame(cell,Symbol('second molecular Canvas'));
+  secondControl=await prepareReferenceMolecularControl(second,cell,{actorId:'actor-A'});
+  let raw=second.value;let original=createSequenceBaseLookup({genome:'hg38',chrom:'chr1',sequence:'',start:0,browsingReference:true},raw,{actorId:'actor-A'});
+  for(const coordinate of [NaN,-1,0,1.8,99999,100000]){
+   const expected=original(coordinate),actual=secondControl.readBase(coordinate);
+   if(expected.isCurrent){assert.equal(actual.isCurrent(),expected.isCurrent());delete expected.isCurrent;delete actual.isCurrent;}
+   assert.deepEqual(actual,expected);
+  }
+  raw=null;original=null;firstControl.release();firstControl=null;assert.equal(point.isCurrent(),false);
+  assert.equal(secondControl.readBase(1234).base,'N');
+  await f.render({actorId:'actor-B',sessionToken:{},resources:null});await f.flush();
+  assert.equal(secondControl.isCurrent(),false);assert.equal(secondControl.readBase(1234),null);
+ },{presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){firstControl?.release();secondControl?.release();receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+
+test('actual molecular child unmount and fresh incarnation use separate admitted controls',async()=>{
+ let receiver,record,mounted=true;const receipts=[];
+ function Child(){if(!mounted)return null;return React.createElement(Surface);}
+ function Surface(){record=useReferenceMolecularControl({receiver,cell:receipts.at(-1),actorId:'actor-A',enabled:!!receiver});return null;}
+ await fixture(async f=>{
+  await f.fire();await f.flush();await f.render({});await f.flush();
+  const old=record.control,point=old.readBase(33);assert.equal(point.base,'N');
+  mounted=false;await f.render({});await f.flush();assert.equal(point.isCurrent(),false);
+  mounted=true;await f.render({});await f.flush();await f.render({});await f.flush();
+  assert.ok(record.control);assert.notEqual(record.control,old);assert.equal(record.control.readBase(33).base,'N');
+  assert.equal(old.readBase(33),null);assert.deepEqual(f.errors,[]);
+ },{child:Child,presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+
+test('original guide helper keeps its physical loan through reentrant control retirement',async()=>{
+ let receiver,control;const receipts=[];
+ await fixture(async f=>{
+  await f.fire();await f.flush();const cell=receipts[0];receiver.commit(cell);receiver.readMetadata(cell);
+  const loan=await receiver.prepareFrame(cell,Symbol('guide Canvas'));control=await prepareReferenceMolecularControl(loan,cell,{actorId:'actor-A'});
+  const before={...f.governor.diagnostics().used};let checked=false;
+  const guide={get sequence(){control.release();assert.deepEqual(f.governor.diagnostics().used,before,'helper local source stays paid until its return');checked=true;return 'NNNN';}};
+  const result=control.matchGuide(guide,{site:{start:0,end:4},guide:{start:0,end:4},strand:'+',pam:null});
+  assert.equal(result.status,'guide-only');assert.equal(checked,true);assert.equal(control.isCurrent(),false);
+  assert.ok(f.governor.diagnostics().used.retainedBytes<before.retainedBytes);assert.equal(control.matchGuide(guide,{}),null);
+ },{presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){control?.release();receiver?.close();receiver?.acknowledgeAppUnmount();}});
 });
