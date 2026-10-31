@@ -1,0 +1,72 @@
+V5.164 - Accepted recorded selection preview safety and truthful mode units
+2026-10-30. Additive original Design result-inspection correction.
+
+Preserve original26 feature families,18 Design modes, AC02-25 and applicable
+scientific/source/role/resource/loading/performance/device/AT/human requirements.
+Classic Studio/Immersive composition remains the user's visual override of the
+old minimal AC01 budget. No model or solver semantics, coordinate conventions,
+source permission, mutation authority, raw result or export schema is changed.
+
+Actual failure and finite boundary
+Original validateProjectBundle accepts retained result.selected strings, objects
+and arrays containing null. Original Saved inspection reached unguarded .map or
+null row.id access in the FULL OptimizationPanel. Actual importer-to-Saved mounted
+counterexample5cases2PASS3FAIL997.9453ms; valid empty/original row controls passed.
+Corrected same5PASS857.8949ms; original adjacent eight files47PASS1216.8612ms.
+
+Further accepted rendered-field cases on that first guard exposed missing boundary
+checks and lost literal zeros:16cases7PASS9FAIL1186.3872ms, then16PASS1055.6137ms
+and adjacent58PASS1397.2346ms. The parent capture harness does not physically
+render an object ID as a React child; that additional invalid-ID proof was an
+unavailable-oracle failure, NOT a falsely claimed native React crash.
+
+Semantic review found that generic pool/position precedence could label borrowed
+metadata as sequencing depth, and earlier zero-pool cases under sequencing would
+certify wrong units. Actual mode-aware counterexample20cases16PASS4FAIL1335.7446ms
+preceded the final correction. Final adjacent eight-file cohort62PASS1543.2926ms.
+Keep those stages separate; earlier passing controls do not certify final units.
+
+Final bounded behavior
+Keep original string candidate rows and supported object rows. Display IDs only
+as original strings/finite numbers. An unsupported selected container or rendered
+row field produces 'Recorded selection preview unavailable. Inspect the full
+result or export the original record.' Do not invent empty solutions or silently
+drop malformed rows. Exact valid empty-feasible solution wording remains.
+Sequencing's second column renders ONLY supplied finite depth, with0 as0x (native
+multiplication glyph) and missing/null as an em dash; pool/position remain untouched
+unknown metadata. Other modes render their original position/pool, never a depth
+under that header. Guard only fields that their current formatter actually uses;
+ignore borrowed unknown other-mode keys. Original guide declared-position helper
+keeps its own convention/availability explanation. No coordinate/index conversion.
+Legacy declared Pool0 is rendered literally under actual Primer Position/pool;
+it is NOT certified as a valid canonical PCR pool. Original solver pools stay1based.
+Full result/disclosure reference, original input, manifest identity, exact export
+and current private partial draft/Return are retained. Unknown graphs are not
+normalized, coerced, merged, discarded or promoted to scientific source authority.
+
+Actual native A - independently reviewed
+Evidence: audits/v5-recorded-selection-native-20261030-a/report.json/test-results.
+Independently parsed2PASS34677.642ms,0skip/unexpected/flaky; personally opened ALL
+eight object-ID/zero-depth/borrowed-sequencing/primer-depth-only PNGs. Both layouts
+exercise20 stored records each through actual project archive verification,
+actual /api/workspaces/import and original Saved inspection. All original Full
+result JSON, exact result/input/manifest-id export, partial draft Return, readonly,
+same connected Canvas, unchanged scientific state/events/revision and zero
+computation requests/ledger gates pass. No solver was executed for these explicitly
+SIMULATED stored records; this is not numerical/biological validation.
+The images show literal0x, depth12.5x despite borrowed metadata, primer depth-only
+em dash and readable original unknown JSON. The actual mode headers are asserted.
+
+Separate newly observed layout issue, not hidden by selection success
+The same real screenshots show sticky Close tool panel covering the first selected
+table header while its right-hand units remain visible. This is separate from
+selection parsing/unit correctness. Geometry author45769d88 measures real header
+TextRanges after original FullResult opens, positive visibility inside all clips,
+and intersection with actual Close. Native RED and any drawer correction remain
+PENDING for the separate V5.165 lane. Do not call all result controls unobscured
+from the two passing selection tests. Preserve original scroll/focus ownership.
+
+No all18-family, all-role, all-output-shape, native AT or physical funding closure.
+This finite selection-preview guard does not validate arbitrary nested output
+schemas or activate the larger held source/controller work. Full acceptance remains
+separate; historical failed suites/counterexamples retain their original status.
