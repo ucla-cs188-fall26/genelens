@@ -68,3 +68,32 @@ The authoritative bounded diagnostic is problems/v5/archive-workflow-g-reload-cr
 This supersedes treating G's download wait as an established export implementation failure. The command helper must first find rendered Search genome; an export-helper start does not mean the export command dispatched. G proves an actual reload crash after the large native read, not its looping component or an export cause. Earlier B/C durable-save-versus-activation failures remain separately retained. Corrected source accounting and unit proofs do not close this browser crash.
 
 Original acceptance order remains: import completes with exact full source and no duplicate import; reload settles a usable current workspace with exact original data; then the actual export command dispatches, physical download completes and exact re-exported structures/variants/unknown fields are verified. No new gate, field omission, cap/deadline increase, blind retry or success notice is introduced. Root/archive reviewer owns component-cause diagnostics. Large archive roundtrip remains OPEN; normal navigation performance and external original acceptance remain independently OPEN.
+
+2026-10-31 matching full physical workflow K
+The original bounded large-archive journey now PASSES in both classic layouts:
+audits/v5-production-large-archive-roundtrip-20261031-k/report.json, two passed,
+324600.911 ms total, zero skipped/unexpected/flaky, source783/buildAA. Four actual
+handoff receipts (initial import and physical reimport in each layout) show original
+201/version1/request nonce and actor, changed performance.timeOrigin, old runtime
+marker absent, navigationType reload and pageshow persisted false. These records
+are navigation proof, not workspace READ certificates; the original fresh native
+source and complete subsequent assertions remain authoritative.
+
+Both original 180000 ms cases reach all-original-oracles-passed: two SIMULATED
+3000-residue structure observations and original coordinate maps; real physical
+archive download >5 MB and <=32 MB; exact physical downloaded bytes reimported;
+second reload and physical re-export; exact structure evidence/correspondence
+supplements and original working DNA; one compact hg19 VCF dataset with all23770
+original public calls, exact source text and independent expanded dosage equality;
+no optimizer POST and no browser errors. No success PNGs are emitted by these
+original cases, so no screenshot or all-panel visual certification is inferred.
+
+The bounded phase observer dropped TWO records in each layout; its page-error
+arrays and errorDropped are empty/zero, and pending resource/header observations
+are zero. Do not describe every phase prefix as complete or infer a timing speedup.
+G's actual React185 reload failure and J's post-navigation Response.json author
+failure remain historical. This passes the finite original physical roundtrip;
+unsafe memory-only draft handoff remains separately PENDING under V5.202, manual
+large-to-large Open workspace remains separately under investigation, and normal
+navigation performance/external original acceptance remain OPEN. No all-import,
+all-network, live-AF3, biological validation or full-V5 completion follows.
