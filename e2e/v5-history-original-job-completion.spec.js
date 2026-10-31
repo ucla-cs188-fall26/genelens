@@ -40,6 +40,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: workspace historical
   const originalCanvas=await canvas.elementHandle();await invokeWorkspaceCommand(page,'Motif detection');const panel=page.locator('.tool-drawer');await expect(panel).toBeVisible();
   await panel.getByRole('button',{name:'Use open sequence',exact:true}).click();const editor=panel.locator('#solver-input');await expect.poll(async()=>JSON.parse(await editor.inputValue()).sequence).toBe(head.sequence);
   await panel.getByRole('textbox',{name:'IUPAC motif pattern',exact:true}).fill('CC');await panel.getByRole('button',{name:'Update iupac motif pattern',exact:true}).click();await expect.poll(async()=>JSON.parse(await editor.inputValue()).pattern).toBe('CC');
+  await expectWorkspaceSaved(page,layout);
   const beforeRun=await read(),run=panel.getByRole('button',{name:'Run optimization',exact:true});await expect(run).toBeEnabled();
   const responsePending=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname==='/api/optimize/motif');responsePending.catch(()=>{});await run.click();await expect.poll(()=>captured!==null).toBe(true);await expect(panel.locator('button.run-solver')).toBeDisabled();
   expect(captured.computation.trigger).toBe('user');expect(captured.computation.workspaceId).toBe(work.id);expect(captured.computation.requestId).toEqual(expect.any(String));
@@ -48,19 +49,27 @@ for(const layout of ['studio','immersive'])test(`${layout}: workspace historical
   await invokeWorkspaceCommand(page,'History & replay');const history=page.locator('.history-panel');await expect(history).toBeVisible();await history.getByRole('slider',{name:'History revision',exact:true}).press('Home');
   const playback=page.getByRole('region',{name:'Historical playback',exact:true}),revision=playback.getByRole('slider',{name:'History revision',exact:true});await expect(playback).toBeVisible();
   for(let index=0;index<targetRevision;index++){await revision.press('ArrowRight');await expect(revision).toHaveValue(String(index+1));}
-  await expect(history).toBeVisible();await expect(revision).toHaveValue(String(targetRevision));
+  await expect(revision).toHaveValue(String(targetRevision));
+  // A historical snapshot may hide its recorded panel. This original command
+  // reopens History locally without returning to live or posting a VIEW.
+  await invokeWorkspaceCommand(page,'History & replay');await expect(history).toBeVisible();await expect(revision).toHaveValue(String(targetRevision));
   await history.getByRole('button',{name:'Inspect recorded DNA edit '+edit.id,exact:true}).click();const inspection=history.getByRole('region',{name:'Recorded DNA edit comparison',exact:true});await expect(inspection).toBeVisible();
   await expect(inspection).toContainText('Recorded event '+edit.id);await expect(inspection.locator('pre').nth(0)).toContainText('[CCCC]');await expect(inspection.locator('pre').nth(1)).toContainText('[AAAA]');
-  const inspectedText=await inspection.innerText(),inspectionNode=await inspection.elementHandle(),pose=await inspectSequencePoint(canvas,[0,0,0]);expect(pose).toBeTruthy();historyEnteredAt=Date.now();
+  const inspectedText=await inspection.innerText(),pose=await inspectSequencePoint(canvas,[0,0,0]);expect(pose).toBeTruthy();historyEnteredAt=Date.now();
   expect(forwardedAt).toBeNull();expect((await read()).state.sequence).toBe(head.sequence);expect(analysisPosts).toEqual([]);await expect(page.getByRole('dialog',{name:'Original run snapshot',exact:true})).toHaveCount(0);
+  const jobId=captured.computation.requestId,analysisAck=page.waitForResponse(response=>{const request=response.request();return request.method()==='POST'&&new URL(request.url()).pathname===`/api/workspaces/${work.id}/events`&&request.postDataJSON()?.type==='analysis'&&request.postDataJSON()?.payload?.manifest?.id===jobId;});analysisAck.catch(()=>{});
   release();const response=await responsePending;expect(response.ok(),await response.text()).toBeTruthy();await response.finished();const result=await response.json();expect(result.hits.length).toBeGreaterThan(0);
-  const jobId=captured.computation.requestId;await expect.poll(async()=>{const ledger=await json(await page.request.get(`/api/workspaces/${work.id}/computation-policies`));return ledger.runs.find(row=>row.id===jobId)?.status;}).toBe('completed');
+  await expect.poll(async()=>{const ledger=await json(await page.request.get(`/api/workspaces/${work.id}/computation-policies`));return ledger.runs.find(row=>row.id===jobId)?.status;}).toBe('completed');
   completed=await json(await page.request.get(`/api/workspaces/${work.id}/computation-runs/${jobId}`));expect(completed.id).toBe(jobId);expect(completed.workspaceId).toBe(work.id);expect(completed.userId).toBe(user.id);expect(completed.action).toBe('optimization');expect(completed.provider).toBe('local-optimizer');expect(completed.trigger).toBe('user');expect(completed.policyId).toBeNull();
   const {computation,...input}=captured;expect(completed.input).toEqual({kind:'motif',input});expect(completed.output).toEqual(result);expect(completed.invocation.context.sequence).toBe(head.sequence);expect(completed.invocation.verification).toBe('authoritative-workspace-history');
+  const recordedAck=await analysisAck;expect(recordedAck.ok(),await recordedAck.text()).toBeTruthy();await recordedAck.finished();
   await expect.poll(async()=>(await read()).events.filter(event=>event.type==='analysis'&&event.payload.manifest.id===jobId).length).toBe(1);final=await read();
   const recorded=final.events.find(event=>event.type==='analysis'&&event.payload.manifest.id===jobId);expect(recorded.userId).toBe(user.id);expect(recorded.payload.input).toEqual(input);expect(recorded.payload.result).toEqual(result);expect(recorded.payload.manifest.workspaceId).toBe(work.id);expect(analysisPosts).toHaveLength(1);
   for(const field of ['sequence','reference','sequenceRevision','annotations','tracks'])expect(final.state[field]).toEqual(head[field]);expect(replay(final.initial,final.events,targetRevision)).toEqual(target);
-  expect(forwardedAt).toBeGreaterThanOrEqual(historyEnteredAt);await expect(playback).toBeVisible();await expect(revision).toHaveValue(String(targetRevision));await expect(history).toBeVisible();await expect(inspection).toBeVisible();expect(await inspection.innerText()).toBe(inspectedText);expect(await inspection.evaluate((node,old)=>node===old,inspectionNode)).toBe(true);
+  // Require actual Main acknowledgement commit, not merely a server GET that
+  // could precede later client presentation changes.
+  await expect(revision).toHaveAttribute('max',String(final.revision));await expect(history.getByRole('slider',{name:'History revision',exact:true})).toHaveAttribute('max',String(final.revision));
+  expect(forwardedAt).toBeGreaterThanOrEqual(historyEnteredAt);await expect(playback).toBeVisible();await expect(revision).toHaveValue(String(targetRevision));await expect(history).toBeVisible();await expect(inspection).toBeVisible();expect(await inspection.innerText()).toBe(inspectedText);
   expect(await canvas.evaluate((node,old)=>node===old&&node.isConnected,originalCanvas)).toBe(true);const after=await inspectSequencePoint(canvas,[0,0,0]);for(const key of ['position','quaternion','target'])expect(after[key]).toEqual(pose[key]);await expect(page.getByRole('dialog',{name:'Original run snapshot',exact:true})).toHaveCount(0);
   expect(scientific).toEqual(['/api/optimize/motif']);expect(errors).toEqual([]);expect(overflow).toBe(false);
   await testInfo.attach('historical-workspace-after-original-job',{body:await page.screenshot({path:testInfo.outputPath('historical-workspace-after-original-job.png')}),contentType:'image/png'});
