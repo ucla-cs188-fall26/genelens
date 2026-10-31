@@ -6,7 +6,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
-import {createRoot} from '@react-three/fiber';
+import {createRoot,reconciler,_roots,context} from '@react-three/fiber';
 import {useReferenceViewport} from '../src/use-reference-viewport.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
@@ -25,15 +25,15 @@ const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,k
 const policy=Object.freeze({capacity:Object.freeze({readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi}),foregroundReserve:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi}),nativeReservation:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:2*Mi,rowSlots:8192,keySlots:4*Mi}),storeReservation:Object.freeze({...zero,retainedBytes:32*Mi,rowSlots:8192}),priorityByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'}),serverClassByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'})});
 async function fixture(run,options={}){
  const original={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,hadAct:Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT'),act:globalThis.IS_REACT_ACT_ENVIRONMENT};
- const governor=createEvidenceResourceGovernor({capacity:options.capacity??policy.capacity,foregroundReserve:options.foregroundReserve??policy.foregroundReserve}),ledgers=[],timers=new Map(),requests=[],streams=[],errors=[],loading=[],pending=[];let serial=0,root,props,blocker;
+ const governor=createEvidenceResourceGovernor({capacity:options.capacity??policy.capacity,foregroundReserve:options.foregroundReserve??policy.foregroundReserve}),ledgers=[],timers=new Map(),requests=[],streams=[],errors=[],loading=[],pending=[];let serial=0,root,props,blocker,strictChild,childStore;
  const makeResources=(actorId,sessionToken)=>{const ledger=createGovernedEvidenceResourceLedger({governor,actorId,sessionToken,isCurrent:()=>props?.actorId===actorId&&props?.sessionToken===sessionToken,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve});ledgers.push(ledger);return Object.freeze({...policy,ledger});};
  const sessionToken={};props={actorId:'actor-A',sessionToken,isCurrent:()=>true,work:{id:'work'},state:{genome:'hg38',chrom:'chr1',start:200000,end:200004,sequence:'ACGT',browsingReference:true},view:{center:50000,span:100000},sceneLevel:'sequence',chromosomes:[{name:'chr1',size:1000000}],historyIndex:null,tileCache:{current:new Map()},evidenceContextOwner:'source-intent',setChromosomeAssembly(){},setChromosomes(){},setMetadataStatus(){},setStream:value=>streams.push(value),setLoadingTiles:value=>loading.push(value),fail:value=>errors.push(value)};
  Object.assign(props,options.presentation??{});
  props.resources=options.pending?options.pendingValue:makeResources(props.actorId,sessionToken);
  if(options.block&&props.resources)blocker=props.resources.ledger.request({key:'owned-reader-blocker',subscriber:{},priority:'foreground',reservation:{...zero,readers:3}});
  const flush=async()=>{await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});};
- function Harness(){(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport )(props);return options.child?React.createElement(options.child):null;}
- const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
+ function Harness(){(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport )(props);return options.child&&!options.strictChild?React.createElement(options.child):null;}
+ const render=async patch=>{props={...props,...patch};await act(async()=>{root.render(React.createElement(Harness));if(strictChild)reconciler.updateContainer(React.createElement(context.Provider,{value:childStore},React.createElement(options.child)),strictChild,null,()=>{});});};
  const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return {pending:job};};
  const regionRequests=()=>requests.filter(request=>request.url.pathname==='/api/region');
  try{
@@ -44,10 +44,10 @@ async function fixture(run,options={}){
    if(!options.held)return new Response(JSON.stringify(value()),{headers:{'content-type':'application/json'}});
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});request.body=body;request.respond=()=>{request.controller.enqueue(new TextEncoder().encode(JSON.stringify(value())));request.controller.close();request.closed=true;};return new Response(body,{headers:{'content-type':'application/json'}});
   };
-  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});if(options.strictChild){childStore=_roots.get(canvas).store;const report=error=>{throw error;};strictChild=reconciler.createContainer(childStore,1,null,true,null,'',report,report,report,null);}await render({});
   await run({get store(){return observedStores.at(-1);},get props(){return props;},get latest(){return streams.filter(Boolean).at(-1);},governor,requests:regionRequests,streams,errors,loading,timers,makeResources,render,flush,fire,blocker});
  }finally{
-  try{if(root)await act(async()=>root.unmount());await options.cleanup?.();for(const request of regionRequests()){request.finishCancel?.();if(request.body&&!request.closed&&!request.cancelled){request.controller.close();request.closed=true;}}await act(async()=>{blocker?.release();blocker?.finish();await Promise.allSettled(pending);for(let i=0;i<100;i++)await Promise.resolve();});for(const ledger of ledgers)ledger.dispose();assert.deepEqual(governor.diagnostics().used,zero);governor.dispose();assert.equal(timers.size,0);}
+  try{if(strictChild)await act(async()=>reconciler.updateContainer(null,strictChild,null,()=>{}));if(root)await act(async()=>root.unmount());await options.cleanup?.();for(const request of regionRequests()){request.finishCancel?.();if(request.body&&!request.closed&&!request.cancelled){request.controller.close();request.closed=true;}}await act(async()=>{blocker?.release();blocker?.finish();await Promise.allSettled(pending);for(let i=0;i<100;i++)await Promise.resolve();});for(const ledger of ledgers)ledger.dispose();assert.deepEqual(governor.diagnostics().used,zero);governor.dispose();assert.equal(timers.size,0);}
   finally{globalThis.fetch=original.fetch;globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;if(original.hadAct)globalThis.IS_REACT_ACT_ENVIRONMENT=original.act;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
  }
 }
@@ -194,4 +194,19 @@ test('original guide helper keeps its physical loan through reentrant control re
   assert.equal(result.status,'guide-only');assert.equal(checked,true);assert.equal(control.isCurrent(),false);
   assert.ok(f.governor.diagnostics().used.retainedBytes<before.retainedBytes);assert.equal(control.matchGuide(guide,{}),null);
  },{presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){control?.release();receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+
+test('actual strict molecular setup replay acquires a fresh port while aborted old preparation settles',async()=>{
+ let receiver,record;const receipts=[];let setups=0,cleanups=0;
+ function Child(){return receiver?React.createElement(Surface):null;}
+ function Surface(){record=useReferenceMolecularControl({receiver,cell:receipts.at(-1),actorId:'actor-A',enabled:true});React.useLayoutEffect(()=>{setups++;return()=>cleanups++;},[]);return null;}
+ await fixture(async f=>{
+  await f.fire();await f.flush();await f.render({});await f.flush();
+  assert.ok(setups>=2&&cleanups>=1,'actual strict-root layout replay happened with the P consumer enabled');
+  assert.ok(record?.control,'second setup must not inherit the aborted old-owner promise');
+  assert.equal(record.control.readBase(123).base,'N');assert.deepEqual(f.errors,[]);
+  const control=record.control;await f.render({view:{center:50000,span:100000}});await f.flush();
+  assert.equal(record.control,control,'neutral view keeps the accepted compatible control');
+ },{strictChild:true,child:Child,presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){receiver?.close();receiver?.acknowledgeAppUnmount();}});
 });

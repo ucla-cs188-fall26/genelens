@@ -1,13 +1,13 @@
-import {useLayoutEffect,useMemo,useState} from 'react';
+import {useLayoutEffect,useState} from 'react';
 import {prepareReferenceMolecularControl} from './reference-molecular-control.js';
 
 // One actual Canvas incarnation. React carries only an opaque control; scalar
 // points produced by it contain no coverage/lookup closure.
 export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
- const owner=useMemo(()=>Symbol('reference molecular Canvas'),[]);
  const [record,setRecord]=useState(null);
  useLayoutEffect(()=>{
   if(!enabled||!receiver||!cell)return;
+  const owner=Symbol('reference molecular setup');
   let live=true,control=null;const abort=new AbortController();
   if(!receiver.readRoot(cell)){receiver.requestBody(cell);return()=>abort.abort();}
   const pending=receiver.prepareFrame(cell,owner,{signal:abort.signal});
@@ -23,6 +23,6 @@ export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
    }catch(error){loan?.release();if(live&&error?.name!=='AbortError')setRecord({cell,receiver,actorId,error:error.message});}
   })();
   return()=>{live=false;abort.abort();control?.release();control=null;};
- },[receiver,cell,actorId,enabled,owner]);
+ },[receiver,cell,actorId,enabled]);
  return enabled&&record?.cell===cell&&record.receiver===receiver&&record.actorId===actorId?record:null;
 }
