@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {createProjectArchive} from '../shared/project-archive.js';
+import {workspaceSourceReservation} from '../shared/workspace-source-reservation.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
+import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
+const hash=text=>createHash('sha256').update(text).digest('hex');
+async function json(response){expect(response.ok(),await response.text()).toBeTruthy();return response.json();}
+async function canonical(page,id){const response=await page.request.get('/api/workspaces/'+id);expect(response.ok()).toBeTruthy();const text=await response.text();return {data:JSON.parse(text),sha256:hash(text),shape:workspaceJSONShape(text)};}
+for(const layout of ['studio','immersive'])test(`${layout}: explicit visible large workspace choice reloads only after genuine native headers and preserves both full documents`,async({page},testInfo)=>{
+ test.setTimeout(180000);
+ // Exact generated-guest/SIMULATED structure + public HG00096 fixture used by
+ // original native constructor regression; not live biological/model evidence.
+ const bytes=gunzipSync(readFileSync(new URL('../tests/fixtures/native-large-import-20261031/observed.json.gz',import.meta.url)),{maxOutputLength:16000000});expect(bytes.length).toBe(15529365);expect(hash(bytes)).toBe('0627397a7b1bd87f945390d679a7a402a7818392696a10dc16e6faa3e75286ef');
+ const bundle=await createProjectArchive(JSON.parse(bytes)),{user}=await json(await page.request.post('/api/auth/guest',{data:{}}));
+ const first=await json(await page.request.post('/api/workspaces/import',{data:bundle})),second=await json(await page.request.post('/api/workspaces/import',{data:bundle}));expect(first.id).not.toBe(second.id);expect(first.owner).toBe(user.id);expect(second.owner).toBe(user.id);
+ const beforeA=await canonical(page,first.id),beforeB=await canonical(page,second.id);expect(beforeA.data.state.name).toBe(beforeB.data.state.name);
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),aCost=workspaceSourceReservation(beforeA.shape,{construction:'native-dfs'}),bCost=workspaceSourceReservation(beforeB.shape,{construction:'native-dfs'});
+ expect(aCost.reservation.rowSlots).toBeLessThanOrEqual(policy.evidence.capacity.rowSlots);expect(bCost.reservation.rowSlots).toBeLessThanOrEqual(policy.evidence.capacity.rowSlots);expect(aCost.retained.rowSlots+bCost.reservation.rowSlots).toBeGreaterThan(policy.evidence.capacity.rowSlots);expect(aCost.retained.rowSlots+bCost.reservation.rowSlots).toBeGreaterThan(policy.aggregate.capacity.rowSlots);
+ await page.addInitScript(({actor,id,other,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');if(localStorage.getItem('biolens:resume:'+actor)===null)localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));for(const workspaceId of [id,other])localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(workspaceId),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));window.__largeChoicePageShow=null;addEventListener('pageshow',event=>{window.__largeChoicePageShow=event.persisted;});},{actor:user.id,id:first.id,other:second.id,layout});
+ const requests=[],posts=[],jobs=[],errors=[],failures=[],headers=[],headerJobs=[];let armed=false,dropped=0,oldDocument,nextDocument,label,finalA,finalB;
+ const keep=(array,value,max)=>{if(array.length<max)array.push(value);else dropped++;};
+ page.on('pageerror',error=>keep(errors,error.message,12));page.on('request',request=>{const path=new URL(request.url()).pathname;if(request.method()==='POST'){keep(posts,{path},32);if(/^\/api\/(optimize|research|train|generate)(\/|$)/.test(path))keep(jobs,path,16);}if(armed&&request.method()==='GET'&&path==='/api/workspaces/'+second.id)keep(requests,{stage:'request',at:Date.now()},16);});
+ page.on('requestfailed',request=>keep(failures,{path:new URL(request.url()).pathname,method:request.method(),error:request.failure()?.errorText},32));
+ page.on('response',response=>{if(!armed||response.request().method()!=='GET'||new URL(response.url()).pathname!=='/api/workspaces/'+second.id)return;if(headerJobs.length>=8){dropped++;return;}const job=response.headerValue(WORKSPACE_SHAPE_HEADER.toLowerCase()).then(value=>keep(headers,{at:Date.now(),status:response.status(),nativeShape:!!value},8));headerJobs.push(job);});
+ try{
+  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');await expectWorkspaceSaved(page,layout);
+  await invokeWorkspaceCommand(page,'Open workspace controls');const picker=page.getByRole('combobox',{name:'Select workspace',exact:true});await expect(picker).toBeVisible();await expect(picker).toHaveValue(first.id);
+  const choices=await picker.locator('option').evaluateAll(nodes=>nodes.map(node=>({id:node.value,label:node.textContent.trim()})));const a=choices.find(row=>row.id===first.id),b=choices.find(row=>row.id===second.id);expect(a).toBeTruthy();expect(b).toBeTruthy();expect(a.label).not.toBe(b.label);const prefix=beforeB.data.state.name+' \u00b7 ';expect(b.label.startsWith(prefix)).toBe(true);const suffix=b.label.slice(prefix.length);expect(suffix.length).toBeGreaterThanOrEqual(8);expect(second.id.startsWith(suffix)).toBe(true);label=b.label;
+  oldDocument=await page.evaluate(()=>{window.__largeChoiceOldRuntime=crypto.randomUUID();return {timeOrigin:performance.timeOrigin,nonce:window.__largeChoiceOldRuntime};});armed=true;await picker.selectOption({label});
+  await expect.poll(()=>page.evaluate(old=>Number.isFinite(performance.timeOrigin)&&performance.timeOrigin!==old&&window.__largeChoiceOldRuntime===undefined&&performance.getEntriesByType('navigation')[0]?.type==='reload'&&window.__largeChoicePageShow===false,oldDocument.timeOrigin).catch(()=>false)).toBe(true);
+  nextDocument=await page.evaluate(()=>({timeOrigin:performance.timeOrigin,oldRuntimeMarker:window.__largeChoiceOldRuntime??null,navigationType:performance.getEntriesByType('navigation')[0]?.type,persisted:window.__largeChoicePageShow}));
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('biolens:import-document-handoff'))).toBeNull();await expect(page.locator('.scene canvas').first()).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expectWorkspaceSaved(page,layout);
+  await invokeWorkspaceCommand(page,'Open workspace controls');await expect(picker).toBeVisible();await expect(picker).toHaveValue(second.id);await expect.poll(()=>page.evaluate(actor=>JSON.parse(localStorage.getItem('biolens:resume:'+actor)||'null')?.workspaceId,user.id)).toBe(second.id);
+  await Promise.all(headerJobs);expect(requests).toHaveLength(2);expect(headers).toHaveLength(2);for(const row of headers)expect(row).toMatchObject({status:200,nativeShape:true});expect(posts).toEqual([]);expect(jobs).toEqual([]);expect(errors).toEqual([]);expect(dropped).toBe(0);
+  expect(failures.filter(row=>row.error!=='net::ERR_ABORTED')).toEqual([]);finalA=await canonical(page,first.id);finalB=await canonical(page,second.id);expect(finalA.data).toEqual(beforeA.data);expect(finalB.data).toEqual(beforeB.data);
+ }finally{await testInfo.attach('large-workspace-manual-choice',{body:JSON.stringify({layout,scope:'SIMULATED/generated guest structure and public VCF; real authorized import setup, no backend/browser mocks; explicit workspace choice only',first:{id:first.id,sha256:beforeA.sha256,shape:beforeA.shape,cost:aCost},second:{id:second.id,sha256:beforeB.sha256,shape:beforeB.shape,cost:bCost},label,oldDocument,nextDocument,requests,headers,posts,jobs,errors,failures,dropped,finalA:finalA?.sha256,finalB:finalB?.sha256}),contentType:'application/json'});await testInfo.attach('large-workspace-selected',{body:await page.screenshot({}),contentType:'image/png'});}
+});
