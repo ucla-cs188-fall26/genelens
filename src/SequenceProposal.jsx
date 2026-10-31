@@ -14,7 +14,7 @@ export default function SequenceProposal({manifest,result,state,readOnly,onApply
   const difference=proposal.difference,preview=text=>text.length>4000?text.slice(0,4000)+'\n… display capped; full sequence is in the immutable proposal export.':text;
   return <section aria-label="Prepared sequence proposal" className="sequence-proposal">
     <h3>Review sequence proposal</h3><p role="status">{proposal.reason}</p><p>{proposal.validation.message}</p>
-    <p>Original: {proposal.original?.length??'unmapped'} bases · candidate: {proposal.candidate.length} bases. Completion has not changed the working DNA.</p>
+    <p>Original: {proposal.original?.length??'unmapped'} bases · candidate: {proposal.candidate.length} bases. Optimization does not apply DNA changes automatically.</p>
     {difference&&<><p>{proposalDifferenceLabel(proposal)||'Original-input target unavailable'}: remove {difference.removed.length}, insert {difference.inserted.length} bases. Coordinates describe the original input sequence. This is one exact edit envelope, not a minimal variant decomposition.</p>
       <details><summary>Difference: original and candidate segments</summary><p>Native original-input local coordinates: replacement envelope [{difference.start}, {difference.end}) (0-based, end-exclusive).</p><label>Removed / original</label><pre className="sequence-result">{preview(difference.removed)||'(none)'}</pre><label>Inserted / candidate</label><pre className="sequence-result">{preview(difference.inserted)||'(none)'}</pre></details></>}
     <button onClick={()=>{if(exportMounted.current&&(!isExportCurrent||isExportCurrent()))download(`proposal-${manifest?.id||'unmapped'}.json`,JSON.stringify({manifest,proposal},null,2));}}>Export proposal comparison</button>

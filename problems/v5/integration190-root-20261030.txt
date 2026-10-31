@@ -1,0 +1,19 @@
+Full unit integration190 — PASS, qualified source verification
+2026-10-30. Primary54fa4b65d93fefba1772577073795289ebdda762 frozen throughout;
+only same three protected tracked modifications. No source mutation/native/build
+or heavy agent tests overlapped. Light isolated authoring only.
+Original full node --test tests/*.test.js via explicit-Python launcher/fresh D,
+startup fixture observation0. No filters/retries/cap/deadline/concurrency changes.
+8316PASS,0FAIL/cancelled/skipped/todo,125195.1187ms. Exit0/passedtrue/
+environmentRestoredtrue; launcher acceptanceEligiblefalse remains qualified.
+Evidence audits/v5-hundred-ninetieth-integration-default-20261030-a/
+{test.log,result.json}; test.log SHA256
+613EFAC2A9048D02D2EB59B5548EEDBB5A822A665BED3DBD74DF88CE80A8565C.
+
+Includes opt-in Automatic source prerequisite composition, exact pure-DNA helper
+extraction and original public optimizer/invalid-step child safety assertions.
+Full187/188/default failures and189/observed failure retain their actual status.
+This pass does not prove their uncaptured causes, general startup reliability,
+physical whole-resource closure, arbitrary scientific cases or fullV5 completion.
+Later copy-only proposal wording correction and its reviewed source pin/8-case
+original mounted checks are separate; this exact full run precedes that wording.

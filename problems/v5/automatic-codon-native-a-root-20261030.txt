@@ -1,0 +1,38 @@
+Matching pure-DNA/legacy Automatic native A — qualified mixed outcome
+2026-10-30, source54fa4b65, normal production build PASS35.91s.
+Fresh D native D3D11 production server3111, actual explicit Python and original
+Playwright worker1/deadlines/retries. Campaign2PASS2FAIL32124.792ms.
+Evidence audits/v5-dna-automatic-codon-native-20261030-a/report.json/test-results.
+
+BOTH original automatic-motif-resume cases PASS, actual browser Worker/shipped
+declared recognition collection, real EcoRI prediction, pause/layer-off/resume,
+bound result/current source, visible/focused result navigation and same connected
+Canvas, original state/no scientific requests/empty ledger and error gates.
+Root viewed2 actual Auto PNGs; independent UI reviewer ALL16+2receipt sets.
+Label gap12px; three dispatches each, errors/scientific[],overflowfalse.
+Per-zoom camera stable; glyphcenter mesh overlap21->0->21 and backplate observed
+are diagnostics, NOT contrast/performance/heap certifications.
+
+BOTH new Codon cases genuinely select the declared transcript, resume local
+interpretation, Use open sequence, execute original DP with linked source and
+perform one reviewed edit. They then stop at an invalid AUTHOR assertion that
+tracks stay byte-identical. Correct source tracks gain referenceStart/End,
+mappingStatus and two original-source pieces after equal-length replacement.
+No product defect or Undo success is inferred from A; Undo was not reached.
+Root viewed1 failure PNG, UI reviewer BOTH: actual applied notice/candidate,
+disabled Apply and expected mapping; capture times differ for async gene detail.
+
+Corrected author independently expects exact raw track/feature/unknown metadata
+plus two mapping segments1000..1005 and1005..1009 with original source id,
+offsets0/5,lengths5/4,orientation+, and exact edit/Undo revision parent chain.
+No circular applyAction-only oracle or dropped metadata assertion. Native B
+remains separately required. Source runtime unchanged by this author correction.
+
+Actual A screenshots also expose confusing generic copy after explicitApply:
+'Completion has not changed the working DNA' beside the success notice.
+Bounded correction replaces ONLY that evergreen sentence with 'Optimization
+does not apply DNA changes automatically.' No fake applied flag/content-equality
+inference or handler change. Reviewed only SequenceProposal pin680ac1c...e20f3;
+all original release/source/Apply assertions remain. Eight original mounted
+proposal-release checks PASS629.6964ms, audits/v5-proposal-evergreen-policy-
+20261030-a.log. Matching rebuilt native B will verify the actual new sentence.
