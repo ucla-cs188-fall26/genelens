@@ -1,0 +1,7 @@
+Independent P scoped evidence review, 2026-10-31
+
+Parsed original report at audits/v5-menu-responsive-role-native-20261031-p/report.json and all six responsive-menu-role-receipt JSON bodies. Terminal4expected/2unexpected,0skipped/flaky,60247.175ms.
+PASSED Studio narrow dark viewer menu6952ms; Immersive narrow dark viewer menu1732ms. Both390x640,viewertrue/lightfalse/route menu. Captures initial-menu,menu-opened,narrow-viewer-menu-disabled-focused,final-rendered-state. posts/errors empty,overflowfalse,scientificJobs/providerJobs0. The author actually invokes Workspace menu via original palette command, asserts owned dialog and scoped availability/focus/targets, then all final sameCanvas/canonical checks. Only that command/condition cell receives NATIVE_PASSED_SCOPED. Not direct header-trigger or all menu-child execution proof.
+PASSED Studio/Immersive narrow light viewer palette1342/1441ms; not promoted to all palette commands.
+FAILED Studio short light owner View20914ms; Immersive21229ms.760x480,viewerfalse/lighttrue/route view. Popup scrollTop remains0; later control/finaloracles are unreached. Finally JSON arrays empty do not turn unreached assertions into pass. Root personally viewed failing screenshots and owns CSS fix. No new test deadlines, scroll caps or source features were changed by this review.
+Whole P remains FAILED. The inventory keeps the precise passed native workspace.menu cell, exact source-mounted view.search evidence, and honest separate short-view failure.
