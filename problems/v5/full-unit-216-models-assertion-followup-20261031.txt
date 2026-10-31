@@ -1,0 +1,25 @@
+Full216 preserved failure and final Models guide assertion, 2026-10-31
+
+Original unfiltered unit suite source42be2704, explicit repository Python,
+original concurrency/deadlines; only documentation commits during run.
+Evidence D:/BioLens-Verification-Archive/audits/v5-full-unit-216-20261031/
+{test.log,result.json}. Exit1;8584PASS1FAIL,0skip/cancel/todo138316.3303ms.
+This run is FAILED, not a combined success with focused tests.
+
+Only failure adaptive-tutorial.test.js67 still demanded Inverse design lab at
+every experience level; actual guide now correctly says Tools > Models. Prior
+focused review had omitted the guide's own test file. Root searched ALL primary
+test files for the old noun: remaining occurrences are intentional legacy search
+alias, negative old-route check and exact source-pin reversal documentation.
+8ae90423 changes only the obsolete positive assertion to Tools > Models, keeping
+all original no-execution/layout/CPU/CUDA/limits/model-caveat assertions.
+
+Root ALL tutorial*.test.js plus current command registry/guide-modebar/menubar/
+Canvas lifecycle cohort146PASS3035.1151ms,0fail/skip/cancel/todo. Log:
+D:/BioLens-Verification-Archive/audits/v5-tutorial-models-root-20261031-a.log.
+No production source changed by this assertion correction.
+
+Next current normal browser/archive/Models entry checks precede fresh full217;
+do not treat that planned full run as already executed. Original normal timing,
+supported large physical archive roundtrip, remaining original external device/
+moderated evaluation and full-V5 completion remain OPEN.
