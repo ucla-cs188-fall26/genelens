@@ -1,0 +1,39 @@
+V5.201 - Retain selected saved inspection across tool-family navigation
+2026-10-31. OPEN; matching corrected browser proof pending.
+
+Original interaction and actual counterexample
+The original live-viewer tool permission journey selects a saved ancestry result,
+inspects other tool families, then returns to Optimization studio. The original
+assertion requires its two ancestry rows to remain selected, alongside the exact
+private raw draft, canonical source, no mutation POST and original owner policy.
+Viewer D reaches initial result inspection, all three visible Models tasks and
+Protein task/public-lookup checks, then fails the final two-row assertion.
+This is not another hidden-control locator failure or permission bypass.
+
+Source cause and bounded correction
+ScientificToolDrawer unmounts the previous family. OptimizationPanel and
+ResearchPanel correctly release transient inspection sessions on unmount; their
+coordinator also cancels pending admission and releases its original session.
+Keeping that raw session/pin alive would violate the existing cleanup contract.
+Remember only a bounded selection hint in the original actor/workspace/panel
+field owner. A return must resolve the same unique original run identity and
+provenance in the actual current source, then freshly admit through the original
+publisher before showing its exact current result. The hint never grants READ,
+retains raw input/output/source/session, starts a computation or mutates science.
+Explicit Return to draft and same-mode private-input intent override resumption.
+Actor/workspace/history/source/provenance mismatch and duplicate run identity
+must refuse automatic resumption. Metadata-only native VIEW/root replacement
+must not by itself invalidate an otherwise identical supported run selection.
+
+Evidence and limits
+Frozen RED 75eecd61 mounts BOTH actual panel components, opens their original
+saved row, remounts with a cloned source and checks a fresh transient session.
+Original source: zero passed/two failed, 640.9628 ms, exact missing selection.
+An earlier missing-node_modules setup failure is not product RED.
+Implementation and further source guards are in progress. Viewer D remains
+failed until the unchanged complete original browser journey passes. Research
+shares the cleanup path; source coverage does not certify every research mode.
+No new all-state/platform gate, layout redesign, raw retention, reselect workaround,
+cap/deadline change or original scientific assertion removal is authorized by this
+revision. Original 83 clauses/26 families/18 Design modes and applicable AC02-25,
+normal-performance and physical/human acceptance retain independent status.
