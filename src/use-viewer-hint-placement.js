@@ -4,9 +4,9 @@
 export function useViewerHintPlacement(sceneElement){
  const owned=useRef(null);
  const detach=()=>{const record=owned.current;owned.current=null;record?.dispose();};
- const reconcile=()=>{
+ const reconcile=(refreshExisting=true)=>{
   let scene=sceneElement?.current,node=scene?.querySelector?.(':scope > #viewer-keyboard-hint'),root=scene?.closest?.('.app'),drawer=root?.querySelector?.('.tool-drawer'),dock=root?.querySelector?.('.studio-bottom-dock');
-  if(owned.current?.scene===scene&&owned.current?.node===node&&owned.current?.drawer===drawer&&owned.current?.dock===dock){owned.current?.schedule();return;}
+  if(owned.current?.scene===scene&&owned.current?.node===node&&owned.current?.drawer===drawer&&owned.current?.dock===dock){if(refreshExisting)owned.current?.schedule();return;}
   detach();if(!scene||!node)return;
   let retired=false,frame=null;const original=node.style.getPropertyValue('max-width'),priority=node.style.getPropertyPriority('max-width'),originalLeft=node.style.getPropertyValue('left'),leftPriority=node.style.getPropertyPriority('left'),originalBottom=node.style.getPropertyValue('bottom'),bottomPriority=node.style.getPropertyPriority('bottom');
   const current=()=>!retired&&owned.current?.scene===scene&&sceneElement.current===scene&&node.parentElement===scene&&scene.isConnected!==false;
@@ -62,6 +62,8 @@ export function useViewerHintPlacement(sceneElement){
  // Reconcile every actual commit: a stable ref object can acquire a new scene
  // after early loading/auth branches, or change on workspace replacement.
  useLayoutEffect(()=>{reconcile();});
- useEffect(()=>{reconcile();});
+ // Passive reconciliation can acquire late DOM, but layout already owns the
+ // stable-owner placement for this commit (including ancestor-only movement).
+ useEffect(()=>{reconcile(false);});
  useLayoutEffect(()=>()=>detach(),[sceneElement]);
 }
