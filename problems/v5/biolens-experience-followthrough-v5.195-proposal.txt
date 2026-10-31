@@ -1,0 +1,67 @@
+V5.195 - Actual default-human motif navigation and rendered readiness
+2026-10-31. Evidence-based clarification; no product or scientific change.
+
+Original user consequence
+Automatic motifs must communicate the named sequence/model scope and current
+prediction state without silently rescanning different biology or showing old
+locus results as current. Preserve classic Studio/Immersive, explicit local
+refresh controls, prediction caveats and the real results destination.
+
+Source distinction
+The earlier human consensus collection used simple TATA/E-box/CpG patterns.
+Source history c265fe60 supplied its human assembly match; 6a502e86 deliberately
+moved that default to the JASPAR collection and retained consensus as legacy.
+Current hg38 defaults to five original selected profiles with existing strict
+thresholds. Sparse output is not a reason to loosen thresholds or restore the
+legacy collection silently. Current status already distinguishes unavailable,
+pending, paused, stale, failure, no compatible collection, capped output and
+zero predictions in evaluated windows. No evaluated windows does not establish
+absence. Results bind exact source sequence/start/assembly/chromosome/owner.
+
+Actual current browser proof
+Archive: D:/BioLens-Verification-Archive/audits/
+v5-dev-human-motif-visible-20261031-j/report.json and artifacts.
+Both classic layouts PASS; campaign 145788.748 ms, zero skips/unexpected/flaky.
+Original public demonstration load verifies the bundled hg38/chr11 source;
+actual Genome and Chromosome presets and original coordinate-preview selection
+return to its DNA view. No model, threshold, fake positive hit or manual result
+was injected. This is a real development-browser journey, not a whole-product
+build/device/performance acceptance statement.
+
+Both final Worker receipts: project source hg38/chr11, start 5225367, 1800 bases;
+JASPAR 2026 profiles MA0106.3, MA0139.2, MA1929.2, MA1930.2, MA0147.4;
+2 total/listed predictions, 8900/8900 windows evaluated, 0 ambiguity skips.
+All four recorded phase statuses report 2 current model/position predictions.
+That remains a named WORKING-CONSTRUCT scan in genome/chromosome views, not a
+claim that the entire chromosome was scanned. Canonical DNA/reference/science,
+same Canvas, no remote scientific POST and empty pageerrors are asserted.
+
+Rendering evidence and visual review
+Local ready status precedes passive App result publication and async staged
+viewport projection. Earlier H screenshots taken after local status alone
+showed the coarse two-line scaffold without a lane; this did not establish a
+persistent lost-highlight bug. J explicitly awaits the original spatial motif
+lane at initial and returned DNA, then uses the original camera/picker/paint
+helper. All four receipts contain 26 visible label glyphs and cameraStable=true.
+The reviewer personally inspected all four initial/returned lane PNGs: gray
+motif bars and backplated lane label are visible, with green gene and blue
+conservation lanes retained. Panel copy says predictions and offers Show motif
+results. Two small bars are expected sparse predictions, not measured binding.
+
+Bounded limitations
+The spatial label is ellipsized; lane-title ray-center contacts were zero.
+Those title probes are not exact-profile mesh-target proof. Visible-glyph and
+picker diagnostics do not
+certify every full-title glyph, general contrast, every mesh/profile hover or
+unoccluded controls under all panels. No new contrast threshold or layout patch
+is inferred. A closed Automatic panel may make sparse predictions less obvious;
+that is a remaining human-discoverability observation, not a proven broken
+control or permission/source defect. Changed reference tiles may correctly
+remove old predictions until their current source is loaded and rebound.
+
+Remaining scope
+Separate gene-retention/browser and queued VIEW/BROWSE recovery evidence stays
+under V5.194 and its dedicated receipts; neither is closed by this motif run.
+All original 26 families, 18 Design modes and applicable AC02-25/source/resource
+requirements remain. Real Mac/VoiceOver and moderated human results cannot be
+synthesized. This revision adds no new universal matrix, feature or gate.
