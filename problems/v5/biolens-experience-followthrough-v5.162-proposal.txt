@@ -93,3 +93,41 @@ This lane does not duplicate S19 live model cancellation or the separate urgent
 whole-genome zoom/native compact BROWSE correction. Those retain their own failed
 and successful histories. No all-S24, all26, all18, AT or resource closure follows
 from this proposed acceptance packet.
+
+Read-only acceptance checkpoint - original native author refinement
+Current product behavior is still unchanged by this acceptance authoring. Native
+G was reported by root as3PASS3FAIL (approximately188.7s): both genuine delivered
+remote-head-before-issue cases passed; Immersive's issued real409 and explicit
+fresh-review retry passed. This is a partial result, NOT all-six acceptance.
+The success cases expected a pre-opening head despite an original presentation
+VIEW committed while opening history. Studio's held restore could be correctly
+retired by delivered new-head authority before its request reached the server;
+that route cannot prove an issued server409. Preserve these failures as executed.
+
+Author fd0b6a9f checks the actual preview-opening head, allowing only intervening
+presentation VIEW events. Its issued409 fixture separately delays real notification
+GET delivery while the exact held original POST reaches the genuinely advanced
+server head. This is deliberate delivery ordering, not fabricated409, role state,
+or workspace payload. Before-issue normal head delivery remains a separate case.
+Current H execution is PENDING here; no results or screenshots reviewed yet.
+
+The initial range driver also targeted the full history panel after choosing a
+historical snapshot hid that panel and exposed original Historical playback.
+The diagnostic observed Home but no subsequent ArrowRight input events on the
+old panel. Current c50a3afb author uses the visible playback range, Restore and
+Return to live, awaiting committed values per key. This establishes an author
+target correction, NOT a demonstrated/fixed native keyboard defect or full AC04.
+
+Public role workflow qualification for requirement C
+Original MENU14 names role changes while a command is open. AC14's Share role
+selection concerns invitation roles, not changing an existing member. Current
+WorkspaceShareDialog explicitly preserves existing member access on replacement.
+Original server /api/join assigns role only when adding a previously absent
+member; an existing editor cannot be downgraded by joining a viewer invitation.
+No supported same-workspace same-actor role-update/revoke endpoint was found in
+the reviewed public routes. Requirement C remains OPEN/unsupported as an actual
+public workflow. Do not delete it or fabricate DOM/DB/API permission changes.
+Existing source-level handler permission-change negatives remain source evidence.
+Genuine viewer join and real actor/workspace-switch proofs are useful separately,
+but neither certifies a same-actor same-workspace downgrade while Preview is open.
+No new member-management feature is authorized or implemented by this checkpoint.
