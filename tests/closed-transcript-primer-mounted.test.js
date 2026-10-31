@@ -1,3 +1,4 @@
+// Reviewed exact input projector extraction; original transcript/primer JSX and all assertions remain unchanged.
 // Reviewed motif status/result-jump addition only; AST comparison against9588bd4b
 // proves original primer/codon/consequence JSX, child and disclosure exactly unchanged.
 // Reviewed explicit optional-threshold field replacement only; original extracted transcript branches unchanged.
@@ -36,7 +37,7 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // Reviewed human-first presentation and exact native disclosures only; original projection/action guards retained.
 // Reviewed sole label-class addition for the measured motif-control gap;
 // original transcript/primer subtrees exercised here remain unchanged.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'151ec30cea8dc37de56006bf59884cf94e95941e');
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'17c45e98c88377aa21c504364d61d1a9644b6393');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};

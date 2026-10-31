@@ -1,3 +1,4 @@
+// Reviewed controlled-only primer restriction and exact input projector extraction; original assertions unchanged.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
@@ -19,7 +20,7 @@ import {useAutomaticDOMGate} from '../src/use-automatic-dom-gate.js';
 // Reviewed opt-in controlled publisher construction/publication. This test uses
 // the unchanged legacy branch and retains every original notification/DOM count.
 for(const [path,expected] of Object.entries({
- '../shared/automatic-presentation.js':'6c62c9806d9afce4fcd554625dbb8dc176a2b90a',
+ '../shared/automatic-presentation.js':'171ff51b32270e2b218cac5552b98d7b11017a47',
  '../shared/automatic-projection-reader.js':'d427ff90eb1912a907a7364a8aafc10a62c22efc',
  '../shared/automatic-scene-gate.js':'e9bb95a83a621f58b8939fffd4a0c958f90df317',
  '../src/use-automatic-dom-gate.js':'55a99a39a79f5c2801abfbe97345ebd82bf25dc9',

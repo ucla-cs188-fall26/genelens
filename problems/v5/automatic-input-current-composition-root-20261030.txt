@@ -1,0 +1,38 @@
+Automatic source prerequisites composed on current V5 — 2026-10-30
+Base26b35cd3. Isolated v5-root-automatic-input-composition-20261030:
+5d96d89d->d14c056b selected original primer constructor;
+fe8980f9->4e53f998 synchronous opaque output delivery;
+35148fab->5132da16 original idle Worker cache-clear ACK;
+2cde7d30->f93f76fd authentic Native/PRIVATE workspace state-base leg.
+No App/Scene/Main activation, old branch overwrite or cap/deadline increase.
+
+Only composition conflict was the first import in AutomaticAnalysis.jsx.
+Preserved BOTH newer automaticMotifStatus/workspaceFieldStore imports from
+primary and added the actual pure projector import. Exact source verification:
+restoring the two inline original projection bodies and removing only that new
+import yields the ENTIRE original AutomaticAnalysis source byte-for-byte after
+newline normalization. SHA25676d641c4d90e19783fdbedcae0eda127c353e128ac2573dfd0e02dd58378256e.
+All original11 state keys/6 manifest keys, reads/order/unknown aliases and useMemo
+dependencies remain. Two new shallow wrappers do not imply full scientific input.
+
+Fourteen-file new+original-hook cohort85PASS3102.9702ms,0failure/skip.
+Eight-file legacy worker/projection/presentation/DOM/transcript/closed-primer
+cohort first32PASS1FAIL1634.8894ms because a third original whole-Automatic pin
+had not yet been reviewed. No case assertion failed: that file stopped before
+registering its3 original cases. Root read entire delta/pure projectors and
+retained actual newer source. Review only Auto pin17c45e98...4b6393 in working
+and closed transcript tests, controlled publisher pin171ff51b...1017a47 in
+original DOM counts. No assertions, other pins, fixture science or mock changed.
+Final same eight files35PASS1812.2409ms. No skipped tests or widened thresholds.
+Evidence audits/v5-current-auto-input-composition-20261030-a.log and
+v5-current-auto-input-legacy-20261030-{a,b}.log.
+
+Default stable publisher, original Worker requests/cache/science behavior remain
+legacy. New controlled draft restriction, source-generation selection, optional
+ownedDelivery and ownedCacheReset are opt-in; no new code installs them in Main.
+No generated cache/scanner/input-body funding certificate is inferred from the
+metadata cleanup ACK. Actual input union/profile/catalogue/reference/halo/model/
+variant and clone/cache/frame consumers still need genuine independent source
+holds and actual completion/disposal proofs. P crossleg awaits coherent StageA.
+Full-source/default/native integration will be separately verified; no allV5,
+physical whole-heap, performance/device/AT/human acceptance is claimed here.
