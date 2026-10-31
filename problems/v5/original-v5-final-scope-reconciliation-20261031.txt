@@ -17,8 +17,10 @@ Current anchors read directly:
   budgets, original thresholds retained. Studio82.3cold/48input, Imm84.5/48.
 - navigation-core-windows-native-20261031-o/report.json:2PASS,0unexpected/skip/
   flaky,35772.396ms; both gesture-window attachments complete13/drop0. Independent
-  raw task/attribution review is separate and was active at this reconciliation.
-  Neither total duration nor complete window metadata alone proves no app task50.
+  raw task review subsequently verified observer coverage/clock/completeness:
+  zero longtask overlaps all13windows in each layout; LoAF overlaps8Studio/4Imm
+  DO exist. This supports the finite no-observed-longtask50 cell, NOT no longframes
+  or complete device/performance acceptance.
 - 18-mode matrix2aea5601; clause indexa79feb49; AC25 reconciliationdac14699;
   MENU16 actual native2PASS and independentbd5d9ef8; later actual full-surface
   capture author/root images supersede cropped screenshot evidence only.
@@ -50,11 +52,11 @@ STILL-INCOMPLETE ORIGINAL REQUIREMENTS / ARTIFACTS
    build/renderer/hardware/network/workload identity and raw stage/cache/cancel/
    long-task evidence to those positive receipts, retain failed history and
    distinguish supported external reference-device/profile evidence not supplied.
-   Original no-application-task>50ms core-navigation cell is PENDING the independent
-   O raw-task review, not zero from missing attribution or closed by timing PASS.
-   If that review finds complete observed core windows with no longtasks/LoAF,
-   close THIS Windows cell; if it finds tasks, require actual app-script attribution
-   or explicit unknown. No observer framework or exact private cold CPU clock is
+   Original no-application-task>50ms core-navigation cell now has the independent
+   O complete observed-window absence evidence:27/28session longtasks, ZERO
+   overlaps any core window. Supported observers/coverage/same-origin clock/
+   no drops/errors verified. LoAF overlaps8Studio/4Imm remain; do NOT claim no
+   longframes. This closes that bounded Windows observation, not all devices. No observer framework or exact private cold CPU clock is
    required. Remaining original device/network segments are unverified where
    authoritative traces are absent; do not demand a new universal stress matrix.
 
@@ -80,7 +82,10 @@ focus tasks remain items1/4. No three-control/5percent reinstatement.
 LAY01-02(2): source and actual layout/Restore/private-pose retention evidence;
 no newly demonstrated defect. User tasks/final source ledger remain1/2/4.
 NAV01-07(7): production ownership/transform/anchor/profile/no-op paths tested;
-actual N/O positive locally. Physical Mac/device tasks remain1; scoped traces3.
+actual N/O positive locally. Final literal review found NAV07 Command-palette
+menu label hardcoded Ctrl K on Mac; root owns existing platform-helper correction
+and its focused proof. Do NOT mark this label cell complete from undo labels.
+Physical Mac/device tasks remain1; scoped traces3.
 EDIT01-12(12): exact descriptor/draft/preview/undo/mapping/window-scope/history
 comparison paths and source/native proofs exist. Native Option/Command/IME/AT
 and understand-what/where/saved tasks remain1/2; no new edit model requested.
@@ -125,7 +130,8 @@ HISTORICAL OR CONDITIONAL ITEMS THAT MUST NOT BE PRESENTED AS NEW OPEN FEATURES
   tutorial155glyph/Reset and actual P/Dock/JASPAR/default-preset paths have later
   source/native evidence. Do not resurrect those earlier checkpoint gaps.
 - A/C/F/G/I/K/L/M timing failures remain failed receipts, not current failed metrics
-  after N/O. No cross-run speedup causality is inferred. O task review remains3.
+  after N/O. No cross-run speedup causality is inferred. O bounded longtask
+  review is now positive as qualified above; external profile/artifact3 remains.
 - MENU16 missing200percent and cropped D/E screenshots are historical; actual
   getZoom2 and later native full-surface capture close that bounded UI evidence.
 - Unactivated typed resume/geometrySlots/Automatic frameworks and arbitrary JS
@@ -143,3 +149,11 @@ scoped evidence/release artifacts3/4 and any explicit unverified cells must be
 reported honestly. No additional current source product failure was established
 by this reconciliation; source presence/full-suite success alone is not used to
 claim every remaining clause complete.
+
+Late literal audit / exact handoff status: root identified original NAV07
+WorkspaceMenubar Command-palette label Ctrl K on Mac and is applying existing
+platform helper + local verification. This is a REAL finite product-label gap
+with an assigned correction, not a universal missing platform-control matrix.
+This donor does not claim root's unreported patch/tests passed. Other literal
+shortcut reads found no additional independently demonstrated failure; all
+uncertain cells above remain unverified rather than fabricated defects.
