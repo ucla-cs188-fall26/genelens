@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {initialState,applyAction} from '../shared/model.js';
@@ -39,14 +40,14 @@ function simulatedDocument(work,residueCount){
 async function downloadJson(page,button){await expect(button).toHaveCount(1);await expect(button).toBeVisible();const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);return JSON.parse(await fs.readFile(await download.path(),'utf8'));}
 async function importArchive(page,bundle,userId,originalBuffer=null){
  const beforeResponse=await page.request.get('/api/workspaces');expect(beforeResponse.ok()).toBeTruthy();const beforeIds=new Set((await beforeResponse.json()).map(work=>work.id));
- await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
+ await invokeWorkspaceCommand(page,'Import sequence, tracks or project');
  const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('project');await dialog.getByLabel('Choose import file').setInputFiles({name:'explicit-simulation-and-public-genotypes.json',mimeType:'application/json',buffer:originalBuffer??Buffer.from(JSON.stringify(bundle))});await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();await expect(dialog.getByRole('button',{name:'Import previewed data',exact:true})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/workspaces/import');await dialog.getByRole('button',{name:'Import previewed data',exact:true}).click();const actual=await response;if(actual.status()!==201){let detail;try{detail=await actual.text();}catch(error){detail=error.message;}expect(actual.status(),detail).toBe(201);}await expect(actual.status()).toBe(201);await expect(dialog).toBeHidden();
  // Keep the real large browser POST intact, but read its persisted result via
  // APIRequestContext rather than Chrome's bounded inspector response cache.
  const afterResponse=await page.request.get('/api/workspaces');expect(afterResponse.ok()).toBeTruthy();const newWork=(await afterResponse.json()).filter(work=>!beforeIds.has(work.id));expect(newWork).toHaveLength(1);const importedResponse=await page.request.get(`/api/workspaces/${newWork[0].id}`);expect(importedResponse.ok()).toBeTruthy();const imported=await importedResponse.json();
  await expect.poll(()=>page.evaluate(user=>JSON.parse(localStorage.getItem(`biolens:resume:${user}`)||'null')?.workspaceId,userId)).toBe(imported.id);return imported;
 }
-async function exportArchive(page){await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();const button=page.locator('.studio-menu').getByRole('button',{name:'Export workspace',exact:true});await expect(button).toHaveCount(1);await expect(button).toBeVisible();const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);const buffer=await fs.readFile(await download.path());return {bundle:JSON.parse(buffer.toString('utf8')),buffer};}
+async function exportArchive(page){const [download]=await Promise.all([page.waitForEvent('download'),invokeWorkspaceCommand(page,'Export workspace')]);const buffer=await fs.readFile(await download.path());return {bundle:JSON.parse(buffer.toString('utf8')),buffer};}
 async function setup(page,layout,residueCount,{genotypes=false}={}){
  const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json();const created=await page.request.post('/api/workspaces',{data:{name:'Structure archive browser fixture'}});expect(created.ok()).toBeTruthy();const base=await created.json(),fixture=simulatedDocument(base,residueCount);
  if(genotypes){
