@@ -54,3 +54,32 @@ WindowResize already supplies Resize+dialogname, explicit usage tooltip and nati
 keyboard/size-entry route. No unrelated cosmetic change is introduced. Original
 83clauses/26families/18Designmodes/applicableAC02-25 and external physicalMac/
 VoiceOver/moderated user work remain. This revision does not claim fullV5 completion.
+
+TERMINAL FOLLOWUP - 2026-10-31
+Matching production buildP source0f172f67, browser campaign
+D:/BioLens-Verification-Archive/audits/v5-production-caption-crosslevel-20261031-b:
+6PASS122927.408ms,zero skipped/unexpected/flaky, independently parsed.
+Four original cross-level highlight cases and both human motif journeys pass.
+All FOUR initial/returned DNA caption receipts: exact text Motif predictions,
+fullGlyphCount16, visibleGlyphs16, cameraStabletrue, title ray-center motif hits0.
+The reviewer personally viewed all FOUR corresponding lane PNGs: short caption
+is complete at lowerleft; gray motif marks and named currentcount2 remain.
+This verifies the scoped caption repair only. ThinDNA scaffold, central transcript
+card, other lane timing/occlusion and overall 3D legibility are not certified.
+No exact-profile mesh hit or blanket contrast claim follows from zero title rays.
+
+Earlier caption A stays FAILED1P1F: Studio paint sample captured a detached prior
+caption node (rect0, computedstyles empty) after local visible check, while later
+failure diagnostic found current caption95px wide. Corrected author waits for
+actual CONNECTED current16/unclipped16 glyph geometry with original bounded
+expectpoll before capture. It does not add arbitrarysleep/timeout, alter styles,
+force source/currentness or weaken final16glyph equality. NativeB establishes
+both initial and returned states under that predicate; no persistent product
+clipping failure is inferred from detached A sample.
+
+The human journey checks scientific source/count/defaultfive/currentness and
+caption. The FULL original label/legend assertion belongs to the separate
+original AutomaticResume author and formatter test; it is not newly claimed as
+a human-native legend interaction in this two-case campaign. Later39f observation
+marker changes were NOT in buildP; no native assertion is attributed to them.
+P unprofiled navigation performance remains open, unchanged by this caption proof.
