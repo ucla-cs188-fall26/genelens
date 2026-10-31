@@ -25,8 +25,8 @@ function wait(promise,signal){if(signal.aborted){Promise.resolve(promise).catch(
  * can mint its opaque output receipts. No DTO/Worker registration API exists.
  * Input, Worker computation/cache and fatal in-flight transfer cleanup remain
  * separate gates; this module funds only Main output/control backing. */
-export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurrent,onMessage,onError,onSettled=()=>{},mappedLayerCounts=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
- if(typeof mappedLayerCounts!=='boolean'||!(ownerSignal instanceof AbortSignal)||typeof isOwnerCurrent!=='function'||typeof onMessage!=='function'||typeof onError!=='function'||typeof onSettled!=='function'||typeof schedule!=='function')throw TypeError('Original Automatic owner and delegates required.');
+export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurrent,onMessage,onError,onSettled=()=>{},mappedLayerCounts=false,ownedDelivery=false,schedule=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+ if(typeof mappedLayerCounts!=='boolean'||typeof ownedDelivery!=='boolean'||!(ownerSignal instanceof AbortSignal)||typeof isOwnerCurrent!=='function'||typeof onMessage!=='function'||typeof onError!=='function'||typeof onSettled!=='function'||typeof schedule!=='function')throw TypeError('Original Automatic owner and delegates required.');
  let worker=null,retired=false,faulted=false;const jobs=new Map(),purposes=new Set();
  const current=()=>{if(retired||ownerSignal.aborted)return false;try{return isOwnerCurrent()===true;}catch{return false;}};
  function notify(error,job=null,phase='transport'){try{onError(error,freeze(job?{id:job.id,key:job.key,phase}:{phase}));}catch{}}
@@ -74,13 +74,21 @@ export function createOwnedAutomaticOutputWorker({ledger,ownerSignal,isOwnerCurr
    const record={body,members,pin,controlPin,purpose:job.purpose,ledger,counts:actual,key:job.key,origin:'AUTOMATIC-WORKER-OUTPUT'};if(mappedLayerCounts){record.ownKeyCounts=ownKeyCounts;record.ownKeyUnits=ownKeyUnits;}body=null;members=null;ownKeyCounts=null;ownKeyUnits=null;pin=null;controlPin=null;
    const first=job.purpose.commit(()=>{record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.key=null;record.pin.release();record.controlPin.release();record.pin=null;record.controlPin=null;purposes.delete(record.purpose);});
    if(!first){record.body=null;record.members=null;if(record.ownKeyCounts){record.ownKeyCounts=null;record.ownKeyUnits=null;}record.pin.release();record.controlPin.release();throw abort();}
-   const receipt=makeHolder(record,first);records.set(receipt,record);closeJob(job,'published');onMessage(freeze({id:job.id,key:job.key,output:receipt}));
+   const receipt=makeHolder(record,first);records.set(receipt,record);closeJob(job,'published');
+   if(!ownedDelivery)onMessage(freeze({id:job.id,key:job.key,output:receipt}));
+   else{
+    // Only a synchronous exact capture exposes the original source receipt.
+    // Throw/return before capture proves no body reader was handed out; after
+    // capture the caller owns its release, even if its observer then throws.
+    let pending=receipt,open=true;const delivery=freeze({capture(){if(!open||!pending)return null;const captured=pending;pending=null;return captured;}});
+    try{onMessage(freeze({id:job.id,key:job.key,delivery}));}finally{open=false;const unclaimed=pending;pending=null;unclaimed?.release();}
+   }
   }catch(error){body=null;members=null;ownKeyCounts=null;ownKeyUnits=null;pin?.release();controlPin?.release();closeJob(job,error.name==='AbortError'?'main-discarded':'main-error');if(error.name!=='AbortError')notify(error,job,'main');}
  }
  return freeze({
   async dispatch({id,key,input,isCandidateCurrent}){
    if(!current()||faulted)throw abort();if(jobs.size)throw Error('Original Automatic Worker already has an active owned job.');if(!Number.isSafeInteger(id)||typeof key!=='string'||typeof isCandidateCurrent!=='function')throw TypeError('Exact original Automatic job required.');
-   const nonce=crypto.randomUUID(),purpose=createRecordedRunPurpose({ownerSignal,isOwnerCurrent:current,isCandidateCurrent}),envelope=estimateEvidenceEnvelope({intentUnits:key.length+nonce.length,aliasCount:mappedLayerCounts?10:8});purposes.add(purpose);
+   const nonce=crypto.randomUUID(),purpose=createRecordedRunPurpose({ownerSignal,isOwnerCurrent:current,isCandidateCurrent}),envelope=estimateEvidenceEnvelope({intentUnits:key.length+nonce.length,aliasCount:(mappedLayerCounts?10:8)+(ownedDelivery?16:0)});purposes.add(purpose);
    const job={id,key,input,nonce,purpose,envelope,dispatched:false,granted:false,offered:false,received:false};jobs.set(id,job);
    try{job.controlTicket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(job.controlTicket.ready,purpose.signal);if(!purpose.isCurrent())throw abort();ensureWorker();job.dispatched=true;worker.postMessage({id,key,input,outputAdmission:{protocol:AUTOMATIC_OUTPUT_PROTOCOL,nonce}});job.input=null;}
    catch(error){if(!job.dispatched){discard(job,'dispatch-error');purpose.retire();purposes.delete(purpose);}throw error;}

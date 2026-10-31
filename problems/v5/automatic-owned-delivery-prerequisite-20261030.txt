@@ -1,0 +1,20 @@
+Automatic output callback ownership prerequisite, 2026-10-30
+
+Parent: selected-primer source prerequisite 5d96d89d. This isolated increment modifies only the staged output constructor, its controlled source fixture, additive tests and this receipt. No Main/default publisher/Worker activation, no science or default protocol change.
+
+Observed contract gap
+The original output path commits its first receipt, closes its transport job, then calls onMessage inside try. A callback throw does not prove the caller cleared its aliases, so blindly releasing the receipt would be incorrect. Conversely a throw before the caller retains the original output can orphan its first holder. The legacy default remains unchanged and explicitly tested: a thrown legacy observer keeps its original receipt charged until that actual caller clears/releases it. This packet does not claim legacy callbacks now have automatic cleanup.
+
+Opt-in finite correction
+createOwnedAutomaticOutputWorker accepts ownedDelivery:true (default false). The ORIGINAL job control envelope adds16 alias units before Worker construction/dispatch/body receipt; retained delta is exactly16384 logical bytes and256 rows. Policy/caps are unchanged. Delivery control construction is after that grant; unrelated governor/Promise/call-stack bootstrap remains open.
+For successful body delivery the opt-in callback receives {id,key,delivery} without .output. Only delivery.capture() synchronously returns the exact original private receipt once. The delivery expires at callback return/throw. Its pending original receipt pointer is cleared before releasing an unclaimed first root. Because no original result reader was exposed before capture, this is an explicit producer-owned alias clear, not an inference that a thrown observer cleaned raw data.
+If capture occurred, callback throw never releases the caller-owned receipt or any independent source holds. Their permission revokes on actual owner retirement, while raw consumer aliases keep backing charged until actual clear and release. A retained delivery control has no raw reader after expiry and cannot affect a successor. This is a synchronous handoff contract; deferred/asynchronous capture is deliberately unsupported. Actual consumers must synchronously capture, then own the receipt while asynchronous publication/preparation runs, and clear their aliases before release. Existing native Worker input/cache ownership and post-message fatal cleanup are not qualified here.
+
+Evidence: controlled Node canonical Worker SOURCE; NOT browser/native Worker/GPU/heap proof
+- Six actual source cases PASS1689.4603ms, audits/v5-automatic-owned-delivery-source-a.log.
+- Counterfactual removes only unclaimed-delivery cleanup ACK: before-capture throw RED0P1F474.3044ms; actual163682 retainedBytes/2040 rows remained versus zero. Raw log audits/v5-automatic-owned-delivery-unclaimed-red.log retained.
+- Restored seven-file cohort52PASS2277.7434ms: new delivery cases, original owned output Worker cases, original output-offer protocol, original construction, prewait physical holds, genuine publication bridge and selected-primer source. audits/v5-automatic-owned-delivery-adjacent-green.log.
+- Cases establish before-capture throw cleanup; capture-then-throw with actual original root and independent child/actor/global retirement; uncaptured return expiry; old-delivery/successor isolation; unchanged legacy thrown-observer ownership; exact optional16-alias cost delta. No original assertions/deadlines/caps were changed.
+
+Remaining gate
+A real Main integration must opt in and implement actual synchronous capture and caller-finally cleanup on every async handoff result. This packet is a staged constructor contract, not that integration. It does not resolve input/cache/bootstrap/Canvas source unions or all85 foreign props.
