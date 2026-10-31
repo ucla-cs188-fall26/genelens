@@ -1,5 +1,19 @@
 ﻿import {Matrix4,Vector3} from 'three';
 
+// Read-only readiness for the actual connected caption, before any PNG capture.
+export async function motifCaptionGlyphReadiness(page){
+ const title=page.locator('.scene-evidence-spatial-title').filter({hasText:'Motif predictions'});
+ if(await title.count()!==1)return {connected:false,full:0,visible:0};
+ return title.evaluate(node=>{
+  const box=node.getBoundingClientRect(),walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let text,visible=0;
+  while((text=walker.nextNode()))for(let index=0;index<text.length;index++){
+   if(/\s/.test(text.textContent[index]))continue;const range=document.createRange();range.setStart(text,index);range.setEnd(text,index+1);const r=range.getBoundingClientRect();
+   if(r.width>0&&r.height>0&&r.left>=Math.max(0,box.left)&&r.right<=Math.min(innerWidth,box.right)&&r.top>=Math.max(0,box.top)&&r.bottom<=Math.min(innerHeight,box.bottom))visible++;
+  }
+  return {connected:node.isConnected,full:Array.from(node.textContent).filter(character=>character.trim()).length,visible};
+ });
+}
+
 // Read-only diagnosis of the original composited page and existing mesh picker.
 // No DOM visibility/style edits, added mesh, renderer call or source authority.
 export async function inspectMotifLanePaint(page,capture){
