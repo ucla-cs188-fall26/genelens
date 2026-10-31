@@ -1,0 +1,27 @@
+Full unit integration183 — PASS, qualified source verification
+2026-10-30. Primary HEAD6470961e19efd16e93595370335ef2d312b1e651 stayed frozen
+through terminal, with only the three preexisting protected tracked modifications.
+No primary/source mutations, native/browser runs or agent heavy tests overlapped.
+
+Original full node --test tests/*.test.js through run-unit-verification.mjs,
+explicit C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe and fresh D
+evidence/temp. No filtering, retries, startup deadlines, limits or thresholds
+changed.8241PASS,0FAIL/cancelled/skipped/todo;128260.7965ms. Process exit0,
+passedtrue,environmentRestoredtrue; launcher acceptanceEligiblefalse unchanged.
+
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-third-integration-default-20261030-a/{test.log,result.json}.
+test.log SHA256 A718E8029BB451168C21CB70D71536B6DFB4E7B279E6BB659D00270417858289.
+Full182 remains its original FAILED8232P1F startup campaign. This fresh full run
+does not erase or establish the cause of that earlier startup failure.
+
+Production build b7984190 PASS28.55s. Matching original-sync/faithful-socket-close
+native J2PASS19016.537ms verifies whole-genome hover-wheel to wholechr11 and
+positive Saved in both classic layouts, with original Canvas/history/scientific
+preservation gates. Root and UI reviewer personally inspected both screenshots.
+See genome-zoom-root-verification-20261030.txt for RED/partial/diagnostic history,
+root8 guard cases and explicit source/cache-priority/remaining-liveness scope.
+
+No claim of all V5 completion, physical heap/GPU ownership, real workload timings,
+device/AT/human acceptance, all26 families/all18 modes or live remote biology.
+Larger Main/Scene ownership activation remains HOLD. Goal/review lanes stay open.
