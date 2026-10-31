@@ -1,0 +1,30 @@
+Actual physical reference window / read-only preview alignment
+
+Original A0PASS2FAIL51184.655ms and diagnostic B0PASS1FAIL27685.766ms fail initial
+App startup. Neither reaches alignment. B captures null.workspaceId, corrected
+by834f059d and exact cold-scope mounted regression01381a22/af538ce8.
+
+Combined native C has four failures59790.667ms: two separate JASPAR result
+failures, plus BOTH alignment cases reaching all core and physical edge gates.
+Archive audits/v5-jaspar-alignment-native-20261031-c. Actual original raycaster
+proves instance0 at8431.5 (T/A, human8432) and70 at8466.5 (G/C, human8467).
+Read-only Dock instead shows [8430,8466), GTAC...GTAC; actual detailed physical
+interval is [8431,8467), TACG...TACG. Absolute-coordinate ACGT is explicitly
+SIMULATED external transport, not human reference biology. Original working DNA,
+source/annotations, exact connected Canvas and canonical state remain unchanged;
+no unintended scientific POST/pageerror. Root parsed both JSON edge receipts and
+personally viewed Studio edge screenshot. C remains FAILED.
+
+Source45927489 changes only bounded referenceExcerpt integer interval selection
+within the molecular detail safety cap. Existing physical renderer unchanged.
+Sourcec7fd355d clips the requested right boundary independently when the source
+starts inside the window; does not shift the interval to fill missing left bases.
+Wider views retain original centered200bp excerpt behavior. Root two actual
+files10PASS551.5724ms include fractional-span, retained-detail-range and partial
+source examples plus original typed preview lifetime/clear/StrictMode checks.
+
+This standardizes the declared integer preview interval. Intermediate cold
+145..180 views can use sampled non-detailed geometry, while retained detailed
+geometry uses the integer lattice. No claim that every coarse sample equals an
+excerpt base, no new source permission or inferred biology. Matching corrected
+production native acceptance remains pending; all V5 remains active.
