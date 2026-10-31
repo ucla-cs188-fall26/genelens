@@ -136,8 +136,7 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  }
  function linkageMembership(){
   if(kind!=='variant-panel')return null;
-  const markers=model.collections.find(group=>group.key==='snps')?.rows;let pairs;
-  try{pairs=readLosslessJSONObject(input).model.linkageConflicts;}catch{}
+  const markers=model.collections.find(group=>group.key==='snps')?.rows,pairs=model.linkageConflicts;
   const rows=Array.isArray(pairs)?pairs:[],validId=index=>typeof markers?.[index]?.id==='string'&&!!markers[index].id&&markers.filter(row=>row?.id===markers[index].id).length===1;
   function choose(key,value){if(targetCurrent())setStored({...local,[key]:value,error:null});}
   function edit(removeIndex){if(!targetCurrent())return;const result=editVariantLinkageMembership(input,{firstIndex:local.newLinkageFirst?Number(local.newLinkageFirst)-1:undefined,secondIndex:local.newLinkageSecond?Number(local.newLinkageSecond)-1:undefined,removeIndex});if(!targetCurrent())return;if(!result.ok){setStored({...local,error:result.error});return;}if(result.text===input)return;
