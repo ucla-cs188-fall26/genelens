@@ -19,7 +19,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: live viewer tool ins
   const raw=' \n'+JSON.stringify({...input,note:'Viewer local draft'},null,2)+'\n ';
   await client.addInitScript(({user,id,layout,raw})=>{
    localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));
-   const save=(panel,field,value)=>localStorage.setItem('biolens:tool-draft:v1:'+JSON.stringify([id,panel,field]),JSON.stringify({version:1,value}));save('optimization','kind','ancestry');save('optimization:tool:ancestry','input',raw);save('optimization','ownership:ancestry',{dataset:true});
+   const save=(panel,field,value)=>localStorage.setItem('biolens:tool-draft:v2:'+JSON.stringify([user,id,panel,field]),JSON.stringify({version:2,value}));save('optimization','kind','ancestry');save('optimization:tool:ancestry','input',raw);save('optimization','ownership:ancestry',{dataset:true});
   },{user:user.id,id:work.id,layout,raw});
   const capabilities=testAF3Capabilities();capabilities.cancellation.supported=true;
   await client.route('**/api/alphafold/config',route=>route.fulfill({json:{...testAF3ProviderConfiguration('viewer-readonly-fixture',capabilities),cancellationSupported:true,legacyCancellationSupported:true}}));
