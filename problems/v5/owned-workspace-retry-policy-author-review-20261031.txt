@@ -1,0 +1,26 @@
+Owned workspace network recovery author correction, 2026-10-31
+
+Native E (v5-dev-gene-network-motif-native-20261031-e) is retained as5PASS1FAIL.
+Studio HTTP503 recovery passed; Immersive transport failure reached genuine
+fault, Retry and destinationA, then failed an author's global Saved assumption.
+This does not establish a product failure or permission to replay a POST.
+
+Actual App changeWorkspace applies an explicit retry as readOnlyRefresh and,
+when its destination differs from the current workspace, calls
+pauseReadRetryRecovery. That original function deliberately pauses the target's
+sync preference and explains that reading must not resend local operations.
+It exposes Resume syncing as a separate deliberate action. A GET failure itself
+does not toggle Pause; the successful explicit destination-read handoff does.
+
+The author keeps initial Saved, real failure, visible Retry, original native
+GET acceptance/current target, cleared read error, unchanged canonical events/
+DNA/Canvas, no extra event IDs and no jobs. After retry it records exact GET
+ordering, before/after target, retry timestamp, status and stored pause state.
+Only original clean Saved or the exact documented paused-reading branch is
+accepted. The latter additionally requires retained local drafts wording,
+enabled Resume and the original explanatory notice; Resume is never clicked.
+The clean branch requires paused=false, not an arbitrary alternative message.
+
+This author adjustment does not weaken HTTP/native source qualification, mutate
+App behavior, change deadlines, or claim server-running biology. Syntax checked;
+the corrected native author remains unexecuted until the root serial lease.
