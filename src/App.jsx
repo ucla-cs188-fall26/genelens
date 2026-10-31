@@ -76,7 +76,7 @@ import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
-import {reloadDurableImport,observeDurableImportRecovery} from './durable-import-reload.js';
+import {reloadDurableImport,reloadWorkspaceChoice,observeDurableImportRecovery} from './durable-import-reload.js';
 import {createWorkspaceScience as buildWorkspaceScience} from './workspace-science.js';
 import {createWorkspaceAnnotationCommands as buildWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
 import {exactToolAvailability} from '../shared/exact-tool-availability.js';
@@ -1012,14 +1012,22 @@ export default function App() {
     setModal(previous=>previous);setAuthMode(mode);
   }
   async function changeWorkspace(event){
-    const target=event.target.value,actor=user?.id;
+    const target=event.target.value,actor=user?.id,auth=authIdentity.current,ownerWorkspaceId=workRef.current?.id;
     if(!actor||statusIdentity.current?.userId!==actor)return;
     setPlaying(false);
     const generation=++loadGeneration.current;
     // Invalidate invitation/modal completions at intent, not after the GET.
     setModal(value=>value);
     invalidateModalOwner(actor,target);
-    const result=await readSavedWorkspace({workspaceId:target,ownerWorkspaceId:workRef.current?.id,userId:actor,generation,reason:'workspace-choice',apply:(next,{explicitReadRetry})=>{if(explicitReadRetry&&workRef.current?.id!==next.id)pauseReadRetryRecovery({workspaceId:next.id,userId:actor});setHistoryIndex(null);if(explicitReadRetry)accept(next,{readOnlyRefresh:true});else accept(next);setStream(null);}});
+    const onDocumentHandoff=()=>{
+      const current=workRef.current;
+      if(authIdentity.current!==auth||generation!==loadGeneration.current||statusIdentity.current?.userId!==actor||current?.id!==ownerWorkspaceId)return;
+      reloadWorkspaceChoice(target,{actorId:actor,listedWorkspaces:workspaces,oldWorkspaceId:current.id,oldRevision:current.revision,
+        isCurrent:()=>authIdentity.current===auth&&auth?.phase==='verified'&&auth.userId===actor&&statusIdentity.current?.userId===actor&&workRef.current===current&&loadGeneration.current===generation,
+        hasVolatileWork:()=>!!activeDockDraft()||hasPendingWorkingDraft(localDraft,workRef.current)||viewDirty.current||submittedActions.current.pending>0||recoveryJournal.list({userId:actor}).length>0||workspaceFieldStore.hasVolatileUserWork(),
+        retireResumeWriter:()=>documentResumeWriter.current?.(),notice:setNotice});
+    };
+    const result=await readSavedWorkspace({workspaceId:target,ownerWorkspaceId:workRef.current?.id,userId:actor,generation,reason:'workspace-choice',onDocumentHandoff,apply:(next,{explicitReadRetry})=>{if(explicitReadRetry&&workRef.current?.id!==next.id)pauseReadRetryRecovery({workspaceId:next.id,userId:actor});setHistoryIndex(null);if(explicitReadRetry)accept(next,{readOnlyRefresh:true});else accept(next);setStream(null);}});
     if(result.status==='unavailable'&&generation===loadGeneration.current&&statusIdentity.current?.userId===actor)fail(result.error.message);
   }
   async function share(replace=false) {

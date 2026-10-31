@@ -28,6 +28,9 @@ export function preservesOwnedAuthContinuity(lease,workspace,previousAuth,actorI
  const held=authContinuities.get(lease),record=held?.record;
  return !!held&&held.auth===previousAuth&&held.actorId===actorId&&record.live&&record.references>0&&record.workspace===workspace&&workspace?.id===workspaceId&&workspaceHasMember(workspace,actorId);
 }
+const documentHandoffs=new WeakSet();
+export function isWorkspaceDocumentHandoffRequired(error){return !!error&&typeof error==='object'&&documentHandoffs.has(error);}
+function documentHandoffRequired(workspaceId){const error=Object.assign(Error('This workspace requires a separate document to open within the current capacity.'),{name:'WorkspaceDocumentHandoffRequired',workspaceId});documentHandoffs.add(error);return error;}
 const publicationRetirements=new WeakSet();
 const abort=()=>{const error=new DOMException('Workspace source publication retired.','AbortError');apply(weakSetAdd,publicationRetirements,[error]);return error;};
 export function isWorkspaceSourceRetirement(error){return apply(weakSetHas,publicationRetirements,[error]);}
@@ -112,7 +115,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   const annotationBacking=record.annotationBacking,freeformBackings=record.freeformBackings,backing=record.backing,pin=record.pin,branches=record.branchBackings,metadataBackings=record.metadataBackings,wrapper=record.wrapperPin,metadata=record.metadata,following=record.followingPin,cache=record.cache;
   // Clear owning body/cache/membership aliases BEFORE their final backing debit.
   // Shared branches keep their own existing reference and funded root until zero.
-  record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cache=null;record.nativeTracks=null;record.nativeRuns=null;record.nativeRunManifests=null;
+  record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cache=null;record.nativeTracks=null;record.nativeRuns=null;record.nativeRunManifests=null;record.nativeBodyRetained=null;
   releaseBacking(annotationBacking);for(const row of freeformBackings??[])releaseBranch(row);if(backing)releaseBacking(backing);else pin.release();for(const field of branchFields)releaseBranch(branches?.[field]);releaseMetadataBackings(metadataBackings);wrapper?.release();metadata.release();following?.release();releaseRawCache(cache);
  }
 
@@ -127,7 +130,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   // The private membership/witness is covered by that prepaid 16-alias slot.
   authContinuities.set(lease,{record,auth,actorId});authContinuityLease=lease;return lease;
  }
- async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision,nativeBirth}={}){
+ async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision,nativeBirth,workspaceChoice=false}={}){
   if((!nativeBirth&&(typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)))||typeof isCurrent!=='function')throw TypeError('Captured actual workspace read required.');
   if(readFollowing!==undefined&&typeof readFollowing!=='function'||fromRevision!==undefined&&(!Number.isSafeInteger(fromRevision)||fromRevision<0))throw TypeError('Actual bounded following scope required.');
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native workspace read signal required.');
@@ -137,7 +140,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   evictCachesForCapacity(ticket,state);
   try{
    await wait(ticket.ready,controller.signal);if(!current())throw abort();metadata=ticket.retainPhysical({token:freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:4}).retainedCost});
-   const context={owner:state,workspaceId,nativeBirth,nativeLegacyUndo:null,nativeConflictResolution:null,nativeRecoveryOperation:null,retainUntilConsumed:false,gapOpaque:false,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,reusedRecord:null,retainIdenticalCurrent:retainIdenticalCurrent===true,readFollowing,fromRevision,closed:false,signal,stop};
+   const context={owner:state,workspaceId,nativeBirth,workspaceChoice:workspaceChoice===true,nativeLegacyUndo:null,nativeConflictResolution:null,nativeRecoveryOperation:null,retainUntilConsumed:false,gapOpaque:false,current,controller,metadata,nativeTicket:ticket,transportStarted:false,transportFinished:false,record:null,reusedRecord:null,retainIdenticalCurrent:retainIdenticalCurrent===true,readFollowing,fromRevision,closed:false,signal,stop};
    const cap=freeze({});context.cap=cap;contexts.set(cap,context);pending.add(context);
    handedOut=true;return cap;
   }catch(error){metadata?.release();signal?.removeEventListener('abort',stop);throw error;}finally{if(!handedOut)finish(ticket);}
@@ -402,7 +405,7 @@ async function prepareWorkspaceTypedAction(cap,data,type){
    const field=type==='analysis'?'analyses':'researchRuns',rows=own(nextState,field)?.value,index=rows.length-1,row=own(rows,String(index))?.value;
    if(row&&typeof row==='object'){const manifest=own(row,'manifest')?.value;parent.nativeRuns.set(row,freeze({field,index,manifest,result:own(row,'result')?.value,counts:typedRunConstructionBounds(ack.shape)}));if(manifest&&typeof manifest==='object')parent.nativeRunManifests.set(manifest,parent.nativeRunManifests.has(manifest)?null:row);}
   }
-  const record={owner,context,transcriptLineage:neutralTranscriptEvent(event)?parent.transcriptLineage:Symbol('native-transcript-source'),sourceQualified:true,data:next,workspace:next,shape,anchorSourceShape:parent.anchorSourceShape??parent.shape,wrapperPin:pin,branchBackings:branches,backing,annotationBacking,freeformBackings,metadataBackings,metadata:context.metadata,nativeTracks:parent.nativeTracks,nativeRuns:parent.nativeRuns,nativeRunManifests:parent.nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
+  const record={owner,context,nativeBodyRetained:parent.nativeBodyRetained,transcriptLineage:neutralTranscriptEvent(event)?parent.transcriptLineage:Symbol('native-transcript-source'),sourceQualified:true,data:next,workspace:next,shape,anchorSourceShape:parent.anchorSourceShape??parent.shape,wrapperPin:pin,branchBackings:branches,backing,annotationBacking,freeformBackings,metadataBackings,metadata:context.metadata,nativeTracks:parent.nativeTracks,nativeRuns:parent.nativeRuns,nativeRunManifests:parent.nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false,rawBytes:null,validUTF8:false};
   pin=null;branches=null;annotationBacking=null;freeformBackings=null;metadataBackings=null;context.ack=null;context.record=record;sources.set(next,record);owner.records.add(record);return next;
  }finally{pin?.release();releaseMetadataBackings(metadataBackings);releaseBacking(annotationBacking);for(const row of freeformBackings??[])releaseBranch(row);if(branches)for(const field of branchFields)releaseBranch(branches[field]);finish(ticket);finish(restoreCensus);finish(enumeration);}
 }
@@ -437,6 +440,13 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),construction=!context.action&&!context.nativeLegacyUndo&&!context.nativeConflictResolution&&!context.nativeRecoveryOperation&&!context.nativeTrackImport?'native-dfs':'legacy',cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function',construction});
   if(context.nativeBirth?.reloadHandoff&&(shape.bytes>2048||shape.totalOwnKeys>32||shape.maxDepth>3))throw unavailable();
   const previousSource=owner.current;
+  // A navigation hint only, never a workspace candidate or source certificate.
+  // Count the mandatory paid FULL native backing, not optional caches/other work.
+  if(response.ok&&context.workspaceChoice&&!context.action&&!context.nativeBirth&&previousSource?.nativeBodyRetained&&previousSource.sourceQualified===true&&previousSource.data===previousSource.workspace&&previousSource.workspace?.id!==context.workspaceId&&privateCurrentNavigationBody(previousSource)){
+   const retained=previousSource.nativeBodyRetained,capacities=[scope.ledger.diagnostics().capacity,owner.governor.diagnostics().capacity],dimensions=['transientBytes','retainedBytes','rowSlots','keySlots'];
+   if(capacities.every(capacity=>dimensions.every(key=>cost.reservation[key]<=capacity[key]))&&capacities.some(capacity=>dimensions.some(key=>retained[key]>capacity[key]-cost.reservation[key])))throw documentHandoffRequired(context.workspaceId);
+  }
+
   if(response.ok&&!context.action&&context.retainIdenticalCurrent&&previousSource?.validUTF8&&previousSource.cache?.bytes&&previousSource.shape.bytes===shape.bytes&&previousSource.workspace?.id===context.workspaceId&&previousSource.data===previousSource.workspace&&recordCurrent(previousSource)){
    const retained=workspaceSourceReservation(previousSource.shape).retained,capacity=scope.ledger.diagnostics().capacity;
    // Preserve the existing fitting-source/optional-cache eviction path. Only a
@@ -540,7 +550,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if(cacheTicket)cachePin=cacheTicket.retainPhysical({token:freeze({}),cost:cacheCost});
   const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,comparison,controller.signal,()=>{if(!current())throw cancellation();});
   const cache=cachePin?{bytes:transportBytes,pin:cachePin,references:1}:null;
-  const record={owner,context,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cache,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
+  const record={owner,context,nativeBodyRetained:cost.retained,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cache,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.
   if(context.action?.nativeOrigin==='durable-document-post'&&context.action.parentHeld){context.action.parentHeld=false;owner.drop(context.action.parent);context.action.parent=null;}return data;

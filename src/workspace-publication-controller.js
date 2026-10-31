@@ -42,9 +42,9 @@ export function createWorkspacePublicationController({authRef,statusRef,workRef,
   if(currentOwner?.auth!==auth){retireSession(auth);if(!current())throw abort();currentOwner={auth,owner:createWorkspacePublicationOwner({actorId:actor,sessionToken:{},authRef,statusRef,workRef,loadRef,governor:parent.governor,policy,priority:'foreground',retainTransportBytes:true,...(schedule?{schedule}:{}),...(workQuantum?{workQuantum}:{})})};}
   return {owner:currentOwner.owner,current};
  }
- async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision}={}){
+ async function beginRead({workspaceId,isCurrent,signal,retainIdenticalCurrent=false,readFollowing,fromRevision,workspaceChoice=false}={}){
   if(typeof isCurrent!=='function')throw TypeError('Actual captured workspace read scope required.');
-  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent,readFollowing,fromRevision});
+  const original=await ownerFor({signal,isCurrent}),cap=await original.owner.beginRead({workspaceId,isCurrent:original.current,signal,retainIdenticalCurrent,readFollowing,fromRevision,workspaceChoice});
   if(!original.current()){original.owner.finishRead(cap);throw abort();}caps.set(cap,{owner:original.owner,workspace:null});return cap;
  }
  function hasPendingSourceAction(id,actor,type){if(!ownedWorkspaceEventProtocol(type)||!sessionCurrent(currentOwner?.auth,actor))return false;for(const [cap,entry]of caps)if((entry.kind===type||entry.kind==='retained-undo')&&entry.actionId===id&&entry.actor===actor&&entry.owner.hasPendingAction(cap))return true;return false;}

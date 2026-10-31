@@ -170,7 +170,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed durable import delta: fixed identity-only recovery effect, resume writer
 // ref and guarded document-reload callback. All eight App JSX subtrees (including
 // full Canvas/GenomeScene props) match prior755e after existing LF normalization.
-for(const [source,pin]of[[sceneSource,'80065b966ab4b6c8cc736543a27bb24acc35076a'],[appSource,'b7716c7f05c827a3d3e6d5de97b6c430225c2450'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed conditional workspace-choice delta: callback on actual native capacity
+// handoff only; original small/error/readRetry remains in-page. All eight App JSX
+// subtrees are unchanged from b771, including full Canvas and GenomeScene props.
+for(const [source,pin]of[[sceneSource,'80065b966ab4b6c8cc736543a27bb24acc35076a'],[appSource,'99467b37b7672a91e27aa55ac6b5a7266538ed3b'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

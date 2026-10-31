@@ -1,0 +1,51 @@
+CONDITIONAL LARGE WORKSPACE CHOICE HANDOFF - 2026-10-31
+
+Always-reload proposal649c41f7 was NOT integrated: it would break ORIGINAL small
+workspace network-recovery in-page/sameCanvas behavior. It remains isolated.
+Peer actual App source RED522fdddb/de72c168 is the prerequisite test packet;
+old source4PASS1FAIL746ms. Low-level0431 diagnostic is intentionally excluded.
+
+The original changeWorkspace GET/read/apply/error/Retry flow stays. Only successful
+original native target headers for a different explicit workspace choice can emit
+a private WeakSet-branded data-free navigation hint. New target reservation must
+fit each ORIGINAL child+aggregate capacity on its own, while it plus the exact
+mandatory physically retained current native body cannot. The old retained vector
+is stored at its original admitted full-body constructor and inherited with actual
+metadata descendant backing chains; no legacy-profile reprice, ALL-used heuristic,
+optional cache/evidence/status cost, cap raise, reservation discount or early refund.
+
+Target stream is canceled/confirmed and original cap finished before savedreader
+invokes onDocumentHandoff under its current token. The hint is not a workspace or
+source certificate. No target body is pulled/decoded/adopted. A named/cloned fake
+error stays ordinary failed-read/retry. Nonchoice and same-ID reads are unchanged.
+
+Callback persists in original issue/options, so genuine503 then explicitRetry200
+can perform the SAME guarded handoff. It retains actor/auth incarnation, target,
+old workspace ID, generation/history scope, but reads actual current oldbody/revision
+at invocation. Small200,503,missing/malformed header retain original in-page apply
+or failed-read/retry, no reload. No POST or blind retry is added.
+
+Only actual intrinsic-conflict hint invokes purpose-specific listed-ID choice
+wrapper over existing safe document navigation. Exactlyone list identity required;
+ID is navigation intent, never scientific authority. Allactor volatile drafts,
+original saved-wrapper digests, current working DNA/view/pending recovery guards,
+original resume writer retirement and exact storage rollback are reused. Unsafe
+choice keeps old runtime with actionable notice. Choice-specific recovery metadata
+is consumed only after matching original fresh native GET acceptance>=listedrevision
+(or0 if unavailable in summary). Genome/chromosome/panel navigation unaffected.
+
+Actual source tests: initial large+native/neutrally VIEW-derived current roots,
+503->explicit Retry, source oldloan stays paid through cleanup, target1 successful
+headers GET (2 with first503),0 fullbodypulls, no targetapply, one handoff. App source
+free-variable fixture adds genuine authIdentity/setNotice ports only. The first
+neutralVIEW fixture wrongly incremented workspace generation for sameID; corrected
+to original sameworkspace commit semantics. Original budgets/oracles unchanged.
+Coherent source203PASS3778.7445ms includes original source/read/view/metadata/import/
+field/App/Canvas compatibility. Forged hint cannot bypass retry surface.
+
+App99467b37 replaces only App b771 sourcepin after exact review: all8 JSX subtrees
+byte-identical after existingLF normalization, entireCanvas/GenomeScene props and
+Scene/layout pins unchanged. Browser large manual selection plus ORIGINAL small
+network recovery remain OPEN until matching build/current actual browser cases.
+Project physical K2PASS is separately scoped. Large track-import/full ACK and other
+whole-body flows remain separate investigation; no allflows/performance closure.

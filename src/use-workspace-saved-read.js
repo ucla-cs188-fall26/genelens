@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {readSavedWorkspaceRequest,createSavedWorkspaceRequest} from './saved-workspace-request.js';
-import {isWorkspacePublicationCandidate,isWorkspaceSourceRetirement} from './owned-workspace-publication.js';
+import {isWorkspacePublicationCandidate,isWorkspaceSourceRetirement,isWorkspaceDocumentHandoffRequired} from './owned-workspace-publication.js';
 
 // Presentation race identity only; these tokens retain no workspace/session
 // payload and confer no source permission or publication authority.
@@ -21,13 +21,13 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
     const current=()=>owner.current.request===token&&baseCurrent(options)&&sameSession()&&(!options.isCurrent||options.isCurrent())&&owner.current.request===token&&baseCurrent(options)&&sameSession();
     if(!baseCurrent(options)||options.isCurrent&&!options.isCurrent())return {status:'obsolete'};
     owner.current.request?.sourceController?.abort();owner.current.request=token;owner.current.issue=null;setStatus({status:'reading',workspaceId:options.workspaceId});
-    let publication,clearDeadlineSignal;
+    let publication,clearDeadlineSignal,documentHandoff;
     try{
       const ownedRequest=publicationOwner===undefined?request:createSavedWorkspaceRequest({
         preparePublication:async signal=>{
           if(!publicationOwner)throw Object.assign(Error('Workspace publication resources are pending.'),{name:'UnpreparableInputError'});
           const stop=()=>sourceController.abort();signal.addEventListener('abort',stop,{once:true});clearDeadlineSignal=()=>signal.removeEventListener('abort',stop);if(signal.aborted)stop();
-          publication=await publicationOwner.beginRead({workspaceId:options.workspaceId,isCurrent:current,signal:sourceController.signal,retainIdenticalCurrent:options.reason==='socket-sync',readFollowing:options.readFollowing,fromRevision:options.fromRevision});return publication;
+          publication=await publicationOwner.beginRead({workspaceId:options.workspaceId,isCurrent:current,signal:sourceController.signal,retainIdenticalCurrent:options.reason==='socket-sync',workspaceChoice:options.reason==='workspace-choice'&&options.workspaceId!==options.ownerWorkspaceId,readFollowing:options.readFollowing,fromRevision:options.fromRevision});return publication;
         },
         ...(request===readSavedWorkspaceRequest?{}:{request:(url,_body,options)=>request(url,options.workspacePublication)}),
       });
@@ -42,6 +42,9 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
       return {status:'available',workspace};
     }catch(error){
       if(!current())return {status:'obsolete'};
+      if(options.reason==='workspace-choice'&&isWorkspaceDocumentHandoffRequired(error)&&error.workspaceId===options.workspaceId){
+        documentHandoff={status:'document-handoff',workspaceId:options.workspaceId};
+      }else{
       // A newer native head can retire an identical-body comparison while this
       // read's actor/workspace/navigation tuple remains current. That canceled
       // observation is not a failed saved refresh. Require the ORIGINAL source
@@ -56,11 +59,18 @@ export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIde
       owner.current.issue={...options,isCurrent:undefined};
       setStatus({status:'unavailable',workspaceId:options.workspaceId,message:error.message,httpStatus:error.status});
       return {status:'unavailable',error};
+      }
     }finally{
       clearDeadlineSignal?.();
       if(publication!==undefined)publicationOwner.finishRead(publication);
       token.pending=false;
       if(owner.current.request===token&&!current()){owner.current.request=null;owner.current.issue=null;if(owner.current.alive)setStatus(null);}
+    }
+    if(documentHandoff){
+      if(!current())return {status:'obsolete'};
+      owner.current.request=null;owner.current.issue=null;setStatus(null);
+      options.onDocumentHandoff?.(documentHandoff);
+      return documentHandoff;
     }
   }
   function retrySavedWorkspace(){

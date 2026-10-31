@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reloadDurableImport,observeDurableImportRecovery} from '../src/durable-import-reload.js';
+import {reloadDurableImport,reloadWorkspaceChoice,observeDurableImportRecovery} from '../src/durable-import-reload.js';
 import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
 const memory=()=>{const values=new Map();return {values,getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};};
 const receipt={schema:'biolens-durable-import-receipt/1',id:'new-work',revision:4,actor:'u',requestId:'original-request'};
@@ -24,4 +24,10 @@ test('all current actor cached workspaces protect volatile drafts, including unc
 });
 for(const mode of ['unchanged','deleted','replaced','read-failed'])test('saved original draft '+mode+' verifies exact original wrapper before whole document teardown',()=>{
  const local=memory(),store=createWorkspaceFieldStore({storage:()=>local,requireActor:true});store.activateActor('u');const draft=store.acquire('other-work','optimization','input','');store.setUserWithReceipt(draft,'original raw saved draft');assert.equal(draft.saved,true);assert.equal(store.hasVolatileUserWork(),false);if(mode==='deleted')local.removeItem(draft.storageKey);if(mode==='replaced')local.setItem(draft.storageKey,JSON.stringify({version:2,value:'other tab draft',updatedAt:1}));if(mode==='read-failed')local.getItem=()=>{throw Error('storage unavailable');};assert.equal(store.hasVolatileUserWork(),mode!=='unchanged');assert.equal(store.value(draft),'original raw saved draft');
+});
+for(const mode of ['current','unlisted','duplicate','actor-retired','volatile','unavailable-writer'])test('explicit listed workspace choice '+mode+' keeps current runtime or performs one document reload without a source certificate',()=>{
+ const storage=memory(),session=memory();storage.setItem('biolens:resume:u','original');let reloads=0;const listedWorkspaces=mode==='unlisted'?[]:mode==='duplicate'?[{id:'chosen'},{id:'chosen'}]:[{id:'chosen',revision:8}];
+ const result=reloadWorkspaceChoice('chosen',{actorId:'u',listedWorkspaces,oldWorkspaceId:'old-work',oldRevision:3,isCurrent:()=>mode!=='actor-retired',hasVolatileWork:()=>mode==='volatile',retireResumeWriter:mode==='unavailable-writer'?undefined:()=>()=>{},storage,session,location:{reload(){reloads++;}},notice(){}});assert.equal(result,mode==='current');assert.equal(reloads,mode==='current'?1:0);
+ if(mode==='current'){const record=JSON.parse(session.getItem('biolens:import-document-handoff'));assert.equal(record.schema,'biolens-workspace-choice-handoff/1');assert.equal(record.workspaceId,'chosen');assert.equal(record.revision,8);assert.equal(record.oldWorkspaceId,'old-work');assert.equal(record.state,undefined);assert.equal(observeDurableImportRecovery({actorId:'u',workspaceId:'chosen',workspaceRevision:7,ownedAccepted:true,session,notice(){}}).status,'awaiting-native-read');assert.ok(session.getItem('biolens:import-document-handoff'));assert.equal(observeDurableImportRecovery({actorId:'u',workspaceId:'chosen',workspaceRevision:8,ownedAccepted:true,session,notice(){}}).status,'accepted');assert.equal(session.getItem('biolens:import-document-handoff'),null);}
+ else{assert.equal(storage.getItem('biolens:resume:u'),'original');assert.equal(session.getItem('biolens:import-document-handoff'),null);}
 });
