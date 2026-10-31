@@ -1,0 +1,38 @@
+Full208 original-default verification: PASS
+
+Frozen primary f1e3551c, production88423a81 empty-evidence publication guard.
+Original explicit workspace Python launcher and unfiltered node --test
+tests/*.test.js. No runtime override/filter/retry/deadline/concurrency/threshold
+change; no simultaneous test/browser/build campaign. Primary held throughout.
+Root inspected actual TAP/result:8512PASS,0fail/cancel/skip/todo,
+116138.9373ms,exit0,signalnull,environmentRestoredtrue.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-eighth-integration-default-20261031-a.
+test.log SHA2566437C40C0075F9A347A9445A52E9194F0E0D8CDF188FCD34A9474ABE3DB7782D.
+
+Actual owned evidence empty-input pan counterexample: original constructs one
+new publication store and causes two commits; candidate constructs none and
+causes one caller commit. Actor cache remains; disabled-source raw/projection/
+cache backing is released. Actual source enable/disable/reenable and actor
+replacement preserved. Root three-file original+new cohort28PASS584.6742ms;
+matching production build42.71s PASS. Guard uses resolved intents length, NOT
+user state.tracks length. Compatible implicit gene source remains unchanged;
+the finite hook counterexample does not establish actual timing-fixture emptiness.
+
+Matching unprofiled native K1PASS1FAIL27541.158ms. Studio cold94.3ms and all12
+inputp9548ms/final checks pass. Immersive cold106.5ms>100 before warm checks.
+Existing phase diagnostic L0PASS2FAIL26323.574ms: Studio cold97.7ms then input56
+fails; Immersive cold104.2ms fails before warm. Gated existing collector retains
+653/137 rows with zero drops and13/1 actual gesture segments; original1000/type
+bound unchanged. Incomplete flags retain actual assertion failures. All12 Studio
+warm windows still show repeated App commits; cause and lawful fix remain open.
+
+Separate genuine Pause lifecycle J2PASS8736.676ms preserves original503/edit/
+pause/reload/online/resume/editor retry sequence, exactly two edit IDs and fixed
+first retry revision in BOTH actual layouts. No success PNGs were captured.
+Original editor Retry sync is valid and distinct from footer Retry pending saves.
+
+Native artifacts: audits/v5-navigation-empty-evidence-native-20261031-k,
+v5-navigation-gated-phase-diagnostic-20261031-l,
+v5-pause-lifecycle-native-20261031-j. Unit pass and finite functional positives
+do not erase failed timing requirements, certify Mac/AT/human gates or complete V5.
