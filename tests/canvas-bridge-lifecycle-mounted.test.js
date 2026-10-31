@@ -160,7 +160,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed only JASPAR port import, dedicated recordedAppOwner family, stable App port and child prop.
 // Removing those five added/one changed lines restores the previous exact App blob; all Scene attributes remain unchanged.
 // Reviewed Scene delta: current measurement prop/read dependency for opt-in read-only readiness diagnostics; framing and Canvas behavior unchanged.
-for(const [source,pin]of[[sceneSource,'80065b966ab4b6c8cc736543a27bb24acc35076a'],[appSource,'9ae4412c7a770b2396904cf4363c996c07ca4cc9'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed App delta: memoized assembly/chromosome/declared-size evidence location
+// replaces the viewport-state argument only. Exact GenomeScene JSX, Canvas refs,
+// bridge lifetime callbacks and dock source remain unchanged.
+for(const [source,pin]of[[sceneSource,'80065b966ab4b6c8cc736543a27bb24acc35076a'],[appSource,'5ffe572c4a767579a800a50724d552a930cc12f1'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
