@@ -1,0 +1,21 @@
+Full207 original-default verification: PASS
+
+Frozen primary d4578821 (includes1c2d30e6 menu SVG leaf optimization).
+Original explicit workspace Python launcher and unfiltered node --test
+tests/*.test.js; no runtime override, retry, deadline, concurrency or threshold
+change. No simultaneous test/browser/build campaign. Primary held throughout.
+Root inspected original TAP/result:8510PASS,0fail/cancel/skip/todo,
+123330.9624ms,exit0,signalnull,environmentRestoredtrue.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-seventh-integration-default-20261031-a.
+test.log SHA256B86E2645D7BC1E182FB71994992AFD18C76E83403AD471528EC8077B0E1D7273.
+
+Source unit verification does not erase native G0P2F: Studio cold104.1>100ms,
+Immersive cold80.2ms then12complete inputs p9556>50ms. Matched real menu H
+2PASS12567.317ms verifies changed menu focus/actions/browserzoom separately.
+Original performance, real supported Mac/VoiceOver and moderated usability
+requirements retain their own evidence scope. Full V5 ACTIVE.
+
+After full207, test-only5e229035/23095e99 retain existing phase hooks through
+failed thresholds plus payload-free event POST timing. No product source change
+or threshold relaxation. Actual phaseI is a separate diagnostic, not acceptance.
