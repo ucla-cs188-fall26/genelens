@@ -1,0 +1,2167 @@
+{
+  "schema": "biolens-menu13-dedicated-field-proof-groups-v1",
+  "sourceBaseline": "e7e7631b",
+  "referenceInventory": {
+    "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-g.json",
+    "sha256": "cf89619941153a67862f068ac9ea1a950594d6410d227aa510817c27374dd42d"
+  },
+  "sourceOnlyIndex": true,
+  "blanketRuntimeParity": false,
+  "groups": [
+    {
+      "id": "optimizer-six-original-field-writers",
+      "families": [
+        "S14"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11142:11420",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 58,
+            "start": 11142,
+            "end": 11420,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11512:11674",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 60,
+            "start": 11512,
+            "end": 11674,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "button",
+          "label": "Update",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": [
+        [
+          "codon",
+          "protein:protein"
+        ],
+        [
+          "assembly",
+          "minOverlap:minOverlap"
+        ],
+        [
+          "haplotype",
+          "ploidy:ploidy"
+        ],
+        [
+          "breeding",
+          "generations:generations"
+        ],
+        [
+          "knockout",
+          "genes:cost"
+        ],
+        [
+          "metabolic",
+          "reactions:upper"
+        ]
+      ],
+      "actualAssertions": [
+        "Actual component onChange retains draft; explicit matching Update emits once; unknown9007199254740993 preserved; no Run/Apply control in form."
+      ],
+      "evidence": [
+        {
+          "file": "tests/optimizer-preparation-fields-mounted.test.js",
+          "line": 6,
+          "anchor": "for(const [kind,key,label,value]of cases)test(",
+          "sha256": "ebb2bede6fcb13b0a03885e922c8399038c5d7ae9201cecf13cac686bf1d2397",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "optimizer-original-partial-and-retired-scope",
+      "families": [
+        "S14"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11142:11420",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 58,
+            "start": 11142,
+            "end": 11420,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11512:11674",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 60,
+            "start": 11512,
+            "end": 11674,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "button",
+          "label": "Update",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "kind": "haplotype",
+        "field": "loci:loci",
+        "drafts": [
+          "-",
+          "6"
+        ],
+        "contexts": [
+          "replacement inputScope",
+          "readonly",
+          "different actor"
+        ]
+      },
+      "actualAssertions": [
+        "Actual incomplete raw text survives locally; invalid Update emits zero; retained old Update after scope replacement emits zero; readonly and foreign actor disable original fieldset."
+      ],
+      "evidence": [
+        {
+          "file": "tests/optimizer-preparation-fields-mounted.test.js",
+          "line": 9,
+          "anchor": "actual partial numeric draft survives locally and original scope retirement keeps stale update inert",
+          "sha256": "ebb2bede6fcb13b0a03885e922c8399038c5d7ae9201cecf13cac686bf1d2397",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "groupc-four-real-leaf-and-parent-adapters",
+      "families": [
+        "S14"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11142:11420",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 58,
+            "start": 11142,
+            "end": 11420,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11512:11674",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 60,
+            "start": 11512,
+            "end": 11674,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "button",
+          "label": "Update",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": [
+        [
+          "sequencing",
+          "budget:budget"
+        ],
+        [
+          "variant-panel",
+          "snps:cost"
+        ],
+        [
+          "regulatory",
+          "steps:steps"
+        ],
+        [
+          "motif",
+          "pattern:pattern"
+        ]
+      ],
+      "actualAssertions": [
+        "Actual leaf draft then explicit matching Update emits one lossless field change/no Run; actual OptimizationPanel parent publishes matching original input receipt once and no solver submission."
+      ],
+      "evidence": [
+        {
+          "file": "tests/groupc-optimizer-preparation-mounted.test.js",
+          "line": 4,
+          "anchor": "actual local form edits explicit draft then one field without a Run control",
+          "sha256": "2778a41604686aa137be122669ed4656bc46ef95d474906f1d5b1cfc011a7f48",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/groupc-optimizer-preparation-mounted.test.js",
+          "line": 10,
+          "anchor": "actual parent preserves original input receipt and performs no solver submission on update",
+          "sha256": "2778a41604686aa137be122669ed4656bc46ef95d474906f1d5b1cfc011a7f48",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "variant-genotype-sample-marker-exact-adapter",
+      "families": [
+        "S14"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#18979:19275",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 100,
+            "start": 18979,
+            "end": 19275,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "select",
+          "label": "Genotype sample",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#19446:19557",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 101,
+            "start": 19446,
+            "end": 19557,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "button",
+          "label": "Next genotype samples",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#19884:19989",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 104,
+            "start": 19884,
+            "end": 19989,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "button",
+          "label": "Mark sample call missing",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "kind": "variant-panel",
+        "observedCells": [
+          "B/rs1",
+          "sample20/rs20"
+        ],
+        "explicitValues": [
+          0,
+          1,
+          2,
+          "remove only selected call"
+        ],
+        "incompletePeerField": "snps:cost"
+      },
+      "actualAssertions": [
+        "Real useAnalysisBinding/inputScope/fragment path: explicit dosage edits preserve unknown bytes/duplicate unrelated keys and unfinished peer field; missing removes only one call, never imputes0; empty/incomplete emits no change/Escape restores; paging retains sample/marker identity; actor/source/readonly old callbacks inert."
+      ],
+      "evidence": [
+        {
+          "file": "tests/variant-panel-genotype-mounted.test.js",
+          "line": 11,
+          "anchor": "actual cell updates and explicit missing preserve other incomplete fields through the real binding",
+          "sha256": "df613e126b71a7cf102823c5b6bd8ff45e0408f066b8fe8b53da2dcaa77d840a",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/variant-panel-genotype-mounted.test.js",
+          "line": 25,
+          "anchor": "all original sample and marker pages remain editable without conflating row identities",
+          "sha256": "df613e126b71a7cf102823c5b6bd8ff45e0408f066b8fe8b53da2dcaa77d840a",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/variant-panel-genotype-mounted.test.js",
+          "line": 30,
+          "anchor": "retired cell actions cannot update a replacement source, readonly form, actor",
+          "sha256": "df613e126b71a7cf102823c5b6bd8ff45e0408f066b8fe8b53da2dcaa77d840a",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "metabolic-product-objective-unavailable",
+      "families": [
+        "S14"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11142:11420",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 58,
+            "start": 11142,
+            "end": 11420,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/OptimizerPreparationFields.jsx#11512:11674",
+          "source": {
+            "file": "src/OptimizerPreparationFields.jsx",
+            "line": 60,
+            "start": 11512,
+            "end": 11674,
+            "sha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb"
+          },
+          "tag": "button",
+          "label": "Update",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "kind": "metabolic",
+        "selectedReactionIndex": 2,
+        "field": "reactions:objective"
+      },
+      "actualAssertions": [
+        "Original product objective field and its Update remain disabled; direct retained callbacks do not pretend to control solver or emit a changed input."
+      ],
+      "evidence": [
+        {
+          "file": "tests/optimizer-preparation-fields-mounted.test.js",
+          "line": 14,
+          "anchor": "actual reaction form exposes product objective as unavailable rather than pretending it controls the solver",
+          "sha256": "ebb2bede6fcb13b0a03885e922c8399038c5d7ae9201cecf13cac686bf1d2397",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "rare-explicit-assumption-control-presence",
+      "families": [
+        "S18"
+      ],
+      "level": "ASSERTED_CONTROL_PRESENCE_ONLY",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/RareResearchPreparationFields.jsx#746:1349",
+          "source": {
+            "file": "src/RareResearchPreparationFields.jsx",
+            "line": 12,
+            "start": 746,
+            "end": 1349,
+            "sha256": "b871fa173fa01bf0bbf4834796485b0744eaf8a20f49d24ac9e472a8682d346e"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/RareResearchPreparationFields.jsx#1350:1802",
+          "source": {
+            "file": "src/RareResearchPreparationFields.jsx",
+            "line": 18,
+            "start": 1350,
+            "end": 1802,
+            "sha256": "b871fa173fa01bf0bbf4834796485b0744eaf8a20f49d24ac9e472a8682d346e"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": [
+        "dynamics",
+        "discovery_rate",
+        "uncertainty",
+        "calibration_bias",
+        "review_log_sigma",
+        "clinical_weight",
+        "cooldown",
+        "max_reviews",
+        "planning_horizon",
+        "time_limit",
+        "robust_radius",
+        "fairness_min_share",
+        "max_allocation_disparity",
+        "fixed_interval",
+        "enforce_urgency",
+        "forecast_mode",
+        "solver_warmstart",
+        "$policy"
+      ],
+      "actualAssertions": [
+        "Each exact original leaf exists; omitted clinical_weight stays empty; no implicit defaults or writes on mounting. Presence is not every-field update proof."
+      ],
+      "evidence": [
+        {
+          "file": "tests/rare-research-preparation-fields-mounted.test.js",
+          "line": 59,
+          "anchor": "actual rare leaf includes all assumptions and policy without materializing defaults",
+          "sha256": "8c49ba2b2d923290811aa21b77f6903f924c1e9df342881d0a479498722b59e4",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "rare-actual-scalar-choice-ownership",
+      "families": [
+        "S18"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/RareResearchPreparationFields.jsx#746:1349",
+          "source": {
+            "file": "src/RareResearchPreparationFields.jsx",
+            "line": 12,
+            "start": 746,
+            "end": 1349,
+            "sha256": "b871fa173fa01bf0bbf4834796485b0744eaf8a20f49d24ac9e472a8682d346e"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/RareResearchPreparationFields.jsx#1350:1802",
+          "source": {
+            "file": "src/RareResearchPreparationFields.jsx",
+            "line": 18,
+            "start": 1350,
+            "end": 1802,
+            "sha256": "b871fa173fa01bf0bbf4834796485b0744eaf8a20f49d24ac9e472a8682d346e"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "actualEditedFields": [
+          "capacity",
+          "calibration_bias",
+          "clinical_weight",
+          "max_allocation_disparity",
+          "$policy",
+          "solver_warmstart"
+        ],
+        "advancedChoiceGuard": "dynamics",
+        "unchangedFractionalFields": [
+          "cooldown",
+          "max_reviews",
+          "planning_horizon",
+          "fixed_interval"
+        ]
+      },
+      "actualAssertions": [
+        "Actual rare leaf+controller keeps incomplete/composing raw drafts and synchronous Run guard; finite decimal commits preserve raw unknowns; explicit null preserved; advanced values unchanged until explicit choice; retired owner/actor/readonly cannot publish."
+      ],
+      "evidence": [
+        {
+          "file": "tests/rare-research-preparation-fields-mounted.test.js",
+          "line": 30,
+          "anchor": "actual rare leaf keeps incomplete text locally and blocks synchronously before commit",
+          "sha256": "8c49ba2b2d923290811aa21b77f6903f924c1e9df342881d0a479498722b59e4",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/rare-research-preparation-fields-mounted.test.js",
+          "line": 67,
+          "anchor": "new rare scalars preserve fractional values nullable explicit null and actual composition",
+          "sha256": "8c49ba2b2d923290811aa21b77f6903f924c1e9df342881d0a479498722b59e4",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/rare-research-preparation-fields-mounted.test.js",
+          "line": 76,
+          "anchor": "new rare choices explicitly replace advanced values and old callbacks cannot borrow owner or readonly",
+          "sha256": "8c49ba2b2d923290811aa21b77f6903f924c1e9df342881d0a479498722b59e4",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/research-rare-preparation-mounted.test.js",
+          "line": 63,
+          "anchor": "composed actual rare leaf blocks same-turn retained Run for raw partial text then commits exact explicit input",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; no test executed here",
+          "sha256": "c70251490eb2c0dc2dc9fc00b06ad6d62da8f4c08df17784d19e98dd2d3453e3",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "tissue-original-patient-config-numeric-path",
+      "families": [
+        "S18"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TissuePreparationPreview.jsx#20921:21502",
+          "source": {
+            "file": "src/TissuePreparationPreview.jsx",
+            "line": 192,
+            "start": 20921,
+            "end": 21502,
+            "sha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/TissuePreparationPreview.jsx#21503:22136",
+          "source": {
+            "file": "src/TissuePreparationPreview.jsx",
+            "line": 195,
+            "start": 21503,
+            "end": 22136,
+            "sha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "fields": [
+          "budget",
+          "max_tissues"
+        ],
+        "destinations": [
+          "config.budget",
+          "patient.max_tissues"
+        ],
+        "peerOriginal": "patient.budget"
+      },
+      "actualAssertions": [
+        "Actual form retains incomplete budget while explicit max_tissues changes only patient path; decimal config budget preserves peer patient budget and omitted max_invasiveness; readonly original callbacks deny change."
+      ],
+      "evidence": [
+        {
+          "file": "tests/tissue-preparation-preview-mounted.test.js",
+          "line": 146,
+          "anchor": "actual tissue numeric field names active path, retains other raw drafts and commits no implicit defaults",
+          "sha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "tissue-model-fields-presence-and-explicit-subset",
+      "families": [
+        "S18"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TissuePreparationPreview.jsx#20921:21502",
+          "source": {
+            "file": "src/TissuePreparationPreview.jsx",
+            "line": 192,
+            "start": 20921,
+            "end": 21502,
+            "sha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/TissuePreparationPreview.jsx#21503:22136",
+          "source": {
+            "file": "src/TissuePreparationPreview.jsx",
+            "line": 195,
+            "start": 21503,
+            "end": 22136,
+            "sha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "presence": [
+          "depth_options",
+          "cost_per_million",
+          "detection_model",
+          "dispersion",
+          "sigmoid_scale",
+          "splice_read_multiplier",
+          "ase_read_multiplier",
+          "usable_read_fraction",
+          "coverage_grid",
+          "cost_penalty",
+          "invasiveness_penalty",
+          "turnaround_penalty",
+          "risk_penalty",
+          "robustness_sigma",
+          "seed",
+          "time_limit",
+          "$method"
+        ],
+        "edited": [
+          "depth_options",
+          "dispersion",
+          "$method"
+        ]
+      },
+      "actualAssertions": [
+        "Original controls all present; omitted dispersion stays empty; unfinished depth list survives another explicit dispersion commit; Escape restores pending guard; explicit method selection changes only original method. No claim every listed field was edited."
+      ],
+      "evidence": [
+        {
+          "file": "tests/tissue-preparation-preview-mounted.test.js",
+          "line": 157,
+          "anchor": "actual complete Tissue model controls preserve incomplete depth and numeric drafts without defaults or Run",
+          "sha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/tissue-preparation-preview-mounted.test.js",
+          "line": 174,
+          "anchor": "actual complete Tissue controls retain IME drafts and deny literal enum callbacks after actor retirement",
+          "sha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "tissue-candidate-original-row-review",
+      "families": [
+        "S18"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TissuePreparationPreview.jsx#28362:29201",
+          "source": {
+            "file": "src/TissuePreparationPreview.jsx",
+            "line": 231,
+            "start": 28362,
+            "end": 29201,
+            "sha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/TissuePreparationPreview.jsx#32630:32850",
+          "source": {
+            "file": "src/TissuePreparationPreview.jsx",
+            "line": 250,
+            "start": 32630,
+            "end": 32850,
+            "sha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7"
+          },
+          "tag": "button",
+          "label": "Confirm change",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        }
+      ],
+      "testedParameterDomain": {
+        "candidateFields": [
+          "gene",
+          "min_reads",
+          "clinical_weight",
+          "prior"
+        ],
+        "operations": [
+          "rename",
+          "review confirm",
+          "cancel/reopen",
+          "page/close"
+        ]
+      },
+      "actualAssertions": [
+        "Actual original candidate row owns drafts; rename reviews dependency before explicit confirm and preserves supplied expression observations; store/actor/source ABA rejects held handlers; no default or implicit model Run."
+      ],
+      "evidence": [
+        {
+          "file": "tests/tissue-preparation-preview-mounted.test.js",
+          "line": 40,
+          "anchor": "actual candidate fields retain raw drafts across own writes and refuse store ABA",
+          "sha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/tissue-preparation-preview-mounted.test.js",
+          "line": 49,
+          "anchor": "actual candidate rename reviews supplied expression dependency without rewriting observations",
+          "sha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/tissue-preparation-preview-mounted.test.js",
+          "line": 75,
+          "anchor": "actual candidate paging and close preserve unfinished original row and retire prior row callbacks",
+          "sha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "nanopore-original-config-row-truth-adapters",
+      "families": [
+        "S18"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/NanoporePreparation.jsx#11005:11446",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 112,
+            "start": 11005,
+            "end": 11446,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#13375:14032",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 124,
+            "start": 13375,
+            "end": 14032,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#14096:14519",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 125,
+            "start": 14096,
+            "end": 14519,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#15345:15474",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 128,
+            "start": 15345,
+            "end": 15474,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Previous hypotheses",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#15474:15601",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 128,
+            "start": 15474,
+            "end": 15601,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Next hypotheses",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#16320:16774",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 134,
+            "start": 16320,
+            "end": 16774,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#17270:17396",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 136,
+            "start": 17270,
+            "end": 17396,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Inspect / edit hypothesis",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#17396:17557",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 136,
+            "start": 17396,
+            "end": 17557,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Use row as evaluator truth",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#17557:17698",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 136,
+            "start": 17557,
+            "end": 17698,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Review deletion",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#17949:18430",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 138,
+            "start": 17949,
+            "end": 18430,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#19296:19417",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 145,
+            "start": 19296,
+            "end": 19417,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Add explicit hypothesis",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#19511:19770",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 146,
+            "start": 19511,
+            "end": 19770,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#20077:20753",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 147,
+            "start": 20077,
+            "end": 20753,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#20859:21226",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 148,
+            "start": 20859,
+            "end": 21226,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#21701:21823",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 149,
+            "start": 21701,
+            "end": 21823,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Add reviewed hypothesis",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#21823:21941",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 149,
+            "start": 21823,
+            "end": 21941,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Cancel new hypothesis",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#22159:22304",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 151,
+            "start": 22159,
+            "end": 22304,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Confirm deletion and truth update",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#22304:22429",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 151,
+            "start": 22304,
+            "end": 22429,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Cancel deletion",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/NanoporePreparation.jsx#22675:22837",
+          "source": {
+            "file": "src/NanoporePreparation.jsx",
+            "line": 155,
+            "start": 22675,
+            "end": 22837,
+            "sha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9"
+          },
+          "tag": "button",
+          "label": "Export original nanopore input",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "fields": [
+          "prefix",
+          "$target:1",
+          "$hyp:0:prior",
+          "$new:explicitTruth"
+        ],
+        "operations": [
+          "explicit Enter/Escape",
+          "reviewed add/delete",
+          "cancel/reopen"
+        ]
+      },
+      "actualAssertions": [
+        "Actual prefix partial retained, fractional800.5 updates only exactraw field and null seed untouched; target3-5 converts once to zero-based[2,5); old row callback cannot edit selected sibling; native composition cannot confirm truth/add; own exact source export preserved."
+      ],
+      "evidence": [
+        {
+          "file": "tests/nanopore-preparation-mounted.test.js",
+          "line": 34,
+          "anchor": "actual nanopore config retains partial draft, fractional prefix and raw unknowns without default seed",
+          "sha256": "f1c6e7fb4f0649580304d7ae911c467b762ae91f90873466667629c77a7e5062",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/nanopore-preparation-mounted.test.js",
+          "line": 41,
+          "anchor": "actual nanopore row target edits convert once and detail callbacks retire without borrowing another row",
+          "sha256": "f1c6e7fb4f0649580304d7ae911c467b762ae91f90873466667629c77a7e5062",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/nanopore-preparation-mounted.test.js",
+          "line": 69,
+          "anchor": "actual evaluator truth cannot blur-commit during native composition",
+          "sha256": "f1c6e7fb4f0649580304d7ae911c467b762ae91f90873466667629c77a7e5062",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/research-nanopore-preparation-mounted.test.js",
+          "line": 19,
+          "anchor": "actual Research nanopore route mounts owned full preparation and keeps original raw export without Run",
+          "sha256": "ae6e8d5c27b87e25e926735fa7e582c6c3311c1764f765af06d9753fa44c1ac9",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "models-original-pretrained-prompt-mode-intents",
+      "families": [
+        "S16"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TrainingPanel.jsx#29142:29554",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 298,
+            "start": 29142,
+            "end": 29554,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/TrainingPanel.jsx#29664:29980",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 302,
+            "start": 29664,
+            "end": 29980,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "textarea",
+          "label": "Pretrained model prompt",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/TrainingPanel.jsx#30348:30532",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 304,
+            "start": 30348,
+            "end": 30532,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "button",
+          "label": "Clear pretrained conversation",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "entries": [
+          "prompt",
+          "mode",
+          "clear",
+          "inspection",
+          "same-account-reader"
+        ]
+      },
+      "actualAssertions": [
+        "Actual TrainingPanel field callbacks after actor replacement cannot invalidate replacement inspection; genuine current prompt edit DOES retire pending inspection; readonly inspection does not submit compute; same-actor epoch reentry never revives old reader."
+      ],
+      "evidence": [
+        {
+          "file": "tests/pretrained-input-intent-actor-mounted.test.js",
+          "line": 6,
+          "anchor": "actual retired pretrained ${entry} entry cannot own replacement result inspection",
+          "sha256": "d2e19afaa512883742dc032e287f37299e4feda557d64028bfb07c27d0b802ba",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "models-protein-original-file-import-authority",
+      "families": [
+        "S16",
+        "S17"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TrainingPanel.jsx#33173:33361",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 329,
+            "start": 33173,
+            "end": 33361,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/AlphaFoldPanel.jsx#32432:32534",
+          "source": {
+            "file": "src/AlphaFoldPanel.jsx",
+            "line": 277,
+            "start": 32432,
+            "end": 32534,
+            "sha256": "01c088937874ec26323c1b8d4fc4946a43eea945b81bee330ac3351a562e9ea6"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "panels": [
+          "TrainingPanel",
+          "AlphaFoldPanel"
+        ],
+        "boundaries": [
+          "old-entry",
+          "pending-error"
+        ]
+      },
+      "actualAssertions": [
+        "Actual ordinary file-import callback after actor replacement reads zero new file bytes; pending old rejection produces no replacement error. Real panel scopes, not bare numeric helper."
+      ],
+      "evidence": [
+        {
+          "file": "tests/model-protein-import-actor-mounted.test.js",
+          "line": 7,
+          "anchor": "actual ${panel} local file import refuses ${boundary} after actor replacement",
+          "sha256": "b4991c302e042d8569412b230e9ffa778d21e05022866f29a216897b97820481",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "models-original-dataset-inspection-paging",
+      "families": [
+        "S16"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TrainingDatasetPreview.jsx#2041:5316",
+          "source": {
+            "file": "src/TrainingDatasetPreview.jsx",
+            "line": 21,
+            "start": 2041,
+            "end": 5316,
+            "sha256": "62a0b2e675517fe698f4ccdda3dcf2baa4c27bbb634cf2fea295984b98930512"
+          },
+          "tag": "details",
+          "label": "Training dataset preview",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/TrainingDatasetPreview.jsx#3690:3842",
+          "source": {
+            "file": "src/TrainingDatasetPreview.jsx",
+            "line": 30,
+            "start": 3690,
+            "end": 3842,
+            "sha256": "62a0b2e675517fe698f4ccdda3dcf2baa4c27bbb634cf2fea295984b98930512"
+          },
+          "tag": "button",
+          "label": "Next",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/TrainingDatasetPreview.jsx#4486:4677",
+          "source": {
+            "file": "src/TrainingDatasetPreview.jsx",
+            "line": 35,
+            "start": 4486,
+            "end": 4677,
+            "sha256": "62a0b2e675517fe698f4ccdda3dcf2baa4c27bbb634cf2fea295984b98930512"
+          },
+          "tag": "button",
+          "label": "Inspect original pair",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        }
+      ],
+      "testedParameterDomain": {
+        "domain": "1003 original validation rows",
+        "operations": [
+          "closed/open",
+          "previous/next page",
+          "readonly inspection",
+          "actor/config/source ABA"
+        ]
+      },
+      "actualAssertions": [
+        "Actual closed preview builds zero; original open/unchanged/page reuses exact inspection; reaches tail; held paging/inspection callbacks retire; historical inspection does not mutate dataset. This is inspection controls, not arbitrary dataset edits."
+      ],
+      "evidence": [
+        {
+          "file": "tests/training-dataset-preview-mounted.test.js",
+          "line": 34,
+          "anchor": "actual closed preview does zero build; open/unchanged/page work reuses one exact inspection and reaches all1003 validation rows",
+          "sha256": "42cb76cc720ed863f366448e55848c8605cf7d30501dd26657b1e56902cbdb55",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/training-dataset-preview-mounted.test.js",
+          "line": 45,
+          "anchor": "literal paging/inspection callbacks retire across owner/config/source ABA and unmount; historical inspection does not mutate",
+          "sha256": "42cb76cc720ed863f366448e55848c8605cf7d30501dd26657b1e56902cbdb55",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "models-original-task-field-lifetimes",
+      "families": [
+        "S16"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/TrainingPanel.jsx#26697:26812",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 280,
+            "start": 26697,
+            "end": 26812,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "button",
+          "label": null,
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/TrainingPanel.jsx#29664:29980",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 302,
+            "start": 29664,
+            "end": 29980,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "textarea",
+          "label": "Pretrained model prompt",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/TrainingPanel.jsx#34900:35249",
+          "source": {
+            "file": "src/TrainingPanel.jsx",
+            "line": 351,
+            "start": 34900,
+            "end": 35249,
+            "sha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d"
+          },
+          "tag": "textarea",
+          "label": null,
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        }
+      ],
+      "testedParameterDomain": {
+        "tasks": [
+          "pretrained",
+          "train",
+          "generate"
+        ],
+        "retainedFields": [
+          "pretrained-prompt",
+          "training-config"
+        ]
+      },
+      "actualAssertions": [
+        "Actual task choice keeps same original field objects/local drafts mounted; no extra data read/computation/workspace mutation; unavailable or ambiguous selected-model source does not invent a base-model label."
+      ],
+      "evidence": [
+        {
+          "file": "tests/models-task-chooser-mounted.test.js",
+          "line": 48,
+          "anchor": "actual Models task choice is explicit while all original field controllers and local drafts stay mounted",
+          "sha256": "4ef96f58fe5b9ac76cf8d612caca3f96d2d5b7e1072563d60195c8be1e6db6f8",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/models-task-chooser-mounted.test.js",
+          "line": 54,
+          "anchor": "actual Models header uses only the unique selected recorded base and removes it when metadata becomes unavailable or ambiguous",
+          "sha256": "4ef96f58fe5b9ac76cf8d612caca3f96d2d5b7e1072563d60195c8be1e6db6f8",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "protein-original-manual-accession-intent",
+      "families": [
+        "S17"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/AlphaFoldPanel.jsx#23735:23865",
+          "source": {
+            "file": "src/AlphaFoldPanel.jsx",
+            "line": 223,
+            "start": 23735,
+            "end": 23865,
+            "sha256": "01c088937874ec26323c1b8d4fc4946a43eea945b81bee330ac3351a562e9ea6"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        }
+      ],
+      "testedParameterDomain": {
+        "manualAccession": [
+          "success",
+          "error",
+          "ABA"
+        ],
+        "separateBusyOwner": "similarity"
+      },
+      "actualAssertions": [
+        "Actual manual accession input retires delayed old lookup success/error/ABA while preserving recorded evidence; stale finally cannot unlock newer manual owner or unrelated similarity task. Not all provider capabilities or biological validity."
+      ],
+      "evidence": [
+        {
+          "file": "tests/alphafold-manual-intent-mounted.test.js",
+          "line": 55,
+          "anchor": "manual accession ${mode} retires delayed original lookup but preserves recorded evidence",
+          "sha256": "525b8aa4d9bb73eee3f8690c91fb7fde0a46c26c672c6f26a45f1635a8c603d6",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/alphafold-manual-intent-mounted.test.js",
+          "line": 79,
+          "anchor": "manual accession editing never releases unrelated similarity submission busy ownership",
+          "sha256": "525b8aa4d9bb73eee3f8690c91fb7fde0a46c26c672c6f26a45f1635a8c603d6",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "protein-af3-original-canonical-partner-fields",
+      "families": [
+        "S17"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/AF3PartnerFields.jsx#5137:5602",
+          "source": {
+            "file": "src/AF3PartnerFields.jsx",
+            "line": 62,
+            "start": 5137,
+            "end": 5602,
+            "sha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1"
+          },
+          "tag": "select",
+          "label": null,
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/AF3PartnerFields.jsx#6147:6478",
+          "source": {
+            "file": "src/AF3PartnerFields.jsx",
+            "line": 65,
+            "start": 6147,
+            "end": 6478,
+            "sha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1"
+          },
+          "tag": "textarea",
+          "label": null,
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/AF3PartnerFields.jsx#6562:6725",
+          "source": {
+            "file": "src/AF3PartnerFields.jsx",
+            "line": 67,
+            "start": 6562,
+            "end": 6725,
+            "sha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1"
+          },
+          "tag": "button",
+          "label": "Move up",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/AF3PartnerFields.jsx#6731:6915",
+          "source": {
+            "file": "src/AF3PartnerFields.jsx",
+            "line": 68,
+            "start": 6731,
+            "end": 6915,
+            "sha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1"
+          },
+          "tag": "button",
+          "label": "Move down",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/AF3PartnerFields.jsx#6921:7078",
+          "source": {
+            "file": "src/AF3PartnerFields.jsx",
+            "line": 69,
+            "start": 6921,
+            "end": 7078,
+            "sha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1"
+          },
+          "tag": "button",
+          "label": "Remove partner",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        },
+        {
+          "templateId": "src/AF3PartnerFields.jsx#7638:7836",
+          "source": {
+            "file": "src/AF3PartnerFields.jsx",
+            "line": 73,
+            "start": 7638,
+            "end": 7836,
+            "sha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1"
+          },
+          "tag": "button",
+          "label": "Add partner chain",
+          "scope": "ONLY exact tested parameter domain; no proof inherited by unlisted sibling or emitted instances"
+        }
+      ],
+      "testedParameterDomain": {
+        "fields": [
+          "type",
+          "sequence"
+        ],
+        "explicitOperations": [
+          "add RNA",
+          "move up",
+          "remove"
+        ],
+        "preserved": "unknown9007199254740993"
+      },
+      "actualAssertions": [
+        "Actual partner sequence edits canonical raw text losslessly; explicit type/add/order/remove retain original row identity; actor/source/owner/editability and same-text raw ABA deny held callbacks. Actual parent+leaf share same AdvancedJSON and no extra reads/consent/submit."
+      ],
+      "evidence": [
+        {
+          "file": "tests/af3-partner-fields-mounted.test.js",
+          "line": 25,
+          "anchor": "actual form changes same canonical raw field losslessly and preserves exact own echoed native row",
+          "sha256": "bbafed06e72d9dd058fc04434601fac087799e4160f955628a3155c1485a24f9",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/af3-partner-fields-mounted.test.js",
+          "line": 28,
+          "anchor": "explicit add/type/order/remove operations use original canonical JSON only",
+          "sha256": "bbafed06e72d9dd058fc04434601fac087799e4160f955628a3155c1485a24f9",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/af3-partner-fields-mounted.test.js",
+          "line": 40,
+          "anchor": "actor/source/owner/editability retirement rejects retained callbacks",
+          "sha256": "bbafed06e72d9dd058fc04434601fac087799e4160f955628a3155c1485a24f9",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/af3-partner-parent-mounted.test.js",
+          "line": 51,
+          "anchor": "actual Panel+real partner leaf share canonical advanced draft with no extra reads, consent or submit",
+          "sha256": "2849d0a361dbc53cc462466a11616494916bdeac5e26702a7bab21053bdcd9ae",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "dynamic-profile-exact-original-checkbox-identity",
+      "families": [
+        "S13"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/JasparCollection.jsx#8193:8369",
+          "source": {
+            "file": "src/JasparCollection.jsx",
+            "line": 64,
+            "start": 8193,
+            "end": 8369,
+            "sha256": "4255c59a159b9b47dcf465cee6fd22c0d425a02b1e333a87fdcac956f73b71de"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "identity": [
+          "verified library SHA",
+          "exact matrix ID/version/array member",
+          "current owner/request"
+        ],
+        "domains": [
+          "actual>40row catalog",
+          "equal-name siblings",
+          "same40row window"
+        ]
+      },
+      "actualAssertions": [
+        "Actual exact row materializes without changing saved query or selecting profile; selected original remains checked; ONLY explicit checkbox action changes selection once; changed version/membership or owner ABA cannot materialize stale row; equal names do not conflate identities."
+      ],
+      "evidence": [
+        {
+          "file": "tests/dynamic-profile-settings-mounted.test.js",
+          "line": 45,
+          "anchor": "actual >40-profile collection materializes exact request without replacing the user catalog query or selecting a profile",
+          "sha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/dynamic-profile-settings-mounted.test.js",
+          "line": 71,
+          "anchor": "already selected original profile remains checked and only explicit checkbox action changes selection once",
+          "sha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/dynamic-profile-settings-mounted.test.js",
+          "line": 75,
+          "anchor": "changed canonical matrix version or array membership cannot materialize a stale exact target",
+          "sha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/dynamic-profile-settings-mounted.test.js",
+          "line": 83,
+          "anchor": "equal profile names retain distinct matrix IDs and never select a sibling by arrival",
+          "sha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "dynamic-profile-selection-limit-and-width-predicate",
+      "families": [
+        "S13"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED_PLUS_ORIGINAL_PREDICATE",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/JasparCollection.jsx#8193:8369",
+          "source": {
+            "file": "src/JasparCollection.jsx",
+            "line": 64,
+            "start": 8193,
+            "end": 8369,
+            "sha256": "4255c59a159b9b47dcf465cee6fd22c0d425a02b1e333a87fdcac956f73b71de"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "selectedLimit": 100,
+        "actualUnsupportedPredicateFixture": "new parsed width101 matrix NOT a verified catalog member"
+      },
+      "actualAssertions": [
+        "Exact-target arrival never changes100 selectedIDs; original disabled predicate denies unsupported unselected width, allows already-selected removal, and enforces100selection limit. Unsupported case evaluates actual source predicate, does NOT forge a verified unsupported-library row."
+      ],
+      "evidence": [
+        {
+          "file": "tests/dynamic-profile-settings-mounted.test.js",
+          "line": 66,
+          "anchor": "selection-limit target stays disabled and exact arrival does not change the100 selected IDs",
+          "sha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/dynamic-profile-settings-mounted.test.js",
+          "line": 88,
+          "anchor": "actual checkbox predicate preserves unsupported width and selected-row removal permissions without inventing a verified unsupported matrix",
+          "sha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "dynamic-track-original-toggle-and-current-source",
+      "families": [
+        "S03"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/WorkspaceCollectionSidebar.jsx#5504:6114",
+          "source": {
+            "file": "src/WorkspaceCollectionSidebar.jsx",
+            "line": 90,
+            "start": 5504,
+            "end": 6114,
+            "sha256": "6ca74daae102b6d23690ffbbe3aa817bec31d902e7de385399ff993ecde1ef48"
+          },
+          "tag": "button",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "identity": [
+          "workspace",
+          "original overlay/source key",
+          "current catalog scope"
+        ],
+        "testedSource": "SIMULATED-source",
+        "layouts": [
+          "studio",
+          "immersive"
+        ]
+      },
+      "actualAssertions": [
+        "Actual original Collection row remains same native button after open/focus; exact arrival writes nothing; explicit click invokes original onToggleOverlay once with original source/key/current value; retired target cannot refocus. Actual App adapter remains original overlay action, not new registry mutation."
+      ],
+      "evidence": [
+        {
+          "file": "tests/overlay-settings-field-mounted.test.js",
+          "line": 11,
+          "anchor": "exact overlay arrival waits for original Collection, focuses same button once and preserves mutation callback",
+          "sha256": "4c3390c6e26205d0e3a5d02536479a0b9035e8ed9847b6a2ab09af3c2a35a661",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/overlay-settings-field-mounted.test.js",
+          "line": 21,
+          "anchor": "actual App exact-overlay route delegates guarded existing collection intent; original overlay action expression is untouched",
+          "sha256": "4c3390c6e26205d0e3a5d02536479a0b9035e8ed9847b6a2ab09af3c2a35a661",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    },
+    {
+      "id": "dynamic-signal-original-per-source-scale-controls",
+      "families": [
+        "S03"
+      ],
+      "level": "ASSERTED_CONTROL_MOUNTED",
+      "sourceTemplateBindings": [
+        {
+          "templateId": "src/EvidenceStatus.jsx#2619:2768",
+          "source": {
+            "file": "src/EvidenceStatus.jsx",
+            "line": 26,
+            "start": 2619,
+            "end": 2768,
+            "sha256": "e00436b630fbf7622016cc1643dc545e42490453b6e4dfa16e17926c2fba4309"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/EvidenceStatus.jsx#2862:3011",
+          "source": {
+            "file": "src/EvidenceStatus.jsx",
+            "line": 27,
+            "start": 2862,
+            "end": 3011,
+            "sha256": "e00436b630fbf7622016cc1643dc545e42490453b6e4dfa16e17926c2fba4309"
+          },
+          "tag": "input",
+          "label": null,
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/EvidenceStatus.jsx#3087:3206",
+          "source": {
+            "file": "src/EvidenceStatus.jsx",
+            "line": 28,
+            "start": 3087,
+            "end": 3206,
+            "sha256": "e00436b630fbf7622016cc1643dc545e42490453b6e4dfa16e17926c2fba4309"
+          },
+          "tag": "button",
+          "label": "Lock scale",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        },
+        {
+          "templateId": "src/EvidenceStatus.jsx#3279:3366",
+          "source": {
+            "file": "src/EvidenceStatus.jsx",
+            "line": 29,
+            "start": 3279,
+            "end": 3366,
+            "sha256": "e00436b630fbf7622016cc1643dc545e42490453b6e4dfa16e17926c2fba4309"
+          },
+          "tag": "button",
+          "label": "Automatic scale",
+          "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+        }
+      ],
+      "testedParameterDomain": {
+        "controlKinds": [
+          "minimum",
+          "maximum",
+          "lock",
+          "automatic"
+        ],
+        "sources": "two original same-name signal tracks with distinct IDs",
+        "layouts": [
+          "studio",
+          "immersive"
+        ]
+      },
+      "actualAssertions": [
+        "Actual min/max pairs and Lock/Automatic controls each retain exact original per-source route distinct from overlay visibility/shared group; explicit lock publishes chosen original source range, Auto publishes null; readonly source inspection omits mutable scale inputs/actions. Wrapper tests separately revoke actor/reference/history/source ABA."
+      ],
+      "evidence": [
+        {
+          "file": "tests/evidence-scale-settings-mounted.test.js",
+          "line": 11,
+          "anchor": "original per-source scale ${control} needs its own exact route, not overlay visibility",
+          "sha256": "9f3f98a1d9bd048df5137337a470590799e1ed3f18a19991b7fb85a0e409d6c1",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/evidence-scale-settings-mounted.test.js",
+          "line": 23,
+          "anchor": "existing explicit scale actions and readonly source inspection remain unchanged",
+          "sha256": "9f3f98a1d9bd048df5137337a470590799e1ed3f18a19991b7fb85a0e409d6c1",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        },
+        {
+          "file": "tests/workspace-evidence-scale-settings-mounted.test.js",
+          "line": 42,
+          "anchor": "outer actor/reference/history/permission retirement and unmount cannot revive old handles",
+          "sha256": "9777ade0830331d72abab38ceaf71cf2df5c61aac473586f4e7588cf17def8bf",
+          "executionReceipt": "problems/v5/integration209-root-20261031.txt",
+          "status": "EXISTING_ASSERTION_SCOPE_REVIEWED; generator did not execute test",
+          "full209CanonicalSourceIdentityVerified": true
+        }
+      ],
+      "notProven": [
+        "Unlisted fields/modes/enum or row combinations do not inherit this group.",
+        "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
+        "No additional scientific validity/provider behavior beyond the named test assertions."
+      ],
+      "blanketModulePass": false
+    }
+  ],
+  "summary": {
+    "groups": 21,
+    "distinctSourceTemplates": 53,
+    "qualifications": [
+      "A shared template link certifies ONLY the explicitly tested parameter/context domain in its group, never every emitted instance.",
+      "Source selectors/presence, actual adapter changes/retirement and native focus are separate levels.",
+      "Original full2098515PASS/0skip/fail unfiltered includes these actual mounted adapters; their test and bound component source code matches frozenFull209 after CRLF/LF normalization. No rerun here.",
+      "No numeric helper alone, parent entry action or module import becomes proof for all biological fields.",
+      "No new product feature, universal Cartesian runtime gate, physical hardware or human claim."
+    ],
+    "full209CanonicalIdenticalSourceFiles": 30
+  },
+  "sourceIdentityVerification": {
+    "frozenFull209": "a653b70940820d6ea70402d51c0f0d85465d422d",
+    "method": "Compare actual git show frozen:file source code after ONLY CRLF->LF normalization; separately retain exact current audit-byte SHA256. No runtime source behavior changed.",
+    "files": [
+      {
+        "file": "src/AF3PartnerFields.jsx",
+        "rawAuditSha256": "140053143df83086ed728bd057e1da5b15d2b197c3ae3e023f6d16a042415ea1",
+        "full209CanonicalGitSha256": "b3aa900cb24cf3851ad107da34f0f398334ab0b08a4bef3c8eec2976e712fcd1",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/AlphaFoldPanel.jsx",
+        "rawAuditSha256": "01c088937874ec26323c1b8d4fc4946a43eea945b81bee330ac3351a562e9ea6",
+        "full209CanonicalGitSha256": "9f99b880fb6078a5b4ec1176f061b85826dba76b20cb06f3571d2261c5147891",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/EvidenceStatus.jsx",
+        "rawAuditSha256": "e00436b630fbf7622016cc1643dc545e42490453b6e4dfa16e17926c2fba4309",
+        "full209CanonicalGitSha256": "19dfe6660d1ad6ba46d5e58c8fcc959c16d9e68664c23bcebfc839ae798968ba",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/JasparCollection.jsx",
+        "rawAuditSha256": "4255c59a159b9b47dcf465cee6fd22c0d425a02b1e333a87fdcac956f73b71de",
+        "full209CanonicalGitSha256": "f2f0d2abead0a716f6e2c6d56eed43086c52b7b5b887136ba08fb6c5622f2b4c",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/NanoporePreparation.jsx",
+        "rawAuditSha256": "fbefd6c411e2239213d29a9d60cf0c0408f1655e4bc1bbeb537243216a5b7ce9",
+        "full209CanonicalGitSha256": "56c17efa8376e0b79108ea549c689acb17b9576d74e7872c7ec58d70e998d6dd",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/OptimizerPreparationFields.jsx",
+        "rawAuditSha256": "e2eb2f7ee8431c05e2b0eb147b4bf3d54c17089bb7b152c126f84d1631494ceb",
+        "full209CanonicalGitSha256": "426cd26bb42e4c7c208d5874bd82c39e9565c2b82fae2d85e907db00737f4d0b",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/RareResearchPreparationFields.jsx",
+        "rawAuditSha256": "b871fa173fa01bf0bbf4834796485b0744eaf8a20f49d24ac9e472a8682d346e",
+        "full209CanonicalGitSha256": "6ee3f825961f1b4465f09ef7671830ed84af5569a0293adfa8677c88bbc8ebfe",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/TissuePreparationPreview.jsx",
+        "rawAuditSha256": "5e4a7f7090d75f2c95a51fcec3edefc44bab797ee3aa50f72583182c668be4b7",
+        "full209CanonicalGitSha256": "a7ca8c727542ec27c890ae7ce7cd9011b7bafb4566cfd05502dde43ece4e7262",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/TrainingDatasetPreview.jsx",
+        "rawAuditSha256": "62a0b2e675517fe698f4ccdda3dcf2baa4c27bbb634cf2fea295984b98930512",
+        "full209CanonicalGitSha256": "929aa6e53ca4a5b0915d100175f8c99b5c987d04d001402017111f1593dac525",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/TrainingPanel.jsx",
+        "rawAuditSha256": "ffabd24e06371ce17d7ab37f134005412607f2dfffa80c25f9df50970e41ec3d",
+        "full209CanonicalGitSha256": "6e7207683dbbe4e74609fdc4a5a972b7f61265d6b6e799b251b3b2aefffcf683",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "src/WorkspaceCollectionSidebar.jsx",
+        "rawAuditSha256": "6ca74daae102b6d23690ffbbe3aa817bec31d902e7de385399ff993ecde1ef48",
+        "full209CanonicalGitSha256": "b70b1a10edb06e4dc77ae36370a7a09bf6ae04ddfc49951e9f46a01500316a16",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/af3-partner-fields-mounted.test.js",
+        "rawAuditSha256": "bbafed06e72d9dd058fc04434601fac087799e4160f955628a3155c1485a24f9",
+        "full209CanonicalGitSha256": "ea81450511346a1e0d5e83b7115d21790b4204f3900fcd4496da5618ea119216",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/af3-partner-parent-mounted.test.js",
+        "rawAuditSha256": "2849d0a361dbc53cc462466a11616494916bdeac5e26702a7bab21053bdcd9ae",
+        "full209CanonicalGitSha256": "7187ed5710dad5bf469ca312f910604366480981b202e41af3ac7e6a7a4edfbc",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/alphafold-manual-intent-mounted.test.js",
+        "rawAuditSha256": "525b8aa4d9bb73eee3f8690c91fb7fde0a46c26c672c6f26a45f1635a8c603d6",
+        "full209CanonicalGitSha256": "57809409e7887e948c16875d6b60a2af104449eb8942940029322cef374ba0bb",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/dynamic-profile-settings-mounted.test.js",
+        "rawAuditSha256": "b2d97198fb308e2211fc8f02560d20f6773a7d1a48eeac8684c76e07ba1a9628",
+        "full209CanonicalGitSha256": "bae701a79d4bb40bc0597564442e08f8ed73fc6c0f893a6b56d5ba0ba464f376",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/evidence-scale-settings-mounted.test.js",
+        "rawAuditSha256": "9f3f98a1d9bd048df5137337a470590799e1ed3f18a19991b7fb85a0e409d6c1",
+        "full209CanonicalGitSha256": "3f2b3748b457699444a3026b615c9ee2d8a35a6a4d9812ed386527cc5e346a82",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/groupc-optimizer-preparation-mounted.test.js",
+        "rawAuditSha256": "2778a41604686aa137be122669ed4656bc46ef95d474906f1d5b1cfc011a7f48",
+        "full209CanonicalGitSha256": "e9e27756aeb14a3133aeaa85649a1e5e48c0fc09273df0a5eaad4ac369d9fb47",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/model-protein-import-actor-mounted.test.js",
+        "rawAuditSha256": "b4991c302e042d8569412b230e9ffa778d21e05022866f29a216897b97820481",
+        "full209CanonicalGitSha256": "f367bacbee7bf895bf6dcba31d6f96180d14b74a63cfdb83382227a9b0dc6e49",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/models-task-chooser-mounted.test.js",
+        "rawAuditSha256": "4ef96f58fe5b9ac76cf8d612caca3f96d2d5b7e1072563d60195c8be1e6db6f8",
+        "full209CanonicalGitSha256": "abc9a980c0a4228beb5f887670d5e38faa90157dec63a1e1bb9867565b34eecc",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/nanopore-preparation-mounted.test.js",
+        "rawAuditSha256": "f1c6e7fb4f0649580304d7ae911c467b762ae91f90873466667629c77a7e5062",
+        "full209CanonicalGitSha256": "590a4047dfeb65f75b8363c0d3b764e434512b23e95559c70de0930e5c5ca3ef",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/optimizer-preparation-fields-mounted.test.js",
+        "rawAuditSha256": "ebb2bede6fcb13b0a03885e922c8399038c5d7ae9201cecf13cac686bf1d2397",
+        "full209CanonicalGitSha256": "ba9cd924ff1f722363c58afb0976e687b746452cc7365ae8de759c2ec8ef25ee",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/overlay-settings-field-mounted.test.js",
+        "rawAuditSha256": "4c3390c6e26205d0e3a5d02536479a0b9035e8ed9847b6a2ab09af3c2a35a661",
+        "full209CanonicalGitSha256": "7a1a99d67938d151c4bf20781278dc3ce6c3aec96162d5c5ecab156b05665674",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/pretrained-input-intent-actor-mounted.test.js",
+        "rawAuditSha256": "d2e19afaa512883742dc032e287f37299e4feda557d64028bfb07c27d0b802ba",
+        "full209CanonicalGitSha256": "289b9864633d3e983fba0666ce1278a95208b97abd733fc31529be316b016687",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/rare-research-preparation-fields-mounted.test.js",
+        "rawAuditSha256": "8c49ba2b2d923290811aa21b77f6903f924c1e9df342881d0a479498722b59e4",
+        "full209CanonicalGitSha256": "96e3a0a1065b9a1c5d64550ec2ac22a0b40bf31cf4dc297d1a27c4f1c910858b",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/research-nanopore-preparation-mounted.test.js",
+        "rawAuditSha256": "ae6e8d5c27b87e25e926735fa7e582c6c3311c1764f765af06d9753fa44c1ac9",
+        "full209CanonicalGitSha256": "c0825363d7e2ecfb9f2d6e98335d6f1169b521d8c334b4ffede8eca320f6d752",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/research-rare-preparation-mounted.test.js",
+        "rawAuditSha256": "c70251490eb2c0dc2dc9fc00b06ad6d62da8f4c08df17784d19e98dd2d3453e3",
+        "full209CanonicalGitSha256": "6d3721cf753f9933d7e971dcc70bd38794856b7186480ae0e1fb82a2abbda176",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/tissue-preparation-preview-mounted.test.js",
+        "rawAuditSha256": "3947dd92809fcdd80c816044a409bf5f60a696f111ac3ef16b1e3e4858c84199",
+        "full209CanonicalGitSha256": "14223e13f01040220d64cc1ef973404665594fdd5d7b8b2c61a3d0657108ab11",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/training-dataset-preview-mounted.test.js",
+        "rawAuditSha256": "42cb76cc720ed863f366448e55848c8605cf7d30501dd26657b1e56902cbdb55",
+        "full209CanonicalGitSha256": "4f44a4fd07d9fd22ef487f2d89a438c3bbb85bb2b6b69504a11f0b1ae6eeed84",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/variant-panel-genotype-mounted.test.js",
+        "rawAuditSha256": "df613e126b71a7cf102823c5b6bd8ff45e0408f066b8fe8b53da2dcaa77d840a",
+        "full209CanonicalGitSha256": "2e5a496a51e1c55facb133ed3329c0b856ab369572c834859e0505a7ac4e9cae",
+        "sameCodeAfterCRLFToLF": true
+      },
+      {
+        "file": "tests/workspace-evidence-scale-settings-mounted.test.js",
+        "rawAuditSha256": "9777ade0830331d72abab38ceaf71cf2df5c61aac473586f4e7588cf17def8bf",
+        "full209CanonicalGitSha256": "f9d7ae030845d047f85310a9062f7f3818452b6f7bcdf88ec51e0b044eb1a100",
+        "sameCodeAfterCRLFToLF": true
+      }
+    ]
+  }
+}

@@ -45,12 +45,14 @@
     "selectorReferences": 3720,
     "commandsWithAnyReviewedScopedEvidence": 206,
     "controlsWithReviewedAssertedGroup": 98,
-    "commandsWithReviewedAssertedGroup": 205
+    "commandsWithReviewedAssertedGroup": 205,
+    "controlsWithDedicatedFieldProofGroup": 53,
+    "dedicatedFieldProofGroups": 21
   },
   "artifact": {
-    "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-g.json",
-    "bytes": 18798165,
-    "sha256": "cf89619941153a67862f068ac9ea1a950594d6410d227aa510817c27374dd42d",
+    "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-h.json",
+    "bytes": 18956492,
+    "sha256": "fac4d2e4a4fdbc9c594c8246794b8a3362813304392358c6f3f6c22efa89336d",
     "sourceBaseline": "e7e7631b"
   },
   "remainingEvidenceCells": {
@@ -839,5 +841,12 @@
       ],
       "failureQualification": "Short light760x480 owner View cases FAIL scrollTop0; final assertions beyond failure are unreached. No whole campaign or short-view pass inferred. Separate narrow palette passes are not promoted to all command controls."
     }
-  ]
+  ],
+  "dedicatedFieldProofIndex": {
+    "path": "problems/v5/menu13-dedicated-field-proof-groups-20261031.json",
+    "groups": 21,
+    "distinctNativeTemplates": 53,
+    "canonicalIdenticalFull209SourceFiles": 30,
+    "qualification": "ONLY exact tested parameter/context domains; presence-only, actual field changes, parent binding, original predicate and native focus are separate."
+  }
 }

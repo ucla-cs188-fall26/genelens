@@ -127,10 +127,20 @@ async function attachReviewedProtocols(ledger,base){
  ledger.summary.controlsWithReviewedAssertedGroup=ledger.controls.filter(r=>r.assertedControlLinks.length).length;ledger.summary.commandsWithReviewedAssertedGroup=ledger.commands.filter(r=>r.assertedControlLinks.length).length;
  return ledger;
 }
+
+async function attachDedicatedFieldProofs(ledger){
+ const fieldProofs=JSON.parse(await readFile(new URL('./menu13-dedicated-field-proof-groups-20261031.json',import.meta.url),'utf8')),controls=new Map(ledger.controls.map(row=>[row.id,row]));
+ if(fieldProofs.schema!=='biolens-menu13-dedicated-field-proof-groups-v1'||fieldProofs.blanketRuntimeParity!==false)throw Error('Expected scoped original field evidence index.');
+ for(const group of fieldProofs.groups)for(const binding of group.sourceTemplateBindings){const row=controls.get(binding.templateId);if(!row||row.source.sha256!==binding.source.sha256)throw Error('Field proof source template changed; review required: '+group.id);}
+ ledger.dedicatedFieldProofGroups=fieldProofs;
+ for(const row of ledger.controls)row.dedicatedFieldProofLinks=fieldProofs.groups.filter(group=>group.sourceTemplateBindings.some(binding=>binding.templateId===row.id)).map(group=>({group:group.id,qualification:'ONLY the exact tested parameter and owner/context domain in this group; no other emitted instances inherit proof'}));
+ ledger.summary.controlsWithDedicatedFieldProofGroup=ledger.controls.filter(row=>row.dedicatedFieldProofLinks.length).length;ledger.summary.dedicatedFieldProofGroups=fieldProofs.groups.length;
+ return ledger;
+}
 export async function buildMenu13ControlLinkage({root=rootURL}={}){
  const base=root instanceof URL?root:pathToFileURL(path.resolve(root)+path.sep),inventory=await inventoryWorkspaceControls({root:base}),evidence=[];
  for(const directory of ['tests','e2e'])for(const item of await readdir(new URL(directory+'/',base),{withFileTypes:true})){if(!item.isFile()||!/(?:\.test|\.spec)\.[cm]?js$/.test(item.name))continue;const file=directory+'/'+item.name,source=await readFile(new URL(file,base),'utf8');evidence.push(...inspectControlEvidence(source,file));}
- return attachReviewedProtocols(linkMenu13Controls(inventory,evidence,inspectAppCommandLinks(await readFile(new URL('src/App.jsx',base),'utf8'))),base);
+ return attachDedicatedFieldProofs(await attachReviewedProtocols(linkMenu13Controls(inventory,evidence,inspectAppCommandLinks(await readFile(new URL('src/App.jsx',base),'utf8'))),base));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{const args=process.argv.slice(2);if(args.length!==2||args[0]!=='--output'||!path.isAbsolute(args[1])||!args[1].endsWith('.json'))throw Error('Expected --output absolute-path.json.');const result=await buildMenu13ControlLinkage(),text=JSON.stringify(result,null,2)+'\n';if(Buffer.byteLength(text)>32*1024*1024)throw Error('Output exceeds existing32MiB offline bound.');await writeFile(args[1],text,{flag:'wx'});process.stdout.write(JSON.stringify({output:args[1],sha256:hash(text),bytes:Buffer.byteLength(text),...result.summary})+'\n');}catch(error){process.stderr.write(error.stack+'\n');process.exitCode=1;}
