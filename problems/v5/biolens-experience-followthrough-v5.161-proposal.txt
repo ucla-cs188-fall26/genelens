@@ -1,0 +1,32 @@
+BioLens experience followthrough v5.161 — whole-genome drilldown without redundant graph reservations
+2026-10-30. User-reported capacity error reproduced; bounded corrections under native completion review.
+
+Preserve the user-requested classic Studio/Immersive composition, scientific data,
+all26 original families,18 Design modes,AC02-25 and applicable source/role/science/
+resource/loading/performance/device/AT/human gates. No capacity increase or new UI.
+
+An ordinary wheel zoom over a genome-atlas chromosome selects that chromosome
+and renders its complete extent. This small navigation must price the actual
+new headers and references, while retaining the original paid graph backing.
+Unrelated large history must not be counted as a fresh copy. Full preview/replay
+and genuinely copied graphs retain their complete accounting.
+
+The resulting BROWSE must use an exact genuinely held native prefix when its old
+READ has retired with navigation generation. It must accept only the real next
+server ACK, not revive old READ, certify private/foreign graphs, or weaken auth,
+role, generation, revision, actor or captured-request guards. Compact event and
+revision replies must avoid decoding a second full history graph.
+
+Acceptance requires real mouse input in BOTH classic layouts, correct full-range
+chromosome label/current location, positive original Saved status, one compact
+server browse ACK, unchanged connected Canvas and scientific/history/unknown
+fields. Original capacity failure, partial Syncing failure and collaboration
+fixture failures remain separately recorded; no partial run is a browser PASS.
+
+The synthetic HTTP room must have a matching explicitly controlled socket room.
+It must not pretend to establish real durable collaboration authorization. Initial
+and final positive Saved are retained. Any failure of original sync/socket source
+ownership must be diagnosed from real lifecycle evidence before attribution.
+
+Current bounded source:99b6fce0 and dd087f82. Native completion remains PENDING.
+The larger Main/Scene ownership cutover remains HOLD; no whole-goal completion.

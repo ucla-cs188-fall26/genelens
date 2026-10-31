@@ -1,0 +1,26 @@
+Full unit integration182 — FAILED; original evidence retained
+2026-10-30. Primary HEAD dd087f8271b1123661cae68bd9c08d0a8cc67cea remained frozen
+through terminal. Three preexisting protected tracked modifications unchanged;
+untracked prior work not staged. No native/browser/heavy agent jobs overlapped.
+
+Original full command node --test tests/*.test.js via run-unit-verification.mjs,
+explicit C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe, fresh D temp.
+No test filtering, retries, startup deadlines, capacity or thresholds changed.
+8232 PASS,1 FAIL,8233 tests;0 cancelled/skipped/todo;145634.8676ms.
+Process exit1,passedfalse,environmentRestoredtrue,acceptanceEligiblefalse.
+
+Sole failure: tests/evidence-routes.test.js original track HTTP route case,
+5805.8002ms, assertion 'server starts'. Original80 readiness attempts,50ms spacing,
+300ms per-health abort and20s case deadline unchanged. Child had not exited before
+readiness cutoff; the log lacks startup phase diagnostics, so scheduling, module
+IO, listen and health causes cannot be distinguished. No product cause claimed.
+
+Unchanged standalone followup AFTER native D terminal:1PASS1090.359ms. This does
+not turn the failed full campaign green or establish the original failure cause.
+Followup log: audits/v5-evidence-route-182-followup-20261030-a.log.
+
+Full evidence: D:/BioLens-Verification-Archive/audits/
+v5-hundred-eighty-second-integration-default-20261030-a/{test.log,result.json}.
+test.log SHA256 F8BCEB143738BD58667AEB57DC1B75F94EA25F055CA49B389A9ADDE9A9505E73.
+Prior full181 remains prior-source evidence; full182 is FAILED, not acceptance.
+All V5 source/physical/device/AT/human and other uncompleted gates remain open.
