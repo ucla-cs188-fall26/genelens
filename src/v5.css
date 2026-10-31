@@ -34,7 +34,7 @@
 .studio-app.spec2-app .recovery-center-groups button { min-height:44px; white-space:normal; }
 .studio-app.spec2-app .recovery-center-groups article { border:1px solid var(--panel-border,#505862); border-radius:5px; margin:8px 0; padding:8px; overflow-wrap:anywhere; }
 .studio-app.spec2-app .recovery-attention-badge button { min-height:44px; white-space:normal; }
-.studio-app.spec2-app.layout-studio .recovery-attention-badge { position:fixed; right:8px; bottom:30px; z-index:43; max-width:min(260px,calc(100vw - 16px)); border:1px solid var(--panel-border,#505862); border-radius:5px; background:var(--panel-surface,#252a30); }
+.studio-app.spec2-app .recovery-attention-badge { position:fixed; right:8px; bottom:30px; z-index:43; max-width:min(260px,calc(100vw - 16px)); border:1px solid var(--panel-border,#505862); border-radius:5px; background:var(--panel-surface,#252a30); }
 .studio-app.spec2-app .workspace-menu-content .studio-menubar { display:block; width:100%; height:auto; border:0; padding:0; background:none; }
 .studio-app.spec2-app .workspace-menu-content .studio-menu { display:block; position:relative; }
 .studio-app.spec2-app .workspace-menu-content .studio-menu > summary { min-height:44px; }
