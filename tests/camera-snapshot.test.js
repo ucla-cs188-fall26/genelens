@@ -29,7 +29,33 @@ test('geometry inspection is opt-in, finite, bounded copied metadata from actual
 
 test('declared sequence probes read current actual instance centers rather than a blank world center or hidden pick plane',()=>{
  const scene=new Scene(),camera=new PerspectiveCamera(40,1,.1,100);camera.position.z=10;camera.updateMatrixWorld();const mesh=new InstancedMesh(new BoxGeometry(.15,.8,.1),new MeshBasicMaterial(),80),matrix=new Matrix4();let current=true;
- mesh.userData={genomicTarget:'sequence',diagnosticRole:'sequence-half-bond',readSequenceSample:instanceId=>({coordinate:1000+Math.floor(instanceId/2)+.5,isCurrent:current})};for(let index=0;index<80;index++)mesh.setMatrixAt(index,matrix.makeTranslation((index-40)*.3+.1,.5,0));mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);scene.updateMatrixWorld();const before=Array.from(mesh.instanceMatrix.array),canvas=new EventTarget(),off=attachCameraSnapshot(canvas,()=>({camera,scene})),ordinary={point:[0,0,2.2],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:ordinary}));assert.equal(ordinary.snapshot.sequenceSamples,undefined);assert.equal(ordinary.snapshot.geometry.total,0);
+ mesh.userData={genomicTarget:'sequence',diagnosticRole:'sequence-half-bond',readSequenceSample:instanceId=>({coordinate:1000+Math.floor(instanceId/2)+.5,isCurrent:current})};for(let index=0;index<80;index++)mesh.setMatrixAt(index,matrix.makeTranslation((index-40)*.3+.1,.5,0));mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);scene.updateMatrixWorld();const before=Array.from(mesh.instanceMatrix.array),canvas=new EventTarget(),off=attachCameraSnapshot(canvas,()=>({camera,scene})),ordinary={point:[0,0,2.2],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:ordinary}));assert.equal(ordinary.snapshot.navigationReadiness,undefined);assert.equal(ordinary.snapshot.sequenceSamples,undefined);assert.equal(ordinary.snapshot.geometry.total,0);
  const detail={point:[0,0,2.2],inspectGeometry:true,inspectSequenceSamples:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));const sample=detail.snapshot.sequenceSamples.samples[0];assert.equal(sample.instanceId,40);assert.equal(sample.coordinate,1020.5);assert.equal(sample.isCurrent,true);assert.ok(Object.isFrozen(sample.point));assert.ok(detail.snapshot.sequenceSamples.omittedInstances>0);const physical={point:sample.point,inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:physical}));assert.ok(physical.snapshot.geometry.hits.some(hit=>hit.uuid===sample.uuid&&hit.instanceId===sample.instanceId&&hit.genomicTarget==='sequence'));assert.deepEqual(Array.from(mesh.instanceMatrix.array),before);
  current=false;const stale={point:[0,0,2.2],inspectSequenceSamples:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:stale}));assert.equal(stale.snapshot.sequenceSamples.samples.length,0);assert.equal('base' in sample,false);assert.equal('sequence' in sample,false);off();mesh.geometry.dispose();mesh.material.dispose();
+});
+
+// One physically pickable current center does not certify the full viewport.
+import {createNavigationViewTiming} from '../shared/navigation-view-timing.js';
+import {observeNavigationBases} from '../src/navigation-base-observer.js';
+test('center ray succeeds while original full-model glyph and input readiness remain pending',()=>{
+ const scene=new Scene(),camera=new PerspectiveCamera(40,1,.1,100);camera.position.z=10;camera.updateMatrixWorld();
+ const bonds=new InstancedMesh(new BoxGeometry(.15,.8,.1),new MeshBasicMaterial(),4),matrix=new Matrix4();
+ for(let i=0;i<4;i++)bonds.setMatrixAt(i,matrix.makeTranslation((i-2)*.3,.5,0));
+ const points=[{coord:.5,base:null,isCurrent:()=>true},{coord:1.5,base:'C',isCurrent:()=>true}];
+ bonds.userData={genomicTarget:'sequence',diagnosticRole:'sequence-half-bond',readyBases:[false,true],readSequenceSample:i=>({coordinate:points[Math.floor(i/2)].coord,isCurrent:!!points[Math.floor(i/2)].base})};
+ scene.add(bonds);scene.updateMatrixWorld();const canvas=new EventTarget();canvas.dataset={interactionReady:'true'};canvas.getBoundingClientRect=()=>({left:0,top:0,width:100,height:100});canvas.ownerDocument={elementFromPoint:()=>canvas};
+ let live=true;const timing=createNavigationViewTiming({isCurrent:()=>live}),view={span:2},measurement=timing.recordView(view),letters={visible:true,count:4};
+ const stop=observeNavigationBases({scene,canvas,measurement,read:()=>({points,detailed:true,letters,bonds,pickTargets:bonds})}),off=attachCameraSnapshot(canvas,()=>({camera,scene,navigationMeasurement:measurement}));
+ const probe=()=>{const detail={point:[0,0,0],inspectSequenceSamples:true,inspectNavigationReadiness:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));return detail.snapshot;};
+ scene.onAfterRender();let snapshot=probe();assert.equal(snapshot.navigationReadiness.ready,false);const sample=snapshot.sequenceSamples.samples[0];assert.ok(sample);const hit={point:sample.point,inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:hit}));assert.ok(hit.snapshot.geometry.hits.some(h=>h.uuid===sample.uuid&&h.instanceId===sample.instanceId));
+ points[0].base='A';bonds.userData.readyBases[0]=true;letters.visible=false;scene.onAfterRender();assert.equal(probe().navigationReadiness.ready,false);
+ letters.visible=true;canvas.dataset.interactionReady='false';scene.onAfterRender();assert.equal(probe().navigationReadiness.ready,false);
+ canvas.dataset.interactionReady='true';scene.onAfterRender();assert.equal(probe().navigationReadiness.ready,true);measurement.finalize();assert.equal(probe().navigationReadiness.ready,true);
+ timing.recordView({span:2},view);assert.equal(probe().navigationReadiness.ready,false);live=false;assert.equal(probe().navigationReadiness.ready,false);
+ off();stop.dispose();timing.dispose();bonds.geometry.dispose();bonds.material.dispose();
+});
+
+test('readiness inspection fails closed for absent or throwing accessor without invoking it by default',()=>{
+ for(const navigationMeasurement of [undefined,{isBaseReady(){throw Error('retired');}}]){const canvas=new EventTarget(),camera=new PerspectiveCamera(),off=attachCameraSnapshot(canvas,()=>({camera,navigationMeasurement})),detail={point:[0,0,0],inspectNavigationReadiness:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));assert.deepEqual(detail.snapshot.navigationReadiness,{ready:false});off();}
+ let reads=0;const canvas=new EventTarget(),camera=new PerspectiveCamera(),off=attachCameraSnapshot(canvas,()=>({camera,navigationMeasurement:{isBaseReady(){reads++;return true;}}})),detail={point:[0,0,0]};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));assert.equal(reads,0);assert.equal(detail.snapshot.navigationReadiness,undefined);off();
 });

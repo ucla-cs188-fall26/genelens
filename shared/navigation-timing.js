@@ -189,5 +189,6 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
       longTasks:frozen({status:'unavailable',count:null}),scope:'Local diagnostic stage records; no paint, device, network or acceptance guarantee'});
   }
   function dispose(){disposed=true;if(longTaskWindow)longTaskWindow.live=false;longTaskWindow=null;for(const entry of records.values())entry.requiredCollector?.dispose();records.clear();owner=null;}
-  return {activate,begin,markEnabledLayers,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,longTaskObserver,snapshot,dispose};
+  function readiness(handle){const entry=active(handle);return !!entry&&['active','completed'].includes(entry.status)&&entry.stages['exact-bases']!==null&&entry.stages['base-picking-ready']!==null;}
+  return {activate,begin,readiness,markEnabledLayers,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,longTaskObserver,snapshot,dispose};
 }

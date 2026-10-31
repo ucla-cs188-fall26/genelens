@@ -49,9 +49,9 @@ function RenderLoadGovernor({onTier}) {
   return null;
 }
 function CanonicalTranscriptSpanConsumer({preparation}){useCanonicalTranscriptSpanScene(preparation);return null;}
-function CameraFraming({ level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
+function CameraFraming({ navigationMeasurement, level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
   const { camera, size, gl, scene } = useThree();
-  useEffect(()=>attachCameraSnapshot(gl.domElement,()=>({camera,target:controls.current?.target,renderer:gl,scene})),[gl,camera,controls,scene]);
+  useEffect(()=>attachCameraSnapshot(gl.domElement,()=>({camera,target:controls.current?.target,renderer:gl,scene,navigationMeasurement})),[gl,camera,controls,scene,navigationMeasurement]);
   const framedLevel=useRef(level);
   const framedCamera=useRef(undefined);
   useLayoutEffect(() => {
@@ -311,7 +311,7 @@ export default function GenomeScene(props) {
         enableDamping={false}
         mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }}
       />
-      <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} gesture={cameraGesture} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
+      <CameraFraming navigationMeasurement={props.navigationMeasurement} level={level} savedCamera={props.view.camera} controls={controls} gesture={cameraGesture} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
     </Canvas>
     </SceneViewInformationProvider>
     </PresentationBudgetContext.Provider>
