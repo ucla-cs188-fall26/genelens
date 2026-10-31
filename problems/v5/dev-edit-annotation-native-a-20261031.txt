@@ -1,0 +1,24 @@
+Actual development native edit/annotation cohort A, 2026-10-31
+
+Source 34655bfe at launch (later documentation/test-author changes only during
+run). Original unchanged cases, isolated actual Vite5174/API3111, native Chromium
+D3D11, real guest/server/socket/native headers, one worker, original deadlines.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-dev-edit-annotation-20261031-a/{driver.log,report.json,artifacts}.
+
+Six cases PASS, zero failed/skipped/flaky:
+- v5-annotation-boundary-coordinates, Studio and Immersive: saved pin labels
+  explain before-first, internal and after-last boundaries without changing
+  native anchors, canonical events or science; no post-navigation writes.
+- v5-owned-annotation-mutations, both layouts: actual pointer highlight followed
+  by resolve, delete and restore preserves the native source and avoids a
+  replacement full-workspace GET. Exact interval/anchor guards remain.
+- v5-owned-edit-sources, both layouts: actual local DNA edit and a separately
+  invited editor's edit publish full native science without replacement GET.
+  Original save/socket readiness and canonical science comparisons remain.
+
+This is functional interaction coverage of these six original cases, not every
+annotation gesture, import/export, training, all 18 solvers or complete V5.
+The data are explicitly simulated custom DNA; no biological inference claimed.
+The later c377c343 chromosome-bound handoff was integrated only AFTER this run
+terminated, so these results do not constitute its fresh browser verification.
