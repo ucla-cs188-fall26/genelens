@@ -12,18 +12,22 @@ const cases=[
  {name:'object-container',selected:{originalRows:2},unavailable:true},
  {name:'null-row',selected:[null],unavailable:true},
  {name:'object-id',selected:[{id:{original:'sample-A'}}],unavailable:true},
- {name:'object-position',selected:[{id:'sample-A',position:{original:12}}],unavailable:true},
+ {name:'object-position',kind:'primer',selected:[{id:'pair-A',position:{original:12}}],unavailable:true},
  {name:'object-depth',selected:[{id:'sample-A',depth:{original:12.5}}],unavailable:true},
- {name:'object-pool',selected:[{id:'sample-A',pool:{original:1}}],unavailable:true},
+ {name:'object-pool',kind:'primer',selected:[{id:'pair-A',pool:{original:1}}],unavailable:true},
  {name:'boolean-id',selected:[{id:false}],unavailable:true},
  {name:'string-depth',selected:[{id:'sample-A',depth:'12.5'}],unavailable:true},
- {name:'boolean-pool',selected:[{id:'sample-A',pool:false}],unavailable:true},
+ {name:'boolean-pool',kind:'primer',selected:[{id:'pair-A',pool:false}],unavailable:true},
  {name:'empty',selected:[],unavailable:false},
  {name:'valid-row',selected:[{id:'sample-A',depth:12.5,unknown:{retained:[17,false]}}],cell:'12.5\u00d7'},
  {name:'zero-depth',selected:[{id:'sample-A',depth:0}],cell:'0\u00d7'},
- {name:'declared-zero-pool',selected:[{id:'sample-A',pool:0}],cell:'Pool 0'},
- {name:'zero-position-id',selected:[{id:0,position:0}],cell:'0'},
- {name:'legacy-string-row',selected:['sample-A'],cell:'\u2014'},
+ {name:'declared-zero-pool',kind:'primer',selected:[{id:'pair-A',pool:0}],cell:'Pool 0'},
+ {name:'zero-position-id',kind:'primer',selected:[{id:0,position:0}],cell:'0'},
+ {name:'legacy-string-row',kind:'knockout',selected:['gene-A'],cell:'\u2014'},
+ {name:'sequencing-borrowed-metadata',selected:[{id:'sample-A',depth:12.5,pool:{original:1},position:{original:12}}],cell:'12.5\u00d7'},
+ {name:'sequencing-missing-depth',selected:[{id:'sample-A',pool:1,position:12}],cell:'\u2014'},
+ {name:'primer-borrowed-metadata',kind:'primer',selected:[{id:'pair-A',pool:0,depth:{original:12.5},position:{original:12}}],cell:'Pool 0'},
+ {name:'primer-depth-only',kind:'primer',selected:[{id:'pair-A',depth:12.5}],cell:'\u2014'},
 ];
 
 for(const layout of ['studio','immersive'])test(`${layout}: imported original selection shapes stay inspectable and export exactly`,async({page},testInfo)=>{
@@ -31,7 +35,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: imported original se
  const append=(type,payload)=>{const event={id:crypto.randomUUID(),type,payload,userId:user.id,time:Date.now(),revision:work.revision+1};work={...work,state:applyAction(work.state,event),events:[...work.events,event],revision:event.revision};};
  append('load',{genome:'custom',chrom:'SIMULATED-selection-shapes',start:0,sequence:'AACCGGTT',source:'SIMULATED',tracks:[]});
  append('view',{center:4,span:36,sceneLevel:'sequence',dockOpen:false,camera:null,panel:'analysis'});
- const records=cases.map((item,index)=>{const input={original:'SIMULATED accepted record '+item.name},result={status:'SIMULATED stored '+item.name,feasible:true,selected:item.selected,unknown:{original:[17,false,null]}},manifest={id:'original-selected-'+index,module:'sequencing',inputs:input};const record={kind:'sequencing',input,result,manifest};append('analysis',record);return {...item,...record};});
+ const records=cases.map((item,index)=>{const kind=item.kind??'sequencing',input={original:'SIMULATED accepted record '+item.name},result={status:'SIMULATED stored '+item.name,feasible:true,selected:item.selected,unknown:{original:[17,false,null]}},manifest={id:'original-selected-'+index,module:kind,inputs:input};const record={kind,input,result,manifest};append('analysis',record);return {...item,...record};});
  const archive=await createProjectArchive(work);validateProjectBundle(archive);expect(await verifyProjectArchive(archive)).toBe(true);work=await json(await page.request.post('/api/workspaces/import',{data:archive}));
  expect(work.state.analyses.map(record=>record.result)).toEqual(records.map(record=>record.result));
  await page.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true}));localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{actor:user.id,id:work.id,layout});
@@ -43,9 +47,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: imported original se
    await panel.locator('.saved-analyses > button').filter({hasText:record.result.status}).click();await expect(editor).toHaveJSProperty('readOnly',true);expect(JSON.parse(await editor.inputValue())).toEqual(record.input);
    const table=panel.locator('.result-table'),unavailable=panel.getByText('Recorded selection preview unavailable. Inspect the full result or export the original record.',{exact:true});
    if(record.unavailable){await expect(unavailable).toBeVisible();await expect(table).toHaveCount(0);}
-   else{await expect(unavailable).toHaveCount(0);await expect(table).toBeVisible();if(!record.selected.length)await expect(table).toContainText('Feasible solution: no candidates selected.');else await expect(table.locator('.table-row:not(.header) > span').nth(1)).toHaveText(record.cell);}
+   else{await expect(unavailable).toHaveCount(0);await expect(table).toBeVisible();await expect(table.locator('.table-row.header > span').nth(1)).toHaveText(record.kind==='sequencing'?'Sequencing depth (\u00d7)':'Position / pool');if(!record.selected.length)await expect(table).toContainText('Feasible solution: no candidates selected.');else await expect(table.locator('.table-row:not(.header) > span').nth(1)).toHaveText(record.cell);}
    const summary=panel.locator('summary').filter({hasText:/^Full result and solver model$/});await summary.click();const full=summary.locator('..').locator('pre');await expect(full).toBeVisible();expect(JSON.parse(await full.textContent())).toEqual(record.result);
-   if(['object-id','zero-depth'].includes(record.name))await testInfo.attach('original-selection-'+record.name,{body:await page.screenshot({path:testInfo.outputPath('original-selection-'+record.name+'.png')}),contentType:'image/png'});
+   if(['object-id','zero-depth','sequencing-borrowed-metadata','primer-depth-only'].includes(record.name))await testInfo.attach('original-selection-'+record.name,{body:await page.screenshot({path:testInfo.outputPath('original-selection-'+record.name+'.png')}),contentType:'image/png'});
    const downloading=page.waitForEvent('download');await panel.getByRole('button',{name:'Export solution',exact:true}).click();const artifact=JSON.parse(await readFile(await(await downloading).path(),'utf8'));expect(artifact.result).toEqual(record.result);expect(artifact.input).toEqual(record.input);expect(artifact.manifest.id).toBe(record.manifest.id);
    await panel.getByRole('button',{name:'Return to current draft',exact:true}).click();await expect(editor).toHaveValue(draft);await expect(editor).toHaveJSProperty('readOnly',false);
   }
