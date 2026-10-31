@@ -1,6 +1,8 @@
+import {captureEventAck} from '../server/workspace-ack.js';
+import {ownedWorkspaceActionHeader} from '../shared/owned-workspace-action-protocol.js';
 import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 import {test,expect} from '@playwright/test';
-import {initialState,applyAction} from '../shared/model.js';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
 
 // Actual App/commands/task groups and original controls, SIMULATED saved models.
 // No model download, training, generation, policy grant or provider request.
@@ -19,20 +21,21 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
  },{actor:user.id,id:work.id,layout});
  page.on('pageerror',error=>keep(errors,error.message.slice(0,2000)));
  page.on('request',request=>{if(request.method()!=='POST')return;const body=request.postData()||'';if(Buffer.byteLength(body)>8192)overflow=true;keep(writes,{path:new URL(request.url()).pathname,bytes:Buffer.byteLength(body)});});
+ const eventAck=(route,event)=>{const request=route.request(),body=request.postDataJSON(),headers=request.headers();const compact=headers['x-biolens-owned-source']!=='current-action-v1'&&body.compact===true&&ownedWorkspaceActionHeader(headers['x-biolens-owned-action'])?.mode!=='workspace';return fulfillPublishedWorkspaceFixture(route,captureEventAck(work,event,compact,value=>value),'actionAck');};
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
   if(modelsEntryEnabled&&request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`){
    const body=request.postDataJSON();
    expect(modelsEntry).toBe(null);expect(body.revision).toBe(work.revision);expect(body.type).toBe('view');expect(body.payload).toEqual({panel:'training'});expect(typeof body.id).toBe('string');
-   modelsEntry={...body,revision:work.revision+1,userId:user.id,time:1700000002000};work.state=applyAction(work.state,modelsEntry);work.events.push(modelsEntry);work.revision=modelsEntry.revision;
-   return fulfillPublishedWorkspaceFixture(route,{workspace:work,event:modelsEntry},'actionAck');
+   modelsEntry={id:body.id,type:body.type,payload:body.payload,revision:work.revision+1,userId:user.id,userName:user.name,color:user.color,time:1700000002000};modelsEntry.inverse=inverseAction(work.state,modelsEntry);work.updatedAt=modelsEntry.time;work.state=applyAction(work.state,modelsEntry);work.events.push(modelsEntry);work.revision=modelsEntry.revision;
+   return eventAck(route,modelsEntry);
   }
 
   if(request.method()!=='GET'){
    let body;try{body=request.postDataJSON();}catch{}
    if(request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`&&writes.length===1&&body?.revision===1&&body.type==='view'&&typeof body.id==='string'&&JSON.stringify(body.payload)===JSON.stringify({panel:'history'})){
-    historySelection={...body,revision:2,userId:user.id,time:1700000001000};work.state=applyAction(work.state,historySelection);work.events.push(historySelection);work.revision=2;
-    return fulfillPublishedWorkspaceFixture(route,{workspace:work,event:historySelection},'actionAck');
+    historySelection={id:body.id,type:body.type,payload:body.payload,revision:2,userId:user.id,userName:user.name,color:user.color,time:1700000001000};historySelection.inverse=inverseAction(work.state,historySelection);work.updatedAt=historySelection.time;work.state=applyAction(work.state,historySelection);work.events.push(historySelection);work.revision=2;
+    return eventAck(route,historySelection);
    }
    return route.fulfill({status:400,json:{error:'Only the exact explicit History view action is admitted; no computation authorized'}});
   }

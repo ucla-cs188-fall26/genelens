@@ -1,7 +1,9 @@
+import {captureEventAck} from '../server/workspace-ack.js';
+import {ownedWorkspaceActionHeader} from '../shared/owned-workspace-action-protocol.js';
 import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
-import {initialState,applyAction} from '../shared/model.js';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
 
 for(const layout of ['studio','immersive'])test(`${layout}: inspect and export all supplied training rows without training`,async({page},testInfo)=>{
  const user={id:`SIMULATED-preview-${layout}`,name:'SIMULATED preview owner',guest:false};
@@ -16,13 +18,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
  },{actor:user.id,layout});
  page.on('pageerror',error=>{if(errors.length<20)errors.push(error.message.slice(0,2000));});
+ const eventAck=(route,event)=>{const request=route.request(),body=request.postDataJSON(),headers=request.headers();const compact=headers['x-biolens-owned-source']!=='current-action-v1'&&body.compact===true&&ownedWorkspaceActionHeader(headers['x-biolens-owned-action'])?.mode!=='workspace';return fulfillPublishedWorkspaceFixture(route,captureEventAck(work,event,compact,value=>value),'actionAck');};
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
   if(modelsEntryEnabled&&request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`){
    const body=request.postDataJSON();
    expect(modelsEntry).toBe(null);expect(body.revision).toBe(work.revision);expect(body.type).toBe('view');expect(body.payload).toEqual({panel:'training'});expect(typeof body.id).toBe('string');
-   modelsEntry={...body,revision:work.revision+1,userId:user.id,time:1700000002000};work.state=applyAction(work.state,modelsEntry);work.events.push(modelsEntry);work.revision=modelsEntry.revision;
-   return fulfillPublishedWorkspaceFixture(route,{workspace:work,event:modelsEntry},'actionAck');
+   modelsEntry={id:body.id,type:body.type,payload:body.payload,revision:work.revision+1,userId:user.id,userName:user.name,color:user.color,time:1700000002000};modelsEntry.inverse=inverseAction(work.state,modelsEntry);work.updatedAt=modelsEntry.time;work.state=applyAction(work.state,modelsEntry);work.events.push(modelsEntry);work.revision=modelsEntry.revision;
+   return eventAck(route,modelsEntry);
   }
 
   if(request.method()!=='GET'){unexpected.push({path,method:request.method()});return route.fulfill({status:400,json:{error:'Preview must not execute a mutation.'}});}
