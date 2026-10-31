@@ -1,0 +1,55 @@
+Viewer keyboard help/Reset drawer occlusion, root verification 2026-10-30
+
+Actual old-product Native A0PASS2FAIL22312.605ms, both classic layouts.
+Archive v5-viewer-hint-drawer-native-20261030-a. After original genuine CRISPR/
+source/export/inspection/tooltip gates, native Tab75 reaches focus-visible scene.
+All155 glyphs exist but42 paint behind drawer; Reset visible/in-viewport yet
+not hittable. Assertions stop before activation. This is real product RED.
+
+da6ce9e7/94a1bf12 integrated8021b778/fc24afca. Geometry-only React hook reads
+actual scene/drawer boxes, constrains hint width on collision, observes focus/
+resize/hidden transitions and restores exact original inline value/priority.
+Retired callbacks deny placement and release added DOM aliases. No CSS, hint
+text/JSX, source, focus, camera or stacking change. App adds only import+call;
+removing exactly those restores ENTIRE original f07ae3d App, including Canvas.
+Reviewed App blob089677a5; original Scene fba414f8 unchanged. Root26 hint/focus/
+popup/App tests PASS827.8212ms; reviewed-pin original Canvas6PASS3347.1953ms.
+Normal buildc0074223 PASS39.97s, normal chunk warning retained.
+
+Same-product Native B3PASS1FAIL47922.714ms, archive ...-20261030-b.
+Both actual hint cases pass155/155/0covered/0clipped including Reset-focused
+paint; native Reset hittrue, rotation-3.14 to0, camera null, unchanged center/
+span, same Canvas/bounds,2own VIEW events, immutable science and one compute.
+Original Studio desktop no-drawer baseline passes. Immersive baseline fails
+before focus because author expects retired minimal menus; user restored classic.
+B remains FAILED as a whole, not4PASS.
+
+Baseline author now uses actual shared classic help/HUD routes, preserving all
+focus/card/dialog/hit/resize/draft/Canvas gates. C6PASS2FAIL58892.936ms: two hints
+and four1440/760 baselines pass;390 fixture failures retained. D0PASS2FAIL
+10234.579ms: adding only full-ACK census is insufficient; actual false source
+publication toasts remain. No production toast suppression or card-layout fix.
+Fixture is then repaired with ORIGINAL mutation route/compact/full serializer
+and matching exact owned-get socket sync/presence with faithful close propagation.
+Immersive keeps its intentional full-card Canvas/HUD overlay; verify actual
+24 native targets rather than impose Studio's different44px inset.
+
+E six original responsive baselines PASS17911.997ms, zero skips/unexpected/flaky,
+all transient publicationErrors[]. Both390 cases24/24 native hits; Studio scene
+y203/h269 versusHUDy159/h44, Immersive scene y159/h313 versus sameHUD. Original
+keyboard Reset/no-drawer, card controls, hints dialog scroll, resize-retained
+draft and exact Scene/Canvas checks pass. This controlled fixture is not live
+collaboration/auth/science acceptance.
+F2PASS11463.805ms adds positive390 images, still shows Retry boxes because the
+old mocked overview lacks its required census. ORIGINAL sendChromosomeOverviewJSON
+is then used, awaiting actual supplied0gene-regions state/Retry absence before
+capture. G2PASS12656.82ms, same productc007, all original gates retained; root and
+independent reviewer view BOTH clean PNGs, parse24/24 hits/error traces. No fake
+genes, warnings dismissed or product390CSS changes. This establishes EMPTY
+supplied overview, not real provider gene support or all overlay legibility.
+
+B/C two hint positives and E six baseline positives are SEPARATE campaigns,
+not one8case pass. A-G archives preserve all failures and qualifiers.174 contains
+independent all-image/receipt review. Side slot<240 or scene<761 with DRAWER OPEN
+is explicitly unchanged/unproven. No all-device/AT/performance/whole-heap/fullV5
+closure; other original26families/18modes and loading activation remain active.
