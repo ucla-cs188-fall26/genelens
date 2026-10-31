@@ -1,0 +1,99 @@
+﻿ORIGINAL AUTOMATIC TYPED PUBLICATION HANDOFF — ISOLATED SOURCE RECEIPT
+2026-10-30. Source cc0ab862 on103d27e4, same coherent isolated Main tree.
+No primary/Main/Scene installation, default publisher swap, native/browser/full run.
+
+Required composition
+Existing isolated chain33e66b21 ->6f501007 ->c4e30aee ->f033547d ->370390ad
+ ->2ce8a7bf ->103d27e4 precedes this increment. New family/control prerequisites
+come from the earlier owned-original Automatic source lane220fa9ee: original
+native actor-scope family128 and construction256 envelopes. Only required
+construction controls are composed; unrelated owner/queue allocator APIs are not.
+Only two metadata-only native scope ledger/signal readers were added to the
+current native module. No old native file, policies or body pricing were copied.
+
+One original publisher core
+Legacy createAutomaticPublisher remains synchronous and uses the same captured
+publisher, original model/queue/status/order behavior, with no new membership.
+Controlled construction alone freezes its API and enables private exact
+active-generation reads, actor-gated getLatest/getActive and cache retirement.
+Original publish has a controlled owned branch with a clearable queuedResult
+cell, exact original token/compatibility checks and post-callback owner checks.
+Retirement clears original latest; queue-cell release clears queuedResult BEFORE
+its body cleanup ACK. Default legacy publication continues through its original
+raw branch. After a genuine bridge installs, controlled raw non-null publish is
+refused; callers cannot stamp an arbitrary result as a typed publication.
+
+Genuine constructor and roles
+prepareOwnedAutomaticPublicationBridge accepts only actual native-actor/family
+publisher membership with exact scope. Its one construction claim belongs to
+that already-admitted publisher control. Bridge metadata128 is admitted before
+its entry map/adapter handoff; per-publication metadata32 plus status text are
+admitted before original publication/queued wrappers. Fake/copied publisher,
+scope, bridge and output values never enter the private source maps.
+Each request captures the exact private original-output physical loan before
+waiting. Its ledger must equal the genuine publisher actor ledger. All four
+original latest/baseline/App/Scene roles are prepared BEFORE invoking the actual
+original publisher. The caller retains its public original receipt until the
+handoff settles, then clears its alias and releases it; the bridge loan is
+independent of that caller cleanup and grants no renewed source permission.
+The request clears its original handle before releasing that captured loan.
+One active admission and one replaceable latest source request are kept. Old
+cleanup cannot clear the latest successor; actual next ledger work starts after
+the predecessor helper has completed its own cleanup.
+
+Private publication identity
+The returned value is an opaque private token. isOwnedAutomaticPublication
+validates actual bridge membership, exact scope, token and original generation;
+source/source-pointer equality cannot revive A after A ->B ->A publication.
+The optional key uses the genuine original immutable publisher layer gate.
+No caller boolean/fake publisher substitutes for that gate. Adapter write,
+defer and owned publication require its actual private constructor identity.
+
+Cleanup contract
+App uses the opaque state getter, never a registered caller DTO. A queued A
+cell is cleared before releasing its App role. An issued setter failure or
+reentrant obsolete handoff preserves App/baseline/Scene holds until their exact
+cleanup ACK, while clearing only its captured latest generation. It cannot clear
+future B. Retire denies use and clears queued cells/latest, but never equates
+permission loss with raw App/Scene cleanup. Baseline is caller-owned: actual
+full-key/baseline commit must decide when its original aliases are gone.
+Closed-only acknowledgeUnmount cannot release future live publications. Each
+real surface/renderer must clear aliases and finish child/disposal work BEFORE
+its exact ACK; current roles do not claim Canvas retry/incarnation closure.
+
+Meaningful source REDs and qualification
+Controlled actual Native decoder/governor/family plus canonical Worker source,
+not live HTTP/socket/browser Worker/GPU proof. Restoring original unguarded
+getLatest and no-cache-clear retirement semantics yielded0P1F229.7746ms; restored
+candidate1P196.3327ms. A real context callback retiring its actor DURING deferred
+updater consumption exposed an overwrite:0P1F265.6421ms ->1P213.6347ms. Original
+layer qualification reentered by actor retirement incorrectly returned true:
+0P1F301.4184ms ->1P229.474ms. Post-callback checks fix controlled mode only.
+An early author case incorrectly expected a same-actor capacity block to remain
+full after deleting A's original backing; corrected fixture keeps A held in the
+successor-wait case and separately tests last-root actor retirement. Actor
+teardown legitimately retires its own blocker; no test unblocking preceded it.
+
+Final evidence
+Ten source files64 PASS /0 FAIL,2976.3007ms. Includes unchanged original legacy
+projection/presentation tests, actual React/R3F LEGACY mounted tests, original
+Worker protocol, previous prewait/mapped-layer proofs and13 new bridge cases.
+New bridge cases cover genuine retirement/getLatest; legacy ordering; counterfeit
+membership denial; deferred A/B; blocked cancellation before capacity release;
+private generation A/B/A; exact original body debit retained by a controlled
+Three.Group Scene alias after actor/global retirement; consumed callback
+retirement; issued setter failure; reentrant successor and a same-event burst
+with one actual ledger waiter. Last Scene alias clear/ACK releases at least the
+original body debit. These bridge cases are source/controlled consumer proofs,
+not a mounted typed App+Canvas or Fiber-disposal acceptance claim.
+
+Still OPEN
+No actual Main stable-publisher hook or original Automatic input producer is
+installed. Native/reference/P/settings/profile/selection/transcript/variant/halo
+input union and original Worker cache/key/scanner/computation ownership remain
+separate. Main P holds do not fund Automatic/evidence merges. selectedPrimerTracks
+still needs its own exact original builder under this genuine publication gate;
+this bridge does not silently build or authorize it. Callback closure graphs,
+constructor/Promise/admission bootstrap and complete React internal metadata
+retention are not certified. Source cells are body-clearable, not whole-heap/GC
+proof. All85 foreign Scene props and whole-resource closure remain HOLD.
