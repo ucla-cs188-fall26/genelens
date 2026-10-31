@@ -144,15 +144,16 @@ test('actual hook preserves every enabled source while one native stream admits 
  assert.equal(f.current.tracks.length,10);assert.ok(f.current.tracks.every(track=>track.status==='cancelled'));
 }));
 
-test('actual gene zoom reuses complete same-version covering source tiles without another provider request',()=>fixture([{...intent('genes'),kind:'genes'}],false,async f=>{
+test('actual gene zoom reuses complete same-version covering source tiles without fetching loaded genes again',()=>fixture([{...intent('genes'),kind:'genes'}],false,async f=>{
  const settle=async()=>{for(let step=0;step<80;step++)await act(async()=>{for(let i=0;i<20;i++)await Promise.resolve();});};
  await settle();assert.equal(f.requests.length,4);assert.equal(f.current.tracks[0].status,'complete');assert.equal(f.current.tracks[0].features[0].id,'SIMULATED-cached-gene');
  const before=f.requests.length;
  await f.render({view:{center:8192,span:4096}});await settle();await f.fire();await settle();
- assert.equal(f.requests.length,before,'a narrower tile must borrow already validated covering raw backing, not refetch genes');
+ assert.equal(f.requests.slice(before).filter(request=>{const q=new URL(request.url,'http://fixture').searchParams;return Number(q.get('start'))<=7000&&Number(q.get('end'))>=7100;}).length,0,'already loaded gene interval must borrow validated original backing');
+ assert.equal(f.requests.length,before+2,'empty margins remain exact-key only; no locus claim is minted from a cache key');
  assert.equal(f.current.tracks[0].status,'complete');assert.equal(f.current.tracks[0].features[0].id,'SIMULATED-cached-gene');assert.equal(f.current.tracks[0].viewportCoverage.start,6144);assert.equal(f.current.tracks[0].viewportCoverage.end,10240);
  await f.render({location:{chrom:'chr2'}});await settle();await f.fire();await settle();assert.ok(f.requests.length>before,'another chromosome cannot borrow old locus data');assert.equal(f.current.tracks[0].features[0]?.id,'SIMULATED-cached-gene');assert.equal(f.current.tracks[0].features[0].anchor.contig,'chr2');
 },{location:{size:32768},view:{center:8192,span:8192},capacity:{readers:1,transientBytes:4_000_000,retainedBytes:4_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>{
  const q=new URL(url,'http://fixture').searchParams,start=Number(q.get('start')),end=Number(q.get('end'));
- return evidenceWireResponse(url,{sourceVersion:'v1',features:start<=7000&&end>=7100?[{id:'SIMULATED-cached-gene',start:7000,end:7100}]:[]});
+ return evidenceWireResponse(url,{kind:'genes',type:'genePred',sourceVersion:'v1',features:start<=7000&&end>=7100?[{id:'SIMULATED-cached-gene',start:7000,end:7100}]:[]});
 }}));

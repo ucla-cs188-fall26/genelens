@@ -24,12 +24,17 @@ export function createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,
   peek(key){assertCurrent();return cache.peek(key);},
   // A lookup only, not a new producer or ownership certificate. Consumers must
   // still borrow the original registered body and fork its original pin.
-  coveringKey({sourceKey,chrom,start,end,sourceVersion=null}){
-   assertCurrent();if(typeof sourceKey!=='string'||!sourceKey||typeof chrom!=='string'||!chrom||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)return null;
+  coveringKey({sourceKey,assembly,chrom,start,end,kind,sourceVersion=null}){
+   assertCurrent();if(kind!=='genes'||typeof assembly!=='string'||!assembly||typeof sourceKey!=='string'||!sourceKey||typeof chrom!=='string'||!chrom||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)return null;
    const prefix=JSON.stringify([sourceKey,chrom])+':';let candidate=null,version=null;
    for(const [key,entry]of cache.entries){
     if(typeof key!=='string'||!key.startsWith(prefix)||sources.get(key)!==sourceKey)continue;
     const value=entry.value;try{readEvidenceProjectionInput(owners.get(key),value,scope);}catch{continue;}
+    // Only full-resolution supported gene bodies can cross tile resolutions.
+    // Empty bodies have no original row anchor proving the locus; keep those
+    // exact-key only until the original wire owner exposes its envelope binding.
+    if(value.kind!=='genes'||typeof value.type!=='string'||!/^(?:genePred|bigGenePred)(?:\s|$)/.test(value.type)||!Array.isArray(value.features)||!value.features.length||value.assembly!==undefined&&value.assembly!==assembly||value.chrom!==undefined&&value.chrom!==chrom||value.start!==undefined&&(!Number.isSafeInteger(value.start)||value.start>start)||value.end!==undefined&&(!Number.isSafeInteger(value.end)||value.end<end))continue;
+    if(!value.features.every(row=>row.anchor?.assembly===assembly&&row.anchor.contig===chrom&&row.anchor.coordinateDomain==='reference'&&row.anchor.start0===row.start&&row.anchor.end0===row.end))continue;
     if(!['ready','complete','empty'].includes(value.status)||value.truncated!==false||value.partial===true||value.completeness?.complete!==true||value.versionStatus!=='consistent'||typeof value.sourceVersion!=='string'||!value.sourceVersion||value.sourceVersion==='not supplied'||!Array.isArray(value.sourceVersions)||value.sourceVersions.length!==1||value.sourceVersions[0]!==value.sourceVersion||sourceVersion&&sourceVersion!=='not supplied'&&sourceVersion!==value.sourceVersion||!Array.isArray(value.retrievals))continue;
     let covered=start;
     for(let pass=0;pass<value.retrievals.length&&covered<end;pass++){
