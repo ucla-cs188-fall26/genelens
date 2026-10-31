@@ -1,0 +1,10 @@
+ISOLATED REAL DEV TRANSFORM HARNESS,2026-10-31
+No application/default config changes. Original vite.config.js React plugin/build lineage/optimization settings load normally; only test endpoints override: Vite127.0.0.1:5174, API/socket127.0.0.1:3111. Neither5173 nor3001 is used. Both servers reject reuse; Vite strictPort prevents fallback. API BIOLENS_DATA is evidence/server-data; choose a NEW empty absolute evidence directory for every campaign. Ensure3111/5174 are free before root-authorized execution. Do not point output at user data.
+Original Playwright120s case/20s expect/60s server deadline, worker1,1440x1000 and nativeGPU flag handling inherited unchanged. Original specs and assertions execute without copies or route changes. Dev transform evidence is distinct from dist and does not establish browser/platform coverage beyond actual run.
+PowerShell from repository root (AUTHOR ONLY; NOT EXECUTED):
+$env:BIOLENS_BROWSER_EVIDENCE_OUTPUT='D:/BioLens-Verification-Archive/audits/v5-dev-motif-genome-native-20261031-a'
+$env:BIOLENS_NATIVE_GPU='1'
+Remove-Item Env:BIOLENS_E2E_PORT -ErrorAction SilentlyContinue
+Remove-Item Env:BIOLENS_E2E_PRODUCTION -ErrorAction SilentlyContinue
+npx playwright test --config problems/v5/dev-transform-browser.config.mjs e2e/v5-automatic-motif-resume.spec.js e2e/v5-large-history-genome-zoom.spec.js
+Only syntax checks performed for this donor; no process/server/browser launched.
