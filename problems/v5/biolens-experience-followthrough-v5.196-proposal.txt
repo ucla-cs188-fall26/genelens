@@ -1,0 +1,71 @@
+V5.196 - Exact queued navigation recovery and cooperative native reads
+2026-10-31. Bounded consequence evidence; no overall speed or V5 completion claim.
+
+Original consequence
+A genuine wheel navigation queued while an earlier VIEW response is held must
+preserve its intended locus, reconcile the actual committed history, and reach
+truthful Saved state without duplicate BROWSE or false refresh failure. Native
+source validation must remain complete and cooperative under original budgets.
+
+Confirmed revision-gap correction
+The real server may commit held VIEW revision3 while the current client parent
+is revision2, then return BROWSE revision4. The private current-native metadata
+path attempted contiguous preparation and threw Owned workspace publication is
+unavailable. Donor5d05db98 reuses the existing compact gap-response protocol:
+retain the EXACT native decoded ACK opaque, then obtain the real owned GET via
+original transport recovery. No missing event is manufactured or POST replayed.
+Original ACK identity/id/type/actor/revision, authentic parent purpose/native
+body, session/workspace/generation and cleanup guards remain. Ordinary actions
+still require their original recordCurrent predicate; no old READ is renewed.
+
+Saved-read deadline and cooperative work
+The original saved-read deadline is 20000ms starting BEFORE publication admission,
+not only fetch. HTTP200 headers alone do not prove body decode or accepted source.
+Later final Saved cannot erase a recorded genuine transient timeout. Earlier I
+and related attempts also contained author predicates that kept the original ACK
+held while waiting for the wrong location label; those histories must retain
+that qualification rather than becoming proof of a separate product deadlock.
+L reached both final navigation states but Studio retained a real read timeout.
+
+M timing places the remaining timeout before wheel, during initial socket read.
+Actual native producer proof used 2457109 bytes/1800 supplied feature rows,
+1199 identical-byte comparison yields (floor((bytes-1)/2048)) and 15 construction
+yields. The old recursive zero-delay timer default can incur browser task-clamp
+cost across those unchanged slices. The bounded correction changes ONLY default
+task scheduling: feature-detected native scheduler.yield; browser MessageChannel
+fallback closing both ports/listeners on settlement/errors; original timer in
+unsupported/Node environments. Injected scheduler seam, workQuantum2048, complete
+byte comparison/UTF8/JSON/source validation, capacities and20s deadline remain.
+No microtask-only substitution, source shortcut, stale fingerprint or earlyrefund.
+
+Meaningful lifetime verification
+Original6 task tests plus2 actual DEFAULT held-yield cases:8 pass. Abort the read
+or retire owner during real identical comparison, settle the captured task late,
+then verify AbortError/no extra work slice/no stale source publication. Read abort
+preserves accepted parent and exact held debit until actual continuation cleanup;
+owner retirement removes readability; repeated finish is safe and final governor
+usage is zero. Combined original publication/request/task cohort:37 pass,
+442.8063ms. Functional timing is not a performance estimate. Native task itself
+has no cancellation API; the original producer rechecks after task settlement.
+
+Actual final browser evidence
+D:/BioLens-Verification-Archive/audits/v5-dev-cooperative-saved-read-20261031-n
+report.json:2 pass,106921.418ms,zero skips/unexpected/flaky. Both layouts retain
+actual committed held VIEW200, real wheel preview135.09Mb before ACK release,
+final Saved and exact canonical source; exactly2 unique POST IDs (VIEW+BROWSE),
+no repeat BROWSE. Both full notice traces empty, pageerrors empty, httpDropped0.
+These bounds are observation-array counts, not an all-network or DOM-overflow
+certificate. Original supplied demonstration/source and Canvas gates remain.
+
+Independent visual review
+Both N final PNGs personally inspected: wholechr11 caption/axis/working-locus
+marker and Saved footer are visible without an error notice. Immersive also has
+named gene controls and colored annotation spans; Studio capture is a plain
+chromosome scaffold. Therefore this navigation run does NOT establish all gene
+painting/readiness; the dedicated retention source/native evidence stays separate.
+
+Remaining scope
+No isolated overall-speedup, all-provider/network success, physical device/AT,
+human or full V5 acceptance is inferred. Original26 families/18 Design modes and
+applicable AC02-25/source/resource checks remain. Full213 was still frozen/running
+when this document was authored; its result requires its own terminal receipt.
