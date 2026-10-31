@@ -23,7 +23,29 @@ function observeClassifier(page){
  page.on('requestfailed',request=>append('requestFailures',{phase:record.phase,path:path(request.url()),error:String(request.failure()?.errorText||'').slice(0,1000)},16));
 }
 function classifierStep(page,phase){const record=classifierObservations.get(page);if(!record)return;record.phase=phase;if(record.steps.length<48)record.steps.push(phase);else record.dropped.steps=(record.dropped.steps||0)+1;}
-test.afterEach(async({page},testInfo)=>{const record=classifierObservations.get(page);if(record)await testInfo.attach('bounded-public-classifier-progress',{body:JSON.stringify({status:testInfo.status,expectedStatus:testInfo.expectedStatus,...record}),contentType:'application/json'});});
+// Failure-only read-only Fiber diagnostic. Data descriptors only; no authority,
+// source/currentness/session methods are invoked and no sequence/genotypes copied.
+async function classifierFailureOwner(page){return page.evaluate(()=>{
+ const value=(object,key)=>{if(!object||typeof object!=='object')return undefined;const field=Object.getOwnPropertyDescriptor(object,key);return field&&Object.hasOwn(field,'value')?field.value:undefined;};
+ const safe=v=>typeof v==='string'?v.slice(0,128):Number.isSafeInteger(v)?v:null;
+ const app=document.querySelector('.app');if(!app)return {available:false,reason:'app-unavailable'};
+ const key=Object.getOwnPropertyNames(app).find(key=>key.startsWith('__reactFiber$'));let fiber=key?value(app,key):null;
+ for(let count=0;fiber&&count<40;count++,fiber=value(fiber,'return')){
+  let hook=value(fiber,'memoizedState'),hooks=[];for(let n=0;hook&&n<1024;n++,hook=value(hook,'next'))hooks.push(value(hook,'memoizedState'));
+  const refs=hooks.map((item,index)=>({index,current:value(item,'current')}));
+  const work=refs.find(item=>typeof value(item.current,'id')==='string'&&Array.isArray(value(item.current,'events'))&&value(item.current,'state'));
+  if(!work)continue;
+  const claim=refs.find(item=>typeof value(item.current,'label')==='string'&&value(item.current,'session')&&typeof value(item.current,'generation')==='number');
+  const statuses=refs.filter(item=>Object.hasOwn(item.current||{},'workspaceId')&&Object.hasOwn(item.current||{},'userId')).slice(0,8).map(item=>({hook:item.index,actor:safe(value(item.current,'userId')),workspace:safe(value(item.current,'workspaceId'))}));
+  // Original contiguous App declaration: workRef followed by fourteen useRefs
+  // through loadGeneration; refuse a nonnumeric/changed declaration shape.
+  const generation=value(hooks[work.index+14],'current'),events=value(work.current,'events'),last=events.at(-1);
+  return {available:true,work:{id:safe(value(work.current,'id')),revision:safe(value(work.current,'revision')),eventCount:events.length,lastEvent:{id:safe(value(last,'id')),type:safe(value(last,'type')),revision:safe(value(last,'revision')),actor:safe(value(last,'userId'))}},loadGeneration:Number.isSafeInteger(generation)?generation:null,loadGenerationProvenance:'original-contiguous-App-workRef-plus14; unavailable-if-shape-changed',claim:claim?{actor:safe(value(claim.current,'actor')),workspace:safe(value(claim.current,'workspaceId')),generation:safe(value(claim.current,'generation')),sessionOwner:safe(value(value(claim.current,'session'),'owner'))}:null,statuses,modalTokenComparison:'unavailable-private-closure; no methods invoked'};
+ }
+ return {available:false,reason:'original-App-hook-shape-unavailable'};
+ }).catch(()=>({available:false,reason:'document-or-context-unavailable'}));}
+
+test.afterEach(async({page},testInfo)=>{const record=classifierObservations.get(page);if(record&&testInfo.status!==testInfo.expectedStatus)record.failureOwner=await classifierFailureOwner(page);if(record)await testInfo.attach('bounded-public-classifier-progress',{body:JSON.stringify({status:testInfo.status,expectedStatus:testInfo.expectedStatus,...record}),contentType:'application/json'});});
 
 const sites=(await fs.readFile(new URL('../problems/v4/ancestry-reference/runtime-bundle/GRCH37.sites',import.meta.url),'utf8')).trim().split(/\r?\n/).map(line=>{const [chrom,pos,ref,alt]=line.split(':');return {chrom,pos:Number(pos),ref,alt};});
 if(sites.length!==reference.markerCount||reference.dosages.length!==sites.length)throw Error('Public reference fixture and marker panel differ.');
