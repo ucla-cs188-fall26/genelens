@@ -1,0 +1,79 @@
+V5.165 - Scientific drawer control clearance with owned task scrolling
+2026-10-30. Additive measured S14/control usability correction, not a redesign.
+
+Preserve all original26 feature families,18 Design modes, AC02-25 and applicable
+science/source/role/resource/loading/performance/device/AT/human gates. The user's
+classic Studio/Immersive composition overrides the old minimal AC01 composition.
+Keep V5.164 accepted selection/data/export proof separate from this layout issue.
+No scientific input/output, worker, permission, source authority or model changes.
+
+Actual visible failure and oracle correction
+Native selection A2PASS34677.642ms passed its data gates but actual screenshots
+showed sticky Close tool panel covering the first selected-individual header.
+Initial geometry author45769d88 revealed that header before measuring; old product
+B2PASS (approximately31.8s) proved only the post-reveal state. It was NOT RED for
+the observed natural overlap. Do not recast that historical pass as a failure.
+Corrected author0b601d8e records natural geometry BEFORE heading reveal, intersects
+actual TextRange rectangles with ALL clipping ancestors and viewport, then with
+Close. It does not require naturally scrolled-away text to be visible. Both natural
+and original explicit-reveal receipts/PNGs are retained before assertions.
+
+Actual old-product C: independently parsed0PASS2FAIL25890.394ms,0skip/flaky.
+Evidence: audits/v5-recorded-selection-native-20261030-c. Both original header
+glyph rectangles x826-904.765625/y174-186 were inside clip x812-1382/y163-233.984375
+and covered by actual Close x789-938.140625/y142-186. Explicit reveal remained
+clear. The natural visible overlap is the actual product counterexample.
+
+Bounded two-region correction
+Source62f74bf3, root e125b17f: preserve the original OUTER tool-drawer ref,
+data-ordinary-surface, visibility/focus owner and direct WindowResize parent.
+Keep Close/resize in a fixed header row; Close retains44px. An always-mounted
+direct .tool-drawer-content[data-ordinary-scroll-owner] owns task scrolling with
+flex min-height0, overflow auto and overscroll containment. Open display uses
+:not([hidden]); closed drawers must remain display none. Original scientific
+components, props, keys, settings, drafts, source guards and callbacks remain.
+
+Preserve scroll semantics explicitly, not with a DOM-property monkeypatch.
+useWorkspaceSurfaces still registers the outer surface for geometry/hidden/focus,
+but caches/listens to ONLY an explicitly declared contained DIRECT child. Every
+legacy surface without it falls back to its original outer scroller. The exact
+listener identity fences cleanup and writes: even the SAME outer/child reattached
+later cannot revive an old listener or let old cleanup detach its successor.
+No global query, new source registrar, actor equality shortcut or raw body alias.
+
+Actual mounted source proof
+Three new real-hook/React controlled-host cases initially0PASS3FAIL392.5201ms;
+after initial correction original+new12PASS364.8593ms. Additional identical-node
+ABA counterexample0PASS1FAIL208.5691ms required the exact-listener fence. Final
+four related files46PASS777.9228ms; root's broader six-file65PASS1114.592ms is a
+separate overlapping cohort. These cover inner offset restoration, legacy/non-
+direct fallback, ownership retirement, replacement/ABA cleanup and teardown.
+Controlled scroll hosts do not establish native DOM scrolling or all forms.
+
+Actual native D - independently reviewed
+Evidence: audits/v5-recorded-selection-native-20261030-d/report.json/test-results.
+Independently parsed2PASS33793.827ms,0skip/unexpected/flaky, personally opened ALL
+twelve PNGs and parsed all four geometry receipts. Both natural header glyphs
+remain y174-186 but are now clipped ABOVE actual contenttop198: visibleGlyphs[],
+covered[]. That is legitimate offscreen scrolling, NOT a visibly readable header.
+The separate explicit reveal moves them to y544-556 inside actual clip533-603.984375,
+fullyVisible true, visibleGlyphs1, covered0 in BOTH layouts. Positive visible
+clearance is established only by this latter proof. Existing20-records-per-layout
+FullResult/export/private-draft/state/event/revision/sameCanvas/zero-job gates all
+pass on the two-region product. No original data oracle was weakened.
+
+Native close/reopen scroll acceptance - PENDING
+Author aad85390 then27312245 appends a separate phase AFTER ALL original immutable
+inspection gates. Real inner-wheel movement must change to a nonzero offset>20;
+Close via fixed header, then original generic Workspace modes/Optimization studio
+reopens without a settings focus request. Require restored offset within1px,
+private partial draft retained, outer/inner/Canvas identities still connected,
+positive Saved and no computations. The later navigation phase may add ONLY its
+explicit own VIEW {panel:'analysis'}; it cannot modify the earlier immutable gate.
+Original event prefix and all other scientific state remain exact. Receipt and
+PNG persist on failure. Syntax checked only; native execution not claimed here.
+
+No all-control/all-mode, arbitrary-content, narrow/light-theme, AT, frame latency,
+physical funding or whole-goal certificate follows. Full baseline acceptance
+remains separate. Preserve prior failed runs and unproved requirements, including
+the unsupported public same-actor member-role-change workflow recorded in162.
