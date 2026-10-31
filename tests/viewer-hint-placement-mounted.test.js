@@ -6,13 +6,14 @@ import {readFile} from 'node:fs/promises';
 import {useViewerHintPlacement} from '../src/use-viewer-hint-placement.js';
 const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
 async function fixture(run,{strict=false}={}){
- const keys=['window','ResizeObserver','MutationObserver','requestAnimationFrame','cancelAnimationFrame','IS_REACT_ACT_ENVIRONMENT'],previous=Object.fromEntries(keys.map(k=>[k,globalThis[k]])),observers=[],mutations=[],obstacles=[],frames=new Map(),oldFrames=[],writes=[],sceneElement={current:null};let id=0,reads=0,shown=true,drawerRect=rect(772,125,650,811),unmounted=false;
+ const keys=['window','ResizeObserver','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame','IS_REACT_ACT_ENVIRONMENT'],previous=Object.fromEntries(keys.map(k=>[k,globalThis[k]])),observers=[],mutations=[],obstacles=[],frames=new Map(),oldFrames=[],writes=[],sceneElement={current:null};let id=0,reads=0,shown=true,drawerRect=rect(772,125,650,811),unmounted=false;
  class Window extends EventTarget{}const window=new Window();globalThis.window=window;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  globalThis.ResizeObserver=class{constructor(callback){this.callback=callback;this.targets=new Set();this.disconnected=false;observers.push(this);}observe(target){this.targets.add(target);}disconnect(){this.disconnected=true;this.targets.clear();}};
+ globalThis.getComputedStyle=node=>({bottom:node.style?.getPropertyValue('bottom')||'12px'});
  globalThis.MutationObserver=class{constructor(callback){this.callback=callback;this.disconnected=false;mutations.push(this);}observe(){}disconnect(){this.disconnected=true;}};
  globalThis.requestAnimationFrame=callback=>{frames.set(++id,callback);oldFrames.push(callback);return id;};globalThis.cancelAnimationFrame=key=>frames.delete(key);
  const style={values:new Map(),getPropertyValue:k=>style.values.get(k)?.value||'',getPropertyPriority:k=>style.values.get(k)?.priority||'',setProperty(k,value,priority=''){writes.push([k,value,priority]);style.values.set(k,{value,priority});},removeProperty(k){writes.push([k,null]);style.values.delete(k);}};
- const scene=new EventTarget(),drawer={getBoundingClientRect(){reads++;return drawerRect;},getClientRects(){return drawerRect.width?[drawerRect]:[];}},node={style,parentElement:scene,get offsetLeft(){return parseFloat(style.getPropertyValue('left'))||12;},getBoundingClientRect(){reads++;return shown?rect(node.offsetLeft,895,Math.min(1064,parseFloat(style.getPropertyValue('max-width'))||1064),44):rect(0,0,0,0);}};
+ const scene=new EventTarget(),drawer={getBoundingClientRect(){reads++;return drawerRect;},getClientRects(){return drawerRect.width?[drawerRect]:[];}},node={style,parentElement:scene,get offsetLeft(){return parseFloat(style.getPropertyValue('left'))||12;},getBoundingClientRect(){reads++;const width=Math.min(1064,parseFloat(style.getPropertyValue('max-width'))||1064),height=width<300?112:width<500?80:44,bottom=952-(parseFloat(style.getPropertyValue('bottom'))||12);return shown?rect(node.offsetLeft,bottom-height,width,height):rect(0,0,0,0);}};
  scene.isConnected=true;scene.getBoundingClientRect=()=>{reads++;return rect(0,82,1440,870);};scene.querySelectorAll=()=>obstacles;scene.querySelector=selector=>selector===':scope > #viewer-keyboard-hint'?node:null;scene.closest=selector=>selector==='.app'?{querySelector:key=>key==='.tool-drawer'?drawer:null,querySelectorAll:()=>obstacles}:null;
  function Host(){useViewerHintPlacement(sceneElement);return null;}
  const root=createRoot({width:20,height:20});await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
@@ -56,4 +57,15 @@ test('no-drawer help avoids the actual card/information rectangles but restores 
 
 test('hint own style mutations do not schedule a self-sustaining placement loop',()=>fixture(async f=>{
  f.setObstacles([rect(60,640,288,272)]);f.sceneElement.current=f.scene;await f.render();await f.flush();const writes=f.writes.length;await f.mutate([{type:'attributes',attributeName:'style',target:f.node}]);assert.equal(f.frames.size,0);assert.equal(f.writes.length,writes);
+}));
+
+test('remaining right slot below240 uses readable left slot above actual information box and restores bottom',()=>fixture(async f=>{
+ f.setObstacles([rect(286.109375,640,288,272.375),rect(65,865,182.109375,44)]);f.sceneElement.current=f.scene;await f.render();assert.equal(f.style.getPropertyValue('left'),'');assert.equal(f.style.getPropertyValue('max-width'),'262px');assert.equal(f.style.getPropertyValue('bottom'),'99px');const placed=f.node.getBoundingClientRect();assert.ok(placed.right<=274.109375&&placed.bottom<=853&&placed.top>=94);f.setObstacles([]);await f.mutate();assert.equal(f.style.getPropertyValue('bottom'),'');assert.equal(f.style.getPropertyValue('max-width'),'748px');
+}));
+test('upward free-slot fallback preserves original bottom priority and ignores retired mutation work',()=>fixture(async f=>{
+ f.style.setProperty('bottom','17px','important');f.setObstacles([rect(286.109375,640,288,272.375),rect(65,865,182.109375,44)]);f.sceneElement.current=f.scene;await f.render();assert.equal(f.style.getPropertyValue('bottom'),'99px');f.setObstacles([rect(286.109375,640,288,272.375),rect(65,800,182.109375,109)]);await f.mutate([{type:'attributes',attributeName:'open',target:f.obstacles[1]}]);assert.equal(f.style.getPropertyValue('bottom'),'164px');await f.unmount();assert.equal(f.style.getPropertyValue('bottom'),'17px');assert.equal(f.style.getPropertyPriority('bottom'),'important');const writes=f.writes.length;for(const observer of f.mutations)observer.callback([{type:'childList',target:f.scene}]);await f.flush();assert.equal(f.writes.length,writes);
+}));
+
+test('no in-scene upward slot keeps prior readable-width behavior instead of hiding or escaping viewport',()=>fixture(async f=>{
+ f.setObstacles([rect(286.109375,82,288,870),rect(65,82,182.109375,870)]);f.sceneElement.current=f.scene;await f.render();assert.equal(f.style.getPropertyValue('bottom'),'');assert.equal(f.style.getPropertyValue('max-width'),'748px');assert.equal(f.style.getPropertyValue('left'),'');const box=f.node.getBoundingClientRect();assert.ok(box.top>=94&&box.bottom<=952&&box.width>=240);
 }));
