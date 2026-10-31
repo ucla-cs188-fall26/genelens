@@ -29,3 +29,14 @@ and v5-nanopore-availability-canvas-review-20261030-a.log. New native C must
 assert both new actual model windows and raw legacy saved format show unknown
 bases in header/footer while retaining full original data/zero extra computation.
 No full-suite/cross-device/all biological/physical resource closure inferred.
+
+Matching buildC PASS40.03s. Native C2PASS2FAIL66402.432ms,0skip/flaky.
+Both real old-format saved-record cases PASS header/footer unknown labels,
+same raw syntheticReference with no added field, preserved scientific state,
+event prefix/zero science/empty ledger. Both genuine model windows already have
+unknownSequence:true and actual footer correct, but a root author encoding
+mistake expected ASCII '?' instead of middle-dot. Their later prefix/return
+gates were not reached; C is not a full new-model success or product regression.
+Correct only that exact expected separator to JS Unicode escape u00b7; no runtime
+change, retry/deadline change or weaker text oracle. Fresh native D remains needed.
+Evidence audits/v5-nanopore-availability-native-20261030-c/report.json/test-results.
