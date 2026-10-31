@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {populationFixtureSequence} from './helpers/population-fixture-data.js';
 import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 import {expectWorkspaceSaved} from './helpers/workspace-save-status.js';
+import {openExactPrecision} from './helpers/exact-precision.js';
 import {reverseComplement} from '../shared/dna.js';
 const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
 const modes=[['crispr','CRISPR guide selection'],['minimal-guides','Minimal guide set'],['multiplex-crispr','Multiplex CRISPR']];
@@ -14,6 +15,9 @@ for(const layout of ['studio','immersive'])for(const [kind,label]of modes)test(`
  const computations=[],discoveries=[],errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()!=='POST')return;const path=new URL(request.url()).pathname;if(path.startsWith('/api/optimize/'))computations.push({path,body:request.postDataJSON()});if(path==='/api/guides')discoveries.push(request.postDataJSON());});
  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas').first();await expect(canvas).toHaveAttribute('data-interaction-ready','true');const originalCanvas=await canvas.elementHandle();
  try{
+  // Preparation follows App's private selected range, whose fresh default is one base.
+  // The real precision workflow updates that range AND its acknowledged selection.
+  const selectionTool=page.getByRole('button',{name:'Select DNA in 3D',exact:true});await selectionTool.click();await expect(selectionTool).toHaveAttribute('aria-pressed','true');await openExactPrecision(page);await page.getByLabel('Selection first base',{exact:true}).fill('1');await page.getByLabel('Selection last base',{exact:true}).fill(String(populationFixtureSequence.length));await page.getByRole('button',{name:'Select exact interval',exact:true}).click();await expect.poll(async()=>{const current=await json(await page.request.get(`/api/workspaces/${work.id}`));return [current.state.selection?.start,current.state.selection?.end];}).toEqual([0,populationFixtureSequence.length]);await expectWorkspaceSaved(page,layout);await selectionTool.click();await expect(selectionTool).toHaveAttribute('aria-pressed','false');
   await invokeWorkspaceCommand(page,label);const panel=page.locator('section.optimization').filter({has:page.locator('#solver-input')}),editor=panel.locator('#solver-input');await panel.getByRole('button',{name:'Use open sequence',exact:true}).click();
   await expect.poll(async()=>{try{const input=JSON.parse(await editor.inputValue());return input.candidates?.length>1&&input.candidates.every(g=>g.chrom===work.state.chrom&&Number.isSafeInteger(g.position)&&g.sequence&&g.pam);}catch{return false;}}).toBe(true);
   const linked=JSON.parse(await editor.inputValue());expect(linked.targets).toEqual([{id:work.state.chrom+':1001-'+(1000+populationFixtureSequence.length),coverage:2}]);for(const g of linked.candidates){const site=populationFixtureSequence.slice(g.position-1000,g.position-1000+23);expect(g.strand==='-'?reverseComplement(site):site).toBe(g.sequence+g.pam);}
