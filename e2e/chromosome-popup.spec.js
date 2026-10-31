@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {PerspectiveCamera,Vector3,MathUtils} from 'three';
 import {initialState,applyAction,replay} from '../shared/model.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 
 const chromosomes=Array.from({length:24},(_,i)=>({name:`chr${i<22?i+1:i===22?'X':'Y'}`,size:250000000-i*4000000}));
 async function fixture(page,level='genome',{hints=false,layout}={}){
@@ -19,9 +20,10 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
     else if(path==='/api/workspaces')data=[work];
     else if(path.endsWith('/chromosomes'))data=chromosomes;
     else if(path.endsWith('/chromosome-overview')){const chrom=url.searchParams.get('chrom'),descriptor=chromosomes.find(item=>item.name===chrom);if(!descriptor)return route.fulfill({status:400,json:{error:'Unknown simulated fixture chromosome'}});data={genome:'hg38',chrom,size:descriptor.size,genes:[],bins:[]};}
-    else if(path.endsWith('/events')){
+    else if(path.endsWith('/events')&&route.request().method()==='POST'){
       const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
       work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
+      return fulfillPublishedWorkspaceFixture(route,data,'actionAck');
     }else if(path.endsWith('/models'))data=[];
     if(route.request().method()==='GET'&&path===`/api/workspaces/${work.id}`){
       // Faithful current workspace constructor metadata for these EXACT bytes;
