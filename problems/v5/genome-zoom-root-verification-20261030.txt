@@ -20,5 +20,13 @@ all final125k preservation gates. HOWEVER its logging-only onClose handler could
 suppress Playwright's normal close propagation; H is NOT acceptance. Matching
 root both-layout campaign with explicit faithful socket.close propagation pending.
 No extra production sync fix justified from these conflicting author outcomes.
+I faithful-close root campaign then FAILED0P2F52425.206ms. Both fail initial
+Saved before wheel: workspaceGET2,one owned-get socket closed with undefined
+code/reason, no POST/pageerrors/capacity notices. H's suppressed close cannot
+establish normal-route success. Parallel actual loopback HTTP+native owner125k
+original-source regression subsequently RED0P1F675.4806ms: second identical GET
+full reservation retires the real admitted noticecontrol for capacity before
+byte comparison. Pending read explicitly aborted for cleanup. A bounded paid
+comparison-before-full-copy correction is under review; native acceptance OPEN.
 Full182 separately FAILED8232P1F/8233; receipt integration182-root-20261030.txt.
 
