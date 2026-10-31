@@ -3,7 +3,7 @@ import {useSettingsDestination,useSettingsDisclosure} from './settings-destinati
 import {FilePlus,Layers,Download,Dna,Scissors,Settings2,History,Maximize2,RotateCcw,MousePointer2,Tag} from 'lucide-react';
 import {StudioMenu} from './StudioChrome.jsx';
 import {workspaceMenuRoutes} from '../shared/workspace-menu-commands.js';
-import {undoShortcutLabel} from '../shared/platform-shortcuts.js';
+import {undoShortcutLabel,commandSearchShortcutLabel} from '../shared/platform-shortcuts.js';
 
 // Static leaf optimization only. Default React comparison keeps every prop,
 // forwarded ref and context update live; command availability still rerenders.
@@ -70,7 +70,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             {peers.filter(peer=>peer.user.id!==userId).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command {...menuRoute('onFollow',peer.user.id)} onClick={()=>onFollow(peer.user.id)}>Follow {peer.user.name}</button>)}
             <button data-follow-presentation {...menuRoute('onRequestLayout','studio')} onClick={()=>onRequestLayout('studio')}>Studio layout</button>
             <button data-follow-presentation {...menuRoute('onRequestLayout','immersive')} onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
-            <button {...menuRoute('onCommands')} onClick={onCommands}>Command palette <kbd>Ctrl K</kbd></button>
+            <button {...menuRoute('onCommands')} onClick={onCommands}>Command palette <kbd>{commandSearchShortcutLabel()}</kbd></button>
             <button {...menuRoute('onArrange')} onClick={onArrange}>Arrange this layout</button>
             <button {...menuRoute('onFrame')} onClick={onFrame}><MenuIcons.Maximize2 size={14} />Frame opened DNA</button>
             <button {...menuRoute('onChooseTool','orbit')} onClick={()=>onChooseTool('orbit')}>Orbit molecule</button>
