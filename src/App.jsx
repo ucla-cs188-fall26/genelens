@@ -1,4 +1,5 @@
 import {useViewerHintPlacement} from './use-viewer-hint-placement.js';
+import {useOwnedAutomaticInputFamily} from './use-owned-automatic-input-family.js';
 import {secondaryPointerActivation,isAppleKeyboardPlatform,framingGestureLabel} from '../shared/platform-shortcuts.js';
 import {useOwnedWorkingGeneStyles} from './use-owned-working-gene-styles.js';
 import {resolveSceneLevel} from '../shared/scene-level.js';
@@ -40,6 +41,8 @@ import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
 import {createWorkspaceNavigation as buildWorkspaceNavigation} from './workspace-navigation.js';
 import {createWorkspaceViewCommands as buildWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
+import {useReferenceStreamPublication} from './use-reference-stream-publication.js';
+import {useReferenceStreamPreviewControl} from './use-reference-stream-preview-control.js';
 import {useReferenceSourceCatalog} from './use-reference-source-catalog.js';
 import {useReferenceIntent} from './use-reference-intent.js';
 import {useRuntimeResourceOwner} from './use-runtime-resource-owner.js';
@@ -278,7 +281,7 @@ export default function App() {
     [chromosomeMetadataStatus,setChromosomeMetadataStatus]=useState(null),
     [chromosomeMetadataRetry,setChromosomeMetadataRetry]=useState(0),
     [view, setView] = useState(initialState().view),
-    [stream, setStream] = useState(null),
+    [legacyStream, setLegacyStream] = useState(null),
     [panel, rawSetPanel] = useState("explore"),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -328,6 +331,9 @@ export default function App() {
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
+  const referencePublication=useReferenceStreamPublication();
+  const stream=referencePublication.source?referencePublication.stream:legacyStream;
+  const setStream=useCallback(value=>{if(value===null)referencePublication.publish(null);setLegacyStream(value);},[referencePublication.publish]);
   const contextMenuController=useRef(null);
   const advancedScopeControls=useRef(null);
   const conflictHistoryIntent=useRef({});
@@ -728,7 +734,7 @@ export default function App() {
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,releaseAuthContinuity,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration,publicationOwner});
   const speculationPressure=useSpeculationPressure({foregroundDemand:runtimeResources.governor?.foregroundDemand,structureDemand:runtimeResources.governor?.structureDemand,interactionBarriers:tutorialBarriers,actionStatus,busy,navigationPending:!!navigationPreview,draftPending});
-  const {scientific:referenceAccess,read:referenceReadAccess}=useReferenceViewport({accessMode:'paired',readOwner:referenceSequenceScope,work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,scientificOwner:referenceScientificScope,timing:navigationMeasurement,referenceSource,evidenceContextOwner:'source-intent',resources:runtimeResources.reference,dependencyScope:dependencyReadScope,prefetch:{enabled:true,foregroundDemand:speculationPressure},setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
+  const {scientific:referenceAccess,read:referenceReadAccess}=useReferenceViewport({accessMode:'paired',readOwner:referenceSequenceScope,work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,scientificOwner:referenceScientificScope,timing:navigationMeasurement,referenceSource,evidenceContextOwner:'source-intent',prepareStreamPresentation:referencePublication.prepare,publishStreamReceipt:referencePublication.publish,resources:runtimeResources.reference,dependencyScope:dependencyReadScope,prefetch:{enabled:true,foregroundDemand:speculationPressure},setChromosomeAssembly,setChromosomes,setStream:setLegacyStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
   useWorkspacePlayback({playing,work,userId:user?.id,readPlaybackOwner:()=>({workspaceId:workRef.current?.id,userId:statusIdentity.current?.userId,historyIndex:committedDraftAcceptance.current?.historyIndex}),historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
 
   const sourceData=useMemo(()=>{
@@ -786,7 +792,14 @@ export default function App() {
   const intendedEdit=editFeedback.intendedEdit?.draft===localDraft&&authPhase==='verified'&&historyIndex===null&&!readOnlyProject&&!browsingOutsideProject&&!state.browsingReference?editFeedback.intendedEdit:null;
   useAutomaticDraftContext({work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft,automaticPublicationContext,automaticPublisher});
   const canOpenStream = historyIndex===null && !!stream && stream.genome===state.genome && stream.chrom===state.chrom && shownView.center>=stream.start && shownView.center<stream.end;
-  const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
+  const automaticInputScope=recordedPublishers?.optimization?.scope;
+  const {family:automaticInputFamily}=useOwnedAutomaticInputFamily({scope:automaticInputScope,workspaceId:work?.id,owner:scientificTaskOwner,enabled:!!referencePublication.source&&browsingOutsideProject});
+  const readAutomaticWorkspace=useCallback(()=>workRef.current,[]);
+  const referenceInput=referencePublication.source&&browsingOutsideProject?{family:recordedDisplayCache?automaticInputFamily:null,scope:automaticInputScope,workspaceId:work?.id,root:referencePublication.source.receiver.readRoot(referencePublication.source.cell),owner:scientificTaskOwner,readWorkspace:readAutomaticWorkspace,readDisplay:readRecordedDisplay,displayFrameKey:readRecordedDisplayFrame()?.key}:undefined;
+  useLayoutEffect(()=>{if(referenceInput?.family&&!referenceInput.root)referencePublication.source?.receiver.requestBody(referencePublication.source.cell);},[referenceInput?.family,referenceInput?.root,referencePublication.source]);
+  const visibleReference=referencePublication.source?null:canOpenStream?referenceExcerpt(stream,shownView):null;
+  const referencePreview=useReferenceStreamPreviewControl(referencePublication.source,{center:shownView.center,span:shownView.span,strand:activeStrand,enabled:dockOpen&&editorDockOpen&&(browsingOutsideProject||state.browsingReference)});
+  useLayoutEffect(()=>{if(referencePublication.source&&(sceneLevel!=='sequence'||shownView.geneView||graphicsLost))referencePublication.source.receiver.acknowledgeUnusedScene(referencePublication.source.cell);},[referencePublication.source,sceneLevel,shownView.geneView,graphicsLost]);
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData=useMemo(()=>projectOverviewTracks(data,{wideTrackView,matchingOverview,state}),[wideTrackView,matchingOverview,data,state.end]);
   const navigationLayerScope=useMemo(()=>({actor:user?.id,workspace:work?.id,session:authIdentity.current,generation:loadGeneration.current,history:historyIndex,head:work?.state}),[user?.id,work?.id,authIdentity.current,loadGeneration.current,historyIndex,work?.state]);
@@ -1407,7 +1420,7 @@ export default function App() {
         <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automaticVisible}><section className="automation-panel" hidden={!automaticVisible} ref={ordinarySurfaces.refs.automatic} data-ordinary-surface="automatic" aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
-          <ProfileSettingsCatalogContext.Provider value={profileCatalog.channel}><AutomaticAnalysis guideDraftOwner={settingsSourceOwner} isGuideDraftCurrent={()=>referenceIntent.isCurrent()&&committedSettingsSourceOwner.current===settingsSourceOwner} onNavigationLayers={automaticNavigationLayers.publish} taskOwner={scientificTaskOwner} actorId={referenceAuthority.actorId} referenceLocation={state} referenceAccess={referenceAccess} referenceReadAccess={referenceReadAccess} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectionIntent={selectionIntent} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <ProfileSettingsCatalogContext.Provider value={profileCatalog.channel}><AutomaticAnalysis guideDraftOwner={settingsSourceOwner} isGuideDraftCurrent={()=>referenceIntent.isCurrent()&&committedSettingsSourceOwner.current===settingsSourceOwner} onNavigationLayers={automaticNavigationLayers.publish} taskOwner={scientificTaskOwner} actorId={referenceAuthority.actorId} referenceLocation={state} referenceAccess={referenceAccess} referenceReadAccess={referenceReadAccess} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectionIntent={selectionIntent} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} referenceInput={referenceInput} reference={referenceInput?undefined:sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/></ProfileSettingsCatalogContext.Provider>
         </section></SettingsDestinationProvider>
@@ -1453,6 +1466,7 @@ export default function App() {
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
+                    data-reference-source={referencePublication.source?'owned':stream?.sequenceStatus==='loading'?'pending':'legacy'}
                     tabIndex={0}
                     role="region"
                     aria-label="3D genome viewport"
@@ -1510,7 +1524,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene referenceSourceReceipt={referencePublication.source} recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
@@ -1666,7 +1680,7 @@ export default function App() {
                       onBulkPreviewChange={setBulkEditPreview} onEditorDraft={editFeedback.acceptDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} registerUndoTargetProvider={retainedUndo.registerUndoTargetProvider} undoStatus={retainedUndo.status} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
-                    stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
+                    stream={referencePublication.source?undefined:stream} referenceStreamPresent={!!stream} referencePreviewControl={referencePublication.source?referencePreview.control:undefined} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
                     trackData={trackData} peers={shownPeers} navigationOwner={referenceIntent.token} isNavigationCurrent={referenceIntent.isCurrent} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
                     onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} graphicalSelection={graphicalSelection} onZoom={zoom} onNavigateView={pinchView}/>
                   {stream && !dockOpen && (

@@ -1,3 +1,4 @@
+import {useReferenceMolecularControl} from './use-reference-molecular-control.js';
 import {writeSourceSpanLine} from '../shared/source-span-line.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
@@ -272,7 +273,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     <NavigationBaseTiming measurement={navigationMeasurement} points={points} detailed={detailed} letters={letters} pickTargets={pickTargets} bonds={bonds}/>
   </group>);
 }
-function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
+function Molecule({ referenceSourceReceipt,navigationMeasurement,navigationLayerReaders, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
@@ -314,7 +315,9 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
       }),
     [count, step, min, span, view.center, detailed, skeleton,radialScale,transition],
   );
-  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data,{actorId:userId}),[userId,state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize,data?.referenceCoverage]);
+  const referenceMolecular=useReferenceMolecularControl({receiver:referenceSourceReceipt?.receiver,cell:referenceSourceReceipt?.cell,actorId:userId,enabled:!!referenceSourceReceipt});
+  const originalLookupBase=useMemo(()=>createSequenceBaseLookup(state,data,{actorId:userId}),[userId,state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize,data?.referenceCoverage]);
+  const lookupBase=useMemo(()=>coordinate=>{const original=originalLookupBase(coordinate);return !referenceSourceReceipt||original.domain==='project'?original:referenceMolecular?.control?.readBase(coordinate)??{status:'unloaded',reason:'Exact sequence is not loaded for this source and coordinate.'};},[originalLookupBase,referenceSourceReceipt,referenceMolecular?.control]);
   const points=useMemo(()=>geometryPoints.map(point=>{const readiness=lookupBase(point.coord);return {...point,base:readiness.base??null,sequenceStatus:readiness.status,isCurrent:readiness.isCurrent,domain:readiness.domain,genome:readiness.domain==='project'?state.genome:data?.genome,chrom:readiness.domain==='project'?state.chrom:data?.chrom,index:Math.floor(point.coord-state.start)};}),[geometryPoints,lookupBase,state.start,state.genome,state.chrom,data?.genome,data?.chrom]);
   const lines = useMemo(
     () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
@@ -378,7 +381,7 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
           .map(({g,geometry}) => {
             const x = (((geometry.guide.start+geometry.guide.end)/2 - view.center) / span) * 22,
               width = Math.min(22, ((geometry.guide.end-geometry.guide.start) / span) * 22);
-            const referenceMatch = guideReferenceMatch(g,geometry,data), binding=referenceMatch.description;
+            const referenceMatch = referenceSourceReceipt?(referenceMolecular?.control?.matchGuide(g,geometry)??{status:'unavailable',description:'Reference coverage unavailable; binding is unverified.'}):guideReferenceMatch(g,geometry,data), binding=referenceMatch.description;
             return (
               <group
                 key={g.id}
@@ -453,7 +456,7 @@ function Molecule({ navigationMeasurement,navigationLayerReaders, state, view, d
         displayedStrand={strand}
         theme={view.theme}
         selectedIntervals={state.selection?.kind==="interval-set"?state.selection.intervals:undefined}
-        labels={detail.labels && Boolean(data?.sequence)} chrom={state.chrom}
+        labels={detail.labels && (referenceSourceReceipt?referenceMolecular?.control?.isCurrent()===true:Boolean(data?.sequence))} chrom={state.chrom}
         onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>

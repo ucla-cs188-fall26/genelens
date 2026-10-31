@@ -133,12 +133,13 @@ export function useReferenceViewport(options){
     let presentationGeneration=0,presentationController=null,currentIdle=null;
     const publish=coverage=>{if(owns()){
       visibleReady(coverage);const serial=++presentationGeneration;presentationController?.abort();presentationController=null;
-      const value=intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage;
+      let value=intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage;
       if(ownedStream&&governed&&evidenceContextOwner==='source-intent'&&coverage.status==='ready'){
         const ownController=new AbortController();presentationController=ownController;
         // The constructor captures physical source synchronously BEFORE either
         // its own metadata wait or the receiver-control/callback wait.
         const pending=prepareReferenceStreamPresentation(value,{signal:ownController.signal});
+        value=null;coverage=null; // constructor owns the physical source before retained callbacks exist
         void(async()=>{let root,cell,producer,acceptedProducer;
           try{root=await pending;if(!owns()||serial!==presentationGeneration||ownController.signal.aborted)return;
             const idle=()=>{
@@ -146,14 +147,13 @@ export function useReferenceViewport(options){
               presentationGeneration++;presentationController?.abort();
               const old=lease;lease=null;old?.release();
             };
-            currentIdle=idle;
             producer=await prepareReferenceViewportRepublisher(root,{identity:producerIdentity,contextRef:producerContext,dispatch:setPresentationEpoch,storeRef:storeOwner,rebuildStore:setStoreEpoch,onIdle:idle,signal:ownController.signal});
             if(!owns()||serial!==presentationGeneration||ownController.signal.aborted)return;
             cell=await prepareStreamPresentation(root,{signal:ownController.signal});
             if(!isReferenceStreamPublication(cell,root))throw Error('Reference presentation was not accepted.');
             if(!owns()||serial!==presentationGeneration||ownController.signal.aborted){abandonReferenceStreamPublication(cell,root);return;}
             const previousProducer=publishedProducer.current;
-            acceptedProducer=producer;publishedProducer.current=producer;previousProducer?.retire();producer.settle();producer=null;
+            acceptedProducer=producer;currentIdle=idle;publishedProducer.current=producer;previousProducer?.retire();producer.settle();producer=null;
             const acceptedRoot=root,acceptedCell=cell;
             startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted)publishStreamReceipt(acceptedCell);else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
             root=null;
