@@ -13,7 +13,6 @@ from pathlib import Path
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, AutoConfig, LogitsProcessor, LogitsProcessorList
-from peft import LoraConfig, get_peft_model, PeftModel
 
 BASE_MODEL = "HuggingFaceTB/SmolLM2-135M"
 BASE_REVISION = "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
@@ -41,6 +40,7 @@ def load_base():
     return tokenizer, model.to(device), device
 
 def train(config, output):
+    from peft import LoraConfig, get_peft_model
     seed = int(config.get("seed", 42))
     random.seed(seed)
     torch.manual_seed(seed)
@@ -116,6 +116,7 @@ class DNAOnly(LogitsProcessor):
         return scores + mask
 
 def generate(config, checkpoint):
+    from peft import PeftModel
     torch.set_num_threads(min(8, os.cpu_count() or 1))
     tokenizer, base, device = load_base()
     model = PeftModel.from_pretrained(base, checkpoint).eval()
