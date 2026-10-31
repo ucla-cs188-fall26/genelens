@@ -1,3 +1,4 @@
+import {referenceViewportRegion} from '../shared/reference-viewport-region.js';
 import {prepareReferenceStreamPresentation,readReferenceStreamPresentation} from '../shared/reference-stream-presentation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,4 +58,23 @@ test('same Canvas owner deduplicates a queued source loan and cancellation keeps
   const next=await descriptor.prepareCapture('scene',owner);assert.ok(next.value);next.release();next.release();assert.ok(old.value);
   root.abandon();old.release();old=null;f.source.release();f.retire();assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{controller.abort();blocker?.release();blocker?.finish();old?.release();root?.abandon();}
+}));
+
+test('typed P constructor exposes immutable owned header and arrays while preserving exact borrowed coverage',()=>fixture(async f=>{
+ let root;
+ try{
+  const coverage=f.source.coverage(),originalSequence=coverage.sequence;
+  root=await prepareReferenceStreamPresentation(coverage);const value=root.value;
+  assert.equal(value.referenceCoverage,coverage);
+  assert.throws(()=>{value.sequence='caller replacement';},TypeError,'caller fields cannot replace authentic constructor payload');
+  assert.throws(()=>{value.genome='caller assembly';},TypeError);
+  assert.throws(()=>{value.referenceCoverage={sequence:'caller DTO'};},TypeError);
+  assert.throws(()=>value.tracks.push({source:'caller track'}),TypeError);
+  assert.throws(()=>value.warnings.push('caller warning'),TypeError);
+  assert.equal(value.sequence,originalSequence);assert.equal(value.genome,coverage.source.assembly);
+  assert.equal(value.referenceCoverage,coverage);assert.ok(Object.isFrozen(value));assert.ok(Object.isFrozen(value.tracks));assert.ok(Object.isFrozen(value.warnings));
+  const legacy=referenceViewportRegion(coverage,{genome:coverage.source.assembly,chrom:coverage.chrom,governed:true});
+  legacy.sequence='legacy value';legacy.tracks.push({name:'legacy track'});legacy.warnings.push('legacy warning');
+  assert.equal(Object.isFrozen(legacy),false);assert.equal(value.sequence,originalSequence);assert.deepEqual(value.tracks,[]);assert.deepEqual(value.warnings,[]);
+ }finally{root?.abandon();}
 }));

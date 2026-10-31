@@ -13,6 +13,9 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
   if(signal?.aborted||!backing.isCurrent())throw retired();
   const coverageReference=new WeakRef(coverage);
   let region=referenceViewportRegion(coverage,{genome:coverage.source.assembly,chrom:coverage.chrom,governed:true});
+  // The source-intent constructor owns only this header and these two new
+  // arrays. Admission is complete; do not recurse into the borrowed coverage.
+  Object.freeze(region.tracks);Object.freeze(region.warnings);Object.freeze(region);
   coverage=null;
   const record={body:region,backing,permission:true,root:true,references:3,slots:{app:{owner:null,lease:null,live:true},scene:{owner:null,lease:null,live:true}}};backing=null;
   const current=()=>record.permission&&!!record.backing?.isCurrent();

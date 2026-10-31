@@ -1,0 +1,22 @@
+Typed P header integrity followup — 2026-10-30
+
+Parent: Stage A8a882063 on current26b35cd3. Isolated only; no primary changes.
+The actual typed constructor previously exposed its new region header and arrays
+as mutable objects. A caller could replace its sequence/header while retaining
+constructor membership. This is an opt-in origin-integrity counterexample, not
+a demonstrated defect in current product UI or a new native-source certificate.
+
+After original backing admission and before exposing the record, freeze ONLY:
+- the newly created source-intent region header;
+- that constructor's new empty tracks array;
+- that constructor's new warnings array.
+No recursion, clone, borrowed/native graph freeze, cap/default or legacy helper
+change occurs. The exact original referenceCoverage pointer stays unchanged.
+
+Actual constructor test RED0PASS1FAIL201.1137ms: attempted sequence replacement
+did not throw. Corrected eight-file constructor, priority, receiver, control and
+original viewport cohort45PASS472.352ms,0fail/skip/cancel/todo. Mutation attempts
+for sequence, assembly, coverage pointer, tracks and warnings now throw. A fresh
+call to the SAME legacy helper remains mutable, and its edits do not affect the
+typed object. This separates the owned constructor from legacy behavior.
+No native UI, performance, whole-VM or whole-V5 acceptance claim follows.
