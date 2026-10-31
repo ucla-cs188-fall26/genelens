@@ -1,0 +1,30 @@
+FULL202 REFERENCE/INVENTORY FIXTURE REPAIR
+Base9a3d901b, isolated v5-reference-fixture-current-20261031.
+Full202 remains FAILED8476PASS27FAIL8503,117197.4966ms. This packet does not
+change that receipt or imply a later full-suite pass.
+
+Assigned failures: v5-reference-app-cutover.test.js actual authority fixture
+extracted current App viewport call but omitted new referencePublication and
+setLegacyStream lexical bindings. This isolated fixture now EXPLICITLY uses the
+original optional-ports legacy default (undefined prepare/publish, original
+setStream delegate). All original cache/authority/source/history/auth/automatic
+assertions remain byte-for-byte. A new AST test verifies that actual Main STILL
+passes its owned prepare/publish ports and setLegacyStream, so this fixture
+cannot silently disable the production owned path. The actual owned Main/
+Molecule/receiver path has separate real mounted and native evidence.
+
+Full2028227/8228 were workspace-surface-inventory.test.js, not a missing
+v5-ui-inventory file. The default768 offline read-only file cap legitimately
+failed closed after the reachable current frontend became769 files. A separate
+explicitmaxFiles1024 audit measured769 files,4,857,627bytes,1171 control templates,
+1052 explicit boundaries,26families,zero unreadable imports. No file is omitted.
+The offline default processing bound is now1024, with unchanged16MiB per-source,
+48MiB cumulative and32MiB CLI-output limits. This is NOT an application resource,
+scientific, performance or timeout cap. Existing0file/1byte fail-closed guards,
+all26/18/3 catalog assertions and OPEN/not-runtime-parity qualifications stay.
+New assertions check the declared audit bound and total-byte/file conservation.
+
+Targeted ORIGINAL2files plus one additive static test8PASS4834.474ms, functional
+uncontrolled-host evidence only. No build/browser/scientific/Python execution.
+No runtime product/governor/deadline/concurrency/assertion relaxation. Other
+full202 failures remain with their assigned agents; no all-V5 completion claim.

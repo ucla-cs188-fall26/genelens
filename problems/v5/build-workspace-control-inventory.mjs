@@ -16,7 +16,7 @@ const sha=source=>createHash('sha256').update(source).digest('hex'),name=node=>n
 const children=node=>Object.entries(node).filter(([key])=>!['loc','start','end','extra','comments','tokens'].includes(key)).flatMap(([,value])=>Array.isArray(value)?value.filter(item=>item&&typeof item==='object'&&item.type):value&&typeof value==='object'&&value.type?[value]:[]);
 const literal=node=>node?.type==='StringLiteral'||node?.type==='BooleanLiteral'||node?.type==='NumericLiteral'?node.value:node?.type==='JSXExpressionContainer'?literal(node.expression):undefined;
 function menuId(node){if(node?.type!=='CallExpression'||node.callee?.name!=='menuRoute')return null;const [prop,...args]=node.arguments,values=args.map(literal),matches=workspaceMenuRoutes.filter(row=>row.prop===literal(prop)&&(!row.args||row.args.length===args.length&&row.args.every((value,index)=>Object.is(value,values[index]))));return matches.length===1?matches[0].id:null;}
-export async function inventoryWorkspaceControls({root=rootURL,maxFiles=768,maxSourceBytes=16*1024*1024,maxTotalBytes=48*1024*1024}={}){
+export async function inventoryWorkspaceControls({root=rootURL,maxFiles=1024,maxSourceBytes=16*1024*1024,maxTotalBytes=48*1024*1024}={}){
  const base=root instanceof URL?root:pathToFileURL(path.resolve(root)+path.sep),queue=[...new Set([...workspaceHostRoots,...workspaceSurfaceFamilies.flatMap(family=>family.roots)])],files=new Map(),boundaries=[],controls=[];let totalBytes=0;
  for(let index=0;index<queue.length;index++){
   const file=queue[index];if(files.has(file))continue;if(files.size>=maxFiles)throw Error('Source file cap exceeded; inventory incomplete.');
