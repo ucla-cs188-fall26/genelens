@@ -1,3 +1,4 @@
+import {editRegulatoryTargetMembership} from '../shared/regulatory-target-membership.js';
 import {patchVariantPanelGenotype} from '../shared/variant-panel-genotype.js';
 import {useOptimizerPendingSection} from './optimizer-pending-edits.js';
 import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
@@ -14,6 +15,9 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  useInsertionEffect(()=>{const value={owner:lifetime,onChange};delegate.current=value;return()=>{if(delegate.current===value)delegate.current=null;};},[lifetime,onChange]);
  const draftScope=useMemo(()=>({}),[epoch,kind,userId,owner,sourceKey,workingSequence,readOnly,presentationContext]);
  const model=useMemo(()=>readOptimizerInputFields(input,kind),[input,kind]),[localStored,setLocalStored]=useState(null),stored=fragmentBuffer?fragmentBuffer.read('OptimizerPreparationFields'):localStored,setStored=value=>{if(kind==='haplotype')weightIntent.current={};return fragmentBuffer?fragmentBuffer.write('OptimizerPreparationFields',value):setLocalStored(value);},carried=stored?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===stored?.token,local=stored&&(fragmentBuffer||stored.owner===lifetime||carried)?stored:{owner:lifetime,drafts:{},indices:{},error:null};
+ const targetEditOwner=useRef(null);
+ useInsertionEffect(()=>{if(kind!=='regulatory')return;const value={local,lifetime};targetEditOwner.current=value;return()=>{if(targetEditOwner.current===value)targetEditOwner.current=null;};},[kind,local,lifetime]);
+ function targetCurrent(){return current()&&targetEditOwner.current?.local===local&&targetEditOwner.current?.lifetime===lifetime&&(!fragmentBuffer||fragmentBuffer.read('OptimizerPreparationFields')===(stored??null));}
  const weightIntent=useRef({}),weightOwner=useRef(null),weightComposition=useRef(null),weightAck=useRef(null),weightStamp=weightIntent.current,weightScope=useMemo(()=>({}),[draftScope,inputScope?.owner]);
  useInsertionEffect(()=>{weightOwner.current={local,stamp:weightStamp};if(weightComposition.current!==weightScope)weightComposition.current=null;return()=>{if(weightOwner.current?.local===local)weightOwner.current=null;};},[local,weightStamp,weightScope]);
  function weightCurrent(){return kind==='haplotype'&&current()&&weightOwner.current?.local===local&&weightOwner.current.stamp===weightStamp&&weightIntent.current===weightStamp&&(!fragmentBuffer||fragmentBuffer.read('OptimizerPreparationFields')===(stored??null));}
@@ -32,7 +36,10 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
  const available=typeof userId==='string'&&!!userId&&workspaceFieldStore.actorAvailable(userId);
  function current(){const {workingSequence:sequence,...now}=sourceContext??{};return committed.current===lifetime&&!readOnly&&available&&workspaceFieldStore.actorAvailable(userId)&&workspaceFieldStore.actorVersion()===epoch&&sequence===workingSequence&&JSON.stringify(now)===sourceKey&&typeof inputScope?.isCurrent==='function'&&inputScope.isCurrent()===true&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true)&&committed.current===lifetime;}
  const pendingRoot=useRef(null),pendingFields=Object.entries(local.drafts).filter(([token,raw])=>{try{const[key,index,field]=JSON.parse(token),group=model.collections.find(group=>group.key===key),row=group?.rows?.[index],value=index===null?model.fields.find(item=>item.key===key)?.value:field==='$value'?group?.dictionary?row?.value:row:field==='firstHaplotype'?row?.haplotypes?.[0]:field==='secondHaplotype'?row?.haplotypes?.[1]:field?.startsWith('genotype:')?row?.genotypes?.[model.samples?.[Number(field.slice(9))]]:row?.[field];return raw!==(['string','number','boolean'].includes(typeof value)?String(value):'');}catch{return false;}});
- useOptimizerPendingSection({order:40,count:pendingFields.length+[...(kind==='assembly'?['newAssemblyRead']:kind==='haplotype'?['newHaplotypeRead','newHaplotypeWeight']:[])].filter(key=>typeof local[key]==='string'&&local[key]!=='').length,current,rootRef:pendingRoot});
+ const targetNodes=model.collections.find(group=>group.key==='nodes')?.rows,targetIndex=local.indices.regulatoryTargetNode,targetNode=Number.isSafeInteger(targetIndex)?targetNodes?.[targetIndex]:null,targetRows=model.collections.find(group=>group.key==='target')?.rows;
+ const targetEntry=targetNode&&typeof targetNode.id==='string'?targetRows?.find(row=>row.id===targetNode.id):null,targetAlreadyPresent=!!targetEntry,targetChoicePending=kind==='regulatory'&&!!local.newRegulatoryTargetState&&(!targetAlreadyPresent||targetEntry.value!==Number(local.newRegulatoryTargetState));
+ const unfinishedTargetValues=pendingFields.some(([token])=>{try{return JSON.parse(token)[0]==='target';}catch{return false;}});
+ useOptimizerPendingSection({order:40,count:pendingFields.length+Number(targetChoicePending)+[...(kind==='assembly'?['newAssemblyRead']:kind==='haplotype'?['newHaplotypeRead','newHaplotypeWeight']:[])].filter(key=>typeof local[key]==='string'&&local[key]!=='').length,current,rootRef:pendingRoot});
  function change(token,value){if(current())setStored({...local,owner:lifetime,scope:draftScope,token:fragmentBuffer?.editToken||local.token||{},drafts:{...local.drafts,[token]:value},error:null});}
  function update(key,field,index=null){
   if(!current())return;const token=JSON.stringify([key,index,field.key]);if(!Object.hasOwn(local.drafts,token))return;const raw=local.drafts[token],value=field.type==='boolean'?(raw==='true'?true:raw==='false'?false:raw):raw;
@@ -97,17 +104,46 @@ export default function OptimizerPreparationFields({fragmentBuffer,input,kind,us
    <small>Missing removes only this call. Zero remains an explicit numeric call. Update or discard an unfinished dosage before marking it missing. Editing calls does not infer ancestry or submit optimization.</small>
   </fieldset>;
  }
+ function changeTargetMembership(nodeIndex,remove=false){
+  if(!targetCurrent()||unfinishedTargetValues)return;
+  const result=editRegulatoryTargetMembership(input,{nodeIndex,value:local.newRegulatoryTargetState??'',remove});
+  if(!targetCurrent())return;if(!result.ok){setStored({...local,error:result.error});return;}
+  if(result.text===input)return;
+  if(delegate.current?.owner===lifetime){
+   const record=fragmentBuffer?.read('OptimizerPreparationFields'),editToken=fragmentBuffer?.editToken||local.token,published=delegate.current.onChange(result.text,current,{primerEditToken:editToken});
+   const finish=()=>{if(nodeIndex===targetIndex)fragmentBuffer?.clearCommitted?.('OptimizerPreparationFields',record,['newRegulatoryTargetState'],result.text,editToken);};
+   if(published&&typeof published.then==='function')published.then(finish,()=>{});else finish();
+  }
+ }
+ function regulatoryTargetMembership(){
+  if(kind!=='regulatory')return null;
+  if(!Array.isArray(targetNodes)||!targetNodes.length)return <fieldset><legend>Final-state requirement membership</legend><p>Supply original nodes in Advanced JSON before choosing a final-state requirement. No network is inferred.</p></fieldset>;
+  const selected=Number.isSafeInteger(targetIndex)&&targetIndex>=0&&targetIndex<targetNodes.length?targetIndex:null,start=selected===null?0:Math.floor(selected/pageSize)*pageSize,stop=Math.min(targetNodes.length,start+pageSize),node=selected===null?null:targetNodes[selected],valid=typeof node?.id==='string'&&!!node.id&&targetNodes.filter(value=>value?.id===node.id).length===1;
+  function choose(next){if(targetCurrent()&&Number.isSafeInteger(next)&&next>=0&&next<targetNodes.length)setStored({...local,indices:{...local.indices,regulatoryTargetNode:next},error:null});}
+  function discard(){if(!targetCurrent())return;const indices={...local.indices};delete indices.regulatoryTargetNode;setStored({...local,indices,newRegulatoryTargetState:'',error:null});}
+  return <fieldset><legend>Final-state requirement membership</legend>
+   <label>Final target node<select aria-label="Final target node" value={selected===null?'':String(selected)} onChange={event=>{if(event.target.value!=='')choose(Number(event.target.value));}}><option value="" disabled>Choose a supplied node</option>{targetNodes.slice(start,stop).map((value,offset)=><option key={start+offset} value={String(start+offset)}>{typeof value?.id==='string'?value.id:'Unsupported node identity'}</option>)}</select></label>
+   <div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>choose(Math.max(0,start-pageSize))}>Previous final target nodes</button><button type="button" disabled={stop>=targetNodes.length} onClick={()=>choose(stop)}>Next final target nodes</button></div>
+   {selected!==null&&!valid&&<p role="status">Choose a node with one unique nonempty string identity. Other supplied nodes remain available; repair unsupported identities in Advanced JSON.</p>}
+   <label>New required final state<select aria-label="New required final state" value={local.newRegulatoryTargetState??''} onChange={event=>{if(targetCurrent())setStored({...local,newRegulatoryTargetState:event.target.value,error:null});}}><option value="" disabled>Choose an explicit binary state</option><option value="0">0 (off)</option><option value="1">1 (on)</option></select></label>
+   {targetAlreadyPresent&&<p>This node already has a final-state requirement. Use its existing value control, or remove the selected requirement explicitly.</p>}
+   {unfinishedTargetValues&&<p>Update or discard unfinished final-state edits before changing requirement membership.</p>}
+   <button type="button" disabled={!valid||targetAlreadyPresent||unfinishedTargetValues||!['0','1'].includes(local.newRegulatoryTargetState)} onClick={()=>changeTargetMembership(selected)}>Add final-state requirement</button>
+   <button type="button" disabled={selected===null&&!local.newRegulatoryTargetState} onClick={discard}>Discard final target choice</button>
+   <small>Adding a requirement constrains only this node at the final time step. No initial state, network or biology is inferred. Removing a requirement releases that constraint and retains the node and network. Editing does not run optimization or change DNA.</small>
+  </fieldset>;
+ }
  function section(group){const index=local.indices[group.key]??0,rows=group.rows,start=Math.floor(index/pageSize)*pageSize,stop=rows?Math.min(rows.length,start+pageSize):0,row=rows?.[index];
   function select(next){if(current()&&rows&&Number.isSafeInteger(next)&&next>=0&&next<rows.length)setStored({...local,indices:{...local.indices,[group.key]:next},error:null});}
   return <fieldset key={group.key}><legend>{group.label}</legend>{!rows?<p>Supply the original {group.key} {group.dictionary?'object':'array'} in Advanced JSON; no data is inferred.</p>:!rows.length?<p>No {group.key} rows supplied.</p>:<>
    <p>{rows.length} original rows; rows {start+1}–{stop} shown. All rows remain available.</p><label>{group.label} row<select data-optimizer-collection={group.key} value={String(index)} onChange={event=>select(Number(event.target.value))}>{rows.slice(start,stop).map((value,offset)=><option key={start+offset} value={String(start+offset)}>Row {start+offset+1}{typeof value?.id==='string'?': '+value.id:''}</option>)}</select></label>
    <div className="inline-actions"><button type="button" disabled={start===0} onClick={()=>select(Math.max(0,start-pageSize))}>Previous {group.label.toLowerCase()} page</button><button type="button" disabled={stop>=rows.length} onClick={()=>select(stop)}>Next {group.label.toLowerCase()} page</button></div>
-   {group.fields.map(field=>control(group.key,field,field.key==='$value'?group.dictionary?row?.value:row:field.key==='firstHaplotype'?row?.haplotypes?.[0]:field.key==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field.key],index,kind==='metabolic'&&field.key==='objective'&&row?.id===model.fields.find(value=>value.key==='product')?.value))}{group.key==='snps'&&sampleGenotype(index,row)}
+   {group.fields.map(field=>control(group.key,field,field.key==='$value'?group.dictionary?row?.value:row:field.key==='firstHaplotype'?row?.haplotypes?.[0]:field.key==='secondHaplotype'?row?.haplotypes?.[1]:row?.[field.key],index,kind==='metabolic'&&field.key==='objective'&&row?.id===model.fields.find(value=>value.key==='product')?.value))}{group.key==='snps'&&sampleGenotype(index,row)}{kind==='regulatory'&&group.key==='target'&&<button type="button" disabled={unfinishedTargetValues} onClick={()=>changeTargetMembership(targetNodes?.findIndex(node=>node?.id===row?.id)??-1,true)}>Remove selected final-state requirement</button>}
   </>}</fieldset>;
  }
  return <fieldset ref={pendingRoot} tabIndex={-1} className="optimizer-preparation-fields" disabled={readOnly||!available}><legend>Structured optimizer preparation</legend>
   <p>Update an explicit field or original row, then run separately. No update submits a solver job or changes DNA. Unknown input fields, original metadata and complete Advanced JSON exports are retained.</p>
-  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{['assembly','haplotype'].includes(kind)&&readMembership()}</>}
+  {!model.ok?<p role="alert">{model.error} Original input is unchanged.</p>:<>{model.fields.map(field=>control(field.key,field,field.value))}{model.collections.map(section)}{regulatoryTargetMembership()}{['assembly','haplotype'].includes(kind)&&readMembership()}</>}
   {local.error&&<p role="alert">{local.error} No input was changed.</p>}
  </fieldset>;
 }
