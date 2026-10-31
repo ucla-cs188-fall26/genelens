@@ -102,7 +102,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  if(!authCurrent())throw unavailable();
  const ledger=createGovernedEvidenceResourceLedger({actorId,sessionToken,isCurrent:authCurrent,governor,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve,...(policy.structureReserve?{structureReserve:policy.structureReserve}:{})});
  const scope=freeze({ledger,actorId,sessionToken}),pending=new Set(),records=new Set();
- const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null,noticeControls:new Set(),runPurposes:new Set()};
+ const state={actorId,authRef,statusRef,workRef,loadRef,authCurrent,scope,ledger,governor,priority,retainTransportBytes:retainTransportBytes===true,schedule,workQuantum,current:null,noticeControls:new Set(),runPurposes:new Set()};
  scopeOwners.set(scope,state);
  let authContinuityLease=null;
  function drop(record){
@@ -268,7 +268,7 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
   return freeze({following:record.following??null,commit(){if(used)return false;used=true;if(!record.live||record.committed||context.closed||context.controller.signal.aborted||sources.get(workspace)!==record||!authCurrent()||workRef.current!==workspace||loadRef.current!==generation||!workspaceHasMember(workspace,actorId))return false;
    const old=state.current;record.generation=generation;if(context.retainUntilConsumed)record.references++;record.committed=true;record.context=null;state.current=record;retireOtherRunPurposes(state,workspace.id);if(old&&old!==record){retireRecord(old);drop(old);}return recordCurrent(record);
   }});
- },forgetCurrent(workspace){retireOtherRunPurposes(state,workRef.current?.id);const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;retireOtherRunPurposes(state,workRef.current?.id);if(old){retireRecord(old);drop(old);}},retire(){if(!alive)return;alive=false;for(const purpose of state.runPurposes)purpose.stop();for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;retireRecord(old);drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
+ },forgetCurrent(workspace){retireOtherRunPurposes(state,workRef.current?.id);const old=state.current;if(old?.workspace===workspace&&recordCurrent(old))return;state.current=null;retireOtherRunPurposes(state,workRef.current?.id);if(old){retireRecord(old);drop(old);}},retire(){if(!alive)return;alive=false;state.governor=null;for(const purpose of state.runPurposes)purpose.stop();for(const context of pending)context.controller.abort();if(state.current){const old=state.current;state.current=null;retireRecord(old);drop(old);}ledger.dispose();},diagnostics:()=>ledger.diagnostics()});
  owners.set(api,state);state.drop=drop;state.records=records;return api;
 }
 export function workspacePublicationSignal(cap){const context=contexts.get(cap);if(!context||context.closed)throw unavailable();return context.controller.signal;}
@@ -711,6 +711,14 @@ export function readOwnedWorkspaceActorControlLedger(scope,workspaceId){
  const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
  if(!owner||owner.scope!==scope||owner.current?.workspace?.id!==workspaceId||!privateCurrentNavigationBody(owner.current))return null;
  return owner.ledger;
+}
+// Budget identity only, never a body/source/caller registration capability.
+// Public immutable parsed caches may share one paid backing ONLY inside this
+// exact App governor. A second App budget must fund its own original source.
+export function readOwnedWorkspaceActorControlGovernor(scope,workspaceId){
+ const owner=scope&&typeof scope==='object'?scopeOwners.get(scope):null;
+ if(!owner||owner.scope!==scope||owner.current?.workspace?.id!==workspaceId||!privateCurrentNavigationBody(owner.current))return null;
+ return owner.governor;
 }
 // Existing source-retirement signal only: no pre-admission purpose object or
 // body alias. Used solely while an original constructor is waiting to be born.

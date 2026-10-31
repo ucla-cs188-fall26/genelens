@@ -1,0 +1,10 @@
+JASPAR public parsed-cache / fresh scoped-consumer increment
+
+Prerequisite: 780ac2c3 (original pinned parser source), already integrated as df2829f7.
+This donor modifies only the genuine Native governor-identity reader and the JASPAR source module, plus additive tests. It does not install Main/controller/Worker consumers.
+
+One paid immutable public-codeasset parsed backing detaches original Native actor/family/scope aliases after authentic parser provenance is established. Fresh consumers require a genuine current family and exact same App governor identity. They acquire the cached physical body before admission waits and independently prehold App/Worker cleanup roles. Permission revocation does not refund surviving raw aliases. No caller library adoption, private-import reuse, Native certificate, duplicate parsed-body charge, cap change, or global bootstrap/heap claim.
+
+Actual controlled-source tests: tests/automatic-jaspar-app-cache.test.js, 2 PASS, 1948.2189 ms. Cases cover one decode across actor/workspace transition in one governor, old Native reservation retirement while cache lives, foreign-governor denial, old cleanup versus fresh consumer, independent App/Worker ACK, and unused-consumer cleanup. This is Node/source protocol evidence, not browser/real Worker proof. No additional tests ran during the concurrent parent NativeMainA lease.
+
+Original parser/source seven-case and UI/default 28-case results belong to prerequisite 780, not a rerun of this increment. Full regression and actual App/controller/Worker integration remain next. Existing parser count bounds fit original desktop-wire-logical-v2-selected evidence capacity; no policy changed. New fixed controls are covered by the existing 128-alias constructor envelopes; original owner bootstrap metadata remains a separately qualified debt.
