@@ -1,11 +1,23 @@
 import {prepareReferenceStreamRootReceiver} from '../src/reference-stream-presentation-receiver.js';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useReferenceViewport} from '../src/use-reference-viewport.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
+// Test-only observation of the actual original constructor return. No injected
+// store/provider and no production hook option: the executed hook is otherwise
+// the original module, including its real governed store and provider.
+const observedStores=[];
+let observedSource=readFileSync(new URL('../src/use-reference-viewport.js',import.meta.url),'utf8');
+observedSource=observedSource.replace('createReferenceSequenceStore,scopeReferenceSequenceCoverage','createReferenceSequenceStore as originalCreateReferenceSequenceStore,scopeReferenceSequenceCoverage');
+observedSource=observedSource.replace("from 'react'",`from '${import.meta.resolve('react')}'`);
+observedSource=observedSource.replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/use-reference-viewport.js',import.meta.url)).href}'`);
+observedSource+='\nexport function installStoreObserver(observer){ globalStoreObserver=observer; }\nlet globalStoreObserver;function createReferenceSequenceStore(options){const store=originalCreateReferenceSequenceStore(options);globalStoreObserver?.(store);return store;}';
+const observedHook=await import('data:text/javascript;base64,'+Buffer.from(observedSource).toString('base64'));
+observedHook.installStoreObserver(store=>observedStores.push(store));
 const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const policy=Object.freeze({capacity:Object.freeze({readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi}),foregroundReserve:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi}),nativeReservation:Object.freeze({readers:1,transientBytes:64*Mi,retainedBytes:2*Mi,rowSlots:8192,keySlots:4*Mi}),storeReservation:Object.freeze({...zero,retainedBytes:32*Mi,rowSlots:8192}),priorityByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'}),serverClassByPurpose:Object.freeze({'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'})});
 async function fixture(run,options={}){
@@ -17,7 +29,7 @@ async function fixture(run,options={}){
  props.resources=options.pending?options.pendingValue:makeResources(props.actorId,sessionToken);
  if(options.block&&props.resources)blocker=props.resources.ledger.request({key:'owned-reader-blocker',subscriber:{},priority:'foreground',reservation:{...zero,readers:3}});
  const flush=async()=>{await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});};
- function Harness(){useReferenceViewport(props);return null;}
+ function Harness(){(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport)(props);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
  const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return {pending:job};};
  const regionRequests=()=>requests.filter(request=>request.url.pathname==='/api/region');
@@ -30,7 +42,7 @@ async function fixture(run,options={}){
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});request.body=body;request.respond=()=>{request.controller.enqueue(new TextEncoder().encode(JSON.stringify(value())));request.controller.close();request.closed=true;};return new Response(body,{headers:{'content-type':'application/json'}});
   };
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
-  await run({get props(){return props;},get latest(){return streams.filter(Boolean).at(-1);},governor,requests:regionRequests,streams,errors,loading,timers,makeResources,render,flush,fire,blocker});
+  await run({get store(){return observedStores.at(-1);},get props(){return props;},get latest(){return streams.filter(Boolean).at(-1);},governor,requests:regionRequests,streams,errors,loading,timers,makeResources,render,flush,fire,blocker});
  }finally{
   try{if(root)await act(async()=>root.unmount());await options.cleanup?.();for(const request of regionRequests()){request.finishCancel?.();if(request.body&&!request.closed&&!request.cancelled){request.controller.close();request.closed=true;}}await act(async()=>{blocker?.release();blocker?.finish();await Promise.allSettled(pending);for(let i=0;i<100;i++)await Promise.resolve();});for(const ledger of ledgers)ledger.dispose();assert.deepEqual(governor.diagnostics().used,zero);governor.dispose();assert.equal(timers.size,0);}
   finally{globalThis.fetch=original.fetch;globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;if(original.hadAct)globalThis.IS_REACT_ACT_ENVIRONMENT=original.act;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
@@ -70,4 +82,61 @@ test('original mounted viewport retains obsolete constructor source until delaye
   await act(async()=>resume());await f.flush();assert.deepEqual(f.errors,[]);
   assert.deepEqual(f.governor.diagnostics().used,zero,'callback rejection clears exact obsolete source before physical refund');
  },{presentation:{prepareStreamPresentation:async(root,options)=>{held=root;await gate;return prepareReferenceStreamRootReceiver(root,options);},publishStreamReceipt:cell=>{if(cell)assert.fail('obsolete root cannot publish');}},cleanup(){resume();}});
+});
+
+
+test('current metadata can demand a new original viewport root after every body port clears',async()=>{
+ let receiver;const receipts=[],roots=[];
+ await fixture(async f=>{
+  await f.fire();await f.flush();assert.equal(receipts.length,1);
+  const first=receipts[0],oldRoot=roots[0];receiver.commit(first);
+  const header=receiver.readMetadata(first);assert.equal(header.sequence,undefined);
+  assert.equal(receiver.acknowledgeUnusedScene(first),true);await f.flush();
+  assert.equal(oldRoot.isCurrent(),false,'body permission does not survive final body ACK');
+  assert.equal(receiver.readRoot(first),null,'cold metadata cannot masquerade as a body root');
+  assert.equal(receiver.readMetadata(first),header,'current header has its independent producer context');
+  const requests=f.requests().length;
+  await act(async()=>{assert.equal(receiver.requestBody(first),true);});await f.flush();
+  assert.equal(receipts.length,2,'original producer publishes a newly constructed root');
+  assert.notEqual(roots[1],oldRoot);assert.equal(oldRoot.isCurrent(),false);
+  assert.equal(f.requests().length,requests,'paid live viewport cache serves the new original acquisition');
+  const next=receipts[1],loan=await receiver.prepareChild(next,Symbol('late consumer'));
+  assert.equal(loan.value.sequence,'N'.repeat(100000));loan.release();
+  receiver.commit(next);receiver.acknowledgeAppReplacement(first);
+  receiver.acknowledgeUnusedScene(next);
+ },{presentation:{prepareStreamPresentation:async(root,options)=>{roots.push(root);receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+
+test('disposed original viewport cache is reconstructed by the original provider for a late body consumer',async()=>{
+ let receiver;const receipts=[],roots=[];
+ await fixture(async f=>{
+  await f.fire();await f.flush();const first=receipts[0],old=roots[0];receiver.commit(first);
+  assert.ok(receiver.readMetadata(first));receiver.acknowledgeUnusedScene(first);await f.flush();
+  assert.equal(old.isCurrent(),false);const store=f.store;store.dispose();await f.flush();
+  assert.equal(store.stats().disposed,true);assert.equal(store.stats().reservedSnapshotBytes,0);
+  const requests=f.requests().length;
+  await act(async()=>{assert.equal(receiver.requestBody(first),true);});await f.flush();
+  assert.notEqual(f.store,store,'only a disposed store is reconstructed');
+  await f.fire();await f.flush();assert.equal(f.requests().length,requests+1,'fresh DNA comes from the original governed provider');
+  assert.equal(receipts.length,2);assert.notEqual(roots[1],old);assert.equal(old.isCurrent(),false);
+  const loan=await receiver.prepareChild(receipts[1],Symbol('late fresh consumer'));assert.equal(loan.value.sequence,'N'.repeat(100000));loan.release();
+  receiver.commit(receipts[1]);receiver.acknowledgeAppReplacement(first);receiver.acknowledgeUnusedScene(receipts[1]);
+ },{observeStore:true,presentation:{prepareStreamPresentation:async(root,options)=>{roots.push(root);if(!receiver||!receiver.acceptsRoot(root)){receiver?.close();receiver?.acknowledgeAppUnmount();receiver=await prepareReferenceStreamRootReceiver(root,options);}return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){receiver?.close();receiver?.acknowledgeAppUnmount();}});
+});
+
+
+test('late old-body cleanup cannot release the newer original viewport publication',async()=>{
+ let receiver,oldLoan,newLoan;const receipts=[];
+ await fixture(async f=>{
+  await f.fire();await f.flush();const first=receipts[0];receiver.commit(first);receiver.readMetadata(first);
+  oldLoan=await receiver.prepareFrame(first,Symbol('old Canvas'));
+  await act(async()=>{assert.equal(receiver.requestBody(first),true);});await f.flush();
+  assert.equal(receipts.length,2);const second=receipts[1];receiver.commit(second);receiver.readMetadata(second);
+  newLoan=await receiver.prepareFrame(second,Symbol('new Canvas'));
+  receiver.acknowledgeAppReplacement(first);oldLoan.release();oldLoan=null;await f.flush();
+  assert.equal(newLoan.isCurrent(),true,'old producer idle cannot cancel the future source consumer');
+  assert.equal(newLoan.value.sequence,'N'.repeat(100000));assert.equal(receipts.length,2);assert.deepEqual(f.errors,[]);
+  newLoan.release();newLoan=null;
+ },{presentation:{prepareStreamPresentation:async(root,options)=>{receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){oldLoan?.release();newLoan?.release();receiver?.close();receiver?.acknowledgeAppUnmount();}});
 });

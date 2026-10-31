@@ -185,7 +185,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
    if(signal?.aborted||!current()||!readCurrent()||consumer.released)throw snapshotRetired();
    const reference=new WeakRef(consumer);consumer=null;let live=true,readable=true,bodyLive=true;
    const releaseBody=()=>{if(!live||!bodyLive)return;bodyLive=false;readable=false;readCurrent=null;drop();backing.releaseBody();};
-   const output=Object.freeze({isCurrent:()=>{const held=reference.deref();if(!readable)return false;const ready=live&&!!held&&current()&&readCurrent()&&!held.released;if(!ready)readable=false;return ready;},...(stream?{releaseBody}:{}),release(){if(!live)return;live=false;bodyLive=false;readable=false;readCurrent=null;drop();const held=backing;backing=null;held.release();}});accepted=true;return output;
+   const output=Object.freeze({isCurrent:()=>{const held=reference.deref();if(!readable)return false;const ready=live&&!!held&&current()&&readCurrent()&&!held.released;if(!ready)readable=false;return ready;},...(stream?{releaseBody,prepareProducerControl(options){if(!live||!bodyLive||!readable||!readCurrent())return Promise.reject(snapshotRetired());return backing.prepareProducerControl(options);},ownsProducerControl:value=>live&&backing.ownsProducerControl(value)}:{}),release(){if(!live)return;live=false;bodyLive=false;readable=false;readCurrent=null;drop();const held=backing;backing=null;held.release();}});accepted=true;return output;
   }finally{if(!accepted){readCurrent=null;value=null;consumer=null;drop();backing?.release();}}
  }
  function release(consumer,cause='explicit-release'){

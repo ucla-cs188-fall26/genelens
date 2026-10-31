@@ -200,6 +200,7 @@ export function createGovernedReferenceStore(options,createCore){
    if(!presentationSupported)throw Object.assign(Error('Reference presentation bookkeeping is outside the declared store envelope.'),{name:'ResourceLimitError'});
    // Original limit200: excerpt/complement/DOM strings and the two label
    // copies fit this named fixed copy allowance plus both actual source names.
+   const renderActor=options.actorId,metadataSession=options.sessionToken;
    const previewUnits=preview?2*(consumer.query.source.assembly.length+consumer.query.chrom.length)+2048:0;
    const plannedPriority=presentationPriority(consumer,child),reference=new WeakRef(consumer);consumer=null;
    if(!live()||!envelopePin||signal?.aborted)throw abort();
@@ -211,8 +212,25 @@ export function createGovernedReferenceStore(options,createCore){
     pin=ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});let held=true,output;
     if(!stream)output=Object.freeze({release(){if(!held)return;held=false;const own=pin;pin=null;own.release();dropPool();}});
     else{
-     let bodyHeld=true;const releaseBody=()=>{if(!bodyHeld)return;bodyHeld=false;dropPool();};
-     output=Object.freeze({releaseBody,release(){if(!held)return;held=false;const own=pin;pin=null;own.release();releaseBody();}});
+     let bodyHeld=true,producer=null;const producerGrants=new WeakSet();
+     const bodyCurrent=()=>held&&bodyHeld&&live()&&!!reference.deref()&&consumerCurrent(reference.deref());
+     const releaseBody=()=>{if(!bodyHeld)return;bodyHeld=false;if(producer?.pending)producer.ticket?.release();dropPool();};
+     async function prepareProducerControl({signal}={}){
+      if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Reference producer cancellation required.');
+      if(!bodyCurrent()||signal?.aborted)throw abort();
+      if(producer)throw Object.assign(Error('Reference producer control already has an owner.'),{name:'ResourceLimitError'});
+      const entry={ticket:null,pending:true};producer=entry;let producerPin,transferred=false;
+      const stop=()=>entry.ticket?.release();signal?.addEventListener('abort',stop,{once:true});snapshotWaiters.add(stop);
+      try{
+       const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:16});entry.ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:plannedPriority,reservation:cost.reservation});if(!bodyCurrent()||signal?.aborted)stop();await entry.ticket.ready;if(!bodyCurrent()||signal?.aborted)throw abort();
+       producerPin=entry.ticket.retainPhysical({token:Object.freeze({}),cost:cost.retainedCost});entry.pending=false;let own=producerPin;producerPin=null;
+       const control=Object.freeze({isCurrent:()=>!!own&&ledger.owns({actorId:renderActor,sessionToken:metadataSession}),release(){if(!own)return;const pin=own;own=null;pin.release();if(producer===entry)producer=null;}});producerGrants.add(control);transferred=true;return control;
+      }finally{
+       signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);const ticket=entry.ticket;entry.ticket=null;if(ticket){const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(status))ticket.finish();}
+       if(!transferred){producerPin?.release();if(producer===entry)producer=null;}
+      }
+     }
+     output=Object.freeze({releaseBody,prepareProducerControl,ownsProducerControl:value=>producerGrants.has(value)&&value.isCurrent(),release(){if(!held)return;held=false;const own=pin;pin=null;own.release();releaseBody();}});
     }
     accepted=true;return output;
    }finally{signal?.removeEventListener('abort',stop);snapshotWaiters.delete(stop);if(ticket){const state=ticket.snapshot().status;ticket.release();if(['admitted','retiring','released'].includes(state))ticket.finish();}if(!accepted){pin?.release();dropPool();}}

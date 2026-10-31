@@ -1,3 +1,4 @@
+import {prepareReferenceViewportRepublisher} from './reference-republication-control.js';
 import {referenceViewportRegion} from '../shared/reference-viewport-region.js';
 import {useEffect,useMemo,useRef,useState,useInsertionEffect,startTransition} from 'react';
 import {api} from './api.js';
@@ -23,6 +24,8 @@ export function useReferenceViewport(options){
     ...['readers','transientBytes','retainedBytes','rowSlots','keySlots'].map(field=>resources?.structureReserve?.[field]),
   ]);
   const storeOwner=useRef(null),committedScope=useRef(null);
+  const [presentationEpoch,setPresentationEpoch]=useState(0),[storeEpoch,setStoreEpoch]=useState(0);
+  const producerContext=useRef(null),publishedProducer=useRef(null);
   const dependencyScope=options.dependencyScope;
   const committedDependencyScope=useRef(null);
   const dependencyEnabled=!!(governed&&resources?.structureReserve&&typeof dependencyScope?.workspaceId==='string'&&dependencyScope.workspaceId===work?.id);
@@ -82,7 +85,7 @@ export function useReferenceViewport(options){
     }});}catch(error){if(!governed)throw error;return;}
     const owner={scope,store,optional:new EvidenceCache({maxEntries:6,maxBytes:8*1024*1024})};storeOwner.current=owner;setPublishedOwner(owner);
     return()=>{if(storeOwner.current===owner)storeOwner.current=null;store.dispose();};
-  },[scope]);
+  },[scope,storeEpoch]);
   const tilePlan = useMemo(() => {
     if (!Number.isFinite(view.center)||!Number.isFinite(view.span)||view.span<=0||view.span>100000||sceneLevel!=="sequence")return null;
     const chr = chromosomes.find(c => c.name === state.chrom);
@@ -91,6 +94,11 @@ export function useReferenceViewport(options){
     return {start,end,key:`${state.genome}:${state.chrom}:${start}:${end}`};
   }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
   const sourceKey=JSON.stringify(referenceSource??{provider:'UCSC',assembly:state.genome,hubUrl:null,version:null});
+  const producerIdentity=useMemo(()=>Object.freeze({}),[scope,work?.id,historyIndex,sourceKey,tilePlan?.key,intent]);
+  useInsertionEffect(()=>{
+    producerContext.current={identity:producerIdentity,isCurrent,intent};
+    return()=>{if(producerContext.current?.identity===producerIdentity){producerContext.current=null;publishedProducer.current?.retire();publishedProducer.current=null;}};
+  },[producerIdentity]);
   const accessOptions={scope,work,historyIndex,sourceKey,state,intent,publishedOwner,committedScope,storeOwner,isCurrent,actorId};
   const referenceAccess=useReferenceAccess({...accessOptions,scientificOwner:options.scientificOwner});
   const readAccess=useReferenceAccess({...accessOptions,scientificOwner:options.readOwner,enabled:options.accessMode==='paired'&&typeof options.readOwner?.isCurrent==='function'});
@@ -122,7 +130,7 @@ export function useReferenceViewport(options){
     const owns=()=>!dead&&storeOwner.current===owner&&committedScope.current===scope&&(!isCurrent||isCurrent())&&(!intent||intent.isCurrent());
     const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
     const region=coverage=>referenceViewportRegion(coverage,{genome:state.genome,chrom:state.chrom,context:optional(),optionalError,governed});
-    let presentationGeneration=0,presentationController=null;
+    let presentationGeneration=0,presentationController=null,currentIdle=null;
     const publish=coverage=>{if(owns()){
       visibleReady(coverage);const serial=++presentationGeneration;presentationController?.abort();presentationController=null;
       const value=intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage;
@@ -131,16 +139,26 @@ export function useReferenceViewport(options){
         // The constructor captures physical source synchronously BEFORE either
         // its own metadata wait or the receiver-control/callback wait.
         const pending=prepareReferenceStreamPresentation(value,{signal:ownController.signal});
-        void(async()=>{let root,cell;
+        void(async()=>{let root,cell,producer,acceptedProducer;
           try{root=await pending;if(!owns()||serial!==presentationGeneration||ownController.signal.aborted)return;
+            const idle=()=>{
+              if(publishedProducer.current!==acceptedProducer)return;
+              presentationGeneration++;presentationController?.abort();
+              const old=lease;lease=null;old?.release();
+            };
+            currentIdle=idle;
+            producer=await prepareReferenceViewportRepublisher(root,{identity:producerIdentity,contextRef:producerContext,dispatch:setPresentationEpoch,storeRef:storeOwner,rebuildStore:setStoreEpoch,onIdle:idle,signal:ownController.signal});
+            if(!owns()||serial!==presentationGeneration||ownController.signal.aborted)return;
             cell=await prepareStreamPresentation(root,{signal:ownController.signal});
             if(!isReferenceStreamPublication(cell,root))throw Error('Reference presentation was not accepted.');
             if(!owns()||serial!==presentationGeneration||ownController.signal.aborted){abandonReferenceStreamPublication(cell,root);return;}
+            const previousProducer=publishedProducer.current;
+            acceptedProducer=producer;publishedProducer.current=producer;previousProducer?.retire();producer.settle();producer=null;
             const acceptedRoot=root,acceptedCell=cell;
             startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted)publishStreamReceipt(acceptedCell);else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
             root=null;
           }catch(error){if(root&&cell)abandonReferenceStreamPublication(cell,root);if(owns()&&serial===presentationGeneration&&error?.name!=='AbortError')fail(error.message);}
-          finally{root?.abandon();}
+          finally{producer?.retire();root?.abandon();}
         })();return;
       }
       if(ownedStream)publishStreamReceipt(null);
@@ -160,7 +178,7 @@ export function useReferenceViewport(options){
         publish(lease?.coverage()??owner.store.coverage(query));
       }).catch(error=>{if(owns()&&error?.name!=='AbortError'){optionalError=error.message;fail(error.message);publish(lease?.coverage()??owner.store.coverage(query));}});
     };
-    const retire=()=>{dead=true;presentationGeneration++;presentationController?.abort();if(timer!==null)clearTimeout(timer);controller.abort();lease?.release();};
+    const retire=()=>{dead=true;presentationGeneration++;presentationController?.abort();if(timer!==null)clearTimeout(timer);controller.abort();const old=lease;lease=null;old?.release();currentIdle=null;};
     if(cached.status==='ready'){
       try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());setLoadingTiles(false);startOptional();}catch(error){fail(error.message);setLoadingTiles(false);}
       return retire;
@@ -181,7 +199,7 @@ export function useReferenceViewport(options){
     }, 80);
     return retire;
   }, [
-    tilePlan?.key,
+    tilePlan?.key,presentationEpoch,storeEpoch,
     viewportInsideLoaded,
     state.genome,
     state.chrom,

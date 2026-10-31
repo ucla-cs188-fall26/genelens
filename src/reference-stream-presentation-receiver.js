@@ -44,7 +44,9 @@ function createReceiver(control){
    readMetadata(cell){const entry=entries.get(queue.read(cell));if(!entry?.metadataOnly||!entry.app?.isCurrent())return null;entry.exposed=true;return entry.app.value;},
    // A constructor-minted identity, never a region DTO/READ certificate. Its
    // backing is already captured above; clear this alias BEFORE the App ACK.
-   readRoot(cell){const entry=cellEntries.get(cell);return !closed&&queue.isLatest(cell)&&entry?.app?.isCurrent()?entry.root:null;},
+   readRoot(cell){const entry=cellEntries.get(cell);return !closed&&queue.isLatest(cell)&&entry?.app?.isCurrent()&&entry.descriptor.isCurrent()?entry.root:null;},
+   requestBody(cell){const entry=cellEntries.get(cell);return !closed&&queue.isLatest(cell)&&entry?.metadataOnly&&entry.app?.isCurrent()===true?entry.descriptor.requestBody():false;},
+   acknowledgeUnusedScene(cell){const entry=cellEntries.get(cell);if(closed||!queue.isLatest(cell)||!entry?.metadataOnly||entry.frame||entry.canvas.size)return false;return entry.descriptor.acknowledgeUnused('scene');},
    prepareChild(cell,owner,{signal}={}){const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')return Promise.reject(retired());return entry.descriptor.prepareCapture('child',owner,{signal});},
    preparePreview(cell,owner,{signal}={}){const entry=cellEntries.get(cell);if(closed||!entry||typeof owner!=='symbol')return Promise.reject(retired());return entry.descriptor.prepareCapture('preview',owner,{signal});},
    retirementSignal(cell){return cellEntries.get(cell)?.descriptor.retirementSignal??null;},
