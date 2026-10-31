@@ -1,0 +1,20 @@
+Full217 current source check, 2026-10-31
+
+Frozen runtime source9d9e82a7; only doc201 qualification59edd468 committed during
+run. Explicit Python launcher, original tests/*.test.js; terminalexit1,
+8601PASS1FAIL/0cancelled/skipped/todo134675.3244ms; environmentRestoredtrue.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-full-unit-217-20261031
+
+Sole failure: tests/optimization-invocation-recovery.test.js48,
+production restored-run callback derives result action source from invocation
+not dispatch. Extracted inspectRecorded function now calls the added bounded
+selection-hint helper, but the test's standalone closure has not supplied it;
+catch then throws onError undefined. UI reviewer is checking and updating that
+actual closure binding while preserving invocation/action-source assertions.
+No focused repair has yet been claimed here, and no full PASS is synthesized.
+
+Matching buildY38.96s and original live viewer E2PASS11901.843ms separately
+prove retained ancestry inspection + raw draft/role gates/noPOST/canonicalpolicy
+in both layouts. They do not replace the failed full-suite evidence. Original
+archive I first physical download/reload works; reimport coexistence remains
+open with negotiated durable handoff being implemented in an isolated lane.
