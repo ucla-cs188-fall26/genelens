@@ -1,0 +1,19 @@
+﻿STARTUP OVERLAP ACTUAL-SERVER ABBA DIAGNOSTIC — 2026-10-30
+Root explicitly approved this diagnostic after source3PASS437.1564ms/review; primary frozen26b35cd3, no root/peer heavy jobs during campaign. No production source edits. Actual command terminalexit0, toolwall7262.7987ms, no yielded live handle. All32 servers completed; no30s guard fired. No further benchmark/targeted suite run justified or performed after the non-beneficial result.
+
+Original entry application body remains exact; test normalizes checkout line endings only. Each group launches8 actual Node servers through a symmetric observation wrapper and original startup preload, actual localhost/port0/empty isolated data. Parent records allowlisted phases, actual listen, health300ms and completed private application identity; independent original buildLineageAsync expectations per root. Original4active8pending hashing scheduler unchanged. Original30s child diagnostic kill unchanged. ABBA baseline/prototype/prototype/baseline; warmth uncontrolled, same-machine eight-server load is NOT original full-suite contention or an original readiness acceptance case. Timedready includes spawn/import/identity/init/listen/health. Phase medians are independent per-phase medians, not a single child timeline.
+Baseline expected revision26b35cd3eebaf389566f06400b6ecc597312ab1b,version1.0.0,dirtyfalse,873files,digest7f7fbbedbb23355768d83f843b8ddc71b61dda0a54dce801883c157113903eb2.
+Prototype expected revision306fd7882435401124740d65ac455aef69263055,version1.0.0,dirtyfalse,875files,digest5d437b43c24f7bd47559f98450a4d631e9baea28d02ebe3bcb70a9a16c339d5f. Different source digests are REQUIRED for legitimate moved/new files; each32 actual child identity matched its OWN expected source/version/revision/count. Complete lineage-end preceded initialization and listening in all32.
+
+Ready min/median/max ms:
+Baseline1 1455.5495 /1462.1326 /1470.9262.
+Prototype1 1477.4156 /1576.4617 /1599.7988.
+Prototype2 1490.2174 /1596.8087 /1617.9139.
+Baseline2 1304.7106 /1367.7558 /1390.4673.
+Parent phase medians lineage-begin/walk-end/hash-end/lineage-end/listening ms:
+Baseline1 682.89405 /713.492 /1194.1547 /1353.55545 /1427.5424.
+Prototype1 99.72845 /691.0435 /1275.00085 /1452.3179 /1556.2857.
+Prototype2 120.9662 /764.08725 /1339.93885 /1520.5163 /1582.24775.
+Baseline2 623.0731 /656.856 /1133.5707 /1286.5508 /1348.62135.
+
+Conclusion: earlier lineage invocation is demonstrated, readiness benefit is NOT. This controlled campaign instead observed slower prototype readiness. Do not promote application move or adjust health/deadlines/concurrency/caps/cache based on it. No claim about cold-cache behavior, exact scheduling/FS cause, full191/188 startup failure or189 SIGKILL, statistical/general performance, clinical/science/UI acceptance, or reliability closure follows. Actual original evidence-route and nineteen boundary-oracle runtime checks were conditional on material benefit; since absent, they remain UNRUN for this isolated prototype. Source fixtures3PASS remain their own narrow proof. Raw startup-overlap-abba-20261030.json is original PowerShell UTF16 output, not rewritten; parse asUTF16LE.
