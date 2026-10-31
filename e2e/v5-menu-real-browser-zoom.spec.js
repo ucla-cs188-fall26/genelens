@@ -31,6 +31,6 @@ for(const layout of ['studio','immersive'])test(`${layout}: longest actual menu 
   current=await openLongest();await page.keyboard.press('Tab');for(let i=1;i<current.count;i++)await page.keyboard.press('Tab');await usable(current.group.getByRole('button').last());await page.keyboard.press('Enter');const status=page.getByRole('dialog',{name:'Workspace save and synchronization status',exact:true});await expect(status).toBeVisible();await status.getByRole('button',{name:'Close dialog',exact:true}).click();
   expect((await zoom()).factor).toBe(2);expect(await canvas.evaluate((node,prior)=>node===prior&&node.isConnected,original)).toBe(true);expect(errors).toEqual([]);expect(jobs).toEqual([]);expect(writes).toEqual([]);await original.dispose();
  }finally{
-  receipt.errors=errors;receipt.jobs=jobs;receipt.writes=writes;await testInfo.attach('real-browser-zoom-receipt',{body:JSON.stringify(receipt),contentType:'application/json'});await testInfo.attach('real-browser-zoom-final',{body:await page.screenshot({path:testInfo.outputPath('real-browser-zoom-final.png')}),contentType:'image/png'});await context.close();
+  try{receipt.errors=errors;receipt.jobs=jobs;receipt.writes=writes;await testInfo.attach('real-browser-zoom-receipt',{body:JSON.stringify(receipt),contentType:'application/json'});await testInfo.attach('real-browser-zoom-final',{body:await page.screenshot({path:testInfo.outputPath('real-browser-zoom-final.png')}),contentType:'image/png'});}finally{await context.close();}
  }
 });
