@@ -1,3 +1,4 @@
+import {savedInspectionHint} from '../src/recorded-inspection-resume.js';
 import {privateInspectionFixture} from './helpers/private-inspection-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,8 +57,12 @@ test('production restored-run callback derives result action source from invocat
  // consumer tests; do not bypass either callback guard here.
  const begin=()=>{inputIntents++;return()=>{guardReads++;return current;};};
  const env={...privateInspectionFixture(),ownedInspectionRequired:false,ownsInspectionCommand:()=>commandCurrent,ownsDispatch:()=>true,dispatchOwner:{},inspectionReceipt:{current:null},inspectionValue:{current:null},workspaceId:'w',kind:'motif',panelScope:'optimization',historyIntent:{begin},classifierChoice:{current:0},restoreComputationManifest:async value=>{restorations++;return restoreComputationManifest(value);},analysisResultSource,activeTool:{current:{matches:()=>true}},importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},onInspectRun(){}};
+ const resumeEntry=env.workspaceFieldStore.acquire('w','optimization','recordInspectionSelection',null),resumeContext={workspaceId:'w',actorEpoch:env.workspaceFieldStore.actorVersion(),kindIntent:env.workspaceFieldStore.receipt(env.workspaceFieldStore.acquire('w','optimization','kind','motif')),readOnly:false,replayRevision:null,mutationsAllowed:true};
+ const rememberSource=sourceText.match(/function rememberSavedInspection\(row\)\{[^\n]+\}/)?.[0];assert.ok(rememberSource,'Bind the actual bounded selection helper, not a no-op');
+ env.rememberSavedInspection=Function('workspaceFieldStore','resumeEntry','savedInspectionHint','state','resumeContext',rememberSource+';return rememberSavedInspection;')(env.workspaceFieldStore,resumeEntry,savedInspectionHint,state,resumeContext);
  const inspectSource=sourceText.slice(sourceText.indexOf('  function inspectRecorded('),sourceText.indexOf('  const ownsDisplayedRun='));assert.ok(inspectSource.includes('setWithReceipt'));env.inspectRecorded=Function(...Object.keys(env),inspectSource+';return inspectRecorded;')(...Object.values(env));
  await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved);fields=env.workspaceFieldStore.value(env.inspectionEntry);
+ const remembered=env.workspaceFieldStore.value(resumeEntry);assert.equal(remembered.run[0],fields.recordId);assert.equal(remembered.source[1],'A');assert.equal('result' in remembered,false);
  assert.equal(fields.source.chrom,'A');assert.equal(fields.source.start,10);assert.equal(fields.source.sequenceRevision.id,'map-A');assert.equal(fields.manifest.dispatchContext.chrom,'B');assert.equal(inputIntents,1);
  assert.equal(guardReads,2,'Guard is checked before and after actual manifest restoration');
  assert.equal(restorations,1);
