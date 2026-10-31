@@ -8,6 +8,8 @@ import {createRoot} from '@react-three/fiber';
 import {transform} from 'esbuild';
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/WorkspaceSequenceSurfaces.jsx',import.meta.url),'utf8');
+const previewPath=new URL('../src/ReferenceStreamPreview.jsx',import.meta.url),previewText=(await readFile(previewPath,'utf8')).replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`),previewCode=(await transform(previewText,{loader:'jsx',format:'esm'})).code;
+source=source.replace("import ReferenceStreamPreview from './ReferenceStreamPreview.jsx';",`import ReferenceStreamPreview from ${JSON.stringify('data:text/javascript;base64,'+Buffer.from(previewCode).toString('base64'))};`);
 source=source.replace("import SliderPrecisionControl from './SliderPrecisionControl.jsx';",'const SliderPrecisionControl="test-precision";').replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace("import {Scissors,X} from 'lucide-react';",'const Scissors="test-scissors",X="test-close";').replace("import InlineSequenceEditor from './InlineSequenceEditor.jsx';",'const InlineSequenceEditor="test-editor";').replace("import SequenceTracks from './SequenceTracks.jsx';",'const SequenceTracks="test-tracks";').replace("import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';",'const AnchoredSequenceLens="test-lens";').replace("from '../shared/model.js'",`from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)}`);
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),{WorkspaceSequenceLens:Lens,WorkspaceSequenceDock:Dock}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
@@ -25,6 +27,14 @@ test('actual lens retains canonical anchor props/strand key/bulk-preview close b
 
 test('actual reference preview stays read-only/reverse-complemented alongside preserved read-only working editor and navigation controls',()=>{
  const p=props(),all=nodes(Dock({...p,browsingOutsideProject:true,activeStrand:'-',stream:{},navigationPending:true,visibleReference:{start:100,end:104,sequence:'ACGA',excerpt:true}})),textarea=all.find(n=>n.type==='textarea');assert.equal(textarea.props.value,'TCGT');assert.equal(textarea.props.readOnly,true);assert.equal(all.some(n=>n.type==='test-editor'),true);assert.equal(all.find(n=>n.type==='test-editor').props.readOnly,true);assert.equal(all.find(n=>n.type==='test-editor').props.state,p.state);assert.equal(all.find(n=>n.props?.onClick===p.onOpenStream).props.disabled,true);assert.ok(all.some(n=>n.props?.onClick===p.onFrameOpenedDNA));assert.equal(all.find(n=>n.props?.['aria-label']==='Conventional browser height').props.onChange,p.onDockHeightChange);
+});
+
+test('optional owned preview uses only its opaque child control and retains existing editor/Open-region controls',()=>{
+ const p=props(),control=Object.freeze({attach(){}}),all=nodes(Dock({...p,browsingOutsideProject:true,referencePreviewControl:control,referenceStreamPresent:true,stream:undefined,visibleReference:undefined}));
+ const child=all.find(node=>node.type?.name==='ReferenceStreamPreview');assert.ok(child);assert.equal(child.props.control,control);assert.equal(Object.hasOwn(child.props,'sequence'),false);
+ assert.equal(all.some(node=>node.type==='textarea'),false,'raw preview textarea is owned by the opaque child, not parent JSX props');
+ assert.equal(all.some(node=>node.type==='test-editor'),true);assert.equal(all.some(node=>node.props?.onClick===p.onOpenStream),true);
+ const unavailable=nodes(Dock({...p,browsingOutsideProject:true,referencePreviewControl:null,referenceStreamPresent:true})).find(node=>node.type?.name==='ReferenceStreamPreview');assert.equal(unavailable.props.control,null);assert.ok(unavailable.props.unavailable.length>0);
 });
 
 test('mounted actual dock tree keeps editor draft/focus proxy and inherited context through visibility/tracks/layout changes, with original key remounts only',async()=>{

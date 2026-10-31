@@ -1,0 +1,45 @@
+Original Dock preview child handoff — 2026-10-30
+
+Followup to4985543b. No Main/Scene/default activation. Current Dock's undefined
+referencePreviewControl prop retains its EXACT original JSX expression. Explicit
+opaque control selects the actual ReferenceStreamPreview child; null selects the
+original bounded unavailable message. Optional referenceStreamPresent boolean
+preserves the existing Open-region notice without passing raw stream to Dock.
+Editors/tracks/navigation/delegates remain present; no evidence/Automatic hidden.
+
+The actual component writes no DNA/label into React props; its layout attachment
+uses source control's exact weak DOM ports. Cleanup clears text before the source
+loan ACK. A released control is one-use: old opaque props cannot revive DNA. Each
+new actual consumer incarnation needs a new admitted preview control. Main and
+the preparatory hook must supply that lifecycle before production activation;
+StrictMode replay/native DOM/paint/accessibility/focus are not claimed here.
+
+New data-free receiver.retirementSignal(cell) exposes only that exact genuine
+publication's notification. Preview joins it with caller cancellation BEFORE its
+resource wait. Missing notification join counterfactual0PASS1FAIL353.5559ms:
+real resource blocker still held, P released, preview remained pending. Restored
+test rejects while blocker remains held, with no invented alias refund/ACK.
+
+Actual React/R3F mounted component test executes its original hooks/refs/effects;
+only intrinsic DOM output is represented by controlled nodes. It verifies same
+nodes A→B, oldA release preserving B, null/unmount clearing text, and old opaque
+control refusing restoration. Initial9P1F was null props in this intrinsic host
+adapter; corrected ONLY host null handling, all product oracles retained.
+
+Selective Dock test verifies opaque child/control identity, no raw textarea value
+in parent JSX, existing editor and Open-region controls, and explicit pending
+message. Existing default Dock/lens tests remain. Its loader compiles the REAL
+new component rather than substituting a mock; all original assertions retained.
+
+Seven-file source/default compatibility cohort29PASS1868.5433ms, zero fail/skip/
+cancel/todo: preview control, WorkspaceSequenceSurfaces, annotation integration,
+actual edit-preview bridge, slider precision, tracks, viewport chrome boundaries.
+No native/build/full workload/performance claim. Primary unchanged.
+
+Next selective current Main step: stable original viewport prepare/publish pair,
+opaque receipt state; exact P Frame hold before retaining scene element; separate
+Canvas loans; actual child preparation/error+Retry/never-mounted lifecycle. Main
+must OMIT raw stream/visibleReference props on the owned branch, not merely add
+an opaque port alongside them. Original legacy branch remains complete until
+root-reviewed coherent activation. Other actual Automatic/evidence/native input
+origins remain independent, not funded by P or by a generic whole-heap assertion.

@@ -7,6 +7,10 @@ import {createReferenceSequenceStore,retainReferenceCoverageBacking,readReferenc
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {fetchReferenceRegion} from '../src/reference-region-client.js';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import React,{act} from 'react';
+import {createRoot,extend} from '@react-three/fiber';
 import {prepareReferenceStreamRootReceiver} from '../src/reference-stream-presentation-receiver.js';
 import {prepareReferenceStreamPreviewControl} from '../src/reference-stream-preview-control.js';
 const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},capacity={readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi},foregroundReserve={readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi};
@@ -42,5 +46,41 @@ test('failed real text clear holds the source debit through retirement until suc
   assert.equal(text,'ACGT'.repeat(4));assert.ok(f.governor.diagnostics().used.retainedBytes>0);assert.equal(control.release(),false);
   failClear=false;assert.equal(control.release(),true);assert.equal(text,'');assert.deepEqual(f.governor.diagnostics().used,zero);
  }finally{failClear=false;cleanup?.();control?.release();root.abandon();receiver.close();receiver.acknowledgeAppUnmount();}
+}));
+
+test('P-only retirement cancels a preview waiting on its actual governed grant before the blocker is released',()=>fixture(async f=>{
+ const root=await prepareReferenceStreamPresentation(f.source.coverage()),receiver=await prepareReferenceStreamRootReceiver(root);
+ let blocker,pending,outcome='pending',returned;
+ try{
+  const cell=await receiver.prepareRoot(root),diagnostic=f.ledger.diagnostics();
+  blocker=f.ledger.request({key:f.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,transientBytes:diagnostic.capacity.transientBytes-diagnostic.used.transientBytes}});await blocker.ready;
+  pending=prepareReferenceStreamPreviewControl({cell,receiver},{center:8,span:16}).then(value=>{returned=value;outcome='resolved';},error=>{assert.equal(error.name,'AbortError');outcome='rejected';});
+  await new Promise(setImmediate);assert.equal(outcome,'pending');
+  root.release();await new Promise(setImmediate);
+  assert.equal(outcome,'rejected','actual P-only cancellation must settle while resource blocker remains held');
+ }finally{blocker?.release();blocker?.finish();await pending;returned?.release();root.abandon();receiver.close();receiver.acknowledgeAppUnmount();}
+}));
+
+test('actual mounted preview child clears text on replacement/unmount while old opaque props cannot restore DNA',()=>fixture(async f=>{
+ const previousAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const path=new URL('../src/ReferenceStreamPreview.jsx',import.meta.url),{transformSync}=createRequire(import.meta.url)('esbuild');
+ let code=transformSync(await readFile(path,'utf8'),{loader:'jsx',jsxFactory:'__h',format:'esm'}).code;
+ code=code.replace(/from (["'])([^"']+)\1/g,(_whole,quote,spec)=>'from '+quote+import.meta.resolve(spec)+quote);
+ // Only DOM intrinsics are adapted. The original component, refs and layout
+ // effect execute in real React/R3F; this is not native DOM/paint acceptance.
+ const host=`export const nodes=[];function Host({tag,forwardedRef}){const node=React.useMemo(()=>({tag,textContent:'',value:''}),[]);React.useLayoutEffect(()=>{if(forwardedRef)forwardedRef.current=node;nodes.push(node);return()=>{if(forwardedRef)forwardedRef.current=null;};},[forwardedRef,node]);return React.createElement('group');}function __h(type,props,...children){return typeof type==='string'?React.createElement(Host,{tag:type,forwardedRef:props?.ref}):React.createElement(type,props,...children);}`;
+ const module=await import('data:text/javascript;base64,'+Buffer.from(code+host).toString('base64'));extend({Group});
+ const canvas={width:20,height:20},mounted=createRoot(canvas),root=await prepareReferenceStreamPresentation(f.source.coverage()),receiver=await prepareReferenceStreamRootReceiver(root);
+ let a,b;
+ try{
+  await mounted.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  const cell=await receiver.prepareRoot(root),source={cell,receiver};
+  a=await prepareReferenceStreamPreviewControl(source,{center:8,span:16});
+  const render=control=>act(async()=>mounted.render(React.createElement(module.default,{control,unavailable:'Reference sequence is loading or unavailable at this locus.'})));
+  await render(a);const oldInput=module.nodes.find(node=>node.tag==='textarea'),oldLabel=module.nodes.find(node=>node.tag==='label');assert.equal(oldInput.value,'ACGT'.repeat(4));
+  b=await prepareReferenceStreamPreviewControl(source,{center:8,span:4,strand:'-'});await render(b);assert.equal(oldInput.value,'GTAC');a.release();assert.equal(oldInput.value,'GTAC');
+  await render(null);assert.equal(oldInput.value,'');assert.equal(oldLabel.textContent,'');assert.equal(a.isCurrent(),false);assert.equal(b.isCurrent(),false);
+  await render(a);assert.equal(oldInput.value,'','old opaque control cannot revive a released child loan');
+ }finally{await act(async()=>mounted.unmount());a?.release();b?.release();root.abandon();receiver.close();receiver.acknowledgeAppUnmount();globalThis.IS_REACT_ACT_ENVIRONMENT=previousAct;}
 }));
 

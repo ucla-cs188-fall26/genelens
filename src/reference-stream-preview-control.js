@@ -10,7 +10,9 @@ const retired=()=>new DOMException('Reference preview retired.','AbortError');
 export async function prepareReferenceStreamPreviewControl(source,{center,span,strand='+'},{signal}={}){
  const cell=source?.cell,receiver=referenceStreamPublicationReceiver(cell);
  if(!receiver||receiver!==source.receiver||!Number.isFinite(center)||!Number.isFinite(span)||!['+','-'].includes(strand))throw retired();
- const pending=receiver.preparePreview(cell,Symbol('reference preview'),{signal});source=null;
+ const sourceRetirement=receiver.retirementSignal(cell);if(!sourceRetirement)throw retired();
+ const lifetime=signal?AbortSignal.any([signal,sourceRetirement]):sourceRetirement;
+ const pending=receiver.preparePreview(cell,Symbol('reference preview'),{signal:lifetime});source=null;
  let loan=await pending;
  try{
   if(signal?.aborted||!loan.isCurrent())throw retired();
