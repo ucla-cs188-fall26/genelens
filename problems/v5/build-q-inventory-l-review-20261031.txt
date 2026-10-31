@@ -1,0 +1,24 @@
+Build Q and source/control inventory L, 2026-10-31
+
+Normal production buildQ PASS36.46s, original chunk-size warning retained.
+Log D:/BioLens-Verification-Archive/audits/v5-production-build-20261031-q/build.log.
+Runtime includes39f228c5 pending Canvas receipt render marker, previously covered
+by Full2148576PASS. Browser authors separately advanced through79bbe729 for the
+source inventory below; no subsequent Main receipt marker yet in this snapshot.
+
+Inventory L:
+D:/BioLens-Verification-Archive/audits/
+v5-menu13-per-control-linkage-20261031-root-l.json
+18977252bytes SHA256
+8073c738f5ba977eb2abb9f12f9c2c632f2d6852ada9748497f96d5e33a849bc.
+Original unchanged bounds:1024files/16MiB single/48MiB total source/32MiB output.
+772sourcefiles,4866730sourcebytes,1171templates,1052boundaries.
+26families/206commands/1171controls; all206 original App bindings and1171 actual
+App-component paths.21dedicated field groups/53field IDs unchanged. Per-control
+source and scoped evidence linkage are retained, not uniform runtime parity.
+sourceOnly:true/acceptance:false/completeRuntimeParity:false.
+
+This is the L source snapshot, not future current-source hash certification.
+Later012db26f Main presence diagnostic hook/whitelist/test delta has focused
+actual handoff evidence and separate matching buildR pending. No source caps,
+runtime requirements, original83clauses or external acceptance were relaxed.
