@@ -1,0 +1,48 @@
+Independent cold CPU E analysis, 2026-10-31
+
+Original archive: v5-navigation-cold-cpu-diagnostic-20261031-e/report.json.
+One actual immersive diagnostic PASS26142.045ms. This review ran only the bounded
+offline analyzer, no test/browser/build. New explicit invocation:
+node problems/v5/analyze-navigation-cpu-source.mjs ABSOLUTE_REPORT_JSON --cold
+Default invocation retains the existing warm input-event path.
+Analysis output retained separately as independent-cold-cpu-overlap.json in E;
+original report/profile/loaded scripts are unchanged.
+
+Validated same performance.timeOrigin1793444191084.1 at both CDP pair endpoints
+and both markers; unchanged NavigationStart458509.076765seconds. Actual mapped
+Timestamp brackets9240.938 in[9238.7,9243.2],9683.476 in[9681,9685.6]. CPU marker
+biolensColdCpuBefore sampled7times within9247.403..9264.085, inside actual marker
+9244.9..9264.9; after marker sampled8times9652.32..9669.252, inside9652..9674.2.
+No assumed equivalence between profile epoch and performance.timeOrigin.
+
+Exact retained loaded sources independently hash/size/AST verified:
+script4 index-CU-Sm2Ka.js,3203005bytes,
+SHA2561eb1dde3f9bc1272793d9753cf3319f4adb0dacdf3d87e72f337a18f4d896590.
+script21 GenomeScene-CZJs4COt.js,446750bytes,
+SHA2563b52a7538e89f520b782c111d609874d4d69d2bc9bbc5c80267ef34df40cbd54.
+Sources complete2/errors0; exact scriptId+URL+content proof, not minified-name
+matching across builds. Profile node/sample/AST bounds and marker checks retained.
+
+IMPORTANT UNKNOWN: original sample has relative winning network.end242 and
+exact-bases289.80000001192093, difference47.80000001192093ms. But original
+shared/navigation-timing.js begin captures private entry.started and sample()
+does NOT export it. Both physical winning windows and stages subtract that same
+private start. The actual absolute performance.now start is absent from E.
+Mouse dispatch/profile start are NOT exact substitutes. Analyzer therefore emits
+requestedColdWindow.available:false,absolutePerformanceNow:null,
+sampledOverlapMs:null, with explicit reason. NO attribution to that47.8ms window.
+
+Separately qualified BROADER boundary9264.900000035763..9652 (387.1ms), between
+the end of before-marker and beginning of after-marker, includes gesture/HTTP/
+render/readiness/polling. Sample overlap idle232.447ms, program51.724ms;
+literal phase-helper identified App ancestor-inclusive21.9ms and
+AutomaticAnalysis2.235ms. Inclusive times overlap and must not be summed; no
+single-component/cold-threshold cause or production speedup inferred.
+
+Finite next prerequisite for exact subinterval attribution: original recorder
+would need a read-only diagnostic snapshot of the EXACT entry.started alongside
+its relative cold sample, on the same performance.now clock, captured from that
+actual measurement rather than test-input timing. Such an original metadata port
+is not present; no fake author anchor, private-reader patch or production change
+was added here. E remains valid broader-window diagnostic evidence with its
+exact cold100ms interval intentionally unattributed.
