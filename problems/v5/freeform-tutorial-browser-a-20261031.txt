@@ -1,7 +1,7 @@
 Fresh production freeform and tutorial browser review, 2026-10-31
 
 Original integrated-server-browser configuration, normal buildM, isolated real
-API3111/data, native Chromium D3D11; one worker and original deadlines. No route
+API3111/data, Chromium SwiftShader; one worker and original deadlines. No route
 mocking, scientific state injection, threshold change or retry was added.
 
 Evidence: D:/BioLens-Verification-Archive/audits/
@@ -19,7 +19,10 @@ v5-tutorial-task-handoffs: Studio and Immersive at1440 and390 widths PASS.
 Search preserves hidden selected goals; read-only guide keeps input profile;
 actual pretrained-task handoff collapses guide and focuses prompt; reopening and
 replay retain selected guide steps. No training/optimization/scientific job POST,
-source mutation or page error. This proves original automated journeys, not
+source mutation or page error. Launch mistakenly set BIOLENS_E2E_NATIVE_GPU;
+the baseline reads BIOLENS_NATIVE_GPU, which was absent. This run therefore
+uses original default SwiftShader, not native D3D11. No timing or native GPU
+acceptance is claimed. This proves original automated journeys, not
 moderated newcomer success, physical trackpad behavior or VoiceOver acceptance.
 
 Original26 families/18 modes/83 clauses remain; navigation timing P remains open.
