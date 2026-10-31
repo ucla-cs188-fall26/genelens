@@ -147,7 +147,7 @@ import WorkspaceMenubar from './WorkspaceMenubar.jsx';
 import WorkspaceMenuDialog from './WorkspaceMenuDialog.jsx';
 import WorkspaceCommandButton from './WorkspaceCommandButton.jsx';
 import GenomeSearch from './GenomeSearch.jsx';
-import {workspaceLocationContext} from '../shared/workspace-location-context.js';
+import {workspaceLocationContext,syntheticBasesUnavailable} from '../shared/workspace-location-context.js';
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import ScientificToolDrawer from './ScientificToolDrawer.jsx';
@@ -1355,7 +1355,7 @@ export default function App() {
       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
     })} onRotationChange={e=>{if(referenceIntent.isCurrent())updateView({rotation:Number(e.target.value)});}}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
-  const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:state.syntheticReference?.unknownSequence,genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
+  const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:syntheticBasesUnavailable(state.syntheticReference),genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
   const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>{navigationWheelHint(navigationPreferences)} · {framingGestureLabel()}: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
   const workspaceMenubar=<WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
     resolveCommand={workspaceCommands.resolve} readCommand={workspaceCommands.readCommand}

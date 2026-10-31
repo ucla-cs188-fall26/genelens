@@ -1,0 +1,31 @@
+Codon Apply/Undo and nanopore separate constructs native B — PASS
+2026-10-30. Source9830bfa9, normal production build PASS35.68s, fresh D native
+D3D11 server3111 and explicit Python. Original worker1/deadlines/retries.
+4PASS37969.429ms,0unexpected/skipped/flaky. Evidence audits/
+v5-codon-nanopore-native-20261030-b/{report.json,test-results}.
+
+Both Codon layouts use original Preferred transcript on declared SIMULATED
+complete genePred/CDS, resume actual local interpretation, Use open sequence,
+original objective controls and genuine DP. Source-bound9bp ATGGCTTAA becomes
+ATGGCCTAG through one exact reviewed edit[5,9) TTAA->CTAG. Original human and
+native source identity/export gates pass; exact raw track details/unknowns and
+independent original-source segments/mapping and revision parent chain retained.
+Actual original Undo restores DNA: revisions3->4->5, one original model job,
+same connected Canvas, exact original analysis/export, errors[]. No extra run.
+Evergreen policy copy is actually visible before/after Apply. Root viewed applied
+and Undo PNGs; failed A track-equality author remains separate and unrelabeled.
+
+Both nanopore layouts run the genuine small finite simulation once, then actual
+whole-experiment AND read-prefix buttons create separate owner workspaces.
+Exact N-only custom coordinate window, normalized SIMULATED observation tracks,
+raw manifest/warnings/focus, no source/allele truth leakage, source exactstate/
+eventprefix and original annotation/private draft/exact result export retained.
+Source revision3->3 after both returns; one research job, candidate ledgers0,
+errors[]. Root parsed all6receipts and viewed2 nanopore construct PNGs.
+
+Actual B screenshots expose a DIFFERENT display bug: those N placeholders are
+unavailable DNA, yet footer says synthetic sequence and header omits unknown.
+Thus B proves creation/retention, NOT correct availability labeling. Producer
+and legacy read correction plus new native C label gates are recorded separately.
+SIMULATED algorithm validation is not measured biology, all18 modes, large data,
+AT/device/human/performance or complete resource/ownership certification.

@@ -18,3 +18,13 @@ test('fractional camera bounds use outward half-open coverage; known disjoint/em
 test('atlas omits selected chromosome, interval and global strand; replay remains explicit',()=>{
  const label=workspaceLocationLabel({assembly:'hg38',chrom:'chr17',center:42,span:20,strand:'-',domain:'reference',level:'genome',replaying:true});assert.equal(label,'Replay · Reference context · hg38 genome atlas · no single interval');assert.doesNotMatch(label,/chr17|42|strand/);
 });
+
+test('explicit legacy synthetic availability remains unknown without guessing from N content',()=>{
+ const state={...reference,genome:'custom',source:'SIMULATED',browsingReference:false,sequence:'NNNN'};
+ for(const syntheticReference of [{sequence_available:false},{unknownSequence:true},{unknownSequence:false,sequence_available:false}]){
+  const context=workspaceLocationContext({state:{...state,syntheticReference},view,strand:'+',level:'sequence'});assert.equal(context.unknownSequence,true);assert.match(workspaceLocationLabel(context),/unknown bases/);
+ }
+ for(const syntheticReference of [undefined,{}, {sequence_available:true},{sequence_available:0},{sequence_available:'false'}]){
+  const context=workspaceLocationContext({state:{...state,syntheticReference},view,strand:'+',level:'sequence'});assert.equal(context.unknownSequence,false);assert.doesNotMatch(workspaceLocationLabel(context),/unknown bases/);
+ }
+});

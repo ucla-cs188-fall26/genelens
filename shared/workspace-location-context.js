@@ -1,8 +1,9 @@
 /** Presentation only: no search, source acquisition or navigation authority. */
+export function syntheticBasesUnavailable(reference){return reference?.unknownSequence===true||reference?.sequence_available===false;}
 export function workspaceLocationContext({state,view,strand,level,replaying,chromosomeAssembly,chromosomes=[]}){
  const reference=state.browsingReference===true,size=chromosomeAssembly===state.genome?chromosomes.find(item=>item.name===state.chrom)?.size:null;
  const bounds=reference?(Number.isSafeInteger(size)&&size>0?{start:0,end:size}:null):Number.isSafeInteger(state.start)&&state.start>=0&&typeof state.sequence==='string'?{start:state.start,end:state.start+state.sequence.length}:null;
- return {assembly:state.genome,chrom:state.chrom,center:view.center,span:view.span,strand,level,replaying,domain:reference?'reference':'project',bounds,simulated:state.source==='SIMULATED',unknownSequence:state.syntheticReference?.unknownSequence===true};
+ return {assembly:state.genome,chrom:state.chrom,center:view.center,span:view.span,strand,level,replaying,domain:reference?'reference':'project',bounds,simulated:state.source==='SIMULATED',unknownSequence:syntheticBasesUnavailable(state.syntheticReference)};
 }
 
 export function workspaceLocationLabel(location){

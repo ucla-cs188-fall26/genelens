@@ -18,7 +18,7 @@ export function nanoporeSceneWindow(result, manifest, {readIndex=null,hypothesis
   }).filter(row=>row&&row.end>row.start).map(clip).filter(Boolean);
   const hypotheses=(result.hypotheses||[]).filter(h=>h.end>h.start).map((h,index)=>normalizeEvidence({chromStart:h.start,chromEnd:h.end,name:`Hypothesis ${index+1}: ${h.kind}`,uncertainty:h.uncertainty,allele_fraction:h.allele_fraction}, {...context,track:'simulation-hypotheses'})).map(clip).filter(Boolean);
   return {name:'SIMULATED nanopore experiment',genome:'custom',chrom,start,end,sequence:'N'.repeat(length),source:'SIMULATED',manifest,
-    syntheticReference:{...result.synthetic_reference,id:chrom},
+    syntheticReference:{...result.synthetic_reference,id:chrom,unknownSequence:true},
     tracks:[{id:'simulation-hypotheses',kind:'custom',type:'bed',label:'Simulated SV hypotheses',source:'SIMULATED',features:hypotheses,status:hypotheses.length?'ready':'empty'},
       {id:'simulation-reads',kind:'custom',type:'bed',label:'Simulated mapped reads',source:'SIMULATED',features:readRows,status:result.sampling?.reads?.partial?'partial':readRows.length?'ready':'empty',truncated:!!result.sampling?.reads?.partial}],
     warnings:['Synthetic coordinates; nucleotide sequence unavailable (N). Read positions are mapping observations; hypothesis spans are models, not physical folding.',...(result.sampling?.reads?.partial?['Read presentation is sampled; inspect exported sampling metadata.']:[])],

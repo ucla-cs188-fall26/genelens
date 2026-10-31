@@ -1,0 +1,31 @@
+Unavailable synthetic DNA labels — source correction pending matching native C
+2026-10-30. Actual native B uses genuine nanopore results with
+synthetic_reference.sequence_available=false and N-only window. Both observed
+header/footer miss unknown availability because they read unknownSequence only.
+This is a DATA03 presentation mismatch, not fabricated biological observations.
+
+Canonical nanoporeSceneWindow always materializes N placeholders. It now adds
+unknownSequence:true to its display syntheticReference, preserving every original
+raw field, false availability, original result/manifest and warnings. Does not
+infer truth from DNA equality or promote simulator truth. Producer-to-location
+counterexample first1PASS1FAIL185.9536ms -> original+location6PASS178.235ms.
+
+Existing saved records may have only sequence_available:false. Shared pure
+syntheticBasesUnavailable recognizes ONLY explicit unknownSequence===true OR
+sequence_available===false. Both original location and App status prop call it;
+raw legacy records are not rewritten. No N-content heuristic, truthy-string
+coercion, data acquisition, source permission or scene changes. Legacy location
+counterexample4PASS1FAIL151.742ms -> research/location/status11PASS625.9366ms.
+Other flags/absent metadata stay known/undeclared as before, even for literal Ns.
+
+Root reviewed complete two-hunk App diff (helper import+footer prop read only).
+Entire original GenomeScene JSX AST, all props/keys/children/callbacks identical;
+SHA256bc7eb8fd111a0a49cfddb2dbb82829c7e59f1810ded7c1b7e13a3270c64bff32.
+Only reviewed App pinf07ae3d01701d89a1ea7b2018d7691708fe4d86b updated; original
+Scene/layout pins and all assertions unchanged. Canvas6PASS3972.6643ms.
+
+Evidence audits/v5-nanopore-{unknown,legacy-unknown}-{red,green}-20261030-a.log
+and v5-nanopore-availability-canvas-review-20261030-a.log. New native C must
+assert both new actual model windows and raw legacy saved format show unknown
+bases in header/footer while retaining full original data/zero extra computation.
+No full-suite/cross-device/all biological/physical resource closure inferred.
