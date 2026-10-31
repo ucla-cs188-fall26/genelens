@@ -5,7 +5,8 @@ async function preferences(page,user,id,layout){await page.addInitScript(({user,
 async function manager(page){await invokeWorkspaceCommand(page,'Manage annotations');return page.getByRole('dialog',{name:'Project annotations',exact:true}).getByRole('region',{name:'Project annotations',exact:true});}
 async function readonlyAssertions(region,id){
  await expect(region.locator('article')).toHaveCount(1);await region.locator('article').getByRole('button',{name:'Edit details',exact:true}).click();await expect(region.getByLabel(`Rename annotation ${id}`,{exact:true})).toBeVisible();
- await expect(region.getByLabel(`Rename annotation ${id}`,{exact:true})).toBeDisabled();
+ const rename=region.getByLabel(`Rename annotation ${id}`,{exact:true}),savedText=await rename.inputValue();
+ await expect(rename).toBeEnabled();await expect(rename).toHaveJSProperty('readOnly',true);await rename.focus();await rename.press('End');await rename.press('x');await expect(rename).toHaveValue(savedText);await rename.press('Backspace');await expect(rename).toHaveValue(savedText);
  await expect(region.getByLabel(`Color annotation ${id}`,{exact:true})).toBeDisabled();
  for(const name of ['Edit annotation text','Resolve','Hide','Delete','Reanchor to current selection'])await expect(region.getByRole('button',{name,exact:true})).toBeDisabled();
  await expect(region.getByRole('textbox',{name:'Search annotations',exact:true})).toBeEnabled();
