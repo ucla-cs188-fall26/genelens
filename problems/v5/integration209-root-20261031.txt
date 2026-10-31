@@ -1,0 +1,31 @@
+Full209 original-default verification: PASS
+
+Frozen a653b70940820d6ea70402d51c0f0d85465d422d. Includes Automatic known-empty
+metadata scope and original-mark read-only readiness bridge. Original explicit
+workspace Python launcher/unfiltered node --test tests/*.test.js; no runtime
+override/filter/retry/deadline/concurrency/threshold changes or simultaneous
+test/browser/build campaign. Root inspected actual TAP/result:
+8515PASS,0fail/cancel/skip/todo,118056.9611ms,exit0,environmentRestoredtrue.
+Archive D:/BioLens-Verification-Archive/audits/
+v5-two-hundred-ninth-integration-default-20261031-a.
+test.log SHA256BBF10D7AEE361C2419A428D0DF402361A18EBEE17B4214897D54E4967B418110.
+
+Reviewed Scene80065b966ab4b6c8cc736543a27bb24acc35076a delta only forwards the
+current navigation measurement to existing demand-only camera inspection and
+refreshes its effect dependency. Original App/layout pins and canvas lifecycle
+behavior retained; root six-file cohort24PASS2641.63ms after exact Scene pin
+review. Original renderer/mark prerequisites and timestamps unchanged. Default
+snapshot unchanged; opt-in readiness only reads actual current exact/pick marks.
+Controlled real Three center-hit/full-edge/glyph/input negative verifies the
+old center-only benchmark precondition was insufficient. Build40.10s PASS.
+
+Current N2PASS41968.185ms satisfies all checked native numeric/canonical gates.
+O2PASS35772.396ms additionally observes13corewindows per layout, supported and
+complete same-clock longtask capture with zero overlapping longtasks; diagnostic
+modal work excluded from those conservative gesture windows. LoAF frames still
+overlap8Studio/4Immersivewindows, distinct from main-thread longtask criterion.
+See independent N/O receipts and current finite requirements map for metrics.
+
+This unit checkpoint and finite Windows positives do not prove whole V5 or real
+Mac/Safari/VoiceOver/moderated usability. Historical failures remain recorded;
+current positive gates do not justify retrospective M-cause or causal speedup.
