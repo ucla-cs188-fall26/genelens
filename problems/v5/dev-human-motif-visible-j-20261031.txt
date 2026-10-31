@@ -1,0 +1,29 @@
+Actual default-human motif lane browser verification J, 2026-10-31
+
+Launch7f888803, isolated actual Vite5174/API3111/native Chromium D3D11, original
+20s expect/120s case limits, one worker. Two original human-navigation cases
+with added genuine lane observation PASS in Studio and Immersive; no skips.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-dev-human-motif-visible-20261031-j/{report.json,driver.log,artifacts}.
+
+Genuine server bundled hg38/chr11 demonstration, five default JASPAR profiles,
+no preferences/threshold changes or manual Run/training. Current Worker produces
+two predictions as recorded in H. Actual initial and returned-DNA stages now
+wait for the original scene-evidence-spatial-title for Automatic motifs, then
+use the original read-only camera/picker/composited-pixel helper. Visible title
+glyphs and stable camera required; no style/mesh/source authority fabrication.
+Actual Genome, Chromosome and original-DNA Search controls are exercised.
+
+Root personally inspected Immersive human-initial-dna-lane.png: gene track,
+conservation track and separate Automatic motifs lane are visible. Two narrow
+gray prediction bars appear below the conservation track. The earlier H image
+captured status-ready before this staged scene publication; it did not itself
+prove missing render implementation. J establishes visible human motif lane
+after actual settling, not universal zero-frame or latency acceptance.
+
+Helper raycasts/pixels remain diagnostic, not exact profile-to-mesh proof or a
+blanket contrast/accessibility PASS. This verification does not loosen the five
+profile reporting thresholds or imply measured binding/whole-genome scanning.
+Independent review of title truncation, gray marks and loading clarity remains
+appropriate. The pending-VIEW saved-refresh timeout is a separate unresolved
+bug and is not excused by these two passes.
