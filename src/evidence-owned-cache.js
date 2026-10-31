@@ -34,7 +34,6 @@ export function createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,
     // Empty bodies have no original row anchor proving the locus; keep those
     // exact-key only until the original wire owner exposes its envelope binding.
     if(value.kind!=='genes'||typeof value.type!=='string'||!/^(?:genePred|bigGenePred)(?:\s|$)/.test(value.type)||!Array.isArray(value.features)||!value.features.length||value.assembly!==undefined&&value.assembly!==assembly||value.chrom!==undefined&&value.chrom!==chrom||value.start!==undefined&&(!Number.isSafeInteger(value.start)||value.start>start)||value.end!==undefined&&(!Number.isSafeInteger(value.end)||value.end<end))continue;
-    if(!value.features.every(row=>row.anchor?.assembly===assembly&&row.anchor.contig===chrom&&row.anchor.coordinateDomain==='reference'&&row.anchor.start0===row.start&&row.anchor.end0===row.end))continue;
     if(!['ready','complete','empty'].includes(value.status)||value.truncated!==false||value.partial===true||value.completeness?.complete!==true||value.versionStatus!=='consistent'||typeof value.sourceVersion!=='string'||!value.sourceVersion||value.sourceVersion==='not supplied'||!Array.isArray(value.sourceVersions)||value.sourceVersions.length!==1||value.sourceVersions[0]!==value.sourceVersion||sourceVersion&&sourceVersion!=='not supplied'&&sourceVersion!==value.sourceVersion||!Array.isArray(value.retrievals))continue;
     let covered=start;
     for(let pass=0;pass<value.retrievals.length&&covered<end;pass++){
@@ -43,6 +42,7 @@ export function createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,
      if(covered===before)break;
     }
     if(covered<end)continue;
+    if(!value.features.every(row=>row.anchor?.assembly===assembly&&row.anchor.contig===chrom&&row.anchor.coordinateDomain==='reference'&&row.anchor.start0===row.start&&row.anchor.end0===row.end))continue;
     if(version!==null&&version!==value.sourceVersion)return null;
     version=value.sourceVersion;candidate=key;
    }
