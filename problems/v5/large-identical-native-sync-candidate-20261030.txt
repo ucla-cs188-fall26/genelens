@@ -1,0 +1,58 @@
+Large identical native socket GET - bounded source correction,2026-10-30
+
+Prerequisite4fd984d5 (root productdd087). New source only in owned-workspace-publication.
+No sync omission, websocket/status/UI change, capacity/default increase or source
+permission renewal. Actual controlled-room native I0P2F initialSaved remained
+reconnecting. H logger-only close callback was NOT faithful acceptance. G omitted
+sync was diagnostic only. This source candidate requires original true-sync native
+verification; those failed/diagnostic runs remain separately qualified.
+
+Deterministic original source counterexample: actual Node HTTP+original serializer,
+125000 unrelated rows, real native owner/cache and real noticecontrol.startTransport.
+A second identical native GET requests whole graph before comparingbytes, evicts
+cache and retires its own noticecontrol, while new whole grant remains blocked.
+0PASS1FAIL675.4806ms. A constructor-priority omission was measured too: original
+large source cache had retainedAboveNativeBase0 despite4154465 rawbytes because
+its evidence-priority optionalcache could not use selected reserve while the
+original native grant was live. Fixed targeted cache retains exactly4154465 bytes.
+
+Only intrinsically noncoexisting full-copy bounds (new fullreservation+held native
+retained graph exceeding current local row/retained cap) use a separate stage.
+Exact original current native record/scope/workspace/member/auth/generation,
+validUTF8 privately cached bytes and same bytecount are required. Original source
+and rawcache refs are captured before new wait. Original cache16-row envelope
+covers its fixed shared bytes/pin/refcount bookkeeping; each bounded native read
+already has its own metadata control. New byte stage64rows/64keys and2D+8192
+transient are admitted BEFORE Uint8Array/comparison work. Allbytes, EOF, exact
+length and currentness after every read/bounded slice are required for pointer
+reuse. No IDs/revisions/checksums or caller data establish equality/authority.
+Cached validUTF8 plus full byte equality proves identical validUTF8 response.
+Source-retirement listener cancels even a queued/paused comparison.
+
+Rawcache has private physical refcount. Eviction clears the record's alias and
+only its cache ref; an actual comparison loan stays charged until cleared.
+For these intrinsically large native sources only, optional rawcache construction
+inherits the existing native request priority. It remains best-effort: skip on
+real capacity/refusal; only existing finite confirmation semantics are retained.
+No failed cache admission can fail or wait for capacity on the original native GET.
+Fitting-source original cache-eviction behavior is preserved.
+
+Mismatch never reuses source: incoming buffer stays charged under byte stage while
+original full parser/graph grant is requested; only its2D byte terms are subtracted
+from that full reservation. Changed large-body liveness is NOT solved. Derived
+metadata records have no rawcache and retain original full reconnect fallback;
+this is not arbitrary reconnect/all-resource-error closure.
+
+Actual original intrinsic readPromise rejection now marks errored native stream
+terminal. This is separate from signal-wait abort or cancel rejection. Native
+reader unlock precedes transport/byte-budget finish. Byte-ticket release follows
+original full-ticket semantics: retain transient debit through unconfirmed cancel,
+finish only actual EOF/terminal readerror/confirmed cleanup. Raw buffer/cache/source
+aliases clear before their corresponding drops/refunds. Original short/overflow
+negatives passed; genuine readerror exposed an existing ledgerleak (2P1F1059ms)
+whose original final-zero assertion is retained.
+
+Bounded composed source result: positive+donor3 malformed cases4PASS1068.7846ms;
+exact frozen-source recheck is reported separately. Auth/head/mismatch/queued-loan
+additional integration tests are root-owned after this freeze. No browser/GPU/
+physical heap/all26/all18/wholeV5 closure follows from these source tests.

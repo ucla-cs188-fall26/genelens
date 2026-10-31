@@ -54,7 +54,9 @@ const metadataAction=type=>['browse','bookmark','removeBookmark','rename','analy
 const branchFields=freeze(['name','browseLocation','versionBookmarks','analyses','researchRuns','view','selection','pinned','annotations','overlays','freeformAnnotations','deletedAnnotations']);
 function releaseBranch(branch){if(branch&&!--branch.references){const pin=branch.pin;branch.root=null;branch.pin=null;pin.release();}}
 function releaseMetadataBackings(value){for(const row of value?.bookmarks??[])releaseBranch(row);releaseBacking(value?.analyses);releaseBacking(value?.researchRuns);}
-function evictCachesForCapacity(ticket,owner){const state=ticket.snapshot();if(state.status!=='waiting'||!['local-capacity','aggregate-capacity'].includes(state.waitingFor))return;for(const record of owner.records??[])if(record.cachePin){record.rawBytes=null;record.cachePin.release();record.cachePin=null;}if(ticket.snapshot().status==='waiting')for(const control of owner.noticeControls??[])control.retire('capacity');}
+function releaseRawCache(cache){if(!cache||--cache.references)return;const pin=cache.pin;cache.bytes=null;cache.pin=null;pin.release();}
+function evictRawCache(record){const cache=record.cache;record.rawBytes=null;record.cache=null;releaseRawCache(cache);}
+function evictCachesForCapacity(ticket,owner){const state=ticket.snapshot();if(state.status!=='waiting'||!['local-capacity','aggregate-capacity'].includes(state.waitingFor))return;for(const record of owner.records??[])if(record.cache)evictRawCache(record);if(ticket.snapshot().status==='waiting')for(const control of owner.noticeControls??[])control.retire('capacity');}
 function recordCurrent(record){
  if(!record.committed||record.retired||record.sourceQualified===false)return false;
  const owner=record.owner;
@@ -105,11 +107,11 @@ export function createWorkspacePublicationOwner({actorId,sessionToken,authRef,st
  let authContinuityLease=null;
  function drop(record){
   if(--record.references)return;retireRecord(record);record.live=false;sources.delete(record.workspace);records.delete(record);
-  const annotationBacking=record.annotationBacking,freeformBackings=record.freeformBackings,backing=record.backing,pin=record.pin,branches=record.branchBackings,metadataBackings=record.metadataBackings,wrapper=record.wrapperPin,metadata=record.metadata,following=record.followingPin,cache=record.cachePin;
+  const annotationBacking=record.annotationBacking,freeformBackings=record.freeformBackings,backing=record.backing,pin=record.pin,branches=record.branchBackings,metadataBackings=record.metadataBackings,wrapper=record.wrapperPin,metadata=record.metadata,following=record.followingPin,cache=record.cache;
   // Clear owning body/cache/membership aliases BEFORE their final backing debit.
   // Shared branches keep their own existing reference and funded root until zero.
-  record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cachePin=null;record.nativeTracks=null;record.nativeRuns=null;record.nativeRunManifests=null;
-  releaseBacking(annotationBacking);for(const row of freeformBackings??[])releaseBranch(row);if(backing)releaseBacking(backing);else pin.release();for(const field of branchFields)releaseBranch(branches?.[field]);releaseMetadataBackings(metadataBackings);wrapper?.release();metadata.release();following?.release();cache?.release();
+  record.workspace=null;record.data=null;record.rawBytes=null;record.backing=null;record.annotationBacking=null;record.freeformBackings=null;record.branchBackings=null;record.metadataBackings=null;record.wrapperPin=null;record.pin=null;record.context=null;record.following=null;record.followingPin=null;record.metadata=null;record.cache=null;record.nativeTracks=null;record.nativeRuns=null;record.nativeRunManifests=null;
+  releaseBacking(annotationBacking);for(const row of freeformBackings??[])releaseBranch(row);if(backing)releaseBacking(backing);else pin.release();for(const field of branchFields)releaseBranch(branches?.[field]);releaseMetadataBackings(metadataBackings);wrapper?.release();metadata.release();following?.release();releaseRawCache(cache);
  }
 
  function captureAuthContinuity(workspace){
@@ -425,27 +427,60 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  const typedView=context.action?.type==='view',cancellation=()=>typedView?(controller.signal.aborted?controller.signal.reason:new DOMException('Workspace VIEW source is no longer current.','AbortError')):abort();
  const stop=()=>controller.abort(typedView?(context.controller.signal.aborted?context.controller.signal.reason:signal?.reason):undefined);context.controller.signal.addEventListener('abort',stop,{once:true});signal?.addEventListener('abort',stop,{once:true});if(context.controller.signal.aborted||signal?.aborted)stop();
  const current=()=>!controller.signal.aborted&&context.current();
- let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin;
+ let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin,byteTicket,byteLoan,sourceLoan,comparisonSignal,prefetched=false,prepaidBytes=0,readErrored=false;
+ const readChunk=()=>apply(read,reader,[]).catch(error=>{readErrored=true;throw error;});
  try{
   stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function'});
-  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:cost.reservation});
+  const previousSource=owner.current;
+  if(response.ok&&!context.action&&context.retainIdenticalCurrent&&previousSource?.validUTF8&&previousSource.cache?.bytes&&previousSource.shape.bytes===shape.bytes&&previousSource.workspace?.id===context.workspaceId&&previousSource.data===previousSource.workspace&&recordCurrent(previousSource)){
+   const retained=workspaceSourceReservation(previousSource.shape).retained,capacity=scope.ledger.diagnostics().capacity;
+   // Preserve the existing fitting-source/optional-cache eviction path. Only a
+   // full graph reservation intrinsically unable to coexist with its actual
+   // held native predecessor takes this separately funded byte-only stage.
+   if(cost.reservation.rowSlots+retained.rowSlots>capacity.rowSlots||cost.reservation.retainedBytes+retained.retainedBytes>capacity.retainedBytes){
+    previousSource.references++;sourceLoan=previousSource;byteLoan=previousSource.cache;byteLoan.references++;comparisonSignal=previousSource.retirement.signal;comparisonSignal.addEventListener('abort',stop,{once:true});if(comparisonSignal.aborted)stop();
+    prepaidBytes=integer(2*shape.bytes);
+    byteTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation:{readers:0,transientBytes:integer(prepaidBytes+8192),retainedBytes:0,rowSlots:64,keySlots:64}});await wait(byteTicket.ready,controller.signal,cancellation);
+    const compareCurrent=()=>current()&&recordCurrent(sourceLoan)&&!!byteLoan?.bytes;
+    if(!compareCurrent())throw cancellation();buffer=new Uint8Array(shape.bytes);reader=apply(getReader,stream,[]);let identical=true,work=0;
+    for(;;){
+     if(!compareCurrent())throw cancellation();const next=await wait(readChunk(),controller.signal,cancellation);if(!compareCurrent())throw cancellation();
+     if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);
+     for(let offset=0;offset<next.value.byteLength;offset++){if(next.value[offset]!==byteLoan.bytes[used+offset])identical=false;if(++work>=owner.workQuantum){work=0;await wait(owner.schedule(freeze({phase:'native-identical-byte-compare'})),controller.signal,cancellation);if(!compareCurrent())throw cancellation();}}
+     used+=next.value.byteLength;
+    }
+    if(used!==shape.bytes)throw unavailable();if(!compareCurrent())throw cancellation();
+    if(identical){sourceLoan.references++;context.reusedRecord=sourceLoan;return sourceLoan.workspace;}
+    // A mismatch never promotes the cached source. Keep the admitted incoming
+    // buffer until the ORIGINAL full graph/parser grant or cancellation clears
+    // it. Transfer only its two byte-buffer terms, not construction/row costs.
+    prefetched=true;comparisonSignal.removeEventListener('abort',stop);comparisonSignal=null;const oldCache=byteLoan,oldSource=sourceLoan;byteLoan=null;sourceLoan=null;releaseRawCache(oldCache);owner.drop(oldSource);
+   }
+  }
+  const reservation=prefetched?{...cost.reservation,transientBytes:integer(cost.reservation.transientBytes-prepaidBytes)}:cost.reservation;
+  ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:owner.priority,reservation});
   evictCachesForCapacity(ticket,owner);
-  await wait(ticket.ready,controller.signal,cancellation);if(!current())throw cancellation();comparison=context.action&&!context.action.fullWorkspace&&!eventReadAction(context.action)?null:prewarmTranscriptComparison(owner,context.workspaceId,shape);buffer=new Uint8Array(shape.bytes);
-  reader=apply(getReader,stream,[]);
-  for(;;){if(!current())throw cancellation();const next=await wait(apply(read,reader,[]),controller.signal,cancellation);if(!current())throw cancellation();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}
+  await wait(ticket.ready,controller.signal,cancellation);if(!current())throw cancellation();comparison=context.action&&!context.action.fullWorkspace&&!eventReadAction(context.action)?null:prewarmTranscriptComparison(owner,context.workspaceId,shape);if(!prefetched)buffer=new Uint8Array(shape.bytes);
+  if(!prefetched){reader=apply(getReader,stream,[]);
+  for(;;){if(!current())throw cancellation();const next=await wait(readChunk(),controller.signal,cancellation);if(!current())throw cancellation();if(next.done){confirmed=true;break;}if(!(next.value instanceof Uint8Array)||next.value.byteLength>shape.bytes-used)throw unavailable();buffer.set(next.value,used);used+=next.value.byteLength;}}
   if(used!==shape.bytes)throw unavailable();let validUTF8=true;try{body=new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{validUTF8=false;body=new TextDecoder('utf-8').decode(buffer);}transportBytes=buffer;buffer=null;
   // Preserve a notification refresh's source epoch only after comparing the
   // ENTIRE actual valid-UTF8 native response with already-owned transport bytes.
   // No IDs/revisions or caller-supplied hashes can qualify an arbitrary clone.
   const previous=owner.current;
-  if(response.ok&&context.retainIdenticalCurrent&&validUTF8&&previous?.validUTF8&&previous.rawBytes&&previous.shape.bytes===shape.bytes&&previous.workspace?.id===context.workspaceId&&previous.data===previous.workspace&&recordCurrent(previous)){
+  if(!prefetched&&response.ok&&context.retainIdenticalCurrent&&validUTF8&&previous?.validUTF8&&previous.rawBytes&&previous.shape.bytes===shape.bytes&&previous.workspace?.id===context.workspaceId&&previous.data===previous.workspace&&recordCurrent(previous)){
    let identical=true;for(let offset=0;offset<transportBytes.length;){const end=Math.min(offset+owner.workQuantum,transportBytes.length);for(;offset<end;offset++)if(transportBytes[offset]!==previous.rawBytes[offset]){identical=false;break;}if(!identical)break;if(offset<transportBytes.length){await owner.schedule();if(!current()||!recordCurrent(previous))throw cancellation();if(!previous.rawBytes){identical=false;break;}}}
    if(identical&&current()&&recordCurrent(previous)){previous.references++;context.reusedRecord=previous;return previous.workspace;}
   }
   // Transport-byte retention is a separately funded, best-effort cache. It may
   // never wait on capacity or turn an otherwise fitting native read into error.
   const cacheCost={readers:0,transientBytes:0,retainedBytes:shape.bytes,rowSlots:16,keySlots:0};
-  if(!context.action&&response.ok&&validUTF8&&owner.retainTransportBytes){cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal,cancellation);if(!current())throw cancellation();}else{finish(cacheTicket);cacheTicket=null;}}
+  if(!context.action&&response.ok&&validUTF8&&owner.retainTransportBytes){const capacity=scope.ledger.diagnostics().capacity,large=cost.reservation.rowSlots+cost.retained.rowSlots>capacity.rowSlots||cost.reservation.retainedBytes+cost.retained.retainedBytes>capacity.retainedBytes;
+   // This optional cache is part of the same foreground native construction.
+   // Large sources cannot fund a second full graph for their own sync; inherit
+   // that existing native priority for this 16-row byte cache only. Still skip
+   // immediately if it cannot fit, and never wait/fail the native GET for it.
+   cacheTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:large?owner.priority:'evidence',reservation:cacheCost});const state=cacheTicket.snapshot();if(state.status==='admitted'||state.status==='waiting'&&state.waitingFor==='confirmation'){await wait(cacheTicket.ready,controller.signal,cancellation);if(!current())throw cancellation();}else{finish(cacheTicket);cacheTicket=null;}}
   if(!cacheTicket)transportBytes=null;
   if(!current())throw cancellation();const data=parse(body);body=null;if(!current())throw cancellation();
   // Original HTTP errors without a workspace retain their exact server message;
@@ -492,15 +527,16 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   const following=typeof context.readFollowing==='function'?await prepareNativeFollowing(context,workspace,controller.signal):null;if(following)followingPin=ticket.retainPhysical({token:freeze({}),cost:cost.following});
   if(cacheTicket)cachePin=cacheTicket.retainPhysical({token:freeze({}),cost:cacheCost});
   const transcriptLineage=await nativeTranscriptLineage(owner,workspace,shape,comparison,controller.signal,()=>{if(!current())throw cancellation();});
-  const record={owner,context,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cachePin,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
+  const cache=cachePin?{bytes:transportBytes,pin:cachePin,references:1}:null;
+  const record={owner,context,transcriptLineage,sourceQualified:true,data,rawBytes:transportBytes,cache,validUTF8,workspace,shape,pin,backing:{pin,previous:null,references:1},metadata:context.metadata,following,followingPin,nativeTracks,nativeRuns,nativeRunManifests,retirement:new AbortController(),retired:false,references:1,live:true,committed:false};pin=null;followingPin=null;cachePin=null;transportBytes=null;context.record=record;sources.set(workspace,record);owner.records.add(record);
   // Full native child data no longer aliases its temporary validation parent.
   // The workflow releases that older response only after replacing its own alias.
   if(context.action?.nativeOrigin==='durable-document-post'&&context.action.parentHeld){context.action.parentHeld=false;owner.drop(context.action.parent);context.action.parent=null;}return data;
  }finally{
-  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);buffer=null;transportBytes=null;body=null;pin?.release();followingPin?.release();cachePin?.release();finish(comparison?.ticket);comparison=null;finish(cacheTicket);ticket?.release();
+  context.controller.signal.removeEventListener('abort',stop);signal?.removeEventListener('abort',stop);comparisonSignal?.removeEventListener('abort',stop);comparisonSignal=null;buffer=null;transportBytes=null;body=null;const oldCache=byteLoan,oldSource=sourceLoan;byteLoan=null;sourceLoan=null;releaseRawCache(oldCache);if(oldSource)owner.drop(oldSource);byteTicket?.release();pin?.release();followingPin?.release();cachePin?.release();finish(comparison?.ticket);comparison=null;finish(cacheTicket);ticket?.release();
   if(!confirmed&&stream){try{await apply(reader?cancel:cancelStream,reader??stream,[]);confirmed=true;try{onCancelledCleanup?.();}catch{}}catch{}}
-  if(reader)try{apply(unlock,reader,[]);}catch{confirmed=false;}
-  if(confirmed||!stream){ticket?.finish();finishTransport(context);}
+  if(reader)try{apply(unlock,reader,[]);}catch{confirmed=false;readErrored=false;}
+  if(confirmed||readErrored||!stream){byteTicket?.finish();ticket?.finish();finishTransport(context);}
  }
 }
 // PRIVATE scientific continuity, never a renewed native-head certificate. The
