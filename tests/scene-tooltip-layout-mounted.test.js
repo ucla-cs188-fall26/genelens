@@ -15,18 +15,18 @@ async function fixture(run,{embedded=false,automatic=false}={}){
  const keys=['window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame','IS_REACT_ACT_ENVIRONMENT','__tooltipNative'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]]));
  const observers=[],frames=new Map(),oldFrames=[],listeners=new Map(),writes=[];let nextFrame=1,root,unmounted=false,documentQueries=0;
  const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
- const geometry={scene:rect(100,40,800,600),dock:rect(100,900,800,0),inspector:rect(950,40,0,600)};
- const readers={scene:0,dock:0,inspector:0,tooltip:0};
+ const geometry={scene:rect(100,40,800,600),dock:rect(100,900,800,0),inspector:rect(950,40,0,600),drawer:rect(900,40,0,600)};
+ const readers={scene:0,dock:0,inspector:0,drawer:0,tooltip:0};
  function boundedNode(name){return {getBoundingClientRect(){readers[name]++;return {...geometry[name]};}};}
- const dock=boundedNode('dock'),inspector=boundedNode('inspector'),outsideDock={getBoundingClientRect:()=>rect(0,100,1000,500)},outsideInspector={getBoundingClientRect:()=>rect(120,0,600,1000)};
- const popupRoot={querySelector:selector=>selector==='.studio-bottom-dock'?dock:selector==='.inspector'?inspector:null};
+ const dock=boundedNode('dock'),inspector=boundedNode('inspector'),drawer={...boundedNode('drawer'),getClientRects(){return geometry.drawer.width&&geometry.drawer.height?[geometry.drawer]:[];}},outsideDock={getBoundingClientRect:()=>rect(0,100,1000,500)},outsideInspector={getBoundingClientRect:()=>rect(120,0,600,1000)};
+ const popupRoot={querySelector:selector=>selector==='.studio-bottom-dock'?dock:selector==='.inspector'?inspector:selector==='.tool-drawer'?drawer:null,querySelectorAll:()=>drawer.getClientRects().length?[drawer]:[]};
  class HostDocument extends EventTarget{querySelector(selector){documentQueries++;return embedded?(selector==='.studio-bottom-dock'?outsideDock:selector==='.inspector'?outsideInspector:null):popupRoot.querySelector(selector);}}
  const document=new HostDocument(),activeElement={name:'existing editor focus'};document.activeElement=activeElement;
  class HostWindow extends EventTarget{
   addEventListener(type,callback,...rest){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(callback);return super.addEventListener(type,callback,...rest);}
   removeEventListener(type,callback,...rest){listeners.get(type)?.delete(callback);return super.removeEventListener(type,callback,...rest);}
  }
- const window=new HostWindow(),scene=new EventTarget();scene.getBoundingClientRect=boundedNode('scene').getBoundingClientRect;scene.ownerDocument=document;scene.closest=selector=>selector==='[data-scene-popup-root]'&&embedded?popupRoot:null;
+ const window=new HostWindow(),scene=new EventTarget();scene.getBoundingClientRect=boundedNode('scene').getBoundingClientRect;scene.ownerDocument=document;scene.closest=selector=>selector==='[data-scene-popup-root]'&&embedded||selector==='.studio-app'?popupRoot:null;
  const node={style:new Proxy({},{set(target,key,value){writes.push({key,value});target[key]=value;return true;}}),get offsetWidth(){readers.tooltip++;return 180;},get offsetHeight(){readers.tooltip++;return 90;},hidden:false,attributes:new Map(),getAttribute(key){return this.attributes.get(key)??null;},setAttribute(key,value){this.attributes.set(key,String(value));},removeAttribute(key){this.attributes.delete(key);}};
  globalThis.window=window;globalThis.document=document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  globalThis.ResizeObserver=class{
@@ -69,7 +69,7 @@ async function fixture(run,{embedded=false,automatic=false}={}){
   const resize=async targets=>{await act(async()=>{for(const observer of observers)if(!observer.disconnected){const entries=targets.filter(target=>observer.targets.has(target)).map(target=>({target}));if(entries.length)observer.callback(entries);}});await flush();};
   const unmount=async()=>{await act(async()=>root.unmount());unmounted=true;};
   await render({});const originalCamera={position:camera.position.toArray(),quaternion:camera.quaternion.toArray()};
-  await run({render,resize,flush,unmount,node,scene,dock,inspector,geometry,readers,writes,observers,frames,oldFrames,listeners,popupRoot,outsideDock,outsideInspector,automatic:automaticControl,get props(){return props;},get documentQueries(){return documentQueries;}});
+  await run({render,resize,flush,unmount,node,scene,dock,inspector,drawer,geometry,readers,writes,observers,frames,oldFrames,listeners,popupRoot,outsideDock,outsideInspector,automatic:automaticControl,get props(){return props;},get documentQueries(){return documentQueries;}});
   assert.deepEqual(Object.fromEntries(Object.entries(props.feature)),originalFeature);if(automaticControl)assert.equal(props.feature[AUTOMATIC_PRESENTATION_GATE],automaticControl.gate);assert.equal(props.pointerRef.current,pointer);assert.equal(document.activeElement,activeElement);assert.deepEqual({position:camera.position.toArray(),quaternion:camera.quaternion.toArray()},originalCamera);
  }finally{try{if(root&&!unmounted)await act(async()=>root.unmount());}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
 }
@@ -118,3 +118,13 @@ test('held draft revocation keeps the same mounted automatic tooltip hidden with
  assert.equal(automaticGateCurrent(gate),false);assert.equal(f.node.hidden,true);
  await f.resize([f.node,f.scene,f.dock,f.inspector]);assert.deepEqual(f.readers,beforeReads);assert.equal(placement(),beforeWrites);
 },{automatic:true}));
+
+
+test('stationary tooltip avoids an opened drawer and returns when it closes',()=>fixture(async f=>{
+ const original=f.node.style.transform;
+ const tooltipRect=()=>{const [,left,top]=/translate\(([-\d.]+)px,([-\d.]+)px\)/.exec(f.node.style.transform);return {left:Number(left)+f.geometry.scene.left,top:Number(top)+f.geometry.scene.top,right:Number(left)+f.geometry.scene.left+180,bottom:Number(top)+f.geometry.scene.top+90};};
+ const covered=()=>{const r=tooltipRect(),d=f.geometry.drawer;return Math.max(0,Math.min(r.right,d.right)-Math.max(r.left,d.left))*Math.max(0,Math.min(r.bottom,d.bottom)-Math.max(r.top,d.top));};
+ f.geometry.drawer={left:600,top:400,width:300,height:240,right:900,bottom:640};await f.resize([f.drawer]);assert.equal(covered(),0,'Opened drawer must not cover the stationary tooltip');assert.ok(f.observers.some(observer=>observer.targets.has(f.drawer)));
+ f.geometry.drawer={left:400,top:350,width:500,height:290,right:900,bottom:640};await f.resize([f.drawer]);assert.equal(covered(),0,'Resized drawer must be avoided without pointermove');
+ f.geometry.drawer={left:900,top:40,width:0,height:600,right:900,bottom:640};await f.resize([f.drawer]);assert.equal(f.node.style.transform,original,'No obstacle restores the original adjacent placement');
+}));

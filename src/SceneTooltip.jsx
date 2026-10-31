@@ -1,5 +1,6 @@
 import React,{useLayoutEffect,useRef} from 'react';
-import {popupPosition,scenePopupBounds} from './scene-popup.js';
+import {popupPosition,scenePopupBounds,scenePopupObstacles} from './scene-popup.js';
+import {placeContextCards} from '../shared/adaptive-presentation.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 
@@ -16,7 +17,11 @@ export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
       const bounds=scenePopupBounds(scene),point=pointerRef.current||{x:bounds.rect.left+bounds.rect.width/2,y:bounds.rect.top+bounds.rect.height/2};
       node.style.maxWidth=`${Math.max(80,Math.min(280,bounds.right-bounds.left))}px`;
       node.style.maxHeight=`${Math.max(40,bounds.bottom-bounds.top)}px`;
-      const position=popupPosition({...bounds,x:point.x-bounds.rect.left,y:point.y-bounds.rect.top,width:node.offsetWidth,height:node.offsetHeight,gap:20});
+      let position=popupPosition({...bounds,x:point.x-bounds.rect.left,y:point.y-bounds.rect.top,width:node.offsetWidth,height:node.offsetHeight,gap:20});
+      const obstacles=scenePopupObstacles(scene,bounds);
+      if(obstacles.some(item=>position.left<item.left+item.width&&position.left+position.width>item.left&&position.top<item.top+item.height&&position.top+position.height>item.top)){
+        position=placeContextCards([{id:'pointer-tooltip',anchor:{x:point.x-bounds.rect.left,y:point.y-bounds.rect.top},width:position.width,height:position.height}],bounds,obstacles).cards[0];
+      }
       node.style.transform=`translate(${position.left}px,${position.top}px)`;
     };
     const schedule=()=>{if(!retired&&automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE])&&frame===null)frame=requestAnimationFrame(place);};
@@ -24,7 +29,7 @@ export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
     // when closed; observing its dimensions also catches deliberate reopening.
     const root=scene.closest('[data-scene-popup-root]')||scene.ownerDocument||document;
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
-    for(const target of new Set([scene,node,root.querySelector('.studio-bottom-dock'),root.querySelector('.inspector')].filter(Boolean)))observer?.observe(target);
+    for(const target of new Set([scene,node,root.querySelector('.studio-bottom-dock'),root.querySelector('.inspector'),root.querySelector('.tool-drawer')].filter(Boolean)))observer?.observe(target);
     place();scene.addEventListener('pointermove',schedule);window.addEventListener('resize',schedule);
     return()=>{retired=true;if(frame!==null)cancelAnimationFrame(frame);frame=null;observer?.disconnect();scene.removeEventListener('pointermove',schedule);window.removeEventListener('resize',schedule);};
   },[feature,sceneRef,pointerRef]);
