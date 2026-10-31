@@ -1,0 +1,4 @@
+// Exact fixed-field projectors used by the ORIGINAL Automatic hook. They
+// allocate no biological clone and confer no source identity by themselves.
+export function automaticAnalysisSourceManifest(state){return {validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release};}
+export function automaticAnalysisStateFrame(state,sourceManifest,referenceSegments,currentHalo){return {sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:referenceSegments,analysisHalo:currentHalo};}

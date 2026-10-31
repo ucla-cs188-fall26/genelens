@@ -17,6 +17,7 @@ const start=source.indexOf('export function useAutomaticAnalysis(');
 const end=source.indexOf('export default function AutomaticAnalysis(',start);
 assert.ok(start>=0&&end>start);
 const imports=[
+  ['{automaticAnalysisSourceManifest,automaticAnalysisStateFrame}','automatic-input-state-frame.js'],
   ['{automaticLayerPlan}','navigation-layer-producers.js'],
   ['{createOrdinaryReferenceLeaseOwner}','ordinary-reference-lease-owner.js'],
   ['{bindLocalResult,transcriptModel}','automatic-analysis.js'],
