@@ -1,0 +1,40 @@
+Guide display consequence verification, 2026-10-30
+
+Native A remains FAILED: 0PASS6FAIL137168.375ms, before solver/display checks.
+The genuine App selected range initially covered one base. Preparing guides
+therefore correctly returned one overlapping candidate, contrary to the author
+precondition. No product defect or solver failure is inferred from that result.
+
+Author d0a36889 selects the full422-base construct through the original exact
+precision UI, waits for the canonical selection acknowledgement and returns to
+orbit. Both the private App range and persisted selection now agree. Original
+candidate-count, target coverage2, science/source and consequence assertions
+remain unchanged. No candidates or source authority are fabricated.
+
+Native B: audits/v5-guide-display-native-20261030-b/report.json
+6PASS44427.899ms, zero skipped/unexpected/flaky. Production dist07af2735;
+author source d0a36889. Both Studio and Immersive for CRISPR, Minimal guide set,
+and Multiplex CRISPR. Actual local guide discovery and HiGHS execute. All six
+reach exact raw export/input/result/manifest checks, explicit guide overlay and
+view publication, actual matching mesh hover/raycast and ordinary click feature
+inspection. Hover and ordinary click preserve the complete canonical camera
+view. Original DNA, source mapping, annotations, tracks and analyses remain;
+one compute and one ledger run, no rerun, same connected Canvas, no pageerrors.
+The supplied sequence is SIMULATED. This does not establish measured editing
+efficacy, genome-wide specificity, performance, device/AT/human or all V5 gates.
+Independent UI screenshot review and specification followup are recorded separately.
+
+Root current source verification after cd20a060 retirement notification merge:
+tests/reference-presentation-retirement.test.js,
+tests/reference-presentation-envelope-compat.test.js,
+tests/reference-selected-envelope-bound.test.js:7PASS243.2353ms.
+Logical reference retirement cancels blocked work without releasing consumer
+data until the original App/Canvas acknowledgement. Legacy332/333-row capacity
+floors remain unchanged. The typed Main activation is still not established.
+
+Whole-genome capacity clarification followup on07af2735:
+tests/current-native-browse-transport.test.js,
+tests/large-native-identical-sync.test.js,
+tests/large-native-identical-sync-negative.test.js:17PASS2468.7874ms.
+Earlier actual both-layout NativeJ evidence remains separately recorded in
+genome-zoom-root-verification-20261030.txt; no new browser run is implied here.
