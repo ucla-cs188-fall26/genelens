@@ -1,0 +1,13 @@
+REFERENCE RENDER W - INDEPENDENT REVIEW, 2026-10-31
+Artifact D:/BioLens-Verification-Archive/audits/v5-production-navigation-imm139-render-20261031-w/report.json
+SHA25669272599dbd07f155c39c59a3f5f5637ef1b8af65218ccb09c17afe963a64ea1.
+Report1PASS18067.862ms, phase diagnostic only at fixed original eligible13900000; actual renderer ANGLE IntelIrisXe D3D11/Chrome156. Normal P0PASS2FAIL and diagnostic Vwarm157FAIL remain retained; W is not an acceptance replacement or production speedup.
+Operation1 original gate5036.3..5346.6, timeOrigin1793478182671.4. Seven same-clock fixed seams:
+5222.5 coverage-ready;5222.8 root-prepared;5222.9 receipt-enqueue;
+5258.6 pendingreceiptMoleculerender;5259.9 frame-requested;
+5260.1 frame-captured;5260.8 control-prepared.
+Receipt-to-first-pendingreceipt childrender35.7ms; childrender-to-layout1.3ms; actualscene capture0.2ms; rendercontrol0.7ms. Markers are observation/presence under existing guards, not new source authority or paint/currentness certification. The pendingrender condition can repeat and only identifies record.cell mismatch with nonnull enabledreceiver/cell.
+
+App/Scene commits after enqueue5230.8/9,5237.5/6,5255.2/3. Molecule render5238.5..5238.6 has NO pendingreceipt marker, while5258.5..5258.8 emits it5258.6. Thus this cold interval is before the new pending receipt reaches the actual child, not a slow child layout/admission grant. No parent receipt identity/presence marker exists, so these artifacts cannot decide transition Main-state scheduling versus Fiber child-root delivery exclusively. Existing root-state setter is inside startTransition; sourcepath otherwise passes props directly App?GenomeScene?Canvas?Molecule. No proven redundant lifecycle hop to remove, and no transition/flushSync change justified from timing alone.
+App17render attempts/11commits; AA/Scene/Inline11each; Molecule/BasePairs9renders. Runtime393render/236commit/91trigger total, no drops/errors;13gates complete/gateErrors[], overall incompletefalse/attributionComplete true. Nested render spans not additive; attempts may abort.
+Original cold requiredphysical networkend157.8?exact216.1=58.3ms; input all12p9548; warmexact samples87.2,101.2,96.8,67.1,92.5,84.9,99,54.6,69.8,95.3,72.5,80ms. No private absolute intent timestamp reconstructed from gate; no causal claim from this diagnostic pass.
