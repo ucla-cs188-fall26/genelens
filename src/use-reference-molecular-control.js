@@ -20,7 +20,7 @@ export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
     const preparing=prepareReferenceMolecularControl(loan,cell,{actorId,signal:abort.signal});loan=null;
     const value=await preparing;
     if(!live){value.release();return;}
-    recordDiagnosticTrigger(globalThis.window,'reference-canvas-control-ready');
+    recordDiagnosticTrigger(globalThis.window,'reference-canvas-control-prepared');
     control=value;setRecord({cell,receiver,actorId,control:value});
    }catch(error){loan?.release();if(live&&error?.name!=='AbortError')setRecord({cell,receiver,actorId,error:error.message});}
   })();
