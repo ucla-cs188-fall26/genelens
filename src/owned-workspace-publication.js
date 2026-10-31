@@ -1,4 +1,4 @@
-import {workspaceSourceReservation} from '../shared/workspace-source-reservation.js';
+import {workspaceSourceReservation,workspaceNativeRunMemberBound} from '../shared/workspace-source-reservation.js';
 export {workspaceSourceReservation};
 import {runConstructionFrame,runConstructionField,finishRunConstructionFrame,typedRunConstructionBounds,refineRunConstructionCounts} from './run-construction-bounds.js';
 import {validateUndoIntent,sameUndoRequest} from '../shared/retained-undo.js';
@@ -432,7 +432,7 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
  let ticket,comparison,cacheTicket,cachePin,reader,stream,buffer,transportBytes,body,used=0,confirmed=false,pin,followingPin,byteTicket,byteLoan,sourceLoan,comparisonSignal,prefetched=false,prepaidBytes=0,readErrored=false;
  const readChunk=()=>apply(read,reader,[]).catch(error=>{readErrored=true;throw error;});
  try{
-  stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function',construction:!context.action&&!context.nativeLegacyUndo&&!context.nativeConflictResolution&&!context.nativeRecoveryOperation&&!context.nativeTrackImport?'native-dfs':'legacy'});
+  stream=apply(bodyOf,response,[]);if(!current())throw cancellation();const shape=shapeOf(response,(context.action||context.nativeLegacyUndo||context.nativeConflictResolution)&&(response.ok||response.headers.get('x-biolens-action-ack-shape'))?'x-biolens-action-ack-shape':header),construction=!context.action&&!context.nativeLegacyUndo&&!context.nativeConflictResolution&&!context.nativeRecoveryOperation&&!context.nativeTrackImport?'native-dfs':'legacy',cost=workspaceSourceReservation(shape,{following:typeof context.readFollowing==='function',construction});
   const previousSource=owner.current;
   if(response.ok&&!context.action&&context.retainIdenticalCurrent&&previousSource?.validUTF8&&previousSource.cache?.bytes&&previousSource.shape.bytes===shape.bytes&&previousSource.workspace?.id===context.workspaceId&&previousSource.data===previousSource.workspace&&recordCurrent(previousSource)){
    const retained=workspaceSourceReservation(previousSource.shape).retained,capacity=scope.ledger.diagnostics().capacity;
@@ -517,12 +517,14 @@ export async function readWorkspacePublicationResponse(response,cap,{signal,onCa
   if((errorWorkspace||fullWorkspace)&&(!Number.isSafeInteger(workspace.revision)||workspace.revision<(context.action.baselineRevision??context.action.parent.workspace.revision)))throw unavailable();
   if(fullWorkspace)await validateFullNativeAction(context,data,workspace,controller.signal);
   if(data!==workspace&&cacheTicket){finish(cacheTicket);cacheTicket=null;transportBytes=null;}
-  const nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),nativeRunManifests=new WeakMap(),workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value,frames=[runConstructionFrame(data,ownKeys(data))];let steps=0;
+  const workingState=own(workspace,'state')?.value,workingTracks=workingState&&own(workingState,'tracks')?.value,workingAnalyses=workingState&&own(workingState,'analyses')?.value,workingResearch=workingState&&own(workingState,'researchRuns')?.value;
+  if(construction==='native-dfs'&&(arrayIsArray(workingAnalyses)&&workingAnalyses.length+1>shape.maxOwnStringKeys||arrayIsArray(workingResearch)&&workingResearch.length+1>shape.maxOwnStringKeys))throw unavailable();
+  const runMemberBound=construction==='native-dfs'?workspaceNativeRunMemberBound(shape):Infinity,nativeTracks=new WeakSet(),nativeRuns=new WeakMap(),nativeRunManifests=new WeakMap(),frames=[runConstructionFrame(data,ownKeys(data))];let steps=0,runMemberCount=0;
   while(frames.length){
    if(!current())throw cancellation();
    if(++steps>owner.workQuantum){steps=1;await wait(owner.schedule(),controller.signal,cancellation);if(!current())throw cancellation();}
    const frame=frames.at(-1);if(frame.index===frame.keys.length){const counts=finishRunConstructionFrame(frame);if(frame.member){nativeRuns.set(frame.value,freeze({...frame.member,counts}));const manifest=frame.member.manifest;if(manifest&&typeof manifest==='object')nativeRunManifests.set(manifest,nativeRunManifests.has(manifest)?null:frame.value);}freeze(frame.value);frames.pop();continue;}
-   const key=frame.keys[frame.index++],value=frame.value[key];runConstructionField(frame,key,value);if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);let member;if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length)member={field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest:own(value,'manifest')?.value,result:own(value,'result')?.value};frames.push(runConstructionFrame(value,ownKeys(value),frame,member));}
+   const key=frame.keys[frame.index++],value=frame.value[key];runConstructionField(frame,key,value);if(value&&typeof value==='object'){if(frame.value===workingTracks)apply(weakSetAdd,nativeTracks,[value]);let member;if(arrayIsArray(frame.value)&&(frame.value===workingAnalyses||frame.value===workingResearch)&&typeof key==='string'&&Number.isSafeInteger(Number(key))&&String(Number(key))===key&&Number(key)>=0&&Number(key)<frame.value.length){if(++runMemberCount>runMemberBound)throw unavailable();member={field:frame.value===workingAnalyses?'analyses':'researchRuns',index:Number(key),manifest:own(value,'manifest')?.value,result:own(value,'result')?.value};}frames.push(runConstructionFrame(value,ownKeys(value),frame,member));}
   }
   if(!current())throw cancellation();pin=ticket.retainPhysical({token:freeze({}),cost:cost.retained});
   if(context.action&&!errorWorkspace&&!fullWorkspace){context.ack={data,shape,pin};pin=null;return data;}

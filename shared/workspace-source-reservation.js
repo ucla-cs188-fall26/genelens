@@ -2,15 +2,18 @@ import {estimateEvidenceEnvelope} from './evidence-projection-policy.js';
 const freeze=Object.freeze;
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Workspace source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
 const sum=(...terms)=>integer(terms.reduce((total,value)=>total+integer(value),0));
+export function workspaceNativeRunMemberBound(shape){const C=sum(shape.objects,shape.arrays),width=Math.max(0,integer(shape.maxOwnStringKeys)-1);return width>Math.floor(C/2)?C:integer(2*width);}
 const authContinuityControl=estimateEvidenceEnvelope({intentUnits:0,aliasCount:16});
 // Original client native constructor formula, also used before owned server commit.
 export function workspaceSourceReservation(shape,{following=false,construction='legacy'}={}){
  const C=sum(shape.objects,shape.arrays),K=integer(shape.totalOwnKeys),V=integer(shape.scalars),S=integer(shape.stringUnits),D=integer(shape.bytes),U=integer(shape.totalOwnKeyUnits);
- // Every native container can conservatively be a run member. Pay for the
- // private weak membership entry and occurrence proof before native freeze.
- const retainedBytes=sum(2*D,2*S,64*K,320*C,32*V,2048),retainedRows=sum(16*C,2*K,V,32);
  if(!['legacy','native-dfs'].includes(construction))throw TypeError('Unknown native workspace construction profile.');
  const H=construction==='native-dfs'?integer(shape.maxDepth):0,M=construction==='native-dfs'?integer(shape.maxOwnStringKeys):0;
+ // Only direct object rows of TWO working-state arrays become native run
+ // members. Array ownKeys includes length, so each has at most M-1 rows.
+ // Saturate before multiplication; all memberships remain prepaid before maps.
+ const runMembers=construction==='native-dfs'?workspaceNativeRunMemberBound(shape):C;
+ const retainedBytes=sum(2*D,2*S,64*K,128*C,192*runMembers,32*V,2048),retainedRows=sum(8*C,8*runMembers,2*K,V,32);
  // The full native JSON freeze pushes one child at a time. Only ancestor
  // ownKeys arrays and frames coexist; all body/membership costs stay above.
  // Saturate BEFORE multiplication so an oversized declared H*M cannot wrap.
