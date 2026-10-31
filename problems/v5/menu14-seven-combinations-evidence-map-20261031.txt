@@ -44,3 +44,17 @@ substituted for this actual native source lineage. Archive:
 D:/BioLens-Verification-Archive/audits/v5-menu14-tool-drafts-native-20261031-a.
 Other named combinations retain their separate status above; finite additional
 overlap authors are in progress, not inferred passed by this four-case run.
+
+Root current-build case4 execution, 2026-10-31
+New actual ordinary-save/modal journey87b9b1bd:2PASS8666.425ms,0unexpected/
+skipped/flaky. Archive D:/BioLens-Verification-Archive/audits/v5-menu14-modal-save-native-20261031-a.
+Real guest/server/editor edit commits once; original HTTP ACK delivery is held
+while the actual New DNA workspace modal opens and receives an unsubmitted draft.
+Live channel is intentionally disconnected and alternate GET delivery held, so
+the original HTTP ACK is the only confirming path. Both layouts reach Saving
+before opening, then retain exact modal draft/focus after delivered ACK; original
+editor Saving ends, exact one edit ID/payload/attempt and canonical changed DNA
+match, source/annotations/tracks/results remain,0birth/science/pageerrors and same
+Canvas. Actual Close then exposes retained editor. Root viewed both focused-modal
+PNGs. This closes this named combination under the stated disconnected-channel
+fault scope; it does not establish all modal/save/network combinations or Mac/AT.
