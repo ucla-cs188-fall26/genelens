@@ -3,6 +3,46 @@
   "date": "2026-10-31",
   "completionCertificate": false,
   "status": "CURRENT_DEV_RECOVERY_VERIFIED_REMAINING_FEATURE_REVIEW_AND_EXTERNAL_ACCEPTANCE_OPEN",
+  "latestContinuationCheckpoint": {
+    "qualification": "Later scoped evidence supersedes older freshness counts below; no completion certificate. Original requirements and performance budgets unchanged.",
+    "fullUnit214": {
+      "sourceFreeze": "51d4a133",
+      "path": "D:/BioLens-Verification-Archive/audits/v5-full-unit-214-20261031",
+      "passed": 8576,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 141021.822,
+      "testLogSha256": "95fc60f9d4fd988f34f4ce6ca17ee716381115f76a7cefcc3e525be1570c5f11",
+      "callerReview": "problems/v5/full-unit-214-root-20261031.txt"
+    },
+    "designModes": {
+      "freshPositiveModes": 18,
+      "positiveLayoutCases": 36,
+      "additionalClassifierSafeguardCases": 4,
+      "qualification": "Separate original campaigns, not a single 40-case run or 40 positive modes.",
+      "campaigns": [
+        {"path": "D:/BioLens-Verification-Archive/audits/v5-dev-design-seven-modes-20261031-a", "passed": 14},
+        {"path": "D:/BioLens-Verification-Archive/audits/v5-production-design-ten-modes-20261031-b", "passed": 20},
+        {"path": "D:/BioLens-Verification-Archive/audits/v5-production-classifier-compact-20261031-f", "passed": 6}
+      ]
+    },
+    "freshFeatureBrowser": [
+      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-freeform-tutorial-20261031-a", "passed": 6, "durationMs": 19978.457, "renderer": "Default SwiftShader; native flag misspelled, no native or timing claim"},
+      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-highlight-restore-20261031-a", "passed": 6, "failed": 4, "durationMs": 136364.315, "qualification": "Six restoration cases pass; four cross-level failures retained. Default SwiftShader."},
+      {"path": "D:/BioLens-Verification-Archive/audits/v5-production-caption-crosslevel-20261031-b", "passed": 6, "failed": 0, "durationMs": 122927.408, "qualification": "Four original cross-level gestures plus two human-default motif journeys; normal buildP, explicit BIOLENS_NATIVE_GPU=1 launch. Complete16glyph caption proof; not overall contrast/accessibility certification."}
+    ],
+    "fixes": [
+      "Adaptive lossless compact VCF admission before canonical save; no quota increase, filtering or automatic POST retry",
+      "Highlight adopts only its own exact next admitted navigation generation; unrelated/stale callbacks still rejected",
+      "Generated local motif lane caption shortened while full scientific label/source/export remain intact"
+    ],
+    "stillOpen": [
+      "Original normal navigation timing P misses; instrumented passes do not waive them",
+      "Remaining original feature browser review, including current annotation drafts/interval/permissions campaign",
+      "Fresh matching production build and source/control inventory after latest diagnostic marker",
+      "Actual external Mac/VoiceOver and moderated newcomer/experienced acceptance"
+    ]
+  },
   "authority": {
     "spec": {
       "path": "C:/Safe Room/Code/BioLens Example/specs/v5/biolens-experience-spec-v5.txt",

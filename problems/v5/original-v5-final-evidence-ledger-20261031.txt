@@ -1,8 +1,18 @@
 Original V5 FINAL EVIDENCE LEDGER -- local artifact3, 2026-10-31
 
 Machine-readable companion: original-v5-final-evidence-ledger-20261031.json
-SHA256 9a17956ac726ebb532ea84593078052546ec69b47564f1154e82af6e0e4a120e
+SHA256 1f1392be75f529388dd9c84f88c1def9aba322a86f4daf1c20fbf1bd517e8f56
 This is a named evidence ledger, NOT a completion certificate or new gate.
+
+Latest continuation: JSON latestContinuationCheckpoint supersedes older freshness
+counts below. Full214 at51d4a133:8576PASS/0fail/skip141021.822ms. All18 Design
+modes now have fresh positive two-layout evidence across three separate campaigns
+(36positive cases plus4classifier safeguards, not40positive modes). Actual new
+freeform/tutorial6PASS, Restore6PASS, and corrected cross-level+motif6PASS are
+qualified separately; earlier failed runs retained. Specs197/198 record lossless
+VCF admission and generated motif caption improvements. Original performance P,
+remaining feature review and actual external platform/human acceptance remain
+OPEN; no full-V5 completion claim. See named JSON paths and root review notes.
 
 Production freeze a653b70940820d6ea70402d51c0f0d85465d422d; build40.10s PASS,
 original warning retained. Full2098515PASS/0fail/skip/cancel/todo118056.9611ms,
