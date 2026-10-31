@@ -36,11 +36,16 @@ export async function installRestoreResume(page,{user,work},layout){
 }
 
 export async function openRestorePreview(page,revision){
- const panel=page.locator('.history-panel'),slider=panel.getByLabel('History revision',{exact:true});
- if(!await slider.isVisible())await invokeWorkspaceCommand(page,'History & replay');
- await expect(slider).toBeVisible();await slider.focus();await slider.press('Home');await expect(slider).toHaveValue('0');
+ const panel=page.locator('.history-panel'),playback=page.getByRole('region',{name:'Historical playback',exact:true});
+ if(!await playback.isVisible()){
+  if(!await panel.isVisible())await invokeWorkspaceCommand(page,'History & replay');
+  const entry=panel.getByLabel('History revision',{exact:true});await expect(entry).toBeVisible();await entry.press('Home');await expect(playback).toBeVisible();
+ }
+ // Historical snapshots may show their recorded panel. Its persistent playback
+ // controls own subsequent navigation; the full history panel can be hidden.
+ const slider=playback.getByLabel('History revision',{exact:true});await expect(slider).toBeVisible();await slider.press('Home');await expect(slider).toHaveValue('0');
  for(let index=0;index<revision;index++){await slider.press('ArrowRight');await expect(slider).toHaveValue(String(index+1));}
  await expect(slider).toHaveValue(String(revision));
- await panel.getByRole('button',{name:'Restore this version',exact:true}).click();
+ await playback.getByRole('button',{name:'Restore this version',exact:true}).click();
  const preview=page.getByRole('dialog',{name:'Preview version restoration',exact:true});await expect(preview).toBeVisible();return preview;
 }
