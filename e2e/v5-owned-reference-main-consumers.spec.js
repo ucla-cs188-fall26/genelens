@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {measureViewerHelpOcclusion} from './helpers/viewer-help-occlusion.js';
+import {inspectViewerHintCandidate} from './helpers/viewer-hint-candidate-diagnostic.js';
 import {applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
@@ -62,6 +63,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: owned reference rece
  const dock=await page.locator('.studio-bottom-dock').evaluate(node=>{const r=node.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};});
  await testInfo.attach('viewer-help-open-dock-paint',{body:JSON.stringify({layout,tabs,fullGlyphCount,paint,dock,view:beforeHelp.state.view,previewText:await page.getByRole('region',{name:'Visible reference preview',exact:true}).textContent(),scope:'Actual native keyboard focus with the real reference Dock open; full original guidance/Reset and synchronous pointer-probe styles restored exactly.'}),contentType:'application/json'});
  await testInfo.attach('viewer-help-open-dock',{body:await page.screenshot({path:testInfo.outputPath('viewer-help-open-dock.png')}),contentType:'image/png'});
+ if(paint.obscured.length)await testInfo.attach('viewer-help-candidate-diagnostic',{body:JSON.stringify({layout,...await inspectViewerHintCandidate(hint)}),contentType:'application/json'});
  expect(paint.glyphs.length).toBe(fullGlyphCount);
  expect(paint.obscured,'Full focused-viewer guidance must not paint behind the visible reference Dock').toEqual([]);
  expect(paint.controls.filter(control=>control.visible&&control.enabled&&!control.nativeHit),'Actual Reset must remain natively hittable with the reference Dock open').toEqual([]);
