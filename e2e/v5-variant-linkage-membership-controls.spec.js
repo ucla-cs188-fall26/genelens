@@ -1,3 +1,4 @@
+import {measureFooterControl} from './helpers/footer-control-readability.js';
 import {measureRecoveryFooterButton} from './helpers/recovery-footer-readability.js';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
@@ -46,5 +47,11 @@ for(const layout of ['studio','immersive'])test(layout+': explicit linkage choic
   const footerPaint=await measureRecoveryFooterButton(recovery);await testInfo.attach('retained-recovery-footer',{body:JSON.stringify({layout,...footerPaint}),contentType:'application/json'});await testInfo.attach('retained-recovery-footer',{body:await page.screenshot({path:testInfo.outputPath('retained-recovery-footer.png')}),contentType:'image/png'});
   const afterFooter=await read();expect(afterFooter.state).toEqual(beforeFooter.state);expect(afterFooter.events).toEqual(beforeFooter.events);expect(afterFooter.revision).toBe(beforeFooter.revision);expect(submissions).toHaveLength(3);expect(errors).toEqual([]);expect(await canvas.evaluate((n,old)=>n===old&&n.isConnected,originalCanvas)).toBe(true);
   expect(footerPaint.capped).toBe(false);expect(footerPaint.glyphCount).toBe(Array.from(footerPaint.text).filter(c=>c.trim()).length);expect(footerPaint.clipped,'Original retained recovery label must remain inside the viewport').toEqual([]);expect(footerPaint.fullRectInsideViewport).toBe(true);expect(footerPaint.enabled).toBe(true);expect(footerPaint.nativeHit).toBe(true);
+
+  // LAST named sync-control geometry only; NEVER invoke Pause in this diagnostic.
+  const beforeSyncPaint=await read(),pause=page.locator('.studio-statusbar').getByRole('button',{name:'Pause syncing',exact:true});await expect(pause).toBeVisible();
+  const syncPaint=await measureFooterControl(pause);await testInfo.attach('pause-syncing-footer',{body:JSON.stringify({layout,...syncPaint}),contentType:'application/json'});await testInfo.attach('pause-syncing-footer',{body:await page.screenshot({path:testInfo.outputPath('pause-syncing-footer.png')}),contentType:'image/png'});
+  const afterSyncPaint=await read();expect(afterSyncPaint.state).toEqual(beforeSyncPaint.state);expect(afterSyncPaint.events).toEqual(beforeSyncPaint.events);expect(afterSyncPaint.revision).toBe(beforeSyncPaint.revision);expect(submissions).toHaveLength(3);expect(errors).toEqual([]);expect(await canvas.evaluate((n,old)=>n===old&&n.isConnected,originalCanvas)).toBe(true);
+  expect(syncPaint.capped).toBe(false);expect(syncPaint.glyphCount).toBe(Array.from(syncPaint.text).filter(c=>c.trim()).length);expect(syncPaint.clipped,'Original Pause syncing label must remain inside the viewport').toEqual([]);expect(syncPaint.fullRectInsideViewport).toBe(true);expect(syncPaint.enabled).toBe(true);expect(syncPaint.nativeHit).toBe(true);
  }finally{await originalCanvas.dispose();}
 });
