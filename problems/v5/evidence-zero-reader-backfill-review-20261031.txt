@@ -1,0 +1,36 @@
+Finite reader/body hold-and-wait correction, 2026-10-31
+
+Source donor6ca3d583, isolated base787961fc; primary untouched by author.
+Root live H diagnosed two ordinary readers held, a third reader queued, and
+an actual native chr11 overview source constructor fitting free body quotas.
+This receipt does not turn that diagnostic alone into a successful browser run.
+
+Deterministic reproduction uses actual loadOwnedChromosomeOverview and actual
+paired local/aggregate governed ledger. One original stream reader is held;
+the overview owns the second reader before fetch. The original fetch producer
+queues a third reader before returning its genuine shape-bearing Response.
+The 1802-gene overview then requests its original zero-reader source reservation.
+Before correction it remains unsettled after12 event-loop turns; neither active
+reader is released to conceal the circular wait. Initial bounded pair RED0P2F,
+234.2641ms; the actual producer counterexample is unchanged in the final tests.
+
+Correction is category-local and conservative. A blocked positive-reader head
+keeps its currently available reservation in every dimension. Only zero-reader
+followers fitting beyond that protected quota may be admitted. Positive-reader
+followers never overtake; the first blocked zero-reader follower stops scanning.
+A zero-reader head retains original FIFO. Original foreground/structure/evidence
+limits, reserve values, ownership, payload pins and finish acknowledgments are
+unchanged. No ticket spends a dimension already needed by the blocked head.
+
+Four independent negatives cover transient bytes, retained bytes, rows and keys:
+a candidate exceeding protected headroom by1 remains waiting, and a smaller
+zero-reader follower cannot overtake it. Existing original whole-vector FIFO
+test is unchanged. Actual overview completes1802 genes, frees only its confirmed
+transport, admits queued third, and retains original stream/third reader debit
+until exact finish. All aggregate quota returns to zero on captured cleanup.
+
+Final bounded cohort: evidence-zero-reader-backfill, evidence-resource-ledger,
+evidence-resource-governor and owned-chromosome-overview:42PASS405.4099ms.
+These are functional source tests, not performance isolation or live-provider
+acceptance. Root owns subsequent genuine chr11 browser verification. Further
+queue-policy broadening requires a concrete remaining counterexample.
