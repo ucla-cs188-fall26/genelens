@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 
 async function fixture(page,layout,historyScenario=false){
  const {user}=await(await page.request.post('/api/auth/guest',{data:{}})).json();
@@ -16,7 +17,7 @@ async function fixture(page,layout,historyScenario=false){
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));const key=`biolens:layout:${user}`;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
  const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();
  const journal=()=>page.evaluate(key=>{const raw=localStorage.getItem(key);return raw===null?null:JSON.parse(raw);},key);
- async function reopen(){await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();const manager=page.getByRole('region',{name:'Project annotations',exact:true}),row=manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${annotationId}`,{exact:true})});await row.getByRole('button',{name:'Edit annotation text',exact:true}).click();await expect(page.getByRole('textbox',{name:'Edit anchored annotation text',exact:true})).toBeVisible();}
+ async function reopen(){await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await invokeWorkspaceCommand(page,'Manage annotations');const manager=page.getByRole('dialog',{name:'Project annotations',exact:true}).getByRole('region',{name:'Project annotations',exact:true}),row=manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${annotationId}`,{exact:true})});await row.getByRole('button',{name:'Edit annotation text',exact:true}).click();await expect(page.getByRole('textbox',{name:'Edit anchored annotation text',exact:true})).toBeVisible();}
  await page.goto('/');await reopen();
  return {work,annotationId,identity,key,errors,read,journal,reopen,historicalRevision,editor:page.getByRole('textbox',{name:'Edit anchored annotation text',exact:true})};
 }
@@ -78,7 +79,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: historical note equa
  const context=await fixture(page,layout,true),raw=await page.evaluate(key=>localStorage.getItem(key),context.key),submitted=[];
  await page.route(`**/api/workspaces/${context.work.id}/events`,async route=>{const request=route.request().postDataJSON();if(request.type==='updateAnnotation')submitted.push(request);await route.continue();});
  const note=page.locator('.anchored-note-editor');await expect(context.editor).toHaveValue('Historical B');await expect(note.getByRole('status')).toContainText('Annotation changed remotely');
- await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:'History & replay',exact:true}).click();
+ await invokeWorkspaceCommand(page,'History & replay');
  const slider=page.getByRole('slider',{name:'History revision',exact:true}).first();await slider.focus();
  // Move to the already-loaded custom construct before its note existed. This
  // unmounts the note editor through normal replay, without selecting revision0

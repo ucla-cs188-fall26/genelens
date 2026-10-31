@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 import {createAnchor} from '../shared/coordinate-model.js';
 
 async function fixture(page,layout,strand='+'){
@@ -17,7 +18,7 @@ async function fixture(page,layout,strand='+'){
   await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();
-  async function manager(){await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();return page.getByRole('region',{name:'Project annotations',exact:true});}
+  async function manager(){await invokeWorkspaceCommand(page,'Manage annotations');return page.getByRole('dialog',{name:'Project annotations',exact:true}).getByRole('region',{name:'Project annotations',exact:true});}
   const row=(manager,id)=>manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${id}`,{exact:true})});
   return {work:original,errors,read,manager,row};
 }
@@ -52,5 +53,5 @@ for(const layout of ['studio','immersive'])test(`${layout}: numeric locus sketch
   await details.getByRole('textbox',{name:'Locus sketch points',exact:true}).fill('-1, 0; 1, 0.4');const before=await read();await details.getByRole('button',{name:'Create locus sketch',exact:true}).click();
   await expect.poll(async()=>{const next=await read();return [next.state.annotations.filter(a=>a.kind==='locus-sketch').length,next.events.length-before.events.length];}).toEqual([1,1]);
   const next=await read(),sketch=next.state.annotations.find(a=>a.kind==='locus-sketch');expect(sketch.points).toEqual([[-1,0,.5],[1,.4,.5]]);expect(sketch.anchor.revision).toBe(work.state.sequenceRevision.id);expect([sketch.anchor.start,sketch.anchor.end]).toEqual([20,30]);expect(sketch.plane.quaternion).toHaveLength(4);expect(sketch.anchor.strand).toBe('+');expect(next.state.sequence).toBe(work.state.sequence);
-  await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:/^Undo my last change/}).click();await expect.poll(async()=>(await read()).state.annotations.filter(a=>a.kind==='locus-sketch').length).toBe(0);expect((await read()).state.annotations).toEqual(before.state.annotations);expect(errors).toEqual([]);
+  await invokeWorkspaceCommand(page,'Undo my last change');await expect.poll(async()=>(await read()).state.annotations.filter(a=>a.kind==='locus-sketch').length).toBe(0);expect((await read()).state.annotations).toEqual(before.state.annotations);expect(errors).toEqual([]);
 });

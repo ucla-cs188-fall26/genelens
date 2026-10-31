@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
+import {invokeWorkspaceCommand} from './helpers/workspace-command.js';
 async function json(response){expect(response.ok(),await response.text()).toBeTruthy();return response.json();}
 async function preferences(page,user,id,layout){await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id,layout});}
-async function manager(page){await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();return page.getByRole('region',{name:'Project annotations',exact:true});}
+async function manager(page){await invokeWorkspaceCommand(page,'Manage annotations');return page.getByRole('dialog',{name:'Project annotations',exact:true}).getByRole('region',{name:'Project annotations',exact:true});}
 async function readonlyAssertions(region,id){
  await expect(region.getByLabel(`Rename annotation ${id}`,{exact:true})).toBeDisabled();
  await expect(region.getByLabel(`Color annotation ${id}`,{exact:true})).toBeDisabled();
@@ -29,7 +30,7 @@ for(const layout of ['studio','immersive'])for(const mode of ['viewer','replay']
   await client.route('**/api/**/chromosomes',route=>route.fulfill({json:[{name:'chr1',size:248956422}]}));
   await client.goto('/');await expect(client.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   if(mode==='replay'){
-   await client.getByRole('button',{name:'Version history',exact:true}).click();
+   await invokeWorkspaceCommand(client,'History & replay');
    const slider=client.getByLabel('History revision',{exact:true}).first();await slider.focus();
    for(let current=Number(await slider.inputValue());current>revision;current--)await slider.press('ArrowLeft');
    await expect(client.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
