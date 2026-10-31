@@ -1,0 +1,32 @@
+Current V5 P/Automatic prerequisite integration — 2026-10-30
+Root composed on26b35cd3, not an old Main/App replacement. Automatic branches
+d14c056b/4e53f998/5132da16/f93f76fd/cdea29af followed by reference aggregate
+e7f63013/f46d40ff. Selective primary commits60f7cacc..c5f0a7d6 contain same
+src/shared/tests bytes; diagnostic-only commits add no application behavior.
+
+Root combined27-file cohort172PASS3717.6119ms,0fail/skip/cancel/todo.
+Six pure P/source casesets; thirteen original reference/viewport/queue/runtime/
+auth/Canvas guards; eight Automatic delivery/cache/workspace-base/selected/layer/
+publisher/output casesets. Separate Auto original-hook85PASS3102.9702ms and
+legacy/transcript/DOM35PASS1812.2409ms remain qualified earlier evidence.
+Evidence audits/v5-current-p-auto-composition-20261030-a.log.
+
+StageA imports nine inactive runtime paths plus exact queue.discard addition.
+Preserves close and original default APIs; failed earlier integration typo is
+retained in donor receipt. Genuine private consumer purpose determines visible
+metadata priority, caller hints cannot promote halo/proactive child work.
+Owned typed header/new arrays are frozen AFTER their grant; borrowed immutable
+coverage and old legacy helper mutability are unchanged. Actual mutation RED
+and45-source-check GREEN are recorded separately. No deep-freeze/source promotion.
+Appf07ae3d01701d89a1ea7b2018d7691708fe4d86b and Scene
+fba414f84dd0e1bfc5f887afd10a12f584fed63d remain unchanged. No Frame/Canvas-hook
+or Main typed-consumer activation was imported. Classic UI and recent pure-DNA,
+Restore, genome zoom, motif, draft, proposal and unavailable-base fixes retained.
+
+Controlled source prerequisites are progress toward actual LOAD contracts, not
+all85-prop or arbitrary VM-heap certification. Complete native/P/settings/profile/
+model/transcript/variant input union, generated scanner/cache allocations, actual
+Main/frame/child cleanup, reconnect/changed-body liveness and original cache/
+priority/subscriber/source-fault journeys remain open before consumer activation.
+Build/native/full verification for this exact integration is recorded separately.
+Earlier full191 remains FAILED; no broad PASS or performance claim is inferred.
