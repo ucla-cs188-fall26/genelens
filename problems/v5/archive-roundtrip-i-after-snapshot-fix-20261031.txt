@@ -1,0 +1,29 @@
+Archive I after field snapshot fix27837a28 / buildX39.07s
+
+Actual original both-layout run, nativeGPU, one worker, unchanged180s case and
+20s assertions. Terminal exit1,0PASS2FAIL282732.548ms,0skipped/flaky.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-production-large-archive-roundtrip-20261031-i
+
+Both layouts now survive reload1; pageErrors[] throughout captured workflow.
+Studio: export command resolved53770ms, download63941/read64422ms.
+Immersive: resolved50151ms, download60632/read60973ms.
+Each physically downloaded archive is10070870bytes. Original first-file checks
+and structure observation validation passed before reimport-start. Thus the
+field snapshot correction removes the earlier reproduced React185 crash in
+this original workload; this is not full archive roundtrip acceptance.
+
+The exact downloaded bytes are submitted for reimport. Reimport POST201 body
+shape:15671466bytes, C163100,K834556,H16,M3001. Actual native-dfs reservation
+3723599rows (following control3723759), retained3627199, fits child4374304
+standalone. Legacy diagnostic cost7205815 is not actual constructor pricing.
+Current aggregate used3629649rows versus capacity4448032 at+5/10/15seconds
+and failure, retained180030000bytes/readers1/transient9216. Child usage0;
+aggregate waiting0 does not disclose child-local queue. Current old native
+retained3616401rows plus incoming cannot coexist within original capacity.
+Both layouts fail original import-dialog-hidden assertion20s. No second export
+or second-file source/dosage equality is claimed.
+
+Reviewers are tracing a durable201 identity -> actual old UI cleanup -> fresh
+native read handoff. No cap increase, source omission, early refund of aliases,
+duplicate import POST, assertion removal, or extended deadline is authorized by
+this evidence. Old document durable identity must support failure recovery.
