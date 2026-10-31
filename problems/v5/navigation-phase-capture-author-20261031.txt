@@ -1,0 +1,21 @@
+Original navigation phase capture author, 2026-10-31
+
+Opt-in BIOLENS_PHASE_TRACE=1 reuses EXISTING input-phase-capture helper and
+existing product phase hooks; no product observer/framework or helper changes.
+Installed beforegoto; startWorkload immediately precedes original cold boundary
+gesture. Allowed operation-1 labels that broad gesture; operation-2..13 label
+original12warm key operations, cleared before status-dialog snapshots. Original
+navigationInputObservation IDs remain0..11; no key/body/sequence content recorded.
+
+Existing helper first1000-per-type/drop/error/privacy contracts retained. Its
+stop+attachment runs in finally even original cold100ms assertion fails, marking
+incomplete when original workload aborts. Reject simultaneous warmCPU/coldCPU/
+timeline/combined-phase-timeline flags; standard default path unchanged.
+Original workload/gestures/budget assertions preserved. Absolute render/commit
+spans can be compared to actual trusted keyboard records, but operationId does
+NOT turn phase render.start into private navigation intent.started. Exact cold
+network-end to exact-bases CPU alignment remains unknown, no fabricated anchor.
+
+Source baseea7efa0a, currentnavigation author includes original coldCPU donor.
+node --check PASS; no test/browser/build execution. Diagnostic author only, not
+acceptance, physical Mac/VoiceOver or product performance claim.
