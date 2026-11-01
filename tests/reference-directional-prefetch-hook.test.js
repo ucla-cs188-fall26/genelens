@@ -62,11 +62,9 @@ test('actual hook reversal retires forward prediction and zoom-only intent never
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
  await f.render({view:{center:50000,span:100000}});await f.flush();assert.equal(f.requests().length,2);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.timers.size,0,'reverse target at left contig edge has no adjacent left interval');
  const zoomView={center:50000,span:72};await f.render({view:zoomView});await f.flush();assert.equal(f.timers.size,0);
- // The original producer publishes its bounded stable source tile, not a
- // view-span slice. This tiny viewport reuses already verified resident DNA.
- const tileSize=Math.min(100000,2**Math.ceil(Math.log2(Math.max(512,zoomView.span*2)))),step=tileSize/2;
- const start=Math.max(0,Math.floor((zoomView.center-zoomView.span/2)/step)*step),end=start+tileSize;
- assert.deepEqual([f.latest.start,f.latest.end],[start,end]);assert.equal(f.latest.sequence.length,end-start);
+ // The still-held admitted source window covers the closer viewport; do not
+ // replace its publication merely to shrink grid padding.
+ assert.deepEqual([f.latest.start,f.latest.end],[0,100000]);assert.equal(f.latest.sequence.length,100000);
  assert.ok(f.latest.start<=Math.floor(zoomView.center-zoomView.span/2)&&f.latest.end>=Math.ceil(zoomView.center+zoomView.span/2));
  assert.equal(f.requests().length,2);assert.deepEqual(f.errors,[]);
 }));
@@ -123,3 +121,14 @@ test('never-armed directional ready coverage waits through another foreground re
  await f.flush();assert.equal(f.governor.foregroundDemand.getSnapshot().blocked,false);assert.equal(f.timers.size,1,'never-armed current ready prediction may now settle');await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[2].url.searchParams.get('purpose'),'prefetch');assert.equal(f.latest.start,100000);assert.deepEqual(f.errors,[]);
 }));
 
+test('actual cached visible zoom keeps its resident source window instead of fetching padded outside DNA',()=>fixture(async f=>{
+ await firstReady(f);const resident=f.latest;
+ await f.render({view:{center:68112,span:63776}});if(f.timers.size){await f.fire();await f.flush();}
+ assert.equal(f.requests().length,1,'a viewport wholly inside admitted DNA must not fetch padded missing bases');
+ assert.equal(f.latest,resident,'same resident source publication survives scalar zoom');
+ assert.deepEqual([f.latest.start,f.latest.end],[0,100000]);assert.equal(f.timers.size,0,'anchored zoom is not a new directional speculation');assert.deepEqual(f.errors,[]);
+}));
+test('resident-window hint cannot cross chromosome when optional intent is absent',()=>fixture(async f=>{
+ await firstReady(f);await f.render({state:{...f.props.state,chrom:'chr2'},chromosomes:[...f.props.chromosomes,{name:'chr2',size:1000000}],view:{center:50000,span:72}});await f.fire();await f.flush();
+ assert.equal(f.requests().length,2);const query=f.requests()[1].url;assert.equal(query.searchParams.get('chrom'),'chr2');assert.deepEqual([Number(query.searchParams.get('start')),Number(query.searchParams.get('end'))],[49920,50432]);assert.equal(f.latest.chrom,'chr2');assert.deepEqual(f.errors,[]);
+}));

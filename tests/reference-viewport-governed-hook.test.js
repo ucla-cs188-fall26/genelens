@@ -53,9 +53,9 @@ test('actual refused resource request stays unloaded with no provider-failure to
 },{capacity:{...policy.capacity,transientBytes:32*Mi},foregroundReserve:{...policy.foregroundReserve,transientBytes:0}}));
 
 test('equivalent resource wrapper and contained closer views preserve actual verified store lifetime',()=>fixture(async f=>{
- await f.fire();await f.flush();const count=f.requests().length,coverage=f.latest.referenceCoverage;
+ await f.fire();await f.flush();const count=f.requests().length,resident=f.latest,coverage=f.latest.referenceCoverage;
  const reorder=value=>Object.fromEntries(Object.entries(value).reverse());
- await f.render({resources:{...f.props.resources,nativeReservation:reorder(f.props.resources.nativeReservation),storeReservation:reorder(f.props.resources.storeReservation),priorityByPurpose:reorder(f.props.resources.priorityByPurpose),serverClassByPurpose:reorder(f.props.resources.serverClassByPurpose)},view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,count);assert.equal(f.latest.sequence,'N'.repeat(512));assert.ok(readReferenceSequenceCoverage(coverage,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
+ await f.render({resources:{...f.props.resources,nativeReservation:reorder(f.props.resources.nativeReservation),storeReservation:reorder(f.props.resources.storeReservation),priorityByPurpose:reorder(f.props.resources.priorityByPurpose),serverClassByPurpose:reorder(f.props.resources.serverClassByPurpose)},view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,count);assert.equal(f.latest,resident);assert.equal(f.latest.sequence.length,100000);assert.ok(readReferenceSequenceCoverage(coverage,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
 }));
 
 test('actual governed actor/session retirement preserves old decoder debit and never publishes across null-pending gap',()=>fixture(async f=>{

@@ -22,7 +22,7 @@ export function useReferenceViewport(options){
   ]);
   const storeOwner=useRef(null),committedScope=useRef(null);
   const [presentationEpoch,setPresentationEpoch]=useState(0),[storeEpoch,setStoreEpoch]=useState(0);
-  const producerContext=useRef(null),publishedProducer=useRef(null);
+  const producerContext=useRef(null),publishedProducer=useRef(null),residentPlan=useRef(null);
   const dependencyScope=options.dependencyScope;
   const committedDependencyScope=useRef(null);
   const dependencyEnabled=!!(governed&&resources?.structureReserve&&typeof dependencyScope?.workspaceId==='string'&&dependencyScope.workspaceId===work?.id);
@@ -83,17 +83,20 @@ export function useReferenceViewport(options){
     const owner={scope,store,optional:new EvidenceCache({maxEntries:6,maxBytes:8*1024*1024})};storeOwner.current=owner;setPublishedOwner(owner);
     return()=>{if(storeOwner.current===owner)storeOwner.current=null;store.dispose();};
   },[scope,storeEpoch]);
+  const sourceKey=JSON.stringify(referenceSource??{provider:'UCSC',assembly:state.genome,hubUrl:null,version:null});
   const tilePlan = useMemo(() => {
     if (!Number.isFinite(view.center)||!Number.isFinite(view.span)||view.span<=0||view.span>100000||sceneLevel!=="sequence")return null;
-    // Preserve the original bounded spatial tile: tiny view changes inside a
-    // resident tile must not retire its genuine publication and Canvas control.
+    // Reuse only the current acquisition's ready, physically held source window.
+    // Grid padding is not additional visible DNA demand inside that window.
+    const resident=residentPlan.current,chrSize=chromosomes.find(c=>c.name===state.chrom)?.size??5e9;
+    const visibleStart=Math.max(0,Math.floor(view.center-view.span/2)),visibleEnd=Math.min(chrSize,Math.ceil(view.center+view.span/2));
+    if(resident&&resident.scope===scope&&resident.owner===storeOwner.current&&!resident.owner.store.stats().disposed&&resident.workId===work?.id&&resident.historyIndex===historyIndex&&resident.sourceKey===sourceKey&&resident.genome===state.genome&&resident.chrom===state.chrom&&resident.intent===intent&&!resident.signal.aborted&&resident.plan.start<=visibleStart&&resident.plan.end>=visibleEnd&&resident.plan.end<=chrSize)return resident.plan;
     const size=Math.min(100000,2**Math.ceil(Math.log2(Math.max(512,view.span*2)))),step=view.span>size/2?1:size/2;
     const chr=chromosomes.find(c=>c.name===state.chrom);
     const start=Math.max(0,Math.floor((view.center-view.span/2)/step)*step),end=Math.min(chr?.size??5e9,Math.max(start+size,Math.ceil(view.center+view.span/2)));
     if(end<=start)return null;
     return {start,end,key:`${state.genome}:${state.chrom}:${start}:${end}`};
-  }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
-  const sourceKey=JSON.stringify(referenceSource??{provider:'UCSC',assembly:state.genome,hubUrl:null,version:null});
+  }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes,scope,work?.id,historyIndex,sourceKey,intent]);
   const producerIdentity=useMemo(()=>Object.freeze({}),[scope,work?.id,historyIndex,sourceKey,tilePlan?.key,intent]);
   useInsertionEffect(()=>{
     producerContext.current={identity:producerIdentity,isCurrent,intent};
@@ -104,7 +107,7 @@ export function useReferenceViewport(options){
   const readAccess=useReferenceAccess({...accessOptions,scientificOwner:options.readOwner,enabled:options.accessMode==='paired'&&typeof options.readOwner?.isCurrent==='function'});
   const viewportInsideLoaded = !state.browsingReference&&!!state.sequence&&!!tilePlan&&Math.max(0,Math.floor(view.center-view.span/2))>=state.start&&Math.ceil(view.center+view.span/2)<=state.start+state.sequence.length;
   const visibleReady=useReferencePrefetch({governed,resources,config:options.prefetch,scope,storeOwner,sourceKey,chrom:state.chrom,tilePlan,chromosomes,eligible:!!work&&historyIndex===null&&state.genome!=='custom'&&!viewportInsideLoaded,intent,isCurrent});
-  useEffect(() => startReferenceViewportAcquisition({api,setTimeout,clearTimeout,storeOwner,committedScope,scope,governed,resources,work,historyIndex,state,tilePlan,viewportInsideLoaded,timing,sourceKey,intent,isCurrent,ownedStream,publishedProducer,evidenceContextOwner,visibleReady,setStream,setLoadingTiles,publishStreamReceipt,prepareStreamPresentation,fail,producerIdentity,producerContext,setPresentationEpoch,setStoreEpoch}), [
+  useEffect(() => startReferenceViewportAcquisition({api,setTimeout,clearTimeout,storeOwner,committedScope,scope,governed,resources,work,historyIndex,state,tilePlan,viewportInsideLoaded,timing,sourceKey,intent,isCurrent,ownedStream,publishedProducer,evidenceContextOwner,visibleReady,setStream,setLoadingTiles,publishStreamReceipt,prepareStreamPresentation,fail,producerIdentity,producerContext,setPresentationEpoch,setStoreEpoch,residentPlan}), [
     tilePlan?.key,
     viewportInsideLoaded,
     state.genome,
