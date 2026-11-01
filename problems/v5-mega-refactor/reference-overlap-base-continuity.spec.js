@@ -32,6 +32,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: real reference exten
   // Genuine public VIEW acknowledgment establishes the precise32bp precondition.
   await expectWorkspaceSaved(page,layout);
   const current=await f.read(),ack=await page.request.post(`/api/workspaces/${f.work.id}/events`,{data:{id:crypto.randomUUID(),revision:current.revision,type:'view',payload:{...current.state.view,center:150000,span:32,sceneLevel:'sequence',geneView:false,camera:null,reducedMotion:true}}});expect(ack.ok(),await ack.text()).toBe(true);
+  await expect.poll(async()=>(await f.read()).state.view.span).toBe(32);await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);await expectWorkspaceSaved(page,layout);
+  const baseline=await f.read(),readyRows=providerRows.filter(row=>row.delivered&&row.chrom==='chr2'&&row.purpose==='visible-sequence');expect(readyRows.length).toBeGreaterThan(0);
+  readyBounds={start:Math.min(...readyRows.map(row=>row.start)),end:Math.max(...readyRows.map(row=>row.end))};const requests=providerRows.length,visible=readyRows.length;
+  const installed=await startColors(canvas,readyBounds);expect(installed.sceneFound).toBe(true);expect(installed.first.count).toBeGreaterThan(0);expect(installed.first.ready).toBe(installed.first.count);expect(installed.first.colorsCorrect).toBe(true);expect(installed.first.overlapCount).toBeGreaterThan(0);
+  const box=await canvas.boundingBox();expect(box).toBeTruthy();const point={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(point.x,point.y);expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,point)).toBe(true);
+  holdOutside=true;await page.mouse.wheel(0,Math.log(64/32)/.0018);
   await expect.poll(()=>held).toBeGreaterThan(0);await expect.poll(async()=>(await f.read()).state.view.span).toBeCloseTo(64,4);
   await page.waitForFunction(()=>globalThis.__tinyZoomColors!==null);await page.evaluate(()=>new Promise(resolve=>{let n=0;const tick=()=>++n>=90?resolve():requestAnimationFrame(tick);requestAnimationFrame(tick);}));
   observation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());await testInfo.attach('held-reference-overlap-observation',{body:JSON.stringify({layout,observation,readyBounds,providerRows,held}),contentType:'application/json'});
