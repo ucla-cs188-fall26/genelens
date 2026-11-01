@@ -1,0 +1,38 @@
+Final current-product structural reconciliation and original motif preservation
+
+Product Git content src/shared/server is identical to frozen3435955b; current
+HEAD evidence/harness changes do not imply a different runtime build. Protected
+original user changes under problems/v4 were never staged or overwritten.
+
+Original bounded MENU13 linker regenerated successfully on current source:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-final-control-linkage-20261101-a.json
+19,217,262bytes SHA256a835d51fe0abe3be719a79294159b03f17fe23b1d25a96183cab3bf0d29dee9b.
+793sourcefiles/5,007,921bytes/1071boundaries,26families/206commands/1176templates;
+all1176actual App component paths and all206original App bindings retained.
+21dedicated field groups/53field templates validate,475literal evidence links/
+3823selector references. sourceOnly:true,acceptance:false,completeRuntimeParity:false.
+This is structural reconciliation, not1176browser passes. Original failed short
+menu P remains recorded; additive Q6 and later mega386f responsive6 passed
+evidence are linked accurately without promoting child controls as executed.
+
+Fresh actual343 motif/browser cohort:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-motif-settings-20261101-a/report.json
+12PASS63736.397ms, both layouts. Original tests cover invalid imported metadata,
+compatible numeric import, quarantined bad saved versions and exact legacy
+recovery bytes, fixed-background drafts, collection-default vs explicit-zero
+threshold semantics, and actual default human motif markers with panel closed
+through DNA/Genome/chromosome/return navigation. Original real Worker output,
+independent glyph/material/spatial checks, no-job/canonical/Canvas assertions
+remain. Only two old v4 actor/workspace layout seeds were updated to actual v2
+preferences; no numerical/source/Worker/assertion replacement. Root inspected
+actual human DNA and Genome screenshots; source review confirms1800bp adaptive
+LOD, not a demonstrated precision-label defect. No new UI change was made.
+
+The full83-clause/26-family/18-mode audit remains separately qualified in
+completion-audit-3435955b-20261101.txt. No further concrete local product defect
+was demonstrated in these reviews. Physical Mac/Safari/Chrome/VoiceOver gestures
+and the original moderated-user outcomes remain unexecuted requirements.
+The existing real-mac-and-moderated-acceptance-pack is prepared and explicitly
+UNKNOWN, not completed. No remote Mac/device service tool was available in this
+session; the user has been asked for actual Mac/tester availability. The goal
+remains active; these finite positives do not certify allv5 requirements complete.

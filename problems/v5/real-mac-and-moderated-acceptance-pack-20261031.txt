@@ -90,3 +90,17 @@ Root source update: e7e7631b implements that hint correction. Direct helper read
 produce Command K for MacIntel and Ctrl K for Win32; original two menu-mounted
 files16PASS780.5299ms and production build40.96s PASS. Actual Mac label visibility,
 activation and VoiceOver session results remain UNKNOWN until this pack is executed.
+
+2026-11-01 tested handoff update (not a Mac or participant result)
+The coherent product checkpoint3435955b includes the source notification-order
+repairef56fdb1. Current v5 product files src/shared/server match that checkpoint;
+subsequent changes are evidence/harness documentation. Matching Windows normal
+production build: unfiltered8847Node tests pass,24native browser preservation
+cases pass, original HTTP2pass, and original motif settings/import/closed-panel
+12pass. Matched headed Windows traces at the original reference boundaries show
+all24 measured warm input/presentation endpoints below50ms; this does not replace
+physical Mac/Safari/VoiceOver or moderated user evidence. See current receipts
+under problems/v5-mega-refactor and the original83-clause completion audit.
+Use the actual tested commit/build identity in each session record above; do
+not copy these Windows observations into any UNKNOWN Mac/participant field.
+All physical Mac and moderated outcomes in this pack remain NOT EXECUTED.
