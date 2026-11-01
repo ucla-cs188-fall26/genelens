@@ -1,0 +1,21 @@
+V5 mega refactor - finite next native UI journeys
+2026-11-01; source review only, execution root-coordinated.
+
+First finish current transcript continuity and inspection: actual Canvas-targeted wheel must change span; independent90RAF source/geometry/name counts must stay current; ready name click must open original card. Caption actualReactDOM RED/GREEN is not fullApp acceptance.
+
+1. Automatic motif source/lane with panel CLOSED.
+Existing e2e/v5-human-default-motif-closed-panel.spec.js and v5-human-default-motif-navigation.spec.js use original human demo/native workspace and real local Worker. Verify default collection unchanged, panel never implicitly opens, current source/coordinates/count, actual gold broad markers and returned DNA lane/caption. Preserve no computation POST/canonical DNA/sameCanvas. Prediction status and staged visual readiness are separate. No genome-wide scan claim.
+
+2. Pause/layer disable -> Resume, then cached revisit.
+Existing e2e/v5-automatic-motif-resume.spec.js uses real guest/events and real Worker with explicitly SIMULATED EcoRI DNA. Verify actual pause+layer controls, no stale prior-source hits, resumed exact local hit/lane, local setup/settings retained, no analysis POST. Use human navigation return path for actual cached revisit/current source check; do not infer request reuse only from final screenshot. Run both classic layouts, not an expanded hardware matrix.
+
+3. Arrival while interaction is held.
+Existing e2e/v5-menu14-selection-data-arrival.spec.js uses actual pointer/capture and real native workspace with controlled progressive provider codec. Release actual provider during held drag, preserve preview before mouseup and one exact final range; source owner must stay current. Add visual continuity only where actual source markers can be observed; pending data cannot establish absent annotation. Existing held-browse wheel cases cover camera availability, not this scientific-source arrival.
+
+4. Native inner scrolling and source selection.
+Existing e2e/v5-menu14-inspector-dropdown.spec.js covers actual129-part Inspector dropdown at short480px viewport, native scrolling/keyboard Escape/current source/Canvas/camera. This is a useful next refactor regression journey because source ownership and private UI/focus now cross extracted boundaries. Keep exact card header/Close and data-current assertions. Separately existing v5-owned-jaspar-main.spec.js + automatic-panel-readability helper tests real collection/status/text/control access; do not substitute enabled-only checks or claim every panel.
+
+5. Tool close memory across actual reference levels.
+Existing e2e/v5-closed-panel-browse.spec.js exercises explicit Design open/Close then Genome->chr wheel while sameCanvas/science retained. Pair with motif CLOSED-panel journey. Selected form/draft must remain retained even though surface stays closed; generation changes may revoke actions, not silently reopen UI.
+
+Fidelity: these are existing finite original journeys, not new acceptance requirements. Preflight current labels/owned layout fixtures/native serializers; preserve failed runs and all scientific oracles. e2e/v5-evidence-scale-settings-arrival.spec.js uses controlled legacy DTO routing, so it is not the first choice to certify newly refactored native progressive source admission. No browser/build launched by this review. Performance50ms, physical device/accessibility/human and full feature completion remain independent.
