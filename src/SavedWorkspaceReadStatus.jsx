@@ -6,8 +6,10 @@ function panel(status,onRetry,placement='external'){
  if(!status)return null;
  const reading=status.status==='reading';
  return <section className="saved-workspace-read-status" data-genome-input-owner="saved-workspace-status" data-saved-status-placement={placement} aria-label="Saved workspace read status">
-  <p role={reading?'status':'alert'}>{reading?'Reading saved workspace\u2026':`Saved workspace refresh unavailable. Current document and local changes retained. ${status.message}`}</p>
-  <button disabled={reading} onClick={onRetry}>Retry saved workspace</button>
+  {reading?<p role="status">{'Reading saved workspace\u2026'}</p>:<>
+   <div className="saved-workspace-read-summary"><p role="alert">Saved workspace refresh unavailable.</p><button disabled={false} onClick={onRetry}>Retry saved workspace</button></div>
+   <details><summary>Read status details</summary><p>Saved workspace refresh unavailable. Current document and local changes retained. {status.message}</p></details>
+  </>}
  </section>;
 }
 function ViewportStatus({status,onRetry,sceneElement}){
