@@ -48,7 +48,7 @@ test('unavailable mapping/outside window never invents a target; large insertion
 });
 test('actual scene assembly adds one optional leaf inside the existing canonical strand group, no App wiring',async()=>{
  const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');assert.equal((scene.match(/<SceneEditPreview /g)||[]).length,1);assert.match(scene,/intendedEdit=\{props.intendedEdit\}/);
- const leaf=await readFile(new URL('../src/SceneEditPreview.jsx',import.meta.url),'utf8');assert.match(leaf,/projectIntendedEdit/);assert.doesNotMatch(leaf,/onClick|onPointer|useFrame|invalidate\(|setRange|updateView/);assert.match(leaf,/pointerEvents:'none'/);assert.match(leaf,/raycast=\{noRaycast\}/);
+ const leaf=await readFile(new URL('../src/SceneEditPreview.jsx',import.meta.url),'utf8');assert.match(leaf,/projectIntendedEdit/);assert.doesNotMatch(leaf,/onClick|onPointer|useFrame|invalidate\(|setRange|updateView/);assert.doesNotMatch(leaf,/<Html/);assert.match(leaf,/<SceneViewInformation title="Intended edit"/);assert.match(leaf,/raycast=\{noRaycast\}/);
 });
 
 for(const strand of ['+','-'])test(`${strand}: prior queued insertion does not paint latest intended offsets over different acknowledged bases`,()=>{
