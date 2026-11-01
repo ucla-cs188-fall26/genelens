@@ -1,0 +1,108 @@
+V5 MEGA REFACTOR: CURRENT PARALLEL WORK AND OPEN REQUIREMENTS
+Revision 2026-11-01; additive review, not an acceptance certificate.
+
+Authority / fixed scope
+Original v5 baseline 6e9a127b, not the stopped MAIN rebuild. The authoritative
+specs remain specs/v5/biolens-experience-spec-v5.txt and
+specs/v5/biolens-menu-audit-v5.txt, including their inherited scientific,
+privacy, permission, recovery and explicit-execution requirements. Preserve
+all 83 clauses, 26 menu/surface families and 18 Design modes. Existing complete
+registries, dedicated forms, annotation manager, palette, models, automatic
+layers and large-file support are existing product behavior, not missing
+features to rebuild. This review does not replace their original inventories.
+
+Current demonstrated changes / limits
+- Physical contact cleanup and wheel transaction boundaries extracted. Actual
+  retired capture NotFoundError RED fixed; focused original input tests pass.
+- Atlas inward wheel consults strict current-descriptor predicate before marking
+  an event consumed. Refusal falls through to ordinary local camera zoom.
+  Mounted stale-descriptor RED is genuine. Native history is compatibility only:
+  original and modified builds both support local replay inspection zoom; no
+  canonical VIEW or chromosome navigation should be written during replay.
+- Coalesced wheel adapters now commit through the existing DOM/Canvas boundary
+  without an extra App RAF. Genuine production bridge/command mounted RED fixed;
+  generic deliberately delayed-consumer diagnostic is not claimed fixed.
+- f07a912d covers the fractional 100kb right-edge base via existing bounded store
+  splitting, retaining spatial tile reuse and provider requests <=100000.
+  Focused viewport/saved-read cohort: 12 PASS, 474.5687ms. New browser verification
+  of this edge is not yet recorded.
+- Current wheel native 3 PASS /17.0s preserves reversals, rapid burst and replay
+  local inspection. These normal cases do not reproduce every intermittent user
+  wheel stall. Old-build feature-native six PASS /41.3s is preservation evidence,
+  not proof of newer source-parts/caption code. Root owns the next built comparison.
+- Ordinary source spans and full source-part continuity are separate. Retaining
+  a span line alone does not prove exon/CDS/UTR meshes survive pending viewport
+  preparation. Source-parts and caption followups await matching build/native.
+
+Immutable baseline: exact failure disposition
+D:/BioLens-Verification-Archive/audits/v5-mega-baseline-node-20261101-a.txt
+8690 total; 8666 PASS /24 FAIL. Keep the failed baseline immutable.
+1) Ten viewer App cases: extracted harness omitted viewerWheelSessionOwner.
+   Root restored actual declaration. Old busy-disabled assertion conflicts with
+   original code and nonblocking-camera requirement; stronger camera-moves while
+   busy, graphics-loss remains disabled, is the appropriate behavior assertion.
+2) Three file-process failures: BroadAutomaticMotifs.jsx imported untransformed
+   by Node in broad-highlight-record-card, custom-gene-renderers-mounted and
+   working-macro-layer-timing-mounted. ERR_UNKNOWN_FILE_EXTENSION is test loader
+   plumbing, not an executed scientific/render assertion. Repair actual module
+   compilation boundaries before counting these feature checks as reached.
+3) Two source-pin failures: canvas lifecycle and JASPAR Main attribute guard.
+   Review exact original/current JSX and lifecycle diff before selective repin;
+   never remove the source guards or infer equality from a successful build.
+4) Two dependency-path failures: Fiber dist feasibility and Drei Html placement
+   inspect missing nested-worktree node_modules paths. Resolve installed package
+   location faithfully; preserve original upstream-behavior assertions.
+5) Guest handshake author contract and screenshot calling-shape policy failed.
+   Correct exact authored fixture/output contract, not application guest policy.
+6) Directional prefetch expected72, actual512: original stable spatial tile
+   fixture mismatch. Preserve reversal cancellation and zoom-no-speculation
+   assertions after deriving expected request bounds from actual planner.
+7) Fractional viewport actual100000 vs100001: genuine LOAD12/15 coverage defect,
+   fixed f07a912d. Two other viewport cases expected four characters despite
+   returning requested512 tile: fixed expectations retain version rejection,
+   actor/session retirement, stale-response refusal and current lookup checks.
+8) Saved-read mounted case assumed Retry was children[1]. Semantic control/alert
+   traversal now reaches original GET-only retry, connected field identity and
+   replay retirement assertions (f07a912d), rather than changing product policy.
+No full modified-tree green suite is asserted by this classification.
+
+Still-open acceptance / finite next evidence
+A USER BUGS: rendered same-source gene/exon/CDS/UTR continuity while real viewport
+  work is held; cached revisit and source/actor retirement negatives; caption
+  visible in ordinary mode. Verify matching new assets and inspect screenshots.
+  Test wheel while held-loading, both directions and real native control scroll.
+  Existing normal reversal/burst passes are not a blanket intermittent-stall cure.
+B INTEGRATION: finish current App/session/context and source-parts extractions;
+  original focused tests, source-pin review, full modified Node suite, production
+  build, current finite original feature journeys and source inventory linkage.
+  Old evidence remains historical after changed lifecycle/render code.
+C FEATURE PRESERVATION: original 26-family/18-mode forms, raw inputs/results,
+  annotation/freeform edits, source-independent tools/export, ownership/roles,
+  history/Restore, jobs completing after panel close, durable import/manual choice,
+  unsafe drafts and GET-only retry remain mandatory. Reuse exact original
+  fixtures; only changed boundaries need targeted new combinations. Do not invent
+  all-state Cartesian runtime tests or classify parent-open as full field proof.
+D PERFORMANCE: original input-to-visible-feedback p95<=50ms, warm exact bases
+  <=150ms, bytes-to-exact publication<=100ms, app frame/task budget50ms and
+  picking<=150ms remain unwaived. Current refactor has no matching quantitative
+  acceptance receipt. Prior instrumented presentation chains, censored EventTiming
+  and historical passes must retain their qualifications; runner PASS, total test
+  duration and missing observations are not latency proof. Original resource,
+  concurrency, abort/sharing and bounded-load limits remain unchanged.
+E EXTERNAL: real Mac Safari+Chrome, physical trackpad, VoiceOver/keyboard and
+  moderated novice/experienced task success>=90% still require actual equipment
+  and participants. Windows Chromium/source tests cannot certify these gates.
+
+Next independent work splits (root serializes heavy jobs)
+1 Root integration: App/session/context contracts and current build/native/full
+  comparison; retain dirty protected files and original Canvas identity.
+2 Evidence peer: admitted current source-parts lifetime versus viewport clips;
+  actual retained backing and accounted release, no stale geometry resurrection.
+3 Input reviewer: finish baseline loader/path/source-fixture corrections, then
+  targeted real loading-transition wheel proof. Keep physical session ownership
+  separate from semantic source intent and highlight submission reconciliation.
+4 UI peer: caption/control/hit/focus audit on actual captured new frames; native
+  inner scroll and replay toolbar wording, not a broad redesign.
+These are ownership cuts, not new requirement IDs. A change needs concrete RED
+and original negatives; an unmeasured hypothesis is not permission to weaken
+source/currentness, capacities, timeouts, replay or uncertain POST behavior.
