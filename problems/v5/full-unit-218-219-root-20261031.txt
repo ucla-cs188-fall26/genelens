@@ -1,0 +1,27 @@
+Full218/219 current source verification, 2026-10-31
+
+Runtime e5439666 conditional workspace choice / f47cbdc6 duplicate labels;
+buildAB41.36s. Full218 froze that source, before fixture-only f3fbc188 repair.
+Full219 froze f3fbc188; later e2e author15374b2c changes no runtime/unit source.
+
+Full218 terminalexit1:8639PASS7FAIL121850.5228ms,0skip/cancel/todo.
+All7 failures were existing extracted App.changeWorkspace harnesses missing the
+new captured authIdentity reference: restore-preview-saved-read-ownership2,
+transition-intent-handlers4, workspace-rename-modal-lifetime-mounted1.
+The callback stopped before read/modal actions, causing downstream assertions.
+Fixture repair binds genuine declared verified actor refs and passes SAME ref
+to actual saved-reader where applicable. No production/assertion changes or
+no-op handoff bypass. Original3files20PASS776.1657ms separately verified.
+
+Full219 terminalexit0:8646PASS0FAIL129952.8905ms,0skip/cancel/todo.
+Original node --test tests/*.test.js, explicit original .venv Python launcher,
+environmentRestoredtrue. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-full-unit-219-20261031
+This is a genuine complete suite result, not full218 plus a synthetic delta.
+
+Original small network browser2PASS16543.117ms preserves sameCanvas through
+HTTP503/network failure and explicit retry, including target-specific paused
+sync/no Resume/no POST/source predicates. Large manual browserA0PASS2FAIL
+112000.75ms reached new target/document but failed newly authored exact2GET
+count with3GETs; actual socket-sync cause and read terminal are being observed
+in B. No large-manual PASS or whole-v5 completion is inferred here.
