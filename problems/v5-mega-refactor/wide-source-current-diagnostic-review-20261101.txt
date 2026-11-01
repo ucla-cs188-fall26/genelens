@@ -1,0 +1,20 @@
+Additive constructor-only diagnostic against original42
+
+Apply wide-source-current-diagnostic.patch to the same isolated42 tree already
+containing the two-file wide lifecycle diagnostic. Same opt-in collector and
+256-event/drop accounting; no primary business source edits. node syntax and
+git apply --check against that isolated tree pass. Independent peer review
+confirms original authority evaluation order/call count is preserved.
+
+Actual lifecycle A disproves scope/shape reset: one stable reader/token/limit,
+sameShape/reuse true, accepted snapshot18 later reports retired. The additive
+patch correlates accepted token -> controller/parent/original source identity,
+then records the first existing currentness failure (caller, mapping identity/
+fields, local context, native track, parent or native lineage), original abort
+signal flags, local subscription invalidation and final release. Native lineage
+lookup reuses the original one evaluation; no extra source authority methods.
+
+The optional wide-local-context-diagnostic.patch is separately prepared but not
+part of this requested three-file run. Only use it if an actual constructor
+trace identifies local-context retirement and a more precise reason is needed.
+No body/row/DNA content; all object IDs are weak. Diagnostic evidence only.
