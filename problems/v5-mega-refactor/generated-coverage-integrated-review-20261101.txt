@@ -1,0 +1,33 @@
+Generated overview coverage, immutable c61d0826 (includes source6511e7fd)
+
+Build PASS32.33s:
+D:/BioLens-Verification-Archive/audits/v5-mega-generated-coverage-build-20261101-a.txt
+Native browser B2PASS10.8s:
+D:/BioLens-Verification-Archive/audits/v5-mega-generated-coverage-native-20261101-b/report.json
+Both layouts show20 actual generated bins in every one of90 sampled animation
+frames, scene always found, initial/final independent numeric geometry checks
+pass. Original Canvas, canonical document, view-only events, no scientific jobs,
+no page errors and original native publication headers all pass. The original
+caption explicitly identifies observed gene-span coverage, not expression.
+Root independently decoded both90-frame receipts and personally viewed Studio
+PNG. These are CPU scene observations, not GPU presentation timing proof.
+
+The fixture supplies original counted overview genes/bins; it does not import
+a numeric track or register a DTO as an authentic source. Each generated value
+equals the exact occupied fraction of its1000bp source bin. Values.20..96 avoid
+the existing two-pixel minimum marker. Campaign A failed only initial numeric
+setup: the first.05 value intentionally rendered above.05 at the two-pixel
+minimum; the other19 rows matched. It never reached wheel/continuity assertions.
+That original failed campaign remains recorded. B changes source occupancy,
+not renderer behavior, assertions, tolerances, deadlines or resource limits.
+
+This closes the tested generated-coverage tiny-zoom counterexample only.
+The original native wide scalar source still has a separate later blank gap.
+Read-only wide diagnostics A/B on immutable42 preserve that failure and show
+stable original source identity and prepare function through all90 samples.
+Observed/updating geometry survives the first zoom, then a fresh successor is
+replaced after a later wrapper update. Data genome/chrom/source-version and
+captured scalar state mapping are unchanged. Neither initial missing snapshot
+admission nor a simple native source remint explains that observed gap.
+Actual reader owner/limit/style transitions require further evidence; no source
+guard relaxation or global data-version change is justified by these results.
