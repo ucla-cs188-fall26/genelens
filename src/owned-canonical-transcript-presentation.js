@@ -17,14 +17,28 @@ function wait(value,signal){const promise=Promise.resolve(value);if(signal.abort
 async function run(work,{check,signal,schedule}){try{for(;;){check();const next=work.next();check();if(next.done)return next.value;await wait(schedule(next.value),signal);}}finally{work.return();}}
 
 const spanCapsules=new WeakMap(),spanPresenters=new WeakMap(),spanVisualEntries=new WeakMap();
-function spanEnvelope(count,input){const retainedBytes=integer(4096+(input.visualSupported?3072:2048)*count),rowSlots=integer(128+(input.visualSupported?96:64)*count);return {reservation:{readers:0,transientBytes:integer(retainedBytes+16*input.counts.sourceBytes+8*input.counts.coercionUnits),retainedBytes,rowSlots:integer(rowSlots+32*count),keySlots:integer(32+16*count)},retained:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}};}
+function spanEnvelope(count,input,modelCount){const retainedBytes=integer(4096+2048*count+(input.visualSupported?4096*modelCount:0)),rowSlots=integer(128+64*count+(input.visualSupported?128*modelCount:0));return {reservation:{readers:0,transientBytes:integer(retainedBytes+16*input.counts.sourceBytes+8*input.counts.coercionUnits),retainedBytes,rowSlots:integer(rowSlots+32*count),keySlots:integer(32+16*count+(input.visualSupported?64*modelCount:0))},retained:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}};}
 function shareSpanSource(source){const cell={source,references:1};source=null;let primary=true;const drop=()=>{if(--cell.references)return;const held=cell.source;cell.source=null;held.release();};return {release(){if(!primary)return;primary=false;drop();},retain(){cell.references++;let held=true;return {release(){if(!held)return;held=false;drop();}};}};}
 function spanOwnerCurrent(record){return !!record.scope&&(record.visualSource?record.visualSource.isCurrent()&&(record.entries.length?record.entries.some(entry=>entry.visualGate.isCurrent()):record.catalogue?.isCurrent()===true):record.catalogue?.isCurrent()===true)&&(!record.presenter||!record.presenter.closed&&record.presenter.scope===record.scopeToken);}
 // Private constructor, called only after original gene display selection and
 // BOTH source/metadata admission. It retains no viewport parts or count closure.
+// One named independent Html caption slot per displayed model, prepaid by
+// spanEnvelope. No payload accessor or scientific/currentPart permission.
+function createSpanVisualEntry(record,entry){
+ const sourceGate=record.visualSource.modelGate(entry.model),state={allowed:true,retirement:new AbortController(),dom:null};
+ const current=()=>state.allowed&&!state.retirement.signal.aborted&&!record.purpose?.signal.aborted&&sourceGate?.isCurrent()===true;
+ const subscribe=listener=>{state.retirement.signal.addEventListener('abort',listener);record.purpose.signal.addEventListener('abort',listener);const unbind=sourceGate?.subscribe(listener);return()=>{state.retirement.signal.removeEventListener('abort',listener);record.purpose.signal.removeEventListener('abort',listener);unbind?.();};};
+ const visualGate=Object.freeze({isCurrent:current,subscribe,captureDOM(){
+  if(state.dom||!current()||record.purpose?.isCurrent()!==true)return null;
+  let hold=record.purpose.retain();if(!hold)return null;
+  const token=Object.freeze({});state.dom=token;let gate=visualGate,released=false;
+  return Object.freeze({isCurrent:()=>!released&&gate?.isCurrent()===true,subscribe(listener){return !released&&gate?gate.subscribe(listener):()=>{};},release(){if(released)return;released=true;const captured=hold;hold=null;gate=null;if(state.dom===token)state.dom=null;captured.release();}});
+ }});
+ const output=Object.freeze({...entry,visualGate});spanVisualEntries.set(output,{state,sourceGate});return output;
+}
 function createSpanCapsule(record){
  const value=Object.freeze({});record.value=value;record.structural=[];record.taken=false;record.presenter=null;record.sceneHold=null;record.sceneRoot=null;
- if(record.visualSource)record.entries=Object.freeze(record.entries.map(entry=>{const sourceGate=record.visualSource.modelGate(entry.model),state={allowed:true};const visualGate=Object.freeze({isCurrent:()=>state.allowed&&sourceGate?.isCurrent()===true,subscribe:listener=>sourceGate?.subscribe(listener)??(()=>{})});const output=Object.freeze({...entry,visualGate});spanVisualEntries.set(output,{state,sourceGate});return output;}));
+ if(record.visualSource)record.entries=Object.freeze(record.entries.map(entry=>createSpanVisualEntry(record,entry)));
  record.purpose=createRecordedRunPurpose({ownerSignal:record.visualSource?.retirementSignal??record.catalogue.retirementSignal,isOwnerCurrent:()=>spanOwnerCurrent(record),isCandidateCurrent:()=>record.candidate?.()===true});
  record.gate=Object.freeze({isCurrent:()=>record.purpose.isCurrent(),subscribe(listener){record.purpose.signal.addEventListener('abort',listener);return()=>record.purpose.signal.removeEventListener('abort',listener);}});
  record.root=record.purpose.commit(()=>{
@@ -98,7 +112,7 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
   else{models=Object.freeze(await run(projectTranscriptContextModelsWork(input.models,{min,max},options),{check,signal:controller.signal,schedule}));const identity=selected&&transcriptSourceIdentity(selected);let selectedIndex=-1;for(let index=0;index<models.length;index++){await step('transcript-presentation-selection');if(identity!=null&&transcriptSourceIdentity(models[index])===identity){selectedIndex=index;break;}}displayed=Object.freeze(selectedIndex>=6?[models[selectedIndex],...models.slice(0,5)]:models.slice(0,6));}
   if(input.spanSupported){
    let segmentCount=0;for(const model of displayed){check();segmentCount=integer(segmentCount+(Array.isArray(model.mappedSegments)?model.mappedSegments.length:1));}
-   const envelope=spanEnvelope(segmentCount,input);spanTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(spanTicket.ready,controller.signal);check();
+   const envelope=spanEnvelope(segmentCount,input,displayed.length);spanTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(spanTicket.ready,controller.signal);check();
    const entries=[];let compatible=true;
    for(const model of displayed){check();const originals=transcriptSpanSegments(model),segments=[];
     for(const original of originals){check();await step('source-span-descriptor');check();let start,end;try{start=Number(original.start);end=Number(original.end);}catch{compatible=false;break;}
@@ -123,5 +137,5 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
  }finally{finish(spanTicket);spanPin?.release();spanSource?.release();pin?.release();finish(ticket);if(!transferred){released=true;controller.abort();signal?.removeEventListener('abort',stop);support?.retirementSignal.removeEventListener('abort',stop);for(const geometry of heldGeometry??[])geometry.release();for(const parts of heldParts??[])parts.release();releaseUntakenSpan(spanCapsule);ownership?.release();if(sharedSource)sharedSource.release();else support?.release();}}
 }
 
-export function setCanonicalSpanVisualContext(presenter,context){const owner=spanPresenters.get(presenter);if(!owner)return;for(const record of owner.entries)if(record.visualSource){for(const entry of record.entries){const visual=spanVisualEntries.get(entry);visual.state.allowed=context?.allows(visual.sourceGate)===true;}if(!record.entries.some(entry=>entry.visualGate.isCurrent()))record.purpose.retire();}}
+export function setCanonicalSpanVisualContext(presenter,context){const owner=spanPresenters.get(presenter);if(!owner)return;for(const record of owner.entries)if(record.visualSource){for(const entry of record.entries){const visual=spanVisualEntries.get(entry);if(context?.allows(visual.sourceGate)!==true){visual.state.allowed=false;visual.state.retirement.abort();}}if(!record.entries.some(entry=>entry.visualGate.isCurrent()))record.purpose.retire();}}
 export function canonicalSpanStructuralComplete(value){const record=spanCapsules.get(value);return !!record&&record.displayed.every(model=>record.structural.some(parts=>parts.model===model));}

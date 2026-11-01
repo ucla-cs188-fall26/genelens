@@ -139,3 +139,41 @@ and plan/collision negatives remain. No browser rerun performed by this agent.
 Native fc campaign independently proved meshes continuous, but still found brief
 caption disappearance; UI owns actual ReactDOM reproduction and proposed separate
 DOM visual consumer ACK. This tile correction is not claimed to solve that seam.
+
+FOLLOWUP: independent Html DOM visual consumer ? 2026-11-01
+Actual native diagnostics showed A geometry remained4 with unchanged UUID while
+its still-connected old caption was hidden after Canvas replacement. UI's real
+ReactDOM two-root reproduction failed old-caption-visible after Canvas ACK while
+Html root commit was held (8936b7e2). New actual DOM consumer f1270479 made the
+controlled two-root and original click cases pass (root receipt). These prove
+consumer ordering, not biological provenance or final native raster acceptance.
+
+Source port: exact per-model private visualGate.captureDOM() is current-only,
+returns null if unavailable or its ONE named caption slot is occupied; otherwise
+returns a data-free {isCurrent,subscribe,release} loan over the original span
+purpose. This role keeps already-paid native/raw/model/structural/span parents
+until actual Html callback-ref clear/rebind/unmount. It grants no source reader,
+inspection/count/part permission or action authority. Definite source/actor/v2/
+unknown/context revocation still hides immediately despite retained physical data.
+
+Per-model local abort is sticky: context false cannot become true for the old
+model even if readded before DOM ACK; another surviving model remains visible.
+Subscription includes that local abort, raw/native and span-purpose retirement.
+One-slot token cleanup is idempotent; late old cleanup cannot clear a newer slot.
+Construction prepayment: original2048B/64rows per spansegment plus4096B/128rows
+and64constructionkeyslots PERdisplayedMODEL for named visual-context/DOM control.
+This includes a zero-span model's control independently of segment count, and
+avoids multiplying a model's DOM slot by its many mapped segments. Capacities,
+priorities and scientific math are unchanged.
+
+Genuine source tests compose original decoder/App/catalogue/presentation/Molecule
+and actual Canvas ACK. Captured DOM role survives replacement Canvas ACK while
+its own clear is held; old scientific inspection is unavailable. Actual source
+v2, received missingversion, source removal and actor retirement hide/notify.
+Context A hide/readd cannot revive A while B stays live. Native/derived backing
+remains charged after producer+Canvas+actor+governor teardown until the last actual
+DOM release; then all dimensions zero. Duplicate/stale slot ACK tests pass.
+Exact twofile cohort149PASS0FAIL0skip19635.2211ms;
+caption-dom-source-cohort.log in the same audit directory. Matching unchanged
+native fourcase and original integration remain pending; no raster/timing closure
+is inferred from these source tests.
