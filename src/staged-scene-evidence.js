@@ -1,9 +1,12 @@
+import {createSignalObservationManager} from './scene-signal-observation-manager.js';
 import {createSceneEvidenceBacking} from './scene-evidence-backing.js';
 import { sceneProjectionWork, sceneSelectionWork, selectionSignature, sameKey } from './scene-evidence-work.js';
 import { projectionWorkControl } from '../shared/projection-work.js';
 import { trackProjectionScheduler } from './staged-track-projection.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
-const outputGates = new WeakMap();
+const outputGates = new WeakMap(),signalProjectionOrigins=new WeakMap();
+// Read-only original-producer receipt; there is deliberately no public registrar.
+export function readSceneSignalProjectionOrigin(output){const origin=signalProjectionOrigins.get(output);return origin?.isCurrent()?origin:null;}
 function outputOwner() {
   const owner = {
     active: true,
@@ -25,7 +28,7 @@ export const readSceneProjectionGate = track => outputGates.get(track) ?? null;
 export function createStagedSceneEvidenceReader({
   scheduler = trackProjectionScheduler,
   workQuantum = 2048,
-  onChange
+  onChange, prepareSignalObservation, sceneRoot
 } = {}) {
   projectionWorkControl({
     workQuantum
@@ -54,6 +57,7 @@ export function createStagedSceneEvidenceReader({
       Promise.resolve(onChange?.()).catch(() => {});
     } catch {}
   };
+  const observations=createSignalObservationManager({prepare:prepareSignalObservation,changed:notify,root:sceneRoot});
   function retireOutput(entry) {
     if (entry.outputOwner) {
       const owner = entry.outputOwner;
@@ -67,17 +71,18 @@ export function createStagedSceneEvidenceReader({
     }
     entry.output = null;
   }
-  function retire(entry) {
+  function retire(entry, preserveObservation=false) {
+    if(!preserveObservation)observations.retire(entry.signalScope);
     entry.active = false;
     entry.backing?.release();entry.backing=null;
     retireOutput(entry);
     entry.work?.return();
-    entry.work = null;
+    entry.work = null;entry.projection=null;
     try{entry.releaseSource?.();}catch{}entry.releaseSource=null;
   }
   function retireSource(entry) {
     if (!entry.active || entry.sourceRetired || entries.get(entry.track) !== entry) return;
-    entry.sourceRetired = true;
+    entry.sourceRetired = true;observations.retire(entry.signalScope);
     entry.backing?.release();entry.backing=null;
     entry.status = 'unavailable';
     entry.reason = 'Source presentation owner retired.';
@@ -155,6 +160,8 @@ export function createStagedSceneEvidenceReader({
     entry.output = value;
     entry.status = 'ready';
     outputGates.set(value, gate);
+    if(entry.projection.signal)signalProjectionOrigins.set(value,Object.freeze({track:entry.track,min:entry.min,max:entry.max,limit:entry.limit,maximum:entry.projection.maximum,scaleTrack:entry.scaleTrack,isCurrent:gate.isCurrent}));
+    observations.ready(entry.signalScope,value);
     entry.backing?.release();entry.backing=entry.guideIds===null?createSceneEvidenceBacking({track:entry.track,projection:entry.projection,output:value,limit:entry.limit,scaleTrack:entry.scaleTrack,isCurrent:()=>live(entry)}):null;
   }
   function select(entry, input) {
@@ -278,6 +285,7 @@ export function createStagedSceneEvidenceReader({
     if (disposed) return;
     if (!input.owner || typeof input.owner !== 'object' || typeof input.isCurrent !== 'function') throw TypeError('Explicit scene projection owner/currentness required');
     const serial = ++commitSerial;
+    observations.cancelPending();
     if (scope !== input.owner) {
       reset();
       scope = input.owner;
@@ -293,7 +301,8 @@ export function createStagedSceneEvidenceReader({
     for (const item of items) {
       let entry = next.get(item.track) || entries.get(item.track);
       if (!compatible(entry, item)||entry.sourceRetired&&automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])) {
-        if (entry) retire(entry);
+        const oldScope=entry?.signalScope;
+        if (entry) retire(entry,true);
         if (disposed || serial !== commitSerial) return;
         entry = {
           ...item,
@@ -305,6 +314,7 @@ export function createStagedSceneEvidenceReader({
           work: null,
           phase: 'projection'
         };
+        entry.signalScope=observations.obtain(entry,oldScope);
         entry.work = sceneProjectionWork(item.track, {
           ...input,
           scaleTrack: item.scaleTrack,
@@ -330,7 +340,7 @@ export function createStagedSceneEvidenceReader({
     const items = desired(input),
       matching = current() && scope === input.owner;
     const layers = [],
-      tracks = [];
+      tracks = [], signalObservationTokens=[];
     for (const item of items) {
       const entry = matching ? entries.get(item.track) : null;
       let status = 'pending';
@@ -346,11 +356,13 @@ export function createStagedSceneEvidenceReader({
         } : {})
       });
       if (status === 'ready') tracks.push(entry.output);
+      else if(entry&&entry.limit===item.limit&&entry.scaleTrack===item.scaleTrack&&entry.maximumProvided===item.maximumProvided&&Object.is(entry.maximumValue,item.maximumValue)){const observed=observations.observed(entry.signalScope,input.min,input.max);if(observed){tracks.push(observed.output);signalObservationTokens.push(observed.token);outputGates.set(observed.output,Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}}));}}
     }
     const status = layers.some(layer => layer.status === 'pending') ? 'pending' : layers.some(layer => layer.status === 'failed') ? 'failed' : layers.some(layer=>layer.status==='unavailable')?'unavailable':'ready';
     return {
       status,
       layers,
+      signalObservationTokens,
       tracks
     };
   }
@@ -370,7 +382,7 @@ export function createStagedSceneEvidenceReader({
   function dispose() {
     if (disposed) return;
     disposed = true;
-    reset();
+    reset();observations.dispose();
     authority = null;
     scope = null;
     lastInput = null;
@@ -378,6 +390,9 @@ export function createStagedSceneEvidenceReader({
   return Object.freeze({
     commit,
     read,
-    dispose
+    dispose,
+    requestObservation:token=>observations.request(token),
+    acknowledgeObservation:token=>observations.acknowledgeOwner(token),
+    acknowledgeSignalObservations:tokens=>observations.acknowledge(tokens)
   });
 }

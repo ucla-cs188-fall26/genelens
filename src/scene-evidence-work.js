@@ -174,7 +174,7 @@ export function* sceneSelectionWork(projection, signature, limit, fullOverflow, 
   const features = selectedIndex >= limit ? [at(selectedIndex), ...(yield* slice(0, limit - 1))] : yield* slice(0, limit);
   const overflow = length > limit ? yield* slice(fullOverflow ? 0 : limit, length) : [];
   control.check();
-  return {
+  const output={
     ...track,
     signal,
     maximum,
@@ -183,4 +183,7 @@ export function* sceneSelectionWork(projection, signature, limit, fullOverflow, 
     truncated: track.truncated || length > limit,
     visibleCount: visible.length
   };
+  // These are owned selection containers. Never freeze borrowed source rows.
+  if(signal){Object.freeze(features);Object.freeze(output);}
+  return output;
 }

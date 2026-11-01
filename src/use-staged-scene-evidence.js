@@ -1,3 +1,5 @@
+import {useThree} from '@react-three/fiber';
+import {signalObservationOwner,signalObservationVisualGate} from './scene-signal-observation-manager.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import { useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createStagedSceneEvidenceReader, readSceneProjectionGate } from './staged-scene-evidence.js';
@@ -10,7 +12,7 @@ function scopeGate(read){
  return {gate:Object.freeze({isCurrent:()=>state.active&&state.read?.()===true,subscribe(listener){if(state.active)state.listeners.add(listener);return()=>state.listeners.delete(listener);}}),retire(){state.active=false;state.read=null;for(const listener of [...state.listeners])try{Promise.resolve(listener()).catch(()=>{});}catch{}state.listeners.clear();}};
 }
 export function useStagedSceneEvidence({
-  owner,
+  owner, prepareSignalObservation,
   tracks = empty,
   overlays,
   min,
@@ -23,7 +25,8 @@ export function useStagedSceneEvidence({
   maximaById = false,
   scheduler = trackProjectionScheduler
 }) {
-  const token = useMemo(() => Object.freeze({}), [owner, limit, scheduler]),
+  const sceneRoot=useThree(state=>state.get);
+  const token = useMemo(() => Object.freeze({}), [owner, limit, scheduler,prepareSignalObservation,sceneRoot]),
     committed = useRef(null),viewportCommitted=useRef(null),
     runtime = useRef(null),
     [, changed] = useState(0);
@@ -58,7 +61,7 @@ export function useStagedSceneEvidence({
     };
 
     captured.reader = createStagedSceneEvidenceReader({
-      scheduler,
+      scheduler,prepareSignalObservation,sceneRoot,
       onChange: () => {
         if (runtime.current === captured && committed.current === token) changed(value => value + 1);
       }
@@ -85,8 +88,12 @@ export function useStagedSceneEvidence({
     }))
   });
   const value = captured ? captured.reader.read(input) : initial();
+  useLayoutEffect(()=>{captured?.reader.acknowledgeSignalObservations(value.signalObservationTokens);});
+  const requestObservation=useMemo(()=>token=>captured?.reader.requestObservation(token)??(()=>{}),[captured]);
+  const acknowledgeObservation=useMemo(()=>token=>captured?.reader.acknowledgeObservation(token),[captured]);
   return {
     ...value,
+    observationOwnerFor:signalObservationOwner,visualGateFor:signalObservationVisualGate,requestObservation,acknowledgeObservation,
     gateFor,
     viewportGate:captured?viewport.gate:unavailableGate,
     isCurrent:captured?viewport.gate.isCurrent:unavailable

@@ -1,0 +1,51 @@
+import {EVIDENCE_LANES_PER_PAGE} from '../shared/evidence-lane-pages.js';
+import {sceneSignalObservationCurrent,readSceneSignalObservation,retireSceneSignalObservation,releaseSceneSignalObservation,acknowledgeSceneSignalObservation,sceneSignalObservationReleased,sceneSignalObservationGate} from './scene-signal-observation.js';
+const outputs=new WeakMap(),tokens=new WeakMap();
+export const signalObservationOwner=output=>outputs.get(output)?.token??null;
+export const signalObservationVisualGate=output=>{const record=outputs.get(output);return record?.gate??sceneSignalObservationGate(record?.scope?.snapshot);};
+/** Only committed visible lanes request optional observation work. This manager
+ * owns no scientific source authority: the native constructor independently
+ * checks the original producer receipt and retains its actual native parent. */
+export function createSignalObservationManager({prepare,changed,root}={}){
+ const scopes=new Set(),snapshots=new Set();let disposed=false,visible=0;
+ function cancel(s){const p=s.pending;s.pending=null;if(p)s.captured=null;p?.abort();}
+ function retire(s){if(!s?.active)return;s.active=false;cancel(s);if(s.snapshot)retireSceneSignalObservation(s.snapshot);}
+ function capture(s){
+  if(disposed||!s.active||!s.visible||s.pending||typeof prepare!=='function')return;
+  let output=s.output?.deref();if(!output||output===s.captured?.deref())return;
+  const controller=new AbortController();s.pending=controller;s.captured=new WeakRef(output);
+  // prepare clears its original output alias before its first admission await.
+  let pending;try{pending=prepare(s.track,output,{limit:s.limit,signal:controller.signal});}catch{if(s.pending===controller)s.pending=null;output=null;return;}
+  output=null;
+  Promise.resolve(pending).then(token=>{
+   if(s.pending===controller)s.pending=null;
+   if(!token)return;
+   if(disposed||!s.active||controller.signal.aborted){retireSceneSignalObservation(token);releaseSceneSignalObservation(token);return;}
+   snapshots.add(token);s.snapshots.add(token);
+   const old=s.snapshot;s.snapshot=token;
+   if(old)releaseSceneSignalObservation(old);
+   changed?.();
+  },()=>{if(s.pending===controller)s.pending=null;});
+ }
+ return {
+  obtain(entry,prior){
+   if(prior&&prior.active&&prior.track===entry.track&&prior.limit===entry.limit&&prior.scaleTrack===entry.scaleTrack&&prior.maximumProvided===entry.maximumProvided&&Object.is(prior.maximumValue,entry.maximumValue))return prior;
+   retire(prior);
+   const s={active:true,track:entry.track,limit:entry.limit,scaleTrack:entry.scaleTrack,maximumProvided:entry.maximumProvided,maximumValue:entry.maximumValue,visible:0,output:null,captured:null,pending:null,snapshot:null,snapshots:new Set(),token:Object.freeze({})};
+   scopes.add(s);tokens.set(s.token,{manager:this,scope:s});return s;
+  },
+  ready(s,output){if(!s?.active)return;s.output=new WeakRef(output);outputs.set(output,{token:s.token,scope:s,gate:null});capture(s);},
+  cancelPending(){for(const s of scopes)cancel(s);},
+  retire,
+  request(token){const data=tokens.get(token),s=data?.scope;if(disposed||data?.manager!==this||!s?.active||!s.visible&&visible>=EVIDENCE_LANES_PER_PAGE)return()=>{};if(s.visible++===0)visible++;capture(s);let released=false;return()=>{if(released)return;released=true;if(--s.visible===0){visible--;cancel(s);s.captured=null;/* Actual child removal is an ACK, not source revocation. */if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}}};},
+  acknowledgeOwner(token){const d=tokens.get(token);if(d?.manager!==this)return;for(const value of d.scope.snapshots){acknowledgeSceneSignalObservation(value,root);if(sceneSignalObservationReleased(value)){d.scope.snapshots.delete(value);snapshots.delete(value);}}},
+  observed(s,min,max){
+   if(!s?.active||!s.visible||!s.snapshot||!sceneSignalObservationCurrent(s.snapshot))return null;
+   const value=readSceneSignalObservation(s.snapshot,root,min,max);if(!value)return null;
+   const output={...s.track,...value,signal:true,overflow:[],truncated:0,visibleCount:value.features.length};
+   outputs.set(output,{token:s.token,gate:value.visualGate});return {output,token:s.snapshot};
+  },
+  acknowledge(used=[]){const keep=new Set(used);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes){for(const value of s.snapshots)if(sceneSignalObservationReleased(value))s.snapshots.delete(value);}for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},
+  dispose(){if(disposed)return;disposed=true;for(const s of scopes){retire(s);if(s.snapshot)releaseSceneSignalObservation(s.snapshot);}scopes.clear();/* Actual child ref detach acknowledges numeric aliases after parent cleanup. */}
+ };
+}

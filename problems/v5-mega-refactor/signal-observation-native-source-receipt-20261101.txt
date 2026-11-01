@@ -1,0 +1,44 @@
+Native aggregate observed-snapshot continuity — source checkpoint, 2026-11-01
+
+Scope: actual admitted native workspace tracks, original staged signal producer,
+current direct working-DNA mapping. Remote, clipped, mapped and independently
+derived evidence remains OPEN; no new source authority is inferred from IDs,
+frozen DTOs, metadata resemblance or matching values.
+
+Historical failures retained: signal-aggregate-continuity-red.mjs (512 varied
+nonuniform signed observations), plus actual production native4096 baseline
+v5-mega-signal-aggregate-baseline-20261101-a (0 PASS / 2 FAIL; 6–7/90 empty frames).
+Those runs are not retroactively passes.
+
+Private producer receipt captures original ready numeric computation. Owned bins
+and selection containers are frozen without freezing borrowed raw source rows.
+The constructor accepts only exact original native track membership plus genuine
+native source purpose/current direct mapping. It drops its strong output alias
+before waiting, admits numeric-copy metadata, then copies <=160 absolute bins
+and captured maximum. Source/body + numeric backing remain physically charged.
+
+Only committed visible lanes request optional capture (existing page limit3).
+One accepted observation and one pending candidate per exact source/scale/cap.
+Pending optional work is canceled before next viewport admission. Accepted
+source lifetime is independent of that construction abort. Observations clip
+old absolute bounds to the fresh viewport and state observed/updating; no fresh
+aggregation or complete-coverage claim. Old ray/click/hover gates remain false.
+Normal new projection retains original signed absolute-extremum mathematics.
+
+Actual host detach or committed successor ACK releases scene aliases; actual
+Html ref cleanup independently releases its named DOM hold. Revocation hides
+immediately but never refunds still-live aliases. Native actor/source/row/version,
+reference/mapping, cap/scale/hide/removal and sticky mapping ABA are tested.
+Neutral compact native VIEW ACK survives with exact original track aliases.
+A fully decoded replacement with new track objects conservatively declines.
+
+Focused source checkpoint: 37 PASS / 0 FAIL, 2888.4333ms (before final recapture
+regression); actual same-ready-output visible-demand cleanup/re-request and
+blocked/canceled grant re-request then passed, source file14 PASS /0 FAIL,
+2972.7111ms. Source module3 initial tests and true512 renderer RED became green;
+final combined cohort is recorded in the parent integration receipt.
+
+Original final-bin independent oracle is preserved for every displayed bin;
+source-level test also proves scene ACK followed by DOM ACK cannot early-refund.
+No build/browser/full-suite run was performed by this source lane. Browser
+native4096 verification remains required at the integrated source checkpoint.

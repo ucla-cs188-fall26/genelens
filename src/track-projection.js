@@ -104,10 +104,10 @@ export function* projectSignalWork(features,min,max,bins=140,options={}){
       const value=finiteSignal(feature.value);
       if(value!==null){minimum=count?Math.min(minimum,value):value;maximum=count?Math.max(maximum,value):value;count++;}
     }
-    result.push({...bin.primary,value:finiteSignal(bin.primary.value),start:bin.start,end:bin.end,
+    result.push(Object.freeze({...bin.primary,value:finiteSignal(bin.primary.value),start:bin.start,end:bin.end,
     description:`Signed absolute extremum per viewport bin; ${bin.members.length} original features. Gaps are unavailable. ${bin.primary.description||""}`,
     details:{...bin.primary.details,aggregation:{method:"signed-absolute-extremum",viewportBins:bins,count:bin.members.length,minimum,maximum,missingCount:bin.members.length-count,originalFeatures:bin.members}},
-    });
+    }));
   }
   yield control.flush('projection-signal-members');control.check();return result;
 }
