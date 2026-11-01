@@ -1,0 +1,48 @@
+Single Studio132 warm CPU leaf diagnostic AE (2026-10-31)
+
+Source233624474efaa0d7664a3397e4c5ea3febe11603. Existing production browser
+config, original120s/20s deadlines, all12trustedkeys/original50/100/150 gates.
+BIOLENS_NATIVE_GPU=1; BIOLENS_NAVIGATION_CPU_DIAGNOSTIC=1;
+BIOLENS_NAVIGATION_DIAGNOSTIC_BOUNDARY=13200000. Timeline/compositor/phase/
+coldCPU/commit/longframe flags absent. No runtime change/new observer/retry.
+Explicit fixed locus and CPU instrumentation make this DIAGNOSTIC, not normal
+acceptance. Purpose was leaf attribution under AD's real coalescer callback.
+
+Archive audits/v5-production-navigation-studio132-cpu-20261031-ae/report.json
+SHA2563d199fdab48bd85c2262b2187400ba4ee37c51347e9c8241a0d1bf36a10c1da5.
+Terminal1PASS15.9s(case13.2s),exit0. Input completep9532ms; trusted rows
+24,16,32,24,16,24,32,24,16,16,16,24. AC56ms did NOT reproduce; no cure claim.
+
+Actual retained CDP source bytes independently SHA256 verified:
+index-DJEO0wcv.js52291c049e8e83c149386ee789e597518234f0b4c5a50d5522928b2aa4d7418d;
+GenomeScene-BieirLYq.js772c0fc1aebb95064725feddda4a9fbd21556dc0a7ff31dfb1b8dd4a3021ff98.
+The main source SHA matches AD's frozen asset. CPU node44 is anonymous original
+keyboard scheduleFrame callback at zero-basedline3892,column66373, containing
+captured-generation equality then flush(). This source mapping uses actual
+retained runtime bytes, not a later regenerated asset.
+
+Read-only sample ancestry analysis selects only samples whose actual CPU stack
+contains node44.62samples contribute105.576ms inclusive across captured keys.
+~84.08ms is below nested ReactDOM.flushSync; remaining~21.50ms is in outer
+Fiber flush after that DOM subtree. These are sampled interval weights, NOT
+exact callback durations, per-key averages or statistical confidence bounds.
+Inclusive ancestors overlap; do not add their reported times together. No CPU
+idle or other root samples were included in this coalescer ancestry selection.
+
+Largest sampled SELF contributors (aggregate, not exclusive total cost proof):
+App C0e6.89ms; Fiber work-in-progress clone ni5.57ms;
+parseIntervalSelection Bve4.65ms; DOM forwardref sA3.59ms;
+Fiber instancevalidation lp3.37ms; evidenceprojection o5 3.18ms;
+getBoundingClientRect2.99ms. No overwhelming single leaf establishes a fix.
+
+Concrete modest candidate, NOT implemented by this review:
+ExactTools.jsx parses intervalText against state.sequence.length on every render
+(lines114-115 at reviewedsource), including repeated empty-input exceptions.
+Actual sampled Bve maps to original shared/selection-input.js parser invoked by
+ExactTools. Those two values stay stable during ordinary1bp viewport pans.
+Memoizing ONLY original parser result/error by those exact inputs would preserve
+science/messages and current submit permissions while removing repeated work.
+Before changing source, establish actual mounted component parser-call RED for
+stable viewport rerenders plus text/length changes and existing scope guards.
+Do not infer this modest candidate closes normal50ms gate. No camera offset,
+old-body reuse, ownership bypass, frame suppression or timing waiver is proposed.
