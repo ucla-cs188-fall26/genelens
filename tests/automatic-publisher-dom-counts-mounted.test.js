@@ -19,8 +19,10 @@ import {useAutomaticDOMGate} from '../src/use-automatic-dom-gate.js';
 // original projection getter behavior and count oracles remain intact.
 // Reviewed opt-in controlled publisher construction/publication. This test uses
 // the unchanged legacy branch and retains every original notification/DOM count.
+// Reviewed original overview metadata provenance and owned coverage derivation;
+// publisher/automatic projection bodies and all DOM count assertions unchanged.
 for(const [path,expected] of Object.entries({
- '../shared/automatic-presentation.js':'171ff51b32270e2b218cac5552b98d7b11017a47',
+ '../shared/automatic-presentation.js':'2cb9f713abfb260bde9e20d848f7ce51c0a30f14',
  '../shared/automatic-projection-reader.js':'d427ff90eb1912a907a7364a8aafc10a62c22efc',
  '../shared/automatic-scene-gate.js':'e9bb95a83a621f58b8939fffd4a0c958f90df317',
  '../src/use-automatic-dom-gate.js':'55a99a39a79f5c2801abfbe97345ebd82bf25dc9',

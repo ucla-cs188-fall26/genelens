@@ -113,7 +113,7 @@ test('opt-in remote admission leaves saved local source semantics and records in
   await f.fire();assert.equal(f.requests.length,0);assert.deepEqual(f.current.tracks.map(track=>track.id),['remote','local']);
   assert.equal(f.current.tracks[0].resourceState?.status,'waiting');assert.equal(f.current.tracks[1].features[0],feature);assert.equal(f.current.tracks[1].features[0].value,3);
   await act(async()=>f.current.cancel('remote'));assert.equal(f.current.tracks[1].features[0],feature);assert.equal(f.current.tracks[0].status,'cancelled');
- },{state:{tracks:[{...local,features:[feature],status:'ready'}]}});
+ },{state:{genome:'hg38',chrom:'chr1',tracks:[{...local,features:[feature],status:'ready'}]}});
 });
 
 test('owned terminal cache projects late source extent and contained zoom before another native request',()=>fixture([intent('visible','catalog')],false,async f=>{

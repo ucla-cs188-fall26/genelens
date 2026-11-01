@@ -21,8 +21,22 @@ D:/BioLens-Verification-Archive/audits/v5-mega-guide-preservation-20261101-a/rep
 in both layouts. Actual original one-guide coverage model and target links;
 no replacement assertions or enlarged deadlines.
 
-Unfiltered Node verification of this immutable checkpoint is running; no
-outcome claimed here. Generated overview coverage repair 6511e7fd is a later
+Unfiltered Node verification of this immutable checkpoint finished with
+8842 passed and 2 failed, zero skipped/cancelled, in 127102.6627ms:
+D:/BioLens-Verification-Archive/audits/v5-mega-shared-evidence-node-full-20261101-a.txt
+One source-review preflight still pinned automatic-presentation before the
+reviewed metadata producer change. Root reviewed the full old-to-current blob
+diff, including the later coverage derivation, and updated only that pin/comment.
+The other local-source fixture supplied tracks/intents but no document genome
+or chromosome. Reviewer independently confirmed that its unanchored MANUAL row
+requires the actual saved document locus; the test now explicitly supplies
+hg38/chr1. Every original assertion remains, and the foreign-chromosome tests
+remain unchanged. Both original files now pass all 14 tests in 561.16ms:
+D:/BioLens-Verification-Archive/audits/v5-mega-shared-evidence-full-suite-review-20261101-a.txt
+This focused result does not rewrite the immutable full-suite failure above.
+A new matching full run is required after remaining source work is integrated.
+
+Generated overview coverage repair 6511e7fd is a later
 source change and is not included in this production/browser checkpoint.
 Its focused tests cannot establish production browser continuity.
 
