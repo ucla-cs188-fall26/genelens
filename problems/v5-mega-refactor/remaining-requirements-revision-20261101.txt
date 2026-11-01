@@ -133,3 +133,19 @@ Source peer owns the composed App-to-preparation RED and correction. Preserve
 this actual failed native receipt; do not describe pending legacy fallback as
 retained current geometry. Requirement A remains OPEN until matching native
 source continuity and post-ready Inspector prove the composed path.
+
+Independent raw-source draft review (not native acceptance)
+Viewport merged preparations are intentionally view-scoped; retaining their
+wrappers cannot provide stable source authority. Proposed sourceTracks lane
+uses exact raw owned tiles, source membership/incarnation, actor/session/region
+and sourceEnd. Existing clipped scientific-action descriptors remain separate.
+Reviewer found optional source metadata combined into viewport reservation and
+pending replacement control leak; current draft fixes both: original viewport
+reservation unchanged, optional job starts after committed viewport publication,
+control separately admitted before lazy per-source Map/controller/raw aliases,
+helper retains raw+control across await, composite holds both through consumers.
+Map has one current entry per enabled gene source, replaced on region/tile input
+change; disabled/cancelled sources retire. SourceEnd now retires region as well.
+No native full flicker cure asserted. Check matching continuity/Inspector/current
+source retirement. Optional merge queue pressure remains a specific potential
+followup only if actual FIFO head-blocking counterexample is demonstrated.
