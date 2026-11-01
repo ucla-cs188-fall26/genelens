@@ -6,7 +6,7 @@ import {serializedWorkspaceResponse} from '../../tests/helpers/serialized-worksp
 import {sendChromosomeOverviewJSON} from '../../server/workspace-json-publication.js';
 import {WORKSPACE_SHAPE_HEADER} from '../../server/workspace-json-publication.js';
 const trackId='SIMULATED-aggregate-conservation';
-const features=Array.from({length:4096},(_,i)=>{const start=100090+i%20;return {id:'observation-'+i,name:'SIMULATED scalar '+i,start,end:start+1+Math.floor(i/20)%3,value:(i%7===0?-1:1)*(1+(i*37)%997),strand:'.',details:{observation:i,units:'SIMULATED scalar'}};});
+const features=Array.from({length:4096},(_,i)=>{const start=100090+i%20;return {id:'observation-'+i,name:'SIMULATED scalar '+i,start,end:start+1+Math.floor(i/20)%3,value:(i%7===0?-1:1)*(1+(i*37)%997+i/100000),strand:'.',details:{observation:i,units:'SIMULATED scalar'}};});
 const json=async response=>{expect(response.ok(),await response.text()).toBe(true);return response.json();};
 // Independent fixture oracle: each distinct integer start falls in a separate
 // bin at both20bp and the tiny successor window. Unique absolute magnitudes
@@ -33,7 +33,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: wide-SEQUENCE loaded
   },trackId);
   const sample=()=>page.evaluate(()=>window.__signalSample());await expect.poll(async()=>(await sample()).visibleCount).toBeGreaterThan(0);const initial=await sample();expect(initial.sceneFound).toBe(true);expect(initial.visibleCount).toBeLessThan(features.length);expect(initial.visibleCount).toBeLessThanOrEqual(160);
   const verify=(snapshot,view)=>{const records=snapshot.meshes.filter(x=>x.visible).flatMap(x=>x.records),expected=expectedBars(view);if(records.length!==expected.length)return false;return expected.every(want=>records.some(got=>got.id===want.id&&Math.abs(got.x-want.x)<1e-4&&Math.abs(got.width-want.width)<1e-4&&Math.abs(got.height-want.height)<1e-4&&Math.abs(got.y-want.y)<1e-4));};
-  await expect.poll(async()=>verify(await sample(),baseline.state.view)).toBe(true);receipt.initial=await sample();await expect.poll(()=>overviewRequested).toBe(true);
+  receipt.initial=await sample();receipt.expectedInitial=expectedBars(baseline.state.view);await expect.poll(async()=>verify(await sample(),baseline.state.view)).toBe(true);receipt.initial=await sample();await expect.poll(()=>overviewRequested).toBe(true);
   await page.evaluate(()=>{window.__signalFrames=[];window.__signalDone=false;const frame=()=>{window.__signalFrames.push(window.__signalSample());if(window.__signalFrames.length<90)requestAnimationFrame(frame);else window.__signalDone=true;};requestAnimationFrame(frame);});
   const bounds=await canvas.boundingBox(),point={x:bounds.x+bounds.width*.8,y:bounds.y+bounds.height*.35};await page.mouse.move(point.x,point.y);expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,point)).toBe(true);releaseOverview();await page.mouse.wheel(0,-20);
   await expect.poll(async()=>(await read()).state.view.span).toBeLessThan(120000);await expect.poll(()=>page.evaluate(()=>window.__signalDone)).toBe(true);
