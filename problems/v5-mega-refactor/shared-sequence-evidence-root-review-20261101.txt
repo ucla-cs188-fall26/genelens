@@ -1,0 +1,30 @@
+Root selective source review after source peer03b522ea (browser pending)
+
+Reviewed GenomeScene: one stable SequenceEvidenceLayer inside the original
+Canvas/strand group wraps original level-specific geometry; exactly one evidence
+lane host persists across GeneStructure/Molecule. Original Canvas registration,
+onCreated, Retry and callback expressions remain unchanged. Broad levels disable
+the hook and do not gain invented chromosome signal bars.
+
+Reviewed Molecular renderers: optional provided staged evidence/guide complexes,
+idle local fallback hook and suppressed duplicate local lane only. Original
+geometry, transcript handling, annotations, DNA colors/glyphs/edit effects stay.
+Complete BasePairs canonical Git-LF body is byte-identical to2e0a5ff8:
+13495bytes, SHA256
+3e356ddb8362ede1a197a197c9678ead4fa29c8f44d86773e13c74bd33b8b955.
+
+Original selective source pins advance only after this review:
+SceneMolecularRenderers120269479df6b13a0301a04efe095f6364826770;
+GenomeScene0703af4d83e18011c275668ed55ef8d529739e54.
+App remains225351cacd2cd89cadaddc9a8c0e9460f45d2c04.
+Original assertions are unchanged.
+
+Root original molecule lifecycle/Canvas lifecycle/navigation readiness cohort:
+12PASS2998.6507ms, zero fail/cancel/skip/todo. These preserve original effects,
+resources and Canvas ownership; they do not prove actual shared production mode
+handover in a native browser. Peer separately supplied direct production-boundary
+four-case source/rotation/old-interaction/fullOverflow proof. Integrated browser
+and final full-suite verification remain required; source pin rebasing is not
+their substitute. Root metadata3d browser remained18PASS2FAIL on wide-source
+lineage, so neither this refactor nor the earlier projector receipt is declared
+a universal flicker cure.

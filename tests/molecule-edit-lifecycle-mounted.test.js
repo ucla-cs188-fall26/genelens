@@ -1,3 +1,4 @@
+// Reviewed shared evidence presentation/fallback routing only; complete BasePairs body and original lifecycle assertions unchanged.
 // Reviewed optional private P lookup/guide/label-ready port; default original lookup retained.
 // Complete BasePairs body is byte-identical; actual owned caller parity tested separately.
 // Reviewed applyAction default wrapper and private metadata copy mode; original molecule/edit reducer paths unchanged.
@@ -56,7 +57,7 @@ const pins={
  // information; BasePairs, geometry/edit effects and lifecycle assertions unchanged.
  // Reviewed signal-observation preparation, visual gate and physical child ACK
  // forwarding only; complete BasePairs body and original assertions unchanged.
- '../src/SceneMolecularRenderers.jsx':'e78aedfb3d3c8634302b237bdc8bc449276fb5a5',
+ '../src/SceneMolecularRenderers.jsx':'120269479df6b13a0301a04efe095f6364826770',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
