@@ -22,9 +22,9 @@ test('actual GeneStructure retains ready source while independently staging newl
  await f.render({data:{...f.props.data,tracks:[f.a,b]}});assert.equal(f.meshes().find(mesh=>mesh.userData.trackId==='A'),ready,'unchanged ready source must not flash or restart');assert.equal(f.meshes().some(mesh=>mesh.userData.trackId==='B'),false,'unfinished source has no interactive partial marks');assert.equal(f.scheduler.size,1);await f.scheduler.drain();assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='B'));
 }));
 
-test('actual GeneStructure viewport retirement rejects literal old evidence callback and real old raycast',()=>mountedGene(async f=>{
- await f.scheduler.drain();const old=f.meshes()[0],click=old.__r3f.handlers.onClick,ray=f.instanceRayFor(old);const before=[];old.raycast(ray,before);assert.ok(before.length);
- await f.render({view:{...f.props.view,center:19}});click(event(old));const stale=[];old.raycast(ray,stale);assert.equal(f.selected.length,0);assert.equal(stale.length,0,'retired physical mesh cannot occlude fresh picking');assert.equal(f.meshes().length,0);await f.scheduler.drain();const current=f.meshes()[0];assert.ok(current);current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,1);
+test('actual GeneStructure viewport retirement rejects captured old callbacks while a reused mesh gets fresh projection',()=>mountedGene(async f=>{
+ await f.scheduler.drain();const old=f.meshes()[0],click=old.__r3f.handlers.onClick,oldRaycast=old.raycast,ray=f.instanceRayFor(old);const before=[];old.raycast(ray,before);assert.ok(before.length);
+ await f.render({view:{...f.props.view,center:19}});click(event(old));const stale=[];oldRaycast.call(old,ray,stale);assert.equal(f.selected.length,0);assert.equal(stale.length,0,'captured retired viewport raycast cannot occlude fresh picking');const current=f.meshes()[0];assert.equal(current,old,'complete same-source admission keeps its allocated mesh');assert.notEqual(current.raycast,oldRaycast,'retained mesh installs a fresh viewport raycast');const hits=[];current.raycast(f.instanceRayFor(current),hits);assert.ok(hits.length,'new viewport raycast can pick current geometry');await f.scheduler.drain();current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,1);
 }));
 
 test('actual GeneStructure actor/history ABA and unmount retire pending work and old source controls',()=>mountedGene(async f=>{
