@@ -1,0 +1,14 @@
+V5 mega refactor UI review 02 - source visuals and transcript naming
+2026-11-01
+
+User requirement: avoid blinking already-loaded evidence during zoom; show transcript name rather than verbose exon/intron prose. Biological structures/colors/inspection remain intact.
+
+832fcf21 retains only complete same-entry full-resolution evidence admission across compatible windows, under its existing allocation. New viewport gates retire prior interaction handlers. Signals, mapped/capped/noncovering/changed-source paths rebuild. Focused source/mounted 34 PASS; this is not a whole-scene continuity claim.
+
+61c28770 removed per-part prose, but actual native first build exposed that ordinary callers suppress header controls. Four CDS/UTR boxes were present while the name button was absent. This genuine gap is corrected by 42882646: one ordinary gated name-only button independently of overflow controls. Native unchanged caption assertion still needs matching new build.
+
+c7eef94a separates source visual currentness from viewport action admission for structural parts. Exact-model source capsule must retain a funded full frozen list; current min/max produce a bounded 128-visible-segment array and fresh matrices. Pending parts remain noninteractive; source retirement hides them. No old clipped part or retired viewport gate becomes authority. Renderer13 PASS and existing molecular/prepared/isolation15 PASS, with genuine helper binding added to extracted memo fixture.
+
+Native author transcript-labels.spec.js requires exact name, no per-part floating labels, four real CDS/UTR boxes and ordinary inspection; it now adds 90 read-only RAF observations during actual same-source wheel zoom. This is CPU scene-object observation, not GPU frames or provider-pending proof. Native execution pending root lease/build. Genuine held provider/source arrival and transcript pending behavior remain separate unverified journeys; existing held-browse input proof does not imply transcript continuity.
+
+No complete V5/device/performance/human acceptance claimed. Preserve source/version/actor/history/currentness/accounting and all original interaction requirements.

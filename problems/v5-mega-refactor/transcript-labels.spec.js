@@ -33,6 +33,26 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript name alon
  await expect(page.locator('.scene-record-card')).toContainText('SIMULATED exon reference');
  expect(await canvas.evaluate((node,original)=>node===original&&node.isConnected,originalCanvas)).toBe(true);
  expect((await inspect()).boxes.filter(b=>b.visible&&['66dfb1','bdddd4'].includes(b.color)).reduce((n,b)=>n+b.count,0)).toBe(4);
+ // Read-only frame observation of actual Three objects during native cached zoom.
+ // This does not claim a provider request is pending or measure GPU presentation.
+ await page.evaluate(()=>{window.__transcriptFrames=[];window.__transcriptFramesDone=false;
+  const canvas=document.querySelector('.scene canvas'),own=(v,k)=>v&&typeof v==='object'?Object.getOwnPropertyDescriptor(v,k)?.value:undefined;
+  let fiber=own(canvas,Object.getOwnPropertyNames(canvas).find(k=>k.startsWith('__reactFiber$'))),scene;
+  for(let d=0;fiber&&d<80;d++,fiber=own(fiber,'return'))for(let h=own(fiber,'memoizedState'),n=0;h&&n<256;n++,h=own(h,'next')){const value=own(own(h,'memoizedState'),'current');if(own(value,'gl')?.domElement===canvas&&own(value,'scene')?.isScene)scene=own(value,'scene');}
+  const frame=()=>{let boxes=0,lines=0;scene?.traverse(object=>{let visible=true;for(let p=object;p;p=p.parent)if(!p.visible)visible=false;if(!visible)return;
+   if(object.isInstancedMesh&&object.geometry?.type==='BoxGeometry'&&object.userData?.genomicTarget==='evidence'&&['66dfb1','bdddd4'].includes(object.material?.color?.getHexString?.()))boxes+=object.count;
+   if((object.isLine||object.isLine2||object.isLineSegments2)&&object.material?.color?.getHexString?.()==='66dfb1')lines++;
+  });window.__transcriptFrames.push({time:performance.now(),sceneFound:!!scene,boxes,lines});if(window.__transcriptFrames.length<90)requestAnimationFrame(frame);else window.__transcriptFramesDone=true;};requestAnimationFrame(frame);
+ });
+ const bounds=await canvas.boundingBox();expect(bounds).toBeTruthy();await page.mouse.move(bounds.x+bounds.width*.8,bounds.y+bounds.height*.7);
+ for(let i=0;i<5;i++){await page.mouse.wheel(0,-12);await page.waitForTimeout(40);}
+ await expect.poll(()=>page.evaluate(()=>window.__transcriptFramesDone)).toBe(true);
+ const frames=await page.evaluate(()=>window.__transcriptFrames);
+ await testInfo.attach('same-source-native-zoom-frames',{body:JSON.stringify({layout,frames,scope:'Actual CPU scene object visibility/count on 90 RAFs during native same-source zoom; no held-provider/GPU timing claim.'}),contentType:'application/json'});
+ expect(frames.every(frame=>frame.sceneFound&&frame.boxes===4)).toBe(true);
+ // Ordinary DNA mode may render span connectors as a mesh-backed line object.
+ // Keep span availability separate from the exact four structural box oracle.
+ expect(frames.every(frame=>frame.lines>0)).toBe(true);
  await page.screenshot({path:testInfo.outputPath('transcript-name-only.png')});
  await testInfo.attach('transcript-name-only-rendering',{body:JSON.stringify({layout,delivered,mesh:await inspect(),errors:f.errors,nativeReads:f.nativeReads,scope:'Actual current reference track decoder and owned transcript rendering; four CDS/UTR boxes from two declared exons. Intron remains the connecting gene-span line; not a claim of live UCSC availability.'}),contentType:'application/json'});
  expect(f.errors).toEqual([]);expect(f.unintended).toEqual([]);expect(f.nativeReads.length).toBeGreaterThan(0);expect(f.nativeReads.every(Boolean)).toBe(true);
