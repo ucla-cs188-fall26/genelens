@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarizeInputPresentation} from '../e2e/helpers/input-presentation-trace.js';
+import {summarizeInputPresentation,parsePresentationTrace} from '../e2e/helpers/input-presentation-trace.js';
 function fixture(){
  const clocks=[{name:'before',now:0,timeOrigin:123},{name:'after',now:2000,timeOrigin:123}];
  const traceEvents=clocks.map(row=>({name:row.name,ts:1000000+row.now*1000,ph:'I'}));
@@ -33,4 +33,15 @@ test('incomplete stream, drift, ambiguous alignment and unpaired slices fail clo
 test('complete begin/end virtual tracks retain same endpoint rule',()=>{
  const data=fixture();data.trace.traceEvents=data.trace.traceEvents.flatMap(row=>row.ph==='X'?[{...row,ph:'B'},{ph:'E',pid:row.pid,tid:row.tid,ts:row.ts+row.dur}]:[row]).sort((a,b)=>a.ts-b.ts);
  const result=summarizeInputPresentation(data);assert.equal(result.complete,true);assert.equal(result.p95,12);
+});
+
+test('raw Chromium signed64 flow IDs stay distinct, without rewriting string payloads',()=>{
+ const raw='{"a":-2136465338487600277,"b":-2136465338487600276,"text":"id -2136465338487600277","small":12}';const parsed=parsePresentationTrace(raw);assert.notEqual(parsed.a,parsed.b);assert.equal(parsed.a,'-2136465338487600277');assert.equal(parsed.text,'id -2136465338487600277');assert.equal(parsed.small,12);
+});
+
+test('actual signed64 adjacent-flow pattern must not invent ambiguous native IDs',()=>{
+ const data=fixture();for(let i=0;i<12;i++)data.trace.traceEvents[2+i*2].args.event_latency.event_latency_id='RAW'+i;
+ const raw=JSON.stringify(data.trace).replace(/"RAW(\d+)"/g,(_m,i)=>String(-2136465338487600277n+BigInt(i)));
+ data.trace=JSON.parse(raw);assert.equal(summarizeInputPresentation(data).complete,false);
+ data.trace=parsePresentationTrace(raw);assert.equal(summarizeInputPresentation(data).complete,true);assert.equal(summarizeInputPresentation(data).p95,12);
 });

@@ -1,0 +1,494 @@
+{
+  "sourceReport": "D:/BioLens-Verification-Archive/audits/v5-production-input-presentation-20261031-a/report.json",
+  "qualification": "Same retained A bytes, no browser rerun. First native input-flow compositor presentation is not proof of deferred current camera feedback. Original input50 gate remains open.",
+  "rows": [
+    {
+      "layout": "studio",
+      "traceSha256": "2fa3ce69084b133580bf711f281e53a7d972dc00679eb9127c9e54191ce0d2ec",
+      "bytes": 3096684,
+      "metadata": {
+        "enabled": true,
+        "targetCertification": false,
+        "combinedPhaseDiagnostic": false,
+        "categories": [
+          "input",
+          "latencyInfo",
+          "blink.user_timing"
+        ],
+        "maxBytes": 20971520,
+        "inputPresentationDiagnostic": true,
+        "clockDomains": "Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.",
+        "limitations": "Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.",
+        "dataLossOccurred": false,
+        "bytes": 3096684,
+        "truncated": false,
+        "eof": true,
+        "incompleteWorkload": false,
+        "captureError": null,
+        "complete": true
+      },
+      "summary": {
+        "complete": true,
+        "rows": [
+          {
+            "id": 0,
+            "status": "browser-presentation-observed",
+            "duration": 13.842999938964844,
+            "eventLatencyId": "-2136465338487600277",
+            "generatedTraceUs": 509064064771,
+            "presentationTraceUs": 509064078616,
+            "trustedTimestamp": 5962
+          },
+          {
+            "id": 1,
+            "status": "browser-presentation-observed",
+            "duration": 4.484999938964844,
+            "eventLatencyId": "-2136465338487600222",
+            "generatedTraceUs": 509064752739,
+            "presentationTraceUs": 509064757158,
+            "trustedTimestamp": 6649.899999976158
+          },
+          {
+            "id": 2,
+            "status": "browser-presentation-observed",
+            "duration": 8.560999938964844,
+            "eventLatencyId": "-2136465338487602043",
+            "generatedTraceUs": 509065615663,
+            "presentationTraceUs": 509065624234,
+            "trustedTimestamp": 7512.899999976158
+          },
+          {
+            "id": 3,
+            "status": "browser-presentation-observed",
+            "duration": 20.420999938964844,
+            "eventLatencyId": "-2136465338487601704",
+            "generatedTraceUs": 509066236957,
+            "presentationTraceUs": 509066257394,
+            "trustedTimestamp": 8134.199999988079
+          },
+          {
+            "id": 4,
+            "status": "browser-presentation-observed",
+            "duration": 15.215999938964844,
+            "eventLatencyId": "-2136465338487601608",
+            "generatedTraceUs": 509066997264,
+            "presentationTraceUs": 509067012489,
+            "trustedTimestamp": 8894.5
+          },
+          {
+            "id": 5,
+            "status": "browser-presentation-observed",
+            "duration": 13.712999938964844,
+            "eventLatencyId": "-2136465338487601384",
+            "generatedTraceUs": 509067793578,
+            "presentationTraceUs": 509067807286,
+            "trustedTimestamp": 9690.800000011921
+          },
+          {
+            "id": 6,
+            "status": "browser-presentation-observed",
+            "duration": 13.017999938964843,
+            "eventLatencyId": "-2136465338487603079",
+            "generatedTraceUs": 509068627148,
+            "presentationTraceUs": 509068640191,
+            "trustedTimestamp": 10524.399999976158
+          },
+          {
+            "id": 7,
+            "status": "browser-presentation-observed",
+            "duration": 7.4839999389648435,
+            "eventLatencyId": "-2136465338487603021",
+            "generatedTraceUs": 509069351598,
+            "presentationTraceUs": 509069359057,
+            "trustedTimestamp": 11248.800000011921
+          },
+          {
+            "id": 8,
+            "status": "browser-presentation-observed",
+            "duration": 8.948999938964844,
+            "eventLatencyId": "-2136465338487602803",
+            "generatedTraceUs": 509070167687,
+            "presentationTraceUs": 509070176622,
+            "trustedTimestamp": 12064.899999976158
+          },
+          {
+            "id": 9,
+            "status": "browser-presentation-observed",
+            "duration": 17.311999938964842,
+            "eventLatencyId": "-2136465338487602454",
+            "generatedTraceUs": 509070959619,
+            "presentationTraceUs": 509070976885,
+            "trustedTimestamp": 12856.800000011921
+          },
+          {
+            "id": 10,
+            "status": "browser-presentation-observed",
+            "duration": 7.008999938964844,
+            "eventLatencyId": "-2136465338487602396",
+            "generatedTraceUs": 509071617535,
+            "presentationTraceUs": 509071624582,
+            "trustedTimestamp": 13514.800000011921
+          },
+          {
+            "id": 11,
+            "status": "browser-presentation-observed",
+            "duration": 4.210999938964844,
+            "eventLatencyId": "-2136465338487595906",
+            "generatedTraceUs": 509072303186,
+            "presentationTraceUs": 509072307384,
+            "trustedTimestamp": 14200.399999976158
+          }
+        ],
+        "p95": 20.420999938964844,
+        "clockOffsetsUs": [
+          509058102773.00006,
+          509058102773.00006
+        ],
+        "clockEvidence": [
+          {
+            "name": "biolens-input-presentation-clock:before",
+            "now": 5946.099999964237,
+            "timeOrigin": 1793494739955.5,
+            "navigationId": "F09D2323B9B97916D82FBAE1C2BCC86F"
+          },
+          {
+            "name": "biolens-input-presentation-clock:after",
+            "now": 15263.09999996424,
+            "timeOrigin": 1793494739955.5,
+            "navigationId": "F09D2323B9B97916D82FBAE1C2BCC86F"
+          }
+        ],
+        "targetCertification": false,
+        "qualification": "Instrumented Chromium generated-key to compositor presentation, not physical photons or private application stage duration. Only twelve unique trusted-key matches with explicit presentation descendants qualify. Original Event Timing and all original assertions remain independent and unchanged. Missing/termination-only/ambiguous records are UNKNOWN, never zero."
+      },
+      "originalEventTiming": {
+        "rows": [
+          {
+            "id": 0,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 1,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 2,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 3,
+            "trustedEvent": true,
+            "duration": 24,
+            "status": "observed"
+          },
+          {
+            "id": 4,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 5,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 6,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 7,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 8,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 9,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 10,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 11,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          }
+        ],
+        "complete": false,
+        "observedCount": 6,
+        "totalCount": 12,
+        "p95": null,
+        "observedSubsetP95": 24,
+        "thresholdMs": 50,
+        "qualification": "Event Timing is browser rendering-update latency, quantized by the browser, not screen photon latency. Missing below16ms/censored/undelivered entries cannot be assigned zero or used to claim an input p95 pass. Automation checks and diagnostics dialog time are excluded by matching the exact trusted key timestamp."
+      },
+      "coldBytesToExact": 77.60000002384186
+    },
+    {
+      "layout": "immersive",
+      "traceSha256": "da9df44f5dea567d352239a605b36ba4623ee3800109ff4f39e6866af42f1ea2",
+      "bytes": 3079121,
+      "metadata": {
+        "enabled": true,
+        "targetCertification": false,
+        "combinedPhaseDiagnostic": false,
+        "categories": [
+          "input",
+          "latencyInfo",
+          "blink.user_timing"
+        ],
+        "maxBytes": 20971520,
+        "inputPresentationDiagnostic": true,
+        "clockDomains": "Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.",
+        "limitations": "Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.",
+        "dataLossOccurred": false,
+        "bytes": 3079121,
+        "truncated": false,
+        "eof": true,
+        "incompleteWorkload": false,
+        "captureError": null,
+        "complete": true
+      },
+      "summary": {
+        "complete": true,
+        "rows": [
+          {
+            "id": 0,
+            "status": "browser-presentation-observed",
+            "duration": 16.553,
+            "eventLatencyId": "-2136465338487597978",
+            "generatedTraceUs": 509080357750,
+            "presentationTraceUs": 509080374390,
+            "trustedTimestamp": 5806.600000023842
+          },
+          {
+            "id": 1,
+            "status": "browser-presentation-observed",
+            "duration": 13.241999938964844,
+            "eventLatencyId": "-2136465338487597903",
+            "generatedTraceUs": 509081043581,
+            "presentationTraceUs": 509081056879,
+            "trustedTimestamp": 6492.400000035763
+          },
+          {
+            "id": 2,
+            "status": "browser-presentation-observed",
+            "duration": 16.187,
+            "eventLatencyId": "-2136465338487597686",
+            "generatedTraceUs": 509081743862,
+            "presentationTraceUs": 509081760024,
+            "trustedTimestamp": 7192.600000023842
+          },
+          {
+            "id": 3,
+            "status": "browser-presentation-observed",
+            "duration": 16.237,
+            "eventLatencyId": "-2136465338487597371",
+            "generatedTraceUs": 509082444001,
+            "presentationTraceUs": 509082460274,
+            "trustedTimestamp": 7892.800000011921
+          },
+          {
+            "id": 4,
+            "status": "browser-presentation-observed",
+            "duration": 7.133,
+            "eventLatencyId": "-2136465338487597276",
+            "generatedTraceUs": 509083285955,
+            "presentationTraceUs": 509083293070,
+            "trustedTimestamp": 8734.699999988079
+          },
+          {
+            "id": 5,
+            "status": "browser-presentation-observed",
+            "duration": 15,
+            "eventLatencyId": "-2136465338487598978",
+            "generatedTraceUs": 509083959916,
+            "presentationTraceUs": 509083974937,
+            "trustedTimestamp": 9408.699999988079
+          },
+          {
+            "id": 6,
+            "status": "browser-presentation-observed",
+            "duration": 6.343999938964844,
+            "eventLatencyId": "-2136465338487598923",
+            "generatedTraceUs": 509084618080,
+            "presentationTraceUs": 509084624481,
+            "trustedTimestamp": 10066.900000035763
+          },
+          {
+            "id": 7,
+            "status": "browser-presentation-observed",
+            "duration": 22.137,
+            "eventLatencyId": "-2136465338487598705",
+            "generatedTraceUs": 509085303701,
+            "presentationTraceUs": 509085325874,
+            "trustedTimestamp": 10752.5
+          },
+          {
+            "id": 8,
+            "status": "browser-presentation-observed",
+            "duration": 4.5689999389648435,
+            "eventLatencyId": "-2136465338487598394",
+            "generatedTraceUs": 509086003532,
+            "presentationTraceUs": 509086008206,
+            "trustedTimestamp": 11452.400000035763
+          },
+          {
+            "id": 9,
+            "status": "browser-presentation-observed",
+            "duration": 20.154,
+            "eventLatencyId": "-2136465338487598320",
+            "generatedTraceUs": 509086751225,
+            "presentationTraceUs": 509086771391,
+            "trustedTimestamp": 12200
+          },
+          {
+            "id": 10,
+            "status": "browser-presentation-observed",
+            "duration": 6.252,
+            "eventLatencyId": "-2136465338487591830",
+            "generatedTraceUs": 509087433822,
+            "presentationTraceUs": 509087440089,
+            "trustedTimestamp": 12882.600000023842
+          },
+          {
+            "id": 11,
+            "status": "browser-presentation-observed",
+            "duration": 9.964,
+            "eventLatencyId": "-2136465338487591769",
+            "generatedTraceUs": 509088132203,
+            "presentationTraceUs": 509088142201,
+            "trustedTimestamp": 13581
+          }
+        ],
+        "p95": 22.137,
+        "clockOffsetsUs": [
+          509074551237,
+          509074551237
+        ],
+        "clockEvidence": [
+          {
+            "name": "biolens-input-presentation-clock:before",
+            "now": 5792.5,
+            "timeOrigin": 1793494756404,
+            "navigationId": "511F8094D020DA5E76F7C2AEAC7AE5B6"
+          },
+          {
+            "name": "biolens-input-presentation-clock:after",
+            "now": 14467.60000002384,
+            "timeOrigin": 1793494756404,
+            "navigationId": "511F8094D020DA5E76F7C2AEAC7AE5B6"
+          }
+        ],
+        "targetCertification": false,
+        "qualification": "Instrumented Chromium generated-key to compositor presentation, not physical photons or private application stage duration. Only twelve unique trusted-key matches with explicit presentation descendants qualify. Original Event Timing and all original assertions remain independent and unchanged. Missing/termination-only/ambiguous records are UNKNOWN, never zero."
+      },
+      "originalEventTiming": {
+        "rows": [
+          {
+            "id": 0,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 1,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 2,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 3,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 4,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 5,
+            "trustedEvent": true,
+            "duration": 16,
+            "status": "observed"
+          },
+          {
+            "id": 6,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 7,
+            "trustedEvent": true,
+            "duration": 24,
+            "status": "observed"
+          },
+          {
+            "id": 8,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 9,
+            "trustedEvent": true,
+            "duration": 24,
+            "status": "observed"
+          },
+          {
+            "id": 10,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          },
+          {
+            "id": 11,
+            "trustedEvent": true,
+            "duration": null,
+            "status": "unavailable-censored-or-missing"
+          }
+        ],
+        "complete": false,
+        "observedCount": 7,
+        "totalCount": 12,
+        "p95": null,
+        "observedSubsetP95": 24,
+        "thresholdMs": 50,
+        "qualification": "Event Timing is browser rendering-update latency, quantized by the browser, not screen photon latency. Missing below16ms/censored/undelivered entries cannot be assigned zero or used to claim an input p95 pass. Automation checks and diagnostics dialog time are excluded by matching the exact trusted key timestamp."
+      },
+      "coldBytesToExact": 23.5
+    }
+  ]
+}

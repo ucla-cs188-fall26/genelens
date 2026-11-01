@@ -3,6 +3,11 @@
 // kGenerated -> presentation OR teardown under the same EventLatency name.
 // https://raw.githubusercontent.com/chromium/chromium/main/cc/metrics/event_latency_tracing_recorder.cc
 // https://github.com/google/perfetto/blob/main/src/trace_processor/perfetto_sql/stdlib/chrome/event_latency.sql
+// JSON numbers cannot represent Chromium signed64-bit flow IDs. Tokenize JSON
+// strings first so text contents are untouched; retain unsafe integer lexemes.
+export function parsePresentationTrace(text){
+ return JSON.parse(text.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,token=>token[0]!=='"'&&/^-?\d+$/.test(token)&&!Number.isSafeInteger(Number(token))?JSON.stringify(token):token));
+}
 export const presentationStages=new Set(['SubmitCompositorFrameToPresentationCompositorFrame','SubmitUpdateDisplayTreeToPresentationCompositorFrame']);
 export async function markPresentationClock(page,label){
  return page.evaluate(label=>{const now=performance.now(),name='biolens-input-presentation-clock:'+label;performance.mark(name,{startTime:now});return {name,now,timeOrigin:performance.timeOrigin};},label);
@@ -49,5 +54,5 @@ export function summarizeInputPresentation({trace,metadata,clocks,observation}){
   rows.push({id:operation.id,status:'browser-presentation-observed',duration:(event.end-generated)/1000,eventLatencyId:event.args.event_latency.event_latency_id??null,generatedTraceUs:event.ts,presentationTraceUs:event.end,trustedTimestamp:keys[0].at});
  }
  const complete=rows.length===12&&rows.every(row=>Number.isFinite(row.duration)&&row.duration>=0);
- return {complete,rows,p95:complete?rows.map(row=>row.duration).sort((a,b)=>a-b)[11]:null,clockOffsetsUs:offsets,targetCertification:false,qualification:'Instrumented Chromium generated-key to compositor presentation, not physical photons or private application stage duration. Only twelve unique trusted-key matches with explicit presentation descendants qualify. Original Event Timing and all original assertions remain independent and unchanged. Missing/termination-only/ambiguous records are UNKNOWN, never zero.'};
+ return {complete,rows,p95:complete?rows.map(row=>row.duration).sort((a,b)=>a-b)[11]:null,clockOffsetsUs:offsets,clockEvidence:clocks,targetCertification:false,qualification:'Instrumented Chromium generated-key to compositor presentation, not physical photons or private application stage duration. Only twelve unique trusted-key matches with explicit presentation descendants qualify. Original Event Timing and all original assertions remain independent and unchanged. Missing/termination-only/ambiguous records are UNKNOWN, never zero.'};
 }

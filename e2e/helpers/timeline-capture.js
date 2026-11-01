@@ -1,3 +1,4 @@
+import {parsePresentationTrace} from './input-presentation-trace.js';
 // Diagnostic only. CDP stream limits are distinct from browser trace-buffer
 // capacity; partial streams are attached as bytes, never advertised as JSON.
 import {assertIsolatedPhaseCapture} from './input-phase-capture.js';
@@ -87,7 +88,7 @@ export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,
       if(bytes)await testInfo.attach(metadata.complete?'browser-timeline-trace':'browser-timeline-trace-partial',
         {body:Buffer.concat(chunks),contentType:eof&&!truncated?'application/json':'application/octet-stream'});
       await testInfo.attach('browser-timeline-capture-metadata',{body:Buffer.from(JSON.stringify(metadata)),contentType:'application/json'});
-      return inputPresentation?{metadata,trace:metadata.complete?JSON.parse(Buffer.concat(chunks).toString('utf8')):null}:metadata;
+      return inputPresentation?{metadata,trace:metadata.complete?parsePresentationTrace(Buffer.concat(chunks).toString('utf8')):null}:metadata;
     })();
     return finishPromise;
   }};
