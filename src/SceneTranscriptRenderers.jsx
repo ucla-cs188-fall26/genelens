@@ -16,7 +16,7 @@ import {transcriptFloatingLabels} from '../shared/transcript-floating-labels.js'
 
 function TranscriptFloatingLabel({label,gate,center,span}){
   const ref=useAutomaticDOMGate(gate);
-  return <Html position={[((label.start+label.end)/2-center)/span*22,label.kind==='Exon'?.5:-.38,.4]} center style={{pointerEvents:'none'}}><span ref={ref} className="transcript-floating-label" data-transcript-part-label={label.kind} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',borderRadius:3,padding:'2px 5px'}}>{label.text}</span></Html>;
+  return <Html position={[((label.start+label.end)/2-center)/span*22,label.kind==='Exon'?-.7:-.45,.4]} center style={{pointerEvents:'none'}}><span ref={ref} className="transcript-floating-label" data-transcript-part-label={label.kind} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',borderRadius:3,padding:'2px 5px'}}>{label.text}</span></Html>;
 }
 
 export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate}){
