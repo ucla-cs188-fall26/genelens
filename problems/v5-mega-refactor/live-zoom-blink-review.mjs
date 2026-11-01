@@ -1,11 +1,14 @@
 import {chromium} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
-const output='D:/BioLens-Verification-Archive/audits/live-zoom-blink-20261101';
+const output=process.env.BIOLENS_BLINK_OUTPUT||'D:/BioLens-Verification-Archive/audits/live-zoom-blink-20261101';
+const baseURL=process.env.BIOLENS_BLINK_URL||'http://127.0.0.1:5173';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-webgl']});
 try {
- const context=await browser.newContext({baseURL:'http://127.0.0.1:5173',viewport:{width:1440,height:1000}}),page=await context.newPage();
+ const context=await browser.newContext({baseURL,viewport:{width:1440,height:1000}}),page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const network=[];page.on('requestfailed',request=>{if(network.length<128)network.push({kind:'failed',url:request.url(),error:request.failure()?.errorText});});
+ page.on('response',response=>{if(response.status()>=400&&network.length<128)network.push({kind:'http',url:response.url(),status:response.status()});});
  const json=async response=>{if(!response.ok())throw Error(await response.text());return response.json();};
  const {user}=await json(await context.request.post('/api/auth/guest',{data:{}}));
  let work=await json(await context.request.post('/api/workspaces',{data:{name:'Loading and zoom blink investigation'}}));
@@ -27,6 +30,6 @@ try {
   await page.screenshot({path:output+'/'+phase+'.png'});
  }
  await page.waitForTimeout(1500);const frames=await page.evaluate(()=>{window.blinkDone=true;return window.blinkFrames;});
- await writeFile(output+'/frames.json',JSON.stringify({errors,frames}));
- console.log(JSON.stringify({output,errors,frames:frames.length,phases:[...new Set(frames.map(f=>f.phase))]}));
+ await writeFile(output+'/frames.json',JSON.stringify({baseURL,errors,network,frames}));
+ console.log(JSON.stringify({output,errors,network,frames:frames.length,phases:[...new Set(frames.map(f=>f.phase))]}));
 }finally{await browser.close();}
