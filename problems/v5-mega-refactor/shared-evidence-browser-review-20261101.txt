@@ -1,0 +1,31 @@
+Shared evidence refactor: immutable 42aebffa verification
+
+Production build passed in 35.62s. Native browser evidence:
+D:/BioLens-Verification-Archive/audits/v5-mega-shared-evidence-native-20261101-a/report.json
+22 cases: 20 passed, 2 failed. Both failures are the original wide-SEQUENCE
+pending-visible assertion at wide-sequence-signal-continuity.spec.js:42.
+Initial/final numeric geometry and loaded-interval caption pass; continuity
+does not. Independent UI reviewer found 80 nonblank and 10 blank frames per
+layout, with scene present, and two visible mesh UUIDs. Downstream assertions
+after that failure remain unexecuted. This is not a completed blinking fix.
+
+Original Gene/Bases preset cases pass in both layouts, including all four
+90-frame transitions, original mesh identity, numeric geometry, same Canvas,
+unchanged scientific state and no unexpected jobs/errors. Original eighteen
+other cases pass. Root personally inspected the Studio preset PNG: original
+classic chrome, transcript name, bases and signal geometry are rendered.
+
+Original guide-target membership author, same immutable production build:
+D:/BioLens-Verification-Archive/audits/v5-mega-guide-preservation-20261101-a/report.json
+8 passed in 27.1s: crispr, minimal-guides, multiplex-crispr and population-crispr
+in both layouts. Actual original one-guide coverage model and target links;
+no replacement assertions or enlarged deadlines.
+
+Unfiltered Node verification of this immutable checkpoint is running; no
+outcome claimed here. Generated overview coverage repair 6511e7fd is a later
+source change and is not included in this production/browser checkpoint.
+Its focused tests cannot establish production browser continuity.
+
+Original v5 scope remains intact. All-input latency, external device/accessibility
+checks, remaining solver freshness and current wide-view failure remain open
+as recorded in the consolidated requirements/UI reviews.
