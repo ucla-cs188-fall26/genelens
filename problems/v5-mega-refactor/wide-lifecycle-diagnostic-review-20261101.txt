@@ -1,0 +1,29 @@
+Wide signal lifecycle diagnostic, original42 source plus isolated diagnostic patch
+
+Production business source remains unchanged by this diagnostic. Patch donor
+1baf6b63 applied only to problems/v5-mega-wide-lifecycle-diagnostic-checkpoint-20261101
+at42aebffa. Opt-in BIOLENS_WIDE_LIFECYCLE_DIAGNOSTIC=1 initialized bounded scalar
+collector before page startup; ordinary builds do not enable it.
+Build PASS36.02s. Original one-Studio wide diagnostic preserves numerical math,
+immediate native wheel,90RAF and original no-gap assertion; no admission wait.
+D:/BioLens-Verification-Archive/audits/v5-mega-wide-lifecycle-diagnostic-20261101-a/report.json
+Terminal1FAIL at original no-gap assertion, as expected from unresolved defect.
+Collector90events, dropped0: complete bounded event record, no cap saturation.
+
+Actual recorded reader3/token4/biologicalOwner5/sceneRoot2 remain unchanged;
+limit160, scheduler6, prepare7. No hook.dispose event. Original manager1 and
+source identity9 persist. Same-shape comparisons pass and scope10 is reused.
+Snapshot13 accepted2043.5ms; successor18 accepted2597.3ms, predecessor released.
+At2732.5ms, wrapper19 still finds/matches scope10 with the same source identity
+and shape, but observed.retired reports snapshot18 is no longer current.
+Child demand release follows at2735.6ms; scope20 is created after demand is
+lost. A new snapshot23 is accepted2887.8ms when the mesh returns.
+
+This rules out an actual reader/owner/budget restart or failed shape migration
+as the initiating event in this observed gap. Prior diagnostics also show stable
+source-track/scaleLock identities, sequence, coordinates, source-version fields
+and prepare callback. It does not identify which snapshot currentness condition
+failed. The next diagnostic must inspect the original constructor's existing
+short-circuit currentness checks and retirement-signal source, without extra
+authority probes or changing any source policy. No removal of mapping, source,
+actor, lineage or physical-parent safeguards is justified by these observations.
