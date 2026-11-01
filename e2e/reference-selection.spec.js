@@ -1,3 +1,6 @@
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER,ACTION_ACK_SHAPE_HEADER} from '../server/workspace-json-publication.js';
+import {captureEventAck} from '../server/workspace-ack.js';
+import {ownedWorkspaceActionHeader} from '../shared/owned-workspace-action-protocol.js';
 import { test, expect } from '@playwright/test';
 import { initialState, replay, applyAction } from '../shared/model.js';
 
@@ -26,9 +29,9 @@ async function fixture(page, referenceOnly, oblique=false, beforeEvent=null) {
       const body=route.request().postDataJSON();
       if(beforeEvent)await beforeEvent(body);
       const event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
-      work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
+      work.events.push(event);work.state=applyAction(work.state,event);data=captureEventAck(work,event,body.compact===true,value=>value);
     }else data=work;
-    await route.fulfill({json:data});
+    const request=route.request(),action=request.method()==='POST'&&ownedWorkspaceActionHeader(request.headers()['x-biolens-owned-action'])?.type===request.postDataJSON()?.type,header=request.method()==='GET'&&path===`/api/workspaces/${work.id}`?WORKSPACE_SHAPE_HEADER:action?ACTION_ACK_SHAPE_HEADER:null;if(header){const body=JSON.stringify(data);return route.fulfill({body,contentType:'application/json',headers:{[header]:JSON.stringify(workspaceJSONShape(body))}});}await route.fulfill({json:data});
   });
   await page.goto('/');
   await expect(page.locator('.scene canvas[data-interaction-ready="true"]')).toBeVisible();
