@@ -45,7 +45,14 @@ async function fixture(run){
   // Reviewed complete source-token binding delta, including overflow selection.
   // Generated-motif-only material/swatch delta reversed byte-exact to prior pin;
   // original lane placement, scientific gates and selection options unchanged.
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'e23b5a4435cd85f3c7b629c23af26c94ce0d4bc1','Reviewed actual full source pin');
+  // Reviewed e23b5a -> current: paid observation demand/visual gate/DOM+host
+  // cleanup only. All original placement, attach and frame-placement bytes match.
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'3d5e3877c099defc379046dad5af2be928c73314','Reviewed actual full source pin');
+  for(const [begin,end,hash]of [
+   ['  const placeControls=','  const attachControls=','b2a13aa2dbc6a58f7709db5ba7605a0a1035fd640199a70e0c5f7949648aa7b0'],
+   ['  const attachControls=','  // Html still','ad3342382b9a1ee9a821ee0c4088620999246a32f55bb1a03b2ddde6390085a7'],
+   ['  useFrame(()=>{placeControls','  const scaled=','5ce891787640a9765eeecd446511c94f82a8ab41ac99e7fd63fabfebfb4021df']
+  ]){const offset=canonicalSource.indexOf(begin);assert.ok(offset>=0);const originalPlacement=canonicalSource.slice(offset,canonicalSource.indexOf(end,offset));assert.equal(createHash('sha256').update(originalPlacement).digest('hex'),hash,'original placement bytes retained');}
   const start=full.indexOf('function CollapsedEvidenceLabel('),end=full.indexOf('export function TrackInstances(',start);assert.ok(start>=0&&end>start);
   const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {useEvidencePins} from ${JSON.stringify(new URL('../src/evidence-pin-context.js',import.meta.url).href)};
