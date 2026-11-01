@@ -1,0 +1,8 @@
+v5 mega-refactor browser checkpoint 2026-11-01
+Built source through 80018b1a/cca36927/5b737dab/61c28770; first refactored production build PASS.
+Current wheel native: 3PASS17.0s at D:/BioLens-Verification-Archive/audits/v5-mega-refactored-wheel-20261101-b.
+Trusted inward/outward reversal and rapid80-event burst preserve expected spans. Historical atlas label wheel changes local inspection only; canonical revision and working DNA retained. Same history scenario baseline PASS10.6s, therefore compatibility evidence, not a defect RED.
+Original historical test drafts failed fixture preconditions (hidden timeline, live revision changed when opening timeline, absent replay hover); not product regressions. Corrected real UI fixture opens timeline and uses native range keyboard.
+Personally viewed actual direction-reversal and historical rendered captures. Replay toolbar summary was overly broad; scoped wording to toolbar controls, since local inspection wheel is supported.
+Native first5-run:2PASS3FAIL. Both label failures occurred after genuine four CDS/UTR meshes were observed; ordinary showControls=false suppressed transcript caption. UI lane fixed42882646; next build/native verification required. Third failure was incorrect replay-lock oracle, corrected from actual runtime/source semantics; no requirement relaxed.
+Current source-parts wave and fractional coverage repair are newer than these assets and are NOT verified by this browser run. Full feature acceptance, full modified Node comparison, held-loading continuity, performance/native platform/human gates remain open.

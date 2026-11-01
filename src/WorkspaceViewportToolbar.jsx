@@ -24,7 +24,7 @@ export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,visibl
         </button></SettingsControl>
       </div>
       <div className="viewer-tools">
-        <SettingsAvailabilityGroup active={navigationDisabled} reason="This navigation control is unavailable in the current replay context." summary="Pan and zoom unavailable during replay.">
+        <SettingsAvailabilityGroup active={navigationDisabled} reason="This navigation control is unavailable in the current replay context." summary="Toolbar pan and zoom controls are unavailable during replay.">
         <SettingsControl id="settings.navigation.pan-left" unavailableReason="This navigation control is unavailable in the current replay context."><button aria-label="Pan left" disabled={navigationDisabled} onClick={onPanLeft}><ChevronLeft size={15}/></button></SettingsControl>
         <SettingsControl id="settings.navigation.pan-right" unavailableReason="This navigation control is unavailable in the current replay context."><button aria-label="Pan right" disabled={navigationDisabled} onClick={onPanRight}><ChevronRight size={15}/></button></SettingsControl>
         <span className="divider"/>
