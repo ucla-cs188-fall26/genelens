@@ -56,7 +56,7 @@ export async function prepareSceneSignalObservation(track,projection,{workspace,
  }finally{finish(ticket);if(!transferred){closed=true;rows=null;releaseLocal?.();releaseLocal=null;signal?.removeEventListener('abort',stop);sourceSignal?.removeEventListener('abort',stop);parent?.retirementSignal.removeEventListener('abort',stop);pin?.release();parent?.release();track=null;sourceTrack=null;mapping=null;source=null;workspace=null;}}
 }
 export function sceneSignalObservationCurrent(token){return records.get(token)?.purpose.isCurrent()===true;}
-export function sceneSignalObservationBounds(token){const r=records.get(token);return r?{min:r.min,max:r.max,limit:r.limit}:null;}
+export function sceneSignalObservationBounds(token){const r=records.get(token);return r?{min:r.min,max:r.max,limit:r.limit,rowCount:r.rows?.length??0}:null;}
 export function readSceneSignalObservation(token,root,min,max){const r=records.get(token);if(!r||typeof root!=='function'||!r.purpose.isCurrent())return null;const prior=r.sceneRoot?.deref();if(prior&&prior!==root)return null;if(!r.sceneHold){r.sceneHold=r.purpose.retain();if(!r.sceneHold)return null;r.sceneRoot=new WeakRef(root);}const features=r.rows.filter(row=>row.end>min&&row.start<max);return Object.freeze({features:Object.freeze(features),signal:r.signal,maximum:r.maximum,visualGate:r.gate,observation:'observed-updating'});}
 export function releaseSceneSignalObservation(token){const r=records.get(token),root=r?.root;if(r)r.root=null;root?.release();}
 export function retireSceneSignalObservation(token){records.get(token)?.controller.abort();}

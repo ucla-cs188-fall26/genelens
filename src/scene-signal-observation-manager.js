@@ -1,5 +1,5 @@
 import {EVIDENCE_LANES_PER_PAGE} from '../shared/evidence-lane-pages.js';
-import {sceneSignalObservationCurrent,readSceneSignalObservation,retireSceneSignalObservation,releaseSceneSignalObservation,acknowledgeSceneSignalObservation,sceneSignalObservationReleased,sceneSignalObservationGate,sceneSignalObservationSourceIdentity} from './scene-signal-observation.js';
+import {sceneSignalObservationCurrent,readSceneSignalObservation,retireSceneSignalObservation,releaseSceneSignalObservation,acknowledgeSceneSignalObservation,sceneSignalObservationReleased,sceneSignalObservationGate,sceneSignalObservationSourceIdentity,sceneSignalObservationBounds} from './scene-signal-observation.js';
 const outputs=new WeakMap(),tokens=new WeakMap();
 export const signalObservationOwner=output=>outputs.get(output)?.token??null;
 export const signalObservationVisualGate=output=>{const record=outputs.get(output);return record?.gate??sceneSignalObservationGate(record?.scope?.snapshot);};
@@ -30,15 +30,16 @@ export function createSignalObservationManager({prepare,changed,root}={}){
   },()=>{if(s.pending===controller)s.pending=null;});
  }
  const sourceIdentity=track=>{try{return prepare?.sourceIdentity?.(track)??null;}catch{return null;}};
- const sameShape=(s,entry)=>s.limit===entry.limit&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&s.scaleTrack===s.track&&entry.scaleTrack===entry.track&&s.track.kind===entry.track.kind&&s.track.type===entry.track.type&&s.track.scaleLock===entry.track.scaleLock&&s.track.sharedScale===entry.track.sharedScale&&s.track.units===entry.track.units&&s.track.metadata?.units===entry.track.metadata?.units;
- const matches=(s,entry)=>s?.active&&s.limit===entry.limit&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&(s.track===entry.track&&s.scaleTrack===entry.scaleTrack||s.identity!==null&&s.identity===sourceIdentity(entry.track)&&sameShape(s,entry));
+ const fitsLimit=(s,entry)=>s.limit===entry.limit||Number.isSafeInteger(entry.limit)&&entry.limit>0&&s.snapshot&&sceneSignalObservationCurrent(s.snapshot)&&sceneSignalObservationBounds(s.snapshot).rowCount<=entry.limit;
+ const sameShape=(s,entry)=>fitsLimit(s,entry)&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&s.scaleTrack===s.track&&entry.scaleTrack===entry.track&&s.track.kind===entry.track.kind&&s.track.type===entry.track.type&&s.track.scaleLock===entry.track.scaleLock&&s.track.sharedScale===entry.track.sharedScale&&s.track.units===entry.track.units&&s.track.metadata?.units===entry.track.metadata?.units;
+ const matches=(s,entry)=>s?.active&&fitsLimit(s,entry)&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&(s.track===entry.track&&s.scaleTrack===entry.scaleTrack||s.identity!==null&&s.identity===sourceIdentity(entry.track)&&sameShape(s,entry));
  const find=entry=>{const identity=sourceIdentity(entry.track);if(identity===null)return null;for(const s of visibleScopes)if(s.active&&s.identity===identity&&sameShape(s,entry))return s;return null;};
  return {
   find,matches,
   obtain(entry,prior){
    prior=prior??find(entry);
    if(prior&&prior.active&&prior.track===entry.track&&prior.limit===entry.limit&&prior.scaleTrack===entry.scaleTrack&&prior.maximumProvided===entry.maximumProvided&&Object.is(prior.maximumValue,entry.maximumValue))return prior;
-   const equivalent=prior?.active&&prior.identity!==null&&prior.identity===sourceIdentity(entry.track)&&sameShape(prior,entry);if(equivalent){prior.track=entry.track;prior.scaleTrack=entry.scaleTrack;return prior;}
+   const equivalent=prior?.active&&prior.identity!==null&&prior.identity===sourceIdentity(entry.track)&&sameShape(prior,entry);if(equivalent){if(prior.limit!==entry.limit){cancel(prior);prior.limit=entry.limit;prior.output=null;prior.captured=null;}prior.track=entry.track;prior.scaleTrack=entry.scaleTrack;return prior;}
    retire(prior);
    const s={active:true,identity:sourceIdentity(entry.track),track:entry.track,limit:entry.limit,scaleTrack:entry.scaleTrack,maximumProvided:entry.maximumProvided,maximumValue:entry.maximumValue,visible:0,output:null,captured:null,pending:null,snapshot:null,snapshots:new Set(),token:Object.freeze({})};
    scopes.add(s);tokens.set(s.token,{manager:this,scope:s});return s;
