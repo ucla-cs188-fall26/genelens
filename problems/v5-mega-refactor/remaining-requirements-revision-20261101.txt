@@ -315,3 +315,18 @@ automatic-evidence-catalog-handover-mounted.test.js. Three additional filename
 patterns matchednone underNode22; do not label this a five-file cohort. Counts
 and passing log remain genuine. After composed handover/retirement review;
 matching native remains pending, and older full8752suite excludes this source.
+
+Matching DOM/source-visual ACK native acceptance, source5f20cad8
+Evidence v5-mega-dom-ack-native-20261101-a/report.json:12PASS46121.703ms,
+0skip/flaky; production build31.57s. Independent samev1 handover audit BOTH
+33of33sampledframes retain originalA4parts+captiontrue; requested=delivered5,
+errors[]/unintended[]. Definitev2 BOTH revoke originalvisuals for23frames after
+initial5Studio/12Imm visibleframes; errors[]/unintended[]. Zoom90RAF each:
+ALLowned/boxes4/allBoxes4/line1/caption1; Studio76ready14pending and
+Imm77ready13pending. Actual current nameclick/Inspector and ordinary native
+wheel/burst/history compatibility assertions reached; rendering errors empty.
+This closes the demonstrated same-version geometry and independent Html DOM ACK
+caption disappearance counterexample without retaining foreign/versionv2 data.
+Historical2P2Fgeometry/caption-only and diagnostic hidden/displaynone receipts
+remain. This is finitecase acceptance, not every future loading/source state,
+full current-source suite or all-input50/external gates. Root fullsuite next.
