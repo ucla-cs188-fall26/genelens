@@ -1,0 +1,7 @@
+Viewer guidance/toolrail repair - 2026-11-01
+
+Concrete source-preservation native cohort v5-mega-source-preservation-20261101-a had6PASS2FAIL. Both failures reached full155-glyph guidance proof. Independent receipt inspection and Immersive screenshot review show hint y555.8-601.4, reference Dock y671.4-915: Dock clearance already works. First4Studio/5Immersive guidance glyphs are obscured by left .studio-toolrail at x10-52. Reset is enabled/nativeHit=true. This is a toolrail obstacle omission, not a failure to load reference DNA or a need to hide guidance.
+
+4150ba9b adds actual app-scoped toolrail to the existing finite placement obstacles and observer/reconciliation cleanup. It preserves full guidance, native Reset, original finite min240 slots/upward fallback, exact inline-style restoration and stale RAF/source disposal. No camera/Canvas/scientific/source changes, no z-index/hiding workaround.
+
+Actual geometry mounted RED1FAIL366.9ms, then full original viewer-hint-placement cohort17PASS229.593ms. Matching native full155glyph+Reset verification remains pending; source-only success is not browser closure. Small-screen composition below761 remains original existing scope, not newly certified.
