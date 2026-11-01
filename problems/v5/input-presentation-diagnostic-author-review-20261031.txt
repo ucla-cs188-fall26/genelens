@@ -1,0 +1,16 @@
+Supplemental trusted input / compositor presentation diagnostic
+2026-10-31
+
+Scope: author only, no browser measurement yet. BIOLENS_INPUT_PRESENTATION_TRACE=1 runs the SAME original random-locus twelve-key workload with a narrow input/latencyInfo/blink.user_timing CDP capture. Original Event Timing observer, assertions, budgets, workload and deadlines remain unchanged. No application source changes.
+
+Primary source interpretation:
+https://raw.githubusercontent.com/chromium/chromium/main/cc/metrics/event_latency_tracing_recorder.cc
+Category group line20 includes input; generated timestamp lines238-264; compositor stages326-407; termination-only fallback408-417. The common EventLatency name does NOT certify presentation. Exact explicit SubmitCompositorFrameToPresentationCompositorFrame (or SubmitUpdateDisplayTreeToPresentationCompositorFrame) endpoint is required.
+https://github.com/google/perfetto/blob/main/src/trace_processor/perfetto_sql/stdlib/chrome/event_latency.sql
+This is Chromium compositor presentation, not physical photons and not guaranteed equivalent to Event Timing's rendering-update endpoint.
+
+Two performance.mark(startTime:actual performance.now()) points align the trace monotonic clock; marks are alignment ONLY, never latency endpoints. Both offsets must agree within100us; source trusted key timestamps map within1ms to exactly one KEY_PRESSED generated timestamp, with unique native event_latency_id and exact same-track presentation descendant ending the EventLatency interval. Twelve original operations and all twelve matching endpoints required; otherwise p95=null. Truncated/data-loss/incomplete/unpaired/ambiguous traces remain unknown. Original20MiB cap/30s completion and12keys unchanged. No zero assignment, no observed-subset p95.
+
+Potential limitation to verify in actual browser: current Chromium may omit event flow or end it at termination when async task publication does not attach the input metric to its rendered frame. Such output is unavailable, never a presentation pass. An explicit presentation flow does not by itself prove the presented pixels contain the deferred application update; the original full ready/pick/source checks remain independent. Need inspect actual current-build raw trace before any acceptance interpretation. Existing AD20MiB partial prefix contains no EventLatency string and cannot prove availability/absence over all12.
+
+Checks: node --test tests/input-presentation-trace.test.js tests/timeline-capture.test.js:16PASS102.534ms. Existing11 timeline tests retained; new negatives cover missing/ambiguous key/endpoints, termination-only, wrong track, incomplete stream, drift, duplicate alignment and unpaired slices. Spec node --check passes. No native run or timing improvement claimed.

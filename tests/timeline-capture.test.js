@@ -93,3 +93,9 @@ test('timeline read errors close stream and report error rather than claiming co
   const f=fixture([],{readError:true});const capture=await startTimelineCapture(f.page,f.info);const result=await capture.stop(true);
   assert.equal(result.complete,false);assert.equal(result.incompleteWorkload,true);assert.match(result.captureError,/read failed/);assert.equal(f.calls.filter(call=>call.method==='IO.close').length,1);assert.equal(f.detached(),1);
 });
+
+test('supplemental input capture retains exact narrow categories and complete-only parse',async()=>{
+ const f=fixture([{data:'{"traceEvents":[]}',eof:true}]);const capture=await startTimelineCapture(f.page,f.info,{inputPresentation:true});const result=await capture.stop();assert.deepEqual(result.metadata.categories,['input','latencyInfo','blink.user_timing']);assert.equal(result.metadata.maxBytes,20*1024*1024);assert.deepEqual(result.trace,{traceEvents:[]});
+ const partial=fixture([{data:'123456',eof:true}]);const p=await startTimelineCapture(partial.page,partial.info,{inputPresentation:true,maxBytes:3});assert.equal((await p.stop()).trace,null);
+ await assert.rejects(startTimelineCapture(f.page,f.info,{inputPresentation:true,environment:{BIOLENS_PHASE_TRACE:'1'}}),/isolated/);
+});
