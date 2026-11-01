@@ -1,0 +1,46 @@
+Native MessageChannel keyboard fallback: independent bounded review
+
+Source author76b5d988, primary963e40f6; actual root production buildAD,
+original e2e/v5-keyboard-message-channel.spec.js BOTH layouts. Real guest/
+workspace/load/view HTTP and canonical saved workspace reads; SIMULATED custom
+1000bp ACGT sequence, original native source publication and rendering. Existing
+120s case/20s expect deadlines; no timing gates modified or performance claim.
+
+Root archive audits/v5-production-keyboard-message-channel-20261031-a/report.json
+SHA2566ee3583413ba2df3edfa722da83272388c5a694cc6806eebfc1648738572e984.
+Terminal2PASS6046.631ms, unexpected0/skipped0/flaky0. Independent review decoded
+both complete evidence attachments and personally viewed BOTH success PNGs:
+Studio and Immersive retain visible full DNA,72bp view and1,501-1,572 locus;
+no error overlay. Independent extracted PNG copies are in the same archive as
+independent-success-0.png and independent-success-1.png.
+
+Both runtime capabilities: postTaskBefore=function; postTaskAfter=undefined;
+MessageChannel remains function/native-code constructor with exact constructor
+identity unchanged. Only scheduler.postTask was shadowed BEFORE startup. No
+MessageChannel/MessagePort wrapper, forged task delivery or manual renderer.
+Given original installed helper's branch conditions, actual application
+navigation necessarily takes MessageChannel when scheduling a publication in
+this environment. The test does NOT instrument individual ports or distinguish
+other application MessageChannels; no stronger transport accounting claim.
+
+Both actual trusted viewer key sequences: first ArrowRight repeat=false,
+then four held repeat=true keydowns. Expected coordinate is independently from
+original semantics:1500 + five*(72*10%) =1536, well within original working
+bounds. Actual saved center1536.0000000000002, span72. Physical original ray/
+instance proof goes from source offset500/instance72 to offset536/instance70.
+The changed instance number is expected current visible geometry, not an old
+instance-identity assertion. Both source scopes remain SIMULATED custom working
+DNA. All assertions executed through final source/contact checks.
+
+Sixth trusted ArrowRight belongs to focused original modal Close button
+(viewer=false); actual saved center remains1536. Same original connectedCanvas
+handle verified after the journey. Each layout submits ONE view event only;
+no DNA/annotation/track mutation events or scientific jobs. Canonical sequence,
+reference,sequenceRevision,annotations,tracks compared unchanged. errors[],
+jobs[], overflow=false; observed native key buffer overflow=false.
+
+Scoped completion: genuine production browser MessageChannel fallback works
+for these held keyboard repeats/current source/modal ownership and physical
+rendering cases in BOTH layouts. This does not replace queued-cancellation/
+actor-ABA controlled tests, quantify50ms latency, prove Safari/other platforms,
+or close AG's censored input-p95 evidence. No runtime source fix was necessary.
