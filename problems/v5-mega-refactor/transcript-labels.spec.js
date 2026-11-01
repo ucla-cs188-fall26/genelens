@@ -28,11 +28,6 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript name alon
  await expect(caption).toBeVisible();
  await expect(page.locator('[data-transcript-part-label]')).toHaveCount(0);
  const originalCanvas=await canvas.elementHandle();
- await caption.click();
- await expect(page.locator('.scene-record-card')).toBeVisible();
- await expect(page.locator('.scene-record-card')).toContainText('SIMULATED exon reference');
- expect(await canvas.evaluate((node,original)=>node===original&&node.isConnected,originalCanvas)).toBe(true);
- expect((await inspect()).boxes.filter(b=>b.visible&&['66dfb1','bdddd4'].includes(b.color)).reduce((n,b)=>n+b.count,0)).toBe(4);
  // Read-only frame observation of actual Three objects during native cached zoom.
  // This does not claim a provider request is pending or measure GPU presentation.
  const spanBefore=await page.locator('.zoom-level').first().textContent();
@@ -55,6 +50,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript name alon
  // Ordinary DNA mode may render span connectors as a mesh-backed line object.
  // Keep span availability separate from the exact four structural box oracle.
  expect(frames.every(frame=>frame.lines>0)).toBe(true);
+ await caption.evaluate(node=>{window.__captionEvents=[];for(const type of ['pointerdown','pointerup','click'])node.addEventListener(type,event=>window.__captionEvents.push({type,trusted:event.isTrusted,target:event.target?.tagName,disabled:node.disabled,ariaDisabled:node.getAttribute('aria-disabled')}),{capture:true});});
+ await caption.click();
+ await testInfo.attach('caption-click-immediate',{body:JSON.stringify(await page.evaluate(()=>({events:window.__captionEvents,cards:document.querySelectorAll('.scene-record-card').length,inspector:document.querySelector('aside.inspector')?.textContent?.slice(0,800)}))),contentType:'application/json'});
+ await expect(page.locator('.scene-record-card')).toBeVisible();
+ await expect(page.locator('.scene-record-card')).toContainText('SIMULATED exon reference');
+ expect(await canvas.evaluate((node,original)=>node===original&&node.isConnected,originalCanvas)).toBe(true);
+ expect((await inspect()).boxes.filter(b=>b.visible&&['66dfb1','bdddd4'].includes(b.color)).reduce((n,b)=>n+b.count,0)).toBe(4);
+ await testInfo.attach('caption-click-events',{body:JSON.stringify(await page.evaluate(()=>window.__captionEvents)),contentType:'application/json'});
  await page.screenshot({path:testInfo.outputPath('transcript-name-only.png')});
  await testInfo.attach('transcript-name-only-rendering',{body:JSON.stringify({layout,delivered,mesh:await inspect(),errors:f.errors,nativeReads:f.nativeReads,scope:'Actual current reference track decoder and owned transcript rendering; four CDS/UTR boxes from two declared exons. Intron remains the connecting gene-span line; not a claim of live UCSC availability.'}),contentType:'application/json'});
  expect(f.errors).toEqual([]);expect(f.unintended).toEqual([]);expect(f.nativeReads.length).toBeGreaterThan(0);expect(f.nativeReads.every(Boolean)).toBe(true);
