@@ -47,7 +47,10 @@ async function fixture(run){
   // original lane placement, scientific gates and selection options unchanged.
   // Reviewed e23b5a -> current: paid observation demand/visual gate/DOM+host
   // cleanup only. All original placement, attach and frame-placement bytes match.
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'3d5e3877c099defc379046dad5af2be928c73314','Reviewed actual full source pin');
+  // Reviewed 3d5e3877 -> 62352ebb: only EvidenceSpatialTitle's ref dependency
+  // follows its actual visual gate instead of unrelated viewport action gates.
+  // The three independently pinned placement blocks below are byte-identical.
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'62352ebb003e72cd9bcb6b27da643bd0d1e25400','Reviewed actual full source pin');
   for(const [begin,end,hash]of [
    ['  const placeControls=','  const attachControls=','b2a13aa2dbc6a58f7709db5ba7605a0a1035fd640199a70e0c5f7949648aa7b0'],
    ['  const attachControls=','  // Html still','ad3342382b9a1ee9a821ee0c4088620999246a32f55bb1a03b2ddde6390085a7'],
