@@ -517,3 +517,22 @@ test('actual App projection and native VIEW acceptance keep ordinary source span
   observations.length=0;await render({work:next,center:5.2,span:9.8});assert.equal(catalogue.isCurrent(),true);assert.equal(value.canonicalTranscripts.catalogue,catalogue);assert.ok(observations.every(row=>row.catalogue===catalogue&&row.count===1&&row.markers===1&&row.visual?.geometryParts.length>0),'genuine accepted VIEW preserves original source visual loans through actual Main projection');
  }finally{if(cap)f.owner.finishRead(cap);await act(async()=>root.unmount());globalThis.fetch=originalFetch;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+
+test('admitted overview span capsule keeps exact numeric source geometry and retires on original overview release',()=>fixture(async f=>{
+ const originalFetch=globalThis.fetch,raw={genome:'hg38',chrom:'chr11',size:1000,genes:[{...gene(10),details:{...gene(10).details,genome:'hg38',chrom:'chr11'}}],track:{id:'overview-source',source:'SIMULATED'},sourceVersion:'overview/v1'},text=JSON.stringify(raw);
+ let source,catalogue,presentation,borrow;const root=()=>{};
+ try{
+  globalThis.fetch=async()=>new Response(text,{headers:{[OVERVIEW_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});
+  source=await loadOwnedChromosomeOverview({scope:f.scope,genome:'hg38',chrom:'chr11',isCurrent:()=>true,schedule:()=>Promise.resolve(),workQuantum:8});
+  const projected=projectOverviewTracks(f.workspace.state,{wideTrackView:true,matchingOverview:source.overview,state:f.workspace.state});
+  catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,{...options(f),projectionTracks:projected.tracks,overviewSource:{overview:source.overview,scope:f.scope,replaceGenes:true,isCurrent:source.isCurrent}});
+  presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{...options(f),min:150,max:190,geneView:false});
+  assert.ok(presentation.spanCapsule);borrow=spanOwners.takeCanonicalSpanCapsule(presentation.spanCapsule,null,{});
+  const models=spanOwners.canonicalSpanRecords(borrow.value,root);assert.equal(models.length,1);
+  const geometry=spanOwners.canonicalSpanGeometry(borrow.value,models[0]);assert.deepEqual(geometry.segments.map(({start,end})=>({start,end})),[{start:160,end:172}]);
+  assert.ok(geometry.segments.every(segment=>Number.isFinite(segment.start)&&Number.isFinite(segment.end)&&segment.end>segment.start));
+  const before=f.governor.diagnostics().used.retainedBytes;source.retire();assert.equal(spanOwners.canonicalSpanCurrent(borrow.value),false);assert.equal(spanOwners.canonicalSpanRecords(borrow.value,root),null);
+  assert.ok(f.governor.diagnostics().used.retainedBytes>=before,'permission retirement does not acknowledge captured source-span aliases');
+ }finally{if(borrow){spanOwners.acknowledgeCanonicalSpanRelease(borrow.value,root);borrow.release();spanOwners.closeCanonicalSpanPresenter(borrow.presenter);}presentation?.release();catalogue?.release();source?.retire();globalThis.fetch=originalFetch;}
+},{count:1,genome:'hg38',chrom:'chr11',configure(track){for(const feature of [...track.features,...track.overflow])Object.assign(feature.details,{genome:'hg38',chrom:'chr11'});}}));
