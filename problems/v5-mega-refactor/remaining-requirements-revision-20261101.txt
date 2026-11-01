@@ -330,3 +330,29 @@ caption disappearance counterexample without retaining foreign/versionv2 data.
 Historical2P2Fgeometry/caption-only and diagnostic hidden/displaynone receipts
 remain. This is finitecase acceptance, not every future loading/source state,
 full current-source suite or all-input50/external gates. Root fullsuite next.
+
+Final same-source checkpoint review (finite scope)
+Frozen5f20 unfiltered:8773PASS/0FAIL/skip/cancel122903.4198ms, external log
+v5-mega-dom-ack-node-full-20261101-a.txt. Same built source originalHTTP
+v5-mega-dom-ack-http-budget-20261101-a/report.json2PASS35344.868ms. Studio
+coldbytes->exact28.7ms,warm12p95 exact33/pick33.3/recordedframe2.2ms; Imm
+57.2ms,warm31.7/pick32.4/frame1.2ms. TwoGETs/errors[]/jobs[]/overflowfalse;
+13same-timeOrigin covered corewindows each,0longtask intersections/incompletefalse.
+Input incomplete:6of12Studio/5of12Imm, totalp95null, subset24ms. Original literal
+all-input50 gate remains OPEN; no zeros or performance closure from runnerPASS.
+Current original bounded linker regenerated at HEAD5375be7f (no dirty product
+source; protected scripts and root-owned browserconfig excluded from edits):
+D:/BioLens-Verification-Archive/audits/v5-mega-source-control-linkage-20261101-a.json
+19,167,628B SHA256e3a739706e3c2184853d7409d360d9f7565bc1a08f5d5a5f065aecf747aa33c9.
+788sourcefiles/1176templates/1063boundaries;26families/206commands/18modes.
+All1176Appsourcepaths and206originalAppbindings,206some reviewedscoped evidence;
+21dedicatedgroups53fieldtemplates validated.475literal-linked/3824selectorrefs
+remain navigation references, NOT execution. Flags sourceOnlytrue,acceptancefalse,
+completeRuntimeParityfalse. No stale source-link blocker or missing family route
+demonstrated by the original generator. Parser unknown cells do not create new
+features/universal runtime matrix mandates. Remaining local work is evidence
+quality/current-source reconciliation and inputfeedback observation, plus any
+new concrete user regression; no absent product subsystem identified here.
+Actual Mac/Safari/physical trackpad/VoiceOver and moderated90% still external
+unverified. Full device/network matrix and genuine18solver coverage are not
+claimed by recorded72family cells or these finite Windows native checkpoints.
