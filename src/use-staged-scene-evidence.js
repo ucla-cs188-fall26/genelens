@@ -26,11 +26,11 @@ export function useStagedSceneEvidence({
   scheduler = trackProjectionScheduler
 }) {
   const sceneRoot=useThree(state=>state.get);
-  const token = useMemo(() => Object.freeze({}), [owner, limit, scheduler,prepareSignalObservation,sceneRoot,enabled]),
+  const token = useMemo(() => Object.freeze({}), [owner, scheduler,prepareSignalObservation,sceneRoot,enabled]),
     committed = useRef(null),viewportCommitted=useRef(null),
     runtime = useRef(null),
     [, changed] = useState(0);
-  const viewportToken=useMemo(()=>({}),[token,min,max,presentationKey]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
+  const viewportToken=useMemo(()=>({}),[token,min,max,limit,presentationKey]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
   useInsertionEffect(()=>{viewportCommitted.current=viewportToken;return()=>{if(viewportCommitted.current===viewportToken)viewportCommitted.current=null;};},[viewportToken]);
   useLayoutEffect(()=>()=>viewport.retire(),[viewport]);
   const gateFor=useMemo(()=>{const gates=new WeakMap();return track=>{const source=readSceneProjectionGate(track);if(!source)return null;let gate=gates.get(track);if(!gate){gate=combinedPresentationGate(source,viewport.gate);gates.set(track,gate);}return gate;};},[viewport]);
