@@ -1,3 +1,4 @@
+import {trackCompatibility} from '../shared/evidence.js';
 import {isSignalTrack} from '../shared/shared-signal-scale.js';
 import {createEvidenceSourceVisualEpoch,observedSourceVersion} from './evidence-source-visual.js';
 import {prepareEvidenceSourceTrack,evidenceSourceVersionConflict} from './evidence-source-track.js';
@@ -220,7 +221,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    state.visualEpochLoan?.release();state.visualEpochLoan=source.visualEpoch.retain();state.visualEpoch=state.visualEpochLoan;state.region=sourceRegion;
   }
   async function prepareSource(intent){
-   if(resources.preparationSupport!==true||intent.kind!=='genes'&&!isSignalTrack(intent)||!current(intent.id))return;
+   if(resources.preparationSupport!==true||intent.kind!=='genes'&&!isSignalTrack(intent)&&trackCompatibility(intent).renderer!=='interval'||!current(intent.id))return;
    const name=sourceKey(intent),jobKey='source:'+name,token=committedRouting.current?.tokens.get(name),incarnation=committedSources.current?.incarnations.get(name);
    if(!token)return;if(preparing.has(jobKey)){preparing.add('retry:'+jobKey);return;}
    const ready=session.sources?.get(name),prior=ready?.pending??ready;let same=!!prior&&prior.inputs?.length===tiles.length,hasInput=false;
