@@ -9,3 +9,6 @@
 .scene-view-information-body h3{font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin:10px 0 6px;color:var(--panel-text,#d6dce4)}
 .scene-view-information :focus-visible{outline:2px solid #80b9f5;outline-offset:2px}
 @media(max-width:600px){.scene-view-information{left:12px;bottom:58px;max-width:calc(100% - 24px)}}
+
+/* A retained draft can keep the actual dock visible while its preference is off. */
+.studio-app.spec2-app .browser-card:has(> .studio-bottom-dock:not([hidden])) .scene-view-information{bottom:calc(var(--sequence-dock-reserved-height,var(--sequence-dock-height,28%)) + var(--sequence-dock-bottom,37px) + 12px)}

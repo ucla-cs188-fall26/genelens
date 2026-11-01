@@ -1,0 +1,11 @@
+V5.206 - Intended edit status remains reachable above the visible sequence dock
+
+Original scope: preserve truthful pending-edit explanation, preview-only status, working context, keyboard/pointer access and the classic Studio/Immersive layout. No new scientific or acceptance requirement.
+
+Confirmed counterexample: Graphics B showed a narrow world-space amber outside-window explanation overlapping the toolbar. Nonspatial zero-line edit status was routed to the existing View information disclosure; actual spatial feature labels remain world anchored with bounded readable width.
+
+Graphics C then exposed a second concrete defect: the View information summary remained at bottom:42px beneath the genuinely visible sequence editor. The Studio pending-retry case timed out on the actual summary click, and the failure screenshot showed the disclosure completely occluded. A retained draft can keep that editor visible even when dockOpen preference is false; the scene-with-dock preference class is therefore insufficient.
+
+Bounded correction: only when the browser card has its actual non-hidden direct sequence dock, place View information above the existing reserved dock height and bottom offset with 12px separation. Reuse the existing responsive dock variables. No z-index change, text suppression, preference change, deadline increase or forced click. No-dock placement remains unchanged.
+
+Matching browser validation is OPEN. Preserve the original graphics loss/retry, raw draft, caret, exact acknowledgment and save assertions. The additive phase must open the real disclosure, retain complete outside-edit and preview-only text without toolbar obstruction, capture evidence, then close it before the original checks. Original 83 clauses, 26 families and 18 modes remain scoped separately; this is not a whole-UI or performance certificate.
