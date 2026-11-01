@@ -13,7 +13,7 @@ export function createEvidenceSourceVisualEpoch({scope,controlOwnership,version,
  function handle(presentation=false){
   record.references++;if(presentation)record.presentations++;let released=false;
   const live=()=>!released&&(presentation?member():current());
-  const value=Object.freeze({identity,version,get successorIdentity(){return live()?record.successorIdentity:null;},retirementSignal:presentation?presentationController.signal:controller.signal,presentationRetirementSignal:presentationController.signal,isCurrent:live,readIdentity:()=>live()?identity:null,
+  const value=Object.freeze({identity,version,get successorIdentity(){return live()?record.successorIdentity:null;},retirementSignal:presentation?presentationController.signal:controller.signal,presentationRetirementSignal:presentationController.signal,isCurrent:live,readIdentity:()=>(presentation?member():current())?identity:null,
    retain(){if(!live())throw new DOMException('Source visual epoch retired.','AbortError');return handle(presentation);},
    retainPresentation(){if(released||!current())throw new DOMException('Source visual epoch retired.','AbortError');return handle(true);},
    supersede(next){const successor=epochRecords.get(next);if(released||!current()||!successor||successor===record)throw new DOMException('Source visual successor unavailable.','AbortError');
