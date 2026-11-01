@@ -1,0 +1,22 @@
+Current automatic human motif browser verification C, 2026-10-31
+
+Unchanged e2e/v5-human-default-motif-navigation.spec.js, production buildAD
+runtime286b9664, explicit BIOLENS_NATIVE_GPU=1; isolated actual server3111.
+Two layouts PASS51737.576ms,0skip/unexpected/flaky.
+Evidence D:/BioLens-Verification-Archive/audits/v5-production-human-default-motif-20261031-c
+report.json SHA256
+73e084b15b612629f0e2714e3ec192e1b4895b32ffb2b76aceb4b642150cbf90
+
+Actual human hg38/chr11 bundled reference demonstration; original automatic
+worker/profile preset, no selected setting/threshold changes or fabricated hits.
+Initial and returned DNA require visible Motif predictions caption and all16
+painted glyphs, stable camera. Genome/chromosome navigation retains original
+canonical source, annotation, track, analysis/research data and original Canvas.
+Actual worker source ownership and five preset profile IDs checked; no page
+errors, scientific-job POSTs or bounded receipt overflow.
+
+Root personally viewed Immersive human-returned-dna.png: current status says
+two model/position predictions and grey motif geometry is visible beneath
+gene/conservation lanes. This confirms visible output for this finite fixture;
+subtle grey styling remains a UI discoverability review, not a blanket contrast,
+all-sequence sensitivity or all-device acceptance claim. UI reviewer assigned.
