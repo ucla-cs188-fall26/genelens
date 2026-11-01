@@ -13,6 +13,7 @@
 
 .saved-workspace-read-status:focus-within {z-index:38;}
 .saved-workspace-read-status {pointer-events:auto;}
+.saved-workspace-read-status[data-reading="true"] {pointer-events:none;}
 
 .saved-workspace-read-summary {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .saved-workspace-read-status p {margin:0;}

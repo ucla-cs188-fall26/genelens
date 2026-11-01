@@ -5,7 +5,7 @@ import {createPortal} from 'react-dom';
 function panel(status,onRetry,placement='external'){
  if(!status)return null;
  const reading=status.status==='reading';
- return <section className="saved-workspace-read-status" data-genome-input-owner="saved-workspace-status" data-saved-status-placement={placement} aria-label="Saved workspace read status">
+ return <section className="saved-workspace-read-status" data-genome-input-owner={reading?undefined:'saved-workspace-status'} data-reading={reading?'true':undefined} data-saved-status-placement={placement} aria-label="Saved workspace read status">
   {reading?<p role="status">{'Reading saved workspace\u2026'}</p>:<>
    <div className="saved-workspace-read-summary"><p role="alert">Saved workspace refresh unavailable.</p><button disabled={false} onClick={onRetry}>Retry saved workspace</button></div>
    <details><summary>Read status details</summary><p>Saved workspace refresh unavailable. Current document and local changes retained. {status.message}</p></details>
