@@ -143,3 +143,5 @@
 .spec2-app .annotation-manager .annotation-include-deleted { display:flex; align-items:center; gap:8px; min-height:44px; }
 .spec2-app .annotation-manager .annotation-include-deleted input[type="checkbox"] { width:auto; margin:0; flex:0 0 auto; }
 .spec2-app .annotation-manager .annotation-include-deleted:has(input:focus-visible) { outline:2px solid var(--studio-accent,#8bd6ff); outline-offset:2px; }
+
+.spec2-app[data-theme="light"] .search-location-summary { color:var(--studio-muted,#455568); }

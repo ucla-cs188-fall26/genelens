@@ -7,3 +7,7 @@ Source cause: the existing light theme assigns dark paragraph/label text, while 
 Bounded correction: use existing --panel-surface, --panel-text and --panel-border for these two parent surfaces, preserving their dark fallback values. Keep text, data, prediction-versus-measurement disclosure, controls, geometry, ownership and scientific behavior unchanged. No new palette or panel redesign.
 
 Matching light-theme browser verification remains OPEN. Existing human source/currentness and generated motif guards must remain intact. This repair does not claim universal contrast, all-theme raster certification, performance completion or external human acceptance. Original V5 scope remains unchanged.
+
+Related confirmed source-backed text issue: search-location-summary retains hardcoded pale #b5cbd6 on the light search surface. A light-theme-only rule uses existing --studio-muted, preserving the original dark color and all location text/layout. Matching browser readability remains pending.
+
+Existing affected transcript presentation, ownership and source-mapping cohort: 25 PASS, 0 failures/skips/cancelled, 2674.1959ms. No new mirrored style test or browser run.
