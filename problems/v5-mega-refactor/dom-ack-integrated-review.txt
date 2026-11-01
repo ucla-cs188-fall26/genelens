@@ -1,0 +1,43 @@
+Matching integrated visual-source and independent DOM ACK checkpoint ? 2026-11-01
+
+Immutable5f20cad8, problems/v5-mega-dom-ack-checkpoint-20261101.
+Production buildPASS31.57s. Original unfiltered npm test8773PASS/0FAIL/0skip/
+0cancel122903.4198ms. Earlier b8 pinfailure preserved; actual renderer delta
+reviewed, lifecycle pin repaired without changing behavioral assertions.
+
+Native original12cases PASS46121.703ms,0fail/skip/flaky:
+- Same-v1 actualdecoded adjacenttile+Retry arrival:both33/33RAF rows retain exact
+  originalA four independently matched geometryparts AND transcriptname caption,
+  22ready/11pending each. SameCanvas/scientificstate/no unintendedjobs preserved.
+- Definitev2 both remove oldA geometry/name and show new source, errors[]/jobs[].
+- Original zoom continuity90/90frames each:4boxes/1caption/1line/sourceowned,
+  Studio76ready14pending/Imm77ready13pending, real span change/currentclick.
+- Native directionreversal, trusted rapid80wheel burst exactdelta accounting and
+  historical atlas localinspection/canonicalunchanged alloriginalassertions reached.
+Root personally viewed actual same-v1 A+B and definite-v2 onlyreplacement PNGs;
+UIpeer independently viewed all4handover captures. Parallel reviewer separately
+parsed fullreport/framecounts. Preserve all earlier meaningfulnative failures.
+
+Samebuild original actualHTTP navigation2PASS35344.868ms, diagnosticsOFF,
+originalrandomlocus/nooverride and budgets50/150/100/50/150 unchanged.
+Studio coldlastbyte?exact28.7ms;warm12p95exact33/pick33.3/frame2.2ms.
+Imm cold57.2ms;warm12exact31.7/pick32.4/frame1.2ms. TwoDNA GETs each,
+errors[]/scientificjobs[]/overflowfalse. All13same-clock corewindows covered,
+longtask/LoAF recording complete, no observedlongtasks intersecting corewindows.
+Cold is finite singleboundary observation, not populationp95.
+INPUT50GATE REMAINS UNVERIFIED:EventTiming6/12Studio,5/12Imm;totalp95null,
+observedsubset24ms cannot prove missingevents or totalinputfeedback p95.
+
+Evidence root D:/BioLens-Verification-Archive/audits/:
+v5-mega-dom-ack-node-full-20261101-a.txt
+v5-mega-dom-ack-native-20261101-a/report.json
+v5-mega-dom-ack-http-budget-20261101-a/report.json
+v5-mega-caption-dom-handover-green-20261101-a/report.json (2realReactDOMcases)
+
+This closes demonstrated same-version loading geometry/label disappearance and
+actual consumer click regressions within finite native cases. Not everypossible
+source/GPUframe/biologicalresult, all83clauses/all26surfaces or wholeV5acceptance.
+Current original source linker separatelyfound788files/1176templates/26families/
+206commands/18modes,sourceOnlytrue/acceptancefalse/runtimeParityfalse.
+RealMac/Safari+Chrome/trackpad/VoiceOver,moderatedparticipants and completeinput50
+stillrequire authoritative evidence. Gene-presetworldprose check distinctpending.
