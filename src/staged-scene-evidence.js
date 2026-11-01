@@ -1,3 +1,4 @@
+import {createSceneEvidenceBacking} from './scene-evidence-backing.js';
 import { sceneProjectionWork, sceneSelectionWork, selectionSignature, sameKey } from './scene-evidence-work.js';
 import { projectionWorkControl } from '../shared/projection-work.js';
 import { trackProjectionScheduler } from './staged-track-projection.js';
@@ -68,6 +69,7 @@ export function createStagedSceneEvidenceReader({
   }
   function retire(entry) {
     entry.active = false;
+    entry.backing?.release();entry.backing=null;
     retireOutput(entry);
     entry.work?.return();
     entry.work = null;
@@ -76,6 +78,7 @@ export function createStagedSceneEvidenceReader({
   function retireSource(entry) {
     if (!entry.active || entry.sourceRetired || entries.get(entry.track) !== entry) return;
     entry.sourceRetired = true;
+    entry.backing?.release();entry.backing=null;
     entry.status = 'unavailable';
     entry.reason = 'Source presentation owner retired.';
     const release = entry.releaseSource;
@@ -141,7 +144,7 @@ export function createStagedSceneEvidenceReader({
     }
     return result;
   }
-  const compatible = (entry, item) => entry && entry.active && entry.track === item.track && entry.min === item.min && entry.max === item.max && entry.limit === item.limit && entry.scaleTrack === item.scaleTrack && entry.maximumProvided === item.maximumProvided && Object.is(entry.maximumValue, item.maximumValue) && (entry.guideIds === null ? item.guideIds === null : item.guideIds !== null && entry.guideIds.size === item.guideIds.size && [...item.guideIds].every(id => entry.guideIds.has(id)));
+  const compatible = (entry, item) => entry && entry.active && entry.track === item.track && (entry.min === item.min && entry.max === item.max || entry.backing?.covers(item.min,item.max)) && entry.limit === item.limit && entry.scaleTrack === item.scaleTrack && entry.maximumProvided === item.maximumProvided && Object.is(entry.maximumValue, item.maximumValue) && (entry.guideIds === null ? item.guideIds === null : item.guideIds !== null && entry.guideIds.size === item.guideIds.size && [...item.guideIds].every(id => entry.guideIds.has(id)));
   function makeOutput(entry, value) {
     const {
       owner,
@@ -152,12 +155,14 @@ export function createStagedSceneEvidenceReader({
     entry.output = value;
     entry.status = 'ready';
     outputGates.set(value, gate);
+    entry.backing?.release();entry.backing=entry.guideIds===null?createSceneEvidenceBacking({track:entry.track,projection:entry.projection,output:value,limit:entry.limit,isCurrent:()=>live(entry)}):null;
   }
   function select(entry, input) {
     if (!entry.projection) return;
     const signature = selectionSignature(entry.projection, input.selected),
       fullOverflow = !!input.fullOverflow;
     if (entry.status === 'ready' && sameKey(signature, entry.signature) && entry.fullOverflow === fullOverflow) return;
+    entry.backing?.release();entry.backing=null;
     retireOutput(entry);
     entry.work?.return();
     entry.signature = signature;

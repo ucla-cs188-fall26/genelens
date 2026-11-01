@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSceneEvidenceBacking} from '../src/scene-evidence-backing.js';
+const fixture=()=>{const features=[{id:'A',start:5,end:10}],track={features},projection={visible:[...features],projected:[...features],signal:false},output={features:[...features]};return {features,track,projection,output,limit:160,isCurrent:()=>true};};
+test('lease reuses exact admitted arrays and releases source capability without a second projection',()=>{const f=fixture(),before=JSON.stringify(f),lease=createSceneEvidenceBacking(f);assert.ok(lease);assert.equal(lease.covers(1,20),true);assert.equal(lease.covers(20,30),false);lease.release();assert.equal(lease.covers(1,20),false);lease.release();assert.equal(JSON.stringify(f),before);});
+test('signals mapped fragments cap selection and changed record admission do not qualify',()=>{for(const change of [f=>f.projection.signal=true,f=>f.features[0].mappedSegments=[],f=>f.limit=0,f=>f.projection.visible=[],f=>f.output.features=[{...f.features[0]}],f=>f.projection.projected=[{...f.features[0]}]]){const f=fixture();change(f);assert.equal(createSceneEvidenceBacking(f),null);}});
+test('source retirement and reentrant release cannot renew an old backing lease',()=>{const f=fixture();let live=true;f.isCurrent=()=>live;const lease=createSceneEvidenceBacking(f);live=false;assert.equal(lease.covers(1,20),false);let other;const g=fixture();g.isCurrent=()=>{other.release();return true;};other=createSceneEvidenceBacking(g);assert.equal(other.covers(1,20),false);});
+
+test('replacement or growth of source members cannot reuse old admission or scan beyond its bound',()=>{for(const change of [f=>f.track.features=[...f.features],f=>f.features.push({start:6,end:7}),f=>f.features[0]={start:6,end:7}]){const f=fixture(),lease=createSceneEvidenceBacking(f);change(f);assert.equal(lease.covers(1,20),false);lease.release();}});

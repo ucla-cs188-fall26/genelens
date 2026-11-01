@@ -1,3 +1,4 @@
+import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import { useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createStagedSceneEvidenceReader, readSceneProjectionGate } from './staged-scene-evidence.js';
 import { trackProjectionScheduler } from './staged-track-projection.js';
@@ -22,10 +23,14 @@ export function useStagedSceneEvidence({
   maximaById = false,
   scheduler = trackProjectionScheduler
 }) {
-  const token = useMemo(() => Object.freeze({}), [owner, min, max, limit, scheduler]),
-    committed = useRef(null),
+  const token = useMemo(() => Object.freeze({}), [owner, limit, scheduler]),
+    committed = useRef(null),viewportCommitted=useRef(null),
     runtime = useRef(null),
     [, changed] = useState(0);
+  const viewportToken=useMemo(()=>({}),[token,min,max]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
+  useInsertionEffect(()=>{viewportCommitted.current=viewportToken;return()=>{if(viewportCommitted.current===viewportToken)viewportCommitted.current=null;};},[viewportToken]);
+  useLayoutEffect(()=>()=>viewport.retire(),[viewport]);
+  const gateFor=useMemo(()=>{const gates=new WeakMap();return track=>{const source=readSceneProjectionGate(track);if(!source)return null;let gate=gates.get(track);if(!gate){gate=combinedPresentationGate(source,viewport.gate);gates.set(track,gate);}return gate;};},[viewport]);
   const input = useMemo(() => ({
     owner: token,
     isCurrent: () => committed.current === token,
@@ -49,10 +54,9 @@ export function useStagedSceneEvidence({
   useLayoutEffect(() => {
     const captured = {
       token,
-      reader: null,
-      viewport: null
+      reader: null
     };
-    captured.viewport=scopeGate(()=>runtime.current===captured&&committed.current===token);
+
     captured.reader = createStagedSceneEvidenceReader({
       scheduler,
       onChange: () => {
@@ -63,7 +67,7 @@ export function useStagedSceneEvidence({
     captured.reader.commit(input);
     changed(value => value + 1);
     return () => {
-      captured.viewport.retire();
+
       if (runtime.current === captured) runtime.current = null;
       captured.reader.dispose();
     };
@@ -83,8 +87,8 @@ export function useStagedSceneEvidence({
   const value = captured ? captured.reader.read(input) : initial();
   return {
     ...value,
-    gateFor: readSceneProjectionGate,
-    viewportGate:captured?.viewport.gate||unavailableGate,
-    isCurrent:captured?.viewport.gate.isCurrent||unavailable
+    gateFor,
+    viewportGate:captured?viewport.gate:unavailableGate,
+    isCurrent:captured?viewport.gate.isCurrent:unavailable
   };
 }
