@@ -1,0 +1,55 @@
+Single matched-locus Studio timeline diagnostic AD (2026-10-31)
+
+Source adeaeecad8c2aef41b7ebf3c9be97272f16471b8; fresh real server/data,
+original v5-navigation-http-readiness.spec.js Studio case,120s/20s deadlines,
+12 trusted keys/50ms input/100ms cold/150ms warm thresholds unchanged.
+Flags: BIOLENS_NATIVE_GPU=1, BIOLENS_TIMELINE_TRACE=1,
+BIOLENS_COMPOSITOR_TRACE=1, BIOLENS_COMPOSITOR_EXPLICIT=1,
+BIOLENS_NAVIGATION_DIAGNOSTIC_BOUNDARY=13200000. AllCPU/phase/commit/longframe
+flags absent. Actual failed AC Studio locus retained; explicit fixed locus is
+DIAGNOSTIC ONLY. No runtime source changes or repeat run.
+
+Evidence audits/v5-production-navigation-studio132-timeline-20261031-ad:
+report.json SHA256 9d02165e28e360ab5575258c6cffa2fd29eabaa725a38ef5c0725837c461fa79.
+Terminal1PASS32.3s (case29.6s), exit0. Trusted-key durations:
+32,40,32,32,40,40,40,40,48,40,40,40 (complete p9548ms); coldbytes?exact21.5ms.
+AC's failed56ms rows0and6 did NOT reproduce. This instrumented result is not
+normal acceptance or a cure. No retry is justified by this faster observation.
+
+Trace hit original20MiB cap: truncated=true, eof=false, complete=false;
+incompleteWorkload=false, captureError=null, dataLossOccurred=false. Original
+partial bytes remain attached. Do not repair the archived bytes into a claimed
+complete trace. Bounded offline line parsing read100857 COMPLETE event objects
+and rejected one incomplete final line. Rows0and6 trusted-key and subsequent
+original automation-frames-returned marks appear in that retained prefix.
+Missing later events cannot be assigned zero or universal coverage.
+
+Category discovery returned an empty list. Existing explicit cc/viz/gpu filters
+were attempted and actual complete-prefix cc/viz/gpu events DO exist. Discovery
+metadata is not a support certificate; captured browser events do not establish
+screen photons, allsession hardware execution or input-to-frame causality.
+
+All following offsets are relative to each actual blink.user_timing keydown
+mark, NOT fabricated navigation-intent anchors or exact EventTiming paint times.
+The mark retains actual browser performance.now startTime and trusted eventTime.
+Row0: keyboard FunctionCall in FireAnimationFrame starts+5.13ms, lasts9.07ms;
+its enclosing BeginMainFrame lasts12.05ms. MinorGC+22.70ms lasts6.77ms.
+Several compositor/swap events are present, not all attributable to this input.
+Row6: keyboard FunctionCall starts+2.35ms, lasts24.78ms; enclosing
+BeginMainFrame31.99ms; Display::DrawAndSwap+35.82ms lasts0.42ms;
+SkiaOutputSurfaceImplOnGpu::SwapBuffers+38.52ms lasts0.03ms. Actual row6
+EventTiming40ms. These durations are nested and must NOT be summed.
+
+Both RAF FunctionCalls cite script6/index-DJEO0wcv.js line3893 column66374.
+Read-only current unchanged dist asset exists and SHA256 is
+52291c049e8e83c149386ee789e597518234f0b4c5a50d5522928b2aa4d7418d.
+That exact current asset position maps to original owned keyboard
+scheduleFrame(()=>ticket===generation&&flush()). This diagnostic retained URL/
+line/column, not CDP getScriptSource bytes; source identity relies on frozen
+build/filesystem provenance, not an independently retained runtime script body.
+
+Supported conclusion: the RAF callback's real publication/commit call chain can
+consume24.78ms in a warm key window; baseline post-handler time is not proven
+pure idle. No leaf CPU/component stack identifies which part of that call chain
+is responsible. AC56ms remains unexplained; no new React/camera/source reuse,
+shader/font claim, timer/threshold change or further retry follows from AD.
