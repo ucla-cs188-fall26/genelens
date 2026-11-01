@@ -1,0 +1,35 @@
+Final local blinking fixes: runtime frozen e557c153
+
+Resolved concrete causes:
+e14a6ec4 prepares incoming molecular control before publishing its source cell.
+26afac81 keeps one original ready viewport lease through compatible pending
+coverage; releases at actual replacement commit or source-owner retirement.
+d6769704 retains paid source-owned interval observations through reprojection.
+e557c153 enables that existing source derivation for supported remote intervals.
+Scientific hit/action guards still require a current viewport/source.
+
+Build34008 PASS93s. Full unfiltered Node65462 PASS8860/8860,
+0fail/skip/cancel,152032.1644ms:
+D:/BioLens-Verification-Archive/audits/v5-interval-source-node-full-20261101-a.txt
+Independent full catalogue/native-interval cohort101PASS31821.4356ms.
+
+Final held-provider native browser73987 PASS2/2,29.3s; actual Studio and
+Immersive source windows, original provider response held, native pan/wheel,
+canonical working construct/no-job checks, resumed response and save checked.
+D:/BioLens-Verification-Archive/audits/v5-reference-overlap-native-20261101-d/report.json
+Studio115RAF, Immersive111RAF, dropped0; min96 observed overlapping half-bonds
+each; every same-coordinate/strand color matches last ready visible baseline,
+one unchanged mesh UUID per layout. Root personally viewed final Studio PNG.
+This is finite functional continuity evidence, not all-device/pixel certification.
+
+Original seven wheel/preset/wide cases passed in the prior d676 browser run
+v5-interval-pending-native-20261101-a; two new overlap authors failed before
+pending-load proof because uniform C/G color assumption ignored selection ink.
+Earlier overlap runs A/B/C failed setup/mixed author/crossing preconditions;
+none is silently converted into a product failure or a successful held-load run.
+Reviewed App actor hook source-pin change304ee2aa: all6 mounted Canvas testsPASS.
+
+Incremental branch comparison is still a separate requested task. Baseline
+lawful custom-working/reference-browse scenario E has342known scene samples;
+matching current-v5 comparison and UI revision08 remain in progress.
+Global v5 external Mac/assistive-tech/moderated acceptance remains unexecuted.
