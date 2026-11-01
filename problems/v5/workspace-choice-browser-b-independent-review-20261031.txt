@@ -1,0 +1,50 @@
+INDEPENDENT LARGE WORKSPACE CHOICE B REVIEW - 2026-10-31
+Scope qualification for V5.203 and conditional source97/56 (not a new requirement).
+
+Report audits/v5-production-large-workspace-choice-20261031-b/report.json:
+2PASS,0unexpected/skipped/flaky,135546.001ms. Current production buildAB/e5439666,
+collision-aware labelsf47; author153 attributed the actual original socket flow.
+Original180s case/20s readiness and all governor capacities remain unchanged.
+
+Both actual imported native documents:15,616,468bytes, old mandatory3,623,102rows,
+incoming reservation3,719,502rows. Each fits alone; sum exceeds unchanged child
+and aggregate. Actual visible duplicate labels are Untitled genome plus real
+8-character UUID prefix; option values/currenttarget remain full native IDs.
+
+Both real traces have exactlyone epoch1 choiceGET: native200header then confirmed
+ERR_ABORTED. Newepoch2 has a completed native bootGET, then one real owned-get
+WebSocket sync frame for the target, then a completed third nativeGET. Studio
+syncframe1793491289868?request1793491289869 (Node event timestamps); Immersive
+syncframe/request1793491357389. This matches ORIGINAL server/workspace-socket36
+and useWorkspaceSocket71–79. The third GET is not an arbitrary count relaxation,
+extra choice/reload, POST retry or invented source certificate.
+
+The actual pending read panel is Reading saved workspace / Retry saved workspace,
+with Retry DISABLED. After real requests finish, the original read status disappears.
+All three responses have native shape header and200. Old/native room aborts are
+recorded explicitly; no genuine network failure, browser error, POST or job appears.
+Observer dropped0. Different timeOrigin, absent oldJS marker, navigationtype reload,
+false pageshow.persisted, consumed recovery descriptor, actual current target and
+scope-originalsave source predicates all pass. No timing/performance claim.
+
+Most importantly, final canonical SHA for BOTH old and selected server documents
+matches its exact initial canonical JSON SHA in BOTH layouts. The full-object
+assertions ran after source/status completion; no unknown/scientific field omitted.
+Old server identity remains available for recovery. Source tests separately prove
+volatile userwork denies reload, exact saved-wrapper revalidation and no early
+oldbody refund; actual unsafe-import UI is a separate root-owned browser receipt.
+
+LargeA failures remain retained: full target activation/newdocument passed but its
+new author incorrectly expected onlytwo requests and stopped before finalfields.
+Original unchanged small-workspace503/network recovery2PASS16.543s separately
+proves retained current B/sameCanvas/explicit Retry/no POST on the same runtime.
+Always-reload649 was NOT integrated. Only genuine intrinsic coexistence invokes
+new document; small/default/failure paths remain original in-page behavior.
+
+V5.203 local label+large-choice interaction is demonstrated for these two layouts;
+this does not certify every workspace dataset, browser/device, or source operation.
+Project physical archiveK is separately closed for its original fixture. Accepted
+V5.197 permits controlled prewrite413 for still-unreadable trackimports; LOAD07
+requires stableCanvas track updates, so no blanket trackreload or universal32MB
+track-size promise is inferred. Original normal performance and Mac/AT/human gates
+remain independently qualified by their own receipts.

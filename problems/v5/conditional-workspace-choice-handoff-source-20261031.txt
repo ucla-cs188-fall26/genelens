@@ -61,3 +61,13 @@ physically charged. The test then observes actual closed-streamEOF, releases its
 reader, and acknowledges the original transport completion port before asserting
 reader0 and eventually original oldloan ACK/allzero. No forced governor refund,
 early source release, new budget or automatic navigation on unconfirmed cleanup.
+
+MATCHING ORIGINAL LARGE MANUAL B NOW PASSED
+Both layouts2PASS135546.001ms, no dropped records/POST/jobs/errors. Actual source
+observer proves1old choice200 canceled,1newdocument native bootGET finished,1real
+target owned-get sync then1newdocument identical-currentGET finished. The original
+Reading/disabledRetry panel clears. Final old/new canonical full JSON SHA equals
+initial in both cases. All newdocument/currenttarget/source/session guards pass.
+See workspace-choice-browser-b-independent-review-20261031.txt for scoped V5.203
+qualification and original small-network2PASS preservation. No all-flow or normal
+performance/device/human closure; original controlled track413 remains accepted.
