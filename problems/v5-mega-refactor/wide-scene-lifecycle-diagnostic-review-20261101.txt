@@ -1,0 +1,31 @@
+Temporary opt-in wide-scene lifecycle diagnostic (not production repair)
+
+Apply wide-scene-lifecycle-diagnostic.patch only to the isolated original42
+checkpoint used for the single diagnostic browser. Primary business source
+is unchanged. The two patched modules are use-staged-scene-evidence.js and
+scene-signal-observation-manager.js. node syntax checks and git apply --check
+pass. Existing source authority and algorithm branch/currentness call counts
+are preserved; shape comparisons short-circuit in their original order.
+
+Before app startup:
+window.__BIOLENS_WIDE_SCENE_DIAGNOSTIC__={enabled:true,
+ trackId:'SIMULATED-aggregate-conservation',events:[],dropped:0};
+Attach only events/dropped. Internal object IDs use a WeakMap, never strong
+aliases; do not serialize the internal map. Max256 records per document,
+overflow increments dropped. Any dropped events qualify trace completeness;
+absence of an unrecorded event cannot establish absence of the transition.
+Disabled optional calls create no event arguments or timestamps.
+
+Hook records actual reader/token/biological-owner/limit/scheduler/prepare/root
+creation and cleanup. Manager records original find/match/shape results,
+scope creation/reuse/retirement, original pending cancellation/admission result,
+demand addition/release and observed snapshot availability. Tokens and sources
+are weak numeric IDs, not returned capabilities. No rows, DNA, body payloads,
+genotypes, labels or numeric observations are logged. No additional authority,
+source-currentness or gate methods are invoked for diagnostic purposes.
+
+The prior native diagnostics already prove accepted observed-updating output
+survives first zoom; the later fresh-to-metadata-wrapper gap occurs with stable
+App source and prepare identities. These records distinguish a real hook token
+replacement, manager shape refusal, scope retirement or actual demand cleanup.
+This instrumentation provides causal diagnostics only, not timing acceptance.
