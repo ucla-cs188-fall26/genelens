@@ -1,3 +1,4 @@
+import {actualReferenceMolecularCaller} from './helpers/reference-molecular-caller.js';
 import {createCanonicalTranscriptSourceParts} from '../src/canonical-transcript-source-parts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -493,3 +494,26 @@ test('structural source cache shrinks ordinary six slots to gene two even on an 
   assert.equal(loans[0].isCurrent(),true,'evicted borrowed allocation still has its own source hold');
  }finally{cache.release();for(const loan of loans)loan.release();catalogue.release();}
 },{count:6,withHistory:true,configure(track){track.overflow=[];}}));
+
+
+test('actual App projection and native VIEW acceptance keep ordinary source spans and structural loans current',()=>fixture(async f=>{
+ const {Mounted}=await actualReferenceMolecularCaller();
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,originalFetch=globalThis.fetch;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20}),reader=createAutomaticProjectionReader(),none=[],authority={isCurrent:()=>true},intent={isCurrent:()=>true},publicationOwner={readSupport(workspace){const descriptor=readOwnedWorkspacePublication(workspace,f.scope);return descriptor?{scope:f.scope,descriptor}:null;}};
+ let value,cap;const observations=[],scheduler=()=>Promise.resolve();
+ function Probe({work=f.workspace,center=5,span=10}){
+  const state=useMemo(()=>browsingState(work.state),[work]),bindings={useMemo,useOwnedWorkspaceCanonical:options=>useOwnedWorkspaceCanonical({...options,scheduler,workQuantum:8}),useOwnedTranscriptPresentation,state,work,publicationOwner,historyIndex:null,draftPending:false,stream:null,evidence:{contextTracks:none,tracks:none,hasIntent:false},referenceCatalog:{status:'ready'},sceneLevel:'sequence',chromosomeOverview:null,matchingOverview:null,overviewPublicationScope:f.scope,wideTrackView:false,referenceAuthority:authority,referenceIntent:intent,automaticResult:null,sceneState:{analyses:none},readAutomaticProjection:reader,selectedPrimerTracks,primerPairSelection:null,automaticPublisher:null,projectOverviewTracks,shownView:{center,span,geneView:false},selected:null,transcriptContextModels};
+  value=new Function(...Object.keys(bindings),actualCompleteAppBody)(...Object.values(bindings));
+  const spans=transcriptHooks.useCanonicalTranscriptSpanScene(value.transcriptPreparation),snapshot=value;
+  useLayoutEffect(()=>{const markers=[];const visit=node=>{if(!node||typeof node!=='object')return;if(node.props?.gene&&Number.isFinite(node.props.min)&&Number.isFinite(node.props.max))markers.push(node);for(const child of [node.children??node.props?.children].flat(Infinity))visit(child);};visit(globalThis.__referenceMolecularTree);observations.push({catalogue:snapshot.canonicalTranscripts.catalogue,count:spans?.length??0,markers:markers.length,visual:spans?.[0]&&snapshot.transcriptPreparation.structuralPartsFor(spans[0])});});
+  return React.createElement(Mounted,{state,view:{...state.view,center,span,geneView:false,reducedMotion:true},data:state,peers:[],onSelect(){},onHover(){},onRange(){},transcriptModels:value.canonicalTranscripts.models,transcriptPreparation:value.transcriptPreparation});
+ }
+ const render=props=>act(async()=>root.render(React.createElement(Probe,props)));
+ try{
+  await root.configure(spanRootOptions);await render({});assert.equal(value.transcriptPreparation.status,'ready');const catalogue=value.canonicalTranscripts.catalogue,old=value.transcriptPreparation;observations.length=0;
+  await render({center:5.2,span:9.8});assert.equal(old.isCurrent(),false);assert.ok(observations.every(row=>row.catalogue===catalogue&&row.count===1&&row.markers===1),'actual App view projection never discards its unchanged source spans: '+JSON.stringify(observations.map(row=>({same:row.catalogue===catalogue,count:row.count,markers:row.markers}))));
+  const event={id:'actual-neutral-camera',type:'view',userId:'u',revision:2,payload:{center:5.2,span:9.8}},raw={...f.workspace,state:applyAction(f.workspace.state,event),revision:2,events:[...f.workspace.events,event]},text=JSON.stringify(raw);
+  cap=await f.owner.beginRead({workspaceId:'A',isCurrent:()=>true});globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const next=await api('/workspaces/A',undefined,{workspacePublication:cap}),accepted=f.owner.prepareAccept(next);f.workRef.current=next;assert.equal(accepted.commit(),true);f.owner.finishRead(cap);cap=null;
+  observations.length=0;await render({work:next,center:5.2,span:9.8});assert.equal(catalogue.isCurrent(),true);assert.equal(value.canonicalTranscripts.catalogue,catalogue);assert.ok(observations.every(row=>row.catalogue===catalogue&&row.count===1&&row.markers===1&&row.visual?.geometryParts.length>0),'genuine accepted VIEW preserves original source visual loans through actual Main projection');
+ }finally{if(cap)f.owner.finishRead(cap);await act(async()=>root.unmount());globalThis.fetch=originalFetch;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));

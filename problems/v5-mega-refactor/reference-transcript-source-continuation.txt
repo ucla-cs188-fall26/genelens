@@ -1,0 +1,11 @@
+Reference transcript source continuation
+
+Native transcript browser g showed source=owned/ready then source=legacy/legacy with all boxes removed. The real fixture is hg38 admitted external gene tracks, not the earlier custom-source proof. useReferenceIntent does NOT depend on center/span; an earlier view-intent explanation was withdrawn. Actual App recreates its display-state/group wrappers, while the old hook required reference group identity and its continuation recipe explicitly excluded reference sources.
+
+Actual decoded E + native source + actual App source expression regression: selected mixed-composition case RED 0P1F1075.2824ms. A scalar display-state view wrapper replaced/aborted the original catalogue despite unchanged original admitted source backing. No fabricated descriptor/DTO registrar.
+
+Correction: constructor records independently prepaid reference recipe metadata (24 slots/reference + 4/projected track, 64 bytes/slot). Continuation requires the same native scientific transcript lineage, exact admitted E descriptor identities/scopes, source identity/version, full biological coordinate mapping, includeWorking and ordered original producer plan. The previous catalogue/supports/current callbacks must remain live. Source wrappers alone are not biological source identity; cloned features/changed mappings/version/plan cannot continue. Overview recipes remain excluded from this extension. Existing native-only custom recipe remains separate.
+
+Native canonical catalogues with genuinely admitted mapped reference sources can now produce the existing paid source span/structural capsules; eligibility previously excluded every reference group. Viewport section/currentPart/count/action authority remains distinct. No App, renderer, source decoder, cap, timer or scientific math change.
+
+Full focused canonical source/presentation + original E handover files: 123 PASS, 0 FAIL, 6741.0743ms. Negatives include cloned features, source-current false, coordinate shift, source version replacement, includeWorking and actual producer plan changes. Existing actor/source retirement/physical cleanup tests remain. Native browser validation still required; this is not a rendered continuity closure or latency claim.

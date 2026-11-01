@@ -99,7 +99,8 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
    if(Array.isArray(feature.mappedSegments)){mapped=sum(mapped,feature.mappedSegments.length);for(const segment of feature.mappedSegments){await step('canonical-map-census');for(const value of [segment?.start,segment?.end,segment?.referenceStart,segment?.referenceEnd])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));}}
    else for(const value of [details.txStart??details.chromStart??feature.start,details.txEnd??details.chromEnd??feature.end])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));
   }
-  const retainedRows=sum(integer(8*rows),keys,integer(2*mapped),integer(8*sum(censusTracks.length,references.length)),16),retainedBytes=sum(integer(1024*rows),integer(64*keys),integer(96*mapped),integer(512*sum(censusTracks.length,references.length)),2048);
+  const recipeSlots=nativeWorkspace&&references.length&&!overviewSupport?sum(integer(24*references.length),integer(4*(projectionTracks?.length??0))):0;
+  const retainedRows=sum(recipeSlots,integer(8*rows),keys,integer(2*mapped),integer(8*sum(censusTracks.length,references.length)),16),retainedBytes=sum(integer(64*recipeSlots),integer(1024*rows),integer(64*keys),integer(96*mapped),integer(512*sum(censusTracks.length,references.length)),2048);
   const reservation={readers:0,transientBytes:sum(retainedBytes,integer(16*D),integer(8*identityUnits),integer(8*coercionUnits),integer(64*keys),integer(128*sum(listEntries,maxLists))),retainedBytes,rowSlots:sum(retainedRows,integer(4*rows),integer(8*maxLists),integer(8*mapped),32),keySlots:sum(integer(2*keys),integer(4*mapped),integer(16*rows),64)};
   derivedTicket=await reserve(reservation);await step('canonical-constructor-admitted');check();
   const options=createProjectionWorkScope({workQuantum,isCurrent:()=>!controller.signal.aborted}),models=await run(collectTranscriptContextModelsWork(tracks,{overlays:{},overview:appendOverview?overviewSource.overview:null},options),{check,signal:controller.signal,schedule});
@@ -110,7 +111,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   const retainedReferences=references;
   const release=()=>{if(--consumers||closed)return;closed=true;signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();for(const reference of retainedReferences){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}retainedSupport.release();};
   const available=()=>{let ready=false;try{ready=live&&current()&&isEvidencePayloadOwnership(retainedOwnership,scope);}catch{}if(!ready)controller.abort();return ready;};
-  const record={scope,models,counts,spanSupported:nativeWorkspace&&!referenceSources.length&&!referenceTrackGroups.length&&!overviewSupport&&state.genome==='custom'&&!state.browsingReference,transcriptIdentity:input.identity,originalPlan:nativeWorkspace&&!referenceSources.length&&!referenceTrackGroups.length&&!overviewSupport?originalNativePlan(source,projectionTracks):null,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
+  const record={scope,models,counts,spanSupported:nativeWorkspace,transcriptIdentity:input.identity,referencePlan:nativeWorkspace&&references.length&&!overviewSupport?referencePlan(source,projectionTracks,{referenceSources,referenceTrackGroups,includeWorking}):null,originalPlan:nativeWorkspace&&!referenceSources.length&&!referenceTrackGroups.length&&!overviewSupport?originalNativePlan(source,projectionTracks):null,enumerationBounds:bounds,signal:controller.signal,current:available,async acquire({signal:childSignal}={}){
    if(!available())throw abort();consumers++;let transferred=false,ticket,wrapper;
    try{ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).reservation});await wait(ticket.ready,childSignal?AbortSignal.any([childSignal,controller.signal]):controller.signal);if(!available()||childSignal?.aborted)throw abort();wrapper=ticket.retainPhysical({token:Object.freeze({}),cost:estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}).retainedCost});transferred=true;let released=false;return Object.freeze({models,counts,enumerationBounds:bounds,retirementSignal:controller.signal,isCurrent:()=>!released&&available()&&!childSignal?.aborted,release(){if(released)return;released=true;wrapper.release();release();}});}finally{finish(ticket);if(!transferred)release();}
   }};
@@ -128,9 +129,26 @@ function originalNativePlan(workspace,projectionTracks){
  if(!origin.live||!origin.custom||!origin.noAnalysis||!origin.automaticCompatible||state.genome!=='custom'||origin.sourceTracks?.deref()!==state.tracks||origin.stateTracks?.deref()!==state.tracks)return null;
  return origin.automaticMask;
 }
-export function continuesOwnedCanonicalOriginalPlan(catalogue,workspace,scope,projectionTracks){
- const record=publications.get(catalogue);if(record?.originalPlan==null||!record.transcriptIdentity||!record.current())return false;
+function mappingIdentity(state){return state?[state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,state.browsingReference===true,state.browseLocation?.genome,state.browseLocation?.chrom,state.browseLocation?.start,state.browseLocation?.end]:null;}
+function sameValues(a,b){return !!a&&!!b&&a.length===b.length&&a.every((value,index)=>value===b[index]);}
+// Constructor-minted source recipe: exact original reference descriptors and
+// native scientific lineage, never a graph/content similarity certificate.
+function referencePlan(workspace,projectionTracks,{referenceSources=[],referenceTrackGroups=[],includeWorking=true,overviewSource}={}){
+ const origin=readOriginalEvidenceProjectionOrigin(projectionTracks);
+ if(overviewSource||!origin?.live||!origin.noAnalysis||!origin.automaticCompatible||origin.stateTracks?.deref()!==workspace.state.tracks)return null;
+ const plan=[],sources=[],needed=new Set();
+ for(const track of projectionTracks){plan.push(track.id,track.kind);if(track.kind==='genes')needed.add(track.id);}
+ const append=entry=>{if(entry?.isCurrent?.()!==true)return false;const descriptor=readOwnedEvidencePreparationInput(entry.features,entry.scope),mapping=mappingIdentity(entry.readState?.());if(!descriptor||!mapping)return false;sources.push(descriptor,entry.scope.ledger,entry.scope.actorId,entry.scope.sessionToken,entry.track?.id,entry.track?.kind,entry.track?.source,entry.track?.sourceVersion,...mapping);return true;};
+ for(const entry of referenceSources)if(!append(entry))return null;
+ const candidates=new Map();for(const group of referenceTrackGroups){if(!Array.isArray(group.tracks))return null;for(const track of group.tracks)candidates.set(track.id,{track,group});}
+ for(const [id,{track,group}] of candidates){if(track.kind!=='genes'||!needed.has(id)||workspace.state.overlays?.genes===false||workspace.state.overlays?.[id]===false)continue;if(includeWorking&&workspace.state.tracks.some(original=>original===track))continue;if(!append({features:track.features,track,scope:group.scope,readState:group.readState,isCurrent:group.isCurrent}))return null;}
+ return sources.length?Object.freeze({includeWorking,plan:Object.freeze(plan),sources:Object.freeze(sources)}):null;
+}
+export function continuesOwnedCanonicalOriginalPlan(catalogue,workspace,scope,projectionTracks,options={}){
+ const record=publications.get(catalogue);if(!record?.transcriptIdentity||!record.current())return false;
  const input=readOwnedWorkspaceTranscriptSource(workspace,scope);if(!input||input.identity!==record.transcriptIdentity)return false;
+ if(record.referencePlan){const next=referencePlan(workspace,projectionTracks,options);return !!next&&next.includeWorking===record.referencePlan.includeWorking&&sameValues(next.plan,record.referencePlan.plan)&&sameValues(next.sources,record.referencePlan.sources);}
+ if(record.originalPlan==null||options.referenceSources?.length||options.referenceTrackGroups?.length||options.overviewSource)return false;
  const next=originalNativePlan(workspace,projectionTracks);return next!==null&&next===record.originalPlan;
 }
 

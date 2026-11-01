@@ -16,7 +16,7 @@ import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
 import * as ownedEvidence from '../src/use-owned-evidence-tracks.js';
 import {prepareOwnedTranscriptCatalogue,estimateTranscriptEnumeration} from '../src/owned-transcript-catalogue-preparation.js';
 import {prepareOwnedReferenceImportProjection} from '../src/owned-reference-import-projection.js';
-import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedReferenceCanonicalCatalogue,prepareOwnedCanonicalViewport} from '../src/owned-workspace-canonical-catalogue.js';
+import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedReferenceCanonicalCatalogue,prepareOwnedCanonicalViewport,continuesOwnedCanonicalOriginalPlan} from '../src/owned-workspace-canonical-catalogue.js';
 import {api} from '../src/api.js';
 import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspacePublication} from '../src/owned-workspace-publication.js';
 import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.js';
@@ -893,7 +893,24 @@ test('owned mixed canonical composition keeps actual native and E sources with i
   const bindings={useMemo,useOwnedWorkspaceCanonical,useOwnedTranscriptPresentation,historyIndex:null,draftPending:false,state:appState,stream:null,evidence,referenceCatalog:{status:'ready'},work:workspace,publicationOwner:{readSupport(value){const descriptor=readOwnedWorkspacePublication(value,scope);return descriptor?{scope,descriptor}:null;}},sceneLevel:'sequence',matchingOverview:null,overviewPublicationScope:f.fundingScope,wideTrackView:false,referenceAuthority:{isCurrent:f.current.scientificAccess.isCurrent},referenceIntent:{isCurrent:f.current.scientificAccess.isCurrent},trackData,automaticResult:null,sceneState:{analyses:[]},transcriptContextModels(...args){legacyCalls++;return transcriptContextModels(...args);}};
   const run=new Function(...Object.keys(bindings),'shownView','selected',app.slice(sourceStart,sourceEnd)+app.slice(canonicalStart,canonicalEnd)+';return {fundedTranscriptOrigin,canonicalTranscripts,transcriptPreparation};'),root=createRoot({width:20,height:20});
   function Probe({selected,center=40}){actual=run(...Object.values(bindings),{center,span:80,geneView:false},selected);return null;}
-  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Probe,{})));assert.equal(actual.fundedTranscriptOrigin,true);assert.equal(actual.canonicalTranscripts.sourceAdmitted,true);assert.equal(actual.transcriptPreparation.status,'ready');assert.deepEqual(actual.canonicalTranscripts.sourceModels,expected);const originalCatalogue=actual.canonicalTranscripts.catalogue,selected=actual.canonicalTranscripts.sourceModels.at(-1),calls=legacyCalls;await act(async()=>root.render(React.createElement(Probe,{selected,center:50})));assert.equal(actual.canonicalTranscripts.catalogue,originalCatalogue);assert.equal(legacyCalls,calls,'once real source admission succeeds, pan/inspection cannot invoke legacy construction');assert.deepEqual(actual.transcriptPreparation.fullPartsFor(selected).parts,transcriptContextParts(selected));}
+  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Probe,{})));assert.equal(actual.fundedTranscriptOrigin,true);assert.equal(actual.canonicalTranscripts.sourceAdmitted,true);assert.equal(actual.transcriptPreparation.status,'ready');assert.deepEqual(actual.canonicalTranscripts.sourceModels,expected);const originalCatalogue=actual.canonicalTranscripts.catalogue,selected=actual.canonicalTranscripts.sourceModels.at(-1),calls=legacyCalls;
+   // Actual App creates a fresh display-state wrapper after scalar VIEW updates.
+   // Original E source backing, native document and biological mapping stay exact.
+   bindings.state={...appState,view:{...appState.view,center:40.01,span:80}};
+   await act(async()=>root.render(React.createElement(Probe,{center:40.01})));
+   assert.equal(actual.canonicalTranscripts.catalogue,originalCatalogue,'same admitted reference descriptors and native source must survive a scalar VIEW wrapper');
+   assert.equal(legacyCalls,calls,'actual owned source must never escape to legacy during reference source revalidation');
+   const currentGroup={tracks:group.tracks,scope:f.fundingScope,readState:()=>bindings.state,isCurrent:f.current.scientificAccess.isCurrent};
+   const continues=(groups,plan=trackData.tracks,extra={})=>continuesOwnedCanonicalOriginalPlan(originalCatalogue,workspace,scope,plan,{referenceTrackGroups:groups,includeWorking:true,...extra});
+   assert.equal(continues([currentGroup]),true,'fresh wrappers retain only exact original descriptor/source proof');
+   assert.equal(continues([{...currentGroup,readState:()=>({...bindings.state,start:bindings.state.start+1})}]),false,'coordinate remapping must retire');
+   assert.equal(continues([{...currentGroup,isCurrent:()=>false}]),false,'current source callback cannot be bypassed');
+   assert.equal(continues([{...currentGroup,tracks:group.tracks.map(track=>({...track,features:[...track.features]}))}]),false,'equal cloned features are not the original admitted descriptor');
+   assert.equal(continues([{...currentGroup,tracks:group.tracks.map(track=>({...track,sourceVersion:'replaced-version'}))}]),false,'source version replacement must retire');
+   assert.equal(continues([currentGroup],trackData.tracks,{includeWorking:false}),false);
+   const changedPlan=projectEvidenceData({sourceData:{...sourceData,tracks:[]},state:bindings.state,historyIndex:null,draftPending:false,workspaceId:workspace.id,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},null);
+   assert.equal(continues([currentGroup],changedPlan.tracks),false,'actual original producer plan replacement must retire');
+   await act(async()=>root.render(React.createElement(Probe,{selected,center:50})));assert.equal(actual.canonicalTranscripts.catalogue,originalCatalogue);assert.equal(legacyCalls,calls,'once real source admission succeeds, pan/inspection cannot invoke legacy construction');assert.deepEqual(actual.transcriptPreparation.fullPartsFor(selected).parts,transcriptContextParts(selected));}
   finally{await act(async()=>root.unmount());}assert.deepEqual(f.usage(),before);
  }finally{catalogue?.release();if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=originalFetch;}
 },{twoModels:true,coldSupport:true}));
