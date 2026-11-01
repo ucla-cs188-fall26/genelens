@@ -10,9 +10,14 @@ function declaredScrollOwner(node){const child=node.querySelector?.(':scope > [d
 
 /** Private presentation arbitration. Never changes selected tool, saved DNA,
  * field stores, jobs, deliberate dock or pinned cards. No frame polling. */
-export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={},rootRef,focusOwner=owner,isFocusCurrent=()=>true}){
+export function useWorkspaceSurfaces({owner,dismissalScope,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={},rootRef,focusOwner=owner,isFocusCurrent=()=>true}){
+ const scopedDismissalOwner=useMemo(()=>({}),[dismissalScope?.actorId,dismissalScope?.workspaceId,dismissalScope?.session,dismissalScope?.historyIndex]);
+ // Navigation generations retire commands and focus authority, but do not undo
+ // an explicit Close. This memory contains visibility flags only, never data,
+ // source permissions, callbacks, scientific forms or queued actions.
+ const dismissalOwner=dismissalScope?scopedDismissalOwner:owner;
  const token=useMemo(()=>({owner,layout}),[owner,layout]),lifetime=useRef(null),committed=useRef(null),intent=useRef(null),pendingWrites=useRef(new Map()),[claim,setClaim]=useState(null),positions=useRef(new WeakMap()),ownerClaims=useRef(new WeakMap());
- const [closed,setClosed]=useState(null),closedMemory=useRef(new WeakMap()),renderClosed=closed?.token===token?closed.ids:closedMemory.current.get(owner)?.get(layout);
+ const [closed,setClosed]=useState(null),closedMemory=useRef(new WeakMap()),renderClosed=closed?.token===token?closed.ids:closedMemory.current.get(dismissalOwner)?.get(layout);
  const remembered=ownerClaims.current.get(owner),entryOwner=remembered?.has(layout)?remembered.get(layout):entryPriority.find(id=>openStates[id])??null;
  const renderOwner=claim?.token===token?claim.id:entryOwner;
  const registrations=useMemo(()=>new Map(ordinarySurfaceIds.map(id=>[id,{id,token,node:null,scrollNode:null,listen:null,visible:false,key:null}])),[token]);
@@ -49,10 +54,10 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  });
  // Modal suspension is not a user close. Checked/toggle semantics describe
  // the underlying ordinary owner; only the rendered projection is suspended.
- const owned=(id,open)=>layout!=='immersive'?!!open&&!renderClosed?.has(id):!!open&&renderOwner===id;
+ const owned=(id,open)=>!!open&&!renderClosed?.has(id)&&(layout!=='immersive'||renderOwner===id);
  const visible=(id,open)=>owned(id,open)&&(layout!=='immersive'||!modal);
- const readVisible=(id,open)=>layout!=='immersive'?!!open&&!closedMemory.current.get(owner)?.get(layout)?.has(id):!!open&&(intent.current?.token===token?intent.current.id:renderOwner)===id;
- function suppress(id,value){let layouts=closedMemory.current.get(owner);if(!layouts){layouts=new Map();closedMemory.current.set(owner,layouts);}const ids=new Set(layouts.get(layout));if(value)ids.add(id);else ids.delete(id);layouts.set(layout,ids);setClosed({token,ids});}
+ const readVisible=(id,open)=>!!open&&!closedMemory.current.get(dismissalOwner)?.get(layout)?.has(id)&&(layout!=='immersive'||(intent.current?.token===token?intent.current.id:renderOwner)===id);
+ function suppress(id,value){let layouts=closedMemory.current.get(dismissalOwner);if(!layouts){layouts=new Map();closedMemory.current.set(dismissalOwner,layouts);}const ids=new Set(layouts.get(layout));if(value)ids.add(id);else ids.delete(id);layouts.set(layout,ids);setClosed({token,ids});}
  function writeClaim(id){if(layout!=='immersive'){intent.current={token,id};return;}let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,id);const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
  function guarded(callback,{idle=true}={}){
   if(!current())return false;
@@ -60,8 +65,8 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
   try{return idle?committed.current.runLocalPresentation(apply):apply();}
   catch(error){if(current())committed.current.onBlocked?.(error?.message||'Finish the active gesture or composition first.');return false;}
  }
- function activate(surface){return !surface?current():guarded(()=>{if(surface.kind==='ordinary'){focus.current?.capture(surface.id);if(surface.intent!=='toggle'){if(layout!=='immersive')suppress(surface.id,false);writeClaim(surface.id);}}});}
- function change(id,value,open,writer){return guarded(()=>{const raw=pendingWrites.current.has(id)?pendingWrites.current.get(id):committed.current.openStates[id]??open,before=readVisible(id,raw),next=typeof value==='function'?value(before):value;if(next){focus.current?.capture(id);if(layout!=='immersive')suppress(id,false);writeClaim(id);}else if(intent.current?.token===token&&intent.current.id===id)writeClaim(null);pendingWrites.current.set(id,!!next);writer(!!next);},{idle:false});}
- function dismiss(id){if(!current()||committed.current.modal)return false;const target=id||intent.current?.id;if(!target||!readVisible(target,committed.current.openStates[target]))return false;return guarded(()=>{if(layout==='immersive')writeClaim(null);else suppress(target,true);focus.current?.restore(target);});}
+ function activate(surface){return !surface?current():guarded(()=>{if(surface.kind==='ordinary'){focus.current?.capture(surface.id);if(surface.intent!=='toggle'){suppress(surface.id,false);writeClaim(surface.id);}}});}
+ function change(id,value,open,writer){return guarded(()=>{const raw=pendingWrites.current.has(id)?pendingWrites.current.get(id):committed.current.openStates[id]??open,before=readVisible(id,raw),next=typeof value==='function'?value(before):value;if(next){focus.current?.capture(id);suppress(id,false);writeClaim(id);}else if(intent.current?.token===token&&intent.current.id===id)writeClaim(null);pendingWrites.current.set(id,!!next);writer(!!next);},{idle:false});}
+ function dismiss(id){if(!current()||committed.current.modal)return false;const target=id||intent.current?.id;if(!target||!readVisible(target,committed.current.openStates[target]))return false;return guarded(()=>{suppress(target,true);if(layout==='immersive')writeClaim(null);focus.current?.restore(target);});}
  return {visible,owned,readVisible,activate,change,dismiss,isCurrent:current,root:()=>rootRef?.current,refs};
 }

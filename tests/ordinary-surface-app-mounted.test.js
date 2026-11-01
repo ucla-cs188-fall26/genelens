@@ -98,6 +98,16 @@ for(const layout of ['studio','immersive'])test('actual '+layout+' explicit clos
  await f.invoke('models.pretrained');await act(async()=>f.form.setText('Both layouts retained'));const instance=f.form.instance,node=f.container;node.scrollTop=143;await act(async()=>f.current.closeDrawer());assert.equal(f.current.toolVisible,false);assert.equal(f.current.shownPanel,'training');assert.equal(f.form.instance,instance);assert.equal(f.form.text,'Both layouts retained');assert.equal(node.scrollTop,143);await f.invoke('models.pretrained');assert.equal(f.current.toolVisible,true);assert.equal(f.form.instance,instance);assert.equal(node.scrollTop,143);assert.equal(f.current.presentation.dockOpen,true);assert.deepEqual(f.current.presentation.pinnedCards,[f.pinned]);assert.deepEqual(f.calls,[]);assert.deepEqual({work:f.work,draft:f.draft},f.before);
 },{layout,keyboard:true}));
 
+for(const layout of ['studio','immersive'])test(`actual ${layout} closed tool stays closed across a navigation generation and explicitly reopens with its retained form`,()=>mounted(async f=>{
+ await f.invoke('models.pretrained');await act(async()=>f.form.setText('Retained across chromosome navigation'));
+ const instance=f.form.instance;await act(async()=>f.current.closeDrawer());assert.equal(f.current.toolVisible,false);
+ f.environment.loadGeneration.current++;await f.render();
+ assert.equal(f.current.toolVisible,false,'new navigation authority does not undo an explicit presentation close');
+ assert.equal(f.current.shownPanel,'training');assert.equal(f.form.instance,instance);assert.equal(f.form.text,'Retained across chromosome navigation');
+ await f.invoke('models.pretrained');assert.equal(f.current.toolVisible,true);assert.equal(f.form.instance,instance);assert.equal(f.form.text,'Retained across chromosome navigation');
+ assert.deepEqual({work:f.work,draft:f.draft},f.before);assert.deepEqual(f.calls,[]);
+},{layout}));
+
 test('actual Studio owned Escape hides only latest ordinary surface and leaves independent panels and arrangements intact',()=>mounted(async f=>{
  await f.invoke('automatic.open');await f.invoke('view.properties');assert.equal(f.current.automaticVisible,false,'an accepted Inspector handoff exposes it before a later explicit Automatic request');await f.invoke('automatic.open');await f.invoke('models.pretrained');await f.invoke('workspace.open');const before=structuredClone(f.current.presentation);f.calls.length=0;await f.press('Escape');assert.equal(f.current.collectionVisible,false);assert.equal(f.current.automaticVisible,true);assert.equal(f.current.inspectorVisible,true);assert.equal(f.current.toolVisible,true);assert.equal(f.current.shownPanel,'training');assert.deepEqual(f.current.presentation,before);assert.deepEqual(f.calls,[]);
 },{layout:'studio',keyboard:true}));
