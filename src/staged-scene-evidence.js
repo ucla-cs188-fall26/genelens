@@ -350,7 +350,7 @@ export function createStagedSceneEvidenceReader({
       let status = 'pending';
       if (compatible(entry, item)) {
         const signature = entry.projection ? selectionSignature(entry.projection, input.selected) : null;
-        if(!automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])||entry.sourceRetired)status='unavailable';else if (entry.status === 'ready' && sameKey(signature, entry.signature) && entry.fullOverflow === !!input.fullOverflow) status = 'ready';else if (entry.status === 'failed') status = 'failed';
+        if(!automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])||entry.sourceRetired)status='unavailable';else if (entry.status === 'ready' && !(item.track.status==='waiting'&&item.track.features?.length===0) && sameKey(signature, entry.signature) && entry.fullOverflow === !!input.fullOverflow) status = 'ready';else if (entry.status === 'failed') status = 'failed';
       }
       layers.push({
         track: item.track,

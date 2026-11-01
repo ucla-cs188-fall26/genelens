@@ -43,7 +43,7 @@ export function createSignalObservationManager({prepare,changed,root}={}){
    const s={active:true,identity:sourceIdentity(entry.track),track:entry.track,limit:entry.limit,scaleTrack:entry.scaleTrack,maximumProvided:entry.maximumProvided,maximumValue:entry.maximumValue,visible:0,output:null,captured:null,pending:null,snapshot:null,snapshots:new Set(),token:Object.freeze({})};
    scopes.add(s);tokens.set(s.token,{manager:this,scope:s});return s;
   },
-  ready(s,output){if(!s?.active)return;s.output=new WeakRef(output);outputs.set(output,{token:s.token,scope:s,gate:null});capture(s);},
+  ready(s,output){if(!s?.active||s.track.status==='waiting'&&s.track.features?.length===0)return;s.output=new WeakRef(output);outputs.set(output,{token:s.token,scope:s,gate:null});capture(s);},
   cancelPending(){for(const s of scopes)cancel(s);},
   retire,
   request(token){const data=tokens.get(token),s=data?.scope;if(disposed||data?.manager!==this||!s?.active||!s.visible&&visible>=EVIDENCE_LANES_PER_PAGE)return()=>{};if(s.visible++===0){visible++;visibleScopes.add(s);}capture(s);let released=false;return()=>{if(released)return;released=true;if(--s.visible===0){visible--;visibleScopes.delete(s);cancel(s);s.captured=null;/* Actual child removal is an ACK, not source revocation. */if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}}};},
