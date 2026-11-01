@@ -1,0 +1,33 @@
+Actual pretrained preservation on immutable2e0a5ff8
+
+Original four cases A:0PASS4FAIL129487.861ms. First Studio base exceeds
+original120s response deadline; the following three receive real429 because
+the same first job is still active, not independent model numerical failures.
+Original128tokens/temperature0/pins/prompts/concurrency guards were unchanged.
+Both exact model caches contain required4files (~271MB each); runtime metadata
+torch2.11.0+cu130 and transformers5.19.0. Server teardown owns child cleanup.
+Evidence v5-mega-real-pretrained-preservation-20261101-a/report.json.
+
+Separate original CLI diagnostic:existing stdlib faulthandler wrapper only,
+same base pin/prompt/128tokens/temp0. Exit0, actualCUDA completion128tokens,
+elapsed40.2318424s. At20s stack is Transformers direct module initialization
+and image processor source discovery; later stack reaches real generation.
+This is not the same browser path, proof of sole cause, or a code cure.
+Evidence v5-mega-pretrained-runtime-stack-20261101-a/{driver.txt,stack.txt}.
+
+One original first-base browser case with opt-in sitecustomize stack capture
+then passes all original completion/ledger/export/reload/preservation assertions:
+1PASS74219.420ms, zero skipped/flaky.
+No subprocess arguments/model/math/thread/token/deadline replacements. The
+diagnostic Python path was added to an otherwise empty PYTHONPATH; no training,
+model download or warm-up job was introduced. PID34584 child samples show20s
+Transformers import-structure discovery,40s real Torch CUDA transfer, and normal
+Python exit after58.9103837s. This confirms actual server execution phases and
+completion, not the cause or repair of the earlier two-minute failure.
+Evidence v5-mega-real-pretrained-server-diagnostic-20261101-a/report.json and
+python-stacks/34584.stack.txt. The instrumented case is diagnostic-only.
+
+Reviewer agrees one ordinary original four-case revalidation is justified after
+this phase investigation. It must clear the opt-in diagnostic environment,
+retain original settings/deadlines and keep the failed A run. No ordinary B
+outcome is claimed yet, nor reliable cold-start latency or biological accuracy.
