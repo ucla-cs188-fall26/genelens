@@ -52,6 +52,6 @@ export default React.memo(function SceneEditPreview({intendedEdit,view,state,chr
  if(!plan.label)return null;
  return <group position={plan.position} userData={{diagnosticRole:'intended-edit-preview',operationId:projection.operationId}}>
   {plan.lines.map((line,index)=><Line key={`${line.kind}:${index}`} points={line.points} color={line.kind==='deletion'?'#f39bc6':'#ffb347'} lineWidth={2} dashed dashSize={.12} gapSize={.08} raycast={noRaycast}/>) }
-  <Html position={plan.labelPosition} center style={{pointerEvents:'none',fontSize:12,maxWidth:340,background:'#18242f',color:'#ffe3ad',padding:'4px 6px',border:'1px dashed #ffb347',whiteSpace:'normal'}}><span aria-live="off">{plan.label}{bases} · preview only; source measurements unchanged.</span><IntendedWorkingContext context={intendedContext}/></Html>
+  <Html position={plan.labelPosition} center style={{pointerEvents:'none',fontSize:12,width:340,maxWidth:'calc(100vw - 48px)',boxSizing:'border-box',lineHeight:1.4,background:'#18242f',color:'#ffe3ad',padding:'4px 6px',border:'1px dashed #ffb347',whiteSpace:'normal'}}><span className="scene-edit-preview-label" aria-live="off">{plan.label}{bases} · preview only; source measurements unchanged.</span><IntendedWorkingContext context={intendedContext}/></Html>
  </group>;
 });
