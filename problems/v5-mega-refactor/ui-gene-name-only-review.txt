@@ -1,0 +1,12 @@
+Gene preset presentation - explicit user preference follow-through
+2026-11-01
+
+User: intron labels are too verbose; main's transcript-name-only presentation is preferred. Preserve transcript biological features/colors/inspection and complete coordinates/status, rather than removing science.
+
+Initial actual Gene preset review on5f20:2PASS10810.155ms captures in both original classic layouts show concise name plus redundant world-space 'Gene span1,021-1,100bp'. This was not an occlusion failure, but a concrete remaining world-prose mismatch with the requested concise presentation. New exact oracle baseline on frozen5f20 then2FAIL expected worldProse0/actual1; earlier separate launch0cases port-in-use remains infrastructure only.
+
+Narrow f000df5a moves exactly existing source-gated span/coordinate and preparing/capped prose into per-transcript existing SceneViewInformation. Name-only world label and all CDS/UTR/intron geometry, machine intervals, gates and inspection remain unchanged. No new panel, colors, layout or biological inference. Focused original3files17PASS922.485ms; root independently reviewed renderer baseline pin.
+
+Matching914/f000 build32.77s: v5-mega-gene-info-native-20261101-a independently parsed14PASS50244.472ms,0failure/skip/flaky. Gene2 use real native guest/workspace/events plus SIMULATED provider through original strict codec/overview serializer. Actual Gene click produces geneView=true/span96; no worldGeneSpan prose; existing View information opens exact1,021-1,100bp. Two coding+two UTR boxes and concise name remain visible. Personally viewed both Gene captures: details and legend are readable in existing disclosure, leaving only name under structure. Original12 zoom/handovers/caption/native-click cases also pass.
+
+This is a finite preference correction in tested classic layouts, not a new acceptance gate or full V5/UI/device completion. Preserve original83clauses/26families/18modes and independent performance/human/source requirements. Fresh full suite for this source is root-owned and was still running at this review.
