@@ -1,0 +1,9 @@
+Original local hg38 signal producer lineage RED, 2026-11-01
+
+Author: local-evidence-overview-signal-lineage-red.mjs (diagnostic outside default suite).
+Command: node --test problems/v5-mega-refactor/local-evidence-overview-signal-lineage-red.mjs
+Result: 0 PASS / 1 FAIL, case 1094.5835 ms, runner 1484.946 ms.
+
+Actual native workspace API/shape decoder admits hg38 chr1 working source, 512 varied SIMULATED signal rows. All rows overlap the wide sequence view. Original useEvidenceTracks runs its actual local-source debounce/filter: output wrapper and features array differ from native backing despite all rows remaining present. Original projectOverviewTracks metadata adapter retains this filtered array, not the native source array. Actual Molecule/staged reader initially admits native observation; replacement schedules actual held work, pending visible signal is absent, and final drained geometry returns correctly. Only required pending continuity assertion fails. Physical owner cleanup and zero-debit fixture checks pass.
+
+This establishes an original producer/read-only provenance gap before overview metadata adapter. It is not proof the overview private receipt itself is unsafe or that custom-native/remote cases failed. No production changes, source guard relaxation, cap changes, synthetic authority or browser result is claimed. Root owns correction.
