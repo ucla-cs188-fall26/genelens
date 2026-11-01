@@ -45,6 +45,16 @@ export function projectAutomaticLayer(key,layer,resultSource){
   return {id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))};
 }
 const overviewTrackOrigins=new WeakMap(),overviewIdentityFields=['features','kind','type','scaleLock','sharedScale','units','metadata'];
+const overviewCoverageOrigins=new WeakMap(),overviewCoverageFields=['start','end','coverage'];
+// Only the original numeric producer writes this derivation receipt. It does
+// not authenticate an overview: consumers must acquire its original source.
+export function readOriginalOverviewCoverageOrigin(track){const receipt=overviewCoverageOrigins.get(track),source=receipt?.source.deref(),bins=receipt?.bins.deref();return source&&bins&&source.bins===bins&&track.features===receipt.features.deref()?source:null;}
+function overviewCoverageTrack(overview){
+ const bins=overview.bins||[];let immutable=Object.isFrozen(overview)&&Object.isFrozen(bins);
+ const features=Object.freeze(bins.map(bin=>{immutable&&=Object.isFrozen(bin);for(const key of overviewCoverageFields){const field=Object.getOwnPropertyDescriptor(bin,key);immutable&&=!!field&&Object.hasOwn(field,'value')&&Number.isFinite(field.value);}return Object.freeze({...bin,value:bin.coverage,name:`${Math.round(bin.coverage*100)}% observed coverage`});}));
+ const track=Object.freeze({id:'gene-span-coverage',kind:'custom',label:'Observed gene-span coverage (not expression)',type:'bigWig',features,truncated:overview.truncated});
+ if(immutable)overviewCoverageOrigins.set(track,Object.freeze({source:new WeakRef(overview),bins:new WeakRef(bins),features:new WeakRef(features)}));return track;
+}
 // Metadata-only original producer receipt, not a source registrar or loan.
 export function readOriginalOverviewTrackOrigin(track){const origin=overviewTrackOrigins.get(track),source=origin?.source.deref();if(!source)return null;for(let index=0;index<overviewIdentityFields.length;index++){const key=overviewIdentityFields[index],a=Object.getOwnPropertyDescriptor(source,key),b=Object.getOwnPropertyDescriptor(track,key);if(a&&!Object.hasOwn(a,'value')||b&&!Object.hasOwn(b,'value')||!a&&key in source||!b&&key in track||a?.value!==origin.values[index]||b?.value!==origin.values[index])return null;}return source;}
 function overviewLoadedIntervalTrack(track,data){const output=Object.freeze({...track,label:`${track.label||track.id} (loaded interval only)`,scope:Object.freeze({...track.scope,start:data.start,end:data.end}),truncated:true});if(track!==null&&(typeof track==='object'||typeof track==='function'))overviewTrackOrigins.set(output,Object.freeze({source:new WeakRef(track),values:Object.freeze(overviewIdentityFields.map(key=>Object.getOwnPropertyDescriptor(output,key)?.value))}));return output;}
@@ -53,7 +63,7 @@ export function projectOverviewTracks(data,{wideTrackView,matchingOverview,state
   return {...data,sequence:'',start:0,end:matchingOverview.size||state.end,warnings:matchingOverview.warnings||[],tracks:[
     {id:'chromosome-genes',kind:'genes',label:matchingOverview.track?.label||'Chromosome gene regions',type:'genePred',features:matchingOverview.genes||[],truncated:matchingOverview.truncated},
     ...(data.tracks||[]).filter(track=>track.kind!=='genes').map(track=>overviewLoadedIntervalTrack(track,data)),
-    {id:'gene-span-coverage',kind:'custom',label:'Observed gene-span coverage (not expression)',type:'bigWig',features:(matchingOverview.bins||[]).map(bin=>({...bin,value:bin.coverage,name:`${Math.round(bin.coverage*100)}% observed coverage`})),truncated:matchingOverview.truncated}
+    overviewCoverageTrack(matchingOverview)
   ]};
 }
 export function captureAutomaticEvidence(publisher,owner,context,overview){

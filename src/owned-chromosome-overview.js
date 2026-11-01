@@ -39,7 +39,7 @@ export async function loadOwnedChromosomeOverview({scope,genome,chrom,size,isCur
   const frames=[{value:overview,keys:Reflect.ownKeys(overview),index:0}];let steps=0;
   while(frames.length){check();if(++steps>=workQuantum){steps=0;await wait(schedule(),controller.signal);check();}const frame=frames.at(-1);if(frame.index===frame.keys.length){Object.freeze(frame.value);frames.pop();continue;}const value=frame.value[frame.keys[frame.index++]];if(value&&typeof value==='object')frames.push({value,keys:Reflect.ownKeys(value),index:0});}
   check();pin=sourceTicket.retain({token:{},cost:cost.retained});
-  record={overview,scope,shape,pin,metadata,references:1,retirement:new AbortController(),current,drop};pin=null;metadata=null;sources.set(overview,record);
+  record={overview,scope,shape,pin,metadata,visualIdentity:Object.freeze({}),references:1,retirement:new AbortController(),current,drop};pin=null;metadata=null;sources.set(overview,record);
   return Object.freeze({overview,retire,isCurrent:()=>current()});
  }catch(error){retire();throw error;}
  finally{
@@ -55,7 +55,7 @@ export function readOwnedChromosomeOverview(overview,scope){
  function current(){if(!record||record.retirement.signal.aborted)return false;if(!record.current()){record.retirement.abort();return false;}return true;}
  if(!record||record.scope.ledger!==scope?.ledger||record.scope.actorId!==scope?.actorId||record.scope.sessionToken!==scope?.sessionToken||!current())return null;
  const bounds=Object.freeze({maxOwnStringKeys:record.shape.maxOwnStringKeys,maxOwnKeyUnits:record.shape.maxOwnKeyUnits,maxOwnSymbols:0});
- return Object.freeze({sourceCompleteness:overview.sourceCompleteness??null,displayCompleteness:overview.displayCompleteness??null,sourceVersion:overview.sourceVersion??null,versionStatus:overview.versionStatus??'unverified',sourceVersionMeaning:overview.sourceVersionMeaning??null,immutableSnapshot:false,isCurrent:current,counts:record.shape,async acquire({signal}={}){
+ return Object.freeze({visualIdentity:record.visualIdentity,sourceCompleteness:overview.sourceCompleteness??null,displayCompleteness:overview.displayCompleteness??null,sourceVersion:overview.sourceVersion??null,versionStatus:overview.versionStatus??'unverified',sourceVersionMeaning:overview.sourceVersionMeaning??null,immutableSnapshot:false,isCurrent:current,counts:record.shape,async acquire({signal}={}){
   if(!current()||signal?.aborted)throw abort();const cost=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1}),ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});let pin;
   try{await wait(ticket.ready,signal?AbortSignal.any([signal,record.retirement.signal]):record.retirement.signal);if(!current())throw abort();pin=ticket.retain({token:{},cost:cost.retainedCost});record.references++;let released=false;
    return Object.freeze({genes:overview.genes,track:overview.track,sourceVersion:overview.sourceVersion,genome:overview.genome,chrom:overview.chrom,counts:record.shape,enumerationBounds:bounds,retirementSignal:record.retirement.signal,isCurrent:()=>!released&&current(),release(){if(released)return;released=true;pin.release();record.drop();}});

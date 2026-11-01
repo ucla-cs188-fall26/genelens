@@ -1,0 +1,44 @@
+Generated overview coverage source repair (finite source scope)
+
+Historical genuine RED b88a661d remains outside the default suite: original
+native overview decoder -> frozen 512 varied coverage bins -> original shared
+wide projection -> real Molecule. Same-source viewport preparation blanked its
+generated bars, despite the original overview remaining admitted/current.
+
+Only projectOverviewTracks' actual gene-span-coverage producer now writes a
+private weak derivation receipt. It checks original source/array/own numeric
+fields are frozen while performing its existing map; only its owned numeric
+row copies, output array and track are frozen. A shallow-frozen source with
+mutable bins/fields or accessor values cannot receive this receipt. Arbitrary
+caller copies do not inherit it. This is computation-origin metadata, not a
+source grant. Values, intervals and not-expression label are unchanged.
+
+The observation constructor independently authenticates the original overview
+through readOwnedChromosomeOverview with the actual evidence ledger/actor/
+session and exact biological mapping. It acquires that source's existing full
+body loan before numeric metadata waiting. The body already physically holds
+the bins, so no new public bins capability is added. Original ready-output
+receipt authentication, grant-before-bounded-copy, captured maximum, stale
+action denial and actual scene/DOM release acknowledgement remain unchanged.
+
+One empty constructor-minted visualIdentity token is stored in the already
+admitted overview record. Distinct admitted overviews remain distinct even
+with identical content/version. The existing four-alias source metadata
+envelope covers this fixed empty token/record field; no capacity increases.
+The derivation adds a fixed WeakMap record with three WeakRefs per owned
+output, not zero allocation and not a new data cache. Generated output aliases
+are explicitly cleared before asynchronous admission; identities retain no
+raw payload. Source retirement/actor/session/mapping invalidation remains
+immediate, while physical loans survive until actual ACKs. immutableSnapshot
+is still false: no version string or DTO resemblance is promoted to authority.
+
+Validation:
+- Unmodified historical generated-coverage counterexample: 1 PASS, 1742.4107 ms.
+- Default tests also regenerate the original coverage output before each
+  successor viewport, exercise wrong mapping/session and replaced equal-
+  content admitted overview, mutable/accessor/caller-clone refusal, and verify
+  current source retirement plus paid old physical alias.
+- Focused 71 PASS, 4385.8988 ms; zero skip/cancel.
+  D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/overview-generated-final-focused.txt
+- No product build/browser/full suite here. Matching actual integration remains
+  required; this is not an all-renderer/all-source continuity claim.
