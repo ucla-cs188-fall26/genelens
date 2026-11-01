@@ -14,11 +14,47 @@ import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 import {createEvidenceSharedReader} from './evidence-shared-reader.js';
 import {useOwnedEvidenceTracks,remoteEvidenceIntent} from './use-owned-evidence-tracks.js';
 
+// Original local producers alone write these weak receipts. They grant no data
+// authority: consumers must independently acquire the exact native saved track.
+const localDataOrigins=new WeakMap(),localDesiredOrigins=new WeakMap(),nativeFilter=Array.prototype.filter,nativeArray=Array,nativeSpecies=Object.getOwnPropertyDescriptor(Array,Symbol.species)?.get;
+const own=Object.getOwnPropertyDescriptor,styleKeys=['kind','type','sharedScale','units'];
+function canonicalIntent(state,source){return state.trackIntents?.length?state.trackIntents.find(item=>item.id===source.id):source;}
+function effectiveStyle(state,source,key){const saved=own(source,key);if(saved)return Object.hasOwn(saved,'value')?saved.value:unsupportedStyle;const intent=canonicalIntent(state,source),field=intent&&own(intent,key);return field&&Object.hasOwn(field,'value')?field.value:undefined;}
+const unsupportedStyle=Object.freeze({});
+function styleStamp(state,source){const values=styleKeys.map(key=>effectiveStyle(state,source,key)),metadata=effectiveStyle(state,source,'metadata'),units=metadata&&typeof metadata==='object'?own(metadata,'units'):null,scale=effectiveStyle(state,source,'scaleLock');return {stable:values.every(value=>value!==unsupportedStyle)&&metadata!==unsupportedStyle&&scale!==unsupportedStyle&&(!units||Object.hasOwn(units,'value'))&&Object.isFrozen(source)&&(!state.trackIntents?.length||!!canonicalIntent(state,source)&&Object.isFrozen(canonicalIntent(state,source)))&&(!Array.isArray(scale)||Object.isFrozen(scale))&&(!metadata||typeof metadata!=='object'||Object.isFrozen(metadata)),values,metadataUnits:units?(Object.hasOwn(units,'value')?units.value:unsupportedStyle):undefined,scale,range:Array.isArray(scale)&&scale.length===2&&scale.every(Number.isFinite)?[Object.hasOwn(source,'scaleLock')?scale[0]:scale[0]===0?0:scale[0],Object.hasOwn(source,'scaleLock')?scale[1]:scale[1]===0?0:scale[1]]:null};}
+function sameStyle(a,b){return a.stable&&b.stable&&a.values.every((value,index)=>Object.is(value,b.values[index]))&&Object.is(a.metadataUnits,b.metadataUnits)&&(a.range&&b.range?a.range.every((value,index)=>Object.is(value,b.range[index])):Object.is(a.scale,b.scale));}
+function normalizeLocalStyle(output,saved,state){
+ const original=canonicalIntent(state,saved);
+ for(const key of [...styleKeys,'scaleLock']){const field=own(saved,key);if(field&&Object.hasOwn(field,'value'))output[key]=field.value;}
+ if(!Object.hasOwn(saved,'scaleLock')&&Array.isArray(output.scaleLock)&&output.scaleLock.length===2&&Array.isArray(original?.scaleLock)&&original.scaleLock.length===2&&Object.is(output.scaleLock[0],original.scaleLock[0])&&Object.is(output.scaleLock[1],original.scaleLock[1]))output.scaleLock=original.scaleLock;
+ // Only the JSON-cloned style array is owned here; never freeze source rows.
+ if(!Object.hasOwn(saved,'scaleLock')&&output.scaleLock!==original?.scaleLock&&Array.isArray(output.scaleLock)&&output.scaleLock.length===2)Object.freeze(output.scaleLock);
+ return output;
+}
+function localOrigin(output,saved,state,owner,location,readCurrent,scope,{numeric=false,input=null}={}){
+ if(!saved||typeof saved.id!=='string'||state.genome!==location.genome||state.chrom!==location.chrom)return output;
+ const wrapper=new WeakRef(output),source=new WeakRef(saved),originalState=new WeakRef(state),inputRef=input?new WeakRef(input):null,features=new WeakRef(output.features),expected=styleStamp(state,saved);let lastLocalTracks,lastLocalIntents,lastNativeTracks,lastNativeIntents,localOkay=false,nativeOkay=false;
+ const current=workspace=>{const now=readCurrent(),track=source.deref(),native=workspace?.state;if(!track||!native||!now?.enabled||now.scope!==scope||now.owner!==owner||workspace.id!==owner||!now.owns()||now.genome!==location.genome||now.chrom!==location.chrom||now.state.genome!==native.genome||now.state.chrom!==native.chrom||now.state.start!==native.start||now.state.sequence!==native.sequence||now.state.reference!==native.reference||now.state.sequenceRevision?.id!==native.sequenceRevision?.id||now.state.overlays?.[track.id]===false||now.state.overlays?.[track.kind]===false||native.overlays?.[track.id]===false||native.overlays?.[track.kind]===false)return false;
+  if(!Object.isFrozen(now.state.tracks)||now.state.trackIntents&&!Object.isFrozen(now.state.trackIntents))return false;
+  if(lastLocalTracks!==now.state.tracks||lastLocalIntents!==now.state.trackIntents){lastLocalTracks=now.state.tracks;lastLocalIntents=now.state.trackIntents;localOkay=now.state.tracks.includes(track)&&sameStyle(expected,styleStamp(now.state,track));}
+  if(lastNativeTracks!==native.tracks||lastNativeIntents!==native.trackIntents){lastNativeTracks=native.tracks;lastNativeIntents=native.trackIntents;nativeOkay=native.tracks.includes(track)&&sameStyle(expected,styleStamp(native,track));}
+  return localOkay&&nativeOkay;
+ };
+ const record={source,state:originalState,owner,genome:location.genome,chrom:location.chrom,numeric,input:inputRef,features,current,subscribe:listener=>{const now=readCurrent();if(!now)return()=>{};now.listeners.add(listener);return()=>now.listeners.delete(listener);}};
+ localDesiredOrigins.set(output,record);if(numeric)localDataOrigins.set(output,record);saved=null;state=null;input=null;output=null;return wrapper.deref();
+}
+function readLocalOrigin(track,{workspace,mapping,identityOnly=false}={}){const record=(identityOnly?localDesiredOrigins:localDataOrigins).get(track),source=record?.source.deref(),state=record?.state.deref();if(!source||!state||state.tracks!==workspace?.state?.tracks||state.trackIntents!==workspace?.state?.trackIntents||record.owner!==workspace?.id||record.genome!==mapping?.genome||record.chrom!==mapping?.chrom||mapping.browsingReference||!record.current(workspace))return null;if(record.numeric&&(own(source,'features')?.value!==record.input?.deref()||own(track,'features')?.value!==record.features.deref()))return null;return Object.freeze({track:source,isCurrent:record.current,subscribe:record.subscribe});}
+export const readOriginalLocalEvidenceTrackOrigin=(track,options)=>readLocalOrigin(track,options);
+export const readOriginalLocalEvidenceDesiredSource=(track,options)=>readLocalOrigin(track,{...options,identityOnly:true});
+
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
   const scope=useMemo(()=>({actorId:acquisition?.actorId,sessionToken:acquisition?.sessionToken,isCurrent:acquisition?.isCurrent}),[acquisition?.actorId,acquisition?.sessionToken,acquisition?.isCurrent]),committedScope=useRef(null);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
   const ownsScope=()=>committedScope.current===scope&&(!scope.isCurrent||scope.isCurrent())&&(!acquisition?.intent||acquisition.intent.isCurrent());
+  const localContext=useRef(null),localListeners=useRef(new Set()),readLocalContext=useCallback(()=>localContext.current,[]);
+  useInsertionEffect(()=>{const value={state,owner,enabled,scope,genome:location.genome,chrom:location.chrom,owns:ownsScope,listeners:localListeners.current};localContext.current=value;for(const notify of localListeners.current){try{notify();}catch{}}return()=>{if(localContext.current===value)localContext.current=null;};});
+  useInsertionEffect(()=>()=>{localContext.current=null;for(const notify of localListeners.current){try{notify();}catch{}}},[scope,owner]);
   const acquisitionValid=!acquisition||typeof scope.actorId==='string'&&scope.actorId.length>0&&scope.sessionToken&&typeof scope.sessionToken==='object';
   const resolution=acquisition?resolveEvidenceSourceIntents({state,assembly:location.genome,catalog:acquisition.catalog,geneSource:acquisition.geneSource}):null;
   const cache = useRef(null);
@@ -55,13 +91,14 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const budgeted=acquisition?.resources!==undefined;
   const owned=useOwnedEvidenceTracks({active:budgeted,enabled:enabled&&acquisitionValid&&location.genome!=='custom',owner,scope,acquisition,intents:intents.filter(intent=>!compactSources.has(intent.id)),intentsKey,sourceKeys,key,location,tiles,start,end});
   useMountedResourceDiagnostics(owner,location,view,enabled,owned.cache?{current:owned.cache}:cache,readAutomaticScene);
+  const tagLocal=(output,intent,extra)=>{const saved=state.tracks?.find(track=>track.id===intent.id);if(!saved||isImportedTrack(saved))return output;return localOrigin(normalizeLocalStyle(output,saved,state),saved,state,owner,{genome:location.genome,chrom:location.chrom},readLocalContext,scope,extra);};
   const cachedViewportTrack=intent=>{
     const identity=sourceKeys.get(intent.id);
     if(stopped.current.has(identity))return cancelledEvidence({...intent,features:[]});
-    if(cacheOwner.current!==owner||cacheScope.current!==scope||intent.assembly&&intent.assembly!==location.genome)return {...intent,features:[],status:'waiting'};
+    if(cacheOwner.current!==owner||cacheScope.current!==scope||intent.assembly&&intent.assembly!==location.genome)return intent.source&&intent.source!=='UCSC'?Object.freeze(tagLocal({...intent,features:[],status:'waiting'},intent)):{...intent,features:[],status:'waiting'};
     const sourceIdentity=JSON.stringify([identity,location.chrom]);
     const pages=tiles.map(tile=>{const pageKey=`${sourceIdentity}:${tile.start}:${tile.end}`;return activePages.current?.pages.get(pageKey)||cache.current.peek(pageKey);});
-    return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end,sourceEnd:location.size}):{...intent,features:[],status:'waiting'};
+    return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end,sourceEnd:location.size}):intent.source&&intent.source!=='UCSC'?Object.freeze(tagLocal({...intent,features:[],status:'waiting'},intent)):{...intent,features:[],status:'waiting'};
   };
   useEffect(() => {
     if (!enabled || !acquisitionValid || !ownsScope() || location.genome === 'custom') return;
@@ -104,7 +141,12 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
           if(compactSources.has(intent.id))return;
           if (intent.source && intent.source !== 'UCSC') {
             const saved = state.tracks.find(track => track.id === intent.id);
-            tracks[index] = isImportedTrack(saved)?sourceScopedImportedTracks([{...intent,...saved}],location)[0]:{ ...intent, ...saved, features: (saved?.features || []).filter(feature => (!feature.anchor?.contig || feature.anchor.contig === location.chrom) && feature.end > start && feature.start < end) };
+            if(isImportedTrack(saved))tracks[index]=sourceScopedImportedTracks([{...intent,...saved}],location)[0];else{
+              const output={...intent,...saved},input=saved?.features||[],filter=input.filter,safe=Array.isArray(input)&&Object.getPrototypeOf(input)===Array.prototype&&!Object.hasOwn(input,'constructor')&&filter===nativeFilter&&Array.prototype.constructor===nativeArray&&Object.getOwnPropertyDescriptor(nativeArray,Symbol.species)?.get===nativeSpecies;
+              const localSource=state.genome===location.genome&&state.chrom===location.chrom;
+              const features=Reflect.apply(filter,input,[feature=>(feature.anchor?.contig?state.genome===location.genome&&feature.anchor.contig===location.chrom:localSource)&&feature.end>start&&feature.start<end]);
+              output.features=features;if(safe&&Array.isArray(features)&&Object.getPrototypeOf(features)===Array.prototype&&features!==input){Object.freeze(features);tracks[index]=Object.freeze(tagLocal(output,intent,{numeric:true,input}));}else tracks[index]=output;
+            }
             publishAll();
             return;
           }

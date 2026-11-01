@@ -1,0 +1,53 @@
+Original local evidence producer lineage repair
+
+Observed defect: d7acf517's actual accepted native hg38 workspace -> original
+useEvidenceTracks local filter -> projectOverviewTracks -> real Molecule lost
+observation continuity. The filter creates a new features array even when all
+512 rows overlap. The native source reader correctly rejected this derived
+array; the metadata-only overview receipt alone did not prove its origin.
+Historical RED remains in local-evidence-overview-signal-lineage-red.mjs and
+its original receipt. Actual controlled case now passes without changing its
+assertions. The separate foreign-unanchored working-chromosome RED also passes.
+
+Only the original local producer writes weak derivation receipts. Numeric
+receipts require the original intrinsic array filter's owned output. Waiting
+wrappers expose desired source identity only. Neither port grants authority:
+the observation constructor still acquires the exact native saved track and
+authenticates the original ready projection, mapping and admission. Caller
+copies and imported-source paths are not certified. No additional row copy or
+membership traversal was added beyond the original filter.
+
+Accepted roles retain a per-source committed local-context check and listener.
+An unchanged A survives unrelated B and neutral viewport changes; source/intent
+removal, hide, changed effective style, disable, owner/scope or locus change
+invalidates it. Native parent alone is insufficient. A rejected local-context
+notification aborts the constructor's independent visual role irreversibly;
+physical resources remain subject to the original actual scene/DOM ACKs.
+Membership/style checks are cached against frozen header arrays, not executed
+as a row scan per frame. The canonical intent's two-scalar scale is normalized
+only by its original producer when JSON cloning created another equivalent
+style array; it does not establish numeric/source identity.
+
+Weak receipts retain finite metadata (source/state/input/output WeakRefs,
+fixed style fields and two-number range, bounded listener/currentness metadata).
+This is additional finite metadata, not a claim of zero allocation. Unsupported
+derived features stay weak through grant waiting; constructor parameters are
+cleared and the hook context reader is stable. The independently paid native
+parent continues to hold actual source storage. No global cache or registrar.
+
+Unanchored non-imported rows now use the actual document genome/chromosome as
+fallback. Explicit original feature.anchor.contig anchors retain their previous
+same-assembly display behavior; foreign display does not gain native working
+source observation authority. Imported sourceScoped behavior is unchanged.
+
+Validation (Node correctness, no performance or full-browser claim):
+- Original two controlled problem cases: 2 PASS, 1671.7006 ms.
+- Default native local-source tests: 3 PASS, 2547.5868 ms.
+- Final focused cohort including original source/manager/overview, actual
+  renderer switch and mode policy: 67 PASS, 4264.0274 ms; no skips/cancels.
+  Log: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/local-producer-final-focused.txt
+- git diff --check clean.
+
+The full-app wide sequence and preset baseline failures remain historical
+evidence. A matching integrated production build/native run is required before
+claiming those full-app journeys repaired. No build/browser/full suite run here.
