@@ -295,3 +295,19 @@ Frozen010b v5-mega-ancestry-model-20261101-a/report.json2PASS6.2s. Meaning is
 supplied synthetic independent-marker likelihood, not personal ancestry/admixture.
 Original18mode recorded-role UI inventory is separate from genuine numerical
 Run coverage; a future72recorded-role pass must not be labeled18real solvers.
+
+Original Design18 recorded-role native inventory, frozen010b
+Evidence v5-mega-design-recorded-20261101-a/report.json:72PASS143516.473ms,
+0skip/flaky. Independent audit72unique tuples:18kinds x viewer/replay x
+Studio/Immersive; every receipt declaredSynthetic=true, scientificJobs0,
+providerJobs0, inspectionWrites[],errors[],overflowfalse. Kinds: ancestry,
+ancestry-classifier,assembly,breeding,codon,crispr,haplotype,knockout,metabolic,
+minimal-guides,motif,multiplex-crispr,multiplex-pcr,population-crispr,primer,
+regulatory,sequencing,variant-panel. Original native recorded-result inspection
+and immutable-export assertions reached in all72cases. Preparation reads are
+separate from jobs (some guide cases issue actual guides preparation).
+This verifies18family role/history/layout UI and raw result fidelity for declared
+recorded fixtures; it is NOT18genuine solver executions, scientific efficacy or
+actual server-role authentication certification. Real Run evidence stays separate.
+Witnessb8c4572e source frozen137PASS after composed handover/retirement review;
+matching native remains pending, and older full8752suite excludes this source.
