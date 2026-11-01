@@ -2,6 +2,32 @@
   "schema": "biolens-original-v5-final-evidence-ledger/1",
   "date": "2026-10-31",
   "completionCertificate": false,
+  "currentVerificationCheckpoint220": {
+    "sourceFreeze": "286b9664",
+    "qualification": "Supersedes older freshness and pending-work statements only within the explicit scopes below. Original requirements remain unchanged; no completion certificate.",
+    "fullUnit": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-full-unit-220-20261031",
+      "passed": 8671,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 134084.336,
+      "testLogSha256": "1e595c406800a4ac9293674eeab703f703f23c97e0f40b41a32c051272eef21b"
+    },
+    "largeManualWorkspaceChoice": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-large-workspace-choice-20261031-b",
+      "passed": 2,
+      "durationMs": 135546.001,
+      "qualification": "Actual large native workspaces, conditional document handoff, fresh owned GET, unchanged full canonical hashes; expected cancelled old-document GET retained. Small network/retry same-Canvas behavior separately passes both layouts."
+    },
+    "normalNavigationAG": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-navigation-normal-20261031-ag",
+      "runnerPassed": 2,
+      "durationMs": 40474.017,
+      "inputRequirementVerified": false,
+      "qualification": "Both layouts report only six of twelve trusted input durations; complete=false and p95=null. Observed subset p95=24ms is not full input p95. Missing/censored data remains unknown. Original50ms requirement OPEN."
+    },
+    "remaining": "Full original feature and requirement review, complete original input performance evidence, actual Mac/Safari/input/VoiceOver and moderated usability acceptance remain unproven."
+  },
   "status": "CURRENT_DEV_RECOVERY_VERIFIED_REMAINING_FEATURE_REVIEW_AND_EXTERNAL_ACCEPTANCE_OPEN",
   "latestContinuationCheckpoint": {
     "qualification": "Later scoped evidence supersedes older freshness counts below; no completion certificate. Original requirements and performance budgets unchanged.",

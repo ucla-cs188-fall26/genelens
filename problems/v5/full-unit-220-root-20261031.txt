@@ -1,0 +1,24 @@
+Full220 current source verification, 2026-10-31
+
+Frozen runtime/source286b9664 includes exact interval parse memo and cancellable,
+frame-gated keyboard publication tasks. Original node --test tests/*.test.js,
+explicit BIOLENS_PYTHON original .venv launcher; fresh isolated TEMP/TMP.
+Terminal exit0:8671PASS0FAIL0skip/cancel/todo134084.336ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-full-unit-220-20261031
+test.log SHA256:
+1e595c406800a4ac9293674eeab703f703f23c97e0f40b41a32c051272eef21b
+
+Normal navigation AG runner2PASS40474.017ms is separate browser evidence.
+Both input summaries are incomplete:6/12 reported durations, p95=null,
+observedSubsetP95=24ms. Missing/censored measurements are unknown, never zero.
+Original50ms full input requirement remains open. No universal platform,
+human acceptance, complete feature coverage or whole-v5 completion follows
+from the full unit suite or the browser runner result.
+
+Source-only inventory O regenerated successfully after the current source:
+D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-o.json
+18987410bytes SHA256
+a170b4cb759405e564c9bec968f0820ccdefa5d637f0fc31051ce30faba6b462
+26families/206commands/1171controls, all1171 actual App paths and all206
+original command bindings;21 dedicated groups/53 field IDs. This is source
+linkage evidence only, not complete runtime parity or acceptance.

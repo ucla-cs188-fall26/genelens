@@ -98,7 +98,19 @@ seven genuine modes in both layouts. Remaining11 fresh Design modes and other
 original feature journeys/external physical-human acceptance remain OPEN.
 All earlier entries are historical scoped checkpoints, not current completion.
 
-Latest bounded continuation, 2026-10-31 afternoon
+Current verification checkpoint220, 2026-10-31
+Full220 source286b9664:8671PASS0FAIL0skip/cancel/todo134084.336ms.
+Large manual workspace choice B2PASS135546.001ms closes the previously
+recorded large-to-large choice deadlock within its actual two-layout scope.
+Separate original small network recovery2PASS retains same Canvas through
+failure and explicit Retry. Full canonical data and original limits preserved.
+Normal navigation AG runner2PASS40474.017ms, but BOTH input summaries have
+only6/12 durations, complete=false,p95=null. Subset24ms is not full input p95;
+missing/censored data remains UNKNOWN. Original50ms gate stays OPEN.
+This checkpoint supersedes older pending statements only within these scopes.
+Whole-v5 completion and physical/human acceptance are not certified.
+
+Historical bounded continuation, 2026-10-31 afternoon
 Models entry B4PASS21665.243ms: controlled backend/no compute, exact actual
 Models VIEW in both layouts, chooser drafts/model selection and1005row export.
 Real pretrained B4 remains separate actual inference evidence. Original live
