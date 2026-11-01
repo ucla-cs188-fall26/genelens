@@ -42,3 +42,7 @@ completion and return retirement to the hook, while store lifetime/metadata/acce
 stay separate. That needs parity and exact source/permission cleanup, not App
 changes or a new lifetime/metadata framework. Zoom-enabled UI, atlas lifetime and
 staged mesh continuity remain distinct root/scene lanes; this cut claims no cure.
+
+SECOND CUT: acquisition effect ownership
+startReferenceViewportAcquisition owns the original effect request, native lease, optional context request, 80ms timer and publication retirement. Its body is byte-identical to the first-cut effect body; the hook dependency list is unchanged. The hook supplies api and timer functions explicitly, preserving actual request observation and deterministic cancellation tests. No store, priority, policy or scientific change.
+Focused original hook/governed/selected-boot and genuine presentation handoff cohort: 47 PASS, 0 FAIL, 1448.7371ms. No build/browser/full-suite claim.

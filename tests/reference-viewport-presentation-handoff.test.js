@@ -24,7 +24,10 @@ observedPublication=observedPublication.replace("import {prepareReferenceStreamP
 observedPublication=observedPublication.replace("from 'react'",`from '${import.meta.resolve('react')}'`).replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/reference-viewport-publication.js',import.meta.url)).href}'`);
 observedPublication+='\nexport function installPreparationObserver(observer){globalPreparationObserver=observer;}let globalPreparationObserver;function prepareReferenceStreamPresentation(coverage,options){globalPreparationObserver?.(coverage.status);return originalPrepareReferenceStreamPresentation(coverage,options); }';
 const observedPublicationURL='data:text/javascript;base64,'+Buffer.from(observedPublication).toString('base64');
-observedSource=observedSource.replace("from './reference-viewport-publication.js'",`from '${observedPublicationURL}'`);
+let observedAcquisition=readFileSync(new URL('../src/reference-viewport-acquisition.js',import.meta.url),'utf8');
+observedAcquisition=observedAcquisition.replace("from './reference-viewport-publication.js'",`from '${observedPublicationURL}'`).replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/reference-viewport-acquisition.js',import.meta.url)).href}'`);
+const observedAcquisitionURL='data:text/javascript;base64,'+Buffer.from(observedAcquisition).toString('base64');
+observedSource=observedSource.replace("from './reference-viewport-acquisition.js'",`from '${observedAcquisitionURL}'`);
 observedSource=observedSource.replace("from 'react'",`from '${import.meta.resolve('react')}'`);
 observedSource=observedSource.replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/use-reference-viewport.js',import.meta.url)).href}'`);
 observedSource+=`\nexport {installPreparationObserver} from '${observedPublicationURL}';`;
