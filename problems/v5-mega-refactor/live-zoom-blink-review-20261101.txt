@@ -1,0 +1,21 @@
+Live dev browser investigation, 2026-11-01
+
+Product baseline: v5 runtime at 77b4f3f3; dev server http://127.0.0.1:5173.
+Author: live-zoom-blink-review.mjs. Own guest and demonstration workspace;
+no user workspace modified. Actual Chrome / ANGLE D3D11, 1440x1000.
+Evidence: D:/BioLens-Verification-Archive/audits/live-zoom-blink-20261101
+
+Completed browser run: 242 RAF samples, four phases, no pageerror. Canvas
+remained visible and camera position remained unchanged across the recorded
+zoom phases. Molecular geometry changed across the expected semantic levels.
+These samples alone do not establish the cause of every reported blink.
+The zoom-in screenshot shows Failed to fetch and saved-workspace retry UI;
+that network failure must not be silently classified as a Canvas remount.
+
+Independent mounted regression c3eae782 proves a different concrete seam:
+same-source cached replacement mints a new genuine reference publication;
+one of three actual Molecule renders has all points unloaded before the new
+control exposes current bases. No extra provider GET. Old independent control
+is already retired, so retaining that lookup would violate source authority.
+Atomic preparation/transfer is under implementation. This is an open issue;
+the earlier evidence-lane fix and finite browser passes do not close it.
