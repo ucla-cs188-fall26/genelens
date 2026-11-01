@@ -30,6 +30,7 @@ function createSpanVisualEntry(record,entry){
  const subscribe=listener=>{state.retirement.signal.addEventListener('abort',listener);record.purpose.signal.addEventListener('abort',listener);const unbind=sourceGate?.subscribe(listener);return()=>{state.retirement.signal.removeEventListener('abort',listener);record.purpose.signal.removeEventListener('abort',listener);unbind?.();};};
  const visualGate=Object.freeze({isCurrent:current,subscribe,captureDOM(){
   if(state.dom||!current()||record.purpose?.isCurrent()!==true)return null;
+  if(sourceGate?.observePresentation&&!sourceGate.observePresentation())return null;
   let hold=record.purpose.retain();if(!hold)return null;
   const token=Object.freeze({});state.dom=token;let gate=visualGate,released=false;
   return Object.freeze({isCurrent:()=>!released&&gate?.isCurrent()===true,subscribe(listener){return !released&&gate?gate.subscribe(listener):()=>{};},release(){if(released)return;released=true;const captured=hold;hold=null;gate=null;if(state.dom===token)state.dom=null;captured.release();}});
@@ -42,7 +43,7 @@ function createSpanCapsule(record){
  record.purpose=createRecordedRunPurpose({ownerSignal:record.visualSource?.retirementSignal??record.catalogue.retirementSignal,isOwnerCurrent:()=>spanOwnerCurrent(record),isCandidateCurrent:()=>record.candidate?.()===true});
  record.gate=Object.freeze({isCurrent:()=>record.purpose.isCurrent(),subscribe(listener){record.purpose.signal.addEventListener('abort',listener);return()=>record.purpose.signal.removeEventListener('abort',listener);}});
  record.root=record.purpose.commit(()=>{
-  const pin=record.pin,source=record.source,visual=record.visualSource,presenter=record.presenter;for(const parts of record.structural)parts.release();record.structural=null;record.displayed=null;record.entries=null;record.catalogue=null;record.scope=null;record.source=null;record.pin=null;record.candidate=null;record.sceneRoot=null;record.presenter=null;presenter?.entries.delete(record);record.visualSource=null;visual?.release();pin.release();source.release();
+  const pin=record.pin,source=record.source,visual=record.visualSource,presenter=record.presenter;for(const entry of record.entries)spanVisualEntries.get(entry)?.sourceGate.releasePresentation?.();for(const parts of record.structural)parts.release();record.structural=null;record.displayed=null;record.entries=null;record.catalogue=null;record.scope=null;record.source=null;record.pin=null;record.candidate=null;record.sceneRoot=null;record.presenter=null;presenter?.entries.delete(record);record.visualSource=null;visual?.release();pin.release();source.release();
  });record.candidate=null;
  if(!record.root){record.displayed=null;record.pin.release();record.source.release();record.visualSource?.release();throw abort();}
  spanCapsules.set(value,record);return value;
@@ -74,6 +75,7 @@ export function canonicalSpanRecords(value,sceneRoot){
 function releaseSceneSpan(record,root){if(!record?.sceneHold)return;const actual=record.sceneRoot?.deref();if(actual&&actual!==root)return;const hold=record.sceneHold;record.sceneHold=null;record.sceneRoot=null;hold.release();}
 export function acknowledgeCanonicalSpanCommit(value,root,empty=false){
  const current=spanCapsules.get(value),owner=current?.presenter;if(!owner)return;
+ if(!empty)for(const entry of current.entries)spanVisualEntries.get(entry)?.sourceGate.observePresentation?.();
  for(const record of [...owner.entries])if(record.sequence<current.sequence||record===current&&empty)releaseSceneSpan(record,root);
 }
 export function acknowledgeCanonicalSpanRelease(value,root){releaseSceneSpan(spanCapsules.get(value),root);}

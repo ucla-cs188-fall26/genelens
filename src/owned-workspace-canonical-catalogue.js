@@ -1,7 +1,7 @@
 import {readOriginalEvidenceProjectionOrigin} from '../shared/automatic-presentation.js';
 import {readOwnedWorkspacePublication,readOwnedWorkspaceTranscriptSource} from './owned-workspace-publication.js';
 import {prepareOwnedWorkspaceImportProjection,prepareOwnedTranscriptWorkspaceImportProjection,prepareOwnedReferenceImportProjection} from './owned-reference-import-projection.js';
-import {readOwnedEvidencePreparationInput,readEvidenceSourceVisualIdentity} from './use-owned-evidence-tracks.js';
+import {readOwnedEvidencePreparationInput,readEvidenceSourceVisualIdentity,readOwnedEvidenceVisualSourceIdentity} from './use-owned-evidence-tracks.js';
 import {readOwnedChromosomeOverview} from './owned-chromosome-overview.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {estimateTranscriptEnumeration} from './owned-transcript-catalogue-preparation.js';
@@ -118,7 +118,27 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
   const visualPin=nativeVisual?ownership.retain():null;
   const visualRelease=()=>{if(--visualReferences||visualClosed)return;visualClosed=true;for(const reference of references)reference.visual?.release();nativeVisual?.release();visualPin?.release();};
   const visualCurrent=()=>!visualClosed&&nativeVisual?.isCurrent()===true;
-  const visualAcquire=()=>{if(!available()||!visualCurrent())return null;visualReferences++;let released=false;return Object.freeze({identity:input.identity,retirementSignal:nativeVisual.retirementSignal,isCurrent:()=>!released&&visualCurrent(),modelGate(model){const entry=visualEntries.find(item=>item.model===model);if(!entry||released)return null;const current=()=>!released&&visualCurrent()&&(!entry.reference||entry.reference.visual?.isCurrent()===true);return Object.freeze({isCurrent:current,identity:entry.reference?.visual?.identity??input.identity,matches(workspace,nextScope,options){if(!current()||readOwnedWorkspaceTranscriptSource(workspace,nextScope)?.identity!==input.identity||options.overviewSource||!entry.reference&&options.includeWorking!==includeWorking)return false;const id=model.transcriptSource?.track;if(workspace.state.overlays?.genes===false||workspace.state.overlays?.[id]===false)return false;let planned;for(const track of options.projectionTracks??[])if(track.id===id)planned=track;if(!planned||planned.kind!=='genes')return false;if(!entry.reference)return workingTrack(workspace,planned);let sourceEntry,sourceTrack;for(const candidate of options.referenceSources??[])if(candidate.track?.id===id){sourceEntry=candidate;sourceTrack=candidate.track;}for(const group of options.referenceTrackGroups??[])for(const track of group.tracks??[])if(track.id===id){sourceEntry=group;sourceTrack=track;}if(!sourceEntry||sourceTrack?.kind!=='genes'||readEvidenceSourceVisualIdentity(sourceEntry.features??sourceTrack.features,sourceEntry.scope)!==entry.reference.visual.identity)return false;const state=sourceEntry.readState?.();return !!state&&sameVisualMapping(entry.mapping,state);},subscribe(listener){nativeVisual.retirementSignal.addEventListener('abort',listener);entry.reference?.visual?.retirementSignal.addEventListener('abort',listener);return()=>{nativeVisual.retirementSignal.removeEventListener('abort',listener);entry.reference?.visual?.retirementSignal.removeEventListener('abort',listener);};}});},release(){if(released)return;released=true;visualRelease();}});};
+  const visualAcquire=()=>{
+   if(!available()||!visualCurrent())return null;visualReferences++;let released=false;
+   return Object.freeze({identity:input.identity,retirementSignal:nativeVisual.retirementSignal,isCurrent:()=>!released&&visualCurrent(),modelGate(model){
+    const entry=visualEntries.find(item=>item.model===model);if(!entry||released)return null;let presentation=null;
+    const current=()=>!released&&visualCurrent()&&(!entry.reference||(presentation??entry.reference.visual)?.isCurrent()===true);
+    return Object.freeze({isCurrent:current,identity:entry.reference?.visual?.identity??input.identity,
+     observePresentation(){if(!current())return false;if(!entry.reference)return true;if(!presentation)presentation=entry.reference.visual.observePresentation?.()??null;return presentation?.isCurrent()===true;},
+     releasePresentation(){const held=presentation;presentation=null;held?.release();},
+     matches(workspace,nextScope,options){
+      if(!current()||readOwnedWorkspaceTranscriptSource(workspace,nextScope)?.identity!==input.identity||options.overviewSource||!entry.reference&&options.includeWorking!==includeWorking)return false;
+      const id=model.transcriptSource?.track;if(workspace.state.overlays?.genes===false||workspace.state.overlays?.[id]===false)return false;
+      let planned;for(const track of options.projectionTracks??[])if(track.id===id)planned=track;if(!planned||planned.kind!=='genes')return false;if(!entry.reference)return workingTrack(workspace,planned);
+      let sourceEntry,sourceTrack;for(const candidate of options.referenceSources??[])if(candidate.track?.id===id){sourceEntry=candidate;sourceTrack=candidate.track;}for(const group of options.referenceTrackGroups??[])for(const track of group.tracks??[])if(track.id===id){sourceEntry=group;sourceTrack=track;}
+      if(!sourceEntry||sourceTrack?.kind!=='genes')return false;const state=sourceEntry.readState?.();if(!state||!sameVisualMapping(entry.mapping,state))return false;
+      const identity=readEvidenceSourceVisualIdentity(sourceEntry.features??sourceTrack.features,sourceEntry.scope)??readOwnedEvidenceVisualSourceIdentity(sourceTrack,sourceEntry.scope,{workspaceId:workspace.id,genome:state.genome,chrom:state.chrom});
+      return identity!==null&&(identity===entry.reference.visual.identity||presentation?.successorIdentity===identity);
+     },
+     subscribe(listener){const signal=entry.reference?.visual?.presentationRetirementSignal??entry.reference?.visual?.retirementSignal;nativeVisual.retirementSignal.addEventListener('abort',listener);signal?.addEventListener('abort',listener);return()=>{nativeVisual.retirementSignal.removeEventListener('abort',listener);signal?.removeEventListener('abort',listener);};}
+    });
+   },release(){if(released)return;released=true;visualRelease();}});
+  };
 
   const release=()=>{if(--consumers||closed)return;closed=true;visualRelease();signal?.removeEventListener('abort',stop);retainedSupport.retirementSignal.removeEventListener('abort',stop);retainedOwnership.release();for(const imported of retainedImports)imported.release();for(const reference of retainedReferences){reference.support.retirementSignal.removeEventListener('abort',stop);reference.support.release();}if(overviewSupport){overviewSupport.retirementSignal.removeEventListener('abort',stop);overviewSupport.release();}retainedSupport.release();};
   const available=()=>{let ready=false;try{ready=live&&current()&&isEvidencePayloadOwnership(retainedOwnership,scope);}catch{}if(!ready)controller.abort();return ready;};
