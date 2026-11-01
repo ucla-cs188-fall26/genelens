@@ -1,0 +1,30 @@
+Overview loaded-interval signal continuity — narrow source correction, 2026-11-01
+
+Retains90dbc599 original supported-path counterexample and its0P1F1209.3785ms
+result. That historical failed campaign remains failed. New default test uses
+the same actual native hg38/chr1 parse/accept,512 varied observations, actual
+Molecule/staged scheduler, original projectOverviewTracks and original pending
+mesh assertion; it now passes. No separate ChromosomeOverview signal-lane claim.
+
+Only original overviewLoadedIntervalTrack writes a weak-key receipt naming its
+actual input through WeakRef. The derived metadata wrapper/scope are owned and
+frozen. Receipt validation checks seven exact own data-field values: features,
+kind,type,scaleLock,sharedScale,units,metadata. It cannot register a caller clone,
+invoke an accessor to establish identity or substitute equal content. Writing
+reads only the already-created output descriptors after the original spread,
+preserving original accessor read counts. Nonobject legacy inputs skip receipts.
+The seven-value array, record and WeakRef are finite additional per-wrapper
+metadata, not zero allocation or another source/data cache; they alias fields
+already held by that same wrapper and are weak-key collectible.
+
+Signal observation independently unwraps the receipt to its exact actual native
+or private evidence input, then acquires the original physical parent and pays
+for numeric copying as before. Existing current mapping/source/scale/cap guards
+and scene/DOM ACK accounting remain. The loaded-interval/truncated label and
+scope remain presentation metadata, never completeness or action permission.
+
+Focused actual wide-Molecule case, private clone/changed-scale/accessor negatives,
+original projection oracle/React tests and native source/manager tests:
+28PASS0FAIL/skip3041.8538ms. Independent source review found no blocker. No
+build/browser/full suite by this lane; those remain parent integration checks.
+Mapped imports and cross-renderer handover remain separate, unclaimed cases.
