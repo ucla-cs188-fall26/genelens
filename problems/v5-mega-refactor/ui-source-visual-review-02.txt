@@ -12,3 +12,10 @@ c7eef94a separates source visual currentness from viewport action admission for 
 Native author transcript-labels.spec.js requires exact name, no per-part floating labels, four real CDS/UTR boxes and ordinary inspection; it now adds 90 read-only RAF observations during actual same-source wheel zoom. This is CPU scene-object observation, not GPU frames or provider-pending proof. Native execution pending root lease/build. Genuine held provider/source arrival and transcript pending behavior remain separate unverified journeys; existing held-browse input proof does not imply transcript continuity.
 
 No complete V5/device/performance/human acceptance claimed. Preserve source/version/actor/history/currentness/accounting and all original interaction requirements.
+
+Native follow-through (2026-11-01):
+Initial source label failure exposed showControls=false suppressing the renamed header; corrected42882646. Next build found label but card inspection did not complete; exact record identity142bb46b was insufficient to prove repair. Card assertion stays mandatory and open. Geometry observation now precedes inspection.
+
+First zoom attempt targeted the overlaid dock, so span did not change; author d2d24a4e requires actual elementFromPoint Canvas ownership and genuine span change. With that verified, native E and F both exposed real same-source structural blink: scene exists on every sampled RAF, but groups disappear for roughly20-26/90 observations. Ordinary Molecule source-capsule consumer omission corrected5e6b1f4c but did not close the native failure.
+
+Diagnostic G distinguishes unmount from visibility: failing observations report main source=legacy/preparation=legacy and total structural boxes=0, whereas good owned/ready observations retain4. Therefore upstream eligibility temporarily switches rendering paths, beyond renderer-only capsule retention. Peer owns composed App-derived eligibility RED/fix. No source currentness bypass or forced stale visibility is proposed. All native failures remain retained, and full browser continuity/inspection acceptance is OPEN.
