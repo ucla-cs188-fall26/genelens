@@ -19,10 +19,16 @@ import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.
 const observedStores=[];let observedReadyPreparations=0;
 let observedSource=readFileSync(new URL('../src/use-reference-viewport.js',import.meta.url),'utf8');
 observedSource=observedSource.replace('createReferenceSequenceStore,scopeReferenceSequenceCoverage','createReferenceSequenceStore as originalCreateReferenceSequenceStore,scopeReferenceSequenceCoverage');
-observedSource=observedSource.replace("import {prepareReferenceStreamPresentation}","import {prepareReferenceStreamPresentation as originalPrepareReferenceStreamPresentation}");
+let observedPublication=readFileSync(new URL('../src/reference-viewport-publication.js',import.meta.url),'utf8');
+observedPublication=observedPublication.replace("import {prepareReferenceStreamPresentation}","import {prepareReferenceStreamPresentation as originalPrepareReferenceStreamPresentation}");
+observedPublication=observedPublication.replace("from 'react'",`from '${import.meta.resolve('react')}'`).replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/reference-viewport-publication.js',import.meta.url)).href}'`);
+observedPublication+='\nexport function installPreparationObserver(observer){globalPreparationObserver=observer;}let globalPreparationObserver;function prepareReferenceStreamPresentation(coverage,options){globalPreparationObserver?.(coverage.status);return originalPrepareReferenceStreamPresentation(coverage,options); }';
+const observedPublicationURL='data:text/javascript;base64,'+Buffer.from(observedPublication).toString('base64');
+observedSource=observedSource.replace("from './reference-viewport-publication.js'",`from '${observedPublicationURL}'`);
 observedSource=observedSource.replace("from 'react'",`from '${import.meta.resolve('react')}'`);
 observedSource=observedSource.replace(/from '(\.[^']+)'/g,(_,path)=>`from '${new URL(path,new URL('../src/use-reference-viewport.js',import.meta.url)).href}'`);
-observedSource+='\nexport function installPreparationObserver(observer){globalPreparationObserver=observer;}let globalPreparationObserver;function prepareReferenceStreamPresentation(coverage,options){globalPreparationObserver?.(coverage.status);return originalPrepareReferenceStreamPresentation(coverage,options); }\nexport function installStoreObserver(observer){ globalStoreObserver=observer; }\nlet globalStoreObserver;function createReferenceSequenceStore(options){const store=originalCreateReferenceSequenceStore(options);globalStoreObserver?.(store);return store;}';
+observedSource+=`\nexport {installPreparationObserver} from '${observedPublicationURL}';`;
+observedSource+='\nexport function installStoreObserver(observer){ globalStoreObserver=observer; }\nlet globalStoreObserver;function createReferenceSequenceStore(options){const store=originalCreateReferenceSequenceStore(options);globalStoreObserver?.(store);return store;}';
 const observedHook=await import('data:text/javascript;base64,'+Buffer.from(observedSource).toString('base64'));
 observedHook.installStoreObserver(store=>observedStores.push(store));observedHook.installPreparationObserver(status=>{if(status==="ready")observedReadyPreparations++;});
 const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};

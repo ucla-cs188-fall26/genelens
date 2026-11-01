@@ -1,10 +1,7 @@
-import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
-import {prepareReferenceViewportRepublisher} from './reference-republication-control.js';
 import {referenceViewportRegion} from '../shared/reference-viewport-region.js';
-import {useEffect,useMemo,useRef,useState,useInsertionEffect,startTransition} from 'react';
+import {useEffect,useMemo,useRef,useState,useInsertionEffect} from 'react';
 import {api} from './api.js';
-import {prepareReferenceStreamPresentation} from '../shared/reference-stream-presentation.js';
-import {isReferenceStreamPublication,abandonReferenceStreamPublication} from './reference-stream-presentation-receiver.js';
+import {createReferenceViewportPublication} from './reference-viewport-publication.js';
 import {createReferenceSequenceStore,scopeReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
 import {validChromosomeMetadata} from '../shared/chromosome-metadata.js';
@@ -136,46 +133,8 @@ export function useReferenceViewport(options){
     const settleDemand=()=>demandAttempt&&publishedProducer.current===demandProducer&&demandProducer.settle(demandAttempt);
     const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
     const region=coverage=>referenceViewportRegion(coverage,{genome:state.genome,chrom:state.chrom,context:optional(),optionalError,governed});
-    let presentationGeneration=0,presentationController=null,currentIdle=null,typedReadyOwnsLoading=false;
-    const publish=coverage=>{if(owns()){
-      if(coverage.status==='ready')recordDiagnosticTrigger(globalThis.window,'reference-native-coverage-ready');
-      visibleReady(coverage);typedReadyOwnsLoading=false;const serial=++presentationGeneration;presentationController?.abort();presentationController=null;
-      let value=intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage;
-      if(ownedStream&&governed&&evidenceContextOwner==='source-intent'&&coverage.status==='ready'){
-        // This publication (or its current failure) settles loading. The
-        // acquisition finally must not enqueue an urgent old-receipt render.
-        typedReadyOwnsLoading=true;
-        const ownController=new AbortController();presentationController=ownController;
-        // The constructor captures physical source synchronously BEFORE either
-        // its own metadata wait or the receiver-control/callback wait.
-        const pending=prepareReferenceStreamPresentation(value,{signal:ownController.signal});
-        value=null;coverage=null; // constructor owns the physical source before retained callbacks exist
-        void(async()=>{let root,cell,producer,acceptedProducer;
-          try{root=await pending;if(!owns()||serial!==presentationGeneration||ownController.signal.aborted)return;
-            recordDiagnosticTrigger(globalThis.window,'reference-root-prepared');
-            const idle=()=>{
-              if(publishedProducer.current!==acceptedProducer)return;
-              presentationGeneration++;presentationController?.abort();
-              const old=lease;lease=null;old?.release();
-            };
-            producer=await prepareReferenceViewportRepublisher(root,{identity:producerIdentity,contextRef:producerContext,dispatch:setPresentationEpoch,storeRef:storeOwner,rebuildStore:setStoreEpoch,onIdle:idle,signal:ownController.signal});
-            if(!owns()||serial!==presentationGeneration||ownController.signal.aborted)return;
-            cell=await prepareStreamPresentation(root,{signal:ownController.signal});
-            if(!isReferenceStreamPublication(cell,root))throw Error('Reference presentation was not accepted.');
-            if(!owns()||serial!==presentationGeneration||ownController.signal.aborted){abandonReferenceStreamPublication(cell,root);return;}
-            const previousProducer=publishedProducer.current;
-            acceptedProducer=producer;currentIdle=idle;publishedProducer.current=producer;previousProducer?.retire();producer=null;
-            const acceptedRoot=root,acceptedCell=cell;
-            startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){recordDiagnosticTrigger(globalThis.window,'reference-receipt-enqueue');publishStreamReceipt(acceptedCell);setLoadingTiles(false);}else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
-            root=null;
-          }catch(error){if(root&&cell)abandonReferenceStreamPublication(cell,root);if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){setLoadingTiles(false);if(error?.name!=='AbortError')fail(error.message);}}
-          finally{producer?.retire();root?.abandon();if(presentationController===ownController)settleDemand();}
-        })();return;
-      }
-      if(ownedStream&&demandAttempt&&publishedProducer.current===demandProducer&&demandProducer.isCurrent())return;
-      if(ownedStream)publishStreamReceipt(null);
-      startTransition(()=>{if(owns())setStream(region(value));});
-    }};
+    const publication=createReferenceViewportPublication({ownedStream,governed,evidenceContextOwner,owns,visibleReady,intent,region,setStream,prepareStreamPresentation,publishStreamReceipt,setLoadingTiles,fail,producerIdentity,producerContext,setPresentationEpoch,storeOwner,setStoreEpoch,publishedProducer,releaseViewportLease:()=>{const old=lease;lease=null;old?.release();},settleDemand,demandAttempt,demandProducer});
+    const publish=publication.publish;
     let cached;
     try{cached=owner.store.coverage({...query,onTiming:timingObservers?.onTiming});}catch(error){settleDemand();fail(error.message);setLoadingTiles(false);return;}
     // Preserve legacy implicit gene context without putting optional payloads in
@@ -190,9 +149,9 @@ export function useReferenceViewport(options){
         publish(lease?.coverage()??owner.store.coverage(query));
       }).catch(error=>{if(owns()&&error?.name!=='AbortError'){optionalError=error.message;fail(error.message);publish(lease?.coverage()??owner.store.coverage(query));}});
     };
-    const retire=()=>{dead=true;presentationGeneration++;presentationController?.abort();if(timer!==null)clearTimeout(timer);controller.abort();const old=lease;lease=null;old?.release();currentIdle=null;};
+    const retire=()=>{dead=true;publication.retire();if(timer!==null)clearTimeout(timer);controller.abort();const old=lease;lease=null;old?.release();};
     if(cached.status==='ready'){
-      try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());if(!typedReadyOwnsLoading)setLoadingTiles(false);startOptional();}catch(error){settleDemand();fail(error.message);setLoadingTiles(false);}
+      try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());if(!publication.ownsLoading())setLoadingTiles(false);startOptional();}catch(error){settleDemand();fail(error.message);setLoadingTiles(false);}
       return retire;
     }
     publish(cached);
@@ -208,9 +167,9 @@ export function useReferenceViewport(options){
         // genuine pending constructor only to rebuild it in the ready microtask.
         if(owns()){if(result.status!=='ready'||!readyNotified)publish(lease.coverage());if(result.error)fail(result.error);if(result.status==='ready')startOptional();else settleDemand();}
       } catch (e) {
-        if (!dead){typedReadyOwnsLoading=false;settleDemand();fail(e.message);}
+        if (!dead){publication.acquisitionFailed();settleDemand();fail(e.message);}
       } finally {
-        if (!dead&&!typedReadyOwnsLoading) setLoadingTiles(false);
+        if (!dead&&!publication.ownsLoading()) setLoadingTiles(false);
       }
     }, 80);
     return retire;

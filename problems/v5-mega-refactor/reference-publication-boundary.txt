@@ -1,0 +1,44 @@
+﻿REFERENCE VIEWPORT PUBLICATION — FIRST COHESIVE CUT
+Source baseline:6e9a127b. Original V5 checkout; preserved dirty v4 scripts untouched.
+
+Original useReferenceViewport coupled six distinct roles: chromosome metadata,
+long-lived scoped sequence store, tile planning/cache lookup, effect-owned native
+acquisition lease/timer, optional evidence enrichment, and async presentation
+constructor→producer→receiver→React publication. This cut separates the last role.
+
+createReferenceViewportPublication is one effect-owned controller. publish accepts
+only original store coverage and uses the SAME genuine source constructor,
+republisher, receiver and currentness/serial/abort checks. ownsLoading reports
+whether its pending typed ready handoff must settle the loading flag. retire
+invalidates/aborts only this publication attempt; acquisitionFailed restores the
+original acquisition-catch loading ownership. It cannot certify a caller DTO,
+change scientific scope, alter requests, change resource priorities, or returnDNA.
+
+The acquisition effect still owns the native lease, cache query,80ms debounce,
+optional evidence cache and demand ticket. Controller releaseViewportLease is a
+release-only callback for the matching producer's existing idle path. Actual
+root/cell abandonment and producer retirement retain their original finally
+ordering; source/actor changes still deny stale callbacks. Loadingfalse remains
+in the accepted cell's original startTransition, not a separate urgent update.
+Unused currentIdle alias removed (it was assigned/cleared but never read).
+
+Existing actual-constructor observer follows the new module boundary. It still
+executes the complete real hook/store/genuine constructor; no fake publisher,
+replacement provider, source registrar or authority shortcut was introduced.
+
+Focused parity:47PASS0FAIL2880.7854ms in original hook/governed/handoff/selectedboot
+files. Original optional data, unknownN, queued capacity, actor/ABA, held decoder,
+physical cleanup, current source callbacks, genuine cell, loading and publication
+phase assertions retained. No full suite, build, browser or performance claim.
+
+Separate baseline defect retained: original directional-prefetch reversal case
+expects72 while stable tile source supplies512. Current cut campaign56PASS1FAIL;
+original6e9a127b hook counterfactual reproduces same512!=72,0PASS1FAIL409.2124ms.
+No fixture update or source tile-policy change was made to obtain green parity.
+Counterfactual script remains in audits/v5-mega-reference-publication-20261031.
+
+Next cut: acquisition controller can own source lease/cache/debounce/optional
+completion and return retirement to the hook, while store lifetime/metadata/access
+stay separate. That needs parity and exact source/permission cleanup, not App
+changes or a new lifetime/metadata framework. Zoom-enabled UI, atlas lifetime and
+staged mesh continuity remain distinct root/scene lanes; this cut claims no cure.
