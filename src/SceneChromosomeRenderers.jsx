@@ -1,3 +1,4 @@
+import BroadAutomaticMotifs from './BroadAutomaticMotifs.jsx';
 import {useWorkingMacroRod,useWorkingMacroInstances} from './WorkingMacroLayerTiming.js';
 import {secondaryPointerActivation,framingActivation,framingGestureLabel} from '../shared/platform-shortcuts.js';
 import {navigationWheelHint} from '../shared/navigation-wheel.js';
@@ -37,7 +38,7 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,navigationPreferences,atlasGenePublication }) {
+export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,navigationPreferences,atlasGenePublication }) {
   const wheelHint=navigationWheelHint(navigationPreferences);
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
@@ -54,6 +55,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
   const caption=atlasCaption(state,{candidates,primary,displayed:cs});
   return (
     <group>
+      <BroadAutomaticMotifs automaticTracks={automaticTracks} state={state} chromosomes={currentChromosomes} level="genome" onSelect={onSelect} onHover={onHover}/>
       {state.genome!=='custom'&&!cs.length&&<SceneViewInformation title="Chromosome metadata"><span>Chromosome metadata unavailable for {state.genome}. Reference chromosome controls are unavailable.</span></SceneViewInformation>}
       {cs.map((c, i) => {
         const x = ((i % columns) - 3.5) * 2.8,
@@ -165,7 +167,7 @@ export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
   </instancedMesh>;
 }
 
-export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,chromosomeOverviewStatus,chromosomeOverviewError,onRetryChromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
+export function ChromosomeOverview({ automaticTracks,chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,chromosomeOverviewStatus,chromosomeOverviewError,onRetryChromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
   const workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const macroRod=useWorkingMacroRod(workingOverview);
   const project=state.genome==='custom';
@@ -179,6 +181,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
   const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;
   const overview=workingOverview||(chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom?chromosomeOverview:null);
   return <group>
+    <BroadAutomaticMotifs automaticTracks={automaticTracks} state={state} chromosomes={currentChromosomes} level="chromosome" onSelect={onSelect} onHover={onHover}/>
     <mesh ref={macroRod} rotation={[0,0,-Math.PI/2]} onClick={event=>{if(secondaryPointerActivation(event))return;
       event.stopPropagation();
       onHover(null);

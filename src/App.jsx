@@ -1567,6 +1567,7 @@ export default function App() {
                           state={sceneState}
                           view={{ ...shownView, dockOpen }}
                           data={trackData}
+                          automaticTracks={automaticData.tracks}
                           chromosomeOverview={matchingOverview}
                           chromosomeOverviewStatus={chromosomeOverviewRead.status}
                           chromosomeOverviewError={chromosomeOverviewRead.error}

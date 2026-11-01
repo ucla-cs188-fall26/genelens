@@ -1,0 +1,18 @@
+Broad-scale generated motif visibility correction
+2026-10-31
+
+Confirmed original source seam: App automaticData uses createAutomaticProjectionReader/projectEvidenceData. Those retain original current workspace/source/sequence/start/genome/chrom/history/draft eligibility and publisher-owned AUTOMATIC_PRESENTATION_GATE. GenomeScene broad branches mount Chromosomes/ChromosomeOverview, neither previously rendered generated Automatic tracks. Predictions could exist in the local interval while the saved GENOME view displayed none. No claim of chromosome-wide scanning.
+
+RED a75ce418: actual compiled ORIGINAL ChromosomeOverview mounted in actual THREE/Fiber; genuine original publisher+projection supplies eligible local prediction. Expected1 marker, actual0;0PASS1FAIL1152.8702ms. Later fixture uses canonical CommonJS THREE matching existing Fiber tests; original defect remains missingmarker, not a material assertion.
+
+Correction:
+- App adds only automaticTracks={automaticData.tracks}. This is original gated output, not a new DTO certification. It avoids projectOverviewTracks label decoration invalidating exact generated identity.
+- Existing86 GenomeScene attributes are all unchanged after line-ending normalization; now87 with the one new prop. GenomeScene.jsx itself and its Canvas/lifecycle are unchanged. Current parent App hint/preview/camera hooks must be preserved during selective cherry.
+- Both existing broad renderers mount shared BroadAutomaticMotifs. Only exact isGeneratedAutomaticMotifTrack identity AND existing publisher gate qualify. Imported lookalikes without original gate are not adopted.
+- Gold instanced octahedra use original broadSceneFeaturePosition and metadata-matched chromosome bounds. Radius.14 is an explicit visibility glyph, not a scientific interval width. One instanced mesh per track; actual intervals/IDs/scores remain unchanged. Overlapping pick candidates preserve original bindSelectedEvidenceRecord path.
+- Existing automatic gate controls visibility, native raycast and callbacks. Original source/chrom/workspace/draft invalidation immediately hides mounted markers and denies stale picks; no new ownership framework or authority callback.
+- Existing View information explains local loaded-input predictions, partial scan status, enlarged visibility glyphs, exact Inspector intervals, and explicitly denies genome/chromosome-wide scanning. Markers are Motif prediction, never curated Annotation.
+
+Validation: seven-file focused original+new cohort45PASS1354.7326ms: broad-generated-motif-markers, automatic-motif-presentation, automatic-scene-gate, automatic-projection-reader, chromosome-detail-recovery-mounted, scene-chromosome-boundary, evidence-selected-source. Source constructor/scanning/math unchanged. Existing scene-chromosome-boundary compiler now resolves the genuine new JSX module; all original assertions retained. First cohort had only this new-import fixture omission (30P1F), corrected without changing product or test oracles. Both actual parent broad renderers and shared component are exercised; generated identity/material/coordinates/selection/source retirement tested. Browser original HBB2hit proof remains UNRUN/root-owned. No performance/scientific-validation claim.
+
+Source pin: App full-source pin will need exact reviewed one-prop hash update by parent; no pins weakened here. No GenomeScene/Layout pin change required.
