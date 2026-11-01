@@ -1,0 +1,32 @@
+Same-source Gene/Bases renderer switch — diagnostic only, 2026-11-01
+
+Author: gene-molecule-signal-switch-red.mjs, outside default tests. No product
+or shared test-helper file edits. The author reuses the actual installed-Fiber
+scene fixture and actual native JSON parser/governor fixture, adapting only the
+fixture renderer selector to the actual GenomeScene GeneStructure/Molecule
+conditional. It adds a SIMULATED native gene beside512 varied native signal rows.
+Source compilation validates the original selectors before adapting the harness.
+
+The genuine current native gene activates the ORIGINAL App.frameGene callback,
+not an invented switch action. Its actual chosen patch is center10/span72,
+geneView=true. The ORIGINAL footer onDetail('Bases',72) yields span72,
+geneView=false; ordinary source, center, chromosome and mathematical style stay
+identical. Both components are the actual compiled production implementations.
+
+In BOTH directions: initial signal visible and a genuine original source
+observation admitted; changing the actual component type mounts original staged
+successor work. While that scheduler is held, no signal mesh remains. Captured
+old Three raycast returns zero hits and old click cannot select; no stale action
+gate is revived. After draining, the real signal returns with identical bin
+count and original native source loan still current. Final continuity assertion
+fails in each case. 0PASS2FAIL /1743.0919ms. Harness import normalization issues
+were fixed before this genuine intended failure; their earlier preconditions
+proved no product behavior. Full original terminal:
+D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/gene-molecule-signal-switch-red.txt.
+
+This is a controlled real-source/real-renderer counterexample, not browser RAF
+latency evidence or a claim about ChromosomeOverview (which has no signal lanes).
+No runtime correction is included; source/physical-role handover design requires
+parent review. A persistent observation lifetime would need an initial lawful
+read for the new component's FIRST render, not only an effect after an empty
+commit, and must keep the existing actor/source/style/cap and physical ACK rules.
