@@ -11,3 +11,6 @@ A genuinely current, already loaded molecular frame must not be removed merely b
 
 Actual controlled RED receipt
 Reviewer commitc3eae782 adds the last case in tests/reference-viewport-presentation-handoff.test.js: actual viewport/Main plus Molecule cached same-window new intent mints a new cell with zeroGET, but three observed renders include one all-unloaded molecular render before genuine A returns (0PASS1FAIL433ms). Original old control is scientifically retired/read-null, so reusing its authority would be invalid. Proposed correction atomically prepares the new genuine control before publication; source implementation and matching browser proof remain pending. This is a specific molecular handoff counterexample beyond the live screenshots, not proof that every reported blink shares this cause.
+
+Live environment qualification
+Root subsequently verified no active5173/3001 listener or app dev process. The captured Failed to fetch notice therefore is not evidence of an independent application source/transport defect. Future live probes use an explicitly owned URL/output and bounded network-failure observations. The controlled cached molecular handoff RED remains valid independently; renewed user report and matching native acceptance remain OPEN.
