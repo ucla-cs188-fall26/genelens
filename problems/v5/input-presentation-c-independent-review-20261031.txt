@@ -1,0 +1,23 @@
+C narrow draw-pipeline independent review
+2026-10-31
+
+Same bounded offline command/tool from76bff0ab applied to:
+D:/BioLens-Verification-Archive/audits/v5-production-input-presentation-20261031-c/report.json
+
+Both raw traces complete/eoftrue/no truncation/data loss/captureerror; categories input,latencyInfo,blink.user_timing,benchmark,graphics.pipeline. Bytes12,487,934Studio/12,198,035Imm vs B18,469,199/18,483,350. Actual emitted capturevolume fell about32/34%; no measured tracing CPU reduction or speedup attribution. Different random loci/runs, so B/C timing differences are not a controlled source comparison.
+
+All24 operation rows retain exactly1 trustedkey, acceptedscene marker, structurally containing ProxyMain::BeginMainFrame, same-main-id DRAW, nested native surface submission, explicit surface aggregation, exact display reporter and paired presentation endpoint. Native frame source/sequence matches; exact signed64 IDs retained. Clock offsets before/after exactly511328908805Studio /511348310884Imm microseconds. No unmatched slices; unrelated captureboundaryopen4/10 preserved, not invented acceptance blockers.
+
+Instrumented associated rendered-frame latency:
+Studio66.947..132.952ms, p95/max132.952ms.
+Imm78.818..126.846ms, p95/max126.846ms.
+Partialstates6/12Studio,7/12Imm retained. Not an ALL-only filter or nearestframe heuristic.
+Key->accepted actualscene draw34.2..53.9Studio /28.4..65.4Imm.
+Accepted draw->nativepresentation31.947..79.052Studio /45.189..70.295Imm.
+Runner2PASS43.8s is NOT literal50ms closure. These instrumented values are not an uninstrumented production baseline or a proven source regression. Original50ms input-to-visible-camera/selection gate remainsOPEN; prior normalrunnerEventTiming censored entries remainUNKNOWN.
+
+Canvas source audit supports engine-level actual draw association without requiring a new universal per-texture trace gate:
+https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc MarkContextChanged1601-1633 marks contents and cc layer needsdisplay.
+https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/platform/graphics/gpu/drawing_buffer.cc CcLayer1282+ createsTextureLayer; PrepareTransferableResource448-467 resolves changed buffer thenexportsSharedImage+GPU SyncToken.
+https://raw.githubusercontent.com/chromium/chromium/main/cc/layers/texture_layer.cc Update139-160 preparesresource incommit; PushDirtyPropertiesTo191-217 transfers it to impl.
+This is source-path evidence, not a captured per-mailbox texture trace. Normal GPU completion is synchronized by nativeSyncToken. Current trace plus original currentdraw/fullready/canvas/source guards is meaningful frame-level evidence; no claim of physical display photons. No new source changes or speedup claims follow from C alone.
