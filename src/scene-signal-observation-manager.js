@@ -51,7 +51,7 @@ export function createSignalObservationManager({prepare,changed,root}={}){
   observed(s,min,max){
    if(!s?.active||!s.visible||!s.snapshot||!sceneSignalObservationCurrent(s.snapshot))return null;
    const value=readSceneSignalObservation(s.snapshot,root,min,max);if(!value)return null;
-   const output={...s.track,...value,signal:true,overflow:[],truncated:0,visibleCount:value.features.length};
+   const output={...s.track,...value,overflow:[],truncated:0,visibleCount:value.features.length};
    outputs.set(output,{token:s.token,gate:value.visualGate});return {output,token:s.snapshot};
   },
   acknowledge(used=[]){const keep=new Set(used);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes)prune(s);for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},

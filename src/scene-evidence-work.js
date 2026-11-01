@@ -184,6 +184,6 @@ export function* sceneSelectionWork(projection, signature, limit, fullOverflow, 
     visibleCount: visible.length
   };
   // These are owned selection containers. Never freeze borrowed source rows.
-  if(signal){Object.freeze(features);Object.freeze(output);}
+  Object.freeze(features);Object.freeze(output);
   return output;
 }

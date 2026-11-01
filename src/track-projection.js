@@ -8,7 +8,7 @@ export function projectIntervals(features,min,max,bins=140,{sourceEnd=null}={}) 
   return drainProjectionWork(projectIntervalsWork(features,min,max,bins,{sourceEnd}));
 }
 function unusualIntervals(features,min,max,bins,sourceEnd){
-  return summarizeEvidence(features,Math.floor(min),Math.ceil(max),'interval',bins,{sourceEnd}).bins.filter(bin=>bin.recordCount).map(bin=>({
+  return summarizeEvidence(features,Math.floor(min),Math.ceil(max),'interval',bins,{sourceEnd}).bins.filter(bin=>bin.recordCount).map(bin=>Object.freeze({
     id:`summary:${bin.start}:${bin.end}`,start:bin.start,end:bin.end,name:`${bin.recordCount} observed records`,value:null,strand:'.',geometry:'summary',
     description:`Observed-record density summary; ${bin.boundaryCount} boundary events, ${bin.intervalCount} overlapping intervals; ${bin.coveredBases} covered bases, ${bin.unobservedBases} unobserved bases. Events cover zero bases. Not a gene, assay measurement, or inferred absence.`,
     details:{aggregation:{method:'overlapping-record-count',count:bin.recordCount,boundaryCount:bin.boundaryCount,intervalCount:bin.intervalCount,coveredBases:bin.coveredBases,originalFeatures:features.filter(feature=>evidenceOverlaps(feature,bin.start,bin.end,sourceEnd))}},
@@ -34,9 +34,9 @@ export function* projectIntervalsWork(features,min,max,bins=140,{sourceEnd=null}
       const next=control.step('projection-interval-members');if(next){yield next;control.check();}
       if(index in features&&evidenceOverlaps(features[index],bin.start,bin.end,sourceEnd))members.push(features[index]);
     }
-    result.push({id:`summary:${bin.start}:${bin.end}`,start:bin.start,end:bin.end,name:`${bin.recordCount} observed records`,value:null,strand:'.',geometry:'summary',
+    result.push(Object.freeze({id:`summary:${bin.start}:${bin.end}`,start:bin.start,end:bin.end,name:`${bin.recordCount} observed records`,value:null,strand:'.',geometry:'summary',
       description:`Observed-record density summary; ${bin.boundaryCount} boundary events, ${bin.intervalCount} overlapping intervals; ${bin.coveredBases} covered bases, ${bin.unobservedBases} unobserved bases. Events cover zero bases. Not a gene, assay measurement, or inferred absence.`,
-      details:{aggregation:{method:'overlapping-record-count',count:bin.recordCount,boundaryCount:bin.boundaryCount,intervalCount:bin.intervalCount,coveredBases:bin.coveredBases,originalFeatures:members}}});
+      details:{aggregation:{method:'overlapping-record-count',count:bin.recordCount,boundaryCount:bin.boundaryCount,intervalCount:bin.intervalCount,coveredBases:bin.coveredBases,originalFeatures:members}}}));
   }
   yield control.flush('projection-interval-members');control.check();return result;
 }
