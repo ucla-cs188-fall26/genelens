@@ -1,0 +1,24 @@
+B accepted-draw / native presentation independent review
+2026-10-31
+
+Artifact: D:/BioLens-Verification-Archive/audits/v5-production-input-presentation-20261031-b/report.json
+Runner2PASS44.3s is not literal input-feedback gate closure.
+
+Both raw traces complete/eof true/no loss/no truncation:18,469,199B Studio /18,483,350B Immersive, below unchanged20MiB. Exactly12 accepted actual scene-after-render markers/layout. Clock offsets from original explicit-startTime marks are stable. Lossless native64-bit IDs retained. See companion JSON exact byte SHA/each row.
+
+Every operation has exactly one trusted key, one marker inside original operation window, one structurally containing ProxyMain::BeginMainFrame, one matching main_frame_id DRAW, one STEP_SUBMIT_COMPOSITOR_FRAME nested inside that DRAW on same renderer thread, one explicit aggregate containing that exact submitted surface, one reporter with exact surface+display identity, and one paired SubmitCompositorFrameToPresentationCompositorFrame endpoint. DRAW's last begin-frame source/sequence matches reporter source/sequence. No nearest laterframe or numeric equivalence between unrelated ID spaces.
+
+Correct endpoints follow ACTUAL aggregation first. STATE_PRESENTED_ALL alone is not sufficient: a reporter associated with an older begin-frame may finish with a later display whose aggregation contains a different submitted surface. Primary cc/metrics/compositor_frame_reporter.cc maps PresentedPartialNewMain / PresentedPartialOldMain / PresentedPartialWithoutWaiting to the SAME PARTIAL enum. Thus PARTIAL alone neither proves absence nor presence of our particular camera texture. The exact matched display is PARTIAL for8Studio/4Imm rows, ALL for4Studio/8Imm. Preserve labels.
+
+Primary source:
+https://raw.githubusercontent.com/chromium/chromium/main/cc/metrics/compositor_frame_reporter.cc (1414-1427,1799-1816)
+https://raw.githubusercontent.com/google/perfetto/main/src/trace_processor/perfetto_sql/stdlib/chrome/graphics_pipeline.sql (127-158 explicit surface aggregation join)
+
+Instrumented trusted-key -> structurally associated rendered-frame presentation values:
+Studio85.421..150.040ms, p95/max150.040ms (12rows).
+Immersive62.975..125.345ms, p95/max125.345ms (12rows).
+These are NOT a performance positive, not a no-instrumentation baseline and not yet a pixel-equivalence claim. Original actual camera/selection feedback50ms remains OPEN. Existing actual current-scene observer and native main-frame pipeline establish meaningful rendered-frame association; exact WebGL canvas resource incorporation still needs source review before claiming first visible changed camera pixels. First native EventLatency4..22ms is separately preserved and cannot substitute for this later draw chain.
+
+Expanded cc capture produces unrelated open/malformed async slices at trace boundaries; the prior global parser guard yields empty supplemental summary. They are not invented mandatory all-browser completion gates. Offline same-byte analysis pairs relevant reporter occurrences (native track IDs are reused sequentially) and records exact source IDs, structural intervals and aggregation membership. No global-ID-only end match. No runtime, observer, threshold, cap, scheduling or original assertion changed during analysis.
+
+Next lawful investigation: validate actual canvas texture-to-mainframe incorporation, then reduce observation overhead by exact trace category source support. Main-frame events currently emitted under cc,benchmark; graphics events under graphics.pipeline. Category filter cannot selectively name only main-frame events. Blindly pruning payload after capture does not remove runtime tracing overhead. No source optimization justified from this trace alone.

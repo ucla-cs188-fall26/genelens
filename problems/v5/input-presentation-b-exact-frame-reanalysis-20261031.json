@@ -1,0 +1,1566 @@
+{
+  "reportPath": "D:/BioLens-Verification-Archive/audits/v5-production-input-presentation-20261031-b/report.json",
+  "qualification": "Instrumented B same raw bytes. Exact structural native token chain, not nearest laterframe. PARTIAL state is retained, never silently converted to ALL. Actual GPU canvas texture correspondence still requires source review; no original50ms closure or baseline-equivalence claim.",
+  "layouts": [
+    {
+      "layout": "studio",
+      "traceBytes": 18469199,
+      "traceSha256": "e06f32feee11fda08438ba602b537232896b52b3b6af75616233647de61444ac",
+      "metadata": {
+        "framePipelineDiagnostic": true,
+        "enabled": true,
+        "targetCertification": false,
+        "combinedPhaseDiagnostic": false,
+        "categories": [
+          "input",
+          "latencyInfo",
+          "blink.user_timing",
+          "cc",
+          "graphics.pipeline"
+        ],
+        "maxBytes": 20971520,
+        "inputPresentationDiagnostic": true,
+        "clockDomains": "Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.",
+        "limitations": "Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.",
+        "dataLossOccurred": false,
+        "bytes": 18469199,
+        "truncated": false,
+        "eof": true,
+        "incompleteWorkload": false,
+        "captureError": null,
+        "complete": true
+      },
+      "clockEvidence": [
+        {
+          "name": "biolens-input-presentation-clock:before",
+          "traceUs": 510676924928,
+          "browserMs": 5580.399999976158,
+          "navigationId": "F24601B6D628C47AE32539C9AD077A26"
+        },
+        {
+          "name": "biolens-input-presentation-clock:after",
+          "traceUs": 510686242728,
+          "browserMs": 14898.19999998808,
+          "navigationId": "F24601B6D628C47AE32539C9AD077A26"
+        }
+      ],
+      "unrelatedUnmatchedEnds": 0,
+      "unrelatedOpenSlices": 18,
+      "rows": [
+        {
+          "id": 0,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 5598.399999976158,
+          "drawMarkBrowserMs": 5629.699999988079,
+          "mainFrameId": "5444049458200064274",
+          "drawBeginUs": 510676989861,
+          "drawEndUs": 510676992018,
+          "lastBeginFrameId": {
+            "sequence_number": 358,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361351627",
+          "displayTraceId": "-7303279299361351632",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361351632",
+              "frameSource": 4294967296,
+              "frameSequence": 358,
+              "reporterEndUs": 510677037405
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361351624",
+              "frameSource": 4294967296,
+              "frameSequence": 358,
+              "reporterEndUs": 510677040692
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361351632",
+            "frame_sequence": 358,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361351627"
+          },
+          "presentationTraceUs": 510677037403,
+          "keyToMatchedFramePresentationMs": 94.47500002384186,
+          "keyToDrawMarkMs": 31.30000001192093,
+          "drawMarkToPresentationMs": 63.17500001192093
+        },
+        {
+          "id": 1,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 6227.5,
+          "drawMarkBrowserMs": 6280.199999988079,
+          "mainFrameId": "5444049458200065945",
+          "drawBeginUs": 510677628913,
+          "drawEndUs": 510677629395,
+          "lastBeginFrameId": {
+            "sequence_number": 396,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361351490",
+          "displayTraceId": "-7303279299361351495",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361351495",
+              "frameSource": 4294967296,
+              "frameSequence": 396,
+              "reporterEndUs": 510677681285
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361351551",
+              "frameSource": 4294967296,
+              "frameSequence": 396,
+              "reporterEndUs": 510677682102
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361351495",
+            "frame_sequence": 396,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361351490"
+          },
+          "presentationTraceUs": 510677681283,
+          "keyToMatchedFramePresentationMs": 109.25500000000011,
+          "keyToDrawMarkMs": 52.69999998807907,
+          "drawMarkToPresentationMs": 56.55500001192104
+        },
+        {
+          "id": 2,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 6943.699999988079,
+          "drawMarkBrowserMs": 6979.599999964237,
+          "mainFrameId": "5444049458200065246",
+          "drawBeginUs": 510678329231,
+          "drawEndUs": 510678329686,
+          "lastBeginFrameId": {
+            "sequence_number": 438,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361350895",
+          "displayTraceId": "-7303279299361350884",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967296,
+              "frameSequence": 438,
+              "reporterEndUs": 510678333567
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361350884",
+              "frameSource": 4294967296,
+              "frameSequence": 438,
+              "reporterEndUs": 510678373650
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361350884",
+            "frame_sequence": 438,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361350895"
+          },
+          "presentationTraceUs": 510678373649,
+          "keyToMatchedFramePresentationMs": 85.42100001192102,
+          "keyToDrawMarkMs": 35.89999997615814,
+          "drawMarkToPresentationMs": 49.52100003576288
+        },
+        {
+          "id": 3,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 7619.5,
+          "drawMarkBrowserMs": 7665.899999976158,
+          "mainFrameId": "5444049458200066328",
+          "drawBeginUs": 510679014263,
+          "drawEndUs": 510679014485,
+          "lastBeginFrameId": {
+            "sequence_number": 479,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361350665",
+          "displayTraceId": "-7303279299361350670",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361350670",
+              "frameSource": 4294967296,
+              "frameSequence": 479,
+              "reporterEndUs": 510679088254
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361350662",
+              "frameSource": 4294967296,
+              "frameSequence": 479,
+              "reporterEndUs": 510679088719
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361350670",
+            "frame_sequence": 479,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": true,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361350665"
+          },
+          "presentationTraceUs": 510679088252,
+          "keyToMatchedFramePresentationMs": 124.22400000000016,
+          "keyToDrawMarkMs": 46.39999997615814,
+          "drawMarkToPresentationMs": 77.82400002384202
+        },
+        {
+          "id": 4,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 8522.899999976158,
+          "drawMarkBrowserMs": 8570.5,
+          "mainFrameId": "5444049458200067614",
+          "drawBeginUs": 510679920231,
+          "drawEndUs": 510679920904,
+          "lastBeginFrameId": {
+            "sequence_number": 533,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361351074",
+          "displayTraceId": "-7303279299361351079",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967296,
+              "frameSequence": 533,
+              "reporterEndUs": 510679925055
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361351079",
+              "frameSource": 4294967296,
+              "frameSequence": 533,
+              "reporterEndUs": 510679964193
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361351079",
+            "frame_sequence": 533,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361351074"
+          },
+          "presentationTraceUs": 510679964192,
+          "keyToMatchedFramePresentationMs": 96.76400002384253,
+          "keyToDrawMarkMs": 47.60000002384186,
+          "drawMarkToPresentationMs": 49.16400000000067
+        },
+        {
+          "id": 5,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 9245.699999988079,
+          "drawMarkBrowserMs": 9298.899999976158,
+          "mainFrameId": "5444049458200052571",
+          "drawBeginUs": 510680647095,
+          "drawEndUs": 510680647360,
+          "lastBeginFrameId": {
+            "sequence_number": 577,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361352385",
+          "displayTraceId": "-7303279299361352390",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361352390",
+              "frameSource": 4294967296,
+              "frameSequence": 577,
+              "reporterEndUs": 510680740270
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361352446",
+              "frameSource": 4294967296,
+              "frameSequence": 577,
+              "reporterEndUs": 510680741090
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361352390",
+            "frame_sequence": 577,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": true,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361352385"
+          },
+          "presentationTraceUs": 510680740268,
+          "keyToMatchedFramePresentationMs": 150.0400000119207,
+          "keyToDrawMarkMs": 53.19999998807907,
+          "drawMarkToPresentationMs": 96.84000002384164
+        },
+        {
+          "id": 6,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 10076.099999964237,
+          "drawMarkBrowserMs": 10117.69999998808,
+          "mainFrameId": "5444049458200052150",
+          "drawBeginUs": 510681466657,
+          "drawEndUs": 510681467203,
+          "lastBeginFrameId": {
+            "sequence_number": 626,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361352298",
+          "displayTraceId": "-7303279299361352303",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361352303",
+              "frameSource": 4294967296,
+              "frameSequence": 626,
+              "reporterEndUs": 510681511850
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361352295",
+              "frameSource": 4294967296,
+              "frameSequence": 626,
+              "reporterEndUs": 510681512385
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361352303",
+            "frame_sequence": 626,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361352298"
+          },
+          "presentationTraceUs": 510681511849,
+          "keyToMatchedFramePresentationMs": 91.2210000357627,
+          "keyToDrawMarkMs": 41.60000002384368,
+          "drawMarkToPresentationMs": 49.62100001191902
+        },
+        {
+          "id": 7,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 10741.199999988079,
+          "drawMarkBrowserMs": 10787.19999998808,
+          "mainFrameId": "5444049458200053455",
+          "drawBeginUs": 510682136088,
+          "drawEndUs": 510682136629,
+          "lastBeginFrameId": {
+            "sequence_number": 666,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361352607",
+          "displayTraceId": "-7303279299361352596",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967296,
+              "frameSequence": 666,
+              "reporterEndUs": 510682142060
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361352596",
+              "frameSource": 4294967296,
+              "frameSequence": 666,
+              "reporterEndUs": 510682182191
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361352596",
+            "frame_sequence": 666,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361352607"
+          },
+          "presentationTraceUs": 510682182189,
+          "keyToMatchedFramePresentationMs": 96.46100001192099,
+          "keyToDrawMarkMs": 46.00000000000182,
+          "drawMarkToPresentationMs": 50.46100001191917
+        },
+        {
+          "id": 8,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 11527.599999964237,
+          "drawMarkBrowserMs": 11585.69999998808,
+          "mainFrameId": "5444049458200054568",
+          "drawBeginUs": 510682933208,
+          "drawEndUs": 510682933438,
+          "lastBeginFrameId": {
+            "sequence_number": 714,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361352489",
+          "displayTraceId": "-7303279299361352494",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361352494",
+              "frameSource": 4294967296,
+              "frameSequence": 714,
+              "reporterEndUs": 510683019728
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361352486",
+              "frameSource": 4294967296,
+              "frameSequence": 714,
+              "reporterEndUs": 510683020190
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361352494",
+            "frame_sequence": 714,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": true,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361352489"
+          },
+          "presentationTraceUs": 510683019727,
+          "keyToMatchedFramePresentationMs": 147.5990000357633,
+          "keyToDrawMarkMs": 58.10000002384368,
+          "drawMarkToPresentationMs": 89.49900001191963
+        },
+        {
+          "id": 9,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 12319.799999952316,
+          "drawMarkBrowserMs": 12371.79999995232,
+          "mainFrameId": "5444049458200053884",
+          "drawBeginUs": 510683720043,
+          "drawEndUs": 510683720520,
+          "lastBeginFrameId": {
+            "sequence_number": 761,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361351768",
+          "displayTraceId": "-7303279299361351765",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361351765",
+              "frameSource": 4294967296,
+              "frameSequence": 761,
+              "reporterEndUs": 510683771135
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361351757",
+              "frameSource": 4294967296,
+              "frameSequence": 761,
+              "reporterEndUs": 510683772153
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361351765",
+            "frame_sequence": 761,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361351768"
+          },
+          "presentationTraceUs": 510683771133,
+          "keyToMatchedFramePresentationMs": 106.80500004768328,
+          "keyToDrawMarkMs": 52.00000000000364,
+          "drawMarkToPresentationMs": 54.80500004767964
+        },
+        {
+          "id": 10,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 12968.099999964237,
+          "drawMarkBrowserMs": 13017.09999996424,
+          "mainFrameId": "5444049458200055441",
+          "drawBeginUs": 510684366288,
+          "drawEndUs": 510684367270,
+          "lastBeginFrameId": {
+            "sequence_number": 800,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361352129",
+          "displayTraceId": "-7303279299361352134",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967296,
+              "frameSequence": 800,
+              "reporterEndUs": 510684371592
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361352134",
+              "frameSource": 4294967296,
+              "frameSequence": 800,
+              "reporterEndUs": 510684420607
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361352134",
+            "frame_sequence": 800,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361352129"
+          },
+          "presentationTraceUs": 510684420606,
+          "keyToMatchedFramePresentationMs": 107.9780000357623,
+          "keyToDrawMarkMs": 49.00000000000364,
+          "drawMarkToPresentationMs": 58.97800003575867
+        },
+        {
+          "id": 11,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 13697.699999988079,
+          "drawMarkBrowserMs": 13749.79999995232,
+          "mainFrameId": "5444049458200056794",
+          "drawBeginUs": 510685097719,
+          "drawEndUs": 510685097980,
+          "lastBeginFrameId": {
+            "sequence_number": 844,
+            "source_id": 4294967296
+          },
+          "surfaceFrameTraceId": "-7303279299361352035",
+          "displayTraceId": "-7303279299361352040",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361352040",
+              "frameSource": 4294967296,
+              "frameSequence": 844,
+              "reporterEndUs": 510685138359
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361351968",
+              "frameSource": 4294967296,
+              "frameSequence": 844,
+              "reporterEndUs": 510685138848
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361352040",
+            "frame_sequence": 844,
+            "frame_source": 4294967296,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361352035"
+          },
+          "presentationTraceUs": 510685138357,
+          "keyToMatchedFramePresentationMs": 96.12900001192065,
+          "keyToDrawMarkMs": 52.09999996424085,
+          "drawMarkToPresentationMs": 44.0290000476798
+        }
+      ],
+      "all12ExactTokenChains": true,
+      "instrumentedMatchedFrameP95": 150.0400000119207
+    },
+    {
+      "layout": "immersive",
+      "traceBytes": 18483350,
+      "traceSha256": "f3c467dc4fa28d9915df226cb15057ea322efaee06d384dc2c1e5e9797679af7",
+      "metadata": {
+        "framePipelineDiagnostic": true,
+        "enabled": true,
+        "targetCertification": false,
+        "combinedPhaseDiagnostic": false,
+        "categories": [
+          "input",
+          "latencyInfo",
+          "blink.user_timing",
+          "cc",
+          "graphics.pipeline"
+        ],
+        "maxBytes": 20971520,
+        "inputPresentationDiagnostic": true,
+        "clockDomains": "Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.",
+        "limitations": "Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.",
+        "dataLossOccurred": false,
+        "bytes": 18483350,
+        "truncated": false,
+        "eof": true,
+        "incompleteWorkload": false,
+        "captureError": null,
+        "complete": true
+      },
+      "clockEvidence": [
+        {
+          "name": "biolens-input-presentation-clock:before",
+          "traceUs": 510698183980,
+          "browserMs": 6419.100000023842,
+          "navigationId": "E6A8DE61DC03A0C09C31415AEE2CE001"
+        },
+        {
+          "name": "biolens-input-presentation-clock:after",
+          "traceUs": 510707012280,
+          "browserMs": 15247.40000003576,
+          "navigationId": "E6A8DE61DC03A0C09C31415AEE2CE001"
+        }
+      ],
+      "unrelatedUnmatchedEnds": 0,
+      "unrelatedOpenSlices": 21,
+      "rows": [
+        {
+          "id": 0,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 6432.5,
+          "drawMarkBrowserMs": 6459,
+          "mainFrameId": "5468321604518170259",
+          "drawBeginUs": 510698225848,
+          "drawEndUs": 510698226160,
+          "lastBeginFrameId": {
+            "sequence_number": 397,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361354119",
+          "displayTraceId": "-7303279299361354172",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361354172",
+              "frameSource": 4294967297,
+              "frameSequence": 397,
+              "reporterEndUs": 510698260357
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361354172",
+            "frame_sequence": 397,
+            "frame_source": 4294967297,
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361354119"
+          },
+          "presentationTraceUs": 510698260355,
+          "keyToMatchedFramePresentationMs": 62.975000000000364,
+          "keyToDrawMarkMs": 26.5,
+          "drawMarkToPresentationMs": 36.475000000000364
+        },
+        {
+          "id": 1,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 7049.700000047684,
+          "drawMarkBrowserMs": 7098.100000023842,
+          "mainFrameId": "5468321604518169387",
+          "drawBeginUs": 510698866413,
+          "drawEndUs": 510698866798,
+          "lastBeginFrameId": {
+            "sequence_number": 435,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361354039",
+          "displayTraceId": "-7303279299361354028",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967297,
+              "frameSequence": 435,
+              "reporterEndUs": 510698872200
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361354028",
+              "frameSource": 4294967297,
+              "frameSequence": 435,
+              "reporterEndUs": 510698913515
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361354028",
+            "frame_sequence": 435,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361354039"
+          },
+          "presentationTraceUs": 510698913513,
+          "keyToMatchedFramePresentationMs": 98.9329999523161,
+          "keyToDrawMarkMs": 48.39999997615814,
+          "drawMarkToPresentationMs": 50.53299997615795
+        },
+        {
+          "id": 2,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 7741,
+          "drawMarkBrowserMs": 7796.200000047684,
+          "mainFrameId": "5468321604518168030",
+          "drawBeginUs": 510699566255,
+          "drawEndUs": 510699566493,
+          "lastBeginFrameId": {
+            "sequence_number": 477,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361355345",
+          "displayTraceId": "-7303279299361355350",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967297,
+              "frameSequence": 477,
+              "reporterEndUs": 510699570001
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361355350",
+              "frameSource": 4294967297,
+              "frameSequence": 477,
+              "reporterEndUs": 510699631226
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361355350",
+            "frame_sequence": 477,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": true,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361355345"
+          },
+          "presentationTraceUs": 510699631225,
+          "keyToMatchedFramePresentationMs": 125.34500000000025,
+          "keyToDrawMarkMs": 55.200000047683716,
+          "drawMarkToPresentationMs": 70.14499995231654
+        },
+        {
+          "id": 3,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 8484.900000035763,
+          "drawMarkBrowserMs": 8528.800000011921,
+          "mainFrameId": "5468321604518168223",
+          "drawBeginUs": 510700297749,
+          "drawEndUs": 510700298236,
+          "lastBeginFrameId": {
+            "sequence_number": 521,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361355717",
+          "displayTraceId": "-7303279299361355770",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361355770",
+              "frameSource": 4294967297,
+              "frameSequence": 521,
+              "reporterEndUs": 510700339357
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361355762",
+              "frameSource": 4294967297,
+              "frameSequence": 521,
+              "reporterEndUs": 510700339849
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361355770",
+            "frame_sequence": 521,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361355717"
+          },
+          "presentationTraceUs": 510700339356,
+          "keyToMatchedFramePresentationMs": 89.57599996423778,
+          "keyToDrawMarkMs": 43.89999997615814,
+          "drawMarkToPresentationMs": 45.67599998807964
+        },
+        {
+          "id": 4,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 9199.800000011921,
+          "drawMarkBrowserMs": 9246.100000023842,
+          "mainFrameId": "5468321604518167365",
+          "drawBeginUs": 510701014168,
+          "drawEndUs": 510701014577,
+          "lastBeginFrameId": {
+            "sequence_number": 564,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361355622",
+          "displayTraceId": "-7303279299361355547",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361355547",
+              "frameSource": 4294967297,
+              "frameSequence": 564,
+              "reporterEndUs": 510701059758
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361355539",
+              "frameSource": 4294967297,
+              "frameSequence": 564,
+              "reporterEndUs": 510701060203
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361355547",
+            "frame_sequence": 564,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361355622"
+          },
+          "presentationTraceUs": 510701059757,
+          "keyToMatchedFramePresentationMs": 95.07699998807948,
+          "keyToDrawMarkMs": 46.30000001192093,
+          "drawMarkToPresentationMs": 48.77699997615855
+        },
+        {
+          "id": 5,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 9947.800000011921,
+          "drawMarkBrowserMs": 10001.5,
+          "mainFrameId": "5468321604518181892",
+          "drawBeginUs": 510701771746,
+          "drawEndUs": 510701772736,
+          "lastBeginFrameId": {
+            "sequence_number": 610,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361354940",
+          "displayTraceId": "-7303279299361354937",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361354937",
+              "frameSource": 4294967297,
+              "frameSequence": 610,
+              "reporterEndUs": 510701835416
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361354937",
+            "frame_sequence": 610,
+            "frame_source": 4294967297,
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361354940"
+          },
+          "presentationTraceUs": 510701835414,
+          "keyToMatchedFramePresentationMs": 122.73399998807872,
+          "keyToDrawMarkMs": 53.69999998807907,
+          "drawMarkToPresentationMs": 69.03399999999965
+        },
+        {
+          "id": 6,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 10679.5,
+          "drawMarkBrowserMs": 10724.20000004768,
+          "mainFrameId": "5468321604518182623",
+          "drawBeginUs": 510702493608,
+          "drawEndUs": 510702494223,
+          "lastBeginFrameId": {
+            "sequence_number": 653,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361354791",
+          "displayTraceId": "-7303279299361355228",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967297,
+              "frameSequence": 653,
+              "reporterEndUs": 510702498622
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361355228",
+              "frameSource": 4294967297,
+              "frameSequence": 653,
+              "reporterEndUs": 510702532623
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361355228",
+            "frame_sequence": 653,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361354791"
+          },
+          "presentationTraceUs": 510702532621,
+          "keyToMatchedFramePresentationMs": 88.24099999999999,
+          "keyToDrawMarkMs": 44.70000004768008,
+          "drawMarkToPresentationMs": 43.54099995231991
+        },
+        {
+          "id": 7,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 11329.800000011921,
+          "drawMarkBrowserMs": 11380.80000001192,
+          "mainFrameId": "5468321604518181819",
+          "drawBeginUs": 510703149734,
+          "drawEndUs": 510703150356,
+          "lastBeginFrameId": {
+            "sequence_number": 692,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361355093",
+          "displayTraceId": "-7303279299361355082",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967297,
+              "frameSequence": 692,
+              "reporterEndUs": 510703155278
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361355082",
+              "frameSource": 4294967297,
+              "frameSequence": 692,
+              "reporterEndUs": 510703187579
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361355082",
+            "frame_sequence": 692,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361355093"
+          },
+          "presentationTraceUs": 510703187578,
+          "keyToMatchedFramePresentationMs": 92.89799998807939,
+          "keyToDrawMarkMs": 50.99999999999818,
+          "drawMarkToPresentationMs": 41.89799998808121
+        },
+        {
+          "id": 8,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 11988.300000011921,
+          "drawMarkBrowserMs": 12042.40000003576,
+          "mainFrameId": "5468321604518179944",
+          "drawBeginUs": 510703810596,
+          "drawEndUs": 510703810901,
+          "lastBeginFrameId": {
+            "sequence_number": 732,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361356529",
+          "displayTraceId": "-7303279299361356534",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967297,
+              "frameSequence": 732,
+              "reporterEndUs": 510703815472
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361356534",
+              "frameSource": 4294967297,
+              "frameSequence": 732,
+              "reporterEndUs": 510703875263
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361356534",
+            "frame_sequence": 732,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361356529"
+          },
+          "presentationTraceUs": 510703875261,
+          "keyToMatchedFramePresentationMs": 122.08099998807847,
+          "keyToDrawMarkMs": 54.10000002383822,
+          "drawMarkToPresentationMs": 67.98099996424025
+        },
+        {
+          "id": 9,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 12832.800000011921,
+          "drawMarkBrowserMs": 12878.20000004768,
+          "mainFrameId": "5468321604518179077",
+          "drawBeginUs": 510704647315,
+          "drawEndUs": 510704647681,
+          "lastBeginFrameId": {
+            "sequence_number": 782,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361356307",
+          "displayTraceId": "-7303279299361356312",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361356312",
+              "frameSource": 4294967297,
+              "frameSequence": 782,
+              "reporterEndUs": 510704685584
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361356304",
+              "frameSource": 4294967297,
+              "frameSequence": 782,
+              "reporterEndUs": 510704686096
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361356312",
+            "frame_sequence": 782,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361356307"
+          },
+          "presentationTraceUs": 510704685583,
+          "keyToMatchedFramePresentationMs": 87.90299998807859,
+          "keyToDrawMarkMs": 45.40000003575915,
+          "drawMarkToPresentationMs": 42.50299995231944
+        },
+        {
+          "id": 10,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 13539.400000035763,
+          "drawMarkBrowserMs": 13594.60000002384,
+          "mainFrameId": "5468321604518179782",
+          "drawBeginUs": 510705364394,
+          "drawEndUs": 510705365121,
+          "lastBeginFrameId": {
+            "sequence_number": 825,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361356734",
+          "displayTraceId": "-7303279299361356723",
+          "associatedReporters": [
+            {
+              "state": "STATE_NO_UPDATE_DESIRED",
+              "frameSource": 4294967297,
+              "frameSequence": 825,
+              "reporterEndUs": 510705369759
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361356723",
+              "frameSource": 4294967297,
+              "frameSequence": 825,
+              "reporterEndUs": 510705417818
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361356723",
+            "frame_sequence": 825,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_ALL",
+            "surface_frame_trace_id": "-7303279299361356734"
+          },
+          "presentationTraceUs": 510705417816,
+          "keyToMatchedFramePresentationMs": 113.53599996423691,
+          "keyToDrawMarkMs": 55.19999998807725,
+          "drawMarkToPresentationMs": 58.335999976159655
+        },
+        {
+          "id": 11,
+          "counts": {
+            "keys": 1,
+            "markers": 1,
+            "containingMainFrames": 1,
+            "draws": 1,
+            "nestedSubmits": 1,
+            "aggregations": 1,
+            "exactDisplayReporters": 1,
+            "presentationEndpoints": 1
+          },
+          "keyBrowserMs": 14264.400000035763,
+          "drawMarkBrowserMs": 14310.5,
+          "mainFrameId": "5468321604518177951",
+          "drawBeginUs": 510706078530,
+          "drawEndUs": 510706078918,
+          "lastBeginFrameId": {
+            "sequence_number": 868,
+            "source_id": 4294967297
+          },
+          "surfaceFrameTraceId": "-7303279299361355993",
+          "displayTraceId": "-7303279299361355998",
+          "associatedReporters": [
+            {
+              "state": "STATE_PRESENTED_PARTIAL",
+              "displayTraceId": "-7303279299361355998",
+              "frameSource": 4294967297,
+              "frameSequence": 868,
+              "reporterEndUs": 510706126303
+            },
+            {
+              "state": "STATE_PRESENTED_ALL",
+              "displayTraceId": "-7303279299361355990",
+              "frameSource": 4294967297,
+              "frameSequence": 868,
+              "reporterEndUs": 510706126857
+            }
+          ],
+          "reporter": {
+            "affects_smoothness": false,
+            "checkerboarded_needs_raster": false,
+            "checkerboarded_needs_record": false,
+            "display_trace_id": "-7303279299361355998",
+            "frame_sequence": 868,
+            "frame_source": 4294967297,
+            "frame_type": "FORKED",
+            "has_compositor_animation": false,
+            "has_high_latency": false,
+            "has_main_animation": true,
+            "has_missing_content": false,
+            "has_smooth_input_main": false,
+            "layer_tree_host_id": 2,
+            "scroll_state": "SCROLL_NONE",
+            "state": "STATE_PRESENTED_PARTIAL",
+            "surface_frame_trace_id": "-7303279299361355993"
+          },
+          "presentationTraceUs": 510706126301,
+          "keyToMatchedFramePresentationMs": 97.02099996423749,
+          "keyToDrawMarkMs": 46.09999996423721,
+          "drawMarkToPresentationMs": 50.92100000000028
+        }
+      ],
+      "all12ExactTokenChains": true,
+      "instrumentedMatchedFrameP95": 125.34500000000025
+    }
+  ]
+}
