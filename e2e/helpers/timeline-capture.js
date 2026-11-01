@@ -18,14 +18,16 @@ export function validateCompositorCapture(environment,enabled=environment.BIOLEN
   if(environment.BIOLENS_COMPOSITOR_EXPLICIT==='1'&&(!enabled||environment.BIOLENS_COMMIT_TRACE==='1'||environment.BIOLENS_LONG_FRAME_TRACE==='1'))throw new Error('Explicit compositor categories require isolated COMPOSITOR_TRACE and TIMELINE_TRACE.');
   if(enabled&&(environment.BIOLENS_TIMELINE_TRACE!=='1'||environment.BIOLENS_CPU_PROFILE==='1'||environment.BIOLENS_PHASE_TRACE==='1'))throw new Error('Compositor diagnostic requires TIMELINE_TRACE=1 separately from CPU_PROFILE and PHASE_TRACE.');
 }
-export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,compositor=process.env.BIOLENS_COMPOSITOR_TRACE==='1',environment=process.env,inputPresentation=false}={}){
+export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,compositor=process.env.BIOLENS_COMPOSITOR_TRACE==='1',environment=process.env,inputPresentation=false,framePipeline=false}={}){
+  if(framePipeline&&!inputPresentation)throw Error('Frame pipeline requires supplemental input presentation capture.');
   if(inputPresentation&&(compositor||['BIOLENS_TIMELINE_TRACE','BIOLENS_CPU_PROFILE','BIOLENS_PHASE_TRACE','BIOLENS_NAVIGATION_CPU_DIAGNOSTIC','BIOLENS_NAVIGATION_COLD_CPU_DIAGNOSTIC'].some(key=>environment[key]==='1')))throw Error('Input presentation capture requires an isolated diagnostic.');
   assertIsolatedPhaseCapture(environment);
   validateCompositorCapture(environment,compositor);
   const client=await page.context().newCDPSession(page);
   const categories=inputPresentation?['input','latencyInfo','blink.user_timing']:['devtools.timeline','blink.user_timing','input','latencyInfo',
     'disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.frame'];
-  const metadata={enabled:true,targetCertification:false,combinedPhaseDiagnostic:environment.BIOLENS_PHASE_TIMELINE==='1',categories,maxBytes,
+  if(framePipeline)categories.push('cc','graphics.pipeline');
+  const metadata={framePipelineDiagnostic:framePipeline,enabled:true,targetCertification:false,combinedPhaseDiagnostic:environment.BIOLENS_PHASE_TIMELINE==='1',categories,maxBytes,
     inputPresentationDiagnostic:inputPresentation,
     clockDomains:'Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.',
     limitations:'Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.'};

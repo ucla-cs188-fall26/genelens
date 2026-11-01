@@ -26,3 +26,15 @@ test('a refused frame marker is attempted once rather than retried on every rend
  for(let frame=0;frame<100;frame++){observer.begin();scene.onAfterRender();}
  assert.deepEqual(marks,['critical-frame-start']);observer.dispose();
 });
+
+test('opt-in draw join follows ONLY accepted original after-render mark and isolates diagnostic throws',()=>{
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'performance'),oldFlag=globalThis.__BIOLENS_INPUT_PRESENTATION_DRAW_TRACE__;
+ try{
+  const trace=[],stages=[];let currentCalls=0,accept=true;
+  Object.defineProperty(globalThis,'performance',{configurable:true,value:{mark:name=>{trace.push(name);throw Error('observer unavailable');}}});
+  const create=()=>{const scene=new THREE.Scene();const observer=observeNavigationFrame({scene,measurement:{isCurrent:()=>{currentCalls++;return true;},mark:stage=>{stages.push(stage);return stage!=='critical-frame-end'||accept;}}});return {scene,observer};};
+  globalThis.__BIOLENS_INPUT_PRESENTATION_DRAW_TRACE__=false;let pair=create();pair.observer.begin();pair.scene.onAfterRender();assert.deepEqual(trace,[]);assert.equal(currentCalls,2);pair.observer.dispose();
+  globalThis.__BIOLENS_INPUT_PRESENTATION_DRAW_TRACE__=true;accept=false;pair=create();pair.observer.begin();pair.scene.onAfterRender();assert.deepEqual(trace,[]);pair.observer.dispose();
+  accept=true;pair=create();const before=currentCalls;pair.observer.begin();assert.doesNotThrow(()=>pair.scene.onAfterRender());pair.scene.onAfterRender();assert.equal(currentCalls-before,2);assert.deepEqual(trace,['biolens-navigation:scene-after-render']);pair.observer.dispose();assert.equal(stages.filter(x=>x==='critical-frame-end').length,3);
+ }finally{Object.defineProperty(globalThis,'performance',descriptor);if(oldFlag===undefined)delete globalThis.__BIOLENS_INPUT_PRESENTATION_DRAW_TRACE__;else globalThis.__BIOLENS_INPUT_PRESENTATION_DRAW_TRACE__=oldFlag;}
+});

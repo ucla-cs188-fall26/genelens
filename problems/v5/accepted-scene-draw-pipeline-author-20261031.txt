@@ -1,0 +1,22 @@
+Accepted scene draw -> browser frame pipeline diagnostic attempt
+2026-10-31
+
+Original spec line334 names input to visible CAMERA or selection feedback. First EventLatency compositor presentation alone is insufficient to identify deferred camera result pixels. Existing A raw source contains real native flow/presentation tokens but no actual scene draw token bridge.
+
+New optional BIOLENS_INPUT_PRESENTATION_DRAW_TRACE=1 requires BIOLENS_INPUT_PRESENTATION_TRACE=1. Off by default. Page init enables one diagnostic boolean. src/navigation-frame-observer.js emits fixed biolens-navigation:scene-after-render ONLY after its ORIGINAL current guard and accepted critical-frame-end mark at actual same scene.onAfterRender. No additional authority callback, renderer call, invalidation, state/ref mutation, replay or scheduling. performance.mark failure is isolated. This marker is a JOIN, NEVER a presentation/latency endpoint.
+
+Adds exactly cc and graphics.pipeline category filters to original input/latencyInfo/blink.user_timing supplemental capture. Original20MiB stream/buffer and30s completion unchanged. Original twelve keys, random-locus selection, thresholds, EventTiming observer and assertions unchanged. No default observer behavior change apart from reading disabled diagnostic flag after original accepted mark.
+
+Proposed token join to VERIFY in actual raw trace, not assume:
+1. Actual scene marker structurally inside renderer ProxyMain::BeginMainFrame, carrying main_frame_pipeline.main_frame_id; retain exact before/after original key alignment.
+2. Same main frame through COMMIT/ACTIVATE/DRAW, exact native frame/surface identifiers.
+3. Graphics.Pipeline STEP_SUBMIT_COMPOSITOR_FRAME surface_frame_trace_id -> STEP_SURFACE_AGGREGATION aggregated_surface_frame_trace_ids -> display_trace_id.
+4. Exact presented PipelineReporter/native presentation feedback, excluding dropped/partial/unpaired/canceled frames.
+Missing actual draw-to-surface bridge leaves feedback latency UNKNOWN. Nearest laterframe, first EventLatency frame, private critical-frame-end or a UserTiming mark cannot stand in for presentation. WebGL canvas commit carve-outs mean source schema alone does not prove this linkage.
+
+Primary sources:
+https://raw.githubusercontent.com/chromium/chromium/main/cc/trees/proxy_main.cc
+https://raw.githubusercontent.com/chromium/chromium/main/base/tracing/protos/chrome_track_event.proto (MainFramePipeline, ChromeGraphicsPipeline)
+https://raw.githubusercontent.com/google/perfetto/main/src/trace_processor/perfetto_sql/stdlib/chrome/graphics_pipeline.sql
+
+Validation: actual navigation-frame observer + navigation-base readiness + supplemental analyzer + original timeline capture tests29PASS176.7226ms; spec node --check passes. Actual accepted/refused/off/throw test verifies no extra current calls and one join only. Browser UNRUN; no performance improvement or gate closure claimed.
