@@ -15,6 +15,7 @@ import {useThree,useFrame} from ${JSON.stringify(pathToFileURL(require.resolve('
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {normalizedSignal} from ${JSON.stringify(new URL('../src/track-projection.js',import.meta.url).href)};
 import {primerPresentationColor} from ${JSON.stringify(new URL('../shared/primer-pair-selection.js',import.meta.url).href)};
+import {automaticMotifPresentationColor} from ${JSON.stringify(new URL('../shared/automatic-motif-presentation.js',import.meta.url).href)};
 import {useCommittedEvent} from ${JSON.stringify(new URL('../src/use-committed-event.js',import.meta.url).href)};
 import {useAutomaticSceneGate} from ${JSON.stringify(new URL('../src/use-automatic-scene-gate.js',import.meta.url).href)};
 import {combinedPresentationGate} from ${JSON.stringify(new URL('../shared/combined-presentation-gate.js',import.meta.url).href)};
