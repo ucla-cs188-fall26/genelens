@@ -23,6 +23,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: current reference tr
   return {sceneFound:!!scene,boxes};
  });
  await expect.poll(async()=>{const s=await inspect();return s.boxes.filter(b=>b.visible&&['66dfb1','bdddd4'].includes(b.color)).reduce((n,b)=>n+b.count,0);}).toBe(4);
+ await expect(page.locator('[data-transcript-part-label="Exon"]').filter({hasText:'Exon 1'})).toBeVisible();
+ await expect(page.locator('[data-transcript-part-label="Exon"]').filter({hasText:'Exon 2'})).toBeVisible();
+ await expect(page.locator('[data-transcript-part-label="Intron"]')).toBeVisible();
  await page.screenshot({path:testInfo.outputPath('reference-exon-intron-ready.png')});
  await testInfo.attach('reference-exon-intron-rendering',{body:JSON.stringify({layout,delivered,mesh:await inspect(),errors:f.errors,nativeReads:f.nativeReads,scope:'Actual current reference track decoder and owned transcript rendering; four CDS/UTR boxes from two declared exons. Intron remains the connecting gene-span line; not a claim of live UCSC availability.'}),contentType:'application/json'});
  expect(f.errors).toEqual([]);expect(f.unintended).toEqual([]);expect(f.nativeReads.length).toBeGreaterThan(0);expect(f.nativeReads.every(Boolean)).toBe(true);

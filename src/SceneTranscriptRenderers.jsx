@@ -12,6 +12,12 @@ import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} 
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
+import {transcriptFloatingLabels} from '../shared/transcript-floating-labels.js';
+
+function TranscriptFloatingLabel({label,gate,center,span}){
+  const ref=useAutomaticDOMGate(gate);
+  return <Html position={[((label.start+label.end)/2-center)/span*22,label.kind==='Exon'?.5:-.38,.4]} center style={{pointerEvents:'none'}}><span ref={ref} className="transcript-floating-label" data-transcript-part-label={label.kind} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',borderRadius:3,padding:'2px 5px'}}>{label.text}</span></Html>;
+}
 
 export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate}){
   const mesh=useRef();
@@ -37,7 +43,8 @@ export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color
   const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
   const scientificGate=projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),overflowRef=useAutomaticDOMGate(gate),select=useMemo(()=>projectionGate?(...args)=>{if(automaticGateCurrent(gate))onSelect(...args);}:onSelect,[projectionGate,gate,onSelect]);
   const overflow=<OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={select}/>;
-  return <group>{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
+  const labels=useMemo(()=>transcriptFloatingLabels(parts,{min,max,span,mapped:Array.isArray(gene.mappedSegments)}),[parts,min,max,span,gene.mappedSegments]);
+  return <group>{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{labels.map((label,index)=><TranscriptFloatingLabel key={`${label.kind}:${label.start}:${label.end}:${index}`} label={label} gate={gate} center={center} span={span}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
 }
 export function GeneSpanMarker(props){
   const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
