@@ -1,0 +1,31 @@
+Verified checkpoint: 914de78b (immutable gene-info checkpoint worktree).
+This receipt does not certify subsequent signal-observation work in progress.
+
+Re-read original report.json statistics on 2026-11-01:
+- v5-mega-gene-info-native-20261101-a: 14 expected, 0 unexpected,
+  0 skipped/flaky, 50244.472 ms. Gene name-only labels and explicit View
+  information coordinates join the original source-arrival/zoom/wheel cases.
+- v5-mega-gene-info-http-budget-20261101-a: 2 expected, 0 unexpected,
+  0 skipped/flaky, 34803.452 ms. Original HTTP workload and thresholds.
+- v5-mega-gene-info-warm-timeline-20261101-a: 2 expected, 0 unexpected,
+  0 skipped/flaky, 38196.275 ms. Instrumented diagnostic, not an
+  uninstrumented input-feedback certification. See warm-native-event-timing
+  review for all twelve matched inputs per layout and its qualifications.
+- Original unfiltered node output v5-mega-gene-info-node-full-20261101-a.txt:
+  8773 pass, zero fail/cancel/skip/todo; 123005.3074 ms.
+
+Evidence root: D:/BioLens-Verification-Archive/audits.
+The two accompanying browser configurations name the immutable checkpoint;
+they do not silently test newer mutable source.
+
+Subsequent independent genuine aggregate-signal browser counterexample:
+v5-mega-signal-aggregate-baseline-20261101-a/report.json:
+0 expected / 2 unexpected, 24259.130 ms. Initial/final independently checked
+signed-extremum aggregates recover, but pending zoom unmounts bars for several
+frames in both layouts. This contradicts blanket scene-continuity completion.
+Current source integration addresses this separately; it is not proven by
+the green gene checkpoint, exact-row reuse, or a recovered final screenshot.
+
+Full v5 remains active. External platform/input/accessibility/human gates,
+complete uninstrumented input feedback, and remaining applicability review
+are not closed by the finite results above.
