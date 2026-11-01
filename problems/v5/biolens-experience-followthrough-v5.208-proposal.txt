@@ -1,0 +1,18 @@
+V5.208 - Continuous chromosome navigation and compact saved-read feedback
+
+User counterexamples: wheel navigation can stop after genome-to-chromosome transition, especially while loading; a Reading saved workspace / refresh unavailable box obstructs the view. Preserve original navigation, source/currentness, truthful unsaved/read state and explicit recovery requirements. No new acceptance budget.
+
+Confirmed source causes and bounded corrections:
+- Shared wheel session used a semantic source owner. Continuous events under160ms refreshed a retired owner's rejection indefinitely. Actual mounted source proof blocked40/40 events. A physical committed canvas session owner now survives same actor/workspace/auth/history semantic transitions; queued apply work still requires exact semantic view/projection owner. Native panels and 2D retain separate ownership.
+- Busy/navigation-preview admission disabled camera navigation. Existing local preview view commands now remain available, bound to the exact displayed preview/workspace/generation; old timers are retired and no VIEW is posted against the old canonical source while target browse is held. Selection/edit busy guards remain separate. Hint and Reset availability reflect camera behavior.
+- Reading feedback previously reserved a full-width paragraph plus disabled retry row. It is now a compact live line. Unavailable feedback retains visible failure, explicit Retry and native details containing the complete retained-document/error explanation. Initial no-scene and stale retry ownership guards remain intact. No error is hidden as success.
+
+Matching production C: 6 PASS in32631.445ms, zero unexpected/skipped/flaky, both layouts for continuous wheel, held browse and genuine saved-read failure/retry. Independently parsed receipts and personally viewed all8 screenshots.
+
+Continuous wheel: each40-event journey showed39 distinct live zoom labels. The first transition gap was180.9ms Studio /175.6ms Immersive, so this is not an all-ticks-under160ms claim; every later gap was at most95.6/119.5ms. Held-browse journeys showed40 distinct labels, all gaps at most136.6/145.8ms. Canonical old chromosome and zero VIEW events stayed unchanged while held; original acceptance then reached rendered chr11, no owned-publication error, saved zoom progress, unchanged working DNA/reference/annotations, same Canvas and no jobs/errors. Controlled SIMULATED provider bodies use original counted native workspace/overview/typed ACK codecs; not live-provider or physical-trackpad proof.
+
+Saved-read journeys: reading box200.875x41.09375px in both layouts; actual Canvas1440x870 unchanged. Native details opened to full HTTP503 / Failed to fetch explanation, explicit Retry completed the original target/read-safety flow with no edit POST, canonical mutation or model job. Personally viewed reading and expanded-error screenshots: feedback stays at upper right, with complete explanation reachable. This is not a promise of no overlap with every possible overlay.
+
+Historical A/B failures remain: old authors observed debounced server pose rather than live camera and omitted counted browse-v1 ACK header. Corrected authors use original typed protocol and actual rendered chromosome/final bounded pose checks; no production reset or timeout waiver.
+
+The user's underlying intermittent20s full saved-read failure was not reproduced by standalone private probes and is NOT declared eliminated. Failure-reset/stale-owner behavior has scoped source tests, not universal browser coverage. Original performance, physical Mac/VoiceOver and moderated human validation remain separate. Original83 clauses/26 families/18 modes unchanged.
