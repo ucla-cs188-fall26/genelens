@@ -309,5 +309,9 @@ separate from jobs (some guide cases issue actual guides preparation).
 This verifies18family role/history/layout UI and raw result fidelity for declared
 recorded fixtures; it is NOT18genuine solver executions, scientific efficacy or
 actual server-role authentication certification. Real Run evidence stays separate.
-Witnessb8c4572e source frozen137PASS after composed handover/retirement review;
+Witnessb8c4572e source frozen137PASS in exactly TWO existing files:
+owned-workspace-canonical-catalogue.test.js and
+automatic-evidence-catalog-handover-mounted.test.js. Three additional filename
+patterns matchednone underNode22; do not label this a five-file cohort. Counts
+and passing log remain genuine. After composed handover/retirement review;
 matching native remains pending, and older full8752suite excludes this source.
