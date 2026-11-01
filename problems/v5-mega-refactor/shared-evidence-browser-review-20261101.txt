@@ -21,6 +21,17 @@ D:/BioLens-Verification-Archive/audits/v5-mega-guide-preservation-20261101-a/rep
 in both layouts. Actual original one-guide coverage model and target links;
 no replacement assertions or enlarged deadlines.
 
+Remaining original mode/public-classifier cohort, same immutable build:
+D:/BioLens-Verification-Archive/audits/v5-mega-remaining-mode-preservation-20261101-a/report.json
+18 passed: assembly, breeding, codon, haplotype, knockout and metabolic actual
+small supplied-model runs in both layouts; public all-sites ancestry sample,
+wrong-build/variant-only UNKNOWN refusal and manual-draft supersession in both
+layouts. The actual classifier receives all 23770 expected dosages and passes
+the original classification/confidence, excluded-record provenance, compact
+input, export, durable ledger, reload and historical playback assertions.
+This validates the declared reference classifier, not ancestry percentages,
+biological accuracy beyond the supplied oracle, or all possible inputs.
+
 Unfiltered Node verification of this immutable checkpoint finished with
 8842 passed and 2 failed, zero skipped/cancelled, in 127102.6627ms:
 D:/BioLens-Verification-Archive/audits/v5-mega-shared-evidence-node-full-20261101-a.txt
