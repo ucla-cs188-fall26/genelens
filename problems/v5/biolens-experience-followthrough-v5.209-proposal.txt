@@ -1,0 +1,15 @@
+V5.209 - Explicit tool entry and source-backed transcript labels
+
+Actual user feedback identified tool panels reopening during browsing and missing exon/intron text labels. Preserve classic layout, selected scientific family/private draft and exact source-derived transcript geometry.
+
+Dismissal counterexample: real Design entry, explicit Close, Genome preset then native chr11 wheel caused the drawer to reopen. AN Closed-panel A failed both layouts in59675.239ms at the final visible-drawer predicate. Source cause: explicit dismissal memory was keyed to generation-scoped scientific owner; browse replaced the owner and forgot Close.
+
+Correction ad50d7e0 retains only closed-surface IDs under actor/workspace/auth-session/history plus layout. Command/focus/source ownership remains generation-scoped. No selected-family rewrite or input clearing. Explicit entry clears suppression. Matching AO B:4 PASS in26693.496ms, zero unexpected/skipped/flaky, including the same two negative cases now passing plus original saved-panel initial-hidden/explicit Design entry cases. Personally viewed both post-browse screenshots: drawer absent. Immersive image still contains Reading saved workspace/Syncing, so it is not a settled-read certificate.
+
+Transcript clarification: actual provider-decoded two-exon source already produced CDS/UTR meshes; missing text was a separate presentation issue. Source aeda71c4 adds labels from actual prepared exonOrdinal, merges contiguous CDS/UTR parts, clips to displayed intervals and requires enough space. Consecutive source ordinals may label introns; mapped edit gaps, missing ordinals, capped or narrow intervals do not invent labels. Existing scientific/projection gates remain. AN combined native batch:6 PASS in17539.177ms (labels2, initial tool-entry2, tiny-zoom2), zero unexpected/skipped/flaky.
+
+Visual qualification: personally viewed AN Immersive label screenshot. Exon2 and Intron are legible; Exon1 is partly beneath the Precision toolbar at its lower edge. Geometry is present, but this capture does not establish unobscured readability for every label. Any placement correction needs the concrete header/glyph counterexample rather than a broad redesign.
+
+Current working-DNA drag separately passed2cases in26883.903ms with actual held Region191-196 preview and exact release selection, then original2D/Advanced/source guards. Streamed-reference selection baseline also passed; its separate oblique working case still failed an old automatic-lens expectation, not yet requalified by canonical predicates.
+
+This revision closes only demonstrated unwanted drawer reopening at matching fixtures and records bounded transcript label behavior. Blink continuity, complete performance, intermittent full-read cause and original physical/human gates remain separate. Original83 clauses/26 families/18 modes unchanged.
