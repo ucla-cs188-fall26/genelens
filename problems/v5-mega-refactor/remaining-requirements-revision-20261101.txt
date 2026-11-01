@@ -121,3 +121,15 @@ change. Null/retired source capsule gives[] rather than stale fallback.
 OPEN: matching rebuilt native90-RAF continuity, actual current Inspector after
 preparation, and source/account retirement must verify this consumer change.
 No native GREEN or complete user flicker cure is asserted by source review.
+
+Native g: source-path switch supersedes consumer-only causal hypothesis
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-mega-transcript-native-20261101-g/report.json. First bad sampled frame
+reports source=legacy, preparation=legacy, boxes=0 and allBoxes=0: meshes were
+absent, not merely source-gate hidden. Good frames report owned/ready and
+boxes=4/allBoxes=4. Therefore consumer-only source-capsule correction has not
+closed the defect: App eligibility abandons owned preparation during zoom.
+Source peer owns the composed App-to-preparation RED and correction. Preserve
+this actual failed native receipt; do not describe pending legacy fallback as
+retained current geometry. Requirement A remains OPEN until matching native
+source continuity and post-ready Inspector prove the composed path.
