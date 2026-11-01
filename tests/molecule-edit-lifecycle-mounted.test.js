@@ -52,7 +52,9 @@ const pins={
  // transcript inspection forwarding; base effects unchanged, pairing prose repaired.
  // Reviewed per-model paid visual gates for ordinary markers and GeneStructure
  // rows/labels only. BasePairs, edit effects and all lifecycle oracles unchanged.
- '../src/SceneMolecularRenderers.jsx':'7d5213de582d6e5e76e4564599d15ee4fb257a92',
+ // Reviewed only source-gated GeneStructure span prose relocation into View
+ // information; BasePairs, geometry/edit effects and lifecycle assertions unchanged.
+ '../src/SceneMolecularRenderers.jsx':'9a8e65c4f97c38340486569600c91d43d4ae8225',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.

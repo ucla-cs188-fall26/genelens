@@ -1,0 +1,29 @@
+Current loading freshness and Gene label review ? 2026-11-01
+
+Original v5-owned-reference-loading-loci.spec.js two layouts on frozen5f20cad8:
+2PASS21272.261ms,0fail/skip/flaky. Each covers initial100kb+TENuncachedsuccessors,
+visible requests1?11 and containedtarget0extraGET; actualchr2visible-sequence
+tracksfalse reads, originalsameCanvas/workingDNA/Dock/Worker assertions reached.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-mega-loading-loci-20261101-a/report.json. Original literal ten-locus surviving
+secondsubscriber test remains separately included in8773PASS fullsuite; no new
+combined universalbrowserfixture or original requirement substitution.
+
+Gene preset actual5f20screenshots BOTH show transcriptname plus redundant
+world 'Gene span1,021?1,100bp' prose. User requested name-only, detailed coordinate
+and preparation/cap status can remain in existingViewinformation.
+Exactname-only baselineRED2FAIL at intendedworldProse1vs0, source5f20 unchanged:
+v5-mega-gene-preset-name-only-red-20261101-b/report.json. Earlier'a' run was ONLY
+port3111startupcollision0cases, not a productRED; preserve this distinction.
+
+UI f000df5a changes ONLY source-gated GeneStructure prose wrapper/callsite to
+SceneViewInformation, same numeric/preparing/capped content, same permodelgate.
+Root+parallelreviewer independentlyrevieweddiff and entireBasePairsbyteidentity.
+Selective reviewed rendererpin7d521?9a8e65c4f97c38340486569600c91d43d4ae8225,
+no lifecycleassertion changes; originalmolecule lifecycle1PASS1278.0279ms.
+MatchingnewGene presetnative/canonical geometry/name/detailoracles stillpending.
+
+No newminimalchrome5percent gate: user's acceptedclassicStudio/Immersive direction
+supersedes originalminimalrestingchromeonly, as originalexplicit-clause audit
+alreadyrecords. Parity/focus/scientific/loading and remaining83scope persist.
+No fullv5/allinput50/externalplatform/participant completion claim.
