@@ -284,7 +284,11 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    try{await awaitEvidenceOwnership(ticket.ready,signal);if(!current(id))throw abort();setResource(id,{...ticket.snapshot(),kind:'projection'});return ticket;}catch(error){finish(ticket);throw error;}
   }
   function putRaw(name,data,ownership,sourceName){const next={data,ownership:ownership.retain()},old=session.raw.get(name),entry=session.sources?.get(sourceName);
-   if(entry&&(entry.inputs?.some(input=>input&&evidenceSourceVersionConflict(input.data,data))||entry.visualEpoch?.version===null&&!entry.inputs?.some(input=>input?.data===data))){session.sources.delete(sourceName);retireSourceEntry(entry);setSourceEpoch(value=>value+1);}
+   if(entry?.inputs?.some(input=>input&&evidenceSourceVersionConflict(input.data,data))){session.sources.delete(sourceName);retireSourceEntry(entry);setSourceEpoch(value=>value+1);}
+   // Transport intake is not visual publication. The ready original source
+   // retains its independently paid raw bodies until prepareSource commits an
+   // independently admitted successor. attachVisual refuses any different raw
+   // body, and successor commit revokes changed/unknown source authority.
    session.raw.set(name,next);old?.ownership.release();}
   async function project(intent,cacheEntry=null){
    const id=intent.id,signal=controllers.get(id).signal;let permit,projectionTicket,envelopeTicket,derived,envelope,published,trackOwner,featureOwner,preparationState;

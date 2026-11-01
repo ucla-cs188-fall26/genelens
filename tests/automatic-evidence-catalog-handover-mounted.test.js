@@ -1535,3 +1535,14 @@ test('actual remote overlay keeps original observation through unrelated DNA dis
  },{renderer:'SequenceEvidenceLayer'});
 },{coldSupport:true,completeEvidence:true,initialWireVersion:null}));
 
+test('new unversioned raw arrival keeps paid original visual until independently admitted successor commit',async()=>{
+ let hold=false;const gates=[];
+ const observeEvidenceRequest=(input,ledger)=>{const ticket=ledger.request(input),r=input.reservation,a=(r.rowSlots/2-16)/16,i=(r.keySlots-32*a-32)/4;const sourceControl=Number.isSafeInteger(a)&&a>=18&&Number.isSafeInteger(i)&&i>=0&&r.retainedBytes===2*i+1024*a+1024&&r.transientBytes===4*i+2048*a+1024;if(!hold||!sourceControl)return ticket;let release;const gate=new Promise(resolve=>release=resolve);gates.push(release);return Object.freeze({...ticket,ready:ticket.ready.then(()=>gate)});};
+ await fixture(async f=>{
+  const original=f.current.evidence.sourceTracks.find(t=>t.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(original.features,f.fundingScope),visual=await descriptor.acquireVisual({});hold=true;
+  try{await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();assert.ok(gates.length,'successor raw-source control is independently admitted and genuinely held');assert.equal(visual.isCurrent(),true,'new transport body alone cannot erase the paid original visual before a successor source commit');
+   const displayed=f.current.evidence.tracks.find(t=>t.id==='a'),candidate=ownedEvidence.readOwnedEvidencePreparationInput(displayed.features,f.fundingScope);assert.notEqual(candidate?.visualIdentity,descriptor.visualIdentity,'new unversioned body never borrows original authority by equal content');
+   hold=false;for(const release of gates.splice(0))release();await f.settleEvidence();assert.equal(visual.isCurrent(),false,'committed successor revokes original null-version source');const replacement=f.current.evidence.sourceTracks.find(t=>t.id==='a');assert.ok(ownedEvidence.readOwnedEvidencePreparationInput(replacement.features,f.fundingScope)?.visualIdentity,'replacement has its own actual admitted original body');
+  }finally{hold=false;for(const release of gates.splice(0))release();visual.release();}
+ },{coldSupport:true,completeEvidence:true,initialWireVersion:null,observeEvidenceRequest});
+});
