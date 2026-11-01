@@ -20,9 +20,11 @@ function visibleStructuralParts(parts,min,max){
  return visible;
 }
 
-function TranscriptNameLabel({gene,label,gate,center,span,onSelect}){
- const ref=useAutomaticDOMGate(gate);
- return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;event.stopPropagation();onSelect({...gene,kind:'genes'},{zoom:framingActivation(event)});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
+function TranscriptNameLabel({gene,label,gate,visualGate,center,span,onSelect}){
+ const node=useRef(null),bind=useAutomaticDOMGate(visualGate??gate);
+ const ref=useMemo(()=>element=>{node.current=element;bind(element);},[bind]);
+ useLayoutEffect(()=>{const apply=()=>{if(node.current){node.current.disabled=!automaticGateCurrent(gate);node.current.setAttribute('aria-disabled',String(node.current.disabled));}};apply();return gate?.subscribe(apply);},[gate]);
+ return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" disabled={!automaticGateCurrent(gate)} onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;event.stopPropagation();onSelect({...gene,kind:'genes'},{zoom:framingActivation(event)});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
 }
 
 export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate,visualGate}){
@@ -50,7 +52,7 @@ export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color
   const scientificGate=projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),overflowRef=useAutomaticDOMGate(gate),select=useMemo(()=>projectionGate?(...args)=>{if(automaticGateCurrent(gate))onSelect(...args);}:onSelect,[projectionGate,gate,onSelect]);
   const labels=transcriptFloatingLabels(gene,{min,max});
   const overflow=<OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={select}/>;
-  return <group>{!showControls&&labels.map(label=><TranscriptNameLabel key={label.text} gene={gene} label={label} gate={gate} center={center} span={span} onSelect={onSelect}/>)}{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} visualGate={visualGate} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
+  return <group>{!showControls&&labels.map(label=><TranscriptNameLabel key={label.text} gene={gene} label={label} gate={gate} visualGate={visualGate} center={center} span={span} onSelect={onSelect}/>)}{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} visualGate={visualGate} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
 }
 export function GeneSpanMarker(props){
   const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
