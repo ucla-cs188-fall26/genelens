@@ -56,7 +56,7 @@ const pins={
  // information; BasePairs, geometry/edit effects and lifecycle assertions unchanged.
  // Reviewed signal-observation preparation, visual gate and physical child ACK
  // forwarding only; complete BasePairs body and original assertions unchanged.
- '../src/SceneMolecularRenderers.jsx':'b7a9be80d0c8e04efb3b49516bb532649fe0ab55',
+ '../src/SceneMolecularRenderers.jsx':'e78aedfb3d3c8634302b237bdc8bc449276fb5a5',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.

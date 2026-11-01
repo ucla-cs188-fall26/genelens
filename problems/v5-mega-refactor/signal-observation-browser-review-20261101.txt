@@ -1,0 +1,54 @@
+Immutable product checkpoint: 4d0d7868.
+Source peer 48d4cec7; actual consumer eeabd4af; Root adapter and lifecycle pin
+included in 4d0d7868. Later docs do not change this tested source.
+
+Production build: PASS 31.91 s, original vite build.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-mega-signal-observation-build-20261101-a.txt
+
+Real isolated native Chromium, combined original fourteen plus aggregate two:
+v5-mega-signal-observation-native-20261101-a/report.json
+16 expected, 0 unexpected/skipped/flaky, 66512.648 ms. No retries or threshold
+changes. Server port3111, fresh isolated data, immutable production bundle.
+
+Independently decoded actual true-aggregate-native-final report attachments:
+Studio: 90 RAF samples, minimum20 visible bins, zero blank frames.
+Immersive: 90 RAF samples, minimum20 visible bins, zero blank frames.
+Each initial/final20 bins, final span19.292805869662462 from20bp; errors/jobs[];
+two native counted workspace GETs. The unchanged author checks independent
+signed-absolute-extremum matrices at both ends, same connected Canvas and
+unchanged scientific document fields, with only view events added.
+The original baseline914 same author failed both layouts on blank frames;
+that RED report is retained separately. Current PASS is actual full App native
+archive/import/source/renderer behavior, not a scheduler-injected simulation.
+The scalar dataset itself remains explicitly SIMULATED, not a biological claim.
+
+Root personally viewed the final Studio true-aggregate screenshot: base letters,
+pair colors and signal bars remain visible with classic Studio; concise source
+caption and collapsed legend. Static final appearance alone cannot prove the
+90-frame continuity; the independent attachment summary above provides that.
+UI reviewer is separately checking both layouts' captures.
+
+Scope: original native immutable working tracks only. Remote reference signal
+origins, mapped/derived paths, actual external platform/human acceptance and
+complete uninstrumented input-feedback gates remain open. This finite pass
+does not certify universal all-track continuity or full v5 completion.
+The matching original unfiltered full Node suite terminated:
+v5-mega-signal-observation-node-full-20261101-a.txt
+8807 PASS / 7 FAIL, zero cancel/skip/todo, 125739.4541 ms. All seven failures
+are source-review preflights/shape expectations: Canvas App blob, three evidence
+placement full-source pins, JASPAR opening-attribute preservation hash, Molecule
+destructured parameter order and the evidence visual gate spelling assertion.
+They are not silently counted as passing or removed. Root and UI are reviewing
+the source deltas and preserving the actual behavioral assertions.
+
+Root first correction cohort (four original test files): 15 PASS, 3768.5639 ms.
+Canvas callbacks unchanged; updated reviewed App blob. JASPAR original historical
+attribute hash remains unchanged, with the new exact signal port independently
+validated and removed before hashing original attributes. Molecule original
+navigationMeasurement parameter remains first; only destructuring order changed.
+BasePairs body and original lifecycle assertions remain unchanged, and its
+reviewed full-source pin advances to e78aedfb3d3c8634302b237bdc8bc449276fb5a5.
+A fresh unfiltered run on the final corrected tree is required; this failed run
+is retained as evidence. Subsequent genuine manager lifecycle REDs are separate
+from these source-review failures and are being fixed with their own regressions.
