@@ -101,3 +101,8 @@ test('focused help avoids actual left toolrail above the reference Dock and rest
  const placed=f.node.getBoundingClientRect();assert.ok(placed.left>=64,'full guidance clears actual toolrail by12px');assert.ok(placed.bottom<=659.40625);assert.ok(placed.width>=240);
  f.setRail(null);await f.resize();assert.equal(f.style.getPropertyValue('left'),'');
 }));
+
+test('reference Dock plus information and rail permit a combined rightward and upward free slot',()=>fixture(async f=>{
+ f.setDrawer(rect(0,0,0,0));f.setCssBottom(255.594);f.setRail(rect(10,129,42,454));f.setDockPresent(true);f.setDock(rect(60,671.40625,1362,243.59375));f.setObstacles([rect(1140,430.40625,288,233),rect(64,613.40625,184.109375,46)]);f.sceneElement.current=f.scene;await f.render();
+ const placed=f.node.getBoundingClientRect();assert.ok(placed.left>=64);assert.ok(placed.bottom<=601.40625);assert.ok(placed.top>=94);assert.ok(placed.width>=240);
+}));

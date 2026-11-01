@@ -37,8 +37,10 @@ export function useViewerHintPlacement(sceneElement){
    restore();const baseBottom=parseFloat(globalThis.getComputedStyle?.(node).bottom);let best=null;
    // Finite left-side candidates preserve240px readability. Lift only as far
    // as actual intersecting chrome requires, with measured height/top bounds.
-   if(Number.isFinite(baseBottom))for(const width of new Set([right,...obstacles.map(r=>r.left-12)].map(edge=>Math.floor(edge-h.left)).filter(width=>width>=240&&width<=available))){
-    restore();node.style.setProperty('max-width',width+'px');let valid=false,offset=baseBottom;
+   const railRect=rail?.getClientRects().length?rail.getBoundingClientRect():null;
+   const leftSlots=new Set([h.left,...(railRect?.width&&railRect.height?[railRect.right+12]:[])].filter(left=>left>=h.left&&right-left>=240));
+   if(Number.isFinite(baseBottom))for(const left of leftSlots)for(const width of new Set([right,...obstacles.map(r=>r.left-12)].map(edge=>Math.floor(edge-left)).filter(width=>width>=240&&width<=right-left))){
+    restore();node.style.setProperty('left',(node.offsetLeft+left-h.left)+'px');node.style.setProperty('max-width',width+'px');let valid=false,offset=baseBottom;
     for(let attempt=0;attempt<=obstacles.length;attempt++){
      const measured=node.getBoundingClientRect(),blocked=colliding(measured);
      if(!blocked.length){valid=true;break;}
@@ -47,9 +49,9 @@ export function useViewerHintPlacement(sceneElement){
      offset=baseBottom+h.bottom-bottom;node.style.setProperty('bottom',offset+'px');
     }
     const measured=node.getBoundingClientRect();
-    if(valid&&measured.top>=a.top+12&&(!best||measured.bottom>best.bottom||measured.bottom===best.bottom&&width>best.width))best={width,offset,bottom:measured.bottom};
+    if(valid&&measured.top>=a.top+12&&(!best||measured.bottom>best.bottom||measured.bottom===best.bottom&&width>best.width))best={left,width,offset,bottom:measured.bottom};
    }
-   restore();if(best){node.style.setProperty('max-width',best.width+'px');node.style.setProperty('bottom',best.offset+'px');}
+   restore();if(best){if(best.left!==h.left)node.style.setProperty('left',(node.offsetLeft+best.left-h.left)+'px');node.style.setProperty('max-width',best.width+'px');node.style.setProperty('bottom',best.offset+'px');}
    else for(const entry of saved){if(entry.value)node.style.setProperty(entry.property,entry.value,entry.priority);else node.style.removeProperty(entry.property);}
   };
   const schedule=()=>{if(current()&&frame===null)frame=requestAnimationFrame(place);};
