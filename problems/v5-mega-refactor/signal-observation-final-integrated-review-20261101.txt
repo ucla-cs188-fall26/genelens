@@ -39,3 +39,22 @@ All83clauses/26surfaces/18modes remain scope. Remote/mapped/derived signal
 origins, complete input feedback, designated platform/hardware/accessibility and
 moderated human gates remain open. No universal blinking cure or full-v5
 completion claim follows from this finite native working-source checkpoint.
+
+Bounded source-only original control linker rerun inside immutable19229627:
+v5-mega-signal-observation-final-control-linkage-20261101-a.json
+19,190,010 bytes, SHA256
+6367096819d7887a7d70f936073975a1b71801ef4396dc8552e94482985d4a43.
+26families/206commands/1176controls, original App paths/bindings retained;
+21dedicated field groups/53fields,475literal-linked controls/3824references.
+Actual artifact flags sourceOnlytrue/acceptancefalse/completeRuntimeParityfalse.
+This is source/evidence navigation, not runtime proof of all1176controls.
+
+Original structure observation/archive browser preservation on immutable192:
+v5-mega-structure-archive-preservation-20261101-a/report.json:4PASS280825.186ms,
+zero unexpected/skip/flaky. Both original observation-cutoff cases and both
+full physical archive roundtrips run unchanged. Each large roundtrip preserves
+two3000-residue structure observations and all23770 public genotype calls,
+original byte/hash/dosage/source assertions, export/reload/reimport/reexport,
+greater-than5MB payload and original<=32MB cap. This is finite preservation
+of the original fixture; not biological truth of simulated structure artifacts
+or a universal archive size/latency guarantee. No unsolicited optimize jobs.
