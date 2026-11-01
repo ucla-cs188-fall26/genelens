@@ -41,7 +41,10 @@ export function createSignalObservationManager({prepare,changed,root}={}){
  const sameShape=(s,entry)=>fitsLimit(s,entry)&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&s.scaleTrack===s.track&&entry.scaleTrack===entry.track&&s.track.kind===entry.track.kind&&s.track.type===entry.track.type&&s.track.scaleLock===entry.track.scaleLock&&s.track.sharedScale===entry.track.sharedScale&&s.track.units===entry.track.units&&s.track.metadata?.units===entry.track.metadata?.units;
  const successor=(s,identity)=>identity!==null&&observedToken(s)&&sceneSignalObservationSuccessorIdentity(observedToken(s))===identity;
  const matches=(s,entry)=>s?.active&&fitsLimit(s,entry)&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&(s.track===entry.track&&s.scaleTrack===entry.scaleTrack||s.identity!==null&&(s.identity===sourceIdentity(entry.track)||successor(s,sourceIdentity(entry.track)))&&sameShape(s,entry));
- const find=entry=>{const identity=sourceIdentity(entry.track);if(identity===null)return null;for(const s of visibleScopes)if(s.active&&(s.identity===identity||successor(s,identity))&&sameShape(s,entry))return s;return null;};
+ // A committed candidate may hold the observed predecessor before the child
+ // moves its visible demand to that candidate. Another publication can arrive
+ // in between; it must find this same paid role rather than erase it.
+ const find=entry=>{const identity=sourceIdentity(entry.track);if(identity===null)return null;for(const s of scopes)if(s.active&&(s.visible||s.fallback)&&(s.identity===identity||successor(s,identity))&&sameShape(s,entry))return s;return null;};
  return {
   find,matches,
   sourceCurrent(s,track){return typeof prepare?.sourceIdentity!=='function'||!s||s.identity===null||s.identity===sourceIdentity(track);},
@@ -69,8 +72,10 @@ export function createSignalObservationManager({prepare,changed,root}={}){
    outputs.set(output,{token:s.token,gate:value.visualGate});return {output,token};
   },
   // The hook calls this after the actual scene commit. Stop retaining the old
-  // role only when that committed render no longer uses its numeric snapshot.
-  acknowledge(used=[]){const keep=new Set(used);for(const s of scopes)if(s.fallback&&!keep.has(s.fallback))releaseFallback(s);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes)prune(s);for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},
+  // role only after a genuine successor observation is accepted and that
+  // committed render no longer uses the old numeric snapshot. Ready viewport
+  // rows alone may still lack their independently admitted source descriptor.
+  acknowledge(used=[]){const keep=new Set(used);for(const s of scopes)if(s.fallback&&s.snapshot&&sceneSignalObservationCurrent(s.snapshot)&&!keep.has(s.fallback))releaseFallback(s);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes)prune(s);for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},
   dispose(){if(disposed)return;disposed=true;for(const s of scopes){retire(s);if(s.snapshot)releaseSceneSignalObservation(s.snapshot);}scopes.clear();visibleScopes.clear();/* Actual child ref detach acknowledges numeric aliases after parent cleanup. */}
  };
 }
