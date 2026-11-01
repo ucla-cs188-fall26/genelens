@@ -60,3 +60,15 @@ test('source-owned structural visuals reproject while pending actions stay denie
  await act(async()=>{current=false;for(const notify of listeners)notify();});assert.equal(mesh.visible,false);assert.deepEqual(calls,[]);
  }finally{await f.close();}
 });
+
+test('name label inspection keeps exact admitted model identity and denies retired action gate',async()=>{
+ const f=await fixture(),gene={id:'g',name:'HBB',start:0,end:100},calls=[];let tree,labelTree,current=true;
+ const projectionGate={isCurrent:()=>current,subscribe:()=>()=>{}};
+ function PartsCapture(){tree=transcript.TranscriptParts({gene,preparedParts:[],min:0,max:100,center:50,span:100,showControls:false,projectionGate,onSelect:(...args)=>calls.push(args),onHover(){}});return null;}
+ try{await f.render(PartsCapture,{});const label=nodes(tree).find(node=>node.props?.label?.kind==='Transcript');
+ function LabelCapture(){labelTree=label.type(label.props);return null;}
+ await f.render(LabelCapture,{});const button=nodes(labelTree).find(node=>node.type==='button');
+ button.props.onClick({stopPropagation(){}});assert.equal(calls.length,1);assert.equal(calls[0][0],gene);assert.deepEqual(calls[0][1],{zoom:false});
+ current=false;button.props.onClick({stopPropagation(){}});assert.equal(calls.length,1);
+ }finally{await f.close();}
+});

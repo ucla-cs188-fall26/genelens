@@ -24,7 +24,7 @@ function TranscriptNameLabel({gene,label,gate,visualGate,center,span,onSelect}){
  const node=useRef(null),bind=useAutomaticDOMGate(visualGate??gate);
  const ref=useMemo(()=>element=>{node.current=element;bind(element);},[bind]);
  useLayoutEffect(()=>{const apply=()=>{if(node.current){node.current.disabled=!automaticGateCurrent(gate);node.current.setAttribute('aria-disabled',String(node.current.disabled));}};apply();return gate?.subscribe(apply);},[gate]);
- return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" disabled={!automaticGateCurrent(gate)} onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;event.stopPropagation();onSelect({...gene,kind:'genes'},{zoom:framingActivation(event)});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
+ return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" disabled={!automaticGateCurrent(gate)} onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;event.stopPropagation();onSelect(gene,{zoom:framingActivation(event)});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
 }
 
 export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate,visualGate}){
@@ -66,7 +66,7 @@ function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,
   return <group ref={group}>
     {transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max).map((segment,i)=><Line key={i} points={[[((Math.max(min,segment.start)-center)/span)*22,y,0],[((Math.min(max,segment.end)-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>)}
     <group position={[0,y,0]}><TranscriptParts gene={gene} visualGate={visualGate} structuralParts={structuralParts} projectionGate={projectionGate} preparedParts={preparedParts} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} showControls={showControls}/></group>
-    {showControls&&caption&&<Html position={[x,y+.25,.4]} center><button ref={label} onClick={event=>{if(secondaryPointerActivation(event))return;if(!automaticGateCurrent(gate))return;event?.stopPropagation?.();onSelect({...gene,kind:"genes"},{zoom:framingActivation(event)});}} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
+    {showControls&&caption&&<Html position={[x,y+.25,.4]} center><button ref={label} onClick={event=>{if(secondaryPointerActivation(event))return;if(!automaticGateCurrent(gate))return;event?.stopPropagation?.();onSelect(gene,{zoom:framingActivation(event)});}} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
       {caption.text}
     </button></Html>}
   </group>;
