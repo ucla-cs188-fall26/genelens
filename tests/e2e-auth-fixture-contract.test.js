@@ -10,6 +10,8 @@ const flatUser=/\buser\s*=\s*(\{(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\
 // substitute is this 503 error; the successful branch reaches the real server.
 const verificationErrorOnlyRoute="await page.route('**/api/auth/me',async route=>{if(faultNextMe){faultNextMe=false;meFaults++;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'SIMULATED verification unavailable'})});}else await route.continue();});";
 export function checkAuthFixture(source,label){
+ // Checkout line endings do not change the reviewed route/publication contract.
+ source=source.replace(/\r\n/g,'\n');
  source=source.replace(verificationErrorOnlyRoute,'');
  let mocks=0,phasedGuest=false;
  const endpoints=[...source.matchAll(/(['"])\/api\/auth\/me\1/g)];
@@ -107,4 +109,14 @@ test('phase guest reconciliation guard admits only reviewed flat identities, exa
  assert.equal(checkAuthFixture(fixture,'reviewed phased guest'),1);
  for(const invalid of [fixture.replace('guest:true','guest:false'),fixture.replace('guest:true',"guest:'true'"),fixture.replace("id:'new-guest-'+layout","id:{value:'guest'}"),fixture.replace("name:'New guest '+layout","name:null"),fixture.replace("phase='signed-in'","phase='guest'"),fixture.replace("phase='signed-out';",''),fixture.replace('json:{user:guest}','json:{user}'),fixture.replace('json:{user:null}','json:{user:guest}'),fixture.replace('data={user:current}','data={user}'),fixture.replace('referencePipelinePostKind(path,body,{phase,workspaceId:work.id})','loosePostPolicy(path)'),fixture+"phase='signed-in';"])
   assert.throws(()=>checkAuthFixture(invalid,'unreviewed phase guest'));
+});
+
+
+test('reviewed first-visit guest handshake has identical LF and CRLF contract and still rejects altered publication',()=>{
+ const source="const user={id:'guest',name:'Guest',guest:true};let authenticated=false,overflow=false;"+
+  "if(path==='/api/auth/guest'&&request.method()==='POST'){\n   keep(guestPosts,{path,body:request.postDataJSON()});authenticated=true;return route.fulfill({json:{user}});\n  }"+
+  "if(path==='/api/auth/me')value={user:authenticated?user:null};";
+ assert.equal(checkAuthFixture(source,'LF guest handshake'),1);
+ assert.equal(checkAuthFixture(source.replace(/\n/g,'\r\n'),'CRLF guest handshake'),1);
+ for(const invalid of [source.replace('authenticated=true','authenticated=false'),source.replace('json:{user}','json:{user:null}'),source.replace('guest:true','guest:false')])assert.throws(()=>checkAuthFixture(invalid,'changed guest publication'));
 });
