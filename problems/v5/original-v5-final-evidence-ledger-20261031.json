@@ -26,6 +26,18 @@
       "inputRequirementVerified": false,
       "qualification": "Both layouts report only six of twelve trusted input durations; complete=false and p95=null. Observed subset p95=24ms is not full input p95. Missing/censored data remains unknown. Original50ms requirement OPEN."
     },
+    "automaticHumanMotifsC": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-human-default-motif-20261031-c",
+      "passed": 2,
+      "durationMs": 51737.576,
+      "qualification": "Unchanged original actual human default scan, both layouts, initial and returned painted caption and current predictions. Root personally viewed returned Immersive screenshot. Generic grey motif styling remains a discoverability improvement under review."
+    },
+    "nativeMessageChannelA": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-keyboard-message-channel-20261031-a",
+      "passed": 2,
+      "durationMs": 6046.631,
+      "qualification": "Only postTask unavailable before boot; native MessageChannel unchanged, five trusted held steps, expected36bp movement, real DNA picking, modal no-pan, same Canvas, unchanged canonical state. Source branch and capability proof, not individual port instrumentation, Safari or performance acceptance."
+    },
     "remaining": "Full original feature and requirement review, complete original input performance evidence, actual Mac/Safari/input/VoiceOver and moderated usability acceptance remain unproven."
   },
   "status": "CURRENT_DEV_RECOVERY_VERIFIED_REMAINING_FEATURE_REVIEW_AND_EXTERNAL_ACCEPTANCE_OPEN",
