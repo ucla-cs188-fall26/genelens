@@ -1,0 +1,29 @@
+Resident reference navigation observation ? 2026-11-01
+
+Source checkpoint 30a98212 on v5. Mounted actual hook + original navigation
+recorder reproduced missing warm observation (unavailable rather than warm).
+A later current measurement now performs actual store.coverage for the bounded
+visible interval against the same physically resident source. No acquire,
+publication replacement, timer, or HTTP request. Original acquisition generation
+is excluded so its cold observation cannot be rewritten by retained rerenders.
+Retired measurements remain unavailable. Renderer still owns exact/picking marks.
+Independent parallel reviewer found no blocker in scoped source review.
+
+Eight focused original files:86 PASS/0 FAIL/0 skipped,1078.2971ms.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-mega-resident-observation-node-20261101-a.txt
+
+Detached snapshot problems/v5-mega-observation-checkpoint-20261101 at30a98212.
+Production build PASS35.97s. Original unmodified actual HTTP navigation spec,
+both layouts, workers1, original120s/20s deadlines and latency budgets.
+No boundary override; diagnostic capture flags off. Review agents acknowledged
+host HOLD before quantitative execution and released immediately at terminal.
+Native result:2 PASS/0 FAIL/0 flaky/0 skipped,34789.303ms. Both original cold
+boundary crossings and12 warm navigations/layout reached unchanged assertions.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-mega-http-budget-20261101-c/report.json
+
+This is finite Windows native browser navigation evidence, not all-platform,
+all-feature, population latency, accessibility, or whole-v5 completion. Earlier
+failed quantitative runs remain preserved. Same-version annotation enrichment
+visual handover is still in progress and excluded from this frozen build.
