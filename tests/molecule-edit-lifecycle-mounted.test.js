@@ -57,7 +57,9 @@ const pins={
  // information; BasePairs, geometry/edit effects and lifecycle assertions unchanged.
  // Reviewed signal-observation preparation, visual gate and physical child ACK
  // forwarding only; complete BasePairs body and original assertions unchanged.
- '../src/SceneMolecularRenderers.jsx':'120269479df6b13a0301a04efe095f6364826770',
+ // Reviewed exactly two local overlay-owner splits; original transcript owner,
+ // complete BasePairs body and original lifecycle assertions unchanged.
+ '../src/SceneMolecularRenderers.jsx':'1fb3fcb241f5569f3fcb9152796b5ec905dae4e2',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
