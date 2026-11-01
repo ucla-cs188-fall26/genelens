@@ -40,7 +40,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript name alon
    if((object.isLine||object.isLine2||object.isLineSegments2)&&object.material?.color?.getHexString?.()==='66dfb1')lines++;
   });const captions=[...document.querySelectorAll('.transcript-name-label')].filter(node=>{const r=node.getBoundingClientRect();return node.textContent==='SIMULATED exon reference'&&r.width>0&&r.height>0&&getComputedStyle(node).display!=='none'&&getComputedStyle(node).visibility!=='hidden';});window.__transcriptFrames.push({time:performance.now(),sceneFound:!!scene,boxes,lines,captionCount:captions.length,captionDisabled:captions.map(node=>node.disabled)});if(window.__transcriptFrames.length<90)requestAnimationFrame(frame);else window.__transcriptFramesDone=true;};requestAnimationFrame(frame);
  });
- const bounds=await canvas.boundingBox();expect(bounds).toBeTruthy();await page.mouse.move(bounds.x+bounds.width*.8,bounds.y+bounds.height*.7);
+ const bounds=await canvas.boundingBox();expect(bounds).toBeTruthy();const wheelPoint={x:bounds.x+bounds.width*.8,y:bounds.y+bounds.height*.35};await page.mouse.move(wheelPoint.x,wheelPoint.y);
+ const wheelTarget=await canvas.evaluate((node,point)=>{const hit=document.elementFromPoint(point.x,point.y);return {canvasHit:hit===node,tag:hit?.tagName,className:hit?.className,point,canvasRect:node.getBoundingClientRect().toJSON()};},wheelPoint);
+ await testInfo.attach('native-wheel-target',{body:JSON.stringify(wheelTarget),contentType:'application/json'});expect(wheelTarget.canvasHit).toBe(true);
  for(let i=0;i<5;i++){await page.mouse.wheel(0,-12);await page.waitForTimeout(40);}
  await expect.poll(()=>page.evaluate(()=>window.__transcriptFramesDone)).toBe(true);
  await expect.poll(()=>page.locator('.zoom-level').first().textContent()).not.toBe(spanBefore);
