@@ -1,0 +1,41 @@
+Verified immutable working-source checkpoint: 19229627.
+Includes source lifecycle follow-up ad70c5e2 and original source-review repairs.
+Later remote-source work on the primary tree is not certified by these results.
+
+Production build PASS32.39s.
+Original unfiltered npm test: 8823 PASS, zero fail/cancel/skip/todo,
+127930.2251ms. Original prior 4d0d7868 run 8807PASS7FAIL is retained; it is
+not retroactively green. Original assertions remain; source pins and additive
+port proof were reviewed explicitly, with exact unchanged placement-body hashes.
+
+Combined native16: expected16/unexpected0/skipped0/flaky0, 61693.650ms.
+Original fourteen cases retained plus two native working-track aggregate cases.
+Both genuine4096-row SIMULATED datasets:90RAF with20visible bins throughout,
+initial/final20, fresh final signed-extremum matrix oracle, sameCanvas/scientific
+fields, no scientific jobs/errors and native counted GET2 each. The earlier
+baseline actually lost bins; controlled scheduler, grant or currentness fakes
+are not used in this browser author. Root/UI/reviewer separately inspected
+reports; Root viewed Studio and UI personally viewed both layout captures on
+the first matching product checkpoint. Final192 is separately runner-verified.
+
+Original unprofiled HTTP workload2: expected2/unexpected0/skipped0/flaky0,
+31665.470ms. No CPU/timeline/phase/presentation diagnostics or boundary override.
+Studio cold bytes-to-exact64.4ms; warm12 p95exact29.2/pick29.4/frame1.3ms.
+Immersive48.7/25.1/25.5/1.1ms. Errors/posts[] and overflowfalse.
+EventTiming only6of12 keys observed per layout: all-key p95null, not a pass.
+Full cold-navigation longtask overlaps61ms/63ms are real observations outside
+the original core gesture windows. Independent reviewer intersected every raw
+entry: Studio17longtasks/24LoAF globally, Imm13/24; zero intersections in all13
+core windows each; same performance.timeOrigin, incompletefalse/drop0. This is
+not zero global longtasks or causal app attribution, nor complete input50 proof.
+
+Evidence root D:/BioLens-Verification-Archive/audits:
+v5-mega-signal-observation-final-build-20261101-a.txt
+v5-mega-signal-observation-final-node-full-20261101-a.txt
+v5-mega-signal-observation-final-native-20261101-a/report.json
+v5-mega-signal-observation-final-http-budget-20261101-a/report.json
+
+All83clauses/26surfaces/18modes remain scope. Remote/mapped/derived signal
+origins, complete input feedback, designated platform/hardware/accessibility and
+moderated human gates remain open. No universal blinking cure or full-v5
+completion claim follows from this finite native working-source checkpoint.
