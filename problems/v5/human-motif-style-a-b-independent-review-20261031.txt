@@ -1,0 +1,58 @@
+Human generated-motif gold style: independent A/B review (2026-10-31)
+
+Scope: original bundled verified human HBB-region demonstration, actual core5
+local Worker scans, real Genome?chr11?DNA return, gold presentation only.
+Companion native author does not replace original human navigation test.
+No predictions/hits/provider responses or scientific settings were fabricated.
+
+A: audits/v5-production-human-default-motif-style-20261031-a/report.json
+SHA25696fa2bf073e79ffc4c89f11e97a0db9c97690c8f37cec8eb3b211c92d3af6995.
+0PASS2FAIL49691.762ms. Both failed zeroSVGrecords at immediate2D check while
+original staged viewport projection truthfully reported preparing. Later light
+and final canonical guards were unreached. Retained failures are not passes.
+
+B: audits/v5-production-human-default-motif-style-20261031-b/report.json
+SHA25648fda9d24e501bb2809013f9c34115a527404817872f1d6d698009126cf31cf4.
+1PASS1FAIL32652.589ms: Studio failed initialswatchnull after caption paint during
+publication handoff; subsequent Studio style/2D/light/final guards unreached.
+Immersive FULLPASS23297ms, final receipt present. Root author7eb9e8e9 subsequently
+adds bounded original20s swatch readiness polling; this review does NOT claim
+that later source was executed or Studio completed.
+
+Independent B Immersive JSON evidence:
+All3 actual Worker receipts use same current workspace, hg38/chr11/start5225367/
+length1800 and collectionjaspar-core-vertebrates-2026. Source domains project?
+reference?project reflect original navigation. Exact profilesMA0106.3,MA0139.2,
+MA1929.2,MA1930.2,MA0147.4. Each total/listed2;8900windows evaluated/0skipped.
+Prediction/ambiguity qualifications remain unchanged; scores/biology not altered.
+
+InitialDNA,returnedDNA,light3D snapshots each find actual CanvasRootState.scene
+and one visible generated motif mesh, count2, materialhexffd166/opacity0.88.
+Read-only actual source props match all4 exact identity fields:
+idautomatic-motifs,kindcustom,sourceLocal versioned motif scan,labelAutomatic
+motifs U+00B7 predictions. Native label U+00B7 independently verified; console
+encoding of that punctuation is not a product label mutation.
+
+Caption text remains neutralrgb(180,190,206) on originaldarkbackplatergb(32,38,46).
+Gold swatchrgb(255,209,102), border113,80,26; real connected7.1875px square.
+Both dark/light actualSVGrows contain2records, fill#ffd166/outline#71501a;
+computed colors match. Widths15.3267px/3.7156px, heights14px; no geometry edits.
+All original final canonical/sameCanvas/nojob/error/bounded-worker guards ran
+on the passing Immersive case; errors[] and jobs[]. No Studio blanket claim.
+
+Personally VIEWED B Immersive dark2D,light2D andlight3D success PNGs. Gold motif
+blocks/outlined2Dmarks and neutralpredictioncaption are visibly distinct from
+genericgray and neighboringgene/conservation colors. Original fullcaption text
+and explicit prediction meaning retained. Read-only material colors are source
+values, not a universal rendered-raster RGB/contrast certificate.
+
+Important separate visual limitation observed in BOTH light images: Automatic
+context drawer/transcript-context surfaces retain dark backgrounds with dark
+inherited body text, making that text hard to read. Root/UI reviewer notified;
+this is outside motifcolor's unchangedcaptionbackplate and not blanketlightUI
+acceptance. No source fix performed in this review; future UI result separate.
+
+Copies extracted only for independent viewing in Barchive:
+review-human-dark-2d-gold.png,review-human-light-2d-gold.png,
+review-human-light-3d-gold-lane-paint.png. Original artifacts preserved.
+No new browser/build/test job and no allplatform/latency/biological claim.
