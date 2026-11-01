@@ -45,7 +45,7 @@ async function fixture(run,options={}){
   globalThis.fetch=async(input,fetchOptions={})=>{const url=new URL(input,'http://fixture');if(url.pathname.endsWith('/chromosomes'))return new Response(JSON.stringify([{name:'chr1',size:1000000}]),{headers:{'content-type':'application/json'}});
    assert.equal(url.pathname,'/api/region');assert.ok(fetchOptions.method===undefined||fetchOptions.method==='GET');const request={url,signal:fetchOptions.signal,cancels:0};requests.push(request);
    if(options.failRegion?.())return new Response(JSON.stringify({error:'Reference temporarily unavailable'}),{status:503,headers:{'content-type':'application/json'}});
-   const value=()=>{const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return {genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:'N'.repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'};};
+   const value=()=>{const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return {genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:(options.base??'N').repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'};};
    if(!options.held)return new Response(JSON.stringify(value()),{headers:{'content-type':'application/json'}});
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});request.body=body;request.respond=()=>{request.controller.enqueue(new TextEncoder().encode(JSON.stringify(value())));request.controller.close();request.closed=true;};return new Response(body,{headers:{'content-type':'application/json'}});
   };
@@ -351,9 +351,9 @@ test('cached typed ready does not enqueue a separate loading clear ahead of its 
   function Child(){return current?.stream?React.createElement(Visible):null;}
   try{await fixture(async f=>{
    await f.fire();await f.flush();await f.render({view:{center:50000,span:32}});await f.flush();const before=f.publication.source,requests=f.requests().length;
-   const loan=await before.receiver.prepareFrame(before.cell,Symbol('independent retained verification'));independent=await prepareReferenceMolecularControl(loan,before.cell,{actorId:'actor-A'});assert.equal(independent.readBase(50000).base,'N');
+   const loan=await before.receiver.prepareFrame(before.cell,Symbol('independent retained verification'));independent=await prepareReferenceMolecularControl(loan,before.cell,{actorId:'actor-A'});assert.equal(independent.readBase(50000).base,'A');
    recording=true;visibleView={...visibleView,span:30};await f.render({view:{center:50000,span:30}});await f.flush();
    assert.equal(f.publication.source.cell,before.cell,'contained tiny zoom must retain the current genuine source receipt');assert.equal(f.requests().length,requests,'same verified resident source needs no new GET');assert.equal(independent.isCurrent(),true,'separately held original control remains scientifically current');
-   assert.ok(observations.length>0);assert.ok(observations.every(points=>points.every(point=>point.base==='N'&&point.current)),'no intermediate new-cell render may erase verified compatible base colors');assert.deepEqual(f.errors,[]);
-  },{mainPublication:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
+   assert.ok(observations.length>0);assert.ok(observations.every(points=>points.every(point=>point.base==='A'&&point.current)),'no intermediate new-cell render may erase verified compatible base colors');assert.deepEqual(f.errors,[]);
+  },{base:'A',mainPublication:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
  });

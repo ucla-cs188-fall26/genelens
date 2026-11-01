@@ -89,8 +89,11 @@ export function useReferenceViewport(options){
   },[scope,storeEpoch]);
   const tilePlan = useMemo(() => {
     if (!Number.isFinite(view.center)||!Number.isFinite(view.span)||view.span<=0||view.span>100000||sceneLevel!=="sequence")return null;
-    const chr = chromosomes.find(c => c.name === state.chrom);
-    const start=Math.max(0,Math.floor(view.center-view.span/2)),end=Math.min(chr?.size??5e9,Math.ceil(view.center+view.span/2));
+    // Preserve the original bounded spatial tile: tiny view changes inside a
+    // resident tile must not retire its genuine publication and Canvas control.
+    const size=Math.min(100000,2**Math.ceil(Math.log2(Math.max(512,view.span*2)))),step=view.span>size/2?1:size/2;
+    const chr=chromosomes.find(c=>c.name===state.chrom);
+    const start=Math.max(0,Math.floor((view.center-view.span/2)/step)*step),end=Math.min(chr?.size??5e9,start+size);
     if(end<=start)return null;
     return {start,end,key:`${state.genome}:${state.chrom}:${start}:${end}`};
   }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
@@ -103,7 +106,7 @@ export function useReferenceViewport(options){
   const accessOptions={scope,work,historyIndex,sourceKey,state,intent,publishedOwner,committedScope,storeOwner,isCurrent,actorId};
   const referenceAccess=useReferenceAccess({...accessOptions,scientificOwner:options.scientificOwner});
   const readAccess=useReferenceAccess({...accessOptions,scientificOwner:options.readOwner,enabled:options.accessMode==='paired'&&typeof options.readOwner?.isCurrent==='function'});
-  const viewportInsideLoaded = !state.browsingReference&&!!state.sequence&&!!tilePlan&&tilePlan.start>=state.start&&tilePlan.end<=state.start+state.sequence.length;
+  const viewportInsideLoaded = !state.browsingReference&&!!state.sequence&&!!tilePlan&&Math.max(0,Math.floor(view.center-view.span/2))>=state.start&&Math.ceil(view.center+view.span/2)<=state.start+state.sequence.length;
   const visibleReady=useReferencePrefetch({governed,resources,config:options.prefetch,scope,storeOwner,sourceKey,chrom:state.chrom,tilePlan,chromosomes,eligible:!!work&&historyIndex===null&&state.genome!=='custom'&&!viewportInsideLoaded,intent,isCurrent});
   useEffect(() => {
     const owner=storeOwner.current;
