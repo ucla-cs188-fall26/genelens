@@ -1,0 +1,33 @@
+MENU13 Sidebar field proof rebase after duplicate workspace labels
+2026-10-31. Metadata/proof maintenance only; no product source change.
+
+Failed inventory M emitted no accepted artifact. Dedicated group
+ dynamic-track-original-toggle-and-current-source
+bound old raw Sidebar source SHA256
+6ca74daae102b6d23690ffbbe3aa817bec31d902e7de385399ff993ecde1ef48,
+template#5504:6114,line90. The group source hash is the ENTIRE file hash,
+not a claim that each byte belongs to the tested button.
+
+Reviewed actual label source de61ae35/f47: helper import; useMemo import;
+memoized label array; option-map index; native option label expression only.
+Reversing EXACTLY these five label hunks restores the ENTIRE previous canonical
+Sidebar source (LF SHA256b70b1a10edb06e4dc77ae36370a7a09bf6ae04ddfc49951e9f46a01500316a16).
+Restoring its original CRLF gives EXACT old raw hash6ca74d above. Therefore all
+other source, including dynamic overlay key/current-value derivation and guards,
+is unchanged. Independently the COMPLETE raw native layer-toggle button subtree,
+all attributes/children and original onClick={()=>onToggleOverlay(key,enabled)},
+is byte-identical; subtree SHA256
+5fa189d00be916fe0effa20b408afc95f687513be4e5eab6f9bc736c681ab54e.
+
+Only this binding is rebased to current raw entire-file SHA256
+edc52be9afe8898f5fe666599d4e005f52425719670fa3db78752c00e3c4be34,
+template#5697:6307,line92. Actual raw current bytes independently match this
+hash and extracted bounds. Historical full209 audit entries remain unchanged;
+no source domain, assertions, availability guard or blanket-pass scope changes.
+
+Original focused source/control cohort:15passed760.3156ms, zero failed/skipped:
+workspace-choice-labels, workspace-choice-labels-mounted,
+overlay-settings-field-mounted, overlay-opaque-handles-mounted,
+evidence-scale-permissions. Actual native source toggle/callback/owner tests
+remain intact. This does not itself claim successful regenerated whole inventory;
+root must run the unchanged generator on the current source after this rebase.

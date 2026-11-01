@@ -1798,13 +1798,13 @@
       "level": "ASSERTED_CONTROL_MOUNTED",
       "sourceTemplateBindings": [
         {
-          "templateId": "src/WorkspaceCollectionSidebar.jsx#5504:6114",
+          "templateId": "src/WorkspaceCollectionSidebar.jsx#5697:6307",
           "source": {
             "file": "src/WorkspaceCollectionSidebar.jsx",
-            "line": 90,
-            "start": 5504,
-            "end": 6114,
-            "sha256": "6ca74daae102b6d23690ffbbe3aa817bec31d902e7de385399ff993ecde1ef48"
+            "line": 92,
+            "start": 5697,
+            "end": 6307,
+            "sha256": "edc52be9afe8898f5fe666599d4e005f52425719670fa3db78752c00e3c4be34"
           },
           "tag": "button",
           "label": null,
