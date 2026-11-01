@@ -18,7 +18,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual graphics loss
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json(),key=`biolens:draft:${work.id}:custom:graphics-recovery:0:+`;
   // This workload starts with only the editor open. Independent tracks must
   // not keep the physical dock visible after the editor is deliberately closed.
-  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true,tracksOpen:false},immersive:{dockOpen:true,tracksOpen:false}}}));},{user:user.id,id:work.id,layout});
+  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:v2:${encodeURIComponent(user)}:${encodeURIComponent(id)}`,JSON.stringify({schema:'biolens-workspace-layout/2',actorId:user,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:true,tracksOpen:false},immersive:{dockOpen:true,tracksOpen:false}}}));},{user:user.id,id:work.id,layout});
   const errors=[],scientific=[],attempts=[];page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{if(request.method()==='POST'&&/\/optimize\/|\/research\/(rare|tissue|nanopore)$|\/train$|\/generate$|\/alphafold\/(jobs|similarity)$/.test(new URL(request.url()).pathname))scientific.push(request.url());});
   let release;const held=new Promise(resolve=>release=resolve);
@@ -38,7 +38,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual graphics loss
     expect(decoded.status).toBe('ready');expect(decoded.draft.sequence).toBe(expected);expect(decoded.draft.journal.operations).toHaveLength(1);
     expect(decoded.draft.journal.operations[0].id).toBe(attempts[0].id);expect(attempts[0].payload).toMatchObject({start:0,end:1,sequence:'T'});
     mark('collapse dock');await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();await expect(dock).toBeHidden();
-    const preference=()=>page.evaluate(({user,layout})=>JSON.parse(localStorage.getItem(`biolens:layout:${user}`)).arrangements[layout].dockOpen,{user:user.id,layout});
+    const preference=()=>page.evaluate(({user,id,layout})=>JSON.parse(localStorage.getItem(`biolens:layout:v2:${encodeURIComponent(user)}:${encodeURIComponent(id)}`)).arrangements[layout].dockOpen,{user:user.id,id:work.id,layout});
     await expect.poll(preference).toBe(false);const oldCanvas=await canvas.elementHandle();
     mark('invoke actual context loss');const lost=await canvas.evaluate(node=>{const gl=node.getContext('webgl2')||node.getContext('webgl'),extension=gl?.getExtension('WEBGL_lose_context');if(!extension)return false;extension.loseContext();return true;});
     expect(lost,'WEBGL_lose_context must actually be available; no synthetic fallback').toBe(true);
