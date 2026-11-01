@@ -7,7 +7,7 @@ import OverflowChoice from './SceneOverflowChoice.jsx';
 import {useCommittedEvent} from './use-committed-event.js';
 import {transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import {transcriptDisplaySegments} from '../shared/transcript-display.js';
-import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast,bindAutomaticSceneGate} from '../shared/automatic-scene-gate.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
@@ -26,13 +26,29 @@ function observeTranscriptClick(node,detail){
  try{node?.dispatchEvent(new CustomEvent('biolens-transcript-click-observed',{bubbles:true,detail}));}catch{}
 }
 
-function TranscriptNameLabel({gene,label,gate,visualGate,center,span,onSelect}){
- const node=useRef(null),bind=useAutomaticDOMGate(visualGate??gate);
- const ref=useMemo(()=>element=>{node.current=element;bind(element);},[bind]);
+const unavailableTranscriptDOMGate=Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}});
+// Runs inside Html's independent ReactDOM root: action props, availability and
+// the paid visual borrow commit/retire with the actual native button.
+function TranscriptNameButton({gene,label,gate,visualGate,onSelect}){
+ const node=useRef(null);
+ const ref=useMemo(()=>{
+  let cleanup=null;
+  return element=>{
+   cleanup?.();cleanup=null;node.current=element;if(!element)return;
+   const borrow=visualGate?.captureDOM?.();
+   const domGate=typeof visualGate?.captureDOM==='function'?borrow??unavailableTranscriptDOMGate:visualGate??gate;
+   let unbind;try{unbind=bindAutomaticSceneGate(domGate,{elements:[element]});}catch(error){node.current=null;borrow?.release();throw error;}
+   let active=true;const release=()=>{if(!active)return;active=false;if(node.current===element)node.current=null;unbind();borrow?.release();if(cleanup===release)cleanup=null;};
+   cleanup=release;return release;
+  };
+ },[visualGate,gate]);
  // Committed DOM availability owns disabled; a precommit React disabled prop
  // would stay stale and suppress React delegated clicks after native enabling.
  useLayoutEffect(()=>{const apply=()=>{if(node.current){node.current.disabled=!automaticGateCurrent(gate);node.current.setAttribute('aria-disabled',String(node.current.disabled));}};apply();return gate?.subscribe(apply);},[gate]);
- return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" onClick={event=>{const secondary=secondaryPointerActivation(event);if(secondary){observeTranscriptClick(event.currentTarget,{stage:'secondary'});return;}const current=automaticGateCurrent(gate);observeTranscriptClick(event.currentTarget,{stage:'guard',current});if(!current)return;event.stopPropagation();onSelect(gene,{zoom:framingActivation(event)});observeTranscriptClick(event.currentTarget,{stage:'dispatched'});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
+ return <button ref={ref} type="button" className="transcript-name-label" onClick={event=>{const secondary=secondaryPointerActivation(event);if(secondary){observeTranscriptClick(event.currentTarget,{stage:'secondary'});return;}const current=automaticGateCurrent(gate);observeTranscriptClick(event.currentTarget,{stage:'guard',current});if(!current)return;event.stopPropagation();onSelect(gene,{zoom:framingActivation(event)});observeTranscriptClick(event.currentTarget,{stage:'dispatched'});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button>;
+}
+function TranscriptNameLabel({gene,label,gate,visualGate,center,span,onSelect}){
+ return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><TranscriptNameButton gene={gene} label={label} gate={gate} visualGate={visualGate} onSelect={onSelect}/></Html>;
 }
 
 export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate,visualGate}){

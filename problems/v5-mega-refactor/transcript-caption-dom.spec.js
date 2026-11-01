@@ -8,7 +8,7 @@ test('actual ReactDOM separate-root caption activates after committed gate enabl
  const entry=`import React,{useRef,useMemo,useLayoutEffect} from 'react';
  import {createRoot} from 'react-dom/client';
  import {useAutomaticDOMGate} from './src/use-automatic-dom-gate.js';
- import {automaticGateCurrent} from './shared/automatic-scene-gate.js';
+ import {automaticGateCurrent,bindAutomaticSceneGate} from './shared/automatic-scene-gate.js';
  import {secondaryPointerActivation,framingActivation} from './shared/platform-shortcuts.js';
  const Html=({children})=><div>{children}</div>;
  ${actual}
