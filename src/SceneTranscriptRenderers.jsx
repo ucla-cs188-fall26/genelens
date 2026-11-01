@@ -13,15 +13,22 @@ import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {transcriptFloatingLabels} from '../shared/transcript-floating-labels.js';
 
+// Bounded visual projection from a current source-owned lease, never action data.
+function visibleStructuralParts(parts,min,max){
+ const visible=[];
+ for(const part of parts){if(part.end>min&&part.start<max){visible.push(part);if(visible.length===128)break;}}
+ return visible;
+}
+
 function TranscriptNameLabel({gene,label,gate,center,span,onSelect}){
  const ref=useAutomaticDOMGate(gate);
  return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;event.stopPropagation();onSelect({...gene,kind:'genes'},{zoom:framingActivation(event)});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
 }
 
-export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate}){
+export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate,visualGate}){
   const mesh=useRef();
   const gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),raycast=useMemo(()=>projectionGate?guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast):THREE.InstancedMesh.prototype.raycast,[gate,projectionGate]);
-  useAutomaticSceneGate(gate,mesh);
+  useAutomaticSceneGate(visualGate??gate,mesh);
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D();
     for(const [index,part] of parts.entries()){
@@ -37,26 +44,26 @@ export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial color={appearance==='utr'?'#bdddd4':color} wireframe={appearance==='unknown'} roughness={.4}/>
   </instancedMesh>;
 }
-export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1",showControls=true,projectionGate,preparedParts}){
-  const parts=useMemo(()=>preparedParts===undefined?transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max):preparedParts||[],[gene,min,max,preparedParts]);
+export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1",showControls=true,projectionGate,preparedParts,visualGate,structuralParts}){
+  const parts=useMemo(()=>structuralParts?visibleStructuralParts(structuralParts,min,max):preparedParts===undefined?transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max):preparedParts||[],[gene,min,max,preparedParts,structuralParts]);
   const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
   const scientificGate=projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),overflowRef=useAutomaticDOMGate(gate),select=useMemo(()=>projectionGate?(...args)=>{if(automaticGateCurrent(gate))onSelect(...args);}:onSelect,[projectionGate,gate,onSelect]);
   const labels=transcriptFloatingLabels(gene,{min,max});
   const overflow=<OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={select}/>;
-  return <group>{!showControls&&labels.map(label=><TranscriptNameLabel key={label.text} gene={gene} label={label} gate={gate} center={center} span={span} onSelect={onSelect}/>)}{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
+  return <group>{!showControls&&labels.map(label=><TranscriptNameLabel key={label.text} gene={gene} label={label} gate={gate} center={center} span={span} onSelect={onSelect}/>)}{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} visualGate={visualGate} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
 }
 export function GeneSpanMarker(props){
   const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
   return <MemoGeneSpanMarker {...props} onSelect={onSelect} onHover={onHover}/>;
 }
 const MemoGeneSpanMarker=React.memo(GeneSpanMarkerContent);
-function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,strand="+",showControls=true,projectionGate,preparedParts}){
-  const group=useRef(),gate=useMemo(()=>combinedPresentationGate(projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,projectionGate),[gene[AUTOMATIC_PRESENTATION_GATE],projectionGate]),label=useAutomaticDOMGate(gate);useAutomaticSceneGate(gate,group);
+function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,strand="+",showControls=true,projectionGate,preparedParts,visualGate,structuralParts}){
+  const group=useRef(),gate=useMemo(()=>combinedPresentationGate(projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,projectionGate),[gene[AUTOMATIC_PRESENTATION_GATE],projectionGate]),label=useAutomaticDOMGate(gate);useAutomaticSceneGate(visualGate??gate,group);
   const caption=transcriptFloatingLabels(gene,{min,max})[0];
   const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
   return <group ref={group}>
     {transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max).map((segment,i)=><Line key={i} points={[[((Math.max(min,segment.start)-center)/span)*22,y,0],[((Math.min(max,segment.end)-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>)}
-    <group position={[0,y,0]}><TranscriptParts gene={gene} projectionGate={projectionGate} preparedParts={preparedParts} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} showControls={showControls}/></group>
+    <group position={[0,y,0]}><TranscriptParts gene={gene} visualGate={visualGate} structuralParts={structuralParts} projectionGate={projectionGate} preparedParts={preparedParts} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} showControls={showControls}/></group>
     {showControls&&caption&&<Html position={[x,y+.25,.4]} center><button ref={label} onClick={event=>{if(secondaryPointerActivation(event))return;if(!automaticGateCurrent(gate))return;event?.stopPropagation?.();onSelect({...gene,kind:"genes"},{zoom:framingActivation(event)});}} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
       {caption.text}
     </button></Html>}

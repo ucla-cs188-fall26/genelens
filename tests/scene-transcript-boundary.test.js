@@ -48,3 +48,15 @@ test('ordinary transcript parts still expose exactly one name label with control
  assert.equal(all.filter(node=>node.type==='test-overflow').length,0);
  }finally{await f.close();}
 });
+
+test('source-owned structural visuals reproject while pending actions stay denied and source retirement hides them',async()=>{
+ const f=await fixture(),calls=[],listeners=new Set();let current=true;
+ const visualGate={isCurrent:()=>current,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}},projectionGate={isCurrent:()=>false,subscribe:()=>()=>{}};
+ const gene={id:'g',name:'HBB',start:0,end:100},structuralParts=[{start:0,end:20,segmentType:'CDS'},{start:60,end:100,segmentType:'CDS'}];
+ const props={gene,structuralParts,visualGate,projectionGate,preparedParts:null,min:0,max:100,center:50,span:100,showControls:true,onSelect:()=>calls.push('select'),onHover:()=>calls.push('hover')};
+ try{await f.render(transcript.TranscriptParts,props);let mesh;f.scene.traverse(node=>{if(node.isInstancedMesh)mesh=node;});assert.equal(mesh.visible,true);assert.equal(mesh.count,2);
+ mesh.__r3f.handlers.onClick({instanceId:0,point:new THREE.Vector3(),stopPropagation(){}});mesh.__r3f.handlers.onPointerOver({instanceId:0,stopPropagation(){}});assert.deepEqual(calls,[]);
+ await f.render(transcript.TranscriptParts,{...props,min:10,max:90,center:50,span:80});const matrix=new THREE.Matrix4();mesh.getMatrixAt(0,matrix);assert.ok(Math.abs(matrix.elements[12]-(-9.625))<1e-6);
+ await act(async()=>{current=false;for(const notify of listeners)notify();});assert.equal(mesh.visible,false);assert.deepEqual(calls,[]);
+ }finally{await f.close();}
+});
