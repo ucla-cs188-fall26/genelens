@@ -35,6 +35,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript name alon
  expect((await inspect()).boxes.filter(b=>b.visible&&['66dfb1','bdddd4'].includes(b.color)).reduce((n,b)=>n+b.count,0)).toBe(4);
  // Read-only frame observation of actual Three objects during native cached zoom.
  // This does not claim a provider request is pending or measure GPU presentation.
+ const spanBefore=await page.locator('.zoom-level').first().textContent();
  await page.evaluate(()=>{window.__transcriptFrames=[];window.__transcriptFramesDone=false;
   const canvas=document.querySelector('.scene canvas'),own=(v,k)=>v&&typeof v==='object'?Object.getOwnPropertyDescriptor(v,k)?.value:undefined;
   let fiber=own(canvas,Object.getOwnPropertyNames(canvas).find(k=>k.startsWith('__reactFiber$'))),scene;
@@ -42,14 +43,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: transcript name alon
   const frame=()=>{let boxes=0,lines=0;scene?.traverse(object=>{let visible=true;for(let p=object;p;p=p.parent)if(!p.visible)visible=false;if(!visible)return;
    if(object.isInstancedMesh&&object.geometry?.type==='BoxGeometry'&&object.userData?.genomicTarget==='evidence'&&['66dfb1','bdddd4'].includes(object.material?.color?.getHexString?.()))boxes+=object.count;
    if((object.isLine||object.isLine2||object.isLineSegments2)&&object.material?.color?.getHexString?.()==='66dfb1')lines++;
-  });window.__transcriptFrames.push({time:performance.now(),sceneFound:!!scene,boxes,lines});if(window.__transcriptFrames.length<90)requestAnimationFrame(frame);else window.__transcriptFramesDone=true;};requestAnimationFrame(frame);
+  });const captions=[...document.querySelectorAll('.transcript-name-label')].filter(node=>{const r=node.getBoundingClientRect();return node.textContent==='SIMULATED exon reference'&&r.width>0&&r.height>0&&getComputedStyle(node).display!=='none'&&getComputedStyle(node).visibility!=='hidden';});window.__transcriptFrames.push({time:performance.now(),sceneFound:!!scene,boxes,lines,captionCount:captions.length,captionDisabled:captions.map(node=>node.disabled)});if(window.__transcriptFrames.length<90)requestAnimationFrame(frame);else window.__transcriptFramesDone=true;};requestAnimationFrame(frame);
  });
  const bounds=await canvas.boundingBox();expect(bounds).toBeTruthy();await page.mouse.move(bounds.x+bounds.width*.8,bounds.y+bounds.height*.7);
  for(let i=0;i<5;i++){await page.mouse.wheel(0,-12);await page.waitForTimeout(40);}
  await expect.poll(()=>page.evaluate(()=>window.__transcriptFramesDone)).toBe(true);
+ await expect.poll(()=>page.locator('.zoom-level').first().textContent()).not.toBe(spanBefore);
  const frames=await page.evaluate(()=>window.__transcriptFrames);
  await testInfo.attach('same-source-native-zoom-frames',{body:JSON.stringify({layout,frames,scope:'Actual CPU scene object visibility/count on 90 RAFs during native same-source zoom; no held-provider/GPU timing claim.'}),contentType:'application/json'});
- expect(frames.every(frame=>frame.sceneFound&&frame.boxes===4)).toBe(true);
+ expect(frames.every(frame=>frame.sceneFound&&frame.boxes===4&&frame.captionCount===1)).toBe(true);
  // Ordinary DNA mode may render span connectors as a mesh-backed line object.
  // Keep span availability separate from the exact four structural box oracle.
  expect(frames.every(frame=>frame.lines>0)).toBe(true);
