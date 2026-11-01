@@ -8,7 +8,7 @@ async function preferences(page,user,layout,workspaceId){
   await page.addInitScript(({id,layout,workspaceId})=>{
     localStorage.setItem('biolens:hints-dismissed','1');
     localStorage.setItem(`biolens:resume:${id}`,JSON.stringify({workspaceId}));
-    localStorage.setItem(`biolens:layout:${id}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));
+    localStorage.setItem(`biolens:layout:v2:${encodeURIComponent(id)}:${encodeURIComponent(workspaceId)}`,JSON.stringify({schema:'biolens-workspace-layout/2',actorId:id,workspaceId,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));
   },{id:user.id,layout,workspaceId});
 }
 async function open(page,layout){
