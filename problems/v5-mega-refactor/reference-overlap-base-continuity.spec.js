@@ -29,16 +29,19 @@ for(const layout of ['studio','immersive'])test(`${layout}: real reference exten
   await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas').first();await expect(canvas).toHaveAttribute('data-interaction-ready','true');const originalCanvas=await canvas.elementHandle();
   const search=page.getByRole('combobox',{name:'Search genome',exact:true});await search.fill('chr2:150001-150032');await search.press('Enter');const option=page.getByRole('listbox').getByRole('option');await expect(option).toHaveCount(1);await expect(option).toContainText('Local coordinate preview');await option.click();
   await expect.poll(async()=>(await f.read()).state.browseLocation?.chrom).toBe('chr2');await expect(page.locator('.scene')).toHaveAttribute('data-reference-source','owned');
-  // Genuine public VIEW acknowledgment establishes the precise32bp precondition.
-  await expectWorkspaceSaved(page,layout);
-  const current=await f.read(),ack=await page.request.post(`/api/workspaces/${f.work.id}/events`,{data:{id:crypto.randomUUID(),revision:current.revision,type:'view',payload:{...current.state.view,center:150000,span:32,sceneLevel:'sequence',geneView:false,camera:null,reducedMotion:true}}});expect(ack.ok(),await ack.text()).toBe(true);
-  await expect.poll(async()=>(await f.read()).state.view.span).toBe(32);await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);await expectWorkspaceSaved(page,layout);
-  const baseline=await f.read(),readyRows=providerRows.filter(row=>row.delivered&&row.chrom==='chr2'&&row.purpose==='visible-sequence');expect(readyRows.length).toBeGreaterThan(0);
-  readyBounds={start:Math.min(...readyRows.map(row=>row.start)),end:Math.max(...readyRows.map(row=>row.end))};const requests=providerRows.length,visible=readyRows.length;
+  // Establish displayed state through actual native controls, never a separate
+  // same-actor server VIEW that the retained local camera might not consume.
+  await page.getByRole('button',{name:'Bases',exact:true}).click();await expectWorkspaceSaved(page,layout);
+  await expect.poll(async()=>(await f.read()).state.view.span).toBe(72);await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);
+  const readyRows=providerRows.filter(row=>row.delivered&&row.chrom==='chr2');expect(readyRows.length).toBeGreaterThan(0);
+  readyBounds={start:Math.min(...readyRows.map(row=>row.start)),end:Math.max(...readyRows.map(row=>row.end))};
+  let displayed=await f.read(),pans=0;while(readyBounds.end-displayed.state.view.center>displayed.state.view.span*.8&&pans<64){const before=displayed.state.view.center;await page.getByRole('button',{name:'Pan right',exact:true}).click();await expect.poll(async()=>(await f.read()).state.view.center).toBeGreaterThan(before);await expectWorkspaceSaved(page,layout);displayed=await f.read();pans++;}
+  expect(pans).toBeLessThan(64);expect(displayed.state.view.center+displayed.state.view.span/2).toBeLessThanOrEqual(readyBounds.end);expect(displayed.state.view.center-displayed.state.view.span/2).toBeGreaterThanOrEqual(readyBounds.start);
+  await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);const baseline=await f.read(),requests=providerRows.length,visible=providerRows.filter(row=>row.purpose==='visible-sequence').length;
   const installed=await startColors(canvas,readyBounds);expect(installed.sceneFound).toBe(true);expect(installed.first.count).toBeGreaterThan(0);expect(installed.first.ready).toBe(installed.first.count);expect(installed.first.colorsCorrect).toBe(true);expect(installed.first.overlapCount).toBeGreaterThan(0);
   const box=await canvas.boundingBox();expect(box).toBeTruthy();const point={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(point.x,point.y);expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,point)).toBe(true);
-  holdOutside=true;await page.mouse.wheel(0,Math.log(64/32)/.0018);
-  await expect.poll(()=>held).toBeGreaterThan(0);await expect.poll(async()=>(await f.read()).state.view.span).toBeCloseTo(64,4);
+  holdOutside=true;await page.mouse.wheel(0,Math.log(2)/.0018);
+  await expect.poll(()=>held).toBeGreaterThan(0);await expect.poll(async()=>(await f.read()).state.view.span).toBeCloseTo(144,4);
   await page.waitForFunction(()=>globalThis.__tinyZoomColors!==null);await page.evaluate(()=>new Promise(resolve=>{let n=0;const tick=()=>++n>=90?resolve():requestAnimationFrame(tick);requestAnimationFrame(tick);}));
   observation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());await testInfo.attach('held-reference-overlap-observation',{body:JSON.stringify({layout,observation,readyBounds,providerRows,held}),contentType:'application/json'});
   expect(observation.rows.length).toBeGreaterThan(0);expect(observation.dropped).toBe(0);for(const row of observation.rows){expect(row.truncated).toBe(false);expect(row.meshes).toBe(1);expect(row.count).toBeGreaterThan(0);expect(row.overlapCount).toBeGreaterThan(0);expect(row.overlapColorsCorrect).toBe(true);}
