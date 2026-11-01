@@ -1,0 +1,50 @@
+V5.204 - Preserve owned keyboard publication while avoiding an extra demand frame
+2026-10-31. OPEN; matching original normal-browser performance proof pending.
+
+Original problem and requirement
+Original keyboard navigation responsiveness remains subject to the unchanged50ms
+input budget, actual current base readiness, complete trusted windows and original
+source/camera/Canvas/preservation checks. Studio AC inputp9556 and Immersive AF56
+remain failed observations, not near-enough passes. Diagnostic profiler results
+and pure parser memoization do not close those original requirements.
+
+Concrete installed-renderer source evidence
+Characterization6a991d2d uses the installed React Three Fiber reconciler/demand loop,
+original keyboard controller, ViewerProjection and existing synchronous scene/DOM
+committer. A controlled RAF queue models callbacks scheduled during one frame as
+eligible only for the next. Original keyboard RAF commits actual THREE geometry
+in delivered frame2; the stopped demand renderer's first gl.render of that geometry
+occurs in frame3. This is actual reconciler frame ordering, not synthetic elapsed
+milliseconds, hardware presentation, proof of AC's cause or a GPU performance claim.
+
+Bounded implementation correction under evaluation
+Use one cancellable outside-input-event user-blocking task (native postTask, or
+clearable browser MessageChannel) while preserving a strict one-publication-per-
+delivered-frame gate. The original synchronous committer is unchanged; no new
+synchronous leading publication runs inside keydown. The gate closes before
+callback/cleanup reentrancy and releases only after the commit has queued the
+original demand opportunity. Controlled installed-renderer tests show earlier
+eligible drawing without changing view math, current projection or resource gates.
+Original RAF fallback keeps its original scheduling and adds no second gate.
+
+Every consumption retains original committed owner/view/projection/focus/modal/
+composition/gesture checks. Repeats retain exact totals and one pending cell.
+Blur, keyup/cancel, owner replacement and disposal clear callbacks and private cell
+membership before abort/port cleanup; old token cancellation cannot cancel a new
+successor. Close-time reentrant replacement must keep the newest request, not revive
+or overwrite an earlier one. Callback exceptions remain visible via native reportError
+or original RAF throw fallback, exactly once without retry; scheduling failures may
+fall back before execution. No swallowed commit failures or duplicate publication.
+
+Evidence and qualification
+Coherent donors6a991d2d/b94259c5/dceef649/e7e25c2b are integrated separately after
+source review. Reported controlled cohort38passed377.7ms includes actual installed
+demand rendering, mounted keyboard ownership, repeats/cancel/currentness, task
+errors and cleanup reentrancy. This reviewer inspected the source/proof; those
+counts are the source author's receipt, not a second independent execution.
+Native latency and all original complete-window assertions still require a matching
+normal run without profiler/phase/boundary substitutions. If that candidate regresses,
+retain the failure and revert rather than change the50ms requirement or choose a
+faster locus. No new frame-time budget, global render scheduler, loading shortcut,
+source/readiness waiver or all-device certificate is introduced. Original83clauses,
+26families,18Designmodes and external human/device acceptance remain independent.
