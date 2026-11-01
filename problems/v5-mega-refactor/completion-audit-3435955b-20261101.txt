@@ -57,4 +57,6 @@ are recorded in blink-final-local-verification-20261101.txt: final unfiltered
 per-coordinate/strand color retention. These supersede the narrower local
 loading conclusion; they do not replace the original83/26/18 requirements.
 The requested matched incremental/activation/current browser comparison and
-UI revision08 remain in progress. External acceptance is still unexecuted.
+UI revision08 are now recorded, with detailed-only readiness qualification;
+native interval browser2PASS supplements held-reference2PASS. See final-local
+verification receipt for exact evidence. External acceptance is unexecuted.

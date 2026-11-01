@@ -29,7 +29,18 @@ Earlier overlap runs A/B/C failed setup/mixed author/crossing preconditions;
 none is silently converted into a product failure or a successful held-load run.
 Reviewed App actor hook source-pin change304ee2aa: all6 mounted Canvas testsPASS.
 
-Incremental branch comparison is still a separate requested task. Baseline
-lawful custom-working/reference-browse scenario E has342known scene samples;
-matching current-v5 comparison and UI revision08 remain in progress.
+Matched staged branch comparison completed with the same lawful provider
+fixture and visible base-detail warmup. Detailed samples <=180bp: incremental
+baseline167/167 expected C/G colors, activation checkpoint47/119, fixed current
+102/102. Activation's72 non-C/G detailed samples still have visible instances;
+coarse zero-instance samples leave Line rails and are not whole-scene blankness.
+This proves an affected tested checkpoint, not the first bad commit. See
+ui-intuition-spec-revision-08.txt and isolated comparison donor999a1b32.
+
+Final native interval browser69840 PASS2/2,13.4s:
+D:/BioLens-Verification-Archive/audits/v5-native-interval-geometry-20261101-a/report.json
+Genuine512 BED rows through archive/import/native body; independent20-bin
+initial/final geometry,90RAF nonblank each layout, sameCanvas/canonical/nojobs.
+Root personally viewed Studio's final 3D interval lane screenshot.
+All owned comparison/test servers and browser jobs have ended.
 Global v5 external Mac/assistive-tech/moderated acceptance remains unexecuted.
