@@ -1496,3 +1496,14 @@ test('unversioned source replacement with new raw objects revokes the old visual
  try{assert.equal(visual.isCurrent(),true);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();assert.equal(visual.isCurrent(),false,'new decoded unversioned bodies cannot inherit old authority by equal content or absent version');}
  finally{visual.release();}
 },{coldSupport:true,completeEvidence:true,initialWireVersion:null}));
+
+
+test('unversioned viewport subset borrows the still-current larger raw source while optional replacement waits',async()=>{
+ let hold=false;const gates=[];
+ const observeEvidenceRequest=(input,ledger)=>{const ticket=ledger.request(input),r=input.reservation,a=(r.rowSlots/2-16)/16,i=(r.keySlots-32*a-32)/4;const sourceControl=Number.isSafeInteger(a)&&a>=18&&Number.isSafeInteger(i)&&i>=0&&r.retainedBytes===2*i+1024*a+1024&&r.transientBytes===4*i+2048*a+1024;if(!hold||!sourceControl)return ticket;let release;const gate=new Promise(resolve=>release=resolve);gates.push(release);return Object.freeze({...ticket,ready:ticket.ready.then(()=>gate)});};
+ await fixture(async f=>{
+  await f.setView({center:1030,span:10});await f.settleEvidence();const larger=f.current.evidence.sourceTracks.find(track=>track.id==='a'),raw=ownedEvidence.readOwnedEvidencePreparationInput(larger.features,f.fundingScope),visual=await raw.acquireVisual({});hold=true;
+  try{await f.setView({center:30,span:10});await f.settleEvidence();assert.ok(gates.length,'actual independently admitted replacement control is held');assert.equal(visual.isCurrent(),true,'larger exact original source remains current');const viewport=f.current.evidence.tracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(viewport.features,f.fundingScope);assert.ok(descriptor);assert.equal(descriptor.visualIdentity,raw.visualIdentity,'proper subset of exact admitted raw bodies can use its live larger source');}
+  finally{hold=false;for(const release of gates.splice(0))release();visual.release();}
+ },{coldSupport:true,completeEvidence:true,initialWireVersion:null,observeEvidenceRequest});
+});

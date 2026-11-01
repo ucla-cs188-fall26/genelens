@@ -225,7 +225,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    const entry=session.projections.get(projectionKey(intent)),state=entry?.preparation;
    if(!preparationCurrent(state)||!preparationCurrent(source?.preparation)||!source.visualEpoch?.isCurrent())return;
    const version=observedSourceVersion(null,entry.inputs);
-   if(version===null?source.visualEpoch.version!==null||!sameRawBodies(entry.inputs,source.inputs):source.visualEpoch.version!==version)return;
+   if(version===null?source.visualEpoch.version!==null||!entry.inputs.some(input=>input):source.visualEpoch.version!==version)return;
    for(const input of entry.inputs)if(input&&!source.inputs.some(original=>original?.data===input.data))return;
    if(state.visualEpoch?.identity===source.visualEpoch.identity)return;
    state.visualEpochLoan?.release();state.visualEpochLoan=source.visualEpoch.retain();state.visualEpoch=state.visualEpochLoan;state.region=sourceRegion;
@@ -319,7 +319,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     const receipt=permit.publish({snapshot:value,ownership:published});published=null;finish(projectionTicket);projectionTicket=null;finish(envelopeTicket);envelopeTicket=null;
     await awaitEvidenceOwnership(receipt.committed,signal);if(current(id)){
      void prepareSource(intent).catch(error=>{if(current(id)&&error?.name!=='AbortError')update(id,{retrievalMessage:'Full source preparation is unavailable; viewport observations remain separate.'});});
-     if(entry.preparation&&session.projections.get(name)===entry&&entry.preparation.current()){entry.preparation.committed=true;preparationInputs.set(track.features,new WeakRef(entry.preparation));}
+     if(entry.preparation&&session.projections.get(name)===entry&&entry.preparation.current()){entry.preparation.committed=true;preparationInputs.set(track.features,new WeakRef(entry.preparation));attachVisual(intent,session.sources?.get(sourceKey(intent)));}
      update(id,{status:undefined,error:undefined,resourceState:undefined,retrievalMessage:undefined});
     }
    }finally{if(preparationState&&!preparationState.committed)retirePreparation(preparationState);published?.release();trackOwner?.release();featureOwner?.release();derived?.release();envelope?.release();finish(projectionTicket);finish(envelopeTicket);permit?.release();}
