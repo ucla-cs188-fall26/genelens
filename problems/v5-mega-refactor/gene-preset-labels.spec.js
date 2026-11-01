@@ -31,6 +31,10 @@ for(const layout of ['studio','immersive'])test(`${layout}: Gene preset captures
  await expect.poll(async()=>(await f.read()).state.view.geneView).toBe(true);
  await expect(main).toHaveAttribute('data-transcript-preparation','ready');
  const caption=page.locator('button.transcript-name-label').filter({hasText:'SIMULATED exon reference'});await expect(caption).toBeVisible();
+ const worldProse=()=>page.locator('.scene').evaluate(node=>[...node.querySelectorAll('span')].filter(span=>/^Gene span /.test(span.textContent||'')&&!span.closest('.scene-view-information')).length);
+ expect(await worldProse()).toBe(0);
+ const information=page.locator('.scene-view-information');await information.locator('summary').click();
+ await expect(information).toContainText('Gene span 1,021\u20131,100 bp');
  const prose=await page.locator('.scene').evaluate(node=>[...node.querySelectorAll('span')].filter(span=>/^Gene span /.test(span.textContent||'')).map(span=>({text:span.textContent,rect:span.getBoundingClientRect().toJSON(),display:getComputedStyle(span).display,visibility:getComputedStyle(span).visibility})));
  await testInfo.attach('gene-preset-label-review',{body:JSON.stringify({layout,prose,mesh:await inspect(),view:(await f.read()).state.view,errors:f.errors}),contentType:'application/json'});
  await page.screenshot({path:testInfo.outputPath(`gene-preset-${layout}.png`)});expect(f.errors).toEqual([]);expect(f.unintended).toEqual([]);

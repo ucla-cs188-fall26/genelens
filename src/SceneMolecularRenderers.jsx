@@ -48,9 +48,9 @@ function SourceSpanLine({segment,capsule,frame,color}){
  return <Line ref={line} points={segment.points} color={color} lineWidth={2}/>;
 }
 const SourceSpanLines=React.memo(function SourceSpanLines({entry,capsule,frame,color}){return entry.segments.map((segment,index)=><SourceSpanLine key={index} segment={segment} capsule={capsule} frame={frame} color={color}/>);});
-function SourceGeneSpanLabel({capsule,visualGate,children,...props}){
+function SourceGeneSpanInformation({capsule,visualGate,title,children}){
  const bind=useAutomaticDOMGate(visualGate??canonicalSpanGate(capsule));
- return <Html {...props}><span ref={bind}>{children}</span></Html>;
+ return <SceneViewInformation title={title}><span ref={bind}>{children}</span></SceneViewInformation>;
 }
 function SourceTranscriptVisualGroup({visualGate,children,...props}){
  const group=useRef();useAutomaticSceneGate(visualGate,group);
@@ -90,7 +90,7 @@ function GeneStructure({geneRegionStyles,navigationMeasurement,navigationLayerRe
       return <SourceTranscriptVisualGroup visualGate={entry?.visualGate??structural?.visualGate??spanGate} key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
         {entry?<SourceSpanLines entry={entry} capsule={spanCapsule} frame={spanFrame} color={color}/>:spans.map((segment,i)=><Line key={i} points={[[x(Math.max(min,segment.start)),0,0],[x(Math.min(max,segment.end)),0,0]]} color={color} lineWidth={2}/>)}
         <TranscriptParts gene={gene} visualGate={entry?.visualGate??structural?.visualGate} structuralParts={structural?.geometryParts} projectionGate={modelGateFor(gene)} preparedParts={prepared?.status==='ready'?prepared.geometryParts:null} min={min} max={max} center={view.center} span={view.span} color={color} onSelect={onSelect} onHover={onHover} showControls={false}/>
-        <SourceGeneSpanLabel capsule={spanCapsule} visualGate={entry?.visualGate??structural?.visualGate} position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visibleExons==null?' · exon detail preparing':visibleExons>=128?" · exon detail capped at 128":""}</SourceGeneSpanLabel>
+        <SourceGeneSpanInformation capsule={spanCapsule} visualGate={entry?.visualGate??structural?.visualGate} title={`${gene.name} transcript span`}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visibleExons==null?' · exon detail preparing':visibleExons>=128?" · exon detail capped at 128":""}</SourceGeneSpanInformation>
       </SourceTranscriptVisualGroup>;
     })}</group>
     {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Reference evidence"><div data-gene-evidence-status={stagedEvidence.status}>Reference evidence: {stagedEvidence.status}. Ready sources remain available; pending or unavailable sources do not establish absence.</div></SceneViewInformation>}
