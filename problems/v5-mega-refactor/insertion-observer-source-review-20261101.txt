@@ -1,0 +1,45 @@
+Read-only follow-up: direct insertion-effect observer notifications
+
+Reviewed current source after ef56fdb1, while Root verifies immutable3435955b.
+Parsed169 direct useInsertionEffect calls across104 src JS/JSX files using the
+installed Babel parser; reviewed setup calls separately from returned cleanup
+functions. This is a scoped source audit, not a universal scheduling proof.
+
+No additional concrete instance of the repaired earlier-producer/later-null-
+reader notification bug was identified. No product changes or hypothetical
+guard relaxations follow from this audit.
+
+Closest source chains inspected:
+- useOwnedTranscriptPresentation invokes setCanonicalSpanScope and
+  setCanonicalSpanVisualContext in insertion effects. These deliberately
+  retire changed scopes or disallowed exact model visual gates. Actual App
+  canonical source hook and reference intent/evidence source producers appear
+  earlier than this presentation consumer. canonicalSourceVisualContext reads
+  its original weak source recipe and exact model gate, not a later-installed
+  App observation-source reader. No analogous null-reader counterexample found.
+- useEvidencePublicationSnapshot connects a store in insertion. connect does
+  not notify subscribers; disposal here explicitly uses notifySubscribers:false.
+  Actual snapshot acknowledgement occurs in layout. No same-commit observer
+  notification of a later transient null reader is introduced by connect.
+- useDocumentOpenReadLifetime checks an existing disposable read in insertion.
+  Its actual workspace-navigation read predicate uses original auth/workspace/
+  generation and editor draft acceptance. The latter ref updates in layout,
+  with null cleanup only on unmount; neutral updates do not temporarily null it
+  in insertion. No additional false-cancellation reproduction was identified.
+- useSelectionEdgePan insertion updates its committed record and stops only a
+  real owner change. Cross-reader execution/settlement is in layout or RAF.
+- Owned numeric/preparation/focus fields publish committed/delegate refs in
+  insertion; guard registration, external focus and callbacks run in layout or
+  actual user events. Navigation timing constructs a session then installs it;
+  session construction does not invoke its currentness closure.
+- Remaining source-wide direct setup calls inspected were local metadata/ref
+  bookkeeping, modal-session capture, or timing geometry cache maintenance.
+
+The repaired useEvidenceTracks still revokes actual scope/unmount changes in
+insertion; ordinary notifications now run in layout after all insertion refs.
+That targeted distinction must not become a blanket move of all insertion
+cleanup, authority retirement or source gates.
+
+No tests, browser, production build or full suite were run for this read-only
+audit. The original wide browser bug is not declared closed by this review;
+matching native3435955b verification remains Root's acceptance evidence.
