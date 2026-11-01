@@ -573,7 +573,6 @@ export default function App() {
   const sceneLevel = resolveSceneLevel(shownView);
   const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
-  const prepareSignalObservation=useSceneSignalObservationSource({workspace:work,publicationOwner,state,historyIndex,draftPending,strand:activeStrand,generation:loadGeneration.current});
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis:recordedAppAnalysis??activeAnalysis,workspaceId:work?.id,actorId:referenceAuthority.actorId,actorSession:authIdentity.current,draftPending,historyIndex})};
   },[state,activeAnalysis,recordedAppAnalysis,work?.id,referenceAuthority.actorId,authIdentity.current,draftPending,historyIndex]);
@@ -615,6 +614,7 @@ export default function App() {
   const evidence = useEvidenceTracks(work?.state||state,evidenceLocation,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,intent:referenceIntent,catalog:referenceCatalog.catalog,resources:runtimeResources.evidence,dependencyScope:dependencyReadScope,dependencySourceOwner,selectedDependency:selectedEvidenceDependency});
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   const overviewPublicationScope=useMemo(()=>runtimeResources.evidence?{ledger:runtimeResources.evidence.ledger,actorId:referenceAuthority.actorId,sessionToken:referenceAuthority.sessionToken}:null,[runtimeResources.evidence,referenceAuthority.actorId,referenceAuthority.sessionToken]);
+  const prepareSignalObservation=useSceneSignalObservationSource({workspace:work,publicationOwner,evidenceScope:overviewPublicationScope,state,historyIndex,draftPending,strand:activeStrand,generation:loadGeneration.current});
   const atlasGenePublication=useMemo(()=>({publicationScope:historyIndex===null?overviewPublicationScope:null,ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),isCurrent:()=>referenceAuthority.isCurrent()&&committedDraftAcceptance.current?.historyIndex===historyIndex}),[overviewPublicationScope,historyIndex,user?.id,work?.id,referenceAuthority]);
   const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api,publicationScope:overviewPublicationScope});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;

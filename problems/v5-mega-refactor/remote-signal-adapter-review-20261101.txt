@@ -1,0 +1,34 @@
+Remote signal adapter integration (primary-tree work, not final192 proof)
+
+Root passes the actual overviewPublicationScope built from runtime evidence
+ledger and reference actor/session. It is distinct from native workspace scope.
+The unconditional hook moves below that existing scope declaration; no Canvas
+registration, callback, canonical mutation or saved-state behavior changes.
+
+Working DNA keeps full native sequence/start/reference/revision/load mapping.
+Explicit reference browsing keeps actual workspace/assembly/chromosome/strand,
+history/draft and actor/session/ledger identity, but ignores streamed window
+start/end, reference bases/revision and neutral load generation. Those windows
+are already in absolute provider coordinates. Stream arrivals cannot retire a
+valid biological source solely by replacing display DNA. Real private provider
+preparation, region/extent, incarnation and version epoch remain constructor
+requirements; this adapter cannot manufacture any of them.
+
+Root mounted original20 plus5 reference adapter cases:25PASS210.688ms,
+zero fail/cancel/skip/todo. Actual React hook effects, argument-capture prepare
+port only; no scientific-source grant claimed. Tests include a different native
+construct versus displayed hg38 chromosome, new streamed window/native VIEW
+wrapper, evidence actor/session/ledger replacement and absent native support.
+
+Root reviewed the actual App delta (hook relocation +exact evidenceScope arg),
+advanced Canvas source-review App blob to225351cacd2cd89cadaddc9a8c0e9460f45d2c04,
+and retained original JASPAR opening attribute hash and all behavior assertions.
+Original five-file Canvas/JASPAR/App-boundary cohort20PASS3788.8034ms, zero
+fail/cancel/skip/todo. Constructor/decoder scientific source tests are peer-owned.
+
+Initial real remote-browser author did NOT establish a blinking counterexample:
+baseline frozen914 report v5-mega-remote-signal-aggregate-baseline-20261101-a
+0PASS2FAIL43867.058ms; both fail initial visibleCount>0 before wheel/matrix
+oracle/90RAF. Preserve this as an initial-data/setup failure. UI reviewer owns
+investigation and must establish genuine initial bins before continuity proof.
+No source/timeout/oracle relaxation follows from that failed precondition.

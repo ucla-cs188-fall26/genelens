@@ -26,6 +26,27 @@ async function fixture(run){
 }
 const invoke=prepare=>prepare({id:'SIMULATED-track'},{features:[]},{limit:160});
 
+test('reference browse forwards the actual evidence scope and keeps absolute mapping across streamed windows',()=>fixture(async f=>{
+ const evidenceScope={ledger:{},actorId:'actor-A',sessionToken:{}},state={...f.props.state,genome:'hg38',chrom:'chr11',start:100,sequence:'ACGT',browsingReference:true};
+ await f.render({state,evidenceScope});const prepare=f.prepare,a=await invoke(prepare),mapping=a.options.readMapping();
+ assert.equal(a.options.evidenceScope,evidenceScope);assert.equal(mapping.genome,'hg38');assert.equal(mapping.chrom,'chr11');assert.equal(a.options.workspace.state.genome,'custom','display mapping is distinct from the native construct');
+ assert.equal(mapping.start,null);assert.equal(mapping.sequence,null);assert.equal(mapping.reference,null);
+ const workspace={...f.props.workspace,revision:2};await f.render({workspace,state:{...state,start:200,end:240,sequence:'TTTT',reference:{changed:true},sequenceRevision:{id:'stream-B'}},generation:9});
+ assert.equal(f.prepare,prepare);assert.equal(a.options.readMapping(),mapping);assert.equal(a.options.readWorkspace(),workspace);assert.equal(a.options.sourceSignal.aborted,false);assert.equal(a.options.isCurrent(),true);
+}));
+
+for(const field of ['ledger','actorId','sessionToken'])test(`reference evidence ${field} replacement retires the old source port`,()=>fixture(async f=>{
+ const evidenceScope={ledger:{},actorId:'actor-A',sessionToken:{}};await f.render({evidenceScope,state:{...f.props.state,browsingReference:true}});
+ const prepare=f.prepare,a=await invoke(prepare);await f.render({evidenceScope:{...evidenceScope,[field]:field==='actorId'?'actor-B':{}}});
+ assert.equal(a.options.sourceSignal.aborted,true);assert.equal(await invoke(prepare),null);
+}));
+
+test('reference browse can forward evidence without native support but loses that port when evidence retires',()=>fixture(async f=>{
+ const evidenceScope={ledger:{},actorId:'actor-A',sessionToken:{}};await f.render({publicationOwner:{readSupport:()=>null},evidenceScope,state:{...f.props.state,browsingReference:true}});
+ const prepare=f.prepare,a=await invoke(prepare);assert.equal(a.options.scope,undefined);assert.equal(a.options.evidenceScope,evidenceScope);
+ await f.render({evidenceScope:null});assert.equal(a.options.sourceSignal.aborted,true);assert.equal(await invoke(prepare),null);assert.equal(await invoke(f.prepare),null);
+}));
+
 test('neutral VIEW wrapper and numeric bounds keep source function/mapping/signal while committed workspace reader advances',()=>fixture(async f=>{
  const first=f.prepare,a=await invoke(first),mapping=a.options.readMapping(),signal=a.options.sourceSignal;
  const nextState={...f.props.state,view:{center:21,span:19}},next={...f.props.workspace,revision:2,state:nextState};
