@@ -38,11 +38,16 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,navigationPreferences,atlasGenePublication }) {
+export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,canWheelOpenChromosome,navigationPreferences,atlasGenePublication }) {
   const wheelHint=navigationWheelHint(navigationPreferences);
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
     if(native.biolensChromosomeZoom)return;const intent=wheelNavigation?.classify(native,{atlas:true});if(intent?.kind!=='zoom'||!(intent.factor<1))return;
+    // A visible rod may still be the previous Canvas commit. Refused source
+    // metadata/history must leave this wheel intent to ordinary navigation.
+    if(typeof canWheelOpenChromosome==='function'){
+      try{if(canWheelOpenChromosome(chromosome)!==true)return;}catch{return;}
+    }
     native.biolensChromosomeZoom = true;
     onHover(null);
     onChromosome(chromosome);

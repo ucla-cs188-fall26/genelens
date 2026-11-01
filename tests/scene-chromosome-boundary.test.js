@@ -127,3 +127,34 @@ test('mounted production gene bands preserve matrices, identity colors, ordinary
 test('chromosome family keeps canonical imports, capture cleanup and bounded declarative resources',async(t)=>{
  const scene=(await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8'))+(await readFile(new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),'utf8')),controller=await readFile(new URL('../src/SceneInteraction.jsx',import.meta.url),'utf8');assert.match(scene,/import \{Chromosomes,ChromosomeOverview\} from '\.\/SceneChromosomeRenderers.jsx'/);assert.match(scene,/import \{geneColor\} from '\.\/scene-gene-color.js'/);assert.match(source,/import \{geneRegionColor,preparedGeneRegionStyle\} from '\.\/scene-gene-color.js'/);assert.match(source,/from '\.\/ScenePresentationContext.jsx'/);assert.doesNotMatch(source,/createContext|<Canvas|dispose=|from ['"].*GenomeScene/);assert.doesNotMatch(source,/setPointerCapture|window\.addEventListener/);assert.match(controller,/canvas\.releasePointerCapture\(active.pointerId\)/);assert.match(controller,/window\.removeEventListener\("blur",cancel\)/);assert.match(controller,/canvas\.removeEventListener\("lostpointercapture",lostCapture,true\)/);assert.match(source,/args=\{\[undefined,undefined,4000\]\}/);assert.doesNotMatch(scene,/function (Chromosomes|ChromosomeOverview|ReferenceHighlightMarks|ReferenceHighlightSurface|ChromosomeGeneBands|geneColor)\(/);
 });
+
+test('refused stale or historical atlas wheel target falls through to original canvas zoom',async t=>{
+ const {createViewerWheelController}=await import('../src/viewer-wheel-controller.js');
+ const {ownsChromosomeDescriptor}=await import('../shared/chromosome-metadata.js');
+ for(const refusal of ['stale','history']){
+  const visible={name:'chr2',size:2000},token={},scope={token,assembly:'hg38',records:refusal==='stale'?[{...visible}]:[visible]},element=new EventTarget(),canvas={tagName:'CANVAS',closest:()=>null};
+  element.clientWidth=1000;element.clientHeight=800;
+  const session=createWheelGestureSession(),frames=[],applied=[],owner={},preferences={owner:{},profile:'mouse',direction:'system',session,current:()=>true},context={owner,enabled:true,blocked:false,current:()=>true,level:'genome',view:{center:1000,span:2000},preferences,readProjection:()=>null,readAnchor:()=>1000,applyView:next=>applied.push(next)};
+  const controller=createViewerWheelController({element,readContext:()=>context,ownsEvent:()=>true,scheduleFrame:fn=>{frames.push(fn);return frames.length;},cancelFrame(){}});
+  try{
+   const tree=await present(t,Chromosomes,{state:state(),chromosomes:[visible],wheelNavigation:controller,onHover(){},canWheelOpenChromosome:c=>refusal!=='history'&&ownsChromosomeDescriptor(c,scope,'hg38',token),onChromosome:c=>{if(refusal!=='history'&&ownsChromosomeDescriptor(c,scope,'hg38',token))assert.fail('Refused source must not open');}}),group=nodes(tree).find(node=>node.type==='group'&&node.props.onWheel);
+   const native=new Event('wheel',{cancelable:true});for(const[key,value]of Object.entries({target:canvas,deltaX:0,deltaY:-20,deltaMode:0,timeStamp:1}))Object.defineProperty(native,key,{value});
+   group.props.onWheel({nativeEvent:native});element.dispatchEvent(native);for(const fn of frames)fn();
+   assert.notEqual(native.biolensChromosomeZoom,true,refusal+' must not consume the accepted fallback intent');assert.equal(applied.length,1);assert.ok(applied[0].span<context.view.span);
+  }finally{controller.dispose();}
+ }
+});
+
+test('accepted atlas wheel opens once and refused native HTML remains native',async t=>{
+ const {createViewerWheelController}=await import('../src/viewer-wheel-controller.js');const {genomeControlOwnsInput}=await import('../shared/genome-input-ownership.js');
+ for(const accepted of [true,false]){
+  const element=new EventTarget(),target={tagName:accepted?'CANVAS':'BUTTON',closest:selector=>!accepted&&selector.includes('button')?target:null},session=createWheelGestureSession(),frames=[],applied=[],opened=[],owner={};element.clientWidth=1000;element.clientHeight=800;
+  const context={owner,enabled:true,blocked:false,current:()=>true,level:'genome',view:{center:1000,span:2000},preferences:{owner:{},profile:'mouse',direction:'system',session,current:()=>true},readProjection:()=>null,applyView:value=>applied.push(value)};
+  const controller=createViewerWheelController({element,readContext:()=>context,ownsEvent:(event,options)=>options.atlas||!genomeControlOwnsInput(event),scheduleFrame:fn=>{frames.push(fn);return frames.length;},cancelFrame(){}});
+  try{
+   const tree=await present(t,Chromosomes,{state:state(),chromosomes:[{name:'chr2',size:2000}],wheelNavigation:controller,onHover(){},canWheelOpenChromosome:()=>accepted,onChromosome:value=>opened.push(value)}),group=nodes(tree).find(node=>node.type==='group'&&node.props.onWheel),native=new Event('wheel',{cancelable:true});for(const[key,value]of Object.entries({target,deltaX:0,deltaY:-20,deltaMode:0,timeStamp:1}))Object.defineProperty(native,key,{value});
+   group.props.onWheel({nativeEvent:native});group.props.onWheel({nativeEvent:native});element.dispatchEvent(native);for(const fn of frames)fn();
+   assert.equal(opened.length,accepted?1:0);assert.equal(applied.length,0);assert.equal(native.defaultPrevented,accepted);
+  }finally{controller.dispose();}
+ }
+});
