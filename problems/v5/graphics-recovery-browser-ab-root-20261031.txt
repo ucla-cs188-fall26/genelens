@@ -1,0 +1,25 @@
+Original graphics recovery browser refresh A/B, 2026-10-31
+
+Actual production buildAD/runtime286b9664; original two graphics recovery
+authors, both layouts, explicit BIOLENS_NATIVE_GPU=1, isolated actual API3111.
+A:0PASS4FAIL before loss/editor interaction. All four original authors seeded
+obsolete actor-only layout preference, so original editor was absent. No claim
+about graphics recovery follows from those unreached cases.
+
+Author-only04b215b8 changes exactly seed and preference reads in both files to
+current schema2 actor+workspace layout key; original assertion/deadline/fixture
+and WEBGL_lose_context calls unchanged. B:4PASS9383.864ms,0skip/unexpected/flaky.
+Evidence D:/BioLens-Verification-Archive/audits/v5-production-graphics-draft-recovery-20261031-b
+
+Original held edit survives actual extension loss, collapsed dock is exposed,
+Retry3D before acknowledgment preserves same editor/caret/journal/operation ID
+while Canvas is genuinely replaced. Original save acknowledgment is applied
+once; explicit dock close retains original preference. Recovery-after-failed
+save branch retains original request/retry identity and data/no-job guards.
+This is actual extension recovery, not a physical GPU-reset/platform certificate.
+
+Root personally viewed pendingRetry Immersive success PNG and found an actual
+separate UI defect: out-of-window intended-edit explanation is a cramped amber
+world-space column crossing the toolbar. Functional assertions pass but do not
+prove this layout usable. Width and existing View information status routing
+are under review; matching actual browser geometry remains pending.
