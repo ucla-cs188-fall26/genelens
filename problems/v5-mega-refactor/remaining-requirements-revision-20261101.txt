@@ -106,3 +106,18 @@ Next independent work splits (root serializes heavy jobs)
 These are ownership cuts, not new requirement IDs. A change needs concrete RED
 and original negatives; an unmeasured hypothesis is not permission to weaken
 source/currentness, capacities, timeouts, replay or uncertain POST behavior.
+
+Current continuity consumer review (checkpoint7e745a04; pending UI patch)
+Native e provides genuine rendered RED: all transcript geometry absent during
+26 Studio /22 Immersive frames out of90 sampled RAFs. Earlier caption-present
+or upstream capsule tests did not prove the Molecule consumer actually mounted
+the records. UI patch changes Molecule displayedGenes to current source capsule
+records, range-clipped, so pending viewport displayed=[] cannot erase the list.
+canonicalSpanRecords requires current retained purpose and exact Fiber root;
+source visual gate is distinct from projection/scientific inspection gate.
+GeneSpanMarker still rejects interactions through original projection gate;
+structuralPartsFor requires current retained parts. No range/base/edit handlers
+change. Null/retired source capsule gives[] rather than stale fallback.
+OPEN: matching rebuilt native90-RAF continuity, actual current Inspector after
+preparation, and source/account retirement must verify this consumer change.
+No native GREEN or complete user flicker cure is asserted by source review.
