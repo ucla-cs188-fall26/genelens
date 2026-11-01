@@ -1,4 +1,4 @@
-import {commitKeyboardFrame} from './keyboard-frame-commit.js';
+import {commitKeyboardFrame,commitNavigationFrame} from './keyboard-frame-commit.js';
 import {useCallback,useInsertionEffect,useMemo,useRef} from 'react';
 import {localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {useViewerKeyboard} from './use-viewer-keyboard.js';
@@ -39,6 +39,12 @@ export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef
   }
  }),[owner,view.center,view.span,owns,currentProjection,pointerRef]);
  useViewerKeyboard({elementRef,context,applyView:apply,onUnavailable:unavailable});
+ const commitFrame=useCallback(update=>{
+  if(!owns()||!committed.current.enabled||committed.current.blocked)return;
+  return commitNavigationFrame(()=>{
+   if(owns()&&committed.current.enabled&&!committed.current.blocked)return update(committed.current);
+  },currentProjection()?.commitScene);
+ },[owns,currentProjection]);
  const wheelContext=useMemo(()=>({owner,current:owns,
   get sessionOwner(){const surface=wheelSurface.current;return owns()&&surface&&surface.scope===committed.current.wheelSessionOwner?surface.token:owner;},
   get enabled(){return owns()&&committed.current.enabled===true;},get blocked(){return !owns()||!!committed.current.blocked;},
@@ -49,10 +55,11 @@ export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef
   takeControl:()=>{if(owns()&&committed.current.enabled&&!committed.current.blocked)committed.current.takeControl?.();},
   // Wheel may accompany an owned range drag. Layout/keyboard pointer barriers
   // do not replace the original committed view-command/source checks here.
-  applyView:next=>{if(owns()&&committed.current.enabled&&!committed.current.blocked)committed.current.applyView(next);},
-  applyPanView:next=>{if(owns()&&committed.current.enabled&&!committed.current.blocked)(committed.current.applyPanView??committed.current.applyView)(next);},
+  commitFrame,
+  applyView:next=>commitFrame(current=>current.applyView(next,{frameCoalesced:true})),
+  applyPanView:next=>commitFrame(current=>(current.applyPanView??current.applyView)(next,{frameCoalesced:true})),
   onUnavailable:reason=>{if(owns()){const current=committed.current;(typeof current.onWheelUnavailable==='function'?current.onWheelUnavailable:current.onUnavailable)?.(reason);}},
- }),[owner,owns,currentProjection,context]);
+ }),[owner,owns,currentProjection,context,commitFrame]);
  const reset=useCallback(()=>invoke(current=>current.resetView()),[invoke]);
  return {owner,registerProjection,reset,wheelContext};
 }

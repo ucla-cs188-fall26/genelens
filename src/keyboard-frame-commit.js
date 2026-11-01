@@ -1,5 +1,5 @@
 import {flushSync as flushDOM} from 'react-dom';
-/** Called only after the owned keyboard controller has coalesced its RAF.
+/** Called only after an owned navigation controller has coalesced its frame.
  * A current Canvas supplies its own synchronous committer; keeping that import
  * in ViewerProjection preserves the lazy scene boundary. Never retries update. */
 export function commitKeyboardFrame(update,commitScene){
@@ -7,3 +7,6 @@ export function commitKeyboardFrame(update,commitScene){
  const commit=()=>flushDOM(update);
  return typeof commitScene==='function'?commitScene(commit):commit();
 }
+
+// Preserve the original keyboard export while sharing the same one-shot boundary.
+export const commitNavigationFrame=commitKeyboardFrame;

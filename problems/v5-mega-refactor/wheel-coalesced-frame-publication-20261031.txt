@@ -1,0 +1,45 @@
+﻿WHEEL COALESCED FRAME PUBLICATION — ORIGINAL V5
+
+Source baseline includes contact/transaction refactor40bf1347 and guarded atlas
+wheel interceptionc5eb4bf7. This packet changes only the actual viewer/track
+adapter publication boundary; strict pending source/view/projection retirement
+in wheel-view-transaction is unchanged.
+
+Actual cause/proof
+The wheel controller already combines accepted deltas in its RAF. Its App bridge
+then called original pinchView without frameCoalesced, so updateView scheduled a
+SECOND App RAF. An input accepted between those frames can be based on the
+awaited local view and then be retired when that first own view echoes.
+
+A mounted fixture executes actual useWorkspaceViewerNavigation, useViewportWheel,
+ViewerProjection and createWorkspaceViewCommands. Original bridge:1PASS1FAIL
+662.7ms, with an extra App RAF still queued after the owned wheel RAF. The actual
+2D useTrackNavigation path independently reproduced the same extra frame
+(4PASS1FAIL483.7ms before its correction). These are production-hook/factory
+counterexamples, not a fake delayed callback substituted for App behavior.
+
+Correction
+- Preserve commitKeyboardFrame and expose commitNavigationFrame as the same
+  existing one-shot DOM/actual-Canvas synchronous committer.
+- Viewer wheel/pan calls pass frameCoalesced:true and recheck committed ownership,
+  enabled and blocked before the update. No runLocalPresentation pointer barrier
+  is imposed: wheel navigation remains available during a valid range drag.
+- Existing NavigationViewAdmissionContext exposes that narrow committer to the
+  conventional tracks adapter; its already-coalesced keyboard/wheel callbacks
+  pass the same option. Standalone callers without Canvas retain DOM fallback.
+- Root App's pan wrapper forwards options while preserving scene level.
+- No source guard, scientific projection, native-control ownership, physical wheel
+  session, timer350ms journal, capacity or deadline changes.
+
+Verification and limits
+Eight focused original/new files:64PASS1755.9884ms. Mounted actual paths now need
+no second App RAF; source-owner replacement, independent window command and
+actual camera-projection change still retire old queued work. Modal blocking,
+exon-list native scrolling, keyboard lifecycle and physical session tests remain.
+Native/browser verification belongs to root's serialized campaign. This packet
+alone is not a claim that all user zoom/flicker problems or50ms budgets are fixed.
+
+The separate problems/v5-mega-refactor/wheel-own-view-echo-repro.test.mjs is an
+uncommitted diagnostic of deliberately delayed generic-controller callers. It is
+not claimed fixed: the actual App adapter now avoids that delayed publication
+window rather than weakening the original controller retirement oracle.
