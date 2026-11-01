@@ -173,13 +173,17 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed conditional workspace-choice delta: callback on actual native capacity
 // handoff only; original small/error/readRetry remains in-page. All eight App JSX
 // subtrees are unchanged from b771, including full Canvas and GenomeScene props.
-// Reviewed App provenance: blob99467b37 -> blob8d3b4173 (canonical LF).
+// Reviewed App provenance: blob99467b37 -> blob8d3b4173 -> blob2c18ee49 (canonical LF).
+// Latest reviewed App delta also keeps recognized funded routes pending/unavailable,
+// rather than falling back to synchronous legacy construction before admission.
+// Prior delta only routes canonical reference groups to actual sourceTracks/contextSourceTracks;
+// viewport display/action tracks and all Canvas/GenomeScene JSX stay unchanged.
 // Reviewed mega-refactor App delta: exact local-command factory extraction,
 // physical wheel scope/pending-camera continuation, surface dismissal scope,
 // truthful loading hint and two additive Scene ports. Original Scene source,
 // every previous Scene attribute, context-loss/restoration expressions and all
 // mounted cleanup/StrictMode/replacement assertions remain unchanged.
-for(const [source,pin]of[[sceneSource,'80065b966ab4b6c8cc736543a27bb24acc35076a'],[appSource,'8d3b41731df93bc550da796a3299ffcc7cbbfdbf'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+for(const [source,pin]of[[sceneSource,'80065b966ab4b6c8cc736543a27bb24acc35076a'],[appSource,'e6b25c235a04e6d0b378619eb4202f15b82aa2db'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
