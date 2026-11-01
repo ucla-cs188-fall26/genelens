@@ -134,3 +134,25 @@ test('fresh historical camera commands use displayed historical geometry without
  const f=fixture(),commands=f.create();commands.updateView({center:120});assert.equal(f.frames.size,1);commands.pinchView({center:130,span:100},{frameCoalesced:true});assert.equal(f.frames.size,0);assert.equal(f.input.viewFrame.current,null);assert.equal(f.calls.at(-1)[0],'view');assert.equal(f.calls.at(-1)[1].center,130);assert.equal(f.input.gestureSamples.current.length,3);assert.equal(f.timers.size,1);
  const before=f.calls.length;f.input.statusIdentity.current={userId:'retired'};commands.pinchView({center:140,span:100},{frameCoalesced:true});assert.equal(f.calls.length,before);
  });
+
+
+test('actual editable pending browse camera stays local then finishNavigation drains only the latest view',async()=>{
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{browsingState}=await import('../shared/browsing.js');
+ const f=fixture(),canonical=f.input.workRef.current;
+ f.input.loadGeneration.current=1;
+ const preview={workspaceId:'A',generation:1,state:{...canonical.state,annotations:[],browseLocation:{genome:'hg38',chrom:'chr2',start:100,end:300},view:{center:200,span:200,sceneLevel:'sequence'}}};
+ f.input.navigationPreviewRef.current=preview;f.input.viewRef.current=preview.state.view;
+ const target=browsingState(preview.state),commands=createWorkspaceViewCommands({...f.input,state:target,displayedNavigationPreview:preview,chromosomes:[{name:'chr2',size:1000}]});
+ commands.pinchView({center:220,span:100});commands.pinchView({center:230,span:72});
+ assert.equal(f.input.viewRef.current.center,230);assert.equal(f.input.viewDirty.current,true);
+ assert.equal(f.input.workRef.current,canonical,'pending camera never replaces canonical science');
+ assert.equal(f.timers.size,0,'no VIEW flush timer may target the old canonical head');
+ assert.equal(f.frames.size,0,'preview camera uses existing immediate local-view publication');
+ assert.equal(f.calls.some(([kind])=>kind==='action'),false);
+ const latest=f.input.viewRef.current;
+ f.input.workRef.current={...canonical,state:preview.state};
+ const navigation=createWorkspaceNavigation({...f.input,state:target,workingTargets:{current:new Map()},setNavigationPreview(){},setBusy(){},setLocalBrowse(){},setSelected(){},setRange(){},setStream(){},setHover(){},setLensOpen(){}});
+ navigation.finishNavigation(1);
+ assert.equal(f.input.navigationPreviewRef.current,null);
+ assert.deepEqual(f.calls.filter(([kind])=>kind==='action'),[['action','view',latest]],'only accepted navigation drains the newest local camera');
+});
