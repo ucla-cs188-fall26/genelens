@@ -186,7 +186,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // truthful loading hint and two additive Scene ports. Original Scene source,
 // every previous Scene attribute, context-loss/restoration expressions and all
 // mounted cleanup/StrictMode/replacement assertions remain unchanged.
-for(const [source,pin]of[[sceneSource,'0703af4d83e18011c275668ed55ef8d529739e54'],[appSource,'225351cacd2cd89cadaddc9a8c0e9460f45d2c04'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
+// Reviewed e14a6ec4: App additionally passes the actual actor to reference
+// publication preparation. GenomeScene JSX and Canvas lifecycle are unchanged.
+for(const [source,pin]of[[sceneSource,'0703af4d83e18011c275668ed55ef8d529739e54'],[appSource,'a599080cbaec04b189e5e49e2915731e5debfa96'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'92247bb14b642a743df47d322ababf09ed8b11be']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
