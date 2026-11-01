@@ -10,7 +10,7 @@ import {collectTranscriptContextModelsWork,projectTranscriptContextModelsWork} f
 import {createProjectionWorkScope} from '../shared/projection-work.js';
 import {createEvidencePayloadOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
 
-const publications=new WeakMap(),own=Object.getOwnPropertyDescriptor;
+const publications=new WeakMap(),own=Object.getOwnPropertyDescriptor,emptyReferences=Object.freeze([]);
 const abort=()=>new DOMException('Canonical workspace source retired.','AbortError');
 const unavailable=()=>Object.assign(Error('Complete canonical workspace source is unavailable.'),{name:'UnpreparableInputError'});
 const integer=value=>{if(!Number.isSafeInteger(value)||value<0)throw Object.assign(Error('Canonical source accounting exceeds safe integer capacity.'),{name:'ResourceLimitError'});return value;};
@@ -99,7 +99,7 @@ async function prepareCanonicalCatalogue(source,{scope:providedScope,readState,r
    if(Array.isArray(feature.mappedSegments)){mapped=sum(mapped,feature.mappedSegments.length);for(const segment of feature.mappedSegments){await step('canonical-map-census');for(const value of [segment?.start,segment?.end,segment?.referenceStart,segment?.referenceEnd])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));}}
    else for(const value of [details.txStart??details.chromStart??feature.start,details.txEnd??details.chromEnd??feature.end])if(typeof value==='string'||value!==null&&typeof value==='object')coercionUnits=sum(coercionUnits,units(value));
   }
-  const recipeSlots=nativeWorkspace&&references.length&&!overviewSupport?sum(integer(24*references.length),integer(4*(projectionTracks?.length??0))):0;
+  const recipeSlots=nativeWorkspace&&!overviewSupport?sum(integer(24*references.length),integer(4*(projectionTracks?.length??0))):0;
   const retainedRows=sum(recipeSlots,integer(8*rows),keys,integer(2*mapped),integer(8*sum(censusTracks.length,references.length)),16),retainedBytes=sum(integer(64*recipeSlots),integer(1024*rows),integer(64*keys),integer(96*mapped),integer(512*sum(censusTracks.length,references.length)),2048);
   const reservation={readers:0,transientBytes:sum(retainedBytes,integer(16*D),integer(8*identityUnits),integer(8*coercionUnits),integer(64*keys),integer(128*sum(listEntries,maxLists))),retainedBytes,rowSlots:sum(retainedRows,integer(4*rows),integer(8*maxLists),integer(8*mapped),32),keySlots:sum(integer(2*keys),integer(4*mapped),integer(16*rows),64)};
   derivedTicket=await reserve(reservation);await step('canonical-constructor-admitted');check();
@@ -123,33 +123,47 @@ export function readOwnedCanonicalCatalogue(catalogue,scope){const record=public
 
 // This recipe is minted only AFTER the original admitted constructor accepts
 // this exact original producer output. It contains no payload aliases.
-function originalNativePlan(workspace,projectionTracks){
- const origin=readOriginalEvidenceProjectionOrigin(projectionTracks);if(!origin)return null;
- const state=workspace.state;
- if(!origin.live||!origin.custom||!origin.noAnalysis||!origin.automaticCompatible||state.genome!=='custom'||origin.sourceTracks?.deref()!==state.tracks||origin.stateTracks?.deref()!==state.tracks)return null;
- return origin.automaticMask;
+function nativePlanOrigin(workspace,projectionTracks,custom=false){
+ const origin=readOriginalEvidenceProjectionOrigin(projectionTracks),state=workspace.state;
+ return !!origin?.live&&origin.noAnalysis&&origin.automaticCompatible&&origin.stateTracks?.deref()===state.tracks&&(!custom||origin.custom&&state.genome==='custom'&&origin.sourceTracks?.deref()===state.tracks);
 }
+function genePlan(tracks){const plan=[];for(const track of tracks)if(track.kind==='genes')plan.push(track.id);return Object.freeze(plan);}
+function sameGenePlan(plan,tracks){let index=0;for(const track of tracks)if(track.kind==='genes'&&plan[index++]!==track.id)return false;return index===plan.length;}
+function originalNativePlan(workspace,projectionTracks){return nativePlanOrigin(workspace,projectionTracks,true)?genePlan(projectionTracks):null;}
 function mappingIdentity(state){return state?[state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,state.browsingReference===true,state.browseLocation?.genome,state.browseLocation?.chrom,state.browseLocation?.start,state.browseLocation?.end]:null;}
-function sameValues(a,b){return !!a&&!!b&&a.length===b.length&&a.every((value,index)=>value===b[index]);}
-// Constructor-minted source recipe: exact original reference descriptors and
-// native scientific lineage, never a graph/content similarity certificate.
+function workingTrack(workspace,track){for(const original of workspace.state.tracks)if(original===track)return true;return false;}
+function lastReferenceTrack(groups,id){let found;for(const group of groups){if(!Array.isArray(group.tracks))return null;for(const track of group.tracks)if(track.id===id)found=track;}return found;}
+function referenceGroup(groups,track){for(let i=groups.length-1;i>=0;i--)for(let j=groups[i].tracks.length-1;j>=0;j--)if(groups[i].tracks[j]===track)return groups[i];return null;}
+// Construct once, after admission; render-time matching below allocates no recipe
+// arrays, Sets, Maps or per-candidate wrappers and never scans scientific rows.
 function referencePlan(workspace,projectionTracks,{referenceSources=[],referenceTrackGroups=[],includeWorking=true,overviewSource}={}){
- const origin=readOriginalEvidenceProjectionOrigin(projectionTracks);
- if(overviewSource||!origin?.live||!origin.noAnalysis||!origin.automaticCompatible||origin.stateTracks?.deref()!==workspace.state.tracks)return null;
- const plan=[],sources=[],needed=new Set();
- for(const track of projectionTracks){plan.push(track.id,track.kind);if(track.kind==='genes')needed.add(track.id);}
- const append=entry=>{if(entry?.isCurrent?.()!==true)return false;const descriptor=readOwnedEvidencePreparationInput(entry.features,entry.scope),mapping=mappingIdentity(entry.readState?.());if(!descriptor||!mapping)return false;sources.push(descriptor,entry.scope.ledger,entry.scope.actorId,entry.scope.sessionToken,entry.track?.id,entry.track?.kind,entry.track?.source,entry.track?.sourceVersion,...mapping);return true;};
+ if(overviewSource||!nativePlanOrigin(workspace,projectionTracks))return null;
+ const plan=genePlan(projectionTracks),sources=[];
+ const append=(entry,track=entry.track)=>{if(entry?.isCurrent?.()!==true)return false;const descriptor=readOwnedEvidencePreparationInput(entry.features??track?.features,entry.scope),mapping=mappingIdentity(entry.readState?.());if(!descriptor||!mapping)return false;sources.push(descriptor,entry.scope.ledger,entry.scope.actorId,entry.scope.sessionToken,track?.id,track?.kind,track?.source,track?.sourceVersion,...mapping);return true;};
  for(const entry of referenceSources)if(!append(entry))return null;
- const candidates=new Map();for(const group of referenceTrackGroups){if(!Array.isArray(group.tracks))return null;for(const track of group.tracks)candidates.set(track.id,{track,group});}
- for(const [id,{track,group}] of candidates){if(track.kind!=='genes'||!needed.has(id)||workspace.state.overlays?.genes===false||workspace.state.overlays?.[id]===false)continue;if(includeWorking&&workspace.state.tracks.some(original=>original===track))continue;if(!append({features:track.features,track,scope:group.scope,readState:group.readState,isCurrent:group.isCurrent}))return null;}
- return sources.length?Object.freeze({includeWorking,plan:Object.freeze(plan),sources:Object.freeze(sources)}):null;
+ for(const id of plan){const track=lastReferenceTrack(referenceTrackGroups,id);if(track===null)return null;if(!track||track.kind!=='genes'||workspace.state.overlays?.genes===false||workspace.state.overlays?.[id]===false||includeWorking&&workingTrack(workspace,track))continue;const group=referenceGroup(referenceTrackGroups,track);if(!append(group,track))return null;}
+ return sources.length?Object.freeze({includeWorking,plan,sources:Object.freeze(sources)}):null;
+}
+function matchReferenceSource(expected,index,entry,track=entry.track){
+ if(entry?.isCurrent?.()!==true)return -1;
+ const scope=entry.scope,descriptor=readOwnedEvidencePreparationInput(entry.features??track?.features,scope),state=entry.readState?.();
+ if(!descriptor||!state||expected[index++]!==descriptor||expected[index++]!==scope.ledger||expected[index++]!==scope.actorId||expected[index++]!==scope.sessionToken||expected[index++]!==track?.id||expected[index++]!==track?.kind||expected[index++]!==track?.source||expected[index++]!==track?.sourceVersion)return -1;
+ if(expected[index++]!==state.genome||expected[index++]!==state.chrom||expected[index++]!==state.start||expected[index++]!==state.sequence||expected[index++]!==state.reference||expected[index++]!==state.sequenceRevision?.id||expected[index++]!==(state.browsingReference===true)||expected[index++]!==state.browseLocation?.genome||expected[index++]!==state.browseLocation?.chrom||expected[index++]!==state.browseLocation?.start||expected[index++]!==state.browseLocation?.end)return -1;
+ return index;
+}
+function matchesReferencePlan(recipe,workspace,projectionTracks,options){
+ if(options.overviewSource||options.includeWorking!==recipe.includeWorking||!nativePlanOrigin(workspace,projectionTracks)||!sameGenePlan(recipe.plan,projectionTracks))return false;
+ let index=0;for(const entry of options.referenceSources??emptyReferences){index=matchReferenceSource(recipe.sources,index,entry);if(index<0)return false;}
+ const groups=options.referenceTrackGroups??emptyReferences;
+ for(const id of recipe.plan){const track=lastReferenceTrack(groups,id);if(track===null)return false;if(!track||track.kind!=='genes'||workspace.state.overlays?.genes===false||workspace.state.overlays?.[id]===false||recipe.includeWorking&&workingTrack(workspace,track))continue;index=matchReferenceSource(recipe.sources,index,referenceGroup(groups,track),track);if(index<0)return false;}
+ return index===recipe.sources.length;
 }
 export function continuesOwnedCanonicalOriginalPlan(catalogue,workspace,scope,projectionTracks,options={}){
  const record=publications.get(catalogue);if(!record?.transcriptIdentity||!record.current())return false;
  const input=readOwnedWorkspaceTranscriptSource(workspace,scope);if(!input||input.identity!==record.transcriptIdentity)return false;
- if(record.referencePlan){const next=referencePlan(workspace,projectionTracks,options);return !!next&&next.includeWorking===record.referencePlan.includeWorking&&sameValues(next.plan,record.referencePlan.plan)&&sameValues(next.sources,record.referencePlan.sources);}
+ if(record.referencePlan)return matchesReferencePlan(record.referencePlan,workspace,projectionTracks,options);
  if(record.originalPlan==null||options.referenceSources?.length||options.referenceTrackGroups?.length||options.overviewSource)return false;
- const next=originalNativePlan(workspace,projectionTracks);return next!==null&&next===record.originalPlan;
+ return nativePlanOrigin(workspace,projectionTracks,true)&&sameGenePlan(record.originalPlan,projectionTracks);
 }
 
 export async function prepareOwnedCanonicalViewport(catalogue,{scope,min,max,isCurrent,signal,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
