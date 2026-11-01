@@ -8,6 +8,7 @@ import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const informationContext=await actualJsxCompiler()(new URL('../src/ScenePresentationContext.jsx',import.meta.url));
+const broadMotifsURL=await actualJsxCompiler({aliases:new Map([[new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,informationContext]])})(new URL('../src/BroadAutomaticMotifs.jsx',import.meta.url));
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const overflowFile=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
 const overflowSource=(await readFile(overflowFile,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowFile).href:pathToFileURL(require.resolve(specifier)).href)}`);
@@ -17,7 +18,7 @@ const cards=[];
 // and card execute their production bodies and hooks in the mounted Fiber tree.
 async function load(file,extra=''){
  let source=await readFile(new URL('../src/'+file,import.meta.url),'utf8');
- source=source.replace("import {Html,SceneViewInformation} from './ScenePresentationContext.jsx';",`const Html=()=>null;import {SceneViewInformation} from ${JSON.stringify(informationContext)};`).replace("import {Html} from './ScenePresentationContext.jsx';",'const Html=()=>null;')
+ source=source.replace("import BroadAutomaticMotifs from './BroadAutomaticMotifs.jsx';",'import BroadAutomaticMotifs from '+JSON.stringify(broadMotifsURL)+';').replace("import {Html,SceneViewInformation} from './ScenePresentationContext.jsx';",`const Html=()=>null;import {SceneViewInformation} from ${JSON.stringify(informationContext)};`).replace("import {Html} from './ScenePresentationContext.jsx';",'const Html=()=>null;')
   .replace("import Line from './StableLine.jsx';",'const Line=()=>null;')
   .replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands=()=>null;')
   .replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});')
