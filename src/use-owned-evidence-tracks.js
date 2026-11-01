@@ -251,7 +251,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     if(old?.pending){retireSourceEntry(old.pending);old.pending=null;}
     if(old&&!old.track){session.sources.delete(name);retireSourceEntry(old);old=null;}
     if(!session.sources)session.sources=new Map();
-    const entry={inputs,controlOwnership,tileKey:sourceTileKey,region:sourceRegion,controller:new AbortController(),ownership:null,preparation:null,track:null,promise:null,pending:null,visualEpoch:null};controlOwnership=null;
+    const entry={inputs,controlOwnership,desiredNamespace:old?.desiredNamespace??Object.freeze({}),tileKey:sourceTileKey,region:sourceRegion,controller:new AbortController(),ownership:null,preparation:null,track:null,promise:null,pending:null,visualEpoch:null};controlOwnership=null;
     if(old)old.pending=entry;else session.sources.set(name,entry);
     const member=()=>session.live&&actorCurrent()&&committedRegion.current===sourceRegion&&!stopped.current.has(name)&&committedSources.current?.incarnations.get(name)===incarnation&&selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:token},{actorId:scope.actorId,workspaceId:owner,sourceKey:name});
     const sourceCurrent=()=>member()&&session.sources?.get(name)===entry;
@@ -390,7 +390,16 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   if(session?.token===actorToken&&session.error)return {...base,status:'waiting',resourceState:{status:'refused',kind:'authority'},retrievalMessage:session.error};
   const output=patch||token?Object.freeze({...base,...(patch?Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined)):{}),...(token?{[EVIDENCE_DEPENDENCY_SOURCE]:token}:{})}):base;
   const preparation=preparationInputs.get(base.features)?.deref();if(preparationCurrent(preparation)&&preparation.track===base)publishedPreparationTracks.set(output,new WeakRef(preparation));
-  const source=session?.sources?.get(name);if(token&&preparationCurrent(source?.preparation)&&source.visualEpoch?.isCurrent())publishedVisualTracks.set(output,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,region:sourceRegion,readIdentity:source.visualEpoch.readIdentity});
+  const source=session?.sources?.get(name);if(token&&preparationCurrent(source?.preparation)&&source.visualEpoch?.isCurrent()){
+   // Desired source routing follows the original live source namespace across
+   // admitted successors, even before React publishes the next display wrapper.
+   // This grants no payload access: exact-array preparation stays independent.
+   const namespace=source.desiredNamespace,incarnation=committedSources.current?.incarnations.get(name);
+   publishedVisualTracks.set(output,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,region:sourceRegion,readIdentity:()=>{
+    if(!session.live||session.token!==actorToken||!actorCurrent()||committedRegion.current!==sourceRegion||committedSources.current?.incarnations.get(name)!==incarnation||!selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:token},{actorId:scope.actorId,workspaceId:owner,sourceKey:name}))return null;
+    const desired=session.sources?.get(name);return desired?.desiredNamespace===namespace&&desired.region===sourceRegion&&preparationCurrent(desired.preparation)?desired.visualEpoch?.readIdentity()??null:null;
+   }});
+  }
   return output;
  }),[remote,publication?.token,snapshot,viewToken,metadata,session,sourceEpoch,actorToken,routing,sourceOwner,dependencyScope?.workspaceId,dependencyScope?.isCurrent,sourceKeysKey,active,enabled,resources?.structureReserve,acquisition?.intent]);
  const sourceTracks=useMemo(()=>!active||!enabled||session?.token!==actorToken||!session.live?empty:remote.map(intent=>session.sources?.get(sourceKey(intent))).filter(entry=>entry?.region===sourceRegion&&entry?.track&&preparationCurrent(entry.preparation)).map(entry=>entry.track),[session,actorToken,sourceMembership,sourceRegion,sourceEpoch,active,enabled]);
