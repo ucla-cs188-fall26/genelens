@@ -356,3 +356,37 @@ new concrete user regression; no absent product subsystem identified here.
 Actual Mac/Safari/physical trackpad/VoiceOver and moderated90% still external
 unverified. Full device/network matrix and genuine18solver coverage are not
 claimed by recorded72family cells or these finite Windows native checkpoints.
+
+Final914 / Gene-preset checkpoint and source-only linkage
+Native v5-mega-gene-info-native-20261101-a/report.json14PASS50244.472ms:
+Gene2 worldProse0 outside ViewInfo, transcript name visible, exact span coordinates
+retained on demand in existing ViewInfo; original12continuity/currentclick/wheel
+remain PASS. Full914unfiltered8773PASS0FAIL/skip/cancel123005.3074ms, log
+v5-mega-gene-info-node-full-20261101-a.txt. No BasePairs/edit body delta.
+Bounded original linker rerun at HEADca64000cea9035fc6e6f63f851a82a10d03f9d0e:
+D:/BioLens-Verification-Archive/audits/v5-mega-source-control-linkage-20261101-b.json
+19,167,650B SHA256e8b78964babba4e9520548e41986eec2076a59b38f8e31136710f26b88217229.
+788files/1176templates/1063boundaries/26families/206commands/18modes; all1176
+Apppaths+206originalbindings,21dedicatedgroups53fields validated. Flags
+sourceOnlytrue/acceptancefalse/completeRuntimeParityfalse.475literal-linked
+3824references remain evidence navigation, not executions or current role proof.
+Exact Node UTF8 LF Gitblob pins: SceneMolecularRenderers9a8e65c4f97c38340486569600c91d43d4ae8225;
+Appe6b25c235a04e6d0b378619eb4202f15b82aa2db;
+use-reference-viewport32a80cfa189bcfdcffeac2be9c3730ccca59fb8d.
+Finalsamebuild originalHTTP and one existingwarmtimeline coverage-only diagnostic
+are next; no outcome claimed. Original20MiB/30s/12keys/thresholds unchanged.
+
+Final914 unprofiled HTTP and bounded coverage-only timeline audit
+Original v5-mega-gene-info-http-budget-20261101-a/report.json2PASS34803.452ms.
+Studio coldgap70.1ms,warm12p95 exact27.5/pick28.1/frame1.2; Imm45.1/26.2/26.4/3.4.
+TwoGETs/errors[]/posts[]/overflowfalse; both13corewindows0drops,same-timeOrigin
+fullobservercoverage,incompletefalse,0longtaskintersections, longtask+LoAFsupported.
+Input3of12Studio/7of12Imm, totalp95null/subset24ms: all-input50 still OPEN.
+ONEexistingwarmtimeline coverage-only diagnostic2PASS38196.275ms, evidence
+v5-mega-gene-info-warm-timeline-20261101-a/report.json. Metadata complete/eoftrue,
+no truncation/dataloss/captureerror/incompleteworkload. Studio20,324,180B and
+Imm20,853,335B under original20MiB; original categories/12warm/30s unchanged.
+framePipelineDiagnosticfalse/inputPresentationDiagnosticfalse/targetCertificationfalse.
+Capture completeness is not unique trusted-key endpoint/presentation completeness.
+Raw event endpoint audit remains peer-owned; no latency closure from diagnostic
+runnerPASS, instrumented timings, missing EventTiming entries or fallback endpoints.
