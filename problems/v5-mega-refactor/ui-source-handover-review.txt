@@ -1,0 +1,11 @@
+Same-version transcript source handover - UI native review 2026-11-01
+
+Original requirement: already loaded same-source transcript structures/name should not blink while additional validated evidence arrives. Visual witness remains separately paid and display-only; fresh scientific inspection uses original current admission. Known version/locus/actor change cannot borrow old visuals.
+
+Native author transcript-source-arrival.spec.js uses real guest/workspace/events and native Retry enabled evidence, external SIMULATED progressive HTTP delivered through original strict codec. It independently matches four originalA CDS/UTR instance centers+widths and exactA caption eachRAF; addedB has different coordinates, so totalcount cannot mask A disappearing. Definite-v2 changesA name/intervals and requires oldA geometry/name absent. No private action/state injection.
+
+Frozenb8 nativeA2PASS(v2)/2FAIL(samev1)20747.725ms. Independent all4PNG review: finalA+B recover, and v2 shows only newtwoCDS/name. Studio38frames15bad, Imm31frames10bad; all bad include actual scene present, owned source, original geometry/name absent while preparation pending (Studio also two caption-only ready gaps). This is genuine source-handover gap, not the already repaired numeric-zoom path.
+
+Requestdiagnostic rerun confirms actual pipeline differs from one-key unitretry: all requests same ncbiRefSeqCurated source; initial1024-2048 plus already-issued held neighbor0-1024, then Retrycentral+neighbor+2048-3072 prefetch. First bad aligns directly after the later0-1024 delivery (Studio1793520076397, Imm1793520079644). All responses explicitly controlled-v1. No proof yet of exact epoch/descriptor retirement cause; source peer composing real useEvidenceTracks/projectEvidenceData path. Do not loosen source gates.
+
+Author correction2befacf5 preserves realistic provider semantics: full raw gene returned only when overlap with requested interval, farprefetch empty; exact original row fields retained. Await genuinely new retry request beyond baseline count rather than treating initial held neighbor as Retry proof. Same no-gap/definite-v2 assertions unchanged. Matching corrected run remains pending. Aggregate preparation pending does not itself prove exactA scientific action invalidity; no blanket disabled inference.
