@@ -49,3 +49,5 @@ qualifications when only some visual predicates are observed.
 No new layout, panel, scientific model, universal contrast requirement or all-state
 acceptance gate is introduced. Original 83 clauses, 26 families, 18 Design modes,
 applicable AC02-25 and external human/device acceptance remain independent.
+
+Matching style D completed 2 PASS in 52827.054ms, zero unexpected/skipped/flaky cases. Both actual human journeys retain original source/currentness/navigation guards and exercise dark/light 3D and gold outlined 2D predictions. Personally viewed both light-3D screenshots: gold prediction markers and caption swatch are distinct from green genes and blue conservation; complete prediction text remains present. Exact material/SVG details are independently reviewed by the implementation peer. This is scoped presentation evidence, not universal contrast or biological validation.
