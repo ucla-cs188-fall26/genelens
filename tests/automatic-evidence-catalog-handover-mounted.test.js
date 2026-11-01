@@ -912,6 +912,10 @@ test('owned mixed canonical composition keeps actual native and E sources with i
    const currentGroup={tracks:f.current.evidence.sourceTracks,scope:f.fundingScope,readState:()=>bindings.state,isCurrent:f.current.scientificAccess.isCurrent};
    const continues=(groups,plan=trackData.tracks,extra={})=>continuesOwnedCanonicalOriginalPlan(originalCatalogue,workspace,scope,plan,{referenceTrackGroups:groups,includeWorking:true,...extra});
    assert.equal(continues([currentGroup]),true,'fresh wrappers retain only exact original descriptor/source proof');
+   const scientificSource={domain:'reference',sequence:sourceData.sequence,start:sourceData.start,genome:bindings.state.genome,chrom:bindings.state.chrom};
+   const motifPlan=projectEvidenceData({sourceData:{...sourceData,tracks:trackData.tracks},state:bindings.state,historyIndex:null,draftPending:false,workspaceId:workspace.id,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},{owner:workspace.id,source:scientificSource,motifs:{hits:[]}});
+   assert.ok(motifPlan.tracks.some(track=>track.id==='automatic-motifs'),'actual original producer adds non-gene layer');
+   assert.equal(continues([currentGroup],motifPlan.tracks),true,'exact reference gene descriptors survive unrelated authentic motif arrival');
    assert.equal(continues([{...currentGroup,readState:()=>({...bindings.state,start:bindings.state.start+1})}]),false,'coordinate remapping must retire');
    assert.equal(continues([{...currentGroup,isCurrent:()=>false}]),false,'current source callback cannot be bypassed');
    assert.equal(continues([{...currentGroup,tracks:currentGroup.tracks.map(track=>({...track,features:[...track.features]}))}]),false,'equal cloned features are not the original admitted descriptor');
