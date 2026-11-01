@@ -1,0 +1,29 @@
+Integrated handover checkpoint b8c4572e ? 2026-11-01
+
+Production isolated buildPASS31.18s. Unfiltered original npm test terminal:
+8761tests,8760PASS/1FAIL,0skip/cancel,125868.486ms. Solefailure was explicit
+SceneMolecularRenderers source-review pin4a984?7d521 in molecule lifecycle test.
+Root+parallel reviewer read entire renderer delta and verified ENTIRE BasePairs
+body byte-identical; only per-model gene visual gates/row wrappers/labels changed.
+Updated pin+reviewcomment only; original lifecycle1PASS1185.6379ms. This is NOT
+retrospectively a fullgreen suite. Evidence v5-mega-handover-node-full-20261101-a.txt
+and v5-mega-handover-lifecycle-pin-20261101-a.txt under external audits root.
+
+Original new native decoded arrival4cases on same frozenb8 assets:2PASSdefinitev2,
+2FAILsamev1,20.7s. Actual native Retry enabled evidence, strict provider codec,
+held full response then same-v1 A+B. Independently matched originalA four part
+coordinates/widths and exact caption, so B cannot mask disappearance.
+Studio38RAF rows15bad(index8..22); Imm31rows10bad(index7..16). Initially/finally
+A4parts+captiontrue; during pending A0/captionfalse, some Studio ready frames
+parts recover before caption. Sourceowned/sceneFound throughout. This is actual
+remaining loading blink, not solved by composed137focused source passes.
+Definitev2 replacement passed old-A geometry/caption removal in both layouts.
+Keep no-gap native assertion unchanged. Source/UI peers investigating realApp
+plan/context/ordinary duplicate source path; request-timing diagnostic separate.
+Evidence v5-mega-handover-native-20261101-a/report.json and failure PNGs.
+
+Later cleanup59d7f264 fixes separate hidden publisher reservation after revoked
+source/no successful replacement+actual empty CanvasACK; focused actual2files
+138PASS. Not included in builtb8; source/native retest still required.
+All evidence under D:/BioLens-Verification-Archive/audits/.
+No fullv5/platform/allinputfeedback/biologicalvalidity completion claimed.

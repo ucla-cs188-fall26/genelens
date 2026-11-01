@@ -50,7 +50,9 @@ const pins={
  // Reviewed only pure destructured parameter order; entire renderer body and BasePairs are byte-identical.
  // Reviewed current source-capsule/structural-parts routing and existing
  // transcript inspection forwarding; base effects unchanged, pairing prose repaired.
- '../src/SceneMolecularRenderers.jsx':'4a984af601979b1f7c081b3ac2dadca2958622e1',
+ // Reviewed per-model paid visual gates for ordinary markers and GeneStructure
+ // rows/labels only. BasePairs, edit effects and all lifecycle oracles unchanged.
+ '../src/SceneMolecularRenderers.jsx':'7d5213de582d6e5e76e4564599d15ee4fb257a92',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
