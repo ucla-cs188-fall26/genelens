@@ -29,6 +29,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: a tiny contained ref
   const search=page.getByRole('combobox',{name:'Search genome',exact:true});await search.fill('chr2:100001-200000');await search.press('Enter');const option=page.getByRole('listbox').getByRole('option');await expect(option).toHaveCount(1);await expect(option).toContainText('Local coordinate preview');await option.click();
   await expect.poll(async()=>(await f.read()).state.browseLocation?.chrom).toBe('chr2');await expect(page.locator('.scene')).toHaveAttribute('data-reference-source','owned');
   // Genuine public VIEW acknowledgment establishes the precise32bp precondition.
+  await expectWorkspaceSaved(page,layout);
   const current=await f.read(),ack=await page.request.post(`/api/workspaces/${f.work.id}/events`,{data:{id:crypto.randomUUID(),revision:current.revision,type:'view',payload:{...current.state.view,center:150000,span:32,sceneLevel:'sequence',geneView:false,camera:null,reducedMotion:true}}});expect(ack.ok(),await ack.text()).toBe(true);
   await expect.poll(async()=>(await f.read()).state.view.span).toBe(32);await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);await expectWorkspaceSaved(page,layout);
   const baseline=await f.read(),requests=f.requests.length,visible=f.requests.filter(row=>row.purpose==='visible-sequence').length;
