@@ -1,0 +1,35 @@
+LOADING IS NOT CAMERA OWNERSHIP ? BOUNDED SOURCE REPAIR
+
+Actual App disabled camera navigation while busy or navigationPreview existed.
+App already marks navigationPreview readOnlyProject=true; its existing view
+command branch was local-only, with finishNavigation draining latest dirty view
+AFTER accepted canonical browse. No actual pending App VIEW-POST bug claimed.
+Initial isolated editable-only API RED0f2371a2 is defensive characterization;
+actual App readonly expression must be used for production conclusions.
+
+Final controlled actual-source counterfactual against baseline4a0a7917:
+5cases2PASS3FAIL310.9741ms. Existing local-view/finish and failure-reset cases pass;
+actual App enabled expression fails during loading; old pending timer not cleared;
+replaced preview wrapper still accepted old camera callback. No browser inference.
+
+App now preserves camera admission with verified workspace/auth and intact
+renderer, while original modal/context/snapshot/input-surface ownership remains.
+Exact displayedNavigationPreview wrapper passed into original view commands;
+App-supplied pending path requires exact wrapper/generation/workspace plus ALL
+original canonical actor/head/source/history/generation guards. No stale head
+publication or scientific operation enabled. Existing readonly local path retains
+behavior and clears old timer/frame/samples on actual pending camera updates.
+Editable direct API pending path also stays local after original normalization.
+Latest viewRef/viewDirty only; no new samples/timer or VIEW POST while pending.
+Original finishNavigation sends latest view only after accepted browse and resets
+on failure. Busy without a preview uses ordinary owned camera/view-save path.
+
+Final7file cohort72PASS0FAIL580.9394ms: workspace-view-commands,
+workspace-navigation-factory, workspace-navigation-lifecycles,
+viewer-wheel-controller, viewport-wheel-source-transition,
+viewport-wheel-ownership, keyboard-frame-commit. Original readonly/350ms/replay,
+bounds/pan/keyboard/currentness assertions retained. New controlled cases cover
+actual App readonly expression, held browse/local camera, canonical unchanged,
+latest-only finish, old timer/frame interruption, replaced preview, actor/work/
+generation/history cancellation, failure reset, auth/renderer admission guards.
+No browser/build by author. Root-owned pending-load browser verification required.

@@ -5,10 +5,11 @@ import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
 // Fresh snapshots, existing refs and scheduling owners; no hooks or resources.
-export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance,isCurrentInteraction=()=>true,onStrandIntent=()=>{},onViewIntent=()=>{},historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
+export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance,isCurrentInteraction=()=>true,onStrandIntent=()=>{},onViewIntent=()=>{},historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,displayedNavigationPreview,setPresentation,setView,setReplayView,action,navigate,fail}){
   const workspaceId=work?.id,actor=user?.id,generation=loadGeneration.current,source=work?.state,revision=work?.revision,headId=work?.events?.at(-1)?.id??null;
   const viewer=work?.owner!==actor&&work?.roles?.[actor]==='viewer';
   const expected=source&&{genome:source.genome,chrom:source.chrom,start:source.start,sequence:source.sequence,revision:source.sequenceRevision?.id,sourceVersion:declaredSourceVersion(source)};
+  const previewOwner=displayedNavigationPreview===undefined?navigationPreviewRef.current:displayedNavigationPreview;
   let flushGeneration=0;
   const observeView=(next,previous)=>{try{onViewIntent(next,previous);}catch{/* Diagnostics cannot interrupt navigation. */}};
   const owns=()=>{
@@ -21,6 +22,8 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
   };
   function updateView(p,{frameCoalesced=false}={}) {
     if (historyIndex !== null||!owns()) return;
+    const preview=navigationPreviewRef.current;
+    if(preview&&(displayedNavigationPreview!==undefined||!readOnlyProject)&&(preview!==previewOwner||preview.workspaceId!==workspaceId||preview.generation!==generation))return;
     const [local,shared] = splitPresentation(p);
     if (Object.keys(local).length) setPresentation(local);
     p = shared;
@@ -30,7 +33,11 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     if (readOnlyProject) {
       if(Object.keys(v).every(key=>Object.is(v[key],viewRef.current[key])))return;
       if(['+','-'].includes(p.strand)&&p.strand!==(viewRef.current.strand||'+'))onStrandIntent(p.strand);
-      if (navigationPreviewRef.current) viewDirty.current = true;
+      if(preview){
+        clearTimeout(viewTimer.current);viewTimer.current=null;
+        if(viewFrame.current){cancelAnimationFrame(viewFrame.current);viewFrame.current=null;}
+        gestureSamples.current=[];viewDirty.current=true;
+      }
       observeView(v,viewRef.current);viewRef.current = v; setView(v); return;
     }
     if (p.sceneLevel && resolveSceneLevel(v) !== resolveSceneLevel(viewRef.current)) v.camera = null;
@@ -45,6 +52,14 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     );
     if(Object.keys(v).every(key=>Object.is(v[key],viewRef.current[key])))return;
     if(['+','-'].includes(p.strand)&&p.strand!==(viewRef.current.strand||'+'))onStrandIntent(p.strand);
+    if(preview){
+      // Camera intent belongs to this exact displayed target, not the old
+      // canonical head. Original finishNavigation drains it after acceptance.
+      clearTimeout(viewTimer.current);viewTimer.current=null;
+      if(viewFrame.current){cancelAnimationFrame(viewFrame.current);viewFrame.current=null;}
+      gestureSamples.current=[];viewDirty.current=true;
+      observeView(v,viewRef.current);viewRef.current=v;setView(v);return;
+    }
     const sampleTime=Date.now();
     if(!gestureSamples.current.length)gestureSamples.current.push({time:sampleTime-1,center:viewRef.current.center,span:viewRef.current.span,rotation:viewRef.current.rotation});
     observeView(v,viewRef.current);viewRef.current = v;

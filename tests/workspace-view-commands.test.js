@@ -136,13 +136,15 @@ test('fresh historical camera commands use displayed historical geometry without
  });
 
 
-test('actual editable pending browse camera stays local then finishNavigation drains only the latest view',async()=>{
+test('actual App pending browse camera stays local then finishNavigation drains only the latest view',async()=>{
  const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),{browsingState}=await import('../shared/browsing.js');
  const f=fixture(),canonical=f.input.workRef.current;
  f.input.loadGeneration.current=1;
  const preview={workspaceId:'A',generation:1,state:{...canonical.state,annotations:[],browseLocation:{genome:'hg38',chrom:'chr2',start:100,end:300},view:{center:200,span:200,sceneLevel:'sequence'}}};
  f.input.navigationPreviewRef.current=preview;f.input.viewRef.current=preview.state.view;
- const target=browsingState(preview.state),commands=createWorkspaceViewCommands({...f.input,state:target,displayedNavigationPreview:preview,chromosomes:[{name:'chr2',size:1000}]});
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),readonlyExpression=app.match(/const readOnlyProject = ([^;]+);/);assert.ok(readonlyExpression);
+ const actualReadOnly=new Function('authPhase','navigationPreview','viewerProject',`return ${readonlyExpression[1]};`)('verified',preview,false);assert.equal(actualReadOnly,true);
+ const target=browsingState(preview.state),commands=createWorkspaceViewCommands({...f.input,readOnlyProject:actualReadOnly,state:target,displayedNavigationPreview:preview,chromosomes:[{name:'chr2',size:1000}]});
  commands.pinchView({center:220,span:100});commands.pinchView({center:230,span:72});
  assert.equal(f.input.viewRef.current.center,230);assert.equal(f.input.viewDirty.current,true);
  assert.equal(f.input.workRef.current,canonical,'pending camera never replaces canonical science');
@@ -155,4 +157,42 @@ test('actual editable pending browse camera stays local then finishNavigation dr
  navigation.finishNavigation(1);
  assert.equal(f.input.navigationPreviewRef.current,null);
  assert.deepEqual(f.calls.filter(([kind])=>kind==='action'),[['action','view',latest]],'only accepted navigation drains the newest local camera');
+});
+
+
+test('pending camera cancels old scheduled publication and stale generations cannot post into target',()=>{
+ const f=fixture(),old=f.create();old.updateView({center:120});
+ const oldTimer=[...f.timers.values()][0].callback,oldFrame=[...f.frames.values()][0];
+ f.input.loadGeneration.current=1;
+ const preview={workspaceId:'A',generation:1,state:f.input.state};f.input.navigationPreviewRef.current=preview;
+ const commands=createWorkspaceViewCommands({...f.input,readOnlyProject:true,displayedNavigationPreview:preview});
+ commands.updateView({center:150,span:72});const latest=f.input.viewRef.current;
+ assert.equal(f.timers.size,0);assert.equal(f.frames.size,0);assert.deepEqual(f.input.gestureSamples.current,[]);
+ oldTimer();oldFrame();old.updateView({center:199});
+ assert.equal(f.input.viewRef.current,latest);assert.equal(f.calls.some(([kind])=>kind==='action'),false);
+ assert.equal(f.calls.filter(([kind])=>kind==='view').every(([,value])=>value===latest),true);
+});
+
+test('pending local camera rejects replaced preview actor workspace generation and history owners',()=>{
+ for(const change of [f=>{f.input.navigationPreviewRef.current={...f.input.navigationPreviewRef.current};},f=>{f.input.statusIdentity.current={userId:'B'};},f=>{f.input.workRef.current={...f.input.workRef.current,id:'B'};},f=>{f.input.loadGeneration.current++;},f=>{f.input.committedDraftAcceptance.current={historyIndex:1};}]){
+  const f=fixture(),preview={workspaceId:'A',generation:0,state:f.input.state};f.input.navigationPreviewRef.current=preview;
+  const commands=createWorkspaceViewCommands({...f.input,readOnlyProject:true,displayedNavigationPreview:preview}),original=f.input.viewRef.current;change(f);commands.updateView({center:150,span:72});
+  assert.equal(f.input.viewRef.current,original);assert.equal(f.calls.length,0);assert.equal(f.frames.size,0);assert.equal(f.timers.size,0);
+ }
+});
+
+test('failed original navigation resets pending local camera without VIEW publication',async()=>{
+ const {createWorkspaceNavigation}=await import('../src/workspace-navigation.js'),f=fixture(),preview={workspaceId:'A',generation:0,state:f.input.state};f.input.navigationPreviewRef.current=preview;
+ const commands=createWorkspaceViewCommands({...f.input,readOnlyProject:true,displayedNavigationPreview:preview});commands.updateView({center:150,span:72});
+ const canonical=f.input.workRef.current;canonical.state={...canonical.state,view:{center:100,span:100}};
+ const navigation=createWorkspaceNavigation({...f.input,workingTargets:{current:new Map()},setNavigationPreview(){},setBusy(){}});navigation.finishNavigation(0,true);
+ assert.equal(f.input.viewRef.current,canonical.state.view);assert.equal(f.input.viewDirty.current,false);assert.equal(f.calls.some(([kind])=>kind==='action'),false);
+});
+
+test('actual App camera admission remains available during loading while authentication and graphics guards remain',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=app.indexOf('const viewerNavigation=useWorkspaceViewerNavigation('),slice=app.slice(start,app.indexOf('const graphicalSelection=',start));
+ const expression=slice.match(/enabled:([^,]+),/);assert.ok(expression);
+ const enabled=new Function('work','authPhase','graphicsLost','busy','navigationPreview',`return ${expression[1]};`);
+ assert.equal(enabled({},'verified',false,'Reading saved workspace',{}),true);
+ assert.equal(enabled(null,'verified',false,'',null),false);assert.equal(enabled({},'pending',false,'',null),false);assert.equal(enabled({},'verified',true,'',null),false);
 });
