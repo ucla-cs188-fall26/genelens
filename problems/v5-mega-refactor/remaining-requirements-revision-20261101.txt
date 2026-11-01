@@ -233,3 +233,17 @@ This verifies original assertions at that source freeze; peer witness and curren
 help/focus WIP are excluded. No full feature/native/performance/external blanket
 closure follows. Root is reproducing actual Home->ordinary ArrowRight replay
 focus loss before any proposed focus handoff production patch.
+
+Replay native focus correction / help remains OPEN
+Snapshot386f1425: v5-mega-history-keyboard-green-20261101-b2PASS5.5s.
+Actual Home->Revision0 retains focus at visible playback range, then ordinary
+ArrowRight reachesRevision1; canonical revision/state/events unchanged after
+explicit Open-history VIEW is acknowledged and baseline captured. Original2FAIL
+focused-assertion RED retained. First green-a failed unrelated baseline3vs4
+because deliberate opening VIEW was counted late; corrected author preserves
+exact unchanged action assertions. Mounted8PASS includes one-shot, otherfocus,
+retired owner, hidden destination and untrusted input negatives. Source handoff
+changes focus only; it neither forces hidden panel open nor writes navigation.
+Help original2 on matching386f1425 stillFAIL line68, evidence
+v5-mega-help-placement-green-20261101-a. Do NOT mark4150ba9b as a cure. UI peer
+continues actual paint/occluder diagnosis; original glyph gate unchanged.
