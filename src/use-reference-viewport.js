@@ -89,7 +89,7 @@ export function useReferenceViewport(options){
     // resident tile must not retire its genuine publication and Canvas control.
     const size=Math.min(100000,2**Math.ceil(Math.log2(Math.max(512,view.span*2)))),step=view.span>size/2?1:size/2;
     const chr=chromosomes.find(c=>c.name===state.chrom);
-    const start=Math.max(0,Math.floor((view.center-view.span/2)/step)*step),end=Math.min(chr?.size??5e9,start+size);
+    const start=Math.max(0,Math.floor((view.center-view.span/2)/step)*step),end=Math.min(chr?.size??5e9,Math.max(start+size,Math.ceil(view.center+view.span/2)));
     if(end<=start)return null;
     return {start,end,key:`${state.genome}:${state.chrom}:${start}:${end}`};
   }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
