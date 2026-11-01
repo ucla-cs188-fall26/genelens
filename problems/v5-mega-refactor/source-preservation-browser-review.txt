@@ -1,0 +1,18 @@
+Original source/annotation/tutorial preservation cohort ? 2026-11-01
+
+Frozen production snapshot30a98212, isolated native Chromium port3111; original
+three spec files and all eight cases unchanged, original120s/20s deadlines.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-mega-source-preservation-20261101-a/report.json
+Result6 PASS/2 FAIL,31.1s. Both owned annotation mutation cases passed actual
+resolve/delete/restore with original source and no replacement workspace GET.
+Four tutorial task handoff cases passed desktop/narrow layouts without scientific
+jobs or working-source changes. These are finite preservation checks.
+
+Both owned reference main consumer cases reached original line68 and failed:
+full focused-viewer guidance has glyphs obscured with reference Dock visible.
+Do not weaken full guidance/nativeReset hit/unchanged scientific state assertions.
+Primary agent personally viewed actual Immersive failure screenshot; UI peer owns
+source diagnosis and fix. This failure remains preserved and is not a cohortpass.
+Earlier reference scientific/render checks before line68 ran, but later assertions
+are not established by this failed run. No whole-reference-consumer completion.
