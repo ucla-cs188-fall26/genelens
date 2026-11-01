@@ -1,3 +1,4 @@
+import {createCanonicalTranscriptSourceParts} from '../src/canonical-transcript-source-parts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {api} from '../src/api.js';
@@ -417,3 +418,78 @@ test('ordinary base view keeps genuine source spans while a same-source viewport
   await act(async()=>root.render(React.createElement(Probe,{min:1,max:11,enabled:false})));assert.equal(prepared.spanCapsule,undefined,'disabled ordinary presentation retires its source-span permission immediately');
  }finally{await act(async()=>root.unmount());hold=false;for(const resolve of pending.splice(0))resolve();await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 },{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+
+test('ordinary structural segments remain source-backed while successor viewport is preparing',()=>fixture(async f=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20}),publicationOwner={readSupport:workspace=>workspace===f.workspace?{scope:f.scope}:null},pending=[],observations=[];
+ let held=false,canonical,prepared,model,old,catalogue;
+ const scheduler=()=>held?new Promise(resolve=>pending.push(resolve)):Promise.resolve();
+ function Probe({min,max}){
+  canonical=useOwnedWorkspaceCanonical({workspace:f.workspace,publicationOwner,min,max,scheduler,workQuantum:8});
+  prepared=useOwnedTranscriptPresentation({canonical,geneView:false});model=canonical.sourceModels[0];
+  const snapshot=prepared,visual=model&&(snapshot.structuralPartsFor?.(model)??snapshot.sectionFor(model));
+  useLayoutEffect(()=>{observations.push({status:snapshot.status,segments:visual?.geometryParts??[],model:visual?.model});});return null;
+ }
+ try{
+  await root.configure(spanRootOptions);await act(async()=>root.render(React.createElement(Probe,{min:0,max:10})));
+  assert.equal(prepared.status,'ready');old=prepared;catalogue=canonical.catalogue;
+  const original=prepared.sectionFor(model).geometryParts;assert.ok(original.length>0,'fixture has genuine admitted structural geometry');observations.length=0;
+  held=true;await act(async()=>root.render(React.createElement(Probe,{min:1,max:11})));
+  assert.equal(canonical.catalogue,catalogue);assert.equal(catalogue.isCurrent(),true);assert.equal(old.isCurrent(),false);
+  assert.equal(old.sectionFor(model).status,'pending','old clipped geometry does not regain viewport permission');
+  const waiting=observations.filter(row=>row.status==='pending');assert.ok(waiting.length>0,'actual successor preparation passes through pending');
+  assert.ok(waiting.every(row=>row.segments.length>0),'same-source structural visual segments must remain during viewport preparation');
+ }finally{
+  await act(async()=>root.unmount());held=false;for(const resolve of pending.splice(0))resolve();
+  await act(async()=>{for(let index=0;index<100;index++)await Promise.resolve();});
+  if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;
+ }
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+
+test('source structural cache eviction preserves independent borrows and retires on actual source release',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f));
+ const baseline={...f.governor.diagnostics().used};let source=true;
+ const cache=createCanonicalTranscriptSourceParts({catalogue,scope:f.scope,isCurrent:()=>source,schedule:()=>Promise.resolve(),workQuantum:8});
+ const loans=[];
+ try{
+  const first=await cache.acquire(catalogue.models[0],{limit:2});loans.push(first);
+  const second=await cache.acquire(catalogue.models[0],{limit:2});loans.push(second);
+  assert.equal(first.segments,second.segments,'same exact source model shares its original full structural allocation');
+  loans.push(await cache.acquire(catalogue.models[1],{limit:2}));loans.push(await cache.acquire(catalogue.models[2],{limit:2}));
+  assert.equal(first.isCurrent(),true,'dropping cache root does not revoke an independent borrowed source');
+  assert.ok(first.segments.length>0);second.release();assert.equal(first.isCurrent(),true,'one ACK cannot release another borrow');
+  source=false;cache.release();assert.equal(first.isCurrent(),false,'actual source retirement revokes visuals immediately');
+  assert.ok(f.governor.diagnostics().used.retainedBytes>baseline.retainedBytes,'captured structural aliases remain paid before consumer ACK');
+  for(const loan of loans)loan.release();assert.deepEqual(f.governor.diagnostics().used,baseline,'actual aliases cleared before complete structural refund');
+ }finally{cache.release();for(const loan of loans)loan.release();catalogue.release();}
+},{count:3,withHistory:true,configure(track){track.overflow=[];}}));
+
+
+test('structural source cache rejects cloned models and canceled demand without reviving retired work',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),baseline={...f.governor.diagnostics().used},blocked=[];
+ let hold=false;const cache=createCanonicalTranscriptSourceParts({catalogue,scope:f.scope,isCurrent:()=>true,schedule:()=>hold?new Promise(resolve=>blocked.push(resolve)):Promise.resolve(),workQuantum:1});
+ try{
+  await assert.rejects(cache.acquire({...catalogue.models[0]}),{name:'UnpreparableInputError'});
+  hold=true;const controller=new AbortController(),pending=cache.acquire(catalogue.models[0],{signal:controller.signal});
+  const rejected=assert.rejects(pending,{name:'AbortError'});for(let index=0;index<100&&blocked.length===0;index++)await Promise.resolve();
+  assert.ok(blocked.length>0,'genuine full structural constructor is held at its original work boundary');controller.abort();await rejected;
+  cache.release();hold=false;for(const resolve of blocked.splice(0))resolve();for(let index=0;index<100;index++)await Promise.resolve();
+  assert.deepEqual(f.governor.diagnostics().used,baseline);await assert.rejects(cache.acquire(catalogue.models[0]),{name:'AbortError'});
+ }finally{cache.release();hold=false;for(const resolve of blocked.splice(0))resolve();catalogue.release();}
+},{count:1,withHistory:true,configure(track){track.overflow=[];}}));
+
+
+test('structural source cache shrinks ordinary six slots to gene two even on an exact cache hit',()=>fixture(async f=>{
+ const catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(f.workspace,options(f)),cache=createCanonicalTranscriptSourceParts({catalogue,scope:f.scope,isCurrent:()=>true,schedule:()=>Promise.resolve(),workQuantum:8}),loans=[];
+ try{
+  for(const model of catalogue.models)loans.push(await cache.acquire(model,{limit:6}));
+  const requested=await cache.acquire(catalogue.models[5],{limit:2});loans.push(requested);
+  assert.equal(requested.segments,loans[5].segments,'requested most-recent model survives cache shrink');
+  const other=await cache.acquire(catalogue.models[4],{limit:2});loans.push(other);assert.equal(other.segments,loans[4].segments,'second gene slot remains cached');
+  const evicted=await cache.acquire(catalogue.models[0],{limit:2});loans.push(evicted);
+  assert.notEqual(evicted.segments,loans[0].segments,'old ordinary slot was actually evicted on the earlier cache hit');
+  assert.equal(loans[0].isCurrent(),true,'evicted borrowed allocation still has its own source hold');
+ }finally{cache.release();for(const loan of loans)loan.release();catalogue.release();}
+},{count:6,withHistory:true,configure(track){track.overflow=[];}}));

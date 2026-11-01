@@ -23,11 +23,11 @@ function spanOwnerCurrent(record){return !!record.scope&&record.catalogue?.isCur
 // Private constructor, called only after original gene display selection and
 // BOTH source/metadata admission. It retains no viewport parts or count closure.
 function createSpanCapsule(record){
- const value=Object.freeze({});record.value=value;record.taken=false;record.presenter=null;record.sceneHold=null;record.sceneRoot=null;
+ const value=Object.freeze({});record.value=value;record.structural=[];record.taken=false;record.presenter=null;record.sceneHold=null;record.sceneRoot=null;
  record.purpose=createRecordedRunPurpose({ownerSignal:record.catalogue.retirementSignal,isOwnerCurrent:()=>spanOwnerCurrent(record),isCandidateCurrent:()=>record.candidate?.()===true});
  record.gate=Object.freeze({isCurrent:()=>record.purpose.isCurrent(),subscribe(listener){record.purpose.signal.addEventListener('abort',listener);return()=>record.purpose.signal.removeEventListener('abort',listener);}});
  record.root=record.purpose.commit(()=>{
-  const pin=record.pin,source=record.source,presenter=record.presenter;record.displayed=null;record.entries=null;record.catalogue=null;record.scope=null;record.source=null;record.pin=null;record.candidate=null;record.sceneRoot=null;record.presenter=null;presenter?.entries.delete(record);pin.release();source.release();
+  const pin=record.pin,source=record.source,presenter=record.presenter;for(const parts of record.structural)parts.release();record.structural=null;record.displayed=null;record.entries=null;record.catalogue=null;record.scope=null;record.source=null;record.pin=null;record.candidate=null;record.sceneRoot=null;record.presenter=null;presenter?.entries.delete(record);pin.release();source.release();
  });record.candidate=null;
  if(!record.root){record.displayed=null;record.pin.release();record.source.release();throw abort();}
  spanCapsules.set(value,record);return value;
@@ -46,6 +46,8 @@ export function takeCanonicalSpanCapsule(value,presenter,scope){
 }
 export function canonicalSpanMatchesSource(value,catalogue){const record=spanCapsules.get(value);return !!record&&record.catalogue===catalogue&&record.purpose.isCurrent();}
 export function canonicalSpanGeometry(value,model){const record=spanCapsules.get(value);return record?.purpose.isCurrent()?record.entries.find(entry=>entry.model===model)??null:null;}
+export function canonicalSpanStructuralGeometry(value,model){const record=spanCapsules.get(value);if(!record?.purpose.isCurrent())return null;const parts=record.structural.find(parts=>parts.model===model);return parts?.isCurrent()?Object.freeze({model,geometryParts:parts.segments,visualGate:record.gate,status:'ready'}):null;}
+function keepStructuralParts(value,parts){const record=spanCapsules.get(value);if(!record?.purpose.isCurrent()||record.structural.some(old=>old.model===parts.model)){parts.release();return;}record.structural.push(parts);}
 export function canonicalSpanGate(value){return spanCapsules.get(value)?.gate;}
 export function canonicalSpanCurrent(value){return spanCapsules.get(value)?.purpose.isCurrent()===true;}
 export function canonicalSpanRecords(value,sceneRoot){
@@ -65,7 +67,7 @@ export function acknowledgeCanonicalSpanUnmount(presenter,root){const owner=span
 
 /** Real complete part/count coordinator. Only the original 2/6 scene display
  * limits apply; the source chooser, counts and selected full parts stay whole. */
-export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope,min,max,center=(min+max)/2,geneView=false,selected,isCurrent,signal,onProgress=()=>{},schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope,min,max,center=(min+max)/2,geneView=false,selected,isCurrent,signal,onProgress=()=>{},prepareSourceParts,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
  if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(center)||typeof isCurrent!=='function'||typeof onProgress!=='function'||typeof schedule!=='function'||!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>2048)throw TypeError('Captured canonical presentation viewport required.');
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native presentation cancellation signal required.');
  const input=readOwnedCanonicalCatalogue(catalogue,scope);if(!input)throw Object.assign(Error('Original owned canonical catalogue unavailable.'),{name:'UnpreparableInputError'});
@@ -109,9 +111,11 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
   const inspect=modelFor(selected);let total=0,boxes=0;
   // An inspected tail outside the viewport is a separate complete source demand.
   if(inspect&&!models.includes(inspect)){const parts=await prepareOwnedCanonicalTranscriptParts(catalogue,inspect,{scope,isCurrent:current,signal:controller.signal,schedule,workQuantum});heldParts.add(parts);cache.set(inspect,parts);publish();}
-  for(const model of models){check();const parts=await prepareOwnedCanonicalTranscriptParts(catalogue,model,{scope,isCurrent:current,signal:controller.signal,schedule,workQuantum});heldParts.add(parts);let intersecting=0;
+  for(const model of models){check();const parts=prepareSourceParts?await prepareSourceParts(model,{signal:controller.signal}):await prepareOwnedCanonicalTranscriptParts(catalogue,model,{scope,isCurrent:current,signal:controller.signal,schedule,workQuantum});heldParts.add(parts);
+   if(prepareSourceParts&&spanCapsule&&displayed.includes(model)){const visual=await prepareSourceParts(model);if(!current()){visual.release();throw abort();}keepStructuralParts(spanCapsule,visual);}
+   let intersecting=0;
    for(const part of parts.parts){await step('transcript-presentation-count');if(part.end>min&&part.start<max)intersecting++;}total=integer(total+intersecting);
-   if(displayed.includes(model)){cache.set(model,parts);const geometry=await prepareOwnedCanonicalTranscriptGeometry(parts,{scope,min,max,includeGeneExonCounts:geneView,isCurrent:current,signal:controller.signal,schedule,workQuantum});heldGeometry.add(geometry);geometries.set(model,geometry);boxes=integer(boxes+Math.min(128,geometry.parts.length));publish();}
+   if(displayed.includes(model)){cache.set(model,parts);const geometry=await prepareOwnedCanonicalTranscriptGeometry(parts.original??parts,{scope,min,max,includeGeneExonCounts:geneView,isCurrent:current,signal:controller.signal,schedule,workQuantum});heldGeometry.add(geometry);geometries.set(model,geometry);boxes=integer(boxes+Math.min(128,geometry.parts.length));publish();}
    else if(model===inspect){cache.set(model,parts);publish();}else{heldParts.delete(parts);parts.release();}
   }
   counts=Object.freeze({models:models.length,displayedModels:displayed.length,parts:total,geometryParts:boxes});check();const result=snapshot();transferred=true;return result;

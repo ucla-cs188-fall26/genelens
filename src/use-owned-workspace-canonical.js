@@ -1,3 +1,4 @@
+import {createCanonicalTranscriptSourceParts} from './canonical-transcript-source-parts.js';
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport,continuesOwnedCanonicalOriginalPlan} from './owned-workspace-canonical-catalogue.js';
 import {prepareOwnedCanonicalTranscriptParts} from './owned-canonical-transcript-parts.js';
@@ -27,9 +28,9 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
   if(!support){setSourceResult({source,status:'unavailable'});return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;};}
   captured.scope=support.scope;let admitted=false;setSourceResult({source,status:'pending',admitted});
   prepareOwnedWorkspaceCanonicalCatalogue(source.workspace,{scope:support.scope,referenceSources,referenceTrackGroups,overviewSource,projectionTracks:source.projectionTracks,includeWorking,onSourceAdmitted(){if(current()){admitted=true;setSourceResult({source,status:'pending',admitted});}},isCurrent:current,signal:controller.signal,...(scheduler?{schedule:scheduler}:{}),workQuantum}).then(catalogue=>{
-   if(!current()){catalogue.release();return;}captured.catalogue=catalogue;setSourceResult({source,status:'ready',admitted,catalogue,captured});
+   if(!current()){catalogue.release();return;}captured.catalogue=catalogue;captured.sourceParts=createCanonicalTranscriptSourceParts({catalogue,scope:captured.scope,isCurrent:current,schedule:scheduler,workQuantum});setSourceResult({source,status:'ready',admitted,catalogue,captured});
   },error=>{if(current())setSourceResult({source,status:'unavailable',admitted,error});});
-  return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;for(const part of captured.parts)part.release();captured.parts.clear();captured.catalogue?.release();};
+  return()=>{controller.abort();if(sourceRuntime.current===captured)sourceRuntime.current=null;for(const part of captured.parts)part.release();captured.parts.clear();captured.sourceParts?.release();captured.catalogue?.release();};
  },[source,scheduler,workQuantum]);
  const actualSource=sourceResult?.source===source?sourceResult:null;
  useLayoutEffect(()=>{
@@ -66,7 +67,7 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
    async preparePresentation({signal,selected,geneView=false,onProgress}={}){
     const viewport=viewRuntime.current,available=()=>current()&&committedView.current===view&&viewRuntime.current===viewport&&viewport?.view===view;
     if(!available())throw new DOMException('Canonical presentation viewport retired.','AbortError');
-    const presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope:captured.scope,min,max,selected,geneView,isCurrent:available,signal,...(onProgress?{onProgress}:{}),...(scheduler?{schedule:scheduler}:{}),workQuantum});
+    const presentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope:captured.scope,min,max,selected,geneView,prepareSourceParts:(model,options)=>captured.sourceParts.acquire(model,{...options,limit:geneView?2:6}),isCurrent:available,signal,...(onProgress?{onProgress}:{}),...(scheduler?{schedule:scheduler}:{}),workQuantum});
     if(!available()){presentation.release();throw new DOMException('Canonical presentation viewport retired.','AbortError');}
     let released=false;const owned=Object.freeze({...presentation,release(){if(released)return;released=true;viewport.presentations.delete(owned);presentation.release();}});viewport.presentations.add(owned);return owned;
    }

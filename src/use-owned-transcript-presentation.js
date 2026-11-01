@@ -1,4 +1,4 @@
-import {setCanonicalSpanScope,sameCanonicalSpanMembers,takeCanonicalSpanCapsule,canonicalSpanMatchesSource,closeCanonicalSpanPresenter} from './owned-canonical-transcript-presentation.js';
+import {setCanonicalSpanScope,sameCanonicalSpanMembers,takeCanonicalSpanCapsule,canonicalSpanMatchesSource,closeCanonicalSpanPresenter,canonicalSpanStructuralGeometry} from './owned-canonical-transcript-presentation.js';
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 
 const empty=Object.freeze([]),noModel=()=>null,unavailable=()=>false;
@@ -22,7 +22,7 @@ export function useOwnedTranscriptPresentation({canonical,selected,geneView=fals
     if(owned){const prior=span.current;span.current=owned;presenter.current=owned.presenter;prior?.release();}
    }
    const active=span.current&&canonicalSpanMatchesSource(span.current.value,canonical.catalogue)?span.current.value:undefined;
-   setResult({intent,value:Object.freeze({...value,spanCapsule:active,spanCleanup:span.current?.value,spanPresenter:presenter.current})});
+   setResult({intent,value:Object.freeze({...value,spanCapsule:active,spanCleanup:span.current?.value,spanPresenter:presenter.current,structuralPartsFor:model=>canonicalSpanStructuralGeometry(active,model)})});
   };
   canonical.preparePresentation({selected,geneView,signal:controller.signal,onProgress:publish}).then(value=>{if(!current()){value.release();return;}owned=value;publish(value);},error=>{if(current())setResult({intent,error});});
   return()=>{controller.abort();owned?.release();};
@@ -31,6 +31,6 @@ export function useOwnedTranscriptPresentation({canonical,selected,geneView=fals
  if(actual?.value)return actual.value;
  const active=span.current&&enabled&&canonicalSpanMatchesSource(span.current.value,canonical?.catalogue)?span.current.value:undefined;
  const status=!enabled||canonical?.status==='unavailable'||actual?.error?'unavailable':'pending';
- return {spanCapsule:active,spanCleanup:span.current?.value,spanPresenter:presenter.current,status,counts:null,models:canonical?.models??empty,sourceModels:canonical?.sourceModels??empty,displayed:empty,sectionFor:model=>({model,status,parts:empty,geometryParts:empty,visibleExons:null}),fullPartsFor:model=>({model,status,parts:empty}),currentModel:noModel,currentPart:noModel,isCurrent:unavailable,membership:null};
+ return {structuralPartsFor:model=>canonicalSpanStructuralGeometry(active,model),spanCapsule:active,spanCleanup:span.current?.value,spanPresenter:presenter.current,status,counts:null,models:canonical?.models??empty,sourceModels:canonical?.sourceModels??empty,displayed:empty,sectionFor:model=>({model,status,parts:empty,geometryParts:empty,visibleExons:null}),fullPartsFor:model=>({model,status,parts:empty}),currentModel:noModel,currentPart:noModel,isCurrent:unavailable,membership:null};
 }
 
