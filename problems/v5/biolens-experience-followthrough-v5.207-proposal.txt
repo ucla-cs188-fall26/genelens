@@ -11,3 +11,5 @@ Matching light-theme browser verification remains OPEN. Existing human source/cu
 Related confirmed source-backed text issue: search-location-summary retains hardcoded pale #b5cbd6 on the light search surface. A light-theme-only rule uses existing --studio-muted, preserving the original dark color and all location text/layout. Matching browser readability remains pending.
 
 Existing affected transcript presentation, ownership and source-mapping cohort: 25 PASS, 0 failures/skips/cancelled, 2674.1959ms. No new mirrored style test or browser run.
+
+Personal review of matching C Immersive light-3D image confirms the two parent panels and location provenance are now readable. View information summary remains pale: its --muted-text variable is undeclared in current source, so #aab6c4 fallback is used on the light surface. A light-only summary color uses existing --studio-muted (#455568 fallback); no disclosure behavior, geometry or dark theme changes. Matching final browser remains pending.

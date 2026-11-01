@@ -12,3 +12,5 @@
 
 /* A retained draft can keep the actual dock visible while its preference is off. */
 .studio-app.spec2-app .browser-card:has(> .studio-bottom-dock:not([hidden])) .scene-view-information{bottom:calc(var(--sequence-dock-reserved-height,var(--sequence-dock-height,28%)) + var(--sequence-dock-bottom,37px) + 12px)}
+
+.spec2-app[data-theme="light"] .scene-view-information>summary{color:var(--studio-muted,#455568)}
