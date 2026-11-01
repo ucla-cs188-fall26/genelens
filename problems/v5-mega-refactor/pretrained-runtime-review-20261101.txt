@@ -30,4 +30,20 @@ python-stacks/34584.stack.txt. The instrumented case is diagnostic-only.
 Reviewer agrees one ordinary original four-case revalidation is justified after
 this phase investigation. It must clear the opt-in diagnostic environment,
 retain original settings/deadlines and keep the failed A run. No ordinary B
-outcome is claimed yet, nor reliable cold-start latency or biological accuracy.
+outcome was claimed at that stage, nor reliable cold-start latency or biological
+accuracy.
+
+One ordinary B revalidation on immutablemetadata3d1d9323 now completes:
+4PASS219102.404ms, zero fail/skip/flaky. Explicit empty diagnostic path/trace
+environment, original four cases,120s/128tokens/temperature0/pins/prompts and
+offline cache prerequisites unchanged; no model numerical or runtime-source fix.
+Both layouts use actualCUDA; base8prompt/128generated tokens and chat40prompt/
+21natural-EOS tokens. All actual response/input/manifest/durable ledger/export/
+reload/sameCanvas/unchanged scientific fields/no training assertions execute and
+pass, errors[] and overflowfalse. UI independently viewed all4 final screenshots.
+Evidence v5-mega-real-pretrained-preservation-20261101-b/report.json.
+
+This establishes finite current cached-model completion without training. It
+does not erase A's timeout, establish its sole cause, promise fast cold startup,
+or validate the generated text biologically. The earlier failures and separate
+CLI/instrumented diagnostics remain recorded rather than rerun away.
