@@ -1,3 +1,4 @@
+import {useStagedSceneEvidence} from '../src/use-staged-scene-evidence.js';
 import {mountedSceneEvidence} from './helpers/staged-scene-fixture.js';
 import {readSceneProjectionGate} from '../src/staged-scene-evidence.js';
 import {signalObservationOwner,signalObservationVisualGate} from '../src/scene-signal-observation-manager.js';
@@ -86,7 +87,8 @@ async function fixture(run, {
   isolateOwnedSource = false,
   secondGeneSource = false,
   secondIntervalSource = false,
-  initialWireVersion = 'v1'
+  initialWireVersion = 'v1',
+  renderEvidence = null
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -490,7 +492,7 @@ async function fixture(run, {
     };
     useLayoutEffect(()=>{evidenceObserver?.(current);});
     if(coldSupport){const features=evidence.tracks.find(track=>track.id==='a')?.features;if(features?.length)preparationObservations.push(ownedEvidence.readOwnedEvidencePreparationInput(features,{ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken})!==null);}
-    return null;
+    return renderEvidence?.(current,{ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},view)??null;
   }
   const render = async () => act(async () => {
       root.render(React.createElement(Probe));
@@ -1452,7 +1454,7 @@ test('actual remote signal original producer supplies a separate paid visual der
 },{coldSupport:true,completeEvidence:true}));
 import {createStagedSceneEvidenceReader} from '../src/staged-scene-evidence.js';
 import {sceneScheduler} from './helpers/staged-scene-fixture.js';
-import {prepareSceneSignalObservation,readSceneSignalObservationSourceIdentity,readSceneSignalObservation,sceneSignalObservationCurrent,releaseSceneSignalObservation,acknowledgeSceneSignalObservation} from '../src/scene-signal-observation.js';
+import {prepareSceneSignalObservation,readSceneSignalObservationSourceIdentity,readSceneSignalObservation,sceneSignalObservationCurrent,releaseSceneSignalObservation,acknowledgeSceneSignalObservation,sceneSignalObservationSuccessorIdentity} from '../src/scene-signal-observation.js';
 for(const replacementVersion of ['v2',null])test('actual decoded remote signal and original ready aggregate honor provider region and received '+replacementVersion,()=>fixture(async f=>{
  f.setSecondSourceFeatures(Array.from({length:512},(_,i)=>({id:'remote-signal-'+i,start:25+i%8,end:26+i%8+i%3,value:Math.sin(i)*3})));await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();const track=f.current.evidence.tracks.find(track=>track.id==='b');assert.ok(track.features.length>160);const scheduler=sceneScheduler(),reader=createStagedSceneEvidenceReader({scheduler}),owner={},input={owner,isCurrent:()=>true,tracks:[track],min:25,max:35,limit:160},workspace={id:'workspace',state:{genome:'custom',chrom:'different-working-contig'}},mapping={workspaceId:'workspace',genome:'hg38',chrom:'chr1',strand:'+',historyIndex:null,draftPending:false,browsingReference:true},root=()=>{},options={workspace,evidenceScope:f.fundingScope,readWorkspace:()=>workspace,readMapping:()=>mapping,isCurrent:()=>f.fundingScope.ledger.owns(f.fundingScope),limit:160};let token;
  try{reader.commit(input);await scheduler.drain();const output=reader.read(input).tracks[0];assert.ok(output.features.length<=160);assert.equal(await prepareSceneSignalObservation(track,{...output},options),null,'cloned ready DTO cannot be registered');for(const bad of [{...f.fundingScope,actorId:'other'},{...f.fundingScope,sessionToken:{}},{...f.fundingScope,ledger:{...f.fundingScope.ledger}}])assert.equal(await prepareSceneSignalObservation(track,output,{...options,evidenceScope:bad}),null,'wrong actor/session/ledger cannotborrow source role');const wrongMapping={...mapping,chrom:'chr2'};assert.equal(await prepareSceneSignalObservation(track,output,{...options,readMapping:()=>wrongMapping}),null,'authentic source refuses wrong display chromosome');token=await prepareSceneSignalObservation(track,output,options);assert.ok(token);const observed=readSceneSignalObservation(token,root,25.5,34.5);assert.ok(observed?.features.length);assert.equal(observed.observation,'observed-updating');await f.setView({center:30.5,span:9});assert.equal(sceneSignalObservationCurrent(token),true,'scientific viewport retirement does not erase original source observation');f.setWireVersion(replacementVersion);await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();assert.equal(sceneSignalObservationCurrent(token),false,'actual unknown or changed provider version revokes original role');
@@ -1567,3 +1569,14 @@ test('definite changed provider version hard-revokes accepted presentation loan 
  const original=f.current.evidence.sourceTracks.find(t=>t.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(original.features,f.fundingScope),presentation=await descriptor.acquireVisual({presentation:true});
  try{f.setWireVersion('v2');await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();assert.equal(presentation.isCurrent(),false,'definite biological source version boundary has no observed-transition waiver');assert.equal(presentation.retirementSignal.aborted,true);assert.equal(presentation.successorIdentity,null);}finally{presentation.release();}
 },{coldSupport:true,completeEvidence:true}));
+
+test('actual producer intermediate lower publications retain observed numeric lane through unknown successor preparation',async()=>{
+ const scheduler=sceneScheduler(),frames=[],identities=new WeakMap();let armed=false,admitted=0,serial=0,firstToken=null;const identityId=value=>{if(!value)return null;if(!identities.has(value))identities.set(value,++serial);return identities.get(value);};
+ function Lower({current,scope,view}){
+  const stable=useMemo(()=>({workspace:{id:'workspace'},mapping:{workspaceId:'workspace',genome:'hg38',chrom:'chr1',strand:'+',historyIndex:null,draftPending:false,browsingReference:true},owner:{}}),[]),prepare=useMemo(()=>{const options={workspace:stable.workspace,evidenceScope:scope,readWorkspace:()=>stable.workspace,readMapping:()=>stable.mapping,isCurrent:()=>scope.ledger.owns(scope)},fn=(track,output,opts)=>prepareSceneSignalObservation(track,output,{...options,...opts}).then(token=>{if(token){admitted++;firstToken??=token;}return token;});fn.sourceIdentity=track=>readSceneSignalObservationSourceIdentity(track,{...options,mapping:stable.mapping});return fn;},[scope.ledger,scope.actorId,scope.sessionToken]),tracks=useMemo(()=>current.evidence.tracks.filter(t=>t.id==='b'),[current.evidence.tracks]),input=tracks[0],output=useStagedSceneEvidence({owner:stable.owner,prepareSignalObservation:prepare,tracks,min:view.center-view.span/2,max:view.center+view.span/2,limit:160,maximaById:true,scheduler});
+  const observed=output.tracks[0],token=signalObservationOwner(observed);useLayoutEffect(()=>token?output.requestObservation(token):undefined,[token,output.requestObservation]);useLayoutEffect(()=>{if(armed)frames.push({rows:observed?.features.length??0,inputRows:input?.features.length??0,inputStatus:input?.status,status:output.status,successor:identityId(sceneSignalObservationSuccessorIdentity(firstToken)),originalCurrent:sceneSignalObservationCurrent(firstToken),identity:identityId(prepare.sourceIdentity(input)),descriptor:identityId(input&&ownedEvidence.readOwnedEvidencePreparationInput(input.features,scope)?.visualIdentity)});});return null;
+ }
+ await fixture(async f=>{f.setSecondSourceFeatures(Array.from({length:4096},(_,i)=>({id:'intermediate-'+i,start:25+i%8,end:26+i%8,value:1+i%997})));await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();await scheduler.drain();for(let i=0;i<200&&!admitted;i++)await act(async()=>new Promise(resolve=>setImmediate(resolve)));assert.ok(admitted,'actual visible hook requested admitted original observation');armed=true;
+  await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();assert.ok(frames.length>1,'actual original producer emitted intermediate React commits');assert.ok(frames.every(row=>row.rows>0),'every producer commit retains original lower numeric lane: '+JSON.stringify(frames));await scheduler.drain();
+ },{coldSupport:true,completeEvidence:true,initialWireVersion:null,renderEvidence:(current,scope,view)=>React.createElement(Lower,{current,scope,view})});
+});
