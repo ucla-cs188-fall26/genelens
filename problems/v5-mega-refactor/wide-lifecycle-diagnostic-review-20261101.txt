@@ -27,3 +27,21 @@ failed. The next diagnostic must inspect the original constructor's existing
 short-circuit currentness checks and retirement-signal source, without extra
 authority probes or changing any source policy. No removal of mapping, source,
 actor, lineage or physical-parent safeguards is justified by these observations.
+
+Constructor discriminator: original42 plus reviewed additive patch0494646a
+Build PASS31.91s. Native original no-gap still FAIL,97events/drop0:
+D:/BioLens-Verification-Archive/audits/v5-mega-wide-source-current-diagnostic-20261101-a/report.json
+Snapshot21/controller22 accepted3245.9ms with native lineage16. FIRST invalidation
+is source.local.retired3325.4ms with next:null. The parent-aborted stop3325.5ms
+follows that invalidation; it is not evidence of an initiating native parent
+replacement. Reader/source/shape remain stable as before.
+
+Actual App hook order places useEvidenceTracks before
+useSceneSignalObservationSource. React insertion cleanup clears the latter's
+committed workspace reader; the earlier hook's insertion setup notifies local
+listeners before the latter setup restores that reader. The listener interprets
+this temporary null as permanent source invalidation. A genuine composed hook
+ordering regression test and notification-after-insertion repair are in progress.
+Context writes and actual actor/source/mapping invalidation must remain strict;
+this is a publication ordering repair, not permission to accept missing sources.
+No completed production fix or browser cure is claimed in this receipt yet.
