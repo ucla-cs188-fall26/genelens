@@ -84,7 +84,8 @@ async function fixture(run, {
   observeEvidenceRequest = null,
   isolateOwnedSource = false,
   secondGeneSource = false,
-  secondIntervalSource = false
+  secondIntervalSource = false,
+  initialWireVersion = 'v1'
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -239,7 +240,7 @@ async function fixture(run, {
     ...a.features[0],id:'chosen-b',end:100,
     details:{transcriptModel:{...models[0],id:'chosen-b',exons:[{start:0,end:30},{start:80,end:100}],cdsEnd:100}}
   });
-  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z',wireMetadata=null,wireVersion='v1';
+  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z',wireMetadata=null,wireVersion=initialWireVersion;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   globalThis.setTimeout = (callback, delay, ...args) => {
     if (delay !== 100) return previous.setTimeout(callback, delay, ...args);
@@ -1477,3 +1478,14 @@ for(const version of ['v2',null])test('actual remote interval source retains obs
   f.setWireVersion(version);await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();assert.equal(signalObservationVisualGate(old)?.isCurrent()??false,false,'unknown or changed actual version revokes prior interval visuals');
  }finally{demand?.();reader.dispose();reader.acknowledgeObservation(token);}
 },{coldSupport:true,completeEvidence:true,secondIntervalSource:true}));
+
+
+test('unversioned original raw snapshot remains visual while new tile responses are held',()=>fixture(async f=>{
+ const original=f.current.evidence.sourceTracks.find(track=>track.id==='a');assert.ok(original);assert.notEqual(original.versionStatus,'consistent');const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(original.features,f.fundingScope),visual=await descriptor.acquireVisual({}),scientific=await ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope).acquire({});
+ try{await f.setView({center:1030,span:2040});await f.settleEvidence();assert.ok(f.evidenceRequests.some(value=>Number(new URL(value).searchParams.get('start'))>=2048),'actual new tile transport remains held');assert.equal(scientific.isCurrent(),false,'old scientific viewport permission retires');assert.equal(visual.isCurrent(),true,'same originally admitted unversioned raw bodies must not retire solely because demanded tiles change before any new response');}
+ finally{scientific.release();visual.release();}
+},{coldSupport:true,completeEvidence:true,initialWireVersion:null,holdEvidenceFrom:2048}));
+
+test('unversioned original signal body supplies an exact viewport visual derivation without version inference',()=>fixture(async f=>{
+ f.setSecondSourceFeatures(Array.from({length:512},(_,i)=>({id:'unversioned-'+i,start:25+i%8,end:26+i%8,value:Math.sin(i)*3})));await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();const track=f.current.evidence.tracks.find(track=>track.id==='b'),source=f.current.evidence.sourceTracks.find(track=>track.id==='b');assert.ok(track.features.length>160&&source);assert.notEqual(source.versionStatus,'consistent');const raw=ownedEvidence.readOwnedEvidencePreparationInput(source.features,f.fundingScope),viewport=ownedEvidence.readOwnedEvidencePreparationInput(track.features,f.fundingScope);assert.ok(raw.visualIdentity,'actual raw snapshot is independently admitted');assert.equal(viewport.visualIdentity,raw.visualIdentity,'exact same immutable raw input membership must connect original viewport to its visual source even without a version declaration');
+},{coldSupport:true,completeEvidence:true,initialWireVersion:null}));
