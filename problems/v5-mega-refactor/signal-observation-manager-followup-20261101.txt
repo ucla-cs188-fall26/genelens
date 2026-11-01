@@ -1,0 +1,31 @@
+Native signal observation manager followup — 2026-11-01
+
+Original 4d0d7868 immutable checkpoint native16 PASS remains scoped to those
+journeys. Later controlled native-source regressions exposed two separate edges:
+1. an optional first capture canceled by unrelated compatible input committed
+   without retrying the unchanged ready producer;
+2. replacing a snapshot while its original Html consumer remained paid, then
+   hiding the source, revoked only the newest token rather than that old token.
+
+Exact RED: 0 PASS /2 FAIL, 2703.9793ms. Original terminal retained at
+D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/signal-observation-manager-followup-red.txt.
+
+Correction: end-of-commit replay considers only actual ready original entries,
+after original refresh/scheduling; it never promotes pending output or waits on
+optional capture. Scope retirement revokes every retained snapshot immediately,
+without releasing still-live scene/DOM holds. Exact released tokens are pruned
+from global and source sets. Admission permits at most two live roles per source
+(one observed plus one candidate), including delayed real DOM aliases; a third
+capture declines until actual ACK/release permits pruning and a later genuine
+ready commit retries. Existing page limit remains three visible lanes.
+
+New default actual-native tests exercise both original failures and delayed DOM
+retention across three fresh projections, correct scene successor ACKs, bounded
+roles, actual old DOM release, pruning and subsequent recapture. No source or
+scientific permission is obtained from callback test doubles.
+
+Focused combined constructor/manager/actual-Molecule/physical-ref cohort:
+22 PASS /0 FAIL /0 skipped, 3008.0385ms. Independent reviewer found no blocker.
+Original new-bin signed-extremum oracle, stale action denial, source authority,
+physical ACK accounting, dimensions/capacities and all timing gates unchanged.
+Remote/mapped/derived continuity remains OPEN pending genuine derivation role.

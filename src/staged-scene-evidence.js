@@ -335,6 +335,9 @@ export function createStagedSceneEvidenceReader({
     for (const entry of queue) if (entries.get(entry.track) !== entry || !entry.work) queue.delete(entry);
     refresh();
     schedule();
+    // Optional admission canceled at commit entry can restart only after the
+    // original publication has settled its exact ready entries.
+    for(const entry of entries.values())if(entry.status==='ready'&&entry.output)observations.ready(entry.signalScope,entry.output);
   }
   function buildRead(input) {
     const items = desired(input),

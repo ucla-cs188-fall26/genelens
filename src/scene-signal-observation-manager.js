@@ -9,9 +9,11 @@ export const signalObservationVisualGate=output=>{const record=outputs.get(outpu
 export function createSignalObservationManager({prepare,changed,root}={}){
  const scopes=new Set(),snapshots=new Set();let disposed=false,visible=0;
  function cancel(s){const p=s.pending;s.pending=null;if(p)s.captured=null;p?.abort();}
- function retire(s){if(!s?.active)return;s.active=false;cancel(s);if(s.snapshot)retireSceneSignalObservation(s.snapshot);}
+ function prune(s){for(const token of s.snapshots)if(sceneSignalObservationReleased(token)){s.snapshots.delete(token);snapshots.delete(token);}}
+ function retire(s){if(!s?.active)return;s.active=false;cancel(s);for(const token of s.snapshots)retireSceneSignalObservation(token);}
  function capture(s){
   if(disposed||!s.active||!s.visible||s.pending||typeof prepare!=='function')return;
+  prune(s);if(s.snapshots.size>=2)return; // One observed role plus one candidate, including delayed DOM consumers.
   let output=s.output?.deref();if(!output||output===s.captured?.deref())return;
   const controller=new AbortController();s.pending=controller;s.captured=new WeakRef(output);
   // prepare clears its original output alias before its first admission await.
@@ -45,7 +47,7 @@ export function createSignalObservationManager({prepare,changed,root}={}){
    const output={...s.track,...value,signal:true,overflow:[],truncated:0,visibleCount:value.features.length};
    outputs.set(output,{token:s.token,gate:value.visualGate});return {output,token:s.snapshot};
   },
-  acknowledge(used=[]){const keep=new Set(used);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes){for(const value of s.snapshots)if(sceneSignalObservationReleased(value))s.snapshots.delete(value);}for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},
+  acknowledge(used=[]){const keep=new Set(used);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes)prune(s);for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},
   dispose(){if(disposed)return;disposed=true;for(const s of scopes){retire(s);if(s.snapshot)releaseSceneSignalObservation(s.snapshot);}scopes.clear();/* Actual child ref detach acknowledges numeric aliases after parent cleanup. */}
  };
 }
