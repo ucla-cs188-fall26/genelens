@@ -1,0 +1,13 @@
+Original viewer tools and modal-during-save preservation refresh
+2026-11-01
+
+Frozen product914 Gene-info checkpoint on native3111 server, fresh isolated data. Original e2e/v4-viewer-tool-permissions.spec.js and e2e/v5-menu14-modal-during-save.spec.js executed unchanged, both original classic layouts. Only isolated config added; no new oracles, deadlines, source edits or simulated role/ACK substitutions.
+
+Evidence: D:/BioLens-Verification-Archive/audits/v5-mega-viewer-modal-preservation-20261101-a/report.json
+4PASS22316.061ms,0unexpected/skip/flaky. Session9271 exited0 and server auto-stopped.
+
+Viewer2 reached original complete chain: exact saved ancestry inspection, raw private draft retained, actual Use pretrained/Train/Generate task actions and Protein lookup/similarity/prediction read-only permissions, public lookup retained, final return shows original ancestry rows, no mutation POST and canonical/raw-source checks. Original configuration emits no viewer success PNG; no visual claim invented for that branch.
+
+Held ordinary save2 reached real guest/server edit with original unchanged HTTP ACK, deliberately disconnected live channel. Each receipt has one actual edit attempt, one same-ID new edit event/revision3, ackDeliveredtrue, modal rawFASTA draft exact and focusedtrue, errors/jobs/births empty. Modal opens while save ACK is held and keeps focus/draft after original ACK release; this is actual concurrent completion, not merely sequential ready-state inspection.
+
+Personally viewed both modal-after-original-save-ack PNGs: centered original Create DNA modal, visible complete draft with focused textarea and existing controls, classic Canvas behind modal. This refreshes finite original App-command/modal/permission behavior after refactoring; no whole feature/device/accessibility/performance acceptance claim. Original83/26/18 scope remains unchanged.
