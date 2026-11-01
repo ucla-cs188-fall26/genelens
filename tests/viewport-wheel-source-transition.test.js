@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act,useLayoutEffect,useInsertionEffect,useRef} from 'react';
+import React,{act,useLayoutEffect,useInsertionEffect,useRef,useMemo} from 'react';
+import {readFile} from 'node:fs/promises';
 import {createRoot} from '@react-three/fiber';
 import {useWorkspaceViewerNavigation} from '../src/use-workspace-viewer-navigation.js';
 import {useViewportWheel} from '../src/use-viewport-wheel.js';
@@ -54,3 +55,17 @@ test('native panel momentum and changed preferences remain shielded through dens
  assert.equal(f.applied.length,0);f.wheel(2200);await f.flush();assert.equal(f.applied.length,1);
  f.preferences.owner={};f.wheel(2250);await f.flush();assert.equal(f.applied.length,1);f.wheel(2450);await f.flush();assert.equal(f.applied.length,2);
 }));
+
+// Execute the actual App memo expression, rather than duplicating its key list.
+test('actual App wheel scope preserves semantic source transitions but retires actor workspace authentication and history',async()=>{
+ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),match=source.match(/const viewerWheelSessionOwner=(useMemo\(.*?\));/);assert.ok(match);
+ const read=new Function('useMemo','values',`const {commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state}=values;return ${match[1]};`);
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20});let token,values={commandActor:'A',commandWorkspace:'workspace',commandSession:{},authPhase:'verified',historyIndex:null,commandGeneration:1,state:{chrom:'chr1',sequence:'A'}};
+ function Probe(){token=read(useMemo,values);return null;}
+ const render=async patch=>{values={...values,...patch};await act(async()=>root.render(React.createElement(Probe)));};
+ try{await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});const original=token;
+  await render({commandGeneration:2,state:{chrom:'chr11',sequence:'C'}});assert.equal(token,original);
+  for(const patch of [{commandActor:'B'},{commandActor:'A'},{commandWorkspace:'other'},{commandWorkspace:'workspace'},{commandSession:{}},{authPhase:'pending'},{authPhase:'verified'},{historyIndex:2},{historyIndex:null}]){const old=token;await render(patch);assert.notEqual(token,old);assert.notEqual(token,original);}
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});

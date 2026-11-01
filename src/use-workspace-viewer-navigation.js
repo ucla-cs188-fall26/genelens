@@ -5,12 +5,16 @@ import {useViewerKeyboard} from './use-viewer-keyboard.js';
 
 /** App-owned semantic adapter. One committed owner, real R3F reader, existing
  * view commands; no document/science state or independent navigation store. */
-export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand=view.strand??'+',runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl}){
- const committed=useRef(null),projection=useRef(null);
- useInsertionEffect(()=>{const current={owner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand,runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
+export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand=view.strand??'+',runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl}){
+ const committed=useRef(null),projection=useRef(null),wheelSurface=useRef(null);
+ useInsertionEffect(()=>{const current={owner,wheelSessionOwner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand,runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
  const owns=useCallback(()=>{try{return committed.current?.owner===owner&&committed.current.isCurrent()===true;}catch{return false;}},[owner]);
- const registerProjection=useCallback((read,registeredOwner,readPointer,display,readPan,commitScene)=>{
+ const registerProjection=useCallback((read,registeredOwner,readPointer,display,readPan,commitScene,canvas)=>{
   if(!owns()||registeredOwner!==owner||typeof read!=='function')return()=>{};
+  // The actual Fiber canvas owns wheel momentum; semantic source changes still
+  // replace projection/pending-view ownership. Only committed registrations mint.
+  const scope=committed.current.wheelSessionOwner,prior=wheelSurface.current;
+  if(scope&&canvas&&(!prior||prior.scope!==scope||prior.canvas!==canvas))wheelSurface.current={scope,canvas,token:{}};
   const record={owner,read,readPointer,display,readPan,commitScene};projection.current=record;
   return()=>{if(projection.current===record)projection.current=null;};
  },[owner,owns]);
@@ -36,6 +40,7 @@ export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurr
  }),[owner,view.center,view.span,owns,currentProjection,pointerRef]);
  useViewerKeyboard({elementRef,context,applyView:apply,onUnavailable:unavailable});
  const wheelContext=useMemo(()=>({owner,current:owns,
+  get sessionOwner(){const surface=wheelSurface.current;return owns()&&surface&&surface.scope===committed.current.wheelSessionOwner?surface.token:owner;},
   get enabled(){return owns()&&committed.current.enabled===true;},get blocked(){return !owns()||!!committed.current.blocked;},
   get view(){return committed.current?.view;},get level(){return committed.current?.level;},get strand(){return committed.current?.strand??'+';},get preferences(){return committed.current?.preferences;},get keyboardGestureActive(){return context.gestureActive;},get bounds(){return context.bounds;},
   readProjection:()=>currentProjection()?.read(),

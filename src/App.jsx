@@ -1306,8 +1306,9 @@ export default function App() {
   useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
   const viewerPointer=useRef(null),pinToolDragOwner=useRef({});
   const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
+  const viewerWheelSessionOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex]);
   const viewerNavigationHead=work?.state;
-  const viewerNavigation=useWorkspaceViewerNavigation({owner:viewerNavigationOwner,elementRef:sceneElement,pointerRef:viewerPointer,
+  const viewerNavigation=useWorkspaceViewerNavigation({owner:viewerNavigationOwner,wheelSessionOwner:viewerWheelSessionOwner,elementRef:sceneElement,pointerRef:viewerPointer,
     isCurrent:()=>isCommandOwnerCurrent()&&authIdentity.current===commandSession&&workRef.current?.state===viewerNavigationHead,
     enabled:!!work&&authPhase==='verified'&&!graphicsLost&&!busy&&!navigationPreview,
     blocked:!!modal||!!contextMenu||runSnapshotInspection?.workspaceId===work?.id,

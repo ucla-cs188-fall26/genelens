@@ -1,0 +1,31 @@
+ATLAS TO CHROMOSOME CONTINUOUS WHEEL ? BOUNDED SOURCE FIX
+
+Original cause: semantic viewer owner changes on chromosome/source/navigation
+generation. Shared wheel session latches old owner; every rejected new-owner
+event advances active.time, so continuous events renew rejection indefinitely.
+Original session characterization:40events/50ms spacing over2s,0accepted40blocked;
+only a199ms idle restored zoom. Original native-panel quarantine is intentional.
+
+RED a6708d03: actual useWorkspaceViewerNavigation + useViewportWheel + controller,
+controlled original RAF and session:1PASS3FAIL288.7454ms. Main failure had only
+initial atlas update1 vs expected41 across40 ready chromosome events.
+
+Fix separates momentum owner from pending-view owner. App scope memo uses ONLY
+actor/workspace/authsession/authphase/history. Real ViewerProjection layout
+registration supplies exact gl.domElement; scope+actualcanvas mint physical token.
+Semantic source/level changes keep it; canvas/scope replacement and ABA mint new.
+Controller classify/blocked use optional sessionOwner, with original owner fallback.
+Pending/awaiting/flush continue exact semantic owner/currentness/projection checks.
+No global session.reset; original160ms/nativepanel/2D/preference quarantine intact.
+No camera/science/bounds/math/timer/policy change. No uncommitted render ref cache.
+
+Final8file cohort46PASS0FAIL556.5389ms: new viewport-wheel-source-transition,
+navigation-wheel, viewer-wheel-controller, viewport-wheel-ownership,
+workspace-navigation-lifecycles, viewer-projection-pan-mounted,
+v5-viewer-projection-pointer, navigation-preferences-mounted.
+Actual App memo expression tested for chrom/source/generation stability and actor,
+workspace, authsession/authphase/history invalidation. Actual Fiber registration
+asserts seventhargument===originalcanvas. Stale pending RAF remains rejected;
+continuous40 chromosome events accepted; physical ABA and nativepanel shielding
+remain. No native browser run by author; browser verification remains root-owned.
+Separate saved-workspace pending/busy issue may also block wheel, not claimed fixed.
