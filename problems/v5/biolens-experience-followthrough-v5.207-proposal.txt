@@ -1,0 +1,9 @@
+V5.207 - Light-theme Automatic and transcript context text
+
+Actual human motif style B light-theme screenshots show dark body text on dark Automatic context and transcript context panels. The generated gold motif marker remains readable; that separate presentation proof does not certify these panels.
+
+Source cause: the existing light theme assigns dark paragraph/label text, while Automatic context still uses the dark --panel surface and the transcript parent hardcodes a dark surface. This makes actual explanatory status and source text difficult to read.
+
+Bounded correction: use existing --panel-surface, --panel-text and --panel-border for these two parent surfaces, preserving their dark fallback values. Keep text, data, prediction-versus-measurement disclosure, controls, geometry, ownership and scientific behavior unchanged. No new palette or panel redesign.
+
+Matching light-theme browser verification remains OPEN. Existing human source/currentness and generated motif guards must remain intact. This repair does not claim universal contrast, all-theme raster certification, performance completion or external human acceptance. Original V5 scope remains unchanged.
