@@ -69,6 +69,8 @@ async function fixture(run, {
   qualifiedReads = true,
   claimedReadScope = null,
   coldSupport = false,
+  completeEvidence = false,
+  observeEvidenceRequest = null,
   isolateOwnedSource = false,
   secondGeneSource = false
 } = {}) {
@@ -94,11 +96,12 @@ async function fixture(run, {
       ...policy.reference,
       governor
     }),
-    evidenceLedger = createGovernedEvidenceResourceLedger({
+    originalEvidenceLedger = createGovernedEvidenceResourceLedger({
       ...scope,
       ...policy.evidence,
       governor
     }),
+    evidenceLedger = observeEvidenceRequest?Object.freeze({...originalEvidenceLedger,request:input=>observeEvidenceRequest(input,originalEvidenceLedger,governor,policy)}):originalEvidenceLedger,
     evidenceResources = {
       ...policy.evidence,
       ledger: evidenceLedger,
@@ -193,9 +196,9 @@ async function fixture(run, {
     },
     requests = [],
     workers = [],
-    evidenceBodies = [],preparationObservations=[],
+    evidenceBodies = [],evidenceRequests=[],preparationObservations=[],
     timers = new Map();
-  let timerSerial = 0;
+  let timerSerial = 0,chromosomeSize=1000000;
   let root,
     current,
     work = initial;
@@ -224,7 +227,7 @@ async function fixture(run, {
     ...a.features[0],id:'chosen-b',end:100,
     details:{transcriptModel:{...models[0],id:'chosen-b',exons:[{start:0,end:30},{start:80,end:100}],cdsEnd:100}}
   });
-  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z',wireMetadata=null;
+  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z',wireMetadata=null,wireVersion='v1';
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   globalThis.setTimeout = (callback, delay, ...args) => {
     if (delay !== 100) return previous.setTimeout(callback, delay, ...args);
@@ -248,16 +251,18 @@ async function fixture(run, {
       return;
     }
     if (url.pathname === '/api/track') {
+      evidenceRequests.push(url.href);
       const intent = url.searchParams.get('id') === 'a' ? a : b;
       const wire = evidenceWireResponse(url.href, {
         ...wireMetadata,
-        sourceVersion: 'v1',
+        sourceVersion: wireVersion,
         fetchedAt: wireFetchedAt,
         features: intent === a ? wireFeatures : wireFeaturesB
       }, {
         sourceTrack: intent.sourceTrack,pageMetadata:wireMetadata
       });
       wire.text().then(text => {
+        if(completeEvidence){resolve(new Response(text,{headers:wire.headers}));return;}
         const row = {
           url,
           signal,
@@ -375,7 +380,7 @@ async function fixture(run, {
       evidence = useEvidenceTracks(work.state, {
         genome: 'hg38',
         chrom: 'chr1',
-        size: 1000000
+        size: chromosomeSize
       }, view, true, 'workspace', null, {
         ...scope,
         catalog,
@@ -560,14 +565,17 @@ async function fixture(run, {
       },
       requests,
       workers,
+      setSourceExtent:async size=>{chromosomeSize=size;chromosomes[0].size=size;await render();},
+      setView: async patch=>{Object.assign(view,patch);await render();},
       setWireFeatures: (features, signedZero=false) => { wireFeatures = features; wireSignedZero=signedZero; },
       setSecondSourceFeatures:features=>{wireFeaturesB=features;},
       setWireFetchedAt: value => { wireFetchedAt=value; },
+      setWireVersion: value=>{wireVersion=value;},
       setWireMetadata: value => {wireMetadata=value;},
       usage: () => ({...governor.diagnostics().used}),
       fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
       fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
-      preparationObservations,
+      preparationObservations,evidenceRequests,
       queueEvidenceTransientAfterRelease: releasedUnits => {
         const remaining=Math.min(
           policy.evidence.capacity.transientBytes-policy.evidence.foregroundReserve.transientBytes-policy.evidence.structureReserve.transientBytes-evidenceLedger.diagnostics().used.transientBytes,
@@ -889,24 +897,25 @@ test('owned mixed canonical composition keeps actual native and E sources with i
   const support=await ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope).acquire({}),ordered=[...new Map([...workspace.state.tracks,support.track].map(track=>[track.id,track])).values()],expected=transcriptContextModels(projectImportedTracks(ordered,workspace.state),{min:-1e9,max:1e9,overlays:workspace.state.overlays});support.release();
   const reference={features,scope:f.fundingScope,readState:()=>f.current.canonicalState,isCurrent:f.current.scientificAccess.isCurrent},group={...reference,tracks:[f.current.evidence.tracks.find(track=>track.id==='a')]};
   for(const composition of [{referenceSources:[reference]},{referenceTrackGroups:[group,group]}]){catalogue=await prepareOwnedWorkspaceCanonicalCatalogue(workspace,{scope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve(),workQuantum:8,projectionTracks:ordered,...composition});assert.deepEqual(catalogue.models,expected);assert.equal(catalogue.models.length,3);assert.ok(f.usage().retainedBytes>before.retainedBytes);assert.equal(catalogue.isCurrent(),true);catalogue.release();catalogue=null;assert.deepEqual(f.usage(),before);}
-  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),sourceStart=app.indexOf('  const sourceData=useMemo('),sourceEnd=app.indexOf('  const transcriptSource =',sourceStart),canonicalStart=app.indexOf('  const fundedOverviewSource='),canonicalEnd=app.indexOf('  const transcriptPresentation=',canonicalStart),appState=browsingState(workspace.state),evidence={contextTracks:group.tracks,tracks:group.tracks,hasIntent:true,contextResolution:'ready'},sourceData={...appState,tracks:[...appState.tracks,...group.tracks]},trackData=projectEvidenceData({sourceData,state:appState,historyIndex:null,draftPending:false,workspaceId:workspace.id,analyses:[],evidenceTracks:evidence.tracks,hasEvidenceIntent:true},null);let actual,legacyCalls=0;
+  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),sourceStart=app.indexOf('  const sourceData=useMemo('),sourceEnd=app.indexOf('  const transcriptSource =',sourceStart),canonicalStart=app.indexOf('  const fundedOverviewSource='),canonicalEnd=app.indexOf('  const transcriptPresentation=',canonicalStart),appState=browsingState(workspace.state),evidence={contextTracks:group.tracks,tracks:group.tracks,contextSourceTracks:f.current.evidence.contextSourceTracks,sourceTracks:f.current.evidence.sourceTracks,hasIntent:true,contextResolution:'ready'},sourceData={...appState,tracks:[...appState.tracks,...group.tracks]},trackData=projectEvidenceData({sourceData,state:appState,historyIndex:null,draftPending:false,workspaceId:workspace.id,analyses:[],evidenceTracks:evidence.tracks,hasEvidenceIntent:true},null);let actual,legacyCalls=0;
+  const sourceExpected=transcriptContextModels(projectImportedTracks([...new Map([...workspace.state.tracks,...f.current.evidence.sourceTracks].map(track=>[track.id,track])).values()],workspace.state),{min:-1e9,max:1e9,overlays:workspace.state.overlays});
   const bindings={useMemo,useOwnedWorkspaceCanonical,useOwnedTranscriptPresentation,historyIndex:null,draftPending:false,state:appState,stream:null,evidence,referenceCatalog:{status:'ready'},work:workspace,publicationOwner:{readSupport(value){const descriptor=readOwnedWorkspacePublication(value,scope);return descriptor?{scope,descriptor}:null;}},sceneLevel:'sequence',matchingOverview:null,overviewPublicationScope:f.fundingScope,wideTrackView:false,referenceAuthority:{isCurrent:f.current.scientificAccess.isCurrent},referenceIntent:{isCurrent:f.current.scientificAccess.isCurrent},trackData,automaticResult:null,sceneState:{analyses:[]},transcriptContextModels(...args){legacyCalls++;return transcriptContextModels(...args);}};
   const run=new Function(...Object.keys(bindings),'shownView','selected',app.slice(sourceStart,sourceEnd)+app.slice(canonicalStart,canonicalEnd)+';return {fundedTranscriptOrigin,canonicalTranscripts,transcriptPreparation};'),root=createRoot({width:20,height:20});
   function Probe({selected,center=40}){actual=run(...Object.values(bindings),{center,span:80,geneView:false},selected);return null;}
-  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Probe,{})));assert.equal(actual.fundedTranscriptOrigin,true);assert.equal(actual.canonicalTranscripts.sourceAdmitted,true);assert.equal(actual.transcriptPreparation.status,'ready');assert.deepEqual(actual.canonicalTranscripts.sourceModels,expected);const originalCatalogue=actual.canonicalTranscripts.catalogue,selected=actual.canonicalTranscripts.sourceModels.at(-1),calls=legacyCalls;
+  try{await root.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Probe,{})));assert.equal(actual.fundedTranscriptOrigin,true);assert.equal(actual.canonicalTranscripts.sourceAdmitted,true);assert.equal(actual.transcriptPreparation.status,'ready');assert.deepEqual(actual.canonicalTranscripts.sourceModels,sourceExpected);const originalCatalogue=actual.canonicalTranscripts.catalogue,selected=actual.canonicalTranscripts.sourceModels.at(-1),calls=legacyCalls;
    // Actual App creates a fresh display-state wrapper after scalar VIEW updates.
    // Original E source backing, native document and biological mapping stay exact.
    bindings.state={...appState,view:{...appState.view,center:40.01,span:80}};
    await act(async()=>root.render(React.createElement(Probe,{center:40.01})));
    assert.equal(actual.canonicalTranscripts.catalogue,originalCatalogue,'same admitted reference descriptors and native source must survive a scalar VIEW wrapper');
    assert.equal(legacyCalls,calls,'actual owned source must never escape to legacy during reference source revalidation');
-   const currentGroup={tracks:group.tracks,scope:f.fundingScope,readState:()=>bindings.state,isCurrent:f.current.scientificAccess.isCurrent};
+   const currentGroup={tracks:f.current.evidence.sourceTracks,scope:f.fundingScope,readState:()=>bindings.state,isCurrent:f.current.scientificAccess.isCurrent};
    const continues=(groups,plan=trackData.tracks,extra={})=>continuesOwnedCanonicalOriginalPlan(originalCatalogue,workspace,scope,plan,{referenceTrackGroups:groups,includeWorking:true,...extra});
    assert.equal(continues([currentGroup]),true,'fresh wrappers retain only exact original descriptor/source proof');
    assert.equal(continues([{...currentGroup,readState:()=>({...bindings.state,start:bindings.state.start+1})}]),false,'coordinate remapping must retire');
    assert.equal(continues([{...currentGroup,isCurrent:()=>false}]),false,'current source callback cannot be bypassed');
-   assert.equal(continues([{...currentGroup,tracks:group.tracks.map(track=>({...track,features:[...track.features]}))}]),false,'equal cloned features are not the original admitted descriptor');
-   assert.equal(continues([{...currentGroup,tracks:group.tracks.map(track=>({...track,sourceVersion:'replaced-version'}))}]),false,'source version replacement must retire');
+   assert.equal(continues([{...currentGroup,tracks:currentGroup.tracks.map(track=>({...track,features:[...track.features]}))}]),false,'equal cloned features are not the original admitted descriptor');
+   assert.equal(continues([{...currentGroup,tracks:currentGroup.tracks.map(track=>({...track,sourceVersion:'replaced-version'}))}]),false,'source version replacement must retire');
    assert.equal(continues([currentGroup],trackData.tracks,{includeWorking:false}),false);
    const changedPlan=projectEvidenceData({sourceData:{...sourceData,tracks:[]},state:bindings.state,historyIndex:null,draftPending:false,workspaceId:workspace.id,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},null);
    assert.equal(continues([currentGroup],changedPlan.tracks),false,'actual original producer plan replacement must retire');
@@ -1188,3 +1197,101 @@ for(const reason of ['hide','remove-readd','version','locus-ABA'])test('captured
   support.release();await f.render();
 },{coldSupport:true}));
 
+
+
+test('real evidence hook keeps full raw gene source across tiny same-tile view retirement',()=>fixture(async f=>{
+ const current=f.current.evidence,viewport=current.tracks.find(track=>track.id==='a'),source=current.sourceTracks?.find(track=>track.id==='a')??viewport;
+ const original=ownedEvidence.readOwnedEvidencePreparationInput(source.features,f.fundingScope),viewDescriptor=ownedEvidence.readOwnedEvidencePreparationInput(viewport.features,f.fundingScope);
+ assert.ok(original);assert.ok(viewDescriptor);const loan=await original.acquire({}),requests=f.evidenceRequests.length;
+ try{
+  await f.setView({center:30.5,span:9});
+  assert.equal(ownedEvidence.readOwnedEvidencePreparationInput(viewport.features,f.fundingScope),null,'actual old viewport descriptor must retire');
+  assert.equal(loan.isCurrent(),true,'full raw source must not inherit viewport cancellation');
+  await f.settleEvidence();const next=f.current.evidence.sourceTracks?.find(track=>track.id==='a');assert.ok(next);
+  assert.equal(ownedEvidence.readOwnedEvidencePreparationInput(next.features,f.fundingScope),original,'original paid raw source descriptor is reused across scalar pan '+JSON.stringify({beforeStatus:source.status,afterStatus:next.status,oldCurrent:loan.isCurrent(),before:source.features.length,after:next.features.length,requestsBefore:requests,requestsAfter:f.evidenceRequests.length}));
+  assert.equal(f.evidenceRequests.length,requests,'same raw tile needs no new transport');
+  assert.notEqual(next.features,viewport.features,'full source and clipped viewport have separate publication boundaries');
+  f.retireActor();await f.render();assert.equal(loan.isCurrent(),false,'actual actor retirement still revokes source');
+ }finally{loan.release();}
+},{twoModels:true,coldSupport:true,completeEvidence:true}));
+
+
+test('actual raw source version replacement retires permission while captured old backing waits for its ACK',()=>fixture(async f=>{
+ const track=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(track.features,f.fundingScope),loan=await descriptor.acquire({});
+ try{
+  f.setWireVersion('v2');await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+  const replacement=f.current.evidence.sourceTracks.find(track=>track.id==='a');assert.ok(replacement);assert.equal(replacement.sourceVersion,'v2');
+  assert.notEqual(ownedEvidence.readOwnedEvidencePreparationInput(replacement.features,f.fundingScope),descriptor);assert.equal(loan.isCurrent(),false);
+  const paid=f.usage().retainedBytes;assert.ok(paid>0);loan.release();assert.ok(f.usage().retainedBytes<paid,'actual old source and borrower wrapper refund only after release');
+  assert.equal(loan.isCurrent(),false,'later source availability cannot revive old source permission');
+ }finally{loan.release();}
+},{twoModels:true,coldSupport:true,completeEvidence:true}));
+
+test('actual source removal and reenable never revive an old raw gene descriptor',()=>fixture(async f=>{
+ const track=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(track.features,f.fundingScope),loan=await descriptor.acquire({});
+ try{
+  f.append('overlay',{key:'a',enabled:false});await f.render();await f.settleEvidence();assert.equal(loan.isCurrent(),false);assert.equal(f.current.evidence.sourceTracks.some(track=>track.id==='a'),false);
+  const paid=f.usage().retainedBytes;loan.release();assert.ok(f.usage().retainedBytes<paid,'captured removed-source backing stays charged to its own ACK');
+  f.append('overlay',{key:'a',enabled:true});await f.render();await f.settleEvidence();
+  const replacement=f.current.evidence.sourceTracks.find(track=>track.id==='a');assert.ok(replacement);assert.notEqual(ownedEvidence.readOwnedEvidencePreparationInput(replacement.features,f.fundingScope),descriptor);assert.equal(loan.isCurrent(),false);
+ }finally{loan.release();}
+},{twoModels:true,coldSupport:true,completeEvidence:true}));
+
+
+test('waiting optional full-source grant cannot block the original committed viewport',async()=>{
+ let blocker,blocked=false,armed=false,smallTransient=0,observedVector=null,oldLoan;
+ const observeEvidenceRequest=(input,ledger,governor,policy)=>{
+  const r=input.reservation;
+  if(r.readers===0&&r.retainedBytes<500000)smallTransient=Math.max(smallTransient,r.transientBytes);
+  if(armed&&!blocked&&r.readers===0&&r.retainedBytes>=500000&&r.rowSlots>8000){
+   blocked=true;observedVector=r;const local=ledger.diagnostics(),aggregate=governor.diagnostics();
+   const headroom=2*smallTransient;assert.ok(headroom>0&&headroom<r.transientBytes,'observed original viewport/control work fits below full source requirement');
+   const remaining=Math.min(local.capacity.transientBytes-policy.evidence.foregroundReserve.transientBytes-policy.evidence.structureReserve.transientBytes-local.used.transientBytes,policy.aggregate.capacity.transientBytes-policy.aggregate.foregroundReserve.transientBytes-policy.aggregate.structureReserve.transientBytes-aggregate.used.transientBytes)-headroom;
+   blocker=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,transientBytes:remaining}});
+  }
+  return ledger.request(input);
+ };
+ try{await fixture(async f=>{
+  try{const source=f.current.evidence.sourceTracks.find(track=>track.id==='a');oldLoan=await ownedEvidence.readOwnedEvidencePreparationInput(source.features,f.fundingScope).acquire({});armed=true;await f.setSourceExtent(1000001);await f.settleEvidence();
+  assert.equal(blocked,true,'actual separately priced full-source request was observed');
+  assert.ok(f.fundingScope.ledger.diagnostics().waiting>0,'genuine original capacity pressure holds optional source admission '+JSON.stringify({observedVector,smallTransient,blocker:blocker.snapshot(),usage:f.usage()}));
+  const viewport=f.current.evidence.tracks.find(track=>track.id==='a');assert.ok(viewport.features.length>0,'original viewport publication completed first');
+  assert.equal(f.current.scientificAccess.isCurrent(),true,'original scientific source permission remains independent/current');
+  for(const track of f.current.evidence.sourceTracks)assert.ok(ownedEvidence.readOwnedEvidencePreparationInput(track.features,f.fundingScope),'only independently admitted source descriptors may remain');
+  await f.setView({center:30.5,span:9});await f.settleEvidence();assert.ok(f.current.evidence.tracks.find(track=>track.id==='a').features.length>0,'new small viewport must pass a canceled old optional source head');
+  await f.unmount();
+  }finally{oldLoan?.release();oldLoan=null;if(blocker){blocker.release();blocker.finish();blocker=null;}await f.settleEvidence();}
+ },{coldSupport:true,completeEvidence:true,observeEvidenceRequest});}
+ finally{if(blocker){blocker.release();blocker.finish();}}
+});
+
+
+test('canceling separately admitted source-control demand never retracts the committed viewport',async()=>{
+ let canceled=0;
+ const observeEvidenceRequest=(input,ledger)=>{
+  const ticket=ledger.request(input),r=input.reservation,A=(r.rowSlots-32)/32;
+  if(Number.isInteger(A)&&A>=13&&A<=20&&r.transientBytes===2*r.retainedBytes-1024){canceled++;ticket.release();}
+  return ticket;
+ };
+ await fixture(async f=>{
+  assert.ok(canceled>0);const track=f.current.evidence.tracks.find(track=>track.id==='a');assert.ok(track.features.length>0);
+  assert.equal(f.current.scientificAccess.isCurrent(),true);assert.equal(f.current.evidence.sourceTracks.length,0,'canceled control cannot create source metadata or a descriptor');
+ },{coldSupport:true,completeEvidence:true,observeEvidenceRequest});
+});
+
+
+test('definite raw version change revokes prior source before refused optional replacement, same-version progress does not',async()=>{
+ let armed=false,canceled=0;
+ const observeEvidenceRequest=(input,ledger)=>{const ticket=ledger.request(input),r=input.reservation,A=(r.rowSlots-32)/32;if(armed&&Number.isInteger(A)&&A>=13&&A<=20&&r.transientBytes===2*r.retainedBytes-1024){canceled++;ticket.release();}return ticket;};
+ await fixture(async f=>{
+  const original=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(original.features,f.fundingScope),loan=await descriptor.acquire({});
+  try{
+   armed=true;f.setWireFetchedAt('2026-10-23T00:00:00Z');await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+   assert.ok(canceled>0);assert.equal(loan.isCurrent(),true,'same known version progress keeps the exact old admitted snapshot while optional control is canceled');
+   f.setWireVersion('v2');await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+   assert.equal(loan.isCurrent(),false,'known different version revokes at original raw publication before optional source admission');
+   assert.equal(f.current.evidence.sourceTracks.some(track=>track.id==='a'),false,'no replacement descriptor can be fabricated under canceled control');
+   const paid=f.usage().retainedBytes;loan.release();assert.ok(f.usage().retainedBytes<paid,'retired raw source backing remains paid until actual borrower ACK');
+  }finally{loan.release();}
+ },{coldSupport:true,completeEvidence:true,observeEvidenceRequest});
+});

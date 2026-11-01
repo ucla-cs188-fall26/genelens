@@ -172,7 +172,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const retryOwner=useMemo(()=>({}),[scope,key,intentsKey,owner,enabled,location.genome,compactOwnershipKey,state.tracks]),committedRetry=useRef(null);
   useInsertionEffect(()=>{const entry={owner:retryOwner,run:id => {if(!ownsScope())return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;if(budgeted)owned.retry(target);retrySource.current=target;setRetry(value => value + 1);}};committedRetry.current=entry;return()=>{if(committedRetry.current===entry)committedRetry.current=null;};});
   const retryEvidence=useCallback(id=>{const entry=committedRetry.current;if(entry?.owner===retryOwner)entry.run(id);},[retryOwner]);
-  return { navigationLayers,tracks:resolvedTracks,
+  const sourceTracks=useMemo(()=>resolution?owned.sourceTracks.filter(track=>resolution.enabledIds.includes(track.id)):owned.sourceTracks,[owned.sourceTracks,enabledIdsKey]);
+  const contextSourceTracks=useMemo(()=>resolution?owned.sourceTracks.filter(track=>resolution.contextIds.includes(track.id)):[],[owned.sourceTracks,contextIdsKey]);
+  return { navigationLayers,tracks:resolvedTracks,sourceTracks,contextSourceTracks,
     contextTracks:resolvedContextTracks,contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
     cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;if(budgeted)owned.cancel(target);localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
     retry: retryEvidence, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
