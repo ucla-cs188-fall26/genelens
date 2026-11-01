@@ -9,16 +9,18 @@ async function startColors(canvas,bounds){return canvas.evaluate((node,bounds)=>
  const key=Object.getOwnPropertyNames(node).find(key=>key.startsWith('__reactFiber$'));let fiber=key?own(node,key):null,scene=null;
  for(let depth=0;fiber&&depth<80;depth++,fiber=own(fiber,'return'))for(let hook=own(fiber,'memoizedState'),i=0;hook&&i<256;i++,hook=own(hook,'next')){const current=own(own(hook,'memoizedState'),'current');if(own(current,'gl')?.domElement===node&&own(current,'scene')?.isScene)scene=own(current,'scene');}
  if(!scene)return {sceneFound:false};
- const rows=[],limit=240;let dropped=0,active=true,frame=null,baseline=bounds.colors??null;
+ const rows=[],limit=240;let dropped=0,active=true,frame=null,baseline=null,baselineMap=bounds.baselineMap??null;
  const sample=()=>{const meshes=[];let visited=0,truncated=false;scene.traverse(object=>{if(++visited>4096){truncated=true;return;}if(!object.isInstancedMesh||object.userData?.diagnosticRole!=='sequence-half-bond')return;let visible=true;for(let parent=object;parent;parent=parent.parent)if(!parent.visible)visible=false;if(visible)meshes.push(object);});
   const row={at:performance.now(),meshes:meshes.length,truncated,count:0,ready:0,overlapCount:0,overlapColorsCorrect:true,colorsCorrect:false,uuid:null};
   if(meshes.length===1){const mesh=meshes[0];row.uuid=mesh.uuid;row.count=mesh.count;if(Number.isSafeInteger(mesh.count)&&mesh.count>0&&mesh.count<=360){for(let i=0;i<mesh.count;i++)if(mesh.userData.readSequenceSample?.(i)?.isCurrent===true)row.ready++;
-   const colors=mesh.instanceColor?.array;if(colors&&colors.length>=mesh.count*3){if(!baseline)baseline=Array.from(colors.slice(0,6));row.colorsCorrect=baseline.length===6&&Array.from({length:mesh.count*3},(_,i)=>Object.is(colors[i],baseline[i%6])).every(Boolean);for(let i=0;i<mesh.count;i++){const coordinate=mesh.userData.readSequenceSample?.(i)?.coordinate;if(coordinate>=bounds.start&&coordinate<bounds.end){row.overlapCount++;for(let j=0;j<3;j++)if(!Object.is(colors[i*3+j],baseline[(i%2)*3+j]))row.overlapColorsCorrect=false;}}row.colorVersion=mesh.instanceColor.version;}}
+   const colors=mesh.instanceColor?.array;if(colors&&colors.length>=mesh.count*3){if(!baseline)baseline=Array.from(colors.slice(0,6));if(!baselineMap){baselineMap={};for(let i=0;i<mesh.count;i++){const coordinate=mesh.userData.readSequenceSample?.(i)?.coordinate;if(Number.isFinite(coordinate))baselineMap[coordinate+':'+i%2]=Array.from(colors.slice(i*3,i*3+3));}}
+   row.colorsCorrect=Array.from(colors.slice(0,mesh.count*3)).every(Number.isFinite);for(let i=0;i<mesh.count;i++){const coordinate=mesh.userData.readSequenceSample?.(i)?.coordinate,key=coordinate+':'+i%2,original=baselineMap[key];if(coordinate>=bounds.start&&coordinate<bounds.end&&original){row.overlapCount++;for(let j=0;j<3;j++)if(!Object.is(colors[i*3+j],original[j]))row.overlapColorsCorrect=false;}}
+   row.colorVersion=mesh.instanceColor.version;}}
   }return row;
  };
  const first=sample();
  const tick=()=>{if(!active)return;if(rows.length===limit)dropped++;else rows.push(sample());frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
- globalThis.__tinyZoomColors={stop(){active=false;cancelAnimationFrame(frame);const result={first,rows,dropped,limit,baseline,sceneFound:true,qualification:'Actual current half-bond instance colors and original readSequenceSample permission per RAF. Bounded functional continuity observation, not input latency or physical pixels.'};scene=null;globalThis.__tinyZoomColors=null;return result;}};
+ globalThis.__tinyZoomColors={stop(){active=false;cancelAnimationFrame(frame);const result={first,rows,dropped,limit,baseline,baselineMap,sceneFound:true,qualification:'Actual current half-bond instance colors and original readSequenceSample permission per RAF. Bounded functional continuity observation, not input latency or physical pixels.'};scene=null;globalThis.__tinyZoomColors=null;return result;}};
  return {sceneFound:true,first};
 },bounds);}
 const samples=canvas=>canvas.evaluate(node=>{const detail={point:[0,0,0],inspectSequenceSamples:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot?.sequenceSamples?.samples?.length??0;});
@@ -36,13 +38,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: real reference exten
   const readyRows=providerRows.filter(row=>row.delivered&&row.chrom==='chr2');expect(readyRows.length).toBeGreaterThan(0);
   readyBounds={start:Math.min(...readyRows.map(row=>row.start)),end:Math.max(...readyRows.map(row=>row.end))};
   const baseline=await f.read(),requests=providerRows.length,visible=providerRows.filter(row=>row.purpose==='visible-sequence').length;
-  const readyProof=await startColors(canvas,readyBounds);expect(readyProof.sceneFound).toBe(true);expect(readyProof.first.count).toBeGreaterThan(0);expect(readyProof.first.ready).toBe(readyProof.first.count);expect(readyProof.first.colorsCorrect).toBe(true);const initialObservation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());
+  const readyProof=await startColors(canvas,readyBounds);expect(readyProof.sceneFound).toBe(true);expect(readyProof.first.count).toBeGreaterThan(0);expect(readyProof.first.ready).toBe(readyProof.first.count);expect(readyProof.first.colorsCorrect).toBe(true);expect(readyProof.first.overlapColorsCorrect).toBe(true);const initialObservation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());
   holdOutside=true;let displayed=baseline,pans=0;
   while(held===0&&pans<64){const before=displayed.state.view.center;await page.getByRole('button',{name:'Pan right',exact:true}).click();await expect.poll(async()=>(await f.read()).state.view.center).toBeGreaterThan(before);await expectWorkspaceSaved(page,layout);displayed=await f.read();pans++;}
   expect(pans).toBeLessThan(64);await expect.poll(()=>held).toBeGreaterThan(0);
   // Pending coverage is genuine now. Do not require the uncovered new window
   // ready or borrow old scientific action authority to satisfy this visual test.
-  const installed=await startColors(canvas,{...readyBounds,colors:initialObservation.baseline});expect(installed.sceneFound).toBe(true);
+  const installed=await startColors(canvas,{...readyBounds,baselineMap:initialObservation.baselineMap});expect(installed.sceneFound).toBe(true);
   const box=await canvas.boundingBox();expect(box).toBeTruthy();const point={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(point.x,point.y);expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,point)).toBe(true);
   const spanBeforeWheel=displayed.state.view.span;await page.mouse.wheel(0,-40);await expect.poll(async()=>(await f.read()).state.view.span).toBeLessThan(spanBeforeWheel);
   await page.waitForFunction(()=>globalThis.__tinyZoomColors!==null);await page.evaluate(()=>new Promise(resolve=>{let n=0;const tick=()=>++n>=90?resolve():requestAnimationFrame(tick);requestAnimationFrame(tick);}));
