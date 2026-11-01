@@ -1,0 +1,50 @@
+Coherent local source notification repair: integrated3435955b
+
+Runtime fixef56fdb1 moves ordinary local-source notifications from insertion to
+layout, after the later committed workspace reader is installed. Context writes
+and actual scope/unmount retirement stay insertion-phase. Source/currentness,
+actor, mapping, style and physical-parent guards are unchanged. The exact real
+ordered-hook/native compact VIEW counterexample failed before and passes after;
+73 focused tests include actual disable/ABA and original source negatives.
+Temporary lifecycle/currentness diagnostics were applied only in isolated42
+worktrees and are absent from the matching normal production build.
+
+Build32.28s PASS; native24PASS119212.956ms, zero skips/flaky:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-native-20261101-a/report.json
+Both original wide cases show one visible bin, known scene and the same mesh
+UUID in all90 sampled RAF. Independent initial/final scientific matrices and
+all formerly unreachable Canvas/canonical/view-only/native-header/no-job guards
+now pass. Both generated coverage cases show20 bins throughout90 frames; all
+other original22 preservation cases pass in this same24-case cohort. Root and
+UI reviewer personally inspected current wide success images; peer separately
+decoded both wide and generated frame receipts. This closes the demonstrated
+insertion-notification blank gap, not a universal GPU/provider continuity claim.
+
+Unfiltered full Node8847PASS,0fail/skip/cancel,129857.9877ms:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-node-full-20261101-a.txt
+Original unprofiled HTTP2PASS30160.53ms under strict host hold, diagnostics off:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-http-budget-20261101-a/report.json
+Studio coldbytes->exact56.6ms,warm12p95exact28.9/pick29.3/frame1.1;
+Immersive50.8/32.3/32.6/1.1ms. Both2GET/errors[]/posts[]/overflowfalse.
+Input observation has5/12 each,totalp95null; missing samples are not zeros.
+Both13 corewindows/drop0; no core longtask intersections. Immersive has ONE
+52.3ms LoAF intersecting warmkey9,blockingDuration0,scripts[]; therefore no
+claim of zero core LoAF. Global/cold longtasks are not attributed to app code.
+
+One existing draw/presentation diagnostic2PASS~34s, original12keys per layout,
+20MiB/30s bounds, narrowed existing categories, no threshold/input changes:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-draw-presentation-20261101-a/report.json
+Offline original analyzer:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-draw-presentation-20261101-a-analysis.json
+Both complete12/12 exact native frame associations, STATE_PRESENTED_ALL;
+raw11,122,219/10,987,313 bytes, no capture truncation/loss. Instrumented associated
+frame p95 is137.642/138.041ms. Key->accepted draw21.3..52.3ms and draw->native
+presentation50.1..100.18ms. This does not meet50ms in this diagnostic and does not
+establish an uninstrumented regression or cure. The all-input50 requirement
+remains open; source-supported pipeline analysis is next, not a blind rewrite.
+
+Original83clauses/26surface families/18modes remain intact. Separately recorded
+actual guide8, remaining solver/public-classifier18, tutorial14, physical archive4
+and pretrained4 keep their own source/evidence qualifications. Device/AT/human
+acceptance and complete all-provider/control-state runtime coverage remain
+unverified where explicitly recorded. V5 is not certified complete by this work.
