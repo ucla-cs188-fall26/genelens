@@ -41,7 +41,9 @@ function TranscriptNameButton({gene,label,gate,visualGate,onSelect}){
    let active=true;const release=()=>{if(!active)return;active=false;if(node.current===element)node.current=null;unbind();borrow?.release();if(cleanup===release)cleanup=null;};
    cleanup=release;return release;
   };
- },[visualGate,gate]);
+ // The independent paid visual borrow follows its source. Scientific action
+ // changes update disabled/click guards below without recycling that DOM slot.
+ },[visualGate??gate]);
  // Committed DOM availability owns disabled; a precommit React disabled prop
  // would stay stale and suppress React delegated clicks after native enabling.
  useLayoutEffect(()=>{const apply=()=>{if(node.current){node.current.disabled=!automaticGateCurrent(gate);node.current.setAttribute('aria-disabled',String(node.current.disabled));}};apply();return gate?.subscribe(apply);},[gate]);
