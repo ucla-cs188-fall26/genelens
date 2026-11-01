@@ -1,0 +1,7 @@
+Unversioned original raw-body visual continuity, 2026-11-01
+
+RED commit 4ea94dcf: two real decoder/hook cases failed (0/2,1151.2197ms). An unversioned original gene snapshot retired on tile-demand expansion before held responses arrived; an original unversioned signal viewport could not borrow its exact admitted raw source visual epoch.
+
+Fix compares nonempty sets of actual admitted input.data object identities, ignoring absent demand slots. Only the same raw bodies can retain an unversioned epoch or connect the original viewport derivation. No copied content, ID or missing-version equality establishes authority. A genuinely received new unversioned raw body revokes the original epoch immediately. Known-version behavior and old scientific viewport retirement remain unchanged. No new aliases/collections/grants or caps.
+
+Focused new positives plus actual equal-content/new-decoded-body retry refusal:3/3 PASS1010.3258ms. Full original automatic-evidence-catalog-handover-mounted.test.js:102 PASS,0 fail/skip/cancel/todo,34505.9323ms. Log D:/BioLens-Verification-Archive/audits/v5-unversioned-raw-handover-focused-20261101-a.txt. Includes existing actor/version/unknown/canvas/DOM retirement tests. Browser/video null-from-start proof pending; prior verified-v1 videos do not establish this case.

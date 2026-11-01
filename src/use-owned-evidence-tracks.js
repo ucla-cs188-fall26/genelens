@@ -84,6 +84,16 @@ export function readOwnedEvidencePreparationInput(features,scope){
 export function readOwnedEvidenceVisualSourceIdentity(track,scope,region){const value=publishedVisualTracks.get(track);return value&&value.ledger===scope?.ledger&&value.actorId===scope?.actorId&&value.sessionToken===scope?.sessionToken&&value.region.workspaceId===region?.workspaceId&&value.region.genome===region.genome&&value.region.chrom===region.chrom?value.readIdentity():null;}
 // Identity only: cannot read payloads, mint loans or restore scientific authority.
 export function readEvidenceSourceVisualIdentity(features,scope){const entry=visualInputs.get(features);return entry&&entry.ledger===scope?.ledger&&entry.actorId===scope?.actorId&&entry.sessionToken===scope?.sessionToken?entry.readIdentity():null;}
+// Compare admitted raw bodies only: missing demand slots are not received data.
+// No version, track ID or copied content can establish this identity proof.
+function sameRawBodies(left,right){
+ if(!left||!right)return false;
+ let present=false;
+ for(const input of left)if(input){present=true;if(!right.some(other=>other?.data===input.data))return false;}
+ if(!present)return false;
+ for(const input of right)if(input&&!left.some(other=>other?.data===input.data))return false;
+ return true;
+}
 function retireSourceEntry(entry,retireVisual=true){if(!entry)return;const pending=entry.pending;entry.pending=null;if(pending)retireSourceEntry(pending);entry.controller.abort();retirePreparation(entry.preparation);if(retireVisual)entry.visualEpoch?.retire();entry.visualEpoch?.release();entry.visualEpoch=null;entry.inputs=null;entry.track=null;entry.ownership?.release();entry.controlOwnership?.release();entry.controlOwnership=null;}
 const releaseProjection=entry=>{if(entry)entry.inputs=null;retirePreparation(entry?.preparation);entry?.ownership.release();entry?.featureOwnership?.release();};
 const drop=map=>{for(const entry of map.values())releaseProjection(entry);map.clear();};
@@ -215,7 +225,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    const entry=session.projections.get(projectionKey(intent)),state=entry?.preparation;
    if(!preparationCurrent(state)||!preparationCurrent(source?.preparation)||!source.visualEpoch?.isCurrent())return;
    const version=observedSourceVersion(null,entry.inputs);
-   if(version===null||source.visualEpoch.version!==version)return;
+   if(version===null?source.visualEpoch.version!==null||!sameRawBodies(entry.inputs,source.inputs):source.visualEpoch.version!==version)return;
    for(const input of entry.inputs)if(input&&!source.inputs.some(original=>original?.data===input.data))return;
    if(state.visualEpoch?.identity===source.visualEpoch.identity)return;
    state.visualEpochLoan?.release();state.visualEpochLoan=source.visualEpoch.retain();state.visualEpoch=state.visualEpochLoan;state.region=sourceRegion;
@@ -250,7 +260,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
      if(!candidateCurrent()){value.ownership.release();retireSourceEntry(entry);return;}
      entry.track=value.track;entry.ownership=value.ownership;
      const previous=session.sources.get(name),version=observedSourceVersion(value.track,entry.inputs);
-     entry.visualEpoch=version!==null&&previous?.visualEpoch?.isCurrent()&&previous.visualEpoch.version===version?previous.visualEpoch.retain():createEvidenceSourceVisualEpoch({scope:fundScope,controlOwnership:entry.controlOwnership,version,isCurrent:member});
+     entry.visualEpoch=previous?.visualEpoch?.isCurrent()&&previous.visualEpoch.version===version&&(version!==null||sameRawBodies(previous.inputs,entry.inputs))?previous.visualEpoch.retain():createEvidenceSourceVisualEpoch({scope:fundScope,controlOwnership:entry.controlOwnership,version,isCurrent:member});
      entry.controlOwnership?.release();entry.controlOwnership=null;
      entry.preparation=createPreparation({features:value.track.features,track:value.track,ownership:value.ownership,scope:fundScope,current:sourceCurrent,counts:value.counts,intentUnits:name.length,priority:resources.projectionPolicy.priority,visualEpoch:entry.visualEpoch,region:sourceRegion});
      entry.preparation.committed=true;preparationInputs.set(value.track.features,new WeakRef(entry.preparation));
@@ -274,7 +284,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    try{await awaitEvidenceOwnership(ticket.ready,signal);if(!current(id))throw abort();setResource(id,{...ticket.snapshot(),kind:'projection'});return ticket;}catch(error){finish(ticket);throw error;}
   }
   function putRaw(name,data,ownership,sourceName){const next={data,ownership:ownership.retain()},old=session.raw.get(name),entry=session.sources?.get(sourceName);
-   if(entry&&entry.inputs?.some(input=>input&&evidenceSourceVersionConflict(input.data,data))){session.sources.delete(sourceName);retireSourceEntry(entry);setSourceEpoch(value=>value+1);}
+   if(entry&&(entry.inputs?.some(input=>input&&evidenceSourceVersionConflict(input.data,data))||entry.visualEpoch?.version===null&&!entry.inputs?.some(input=>input?.data===data))){session.sources.delete(sourceName);retireSourceEntry(entry);setSourceEpoch(value=>value+1);}
    session.raw.set(name,next);old?.ownership.release();}
   async function project(intent,cacheEntry=null){
    const id=intent.id,signal=controllers.get(id).signal;let permit,projectionTicket,envelopeTicket,derived,envelope,published,trackOwner,featureOwner,preparationState;

@@ -1489,3 +1489,10 @@ test('unversioned original raw snapshot remains visual while new tile responses 
 test('unversioned original signal body supplies an exact viewport visual derivation without version inference',()=>fixture(async f=>{
  f.setSecondSourceFeatures(Array.from({length:512},(_,i)=>({id:'unversioned-'+i,start:25+i%8,end:26+i%8,value:Math.sin(i)*3})));await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();const track=f.current.evidence.tracks.find(track=>track.id==='b'),source=f.current.evidence.sourceTracks.find(track=>track.id==='b');assert.ok(track.features.length>160&&source);assert.notEqual(source.versionStatus,'consistent');const raw=ownedEvidence.readOwnedEvidencePreparationInput(source.features,f.fundingScope),viewport=ownedEvidence.readOwnedEvidencePreparationInput(track.features,f.fundingScope);assert.ok(raw.visualIdentity,'actual raw snapshot is independently admitted');assert.equal(viewport.visualIdentity,raw.visualIdentity,'exact same immutable raw input membership must connect original viewport to its visual source even without a version declaration');
 },{coldSupport:true,completeEvidence:true,initialWireVersion:null}));
+
+
+test('unversioned source replacement with new raw objects revokes the old visual snapshot',()=>fixture(async f=>{
+ const source=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(source.features,f.fundingScope),visual=await descriptor.acquireVisual({});
+ try{assert.equal(visual.isCurrent(),true);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();assert.equal(visual.isCurrent(),false,'new decoded unversioned bodies cannot inherit old authority by equal content or absent version');}
+ finally{visual.release();}
+},{coldSupport:true,completeEvidence:true,initialWireVersion:null}));
