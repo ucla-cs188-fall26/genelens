@@ -1,3 +1,4 @@
+import {automaticMotifPresentationColor,isGeneratedAutomaticMotifTrack,AUTOMATIC_MOTIF_OUTLINE} from '../shared/automatic-motif-presentation.js';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {selectionEdgeVector,boundedSelectionPan} from '../shared/selection-edge-pan.js';
 import {useSelectionEdgePan} from './use-selection-edge-pan.js';
@@ -325,7 +326,7 @@ function SequenceTracks({
                     onClick={select}
                   >
                     <title>{title}</title>
-                    {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={TRACK_COLORS[t.kind]||TRACK_COLORS.custom} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; {f.details.aggregation.boundaryCount||0} boundary events; observed interval coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
+                    {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={automaticMotifPresentationColor(t,TRACK_COLORS[t.kind]||TRACK_COLORS.custom)} stroke={isGeneratedAutomaticMotifTrack(t)?AUTOMATIC_MOTIF_OUTLINE:undefined} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; {f.details.aggregation.boundaryCount||0} boundary events; observed interval coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
                       <line x1={fx} x2={Math.min(right,fx+fw)} y1={y+9} y2={y+9} stroke={TRACK_COLORS.genes} strokeWidth="2"/>
                       {exons.slice(0,128).map(exon=>{
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
@@ -341,7 +342,8 @@ function SequenceTracks({
                       width={fw}
                       height={signal?Math.max(.75,Math.abs(value)*10):14}
                       rx="2"
-                      fill={primerPresentationColor(t,TRACK_COLORS[t.kind] || TRACK_COLORS.custom)}
+                      fill={automaticMotifPresentationColor(t,primerPresentationColor(t,TRACK_COLORS[t.kind] || TRACK_COLORS.custom))}
+                      stroke={isGeneratedAutomaticMotifTrack(t)?AUTOMATIC_MOTIF_OUTLINE:undefined}
                       opacity=".85"
                     />}
                     {t.presentation==='primer-pair-selection'&&['+','-'].includes(f.strand)&&<text x={fx+fw/2} y={y+13} textAnchor="middle" fill="#07121a" pointerEvents="none">{axis.arrow(f.strand)}</text>}

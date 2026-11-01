@@ -1,3 +1,4 @@
+import {isGeneratedAutomaticMotifTrack} from '../shared/automatic-motif-presentation.js';
 import {isSignalTrack,signalScaleLabel} from './track-projection.js';
 import {evidenceCoverageLabel} from '../shared/evidence.js';
 
@@ -12,4 +13,4 @@ export function evidenceLegend(track){
 }
 
 // Shorten only the exact generated local motif lane; original source/legend stays full.
-export const evidenceSpatialTitle=track=>track.id==='automatic-motifs'&&track.kind==='custom'&&track.source==='Local versioned motif scan'&&track.label==='Automatic motifs \u00b7 predictions'?'Motif predictions':`${trackContextLabel(track)} \u00b7 ${track.label||track.id}`;
+export const evidenceSpatialTitle=track=>isGeneratedAutomaticMotifTrack(track)?'Motif predictions':`${trackContextLabel(track)} \u00b7 ${track.label||track.id}`;

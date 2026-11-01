@@ -100,3 +100,8 @@ test('actual 2D exon geometry and omitted-exon original-gene action keep the sam
   const text=value=>Array.isArray(value)?value.map(text).join(''):value==null||typeof value==='object'?'':String(value),button=[...f.nodes].find(node=>node.tagName==='button'&&text(node.props.children).includes('in-view exons'));assert.ok(button,'actual omitted-exon original-gene action is reachable');await act(async()=>button.props.onClick({ctrlKey:true,stopPropagation(){}}));assert.equal(f.selected.at(-1).id,feature.id);assert.equal(f.selected.at(-1).details,feature.details);assert.equal(f.selected.at(-1)[EVIDENCE_DEPENDENCY_SOURCE],token);
  }finally{ledger.dispose();}
 }));
+
+test('actual2D generated motif fills share gold and outlined boundaries while user lookalikes stay gray',()=>mounted(async f=>{
+ const track={id:'automatic-motifs',kind:'custom',label:'Automatic motifs \u00b7 predictions',source:'Local versioned motif scan',features:[{id:'hit',start:10,end:20,name:'Motif prediction',score:2.75}]};await f.render({data:{...f.props.data,tracks:[track]}});await f.clock.drain();const rectangles=()=>[...f.nodes].filter(node=>node.tagName==='rect'&&node.props.rx==='2');assert.equal(rectangles().length,1);assert.equal(rectangles()[0].props.fill,'#ffd166');assert.equal(rectangles()[0].props.stroke,'#71501a');assert.equal(track.features[0].score,2.75);
+ await f.render({data:{...f.props.data,tracks:[{...track,source:'User import'}]}});await f.clock.drain();assert.equal(rectangles()[0].props.fill,'#b4bece');assert.equal(rectangles()[0].props.stroke,undefined);
+}));

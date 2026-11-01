@@ -43,8 +43,9 @@ async function fixture(run){
   // Root read the complete prior-pin delta: actual ordinary-surface context,
   // composed callback cleanup and hidden projection only; placement unchanged.
   // Reviewed complete source-token binding delta, including overflow selection.
-  // Original lane placement, scientific gates and selection options unchanged.
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'5d6f9bf9e8336b612f02eed1499a2c46bc6bfbf5','Reviewed actual full source pin');
+  // Generated-motif-only material/swatch delta reversed byte-exact to prior pin;
+  // original lane placement, scientific gates and selection options unchanged.
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'e23b5a4435cd85f3c7b629c23af26c94ce0d4bc1','Reviewed actual full source pin');
   const start=full.indexOf('function CollapsedEvidenceLabel('),end=full.indexOf('export function TrackInstances(',start);assert.ok(start>=0&&end>start);
   const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {useEvidencePins} from ${JSON.stringify(new URL('../src/evidence-pin-context.js',import.meta.url).href)};
@@ -56,6 +57,7 @@ import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from ${JSON.stringify(
 import {independentSignalScales} from ${JSON.stringify(new URL('../shared/shared-signal-scale.js',import.meta.url).href)};
 import {evidenceLanePage} from ${JSON.stringify(new URL('../shared/evidence-lane-pages.js',import.meta.url).href)};
 import {evidenceLegend} from ${JSON.stringify(new URL('../src/evidence-legend.js',import.meta.url).href)};
+import {isGeneratedAutomaticMotifTrack,AUTOMATIC_MOTIF_SWATCH_STYLE} from ${JSON.stringify(new URL('../shared/automatic-motif-presentation.js',import.meta.url).href)};
 const Html=({children})=>React.createElement(React.Fragment,null,children);
 const EvidenceLane=()=>null;
 const capture=globalThis.__laneHost;

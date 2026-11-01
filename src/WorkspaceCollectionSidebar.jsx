@@ -1,3 +1,4 @@
+import {automaticMotifPresentationColor,isGeneratedAutomaticMotifTrack,AUTOMATIC_MOTIF_OUTLINE} from '../shared/automatic-motif-presentation.js';
 import {workspaceChoiceLabels} from '../shared/workspace-choice-labels.js';
 import React,{useId,useMemo} from 'react';
 import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
@@ -99,7 +100,8 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
                     className="layer-color"
                     style={{
                       background:
-                        TRACK_COLORS[track?.kind || key] || TRACK_COLORS.custom,
+                        automaticMotifPresentationColor(track,TRACK_COLORS[track?.kind || key] || TRACK_COLORS.custom),
+                      boxShadow:isGeneratedAutomaticMotifTrack(track)?`inset 0 0 0 1px ${AUTOMATIC_MOTIF_OUTLINE}`:undefined,
                     }}
                   />
                   <span>{label}</span>

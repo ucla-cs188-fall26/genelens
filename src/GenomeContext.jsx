@@ -1,3 +1,4 @@
+import {automaticMotifPresentationColor,isGeneratedAutomaticMotifTrack,AUTOMATIC_MOTIF_OUTLINE} from '../shared/automatic-motif-presentation.js';
 import React from "react";
 import WindowResize from './PersistedWindowResize.jsx';
 import { Layers, ChevronDown } from "lucide-react";
@@ -52,7 +53,7 @@ export default function GenomeContext({ state, view, data, level, overview, load
         {tracks.slice(0, 6).map(track => {
           const features = (track.features || []).filter(feature => feature.start < maximum && feature.end > minimum);
           return <div className="context-track-row" key={track.id}>
-            <i style={{ background: TRACK_COLORS[track.kind] || TRACK_COLORS.custom }} />
+            <i style={{ background: automaticMotifPresentationColor(track,TRACK_COLORS[track.kind] || TRACK_COLORS.custom),boxShadow:isGeneratedAutomaticMotifTrack(track)?`inset 0 0 0 1px ${AUTOMATIC_MOTIF_OUTLINE}`:undefined }} />
             <span title={track.label || track.id}>{track.label || track.id}</span>
             <small>{evidenceDisplayStatus(track)} · {features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : emptyEvidenceMessage(track,state)}</small>
           </div>;

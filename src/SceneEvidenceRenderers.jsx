@@ -1,3 +1,4 @@
+import {automaticMotifPresentationColor,isGeneratedAutomaticMotifTrack,AUTOMATIC_MOTIF_SWATCH_STYLE} from '../shared/automatic-motif-presentation.js';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {useEvidencePins} from './evidence-pin-context.js';
 import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from 'react';
@@ -32,13 +33,13 @@ function EvidenceLane({track,projectionGate,row,min,max,center,span,baseY,rowSpa
   const select=(record,...args)=>{if(automaticGateCurrent(gate))onSelect?.(bindSelectedEvidenceRecord(record,track),...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
   return <group ref={group}>
     <TrackInstances track={track} projectionGate={projectionGate} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label} className="scene-evidence-spatial-title">{evidenceSpatialTitle(track)}</span></Html>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label} className="scene-evidence-spatial-title">{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{evidenceSpatialTitle(track)}</span></Html>
     {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
   </group>;
 }
 function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <span ref={element}>{track.label||track.id}: {track.visibleCount} records; </span>;}
 function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
-function EvidenceLegendDetails({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <section ref={element} className="scene-evidence-legend" aria-label={`Evidence legend ${track.id}`}><strong>{track.label||track.id}</strong><p>{evidenceLegend(track)}</p></section>;}
+function EvidenceLegendDetails({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <section ref={element} className="scene-evidence-legend" aria-label={`Evidence legend ${track.id}`}><strong>{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{track.label||track.id}</strong><p>{evidenceLegend(track)}</p></section>;}
 export function EvidenceLanes({tracks,projectionGateFor,isProjectionCurrent,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const ordinarySurface=useContext(SceneOrdinarySurfaceContext);
   const {pinned,setPinned}=useEvidencePins();
@@ -151,6 +152,6 @@ function TrackInstancesContent({ track,projectionGate, row, min, max, center, sp
       if(feature&&automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},track),{world:event.point.toArray(),candidates:eligible,zoom:framingActivation(event)});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
-    <meshStandardMaterial color={primerPresentationColor(track,colors[track.kind]||colors.custom)} transparent opacity={.88}/>
+    <meshStandardMaterial color={automaticMotifPresentationColor(track,primerPresentationColor(track,colors[track.kind]||colors.custom))} transparent opacity={.88}/>
   </instancedMesh></group>;
 }
