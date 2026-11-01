@@ -76,7 +76,9 @@ async function fixture(run, {
   coldSupport = false,
   completeEvidence = false,
   holdEvidenceNeighbors = false,
+  holdEvidenceFrom = Infinity,
   neighborVersion = undefined,
+  neighborVersionFrom = 1,
   observeEvidenceRequest = null,
   isolateOwnedSource = false,
   secondGeneSource = false
@@ -262,14 +264,14 @@ async function fixture(run, {
       const intent = url.searchParams.get('id') === 'a' ? a : b;
       const wire = evidenceWireResponse(url.href, {
         ...wireMetadata,
-        sourceVersion: neighborVersion!==undefined&&Number(url.searchParams.get('start'))>0?neighborVersion:wireVersion,
+        sourceVersion: neighborVersion!==undefined&&Number(url.searchParams.get('start'))>=neighborVersionFrom?neighborVersion:wireVersion,
         fetchedAt: wireFetchedAt,
         features: intent === a ? wireFeatures : wireFeaturesB
       }, {
         sourceTrack: intent.sourceTrack,pageMetadata:wireMetadata
       });
       wire.text().then(text => {
-        if(completeEvidence){const deliver=()=>resolve(new Response(text,{headers:wire.headers}));if(holdEvidenceNeighbors&&Number(url.searchParams.get('start'))>0){heldEvidenceNeighbors.push(deliver);signal.addEventListener('abort',()=>reject(new DOMException('Held evidence retired','AbortError')),{once:true});}else deliver();return;}
+        if(completeEvidence){const deliver=()=>resolve(new Response(text,{headers:wire.headers}));if(holdEvidenceNeighbors&&Number(url.searchParams.get('start'))>0||Number(url.searchParams.get('start'))>=holdEvidenceFrom){heldEvidenceNeighbors.push(deliver);signal.addEventListener('abort',()=>reject(new DOMException('Held evidence retired','AbortError')),{once:true});}else deliver();return;}
         const row = {
           url,
           signal,
@@ -1410,3 +1412,15 @@ for(const version of [null,'v2'])test('present '+String(version)+' neighbor cann
  try{await f.releaseEvidenceNeighbors();await f.settleEvidence();assert.equal(visual.isCurrent(),false,'a received unknown or different-version page must not be treated as an absent page');assert.equal(visual.retirementSignal.aborted,true);}
  finally{visual.release();}
 },{coldSupport:true,completeEvidence:true,holdEvidenceNeighbors:true,neighborVersion:version}));
+
+for(const version of ['v1','v2',null])test('ready raw visual source survives held tile-plan expansion before '+version+' replacement',()=>fixture(async f=>{
+ const original=f.current.evidence.sourceTracks.find(track=>track.id==='a');assert.equal(original.versionStatus,'consistent');const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(original.features,f.fundingScope),visual=await descriptor.acquireVisual({}),viewport=await ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope).acquire({});
+ try{
+  await f.setView({center:1030,span:2040});await f.settleEvidence();
+  assert.ok(f.evidenceRequests.some(value=>Number(new URL(value).searchParams.get('start'))>=2048),'real original planner requested added tiles');
+  assert.equal(viewport.isCurrent(),false,'old scientific viewport preparation retires despite original observed source retention');
+  assert.equal(visual.isCurrent(),true,'a held new request is not a source/version retirement and cannot erase the paid observed original');
+  await f.releaseEvidenceNeighbors();await f.settleEvidence();
+  assert.equal(visual.isCurrent(),version==='v1','actual same observed version continues, definite changed version revokes');
+ }finally{viewport.release();visual.release();}
+},{coldSupport:true,completeEvidence:true,holdEvidenceFrom:2048,neighborVersion:version,neighborVersionFrom:2048}));

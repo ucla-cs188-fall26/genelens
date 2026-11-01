@@ -115,3 +115,27 @@ is not a native every-RAF guarantee. Source fixture direct pressure cases remain
 Final exact two existing file cohort: 142PASS0FAIL0skip12103.8536ms;
 visual-observed-input-cohort.log. Matching native integration remains mandatory;
 no claim that this source correction closes browser geometry/caption gaps yet.
+
+FOLLOWUP: ready observed source vs changed tile demand ? 2026-11-01
+Separate realhook RED: ready v1 original tiles0..1024/1024..2048, capture source
+visual role, expand view to center1030/span2040 (new minimum10 still overlaps
+original gene0..60), hold actual new HTTP tile requests2048+3072. Before ANY new
+version/data response, old code retired the source solely because tileKey changed.
+Both future-v1/future-v2 cases failed the held-visual assertion:2FAIL664.4393ms,
+visual-tile-expansion-red.log. This is separate from prior missing-coverage proof.
+
+Minimal source correction: tile-key mismatch retires only an unfinished entry;
+a ready paid immutable observed snapshot stays until candidate replacement.
+Actual source/actor/region/chromosome extent/membership retirement remains strict.
+One ready plus one pending slot remains bounded. No cached body promotion, source
+version equality inference, descriptor revival or publication-currentness change.
+Public coverage still describes the original snapshot. Old viewport preparation
+is explicitly observed FALSE during held expansion; visual currentness is separate.
+After actual response, v1 continues and v2/received-unversioned both revoke.
+
+Original exact twofile cohort145PASS0FAIL0skip13058.4475ms,
+visual-tile-expansion-cohort.log. Existing source removal/actor/extent/CanvasACK
+and plan/collision negatives remain. No browser rerun performed by this agent.
+Native fc campaign independently proved meshes continuous, but still found brief
+caption disappearance; UI owns actual ReactDOM reproduction and proposed separate
+DOM visual consumer ACK. This tile correction is not claimed to solve that seam.

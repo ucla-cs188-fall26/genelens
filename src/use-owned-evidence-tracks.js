@@ -204,7 +204,9 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    for(const [name,entry] of session.sources??[]){if(entry.pending){retireSourceEntry(entry.pending);entry.pending=null;}if(!entry.track){session.sources.delete(name);retireSourceEntry(entry);}}
   }
   const sourceTileKey=tiles.map(tile=>`${tile.start}:${tile.end}`).sort().join('|');
-  for(const [name,entry] of session.sources??[])if(!remote.some(intent=>sourceKey(intent)===name)||entry.tileKey!==sourceTileKey||entry.region!==sourceRegion){session.sources.delete(name);retireSourceEntry(entry);}
+  // A changed tile demand is not a changed observed source. Keep the paid
+  // ready snapshot until its candidate replaces it; pending jobs still restart.
+  for(const [name,entry] of session.sources??[])if(!remote.some(intent=>sourceKey(intent)===name)||(entry.tileKey!==sourceTileKey&&!entry.track)||entry.region!==sourceRegion){session.sources.delete(name);retireSourceEntry(entry);}
   async function prepareSource(intent){
    if(resources.preparationSupport!==true||intent.kind!=='genes'||!current(intent.id))return;
    const name=sourceKey(intent),jobKey='source:'+name,token=committedRouting.current?.tokens.get(name),incarnation=committedSources.current?.incarnations.get(name);
