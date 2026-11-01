@@ -6,7 +6,9 @@ import {serializedWorkspaceResponse} from '../../tests/helpers/serialized-worksp
 import {sendChromosomeOverviewJSON} from '../../server/workspace-json-publication.js';
 import {WORKSPACE_SHAPE_HEADER} from '../../server/workspace-json-publication.js';
 const trackId='gene-span-coverage';
-const bins=Array.from({length:20},(_,i)=>({id:'coverage-'+i,start:90000+i*1000,end:91000+i*1000,coverage:(i+1)/20,geneCount:1}));
+const bins=Array.from({length:20},(_,i)=>({id:'coverage-'+i,start:90000+i*1000,end:91000+i*1000,coverage:(i+5)/25,geneCount:1}));
+// Keep genuine200..960bp occupied spans above the original two-pixel bar floor;
+// the scalar-height oracle does not pretend subpixel bars bypass that policy.
 const genes=bins.map((bin,i)=>({id:'SIMULATED-gene-'+i,name:'SIMULATED gene '+i,start:bin.start,end:bin.start+Math.round(bin.coverage*1000),strand:'+'}));
 const features=bins.map(bin=>({...bin,value:bin.coverage}));
 const json=async response=>{expect(response.ok(),await response.text()).toBe(true);return response.json();};
