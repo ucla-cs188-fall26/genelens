@@ -341,3 +341,19 @@ test('cached typed ready does not enqueue a separate loading clear ahead of its 
  let receiver,resume,prepareCount=0;const gate=new Promise(resolve=>resume=resolve),receipts=[];
  await fixture(async f=>{await f.fire();await f.flush();assert.equal(receipts.length,1);assert.equal(f.loading.at(-1),false);const before=f.loading.length,requests=f.requests().length;await f.render({view:{center:50000,span:20000}});await f.flush();assert.equal(prepareCount,2);assert.equal(f.requests().length,requests,'original admitted cache serves replacement');assert.equal(f.loading.length,before,'no urgent loading-only update before replacement receipt');assert.equal(receipts.length,1);await act(async()=>resume());await f.flush();assert.equal(receipts.length,2);assert.equal(f.loading.at(-1),false);assert.equal(f.loading.length,before+1);},{presentation:{prepareStreamPresentation:async(root,options)=>{prepareCount++;if(prepareCount===2)await gate;receiver??=await prepareReferenceStreamRootReceiver(root,options);return receiver.prepareMetadataRoot(root,options);},publishStreamReceipt:cell=>{if(cell)receipts.push(cell);}},cleanup(){resume();receiver?.close();receiver?.acknowledgeAppUnmount();}});
 });
+
+ test('same resident reference slight zoom keeps actual molecular base readiness throughout receipt handoff',async()=>{
+  const {Mounted}=await actualReferenceMolecularCaller();let current,visibleView={center:50000,span:32,reducedMotion:true},recording=false;const observations=[];let independent;
+  const oldWindow=globalThis.window;globalThis.window=new EventTarget();globalThis.window.performance=performance;
+  const state={...initialState(),genome:'hg38',chrom:'chr1',start:200000,sequence:'',reference:'',browsingReference:true};
+  const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
+  function Visible(){const returned=Mounted({referenceSourceReceipt:current.source,state,view:visibleView,data:current.stream,workspaceId:'work',userId:'actor-A',peers:[],onSelect(){},onHover(){},onRange(){},selectedRange:{start:0,end:1}});const pairs=nodes(globalThis.__referenceMolecularTree).find(node=>node.type?.name==='BasePairs');if(recording&&pairs)observations.push(pairs.props.points.map(point=>({base:point.base,current:point.isCurrent?.()===true,status:point.sequenceStatus})));return returned;}
+  function Child(){return current?.stream?React.createElement(Visible):null;}
+  try{await fixture(async f=>{
+   await f.fire();await f.flush();await f.render({view:{center:50000,span:32}});await f.flush();const before=f.publication.source,requests=f.requests().length;
+   const loan=await before.receiver.prepareFrame(before.cell,Symbol('independent retained verification'));independent=await prepareReferenceMolecularControl(loan,before.cell,{actorId:'actor-A'});assert.equal(independent.readBase(50000).base,'N');
+   recording=true;visibleView={...visibleView,span:30};await f.render({view:{center:50000,span:30}});await f.flush();
+   assert.equal(f.publication.source.cell,before.cell,'contained tiny zoom must retain the current genuine source receipt');assert.equal(f.requests().length,requests,'same verified resident source needs no new GET');assert.equal(independent.isCurrent(),true,'separately held original control remains scientifically current');
+   assert.ok(observations.length>0);assert.ok(observations.every(points=>points.every(point=>point.base==='N'&&point.current)),'no intermediate new-cell render may erase verified compatible base colors');assert.deepEqual(f.errors,[]);
+  },{mainPublication:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
+ });
