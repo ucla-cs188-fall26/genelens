@@ -67,7 +67,7 @@ function GeneStructure({stagedEvidence:providedStagedEvidence,prepareSignalObser
   useAutomaticSceneGate(spanGate,spanGroup,undefined,undefined,invalidateSpans);
   useFrame(()=>{const active=!spanCapsule||canonicalSpanCurrent(spanCapsule);if(spanGroup.current)spanGroup.current.visible=active;if(spanFrame.current)spanFrame.current.active=active;});
   const genes=providedTranscriptPreparation?.models??stagedGenes.genes,displayedGenes=sourceSpans===undefined?(providedTranscriptPreparation?.displayed??stagedGenes.displayed):(sourceSpans??[]),geneStatus=providedTranscriptPreparation?.status??stagedGenes.status;
-  const localEvidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,strand]);
+  const localEvidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,data?.genome,data?.chrom,strand]);
   const localStagedEvidence=useStagedSceneEvidence({owner:localEvidenceOwner,enabled:providedStagedEvidence===undefined,prepareSignalObservation,tracks:providedStagedEvidence===undefined?data?.tracks:undefined,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
   const stagedEvidence=providedStagedEvidence??localStagedEvidence;
   const tracks=stagedEvidence.tracks;
@@ -331,7 +331,7 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
   );
   const guideComplexes=useMemo(()=>providedGuideComplexes??displayedGuideComplexes(state,min,max),[providedGuideComplexes,state.analyses,state.overlays,state.chrom,min,max]);
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
-  const localEvidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,strand]);
+  const localEvidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,data?.genome,data?.chrom,strand]);
   const localStagedEvidence=useStagedSceneEvidence({owner:localEvidenceOwner,enabled:providedStagedEvidence===undefined,prepareSignalObservation,tracks:providedStagedEvidence===undefined?data?.tracks:undefined,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,excludeGenes:providedTranscriptPreparation!==undefined,maximaById:true,scheduler:projectionScheduler});
   const stagedEvidence=providedStagedEvidence??localStagedEvidence;
   const projectedTracks=stagedEvidence.tracks;
