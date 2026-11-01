@@ -111,8 +111,10 @@ export function ExactTools({ state, range, strand, mode, highlightPlacement='dra
   }, [preview?.offset, preview?.observedAt]);
   const validRange = !coordinateCompositions.current.size && Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
   const validBoundary = Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length;
-  let intervals = null, intervalError = "";
-  try { intervals = parseIntervalSelection(intervalText, state.sequence.length); } catch (error) { intervalError = error.message; }
+  const {intervals,intervalError}=useMemo(()=>{
+    try{return {intervals:parseIntervalSelection(intervalText,state.sequence.length),intervalError:""};}
+    catch(error){return {intervals:null,intervalError:error.message};}
+  },[intervalText,state.sequence.length]);
   const place = () => {
     if(!current()||!availability.mutation.enabled)return;
     const offset = boundaryInput.current?.valueAsNumber ?? boundary;
