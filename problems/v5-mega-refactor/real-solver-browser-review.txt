@@ -1,0 +1,24 @@
+Actual supplied-model numerical browser runs ? 2026-11-01
+
+Frozen010b99a9 production assets, original source/tests/budgets unchanged,
+isolated3111/fresh serverdata/native Chromium, workers1.
+Evidence root D:/BioLens-Verification-Archive/audits/.
+
+v5-mega-real-solvers-20261101-a/report.json:12PASS33384.318ms,0fail/skip/flaky.
+GroupC8:sequencing/variant-panel/regulatory/motif, both layouts; exactly one
+scientific request and original numerical/scan output, ledger and immutable
+export assertions. Primer/PCR4: original supplied pair model optimized, objective5,
+selectedpA+pB, primerpools1/1,multiplex1/2. errors[]; original pair fixture states
+genomicApplicability=false. This is genuine optimization, not genomic placement
+or biological efficacy validation and not all18 real solvers.
+
+v5-mega-ancestry-model-20261101-a/report.json:2PASS6.2s, both layouts.
+Original supplied synthetic independent-marker frequency model calculates exact
+likelihoods/loglikelihoods/relative scores and exports original committed model.
+It is explicitly not personal genealogy, ancestry percentages, admixture or
+representative reference-panel calibration. No invented genotype inference.
+
+Parallel reviewer separately parsed solver12 receipts. These runs establish
+specific actual frontend/backend execution behavior with original supplied
+inputs. Recorded18family UI acceptance, annotation visual handover, designated
+platforms, all-inputfeedback and fullv5 completion remain independent gates.
