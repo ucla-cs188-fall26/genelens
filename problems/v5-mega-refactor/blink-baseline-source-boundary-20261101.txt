@@ -1,0 +1,32 @@
+Source comparison requested by user: incremental/main versus v5
+
+origin/main: 181bd6bc
+origin/rebuild/main-incremental-v5: f471a2b6
+Isolated incremental checkout: problems/v5-blink-incremental-comparison-20261101
+Build: PASS 18.64 seconds, session29406 terminal.
+
+Incremental src/useReferenceViewport.js lines51-85: on uncached tile, retain
+existing stream while timer and provider response are pending; swap on ready.
+Current v5 reference-viewport-publication.js: incomplete coverage sends
+publishStreamReceipt(null), while acquisition cleanup releases the previous
+viewport lease. A current original publication cannot outlive that backing.
+
+Historical boundaries from exact git source:
+9cf840a2 introduces inactive reference receipt constructors and null branch.
+1e31f41f activates actual Main and molecular consumers of those receipts.
+5efb09c0 later extracts publication from acquisition; not its first introduction.
+These are source candidates for staged browser comparison, not a claim that
+any exact historical commit has yet been proven first-bad by a browser run.
+
+Independent mounted test proves pending outside-coverage clears Main source.
+Fix in progress must preserve one ready physical viewport lease through a
+compatible range request and release it at replacement or owner retirement.
+No old source permission may be revived, and uncovered coordinates stay unknown.
+
+Official primary documentation consulted at user request:
+https://react.dev/reference/react/Suspense
+https://r3f.docs.pmnd.rs/advanced/scaling-performance
+https://r3f.docs.pmnd.rs/advanced/pitfalls
+Suspense hiding, demand invalidation and resource remounting are alternatives
+to investigate; current source-clearing evidence is more specific than those
+general mechanisms. Baseline browser comparison remains in progress.
