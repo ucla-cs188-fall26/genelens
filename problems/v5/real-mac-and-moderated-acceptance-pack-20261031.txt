@@ -115,3 +115,26 @@ in problems/v5-mega-refactor/blink-final-local-verification-20261101.txt.
 Matched historical comparison and UI revision08 are complete with finite
 readiness qualifications. No Mac or participant outcome was collected during
 those fixes. All physical/human result fields remain UNKNOWN/NOT EXECUTED.
+
+Current tested handoff and capability audit, 2026-11-01
+The343/e557 checkpoints above are historical, not the current product identity.
+Use pushed v5 checkpoint8872fd09 (product runtime11e2b6c9), or a later explicitly
+recorded revision, for the next real session. Exact final receipt:
+problems/v5-mega-refactor/upper-lower-final-verification-20261101.txt.
+Matching local Windows evidence: unfiltered8883Node tests pass; unchanged
+null-from-start upper/lower video2PASS with695sampled RAF rows and actual
+Studio/Immersive WebM review; original native wheel/selection/colors/annotations/
+motifs10PASS plus command-destination2PASS after real-codec fixture repair.
+UI intuition revision10 and the83-clause audit preserve the original scope and
+all historical failures. These are local finite observations, not Mac/human data.
+
+Root and parallel reviewer checked the available environment/tool capabilities:
+the actual machine is Windows, and enabled tools expose no actual Mac, Safari,
+VoiceOver, remote device session or participant session. No authorized Mac
+endpoint or actual consenting participant evidence has been supplied. An SSH
+executable, browser emulation, synthetic input or generated participant answers
+would not establish these original section10 acceptance results. No credentials
+were inspected, hosts probed or participants contacted during this audit.
+Physical Mac and moderated task results remain UNKNOWN/NOT EXECUTED. The pack
+is ready to execute when actual hardware/session and participant access exist;
+preparation and the Windows results do not satisfy the original90percent target.
