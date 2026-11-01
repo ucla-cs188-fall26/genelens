@@ -1,3 +1,4 @@
+import {acknowledgeDetachedObservation} from './scene-observation-ref-ack.js';
 import {automaticMotifPresentationColor,isGeneratedAutomaticMotifTrack,AUTOMATIC_MOTIF_SWATCH_STYLE} from '../shared/automatic-motif-presentation.js';
 import {secondaryPointerActivation,framingActivation} from '../shared/platform-shortcuts.js';
 import {useEvidencePins} from './evidence-pin-context.js';
@@ -11,7 +12,7 @@ import OverflowChoice from './SceneOverflowChoice.jsx';
 import {useCommittedEvent} from './use-committed-event.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
-import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast,bindAutomaticSceneGate} from '../shared/automatic-scene-gate.js';
 import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {normalizedSignal} from './track-projection.js';
 import {evidenceLegend,evidenceSpatialTitle} from './evidence-legend.js';
@@ -27,20 +28,39 @@ const colors = {
   conservation: "#71baf5",
   custom: "#b4bece",
 };
-function EvidenceLane({track,projectionGate,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
-  const group=useRef(),gate=useMemo(()=>combinedPresentationGate(track[AUTOMATIC_PRESENTATION_GATE],projectionGate),[track[AUTOMATIC_PRESENTATION_GATE],projectionGate]),label=useAutomaticDOMGate(gate),overflow=useAutomaticDOMGate(gate);
-  useAutomaticSceneGate(gate,group);
+const unavailableObservedDOMGate=Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}});
+// Caption binding commits in the actual Html DOM root, separately from Canvas.
+function EvidenceSpatialTitle({track,gate,visualGate}){
+ const ref=useMemo(()=>{let cleanup=null;return node=>{
+  cleanup?.();cleanup=null;if(!node)return;
+  const borrow=visualGate?.captureDOM?.(),domGate=typeof visualGate?.captureDOM==='function'?borrow??unavailableObservedDOMGate:visualGate??gate;
+  let unbind;try{unbind=bindAutomaticSceneGate(domGate,{elements:[node]});}catch(error){borrow?.release();throw error;}
+  let active=true;const release=()=>{if(!active)return;active=false;unbind();borrow?.release();if(cleanup===release)cleanup=null;};cleanup=release;return release;
+ };},[gate,visualGate]);
+ return <span ref={ref} className="scene-evidence-spatial-title">{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{evidenceSpatialTitle(track)}{track.observation==='observed-updating'&&<span> (observed / updating)</span>}</span>;
+}
+function EvidenceLane({track,projectionGate,visualGate,observationToken,requestObservation,acknowledgeObservation,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
+  const group=useRef(),gate=useMemo(()=>combinedPresentationGate(track[AUTOMATIC_PRESENTATION_GATE],projectionGate),[track[AUTOMATIC_PRESENTATION_GATE],projectionGate]),overflow=useAutomaticDOMGate(gate);
+  const committedHost=useRef(null);
+  const attachGroup=useMemo(()=>{let cleanup=null;return object=>{
+   cleanup?.();cleanup=null;if(!object)return;
+   const entry={object,token:observationToken};committedHost.current=entry;group.current=object;
+   let active=true;const release=()=>{if(!active)return;active=false;if(committedHost.current===entry)committedHost.current=null;if(group.current===object)group.current=null;acknowledgeDetachedObservation(object,entry.token,()=>committedHost.current,acknowledgeObservation);};
+   cleanup=release;return release;
+  };},[observationToken,acknowledgeObservation]);
+  useAutomaticSceneGate(visualGate??gate,group);
+  useLayoutEffect(()=>observationToken&&requestObservation?requestObservation(observationToken):undefined,[observationToken,requestObservation]);
   const select=(record,...args)=>{if(automaticGateCurrent(gate))onSelect?.(bindSelectedEvidenceRecord(record,track),...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
-  return <group ref={group}>
-    <TrackInstances track={track} projectionGate={projectionGate} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label} className="scene-evidence-spatial-title">{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{evidenceSpatialTitle(track)}</span></Html>
+  return <group ref={attachGroup}>
+    <TrackInstances track={track} projectionGate={projectionGate} visualGate={visualGate} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><EvidenceSpatialTitle track={track} gate={gate} visualGate={visualGate}/></Html>
     {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
   </group>;
 }
 function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <span ref={element}>{track.label||track.id}: {track.visibleCount} records; </span>;}
 function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
 function EvidenceLegendDetails({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <section ref={element} className="scene-evidence-legend" aria-label={`Evidence legend ${track.id}`}><strong>{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{track.label||track.id}</strong><p>{evidenceLegend(track)}</p></section>;}
-export function EvidenceLanes({tracks,projectionGateFor,isProjectionCurrent,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
+export function EvidenceLanes({tracks,projectionGateFor,isProjectionCurrent,observationOwnerFor,requestObservation,acknowledgeObservation,visualGateFor,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const ordinarySurface=useContext(SceneOrdinarySurfaceContext);
   const {pinned,setPinned}=useEvidencePins();
   const [navigation,setNavigation]=useState({page:0,selectedTrack:null});
@@ -88,7 +108,7 @@ export function EvidenceLanes({tracks,projectionGateFor,isProjectionCurrent,onSe
   const expanded=page.visible,collapsed=scaled.filter(track=>!expanded.includes(track));
   const go=index=>{if(!isProjectionCurrent||isProjectionCurrent())setNavigation({page:index,selectedTrack});};
   return <group>
-    {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} projectionGate={projectionGate(track)} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
+    {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} projectionGate={projectionGate(track)} visualGate={visualGateFor?.(scaledSources.get(track)||track)} observationToken={observationOwnerFor?.(scaledSources.get(track)||track)} requestObservation={requestObservation} acknowledgeObservation={acknowledgeObservation} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
     {(scaled.length>0||pinned.length>0)&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={attachControls} hidden={ordinarySurface?.visible===false} data-ordinary-surface="evidence" className="scene-user scene-evidence-browser" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
       {(collapsed.length>0||pinned.length>0)&&<><div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
       <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div></>}
@@ -105,7 +125,7 @@ export function TrackInstances(props) {
   return <MemoTrackInstances {...props} onSelect={onSelect} onHover={onHover}/>;
 }
 const MemoTrackInstances=React.memo(TrackInstancesContent);
-function TrackInstancesContent({ track,projectionGate, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
+function TrackInstancesContent({ track,projectionGate,visualGate, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
   const mesh=useRef(),minimumScale=useRef(null);
   const camera=useThree(state=>state.camera),size=useThree(state=>state.size);
   const pixelScale=useCallback(()=>{
@@ -118,7 +138,7 @@ function TrackInstancesContent({ track,projectionGate, row, min, max, center, sp
     return Number.isFinite(pixels)&&pixels>0?Math.max(.018,2/(pixels*.4)):.018;
   },[track.signal,camera,size.width,size.height,baseY,row,rowSpacing]);
   const scientificGate=track[AUTOMATIC_PRESENTATION_GATE],gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
-  useAutomaticSceneGate(gate,mesh);
+  useAutomaticSceneGate(visualGate??gate,mesh);
   const updateInstances=useCallback(()=>{
     const minimum=pixelScale();minimumScale.current=minimum;
     const transform=new THREE.Object3D();
@@ -139,7 +159,7 @@ function TrackInstancesContent({ track,projectionGate, row, min, max, center, sp
   useFrame(()=>{if(track.signal&&Math.abs(pixelScale()-(minimumScale.current??0))>1e-6)updateInstances();});
   return <group>
     {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
-    <instancedMesh ref={mesh} raycast={raycast} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
+    <instancedMesh ref={mesh} raycast={raycast} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,observation:track.observation??null,recordIds:track.features.map(feature=>feature.id)}}
     onPointerOver={event=>{
       if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
