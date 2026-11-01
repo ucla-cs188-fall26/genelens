@@ -496,7 +496,8 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(highlight){
         const data=latest.current,intent=data.wheelNavigation?.classify(event,{atlas:true});
         if(!intent)return;
-        if(highlight.navigationUnconfirmed){event.biolensChromosomeZoom=true;event.preventDefault();return;}
+        // Failed placement stays failed; camera inspection is independent of its ACK.
+        if(highlight.navigationUnconfirmed)return;
         if(intent.kind==='zoom'&&(data.sceneLevel==='genome'||data.state.chrom!==highlight.context.chrom)){
           event.biolensChromosomeZoom=true;event.preventDefault();
           if(intent.factor<1&&!highlight.navigationPending&&data.onHighlightNavigate){

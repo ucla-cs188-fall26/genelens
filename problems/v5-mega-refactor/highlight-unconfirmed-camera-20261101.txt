@@ -1,0 +1,13 @@
+Highlight timeout / camera separation: controlled source evidence
+Original mounted SceneInteraction with actual App highlight callbacks and real
+createViewerWheelController reproduced blocked inward camera after the original
+20000ms navigation confirmation timer: 0 PASS /1 FAIL,551.4112ms.
+The minimal correction does not mark this wheel as chromosome-consumed. Ordinary
+camera ownership still applies; failed placement remains failed, late completion
+does not revive it, pointer release does not POST annotation. Submission uncertainty,
+source/actor/generation checks and explicit Cancel/restart are unchanged.
+New test proves inward/outward controller view changes and zero annotation POST.
+Original delayed navigation and two-click mounted cohorts:15 PASS643.0329ms.
+Final expanded standalone test:1 PASS483.5235ms. No native/performance claim.
+Source edit overlapped root build10928; that asset must not be used as clean
+frozen-commit provenance. Root will rebuild after this source freeze.
