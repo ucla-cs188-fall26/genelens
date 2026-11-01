@@ -1,0 +1,38 @@
+Current original graphics recovery UI review - 2026-10-31
+
+Evidence: audits/v5-production-graphics-draft-recovery-20261031-b/report.json.
+Four passed9383.864ms, zero skipped/unexpected/flaky: both classic layouts for
+original collapsed-draft loss/503/retry and Retry3D-before-edit-ACK branches.
+A's four failures were obsolete unscoped layout setup before actual loss; root
+changed only fixture v2 actor/workspace layout/preference setup for B.
+
+Actual WEBGL_lose_context extension loss is used, not a DOM contextlost fake.
+Original collapsed branch keeps exact raw draft/journal while first edit held,
+shows conventional fallback, receives controlled503, explicitRetrySync sends the
+SAME operation ID, and exactly one edit is saved. ExplicitRetry3D creates a new
+Canvas, retains original dock preference, and reopening the editor shows exact
+saved DNA with no additional scientific work/browser errors.
+
+Original pending-retry branch deliberately retries3D BEFORE releasing the edit.
+Both actual receipts retain same editor/caret(1,1), same operation/journal/base
+revision2, original canonical DNA/no edit while held, one issued attempt and the
+remembered closed-dock preference. Later original ACK saves its exact operation
+once. These are functional recovery, not physical GPU reset or latency proof.
+
+Only two success PNGs exist: pending-draft-after-3d-retry-studio.png and
+pending-draft-after-3d-retry-immersive.png. This reviewer personally viewed BOTH.
+The collapsed-draft branch emitted chronology JSON but no success PNG; no whole-
+branch visual review is invented.
+
+New concrete visual finding in those pending PNGs: outside-window intended-edit
+prose forms an approximately96px narrow amber column and overlaps Rotation/
+Precision chrome. This is a separate presentation defect despite functional4PASS.
+The edit itself is genuinely outside the current13-84bp window; its truthful
+explanation must remain. Proposed root-approved source4b5adfd5/43e9f91a gives
+actual spatial labels width340 with viewport max/border-box/1.4lineheight, and
+routes zero-line/nonspatial status through EXISTING SceneViewInformation rather
+than world-space prose. Complete text and IntendedWorkingContext remain; source/
+operation/anchor/geometry unchanged. Original five files31PASS628.9014ms; symbolic
+adapters only expose the newly imported existing chrome component. Actual matching
+browser disclosure/readability/header geometry is PENDING, not certified by these
+source cases. No general all-overlay, all-GPU, scientific/provider or full-V5 claim.
