@@ -1,0 +1,47 @@
+Actual wide failure: ordered committed-reader notification repair
+
+Native constructor diagnostic report:
+D:/BioLens-Verification-Archive/audits/v5-mega-wide-source-current-diagnostic-20261101-a/report.json
+97 records, no drops. Accepted snapshot21/controller22 was current at3245.9.
+First retirement at3325.4 was source.local.retired with next:null; parent abort
+followed. Manager source/shape/token/limit were stable, initial observation had
+already been admitted, and source/candidate abort flags were false. Earlier
+native wide failures and diagnostic hypotheses remain retained separately.
+
+Concrete cause: App declares useEvidenceTracks before the observation-source
+hook. During a neutral workspace commit, insertion-effect cleanup temporarily
+clears the later hook's committed reader. The earlier evidence insertion setup
+writes its new context and notifies immediately. That notification queries the
+not-yet-installed later committed reader, gets null and irreversibly retires a
+lawful accepted visual source. This was a real commit-order bug, not a reason
+to weaken any source or mapping guard.
+
+e42594f1 preserves the actual ordered-hook counterexample. Original native
+constructor/typed body, TRACK-created intent, budgeted useEvidenceTracks then
+real useSceneSignalObservationSource in one component, real Molecule and native
+compact VIEW ACK reproduce exactly: token current before React commit, false
+afterward. Only that assertion failed (0P1F1875.5813 ms, case1392.3798 ms).
+The source-scope port is an actual private native-constructor read check; it
+cannot certify caller source data. The original working body remains paid.
+
+Minimal repair: keep committed local-context writes in insertion effects;
+notify routine context subscribers in layout, after all insertion readers are
+installed and before paint. Actual scope/actor/unmount insertion retirement is
+unchanged. Every existing dynamic currentness/source/style guard remains.
+Real hide/style/disable changes still notify and revoke in layout before paint.
+No global owner dependency, cap, deadline, resource or science changes.
+
+Default mounted regression asserts neutral ACK survival, disable revocation
+and irreversible enable ABA; original local-source tests retain hide/intent/
+style/foreign-locus/caller-clone negatives. A repeated post-ready metadata stage
+was also added to the separate budgeted diagnostic (it remains green).
+
+Validation:
+- Controlled original RED -> GREEN, plus source originals:44PASS3136.8354ms.
+- New default ordered-hook regression:1PASS1646.5637ms.
+- Final focused source/manager/generated-overview/local/hook-admission/mode
+  cohort:73PASS6405.3625ms, no skips/cancels; git diff --check clean.
+  D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/local-insertion-final-focused.txt
+Independent review approved the unchanged guards and lifecycle ordering.
+Matching production native wide verification remains required. No browser,
+production build or full suite was run by this source lane for the repair.

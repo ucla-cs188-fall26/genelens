@@ -1,6 +1,6 @@
 import {acquisitionLayerPlan} from '../shared/navigation-layer-producers.js';
 import {useNavigationLayerProducer} from './use-navigation-layer-producer.js';
-import { useEffect, useMemo, useRef, useState, useInsertionEffect, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState, useInsertionEffect, useLayoutEffect, useCallback } from 'react';
 import {resolveEvidenceSourceIntents} from '../shared/evidence-source-intents.js';
 import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
@@ -53,7 +53,11 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
   const ownsScope=()=>committedScope.current===scope&&(!scope.isCurrent||scope.isCurrent())&&(!acquisition?.intent||acquisition.intent.isCurrent());
   const localContext=useRef(null),localListeners=useRef(new Set()),readLocalContext=useCallback(()=>localContext.current,[]);
-  useInsertionEffect(()=>{const value={state,owner,enabled,scope,genome:location.genome,chrom:location.chrom,owns:ownsScope,listeners:localListeners.current};localContext.current=value;for(const notify of localListeners.current){try{notify();}catch{}}return()=>{if(localContext.current===value)localContext.current=null;};});
+  useInsertionEffect(()=>{const value={state,owner,enabled,scope,genome:location.genome,chrom:location.chrom,owns:ownsScope,listeners:localListeners.current};localContext.current=value;return()=>{if(localContext.current===value)localContext.current=null;};});
+  // Later App hooks also publish committed readers in insertion effects. Wait
+  // until all such refs are installed before notifying; layout still revokes
+  // genuine source/style changes synchronously before the next paint.
+  useLayoutEffect(()=>{for(const notify of localListeners.current){try{notify();}catch{}}});
   useInsertionEffect(()=>()=>{localContext.current=null;for(const notify of localListeners.current){try{notify();}catch{}}},[scope,owner]);
   const acquisitionValid=!acquisition||typeof scope.actorId==='string'&&scope.actorId.length>0&&scope.sessionToken&&typeof scope.sessionToken==='object';
   const resolution=acquisition?resolveEvidenceSourceIntents({state,assembly:location.genome,catalog:acquisition.catalog,geneSource:acquisition.geneSource}):null;
