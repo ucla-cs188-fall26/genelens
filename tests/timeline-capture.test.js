@@ -101,5 +101,5 @@ test('supplemental input capture retains exact narrow categories and complete-on
 });
 
 test('draw join pipeline is explicit input-only diagnostic, without increasing original stream limits',async()=>{
- const f=fixture([{data:'{"traceEvents":[]}',eof:true}]);const capture=await startTimelineCapture(f.page,f.info,{inputPresentation:true,framePipeline:true});const {metadata}=await capture.stop();assert.deepEqual(metadata.categories,['input','latencyInfo','blink.user_timing','cc','graphics.pipeline']);assert.equal(metadata.maxBytes,20*1024*1024);assert.equal(metadata.framePipelineDiagnostic,true);await assert.rejects(startTimelineCapture(f.page,f.info,{framePipeline:true}),/requires supplemental/);
+ const f=fixture([{data:'{"traceEvents":[]}',eof:true}]);const capture=await startTimelineCapture(f.page,f.info,{inputPresentation:true,framePipeline:true});const {metadata}=await capture.stop();assert.deepEqual(metadata.categories,['input','latencyInfo','blink.user_timing','benchmark','graphics.pipeline']);assert.equal(metadata.maxBytes,20*1024*1024);assert.equal(metadata.framePipelineDiagnostic,true);await assert.rejects(startTimelineCapture(f.page,f.info,{framePipeline:true}),/requires supplemental/);
 });

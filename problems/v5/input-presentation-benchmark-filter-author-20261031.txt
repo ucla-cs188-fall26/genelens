@@ -1,0 +1,13 @@
+Lower-volume frame pipeline diagnostic filter and reproducible offline analysis
+2026-10-31
+
+Change ONLY draw diagnostic category cc -> benchmark. Required Chromium ProxyMain::BeginMainFrame, MainFrame.Draw and PipelineReporter source category groups include benchmark. Graphics.Pipeline retains its exact graphics.pipeline tag. Default non-draw categories remain unchanged. Actual emission filtering occurs at tracing start; no posthocpruning is described as a speed improvement.
+
+Offline B source-tag census:88,258/88,520 events total, proposed filters retain50,108/50,033;38,150/38,487 cc-only events excluded (about43%). All12 accepted markers and main-frame/draw/reporter join names retained. This is capture-volume evidence only, not measured tracing CPU reduction or a performance claim. Same20MiB/30s, same random workload12keys, originalassertions and50/100/150 budgets unchanged. No segmentation.
+
+Reproduction command (bounded offline report96MiB/rawstream20MiB):
+node problems/v5/reanalyze-draw-presentation.mjs D:/BioLens-Verification-Archive/audits/v5-production-input-presentation-20261031-b/report.json OUTPUT.json
+
+Tool pairs each relevant reporter occurrence on its exact native async track (IDs reused), preserves64-bit IDs, requires exact one-per-operation structural main-frame/draw/nestedsubmit/aggregation/displayreporter/presentation chain, validates matching nativeframe source/sequence and clock. Unrelated capture-boundary async warnings are retained but not invented acceptance gates. Tool output explicitly remains diagnostic association, not an original acceptance oracle or pixel-equivalence certification. B reanalysis is reproducible without any new browser execution:12/12chains/layout;150.040/125.345ms instrumented associated-framep95. Partialstates retained.
+
+Validation: original timeline-capture checks13PASS153.8324ms including unchanged default categories; offline tool node --check passes and SAME B data reproduces priorvalues. No application source change in this donor. Browser C UNRUN.

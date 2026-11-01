@@ -26,7 +26,7 @@ export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,
   const client=await page.context().newCDPSession(page);
   const categories=inputPresentation?['input','latencyInfo','blink.user_timing']:['devtools.timeline','blink.user_timing','input','latencyInfo',
     'disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.frame'];
-  if(framePipeline)categories.push('cc','graphics.pipeline');
+  if(framePipeline)categories.push('benchmark','graphics.pipeline');
   const metadata={framePipelineDiagnostic:framePipeline,enabled:true,targetCertification:false,combinedPhaseDiagnostic:environment.BIOLENS_PHASE_TIMELINE==='1',categories,maxBytes,
     inputPresentationDiagnostic:inputPresentation,
     clockDomains:'Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.',
