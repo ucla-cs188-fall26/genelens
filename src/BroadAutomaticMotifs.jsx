@@ -10,8 +10,8 @@ import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {SceneViewInformation} from './ScenePresentationContext.jsx';
 
 function BroadMotifTrack({track,state,chromosomes,level,onSelect,onHover}){
- const gate=track[AUTOMATIC_PRESENTATION_GATE],mesh=useRef(),information=useAutomaticDOMGate(gate);
- useAutomaticSceneGate(gate,mesh);
+ const gate=track[AUTOMATIC_PRESENTATION_GATE],mesh=useRef(),group=useRef(),information=useAutomaticDOMGate(gate);
+ useAutomaticSceneGate(gate,group);
  const features=useMemo(()=>{
   const size=state.genome==='custom'?state.start+state.sequence.length:chromosomes.find(item=>item.name===state.chrom)?.size;
   const displayed=level!=='genome'||sceneChromosomeLayout(state,chromosomes).displayed.some(item=>item.name===state.chrom);
@@ -24,16 +24,16 @@ function BroadMotifTrack({track,state,chromosomes,level,onSelect,onHover}){
  },[features,state.genome,state.chrom,state.start,state.sequence,chromosomes,level]);
  const raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
  const record=feature=>bindSelectedEvidenceRecord({...feature,genome:state.genome,chrom:state.chrom,kind:'Motif prediction',track:track.id,source:track.source,[AUTOMATIC_PRESENTATION_GATE]:gate,description:`Local motif prediction from loaded input only; ${state.genome} ${state.chrom} [${feature.start}, ${feature.end}). Not a chromosome-wide or genome-wide scan.`},track);
- if(!automaticGateCurrent(gate)||!features.length)return null;
+ if(!automaticGateCurrent(gate))return null;
  return <>
-  <instancedMesh ref={mesh} args={[undefined,undefined,features.length]} raycast={raycast}
+  <group ref={group}>{features.length>0&&<instancedMesh ref={mesh} args={[undefined,undefined,features.length]} raycast={raycast}
     userData={{diagnosticRole:'generated-motif-marker',trackId:track.id,start:features[0]?.start,end:features[0]?.end,featureCount:features.length}}
     onPointerOver={event=>{if(!automaticGateCurrent(gate))return;const feature=features[event.instanceId];if(feature){event.stopPropagation();onHover?.(record(feature));}}}
     onPointerOut={()=>onHover?.(null)}
     onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;const feature=features[event.instanceId];if(feature){event.stopPropagation();const candidates=[...new Set((event.intersections??[]).filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>features[index]).filter(Boolean).map(record);onSelect?.(record(feature),{world:event.point.toArray(),candidates,zoom:framingActivation(event)});}}}>
    <octahedronGeometry args={[.14,0]}/><meshBasicMaterial color={AUTOMATIC_MOTIF_COLOR}/>
-  </instancedMesh>
-  <SceneViewInformation title="Automatic motif predictions"><span ref={information}>{features.length} local motif prediction{features.length===1?'':'s'} from the loaded input only · {state.genome} {state.chrom} · {track.source}{track.status==='partial'?' · Partial scan':''}. Gold symbols are enlarged for visibility; Inspector retains exact intervals. Not a genome-wide or chromosome-wide scan.</span></SceneViewInformation>
+  </instancedMesh>}</group>
+  {features.length>0&&<SceneViewInformation title="Automatic motif predictions"><span ref={information}>{features.length} local motif prediction{features.length===1?'':'s'} from the loaded input only · {state.genome} {state.chrom} · {track.source}{track.status==='partial'?' · Partial scan':''}. Gold symbols are enlarged for visibility; Inspector retains exact intervals. Not a genome-wide or chromosome-wide scan.</span></SceneViewInformation>}
  </>;
 }
 export default function BroadAutomaticMotifs({automaticTracks=[],state,chromosomes=[],level,onSelect,onHover}){

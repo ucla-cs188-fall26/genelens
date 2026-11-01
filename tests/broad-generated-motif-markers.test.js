@@ -53,7 +53,7 @@ test('actual broad markers retain interval identity and synchronously deny retir
   const [mesh]=await draw({level:'genome'}),event={button:0,nativeEvent:{button:0},instanceId:0,point:new THREE.Vector3(1,2,3),stopPropagation(){}};
   mesh.__r3f.handlers.onClick(event);assert.equal(selected.length,1);
   const record=selected[0][0];assert.equal(record.id,'m');assert.equal(record.kind,'Motif prediction');assert.equal(record.track,'automatic-motifs');assert.equal(record.start,101);assert.equal(record.end,104);assert.equal(record.score,2.75);assert.equal(record[AUTOMATIC_PRESENTATION_GATE],f.data.tracks[0][AUTOMATIC_PRESENTATION_GATE]);assert.match(record.description,/loaded input only/);
-  const before=JSON.stringify(f.result);f.retire();assert.equal(mesh.visible,false,'original publisher notification immediately hides stale mounted geometry');
+  const before=JSON.stringify(f.result);f.retire();assert.equal(mesh.parent.visible,false,'original publisher notification immediately hides stale mounted geometry');
   mesh.__r3f.handlers.onClick(event);assert.equal(selected.length,1);const hits=[];assert.doesNotThrow(()=>mesh.raycast({},hits));assert.deepEqual(hits,[]);assert.equal(JSON.stringify(f.result),before);
  }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
@@ -75,6 +75,13 @@ test('imported lookalikes, unknown gates, wrong identities and out-of-bounds rec
 test('original source, workspace and draft retirement synchronously hide mounted broad markers',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:20,height:20},root=createRoot(canvas);let scene;
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1,onCreated:value=>{scene=value.scene;}});
- for(const kind of ['source','owner','draft']){const f=fixture();await act(async()=>root.render(React.createElement(BroadAutomaticMotifs,{automaticTracks:f.data.tracks,state:f.state,chromosomes:[{name:'chr11',size:1000000}],level:'genome'})));let mesh;scene.traverse(object=>{if(object.userData.diagnosticRole==='generated-motif-marker')mesh=object;});assert.ok(mesh);assert.equal(mesh.visible,true);f.retire(kind);assert.equal(mesh.visible,false,kind);const hits=[];mesh.raycast({},hits);assert.deepEqual(hits,[]);}
+ for(const kind of ['source','owner','draft']){const f=fixture();await act(async()=>root.render(React.createElement(BroadAutomaticMotifs,{automaticTracks:f.data.tracks,state:f.state,chromosomes:[{name:'chr11',size:1000000}],level:'genome'})));let mesh;scene.traverse(object=>{if(object.userData.diagnosticRole==='generated-motif-marker')mesh=object;});assert.ok(mesh);assert.equal(mesh.visible,true);f.retire(kind);assert.equal(mesh.parent.visible,false,kind);const hits=[];mesh.raycast({},hits);assert.deepEqual(hits,[]);}
+ }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
+test('late chromosome metadata binds the actual recreated marker to original source retirement',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const f=fixture(),canvas={width:20,height:20},root=createRoot(canvas);let scene;
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1,onCreated:value=>{scene=value.scene;}});
+ const draw=chromosomes=>act(async()=>root.render(React.createElement(BroadAutomaticMotifs,{automaticTracks:f.data.tracks,state:f.state,chromosomes,level:'chromosome'})));await draw([]);await draw([{name:'chr11',size:1000000}]);let mesh;scene.traverse(object=>{if(object.userData.diagnosticRole==='generated-motif-marker')mesh=object;});assert.ok(mesh);f.retire();let visible=true;for(let object=mesh;object;object=object.parent)visible&&=object.visible;assert.equal(visible,false,'late-created marker must remain under original synchronous gate');
  }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
