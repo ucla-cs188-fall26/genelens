@@ -1,0 +1,24 @@
+Full221 and focused harness repair, 2026-10-31
+
+Frozen source3bd3dc67:8681tests,8674PASS7FAIL137500.3904ms,
+0skip/cancel/todo; terminalexit1. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-full-unit-221-20261031
+
+Five failures in evidence-render-isolation and track-instances-selection came
+from extracted source modules missing the genuine new motif color helper import.
+Genome-context-counts-mounted failed its reviewed whole-source pin after the
+same pure helper/icon styling change. Three-file repair3d4f469a binds the real
+helper and rebases only the reviewed pin; original assertions are retained.
+The seventh failure was original screenshot-output policy: new MessageChannel
+author used a no-argument capture shape. Repair5dd4244e uses the original
+testInfo.outputPath contract; policy and screenshot content assertions unchanged.
+
+Root focused five files20PASS465.3576ms after these repairs plus spatial-status
+sourcefc9e366b: extracted isolation, instance selection, gene counts, screenshot
+policy and original scene preview geometry/ownership. A cherry-pick conflicted
+with the prior UTF8 correction; root resolved to reviewed donor's valid UTF8
+complete source and reran the cohort. The earlier conflict-state parser failure
+is not a runtime defect or a passing test result.
+
+This focused result is not a synthetic full-suite pass. Fresh full222 remains
+required. Original performance and external human/device acceptance stay open.
