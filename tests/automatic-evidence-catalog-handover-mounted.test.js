@@ -1,3 +1,4 @@
+import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
 import {canonicalSpanGeometry} from '../src/owned-canonical-transcript-presentation.js';
 import {transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {useCanonicalTranscriptSpanScene} from '../src/use-canonical-transcript-span-scene.js';
@@ -26,7 +27,7 @@ import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorks
 import {useOwnedWorkspaceCanonical} from '../src/use-owned-workspace-canonical.js';
 import {useOwnedTranscriptPresentation} from '../src/use-owned-transcript-presentation.js';
 import {browsingState} from '../shared/browsing.js';
-import {projectEvidenceData} from '../shared/automatic-presentation.js';
+import {projectEvidenceData,projectOverviewTracks} from '../shared/automatic-presentation.js';
 import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../server/workspace-json-publication.js';
 import {prepareOwnedCanonicalTranscriptParts} from '../src/owned-canonical-transcript-parts.js';
 import {transcriptContextModels,transcriptContextParts} from '../shared/transcript-context.js';
@@ -74,6 +75,8 @@ async function fixture(run, {
   claimedReadScope = null,
   coldSupport = false,
   completeEvidence = false,
+  holdEvidenceNeighbors = false,
+  neighborVersion = undefined,
   observeEvidenceRequest = null,
   isolateOwnedSource = false,
   secondGeneSource = false
@@ -202,7 +205,7 @@ async function fixture(run, {
     workers = [],
     evidenceBodies = [],evidenceRequests=[],preparationObservations=[],
     timers = new Map();
-  let timerSerial = 0,chromosomeSize=1000000,evidenceObserver=null;
+  let timerSerial = 0,chromosomeSize=1000000,evidenceObserver=null;const heldEvidenceNeighbors=[];
   let root,
     current,
     work = initial;
@@ -259,14 +262,14 @@ async function fixture(run, {
       const intent = url.searchParams.get('id') === 'a' ? a : b;
       const wire = evidenceWireResponse(url.href, {
         ...wireMetadata,
-        sourceVersion: wireVersion,
+        sourceVersion: neighborVersion!==undefined&&Number(url.searchParams.get('start'))>0?neighborVersion:wireVersion,
         fetchedAt: wireFetchedAt,
         features: intent === a ? wireFeatures : wireFeaturesB
       }, {
         sourceTrack: intent.sourceTrack,pageMetadata:wireMetadata
       });
       wire.text().then(text => {
-        if(completeEvidence){resolve(new Response(text,{headers:wire.headers}));return;}
+        if(completeEvidence){const deliver=()=>resolve(new Response(text,{headers:wire.headers}));if(holdEvidenceNeighbors&&Number(url.searchParams.get('start'))>0){heldEvidenceNeighbors.push(deliver);signal.addEventListener('abort',()=>reject(new DOMException('Held evidence retired','AbortError')),{once:true});}else deliver();return;}
         const row = {
           url,
           signal,
@@ -571,6 +574,7 @@ async function fixture(run, {
       requests,
       workers,
       observeEvidence:callback=>{evidenceObserver=callback;callback?.(current);},
+      releaseEvidenceNeighbors:async()=>{for(const release of heldEvidenceNeighbors.splice(0))release();await act(async()=>{await flush();});},
       setSourceExtent:async size=>{chromosomeSize=size;chromosomes[0].size=size;await render();},
       setView: async patch=>{Object.assign(view,patch);await render();},
       setWireFeatures: (features, signedZero=false) => { wireFeatures = features; wireSignedZero=signedZero; },
@@ -1307,7 +1311,7 @@ test('definite raw version change revokes prior source before refused optional r
 });
 
 
-for(const ending of ['empty','disabled'])test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued then '+ending,async()=>{
+for(const [ending,projectionChain] of [['empty',false],['disabled',false],['empty',true]])test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued then '+ending+(projectionChain?' through actual App projection':''),async()=>{
  const {Mounted}=await actualReferenceMolecularCaller();let armed=false,blocker,smallTransient=0;const blockers=[];
  const preparationErrors=[];globalThis.__sameVersionPreparationError=(phase,error)=>preparationErrors.push({phase,name:error?.name,message:String(error?.message??error).slice(0,240),stack:String(error?.stack??'').split('\n').slice(0,3).map(line=>line.slice(0,260))});
  const observeHook=async file=>{const url=new URL('../src/'+file,import.meta.url);let text=await readFile(url,'utf8');text=text.replace("if(current())setSourceResult({source,status:'unavailable',admitted,error});","if(current()){globalThis.__sameVersionPreparationError?.('source',error);setSourceResult({source,status:'unavailable',admitted,error});}").replace("if(current())setViewResult({view,status:'unavailable',error});","if(current()){globalThis.__sameVersionPreparationError?.('view',error);setViewResult({view,status:'unavailable',error});}").replace("if(current())setResult({intent,error});","if(current()){globalThis.__sameVersionPreparationError?.('presentation',error);setResult({intent,error});}");text=text.replace(/from '([^']+)'/g,(_,path)=>'from '+JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));return import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'));};
@@ -1329,20 +1333,21 @@ for(const ending of ['empty','disabled'])test('same-version real raw enrichment 
    const raw={id:'arrival-native',owner:'actor',members:[{id:'actor'}],revision:0,initial:f.current.canonicalState,state:f.current.canonicalState,events:[]},text=JSON.stringify(raw);
    cap=await owner.beginRead({workspaceId:raw.id,isCurrent:()=>true});globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});
    native=await api('/workspaces/'+raw.id,undefined,{workspacePublication:cap});const accepted=owner.prepareAccept(native);workRef.current=native;assert.equal(accepted.commit(),true);owner.finishRead(cap);cap=null;globalThis.fetch=previousFetch;
-   const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),a=app.indexOf('  const sourceData=useMemo('),b=app.indexOf('  const transcriptSource =',a),c=app.indexOf('  const fundedOverviewSource='),d=app.indexOf('  const transcriptPresentation=',c),body=app.slice(a,b)+app.slice(c,d)+';return {canonicalTranscripts,transcriptPreparation,fundedTranscriptOrigin};',publicationOwner={readSupport(work){return readOwnedWorkspacePublication(work,scope)?{scope}:null;}},authority={isCurrent:f.current.scientificAccess.isCurrent};
+   const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),a=app.indexOf('  const sourceData=useMemo('),b=app.indexOf('  const transcriptSource =',a),c=app.indexOf('  const fundedOverviewSource='),d=app.indexOf('  const transcriptPresentation=',c),ep=app.indexOf('  const evidenceProjection=useMemo('),ee=app.indexOf('  const [readAutomaticProjection]',ep),ap=app.indexOf('  const automaticData=useMemo('),ae=app.indexOf('  const browsingOutsideProject',ap),tp=app.indexOf('  const trackData=useMemo('),te=app.indexOf('\n',tp),body=app.slice(a,b)+(projectionChain?app.slice(ep,ee)+app.slice(ap,ae)+app.slice(tp,te):'')+app.slice(c,d)+';return {canonicalTranscripts,transcriptPreparation,fundedTranscriptOrigin,trackData};',readAutomaticProjection=createAutomaticProjectionReader(),publicationOwner={readSupport(work){return readOwnedWorkspacePublication(work,scope)?{scope}:null;}},authority={isCurrent:f.current.scientificAccess.isCurrent};
    function App({snapshot}){
-    const state=useMemo(()=>browsingState(native.state),[]),evidence=snapshot.evidence,sourceData={...state,tracks:[...state.tracks,...evidence.contextTracks]},trackData=projectEvidenceData({sourceData,state,historyIndex:null,draftPending:false,workspaceId:native.id,analyses:[],evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent},null),bindings={useMemo,useOwnedWorkspaceCanonical:observedCanonical,useOwnedTranscriptPresentation:observedPresentation,historyIndex:null,draftPending:false,state,stream:null,evidence,referenceCatalog:{status:'ready'},work:native,publicationOwner,sceneLevel:'sequence',matchingOverview:null,overviewPublicationScope:f.fundingScope,wideTrackView:false,referenceAuthority:authority,referenceIntent:authority,trackData,automaticResult:null,sceneState:{analyses:native.state.analyses},transcriptContextModels};
+    const state=useMemo(()=>browsingState(native.state),[]),evidence=snapshot.evidence,bindings={useMemo,useOwnedWorkspaceCanonical:observedCanonical,useOwnedTranscriptPresentation:observedPresentation,historyIndex:null,draftPending:false,state,stream:null,evidence,referenceCatalog:{status:'ready'},work:native,publicationOwner,sceneLevel:'sequence',matchingOverview:null,overviewPublicationScope:f.fundingScope,wideTrackView:false,referenceAuthority:authority,referenceIntent:authority,automaticResult:null,sceneState:{analyses:native.state.analyses},readAutomaticProjection,selectedPrimerTracks,primerPairSelection:null,automaticPublisher:null,projectOverviewTracks,transcriptContextModels};
+    if(!projectionChain){const sourceData={...state,tracks:[...state.tracks,...evidence.contextTracks]};bindings.trackData=projectEvidenceData({sourceData,state,historyIndex:null,draftPending:false,workspaceId:native.id,analyses:[],evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent},null);}
     actual=new Function(...Object.keys(bindings),'shownView','selected',body)(...Object.values(bindings),{center:30,span:10,geneView:false},null);
     useCanonicalTranscriptSpanScene(actual.transcriptPreparation);
     useLayoutEffect(()=>{let markers=0,originalMarkers=0;const visit=node=>{if(!node||typeof node!=='object')return;if(node.props?.gene&&Number.isFinite(node.props.min)&&Number.isFinite(node.props.max)&&(!node.props.visualGate||node.props.visualGate.isCurrent())){const sourceSpan=canonicalSpanGeometry(actual.transcriptPreparation?.spanCapsule,node.props.gene);if(sourceSpan?.visualGate)assert.equal(node.props.visualGate,sourceSpan.visualGate,'actual ordinary Molecule chooses the exact private per-model visual witness, not aggregate source visibility');markers++;if(originalGeneKey!==null&&transcriptSourceIdentity(node.props.gene)===originalGeneKey)originalMarkers++;}for(const child of [node.children??node.props?.children].flat(Infinity))visit(child);};visit(globalThis.__referenceMolecularTree);observations.push({markers,originalMarkers,current:actual.canonicalTranscripts.isCurrent(),status:actual.transcriptPreparation?.status});});
-    return React.createElement(Mounted,{state,view:{...state.view,center:30,span:10,geneView:false,reducedMotion:true},data:trackData,peers:[],onSelect(){},onHover(){},onRange(){},transcriptModels:actual.canonicalTranscripts.models,transcriptPreparation:actual.transcriptPreparation});
+    return React.createElement(Mounted,{state,view:{...state.view,center:30,span:10,geneView:false,reducedMotion:true},data:actual.trackData,peers:[],onSelect(){},onHover(){},onRange(){},transcriptModels:actual.canonicalTranscripts.models,transcriptPreparation:actual.transcriptPreparation});
    }
    appRoot=createRoot({width:20,height:20});await appRoot.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
    await act(async()=>{f.observeEvidence(snapshot=>appRoot.render(React.createElement(App,{snapshot})));await flush();});
-   await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});assert.equal(actual.transcriptPreparation.status,'ready');assert.equal(actual.transcriptPreparation.isCurrent(),true);assert.ok(observations.at(-1).markers>0);const baselineSource=f.current.evidence.sourceTracks.find(track=>track.id==='a');loan=await ownedEvidence.readOwnedEvidencePreparationInput(baselineSource.features,f.fundingScope).acquire({});assert.equal(loan.isCurrent(),true);originalGeneKey=transcriptSourceIdentity(actual.transcriptPreparation.displayed[0]);observations.length=0;armed=true;
+   await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});assert.equal(actual.transcriptPreparation.status,'ready');assert.equal(actual.transcriptPreparation.isCurrent(),true);assert.ok(observations.at(-1).markers>0);const baselineSource=f.current.evidence.sourceTracks.find(track=>track.id==='a');loan=await ownedEvidence.readOwnedEvidencePreparationInput(baselineSource.features,f.fundingScope).acquire({});assert.equal(loan.isCurrent(),true);originalGeneKey=transcriptSourceIdentity(actual.transcriptPreparation.displayed[0]);observations.length=0;armed=!projectionChain;
    const added={id:'same-version-added-gene',name:'SIMULATED additional gene',start:31,end:33,strand:'+',details:{name:'added-transcript',genome:'hg38',chrom:'chr1',txStart:31,txEnd:33,exonStarts:[31],exonEnds:[33],cdsStart:31,cdsEnd:33}};
-   f.setWireFeatures([...f.a.features,added]);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
-   assert.ok(blocker);assert.ok(f.fundingScope.ledger.diagnostics().waiting>0,'genuine original capacity holds new full source while viewport has received same-version records');
+   f.setWireFeatures([...f.a.features,added]);await act(async()=>{f.current.evidence.retry(projectionChain?undefined:'a');await flush();});await f.settleEvidence();
+   if(!projectionChain){assert.ok(blocker);assert.ok(f.fundingScope.ledger.diagnostics().waiting>0,'genuine original capacity holds new full source while viewport has received same-version records');}
    assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features.some(row=>row.id===added.id),true,'additional source row arrived through original decoder/publication');
    const heldCurrent=loan.isCurrent(),heldSourceCurrent=ownedEvidence.readOwnedEvidencePreparationInput(baselineSource.features,f.fundingScope)!==null,heldObservations=observations.slice();
    armed=false;for(const held of blockers.splice(0)){held.release();held.finish();}blocker=null;await f.settleEvidence();
@@ -1352,9 +1357,9 @@ for(const ending of ['empty','disabled'])test('same-version real raw enrichment 
    assert.equal(loan.isCurrent(),false,'old scientific descriptor retires at the accepted replacement, without becoming visual authority');
    assert.equal(heldCurrent,heldSourceCurrent,'scientific loan follows actual original descriptor retirement, independently of remaining visual handover work');
    assert.ok(heldObservations.length>0&&heldObservations.every(row=>row.originalMarkers>0),'actual App to Molecule keeps the original source-backed gene while replacement admission waits');
-   assert.ok(observations.length>heldObservations.length&&observations.every(row=>row.originalMarkers>0),'original source visual survives candidate publication, catalogue/parts preparation and actual Canvas ACK');
+   assert.ok((projectionChain||observations.length>heldObservations.length)&&observations.every(row=>row.originalMarkers>0),'original source visual survives candidate publication, catalogue/parts preparation and actual Canvas ACK');
    if(ending==='empty'){
-   f.setWireFeatures([]);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
+   f.setWireFeatures([]);await act(async()=>{f.current.evidence.retry(projectionChain?undefined:'a');await flush();});await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
    assert.equal(actual.transcriptPreparation.status,'ready','completed empty source is a genuine ready publication');assert.equal(actual.canonicalTranscripts.sourceModels.length,0);assert.equal(observations.at(-1).originalMarkers,0,'completed absence replaces old observed model and acknowledges its visual loan');
    }else{
     await act(async()=>{f.current.evidence.cancel('a');await flush();});await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
@@ -1392,3 +1397,16 @@ for(const change of ['source-removal','extent','actor','unmount'])test('captured
   const before=f.usage().retainedBytes;visual.release();assert.ok(f.usage().retainedBytes<before,'actual visual backing remains paid until its own clear/release');
  }finally{visual.release();}
 },{coldSupport:true,completeEvidence:true}));
+
+test('known observed raw page keeps captured visual epoch when an absent same-v1 neighbor arrives',()=>fixture(async f=>{
+ const initial=f.current.evidence.sourceTracks.find(track=>track.id==='a');assert.ok(initial);assert.equal(initial.versionStatus,'unverified','coverage metadata remains honestly incomplete while a tile is absent');
+ const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(initial.features,f.fundingScope),visual=await descriptor.acquireVisual({});
+ try{await f.releaseEvidenceNeighbors();await f.settleEvidence();const next=f.current.evidence.sourceTracks.find(track=>track.id==='a');assert.equal(next.versionStatus,'consistent');assert.equal(visual.isCurrent(),true,'missing tile coverage must not erase an originally observed explicit-v1 visual source when the actual new page confirms v1');assert.equal(ownedEvidence.readEvidenceSourceVisualIdentity(next.features,f.fundingScope),visual.identity);}
+ finally{visual.release();}
+},{coldSupport:true,completeEvidence:true,holdEvidenceNeighbors:true}));
+
+for(const version of [null,'v2'])test('present '+String(version)+' neighbor cannot inherit known observed v1 visual epoch',()=>fixture(async f=>{
+ const initial=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(initial.features,f.fundingScope),visual=await descriptor.acquireVisual({});
+ try{await f.releaseEvidenceNeighbors();await f.settleEvidence();assert.equal(visual.isCurrent(),false,'a received unknown or different-version page must not be treated as an absent page');assert.equal(visual.retirementSignal.aborted,true);}
+ finally{visual.release();}
+},{coldSupport:true,completeEvidence:true,holdEvidenceNeighbors:true,neighborVersion:version}));

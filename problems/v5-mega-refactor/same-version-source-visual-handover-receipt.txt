@@ -88,3 +88,30 @@ version-change cases but failed same-v1 per-RAF continuity in both layouts. This
 followup addresses hidden retained capacity only; it does not claim to fix those
 native geometry/caption gaps. Source investigation continues against real Retry
 all/context-vs-ordinary publication rather than altering native assertions.
+
+FOLLOWUP: absent coverage is not an unversioned observed response ? 2026-11-01
+Native b8 interval-correct campaign remained 2same-v1FAIL/2v2PASS. The source
+fixture initially completed every raw tile before capturing visual A; native
+initially displayed central A while neighboring tile HTTP was held. The public
+merged track correctly said unverified because coverage slots were missing.
+Using that aggregate as the private observed-snapshot version erased the old
+visual epoch each time an explicit same-v1 neighbor arrived.
+
+Actual original hook/strict decoder RED: central-page v1 source+captured visual,
+absent neighboring HTTP, then original same-v1 neighbor delivery. Old epoch
+incorrectly became unavailable: 1FAIL584.4435ms, visual-missing-neighbor-red.log.
+Minimal fix: the original source producer derives its PRIVATE visual version
+from actual present raw ownership inputs, requiring >=1 and every present input
+consistent/verified with exact same nonempty explicit version and no contrary
+sourceVersions. An absent tile supplies no assertion. A PRESENT unversioned page
+remains unknown and cannot share. v2/conflicting observations still revoke.
+Public sourceVersion/versionStatus/completeness/provenance are unchanged.
+No tile membership, owner, actor, mapping or action-currentness guard was removed.
+
+Three exact decoder positives/negatives GREEN. Stronger additional test variant
+uses actual App sourceData/evidenceProjection/automatic reader/data/overview/plan
+chain and RetryALL, not a manually pinned plan; it passes per-Reactcommit but
+is not a native every-RAF guarantee. Source fixture direct pressure cases remain.
+Final exact two existing file cohort: 142PASS0FAIL0skip12103.8536ms;
+visual-observed-input-cohort.log. Matching native integration remains mandatory;
+no claim that this source correction closes browser geometry/caption gaps yet.

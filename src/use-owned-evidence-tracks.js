@@ -234,7 +234,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     entry.promise=prepareEvidenceSourceTrack({scope:fundScope,intent,tiles,inputs,intentUnits:name.length,sourceEnd:location.size,priority:resources.projectionPolicy.priority,signal:entry.controller.signal,isCurrent:candidateCurrent,immutable,controlOwnership:entry.controlOwnership}).then(value=>{
      if(!candidateCurrent()){value.ownership.release();retireSourceEntry(entry);return;}
      entry.track=value.track;entry.ownership=value.ownership;
-     const previous=session.sources.get(name),version=observedSourceVersion(value.track);
+     const previous=session.sources.get(name),version=observedSourceVersion(value.track,entry.inputs);
      entry.visualEpoch=version!==null&&previous?.visualEpoch?.isCurrent()&&previous.visualEpoch.version===version?previous.visualEpoch.retain():createEvidenceSourceVisualEpoch({scope:fundScope,controlOwnership:entry.controlOwnership,version,isCurrent:member});
      entry.controlOwnership?.release();entry.controlOwnership=null;
      entry.preparation=createPreparation({features:value.track.features,track:value.track,ownership:value.ownership,scope:fundScope,current:sourceCurrent,counts:value.counts,intentUnits:name.length,priority:resources.projectionPolicy.priority,visualEpoch:entry.visualEpoch});
