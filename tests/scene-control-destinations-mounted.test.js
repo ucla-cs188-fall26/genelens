@@ -61,7 +61,7 @@ test('pending metadata, replay navigation and graphics recovery explain the same
   await f.render(id,patch);
   if(id==='settings.navigation.pan-left'){
    assert.equal(f.focuses.at(-1).props['data-settings-availability-group'],true);
-   assert.equal(f.text(f.focuses.at(-1).props.children),'Pan and zoom unavailable during replay.');
+   assert.equal(f.text(f.focuses.at(-1).props.children),'Toolbar pan and zoom controls are unavailable during replay.');
    const control=[...f.nodes].find(node=>node.props['data-settings-control']===id),description=[...f.nodes].find(node=>node.props.id===control.props['aria-describedby']);
    assert.equal(control.disabled,true);assert.equal(description.props['data-settings-unavailable'],id);assert.match(f.text(description.props.children),/unavailable.*replay/);
   }else assert.equal(f.focuses.at(-1).props['data-settings-unavailable'],id);
