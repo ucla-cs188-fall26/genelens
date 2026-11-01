@@ -1,0 +1,51 @@
+V5.205 - Distinguish generated motif predictions without changing their science
+2026-10-31. OPEN; matching presentation/source and browser proof pending.
+
+Actual remaining usability issue
+The current default-human motif journey C passes both layouts in 51737.576 ms
+(audits/v5-production-human-default-motif-20261031-c). This reviewer personally
+inspected both initial and returned-DNA images. Automatic status truthfully says
+current, two model/position predictions; the complete Motif predictions caption
+is visible. The two prediction blocks, however, use the same generic pale gray
+as custom evidence. They are visually subtle beside the structural/background
+geometry. This is a concrete discoverability concern behind the user's highlight
+report, not proof the scan failed, hits disappeared or a threshold is wrong.
+
+Original scoped correction
+Give ONLY the original generated automatic-motif presentation a distinct gold
+swatch (#ffd166), consistently used by its actual 3D marks, caption marker,
+evidence legend and 2D consumers. Preserve the existing neutral caption text and
+backplate. Identify this generated presentation by exact original ID, kind, source
+and complete label, not by a user-provided display name alone. Unique user custom
+tracks, scientific fields, complete labels/hover/export, selected-primer priority,
+source/version/coverage/currentness and every method threshold remain unchanged.
+
+Gold is not a confidence or significance scale. The explicit prediction wording
+and source disclosures remain the non-color cue; measured binding must never be
+implied. Nominal solid-color contrast against the current dark backgrounds is
+not a raster/lighting/accessibility certificate. Bright gold on light 2D surfaces
+needs a bounded edge/readability review; do not add global theme or geometry
+machinery or silently certify every theme from dark screenshots.
+
+Existing transcript control is not a hover bug by assumption
+The lower-left transcript surface in C is TranscriptContextPresentation's actual
+persistent details disclosure, not a transient hover tooltip. Its native summary
+can collapse it. It crosses part of the left motif block in these returned views,
+but the caption and right block remain visible. These images do not prove an
+unusable control or require every world feature to be simultaneously unoccluded.
+A separate meaningful hit/paint counterexample is needed before any layout repair.
+
+Required finite proof
+Original source-level cases must show exact generated identity changes only
+presentation, user/custom mismatches remain untouched and real renderer/legend/
+2D paths use the same swatch while all source data remain exact. Matching actual
+human initial and returned-DNA cases must retain original source/status/worker/
+full-caption/science/navigation assertions and show the actual generated marks
+and legend/caption treatment. Do not substitute a biologically fabricated positive,
+loosen default five models/thresholds, force a rerun or claim profile-specific mesh
+identity from a caption-center ray that hits nothing. Preserve honest remaining
+qualifications when only some visual predicates are observed.
+
+No new layout, panel, scientific model, universal contrast requirement or all-state
+acceptance gate is introduced. Original 83 clauses, 26 families, 18 Design modes,
+applicable AC02-25 and external human/device acceptance remain independent.
