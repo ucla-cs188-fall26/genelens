@@ -16,7 +16,7 @@ An earlier temporary diagnostic failed module resolution and was corrected;
 that failure is not the meaningful RED above.
 
 GREEN and original regressions:
-node --test tests/owned-workspace-canonical-catalogue.test.js tests/owned-canonical-transcript-presentation.test.js tests/owned-transcript-presentation-mounted.test.js tests/canonical-transcript-source-parts.test.js tests/automatic-evidence-catalog-handover-mounted.test.js
+node --test tests/owned-workspace-canonical-catalogue.test.js tests/automatic-evidence-catalog-handover-mounted.test.js
 137 PASS / 0 FAIL / 0 skipped / 8678.2414 ms (final rerun after completed-empty replacement negative).
 Log: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/visual-witness-final.log
 No warnings. Timing is functional test runtime only, not an application budget.
@@ -67,3 +67,24 @@ to its real descriptor and independently demands the original gene in every
 observed App/Molecule commit through both raw replacement and final Canvas ACK.
 No scientific field filtering, profile change, capacity increase, timer change,
 source-version relaxation or legacy fallback was introduced.
+
+FOLLOWUP: revoked presenter publisher role ? 2026-11-01
+Actual composed source cancel while App remains mounted and replacement unavailable:
+old b8 leaves 553318 retained bytes / 5548 rows after actual Canvas empty ACK,
+native owner retirement and governor disposal. Controlled RED 1FAIL1306.4789ms;
+visual-revoked-publisher-red.log in the same audit directory.
+Correction: the existing revoked-publisher release layout effect also reconciles
+on committed canonical.visualContext change; spanScope remains stable for a valid
+same-version handover. Scene hold/Canvas ACK protocol is unchanged. This releases
+the publisher role only; no live scene alias is refunded by permission loss.
+Exact case GREEN. Existing independent Canvas ACK/disposal and abandoned-render
+cases retained. Two actual existing test files above: 138PASS0FAIL0skip10731.2544ms;
+visual-revoked-publisher-cohort.log. Prior137case command listed three nonexistent
+old file patterns; Node matched only the two real files now stated. Actual137
+case results remain true, but they were not five separately existing test files.
+
+Native integration is still OPEN: frozen b8 browser campaign A passed both
+version-change cases but failed same-v1 per-RAF continuity in both layouts. This
+followup addresses hidden retained capacity only; it does not claim to fix those
+native geometry/caption gaps. Source investigation continues against real Retry
+all/context-vs-ordinary publication rather than altering native assertions.

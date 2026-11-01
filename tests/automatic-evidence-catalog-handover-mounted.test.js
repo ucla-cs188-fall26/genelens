@@ -1307,7 +1307,7 @@ test('definite raw version change revokes prior source before refused optional r
 });
 
 
-test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued',async()=>{
+for(const ending of ['empty','disabled'])test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued then '+ending,async()=>{
  const {Mounted}=await actualReferenceMolecularCaller();let armed=false,blocker,smallTransient=0;const blockers=[];
  const preparationErrors=[];globalThis.__sameVersionPreparationError=(phase,error)=>preparationErrors.push({phase,name:error?.name,message:String(error?.message??error).slice(0,240),stack:String(error?.stack??'').split('\n').slice(0,3).map(line=>line.slice(0,260))});
  const observeHook=async file=>{const url=new URL('../src/'+file,import.meta.url);let text=await readFile(url,'utf8');text=text.replace("if(current())setSourceResult({source,status:'unavailable',admitted,error});","if(current()){globalThis.__sameVersionPreparationError?.('source',error);setSourceResult({source,status:'unavailable',admitted,error});}").replace("if(current())setViewResult({view,status:'unavailable',error});","if(current()){globalThis.__sameVersionPreparationError?.('view',error);setViewResult({view,status:'unavailable',error});}").replace("if(current())setResult({intent,error});","if(current()){globalThis.__sameVersionPreparationError?.('presentation',error);setResult({intent,error});}");text=text.replace(/from '([^']+)'/g,(_,path)=>'from '+JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));return import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'));};
@@ -1353,8 +1353,14 @@ test('same-version real raw enrichment retains existing App and Molecule structu
    assert.equal(heldCurrent,heldSourceCurrent,'scientific loan follows actual original descriptor retirement, independently of remaining visual handover work');
    assert.ok(heldObservations.length>0&&heldObservations.every(row=>row.originalMarkers>0),'actual App to Molecule keeps the original source-backed gene while replacement admission waits');
    assert.ok(observations.length>heldObservations.length&&observations.every(row=>row.originalMarkers>0),'original source visual survives candidate publication, catalogue/parts preparation and actual Canvas ACK');
+   if(ending==='empty'){
    f.setWireFeatures([]);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
    assert.equal(actual.transcriptPreparation.status,'ready','completed empty source is a genuine ready publication');assert.equal(actual.canonicalTranscripts.sourceModels.length,0);assert.equal(observations.at(-1).originalMarkers,0,'completed absence replaces old observed model and acknowledges its visual loan');
+   }else{
+    await act(async()=>{f.current.evidence.cancel('a');await flush();});await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
+    assert.equal(actual.transcriptPreparation.spanCapsule,undefined,'revoked original source cannot remain visible while no replacement is ready');assert.equal(observations.at(-1).originalMarkers,0);
+    owner.retire();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero,'after actual Canvas empty ACK a mounted unavailable presenter must not retain its obsolete publisher root');
+   }
   }finally{
    armed=false;f.observeEvidence(null);if(appRoot)await act(async()=>appRoot.unmount());loan?.release();for(const held of blockers.splice(0)){held.release();held.finish();}blocker=null;await f.settleEvidence();await f.unmount();await act(async()=>{await flush();await new Promise(setImmediate);});if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=previousFetch;delete globalThis.__sameVersionPreparationError;
   }

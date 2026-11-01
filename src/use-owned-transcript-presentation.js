@@ -10,7 +10,7 @@ export function useOwnedTranscriptPresentation({canonical,selected,geneView=fals
  const spanScope=useMemo(()=>Object.freeze({}),[canonical?.visualContext?null:canonical?.catalogue,selected,geneView,enabled]);
  useInsertionEffect(()=>{setCanonicalSpanScope(presenter.current,spanScope);},[spanScope]);
  useInsertionEffect(()=>{setCanonicalSpanVisualContext(presenter.current,canonical?.visualContext);},[canonical?.visualContext]);
- useLayoutEffect(()=>{if(span.current&&!canonicalSpanMatchesSource(span.current.value,canonical?.catalogue))span.current.release();},[spanScope]);
+ useLayoutEffect(()=>{if(span.current&&!canonicalSpanMatchesSource(span.current.value,canonical?.catalogue))span.current.release();},[spanScope,canonical?.visualContext]);
  useLayoutEffect(()=>()=>{const prior=span.current;span.current=null;prior?.release();closeCanonicalSpanPresenter(presenter.current);},[]);
  useInsertionEffect(()=>{committed.current=intent;return()=>{if(committed.current===intent)committed.current=null;};},[intent]);
  useLayoutEffect(()=>{
