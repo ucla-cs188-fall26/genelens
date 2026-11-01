@@ -77,3 +77,52 @@ trigger sticky retirement, so its timings are not acceptance/performance proof.
 LOAD/IMM/DATA continuity remains incomplete until the unchanged combined video
 passes and actual frames are reviewed. Prior positive receipts and failed A-D
 recordings are retained; no original requirement or assertion is waived.
+
+Current upper/lower source-handoff reconciliation, frozen product11e2b6c9
+Original83clauses/26families/18modes remain the scope. Reopened LOAD/IMM/DATA
+continuity now has a matching finite positive on the unchanged combined null-
+from-start provider author: audits/v5-unversioned-upper-lower-video-20261101-i/
+report.json,2PASS44343.676ms,0skip/flaky. Across695 recorded RAF observations
+(296Studio/399Immersive), upper transcript parts/name and lower signal geometry
+remain present through small zoom, expansion, genuinely held14/28requests and
+new-body release; active sections16.486/16.600seconds. UI independently reviewed
+actual recordings/frames. CPU/DOM geometry samples plus video are finite visual
+proof, not a GPU latency measurement or universal all-source-size guarantee.
+All prior A-H failures remain recorded. Actual source-epoch/namespace and
+already-visible observation handoff corrections, not Canvas stability alone,
+explain the repaired paths. Scientific old actions still retire; explicit
+version/actor/locus/remove/source changes remain guarded and paid aliases wait
+for actual Canvas/DOM ACK. Independent adaptive-cap/DNA-display defects also
+have genuine mounted regressions; they are not falsely attributed to videoD.
+
+Fresh unfiltered original Node suite on11e2:8883PASS,0fail/skip/cancel,
+159695.7516ms; v5-upper-lower-handoff-node-full-20261101-a.txt. Earlier full
+8875PASS/6FAIL retained: two genuine source-state regressions were repaired;
+three full-source shape proofs and original molecule lifecycle source pin were
+reviewed against exact deltas with original behavioral assertions unchanged.
+
+Original native preservation on same production assets: suffix-a report
+v5-upper-lower-handoff-preservation-20261101-a contains10PASS/2setupFAIL,
+126453.006ms. All original graphical source gestures, held wheel, reference
+base colors, closed-panel human motifs and annotation mutation cases passed.
+The two scene/status-destination cases never reached their controls because
+obsolete raw JSON fixture omitted the actual owned-publication codec. Exact
+fixture-only6ae4f512 now uses original server serializer/list summary and actual
+actor/workspacev2 layout seed. Suffix-b reruns ONLY those original2cases:
+2PASS6629.001ms,0skip/flaky. Every original command focus/control type/value,
+no invocation/no POST and canonical unchanged assertion retained. This is
+10+2 finite native preservation, not a disguised12/12 first-run result.
+
+Original bounded source-only linker freshness regenerated on current source:
+audits/v5-upper-lower-handoff-final-control-linkage-20261101-a.json,
+19,217,072bytes SHA256ce2f5d44ff0a3df52f2d0caf544741041245867392cf058269f9a99b33706793.
+26families/206commands/1176templates, all1176App component paths/all206bindings,
+475literal links/3823selector references,21field groups/53field templates.
+sourceOnly:true,acceptance:false,completeRuntimeParity:false. No1176native
+control execution claim. Existing18mode computations/recorded-role proofs,
+recovery/permissions/archive/tutorial evidence retain their original finite
+source/snapshot qualifications; no invented Cartesian revalidation campaign.
+The earlier headed matched all-input positive and censored unprofiled EventTiming
+remain environment/snapshot-qualified; these source fixes are not new universal
+uncensored50ms proof. Actual physicalMac/VoiceOver/moderated-human acceptance
+remains unexecuted. No external outcome or broad all-scenario completion implied.
