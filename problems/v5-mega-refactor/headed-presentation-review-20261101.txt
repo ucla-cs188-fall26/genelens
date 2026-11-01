@@ -1,0 +1,43 @@
+Normal-window presentation diagnostics, matching3435955b product source
+
+Original headless exact-frame trace has137.642/138.041ms associated-frame p95.
+Its dominant delay is after native draw/submission: actual MainFrame.Draw CPU
+0.165..0.900ms, while same exact display send->finish is45.958..97.858ms.
+The measured device is Intel Iris Xe ANGLE D3D11, i7-12700H/20logical processors,
+1440x1000. This does not identify shader cost or justify a broad App rewrite.
+
+First headed diagnostic2PASS~29.2s, all24 exact native frame endpoints <50ms:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-headed-draw-20261101-a/report.json
+However original crypto-random selection chose DIFFERENT loci. It is valid
+independent headed evidence, not a controlled causal comparison with headless.
+That mismatch is retained, not described as a single-variable experiment.
+
+Corrected comparison uses the ORIGINAL HEADLESS regions, not favorable headed
+regions selected afterward. Test-only helper22997de4 admits explicit presentation
+tracing for its existing diagnostic boundary override; normal fixed acceptance
+still rejects, original40eligible loci/canonical validation/random expression
+unchanged. Four guard tests PASS74.529ms. No production/timing/oracle changes.
+Two serial original headed one-case runs, strict host hold, same343 build,
+same hardware/viewport/source/options/12keys and20MiB/30s trace bounds:
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-headed-matched-studio-20261101-a/report.json
+D:/BioLens-Verification-Archive/audits/v5-mega-local-notification-headed-matched-immersive-20261101-a/report.json
+Studio boundary10,600,000: initial[10,500,000,10,600,000), adjacent[10,600,000,10,600,448).
+Immersive13,900,000: initial[13,800,000,13,900,000), adjacent[13,900,000,13,900,288).
+Both match the original headless source windows exactly, tracks=false and
+purpose=visible-sequence, with no page errors or scientific posts.
+
+Original offline analyzers find12/12 complete associations per layout: exactly
+one trusted key/accepted scene mark/main frame/draw/submission/aggregation/
+reporter/endpoint, correct native frame sequence and STATE_PRESENTED_ALL.
+Studio17.834..30.095ms; Immersive17.766..29.242ms, all24 observed <50ms.
+Trace15,694,428/15,477,518bytes, complete/eof/no drops/loss/truncation;
+clock offsets0/1microsecond. Unrelated open boundaries remain recorded and do
+not create missing relevant links. These are positive finite interactive Windows
+observations under instrumentation, not fabricated zeros for missing EventTiming.
+
+Keep the headless result and its instrumented/unprofiled distinction. This
+comparison supports investigating the browser presentation path rather than
+changing product source to satisfy headless presentation feedback. It does not
+certify universal latency, uninstrumented all-input timing, Mac/Safari/AT/human
+acceptance, biological accuracy, or complete runtime parity across all controls.
+No OS graphics settings, GPU overrides, deadlines, resource limits or UI changed.
