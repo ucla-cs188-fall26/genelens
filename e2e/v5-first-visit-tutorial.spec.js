@@ -1,3 +1,5 @@
+import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
+import {workspaceSummary} from '../server/workspace-summary.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -9,13 +11,13 @@ for(const layout of ['studio','immersive'])for(const response of ['opened','not-
  const work={id:`SIMULATED-first-work-${layout}-${response}`,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state,initial:structuredClone(state),revision:0,events:[]},original=structuredClone(work);
  const errors=[],unexpected=[],guestPosts=[];let authenticated=false,overflow=false;
  const keep=(rows,value)=>{if(rows.length>=32)overflow=true;else rows.push(value);};
- await page.addInitScript(({actor,layout})=>{
+ await page.addInitScript(({actor,id,layout})=>{
   if(localStorage.getItem('SIMULATED-first-visit-seeded'))return;
   localStorage.setItem('SIMULATED-first-visit-seeded','1');
   localStorage.setItem('biolens:hints-dismissed','1');
-  localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
+  localStorage.setItem('biolens:layout:v2:'+encodeURIComponent(actor)+':'+encodeURIComponent(id),JSON.stringify({schema:'biolens-workspace-layout/2',actorId:actor,workspaceId:id,legacyChoice:'kept',layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
   localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
- },{actor:user.id,layout});
+ },{actor:user.id,id:work.id,layout});
  page.on('pageerror',error=>keep(errors,error.message.slice(0,2000)));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
@@ -25,10 +27,11 @@ for(const layout of ['studio','immersive'])for(const response of ['opened','not-
   if(request.method()!=='GET'){keep(unexpected,{path,method:request.method()});return route.fulfill({status:400,json:{error:'No tutorial setup or job mutation allowed.'}});}
   let value;
   if(path==='/api/auth/me')value={user:authenticated?user:null};
-  else if(path==='/api/workspaces')value=[work];else if(path==='/api/workspaces/'+work.id)value=work;
+  else if(path==='/api/workspaces')value=[workspaceSummary(work)];else if(path==='/api/workspaces/'+work.id)value=work;
   else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else{keep(unexpected,{path,method:request.method()});return route.fulfill({status:404,json:{error:'Undeclared first-visit read.'}});}
+  if(path==='/api/workspaces/'+work.id)return fulfillPublishedWorkspaceFixture(route,value);
   return route.fulfill({json:value});
  });
  const invitation=page.getByRole('complementary',{name:'Optional task guide invitation',exact:true});

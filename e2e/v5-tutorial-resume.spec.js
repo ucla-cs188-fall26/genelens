@@ -1,3 +1,4 @@
+import {workspaceSummary} from '../server/workspace-summary.js';
 import {fulfillPublishedWorkspaceFixture} from './helpers/published-workspace-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
@@ -25,7 +26,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
   const request=route.request(),path=new URL(request.url()).pathname;
   if(request.method()!=='GET'){keep(writes,{path,method:request.method(),bytes:Buffer.byteLength(request.postData()||'')});return route.fulfill({status:400,json:{error:'Tutorial reading must not mutate or submit.'}});}
   let value;
-  if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;
+  if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[workspaceSummary(work)];else if(path===`/api/workspaces/${work.id}`)value=work;
   else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else{keep(unknown,path);return route.fulfill({status:404,json:{error:'Undeclared tutorial fixture read'}});}
