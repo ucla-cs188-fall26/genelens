@@ -1318,7 +1318,7 @@ test('definite raw version change revokes prior source before refused optional r
 });
 
 
-for(const [ending,projectionChain] of [['include-working-change',true],['view-unversioned',true],['empty',false],['disabled',false],['empty',true],['dom-context',false],['dom-v2',false],['dom-unknown',false],['dom-removal',false]])test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued then '+ending+(projectionChain?' through actual App projection':''),async()=>{
+for(const [ending,projectionChain] of [['unknown-enrichment',true],['include-working-change',true],['view-unversioned',true],['empty',false],['disabled',false],['empty',true],['dom-context',false],['dom-v2',false],['dom-unknown',false],['dom-removal',false]])test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued then '+ending+(projectionChain?' through actual App projection':''),async()=>{
  const {Mounted}=await actualReferenceMolecularCaller();let streamed=null;let shown={center:30,span:10,geneView:false};let armed=false,blocker,smallTransient=0;const blockers=[];
  const preparationErrors=[];globalThis.__sameVersionPreparationError=(phase,error)=>preparationErrors.push({phase,name:error?.name,message:String(error?.message??error).slice(0,240),stack:String(error?.stack??'').split('\n').slice(0,3).map(line=>line.slice(0,260))});
  const observeHook=async file=>{const url=new URL('../src/'+file,import.meta.url);let text=await readFile(url,'utf8');text=text.replace("if(current())setSourceResult({source,status:'unavailable',admitted,error});","if(current()){globalThis.__sameVersionPreparationError?.('source',error);setSourceResult({source,status:'unavailable',admitted,error});}").replace("if(current())setViewResult({view,status:'unavailable',error});","if(current()){globalThis.__sameVersionPreparationError?.('view',error);setViewResult({view,status:'unavailable',error});}").replace("if(current())setResult({intent,error});","if(current()){globalThis.__sameVersionPreparationError?.('presentation',error);setResult({intent,error});}");text=text.replace(/from '([^']+)'/g,(_,path)=>'from '+JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));return import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'));};
@@ -1390,7 +1390,7 @@ for(const [ending,projectionChain] of [['include-working-change',true],['view-un
   }finally{
    armed=false;f.observeEvidence(null);if(appRoot)await act(async()=>appRoot.unmount());domLoan?.release();loan?.release();for(const held of blockers.splice(0)){held.release();held.finish();}blocker=null;await f.settleEvidence();await f.unmount();await act(async()=>{await flush();await new Promise(setImmediate);});if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=previousFetch;delete globalThis.__sameVersionPreparationError;
   }
- },{twoModels:true,coldSupport:true,completeEvidence:true,observeEvidenceRequest,initialWireVersion:ending==='view-unversioned'?null:'v1'});
+ },{twoModels:true,coldSupport:true,completeEvidence:true,observeEvidenceRequest,initialWireVersion:['view-unversioned','unknown-enrichment'].includes(ending)?null:'v1'});
 });
 
 
