@@ -1,0 +1,58 @@
+Upper/lower track handover verification, 2026-11-01
+Product runtime frozen at 11e2b6c9; source changes are on v5.
+
+Confirmed defects and repairs
+Missing-version source bodies, empty waiting placeholders, unrelated streamed
+DNA ownership, caption ref churn, and intermediate producer publications could
+discard genuine observed tracks. Source authority and already displayed visual
+roles now have separate lifetimes. Exact admitted successors retain a bounded
+observed predecessor until the new observation reaches its scene commit.
+Old scientific clicks/raycasts remain denied; actual source/version/actor/locus
+retirement still removes obsolete observations. No copied DTO receives authority.
+
+The final real-browser lifecycle diagnostic exposed a further precise failure:
+an original display wrapper briefly returned no desired source identity after
+its captured epoch was superseded. The manager then retired its valid fallback
+and had no visible lane to request successor observation. The original producer
+now resolves desired identity within its exact private admitted source namespace,
+routing token, incarnation, actor and region. Exact-array payload preparation
+and acquisition remain independent. Removal/cancel/readd cannot revive a wrapper.
+Temporary manager instrumentation was removed before the final production build.
+
+Matching evidence under D:/BioLens-Verification-Archive/audits/
+1. v5-unversioned-upper-lower-video-20261101-i/report.json:
+   2PASS, 44343.676ms. Original author 087fe73e remains byte-unchanged.
+   Actual wheel activity 16.486s Studio and 16.600s Immersive; held requests14/28.
+   Studio296 and Immersive399 sampled RAF rows: no missing upper parts, lower
+   bars or transcript name in any small/expanding/held/released/post phase.
+   Original same-Canvas/canonical-state/error/no-job assertions all reached.
+   Root and UI reviewer personally inspected both actual WebM18s decoded frames;
+   green transcript boxes/name and blue quantitative track remain painted.
+   Videos are under artifacts/unversioned-upper-lower-vi-02e3b-om-and-held-new-acquisition/
+   and artifacts/unversioned-upper-lower-vi-1cf1c-om-and-held-new-acquisition/.
+2. v5-upper-lower-handoff-node-full-20261101-b.txt:
+   Unfiltered npm test: 8883PASS, zero failures/skips/cancellations, 159695.7516ms.
+   Earlier full A8875PASS/6FAIL is retained: two actual lifetime regressions were
+   fixed, four stale source-pin checks reviewed against exact unchanged proof
+   blocks. Assertions and thresholds were not waived.
+3. v5-upper-lower-handoff-preservation-20261101-a/report.json:
+   Ten original native wheel/selection/base-color/annotation/motif cases pass.
+   Two command-destination cases failed obsolete raw-JSON fixture setup before
+   their behavioral assertions. Original author setup now uses the real owned
+   workspace codec, list summary and actor/workspace layout seed (6ae4f512).
+   Matching suffix-b/report.json: remaining two original cases PASS6.6s with all
+   focus/control/noninvocation/canonical assertions unchanged. Product unchanged.
+4. v5-upper-lower-handoff-final-control-linkage-20261101-a.json:
+   Original bounded linker succeeds: 26families/206commands/1176control templates,
+   19217072bytes, SHA256ce2f5d44ff0a3df52f2d0caf544741041245867392cf058269f9a99b33706793.
+   sourceOnly:true, acceptance:false, completeRuntimeParity:false.
+
+Limits and original scope
+Earlier failed A-H recordings and lifecycle diagnostic A1178events/zero drops
+remain evidence; the diagnostic is not a performance result. Final build and
+full tests overlapped, so no new latency or all-device/GPU guarantee is claimed.
+Original83clauses/26families/18design modes and classic Studio/Immersive preference
+remain unchanged. See UI intuition revision10 and the original completion audit
+for all carried-forward feature evidence. Physical Mac/Safari/Chrome trackpad,
+VoiceOver and moderated-user acceptance remain unexecuted; these local Windows
+recordings do not certify those original external requirements.
