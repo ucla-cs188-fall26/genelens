@@ -60,3 +60,20 @@ The requested matched incremental/activation/current browser comparison and
 UI revision08 are now recorded, with detailed-only readiness qualification;
 native interval browser2PASS supplements held-reference2PASS. See final-local
 verification receipt for exact evidence. External acceptance is unexecuted.
+
+Reopened upper/lower track video, runtime bd98b799
+The earlier finite local closure is contradicted by the original combined
+unversioned-from-start provider recording. Acceptance D, recorded against
+bd98b799 plus unchanged diagnostic-only HEAD57ec7ea6, is 0PASS/2FAIL:
+audits/v5-unversioned-upper-lower-video-20261101-d/report.json.
+Actual lower geometry remains present through small zoom and held acquisition
+in both layouts, but disappears after new raw-body delivery. Upper transcript
+parts and caption still disappear during some small/held zoom transitions.
+The stable Canvas assertion alone cannot prove these child tracks persist.
+Latest rich diagnostic B observes shared overlay owner and preparation callback
+unchanged and full160-bin budget throughout; adaptive cap changes are therefore
+not the cause of that recording. Diagnostic extra authority reads can themselves
+trigger sticky retirement, so its timings are not acceptance/performance proof.
+LOAD/IMM/DATA continuity remains incomplete until the unchanged combined video
+passes and actual frames are reviewed. Prior positive receipts and failed A-D
+recordings are retained; no original requirement or assertion is waived.
