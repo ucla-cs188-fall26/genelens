@@ -25,6 +25,23 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
   useInsertionEffect(()=>{const value={owner:historyOwner,initial:historyInitial,open,token:inspection?.token};committed.current=value;return()=>{if(committed.current===value)committed.current=null;};});
   const current=()=>committed.current?.owner===historyOwner&&committed.current.initial===historyInitial&&committed.current.open;
   const diffCurrent=()=>current()&&(!isNavigationCurrent||isNavigationCurrent());
+  const revisionFocus=useRef(null);
+  const captureRevisionFocus=event=>{
+    const input=event.currentTarget;
+    if(event.isTrusted&&current()&&input?.ownerDocument?.activeElement===input)revisionFocus.current={owner:historyOwner,input};
+  };
+  useLayoutEffect(()=>{
+    const request=revisionFocus.current;revisionFocus.current=null;
+    if(!request||request.owner!==historyOwner||open)return;
+    const document=request.input.ownerDocument,active=document?.activeElement;
+    if(active!==request.input&&active!==document?.body)return;
+    const target=headingRef.current?.closest('.app')?.querySelector('.replay-controls input[aria-label="History revision"]');
+    if(!target?.isConnected||target.disabled||target.closest('[hidden],[inert]')||!target.getClientRects().length)return;
+    const style=document.defaultView?.getComputedStyle(target);
+    if(style?.visibility==='hidden'||style?.display==='none')return;
+    target.focus({preventScroll:true});
+  });
+
   const diffDraft=useOwnedNumericDraft({value:diffFrom,owner:navigationOwner??historyOwner,context:historyOwner,min:0,max:headRevision,integer:true,label:'Diff base revision',operation:'History comparison',commitValidOnChange:true,onCommit:value=>{if(diffCurrent())onDiffFromChange?.({target:{value:String(value)}});}});
   const visible=node=>{const panel=headingRef.current?.closest('.history-panel');if(!node?.isConnected||!panel?.contains(node)||node.closest?.('[hidden],[inert]')||!node.getClientRects?.().length)return false;const style=node.ownerDocument?.defaultView?.getComputedStyle(node);return !style||style.visibility!=='hidden'&&style.display!=='none';};
   useLayoutEffect(()=>{if(!inspection||inspection.owner!==historyOwner||inspection.initial!==historyInitial||!current()||focused.current===inspection.token||!visible(comparisonRef.current))return;focused.current=inspection.token;comparisonRef.current.focus({preventScroll:true});},[inspection?.token,historyOwner,open]);
@@ -82,6 +99,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                     </div>
                     <input
                       className="timeline-slider"
+                      onInputCapture={captureRevisionFocus}
                       aria-label="History revision"
                       type="range"
                       min="0"

@@ -1,0 +1,11 @@
+Unfiltered Node checkpoint ? 2026-11-01
+
+Immutable source30a98212, problems/v5-mega-observation-checkpoint-20261101.
+Original npm test, no exclusions/name filters/retries/assertion changes.
+Terminal process exit0;8752tests PASS,0fail/skip/cancel,132071.3728ms.
+Evidence: D:/BioLens-Verification-Archive/audits/
+v5-mega-observation-node-full-20261101-a.txt
+
+This supersedes earlier full-suite partial failures for this exact source only.
+Later help-placement source changes and uncommitted annotation visual witness
+handover are excluded. Does not certify fullv5/platform/accessibility/usability.
