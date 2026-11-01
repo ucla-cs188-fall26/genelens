@@ -247,3 +247,26 @@ changes focus only; it neither forces hidden panel open nor writes navigation.
 Help original2 on matching386f1425 stillFAIL line68, evidence
 v5-mega-help-placement-green-20261101-a. Do NOT mark4150ba9b as a cure. UI peer
 continues actual paint/occluder diagnosis; original glyph gate unchanged.
+
+Recovery/permissions/menu cohort on frozen386f1425
+Evidence v5-mega-recovery-permissions-20261101-a/report.json:12PASS31522.72ms,
+0skip/flaky. Four original annotation viewer/replay cases preserve inspection
+without event requests or recovery writes. Six responsive menu/palette narrow/
+short dark/light scenarios retain posts[]/errors[]/overflowfalse; their declared
+synthetic fixture qualification remains, not server-role authentication proof.
+Both actual503/ERR_FAILED saved-read cases reach failed=true/gets5 and original
+explicit-destination-read-only recovery branch, posts[]/jobs[]/errors[]. Original
+sameCanvas/canonical tests remain intact, no automatic POST replay/Resume waiver.
+These add distinct recovery/permission/command preservation, not every family
+combination. Full original recovery-center cohort is running separately; no result
+claimed before terminal. Help correction010b99a9 remains native-unverified here.
+
+Full original recovery-center cohort
+Evidence v5-mega-recovery-center-20261101-a/report.json:22PASS49926.308ms,
+0skip/flaky. Bothlayouts: original AF3/pretrained/train/generate raw fields, AF3
+whole-number seed commit/reload, rare/tissue/nanopore Research input recovery,
+user-edited optimizer export/reopen, numeric preparation badge, rejected original
+archive/export while separate original paused. All22receipt errors[]/overflowfalse;
+provider/model and Research submissions[] as required. This establishes original
+field/recovery fidelity and no unintended computation/consent, not real model
+inference/solver output or every18mode Run. No such broader claim is made.
