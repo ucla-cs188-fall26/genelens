@@ -9,7 +9,7 @@ async function startColors(canvas,bounds){return canvas.evaluate((node,bounds)=>
  const key=Object.getOwnPropertyNames(node).find(key=>key.startsWith('__reactFiber$'));let fiber=key?own(node,key):null,scene=null;
  for(let depth=0;fiber&&depth<80;depth++,fiber=own(fiber,'return'))for(let hook=own(fiber,'memoizedState'),i=0;hook&&i<256;i++,hook=own(hook,'next')){const current=own(own(hook,'memoizedState'),'current');if(own(current,'gl')?.domElement===node&&own(current,'scene')?.isScene)scene=own(current,'scene');}
  if(!scene)return {sceneFound:false};
- const rows=[],limit=240;let dropped=0,active=true,frame=null,baseline=null;
+ const rows=[],limit=240;let dropped=0,active=true,frame=null,baseline=bounds.colors??null;
  const sample=()=>{const meshes=[];let visited=0,truncated=false;scene.traverse(object=>{if(++visited>4096){truncated=true;return;}if(!object.isInstancedMesh||object.userData?.diagnosticRole!=='sequence-half-bond')return;let visible=true;for(let parent=object;parent;parent=parent.parent)if(!parent.visible)visible=false;if(visible)meshes.push(object);});
   const row={at:performance.now(),meshes:meshes.length,truncated,count:0,ready:0,overlapCount:0,overlapColorsCorrect:true,colorsCorrect:false,uuid:null};
   if(meshes.length===1){const mesh=meshes[0];row.uuid=mesh.uuid;row.count=mesh.count;if(Number.isSafeInteger(mesh.count)&&mesh.count>0&&mesh.count<=360){for(let i=0;i<mesh.count;i++)if(mesh.userData.readSequenceSample?.(i)?.isCurrent===true)row.ready++;
@@ -35,13 +35,16 @@ for(const layout of ['studio','immersive'])test(`${layout}: real reference exten
   await expect.poll(async()=>(await f.read()).state.view.span).toBe(72);await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);
   const readyRows=providerRows.filter(row=>row.delivered&&row.chrom==='chr2');expect(readyRows.length).toBeGreaterThan(0);
   readyBounds={start:Math.min(...readyRows.map(row=>row.start)),end:Math.max(...readyRows.map(row=>row.end))};
-  let displayed=await f.read(),pans=0;while(readyBounds.end-displayed.state.view.center>displayed.state.view.span*.8&&pans<64){const before=displayed.state.view.center;await page.getByRole('button',{name:'Pan right',exact:true}).click();await expect.poll(async()=>(await f.read()).state.view.center).toBeGreaterThan(before);await expectWorkspaceSaved(page,layout);displayed=await f.read();pans++;}
-  expect(pans).toBeLessThan(64);expect(displayed.state.view.center+displayed.state.view.span/2).toBeLessThanOrEqual(readyBounds.end);expect(displayed.state.view.center-displayed.state.view.span/2).toBeGreaterThanOrEqual(readyBounds.start);
-  await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);const baseline=await f.read(),requests=providerRows.length,visible=providerRows.filter(row=>row.purpose==='visible-sequence').length;
-  const installed=await startColors(canvas,readyBounds);expect(installed.sceneFound).toBe(true);expect(installed.first.count).toBeGreaterThan(0);expect(installed.first.ready).toBe(installed.first.count);expect(installed.first.colorsCorrect).toBe(true);expect(installed.first.overlapCount).toBeGreaterThan(0);
+  const baseline=await f.read(),requests=providerRows.length,visible=providerRows.filter(row=>row.purpose==='visible-sequence').length;
+  const readyProof=await startColors(canvas,readyBounds);expect(readyProof.sceneFound).toBe(true);expect(readyProof.first.count).toBeGreaterThan(0);expect(readyProof.first.ready).toBe(readyProof.first.count);expect(readyProof.first.colorsCorrect).toBe(true);const initialObservation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());
+  holdOutside=true;let displayed=baseline,pans=0;
+  while(held===0&&pans<64){const before=displayed.state.view.center;await page.getByRole('button',{name:'Pan right',exact:true}).click();await expect.poll(async()=>(await f.read()).state.view.center).toBeGreaterThan(before);await expectWorkspaceSaved(page,layout);displayed=await f.read();pans++;}
+  expect(pans).toBeLessThan(64);await expect.poll(()=>held).toBeGreaterThan(0);
+  // Pending coverage is genuine now. Do not require the uncovered new window
+  // ready or borrow old scientific action authority to satisfy this visual test.
+  const installed=await startColors(canvas,{...readyBounds,colors:initialObservation.baseline});expect(installed.sceneFound).toBe(true);
   const box=await canvas.boundingBox();expect(box).toBeTruthy();const point={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(point.x,point.y);expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,point)).toBe(true);
-  holdOutside=true;await page.mouse.wheel(0,Math.log(2)/2/.0018);await page.mouse.wheel(0,Math.log(2)/2/.0018);
-  await expect.poll(()=>held).toBeGreaterThan(0);await expect.poll(async()=>(await f.read()).state.view.span).toBeCloseTo(144,4);
+  const spanBeforeWheel=displayed.state.view.span;await page.mouse.wheel(0,-40);await expect.poll(async()=>(await f.read()).state.view.span).toBeLessThan(spanBeforeWheel);
   await page.waitForFunction(()=>globalThis.__tinyZoomColors!==null);await page.evaluate(()=>new Promise(resolve=>{let n=0;const tick=()=>++n>=90?resolve():requestAnimationFrame(tick);requestAnimationFrame(tick);}));
   observation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());await testInfo.attach('held-reference-overlap-observation',{body:JSON.stringify({layout,observation,readyBounds,providerRows,held}),contentType:'application/json'});
   expect(observation.rows.length).toBeGreaterThan(0);expect(observation.dropped).toBe(0);for(const row of observation.rows){expect(row.truncated).toBe(false);expect(row.meshes).toBe(1);expect(row.count).toBeGreaterThan(0);expect(row.overlapCount).toBeGreaterThan(0);expect(row.overlapColorsCorrect).toBe(true);}
