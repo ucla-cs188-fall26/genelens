@@ -1,3 +1,4 @@
+import {createKeyboardPublicationTask} from './keyboard-publication-task.js';
 import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {keyboardViewIntent} from '../shared/viewer-navigation.js';
 
@@ -6,7 +7,8 @@ const sameView=(a,b)=>a?.center===b?.center&&a?.span===b?.span;
 /** Scene-local only. readContext MUST expose committed ownership, not render refs. */
 export function createViewerKeyboardController({element,readContext,applyView,onUnavailable=()=>{},scheduleFrame=callback=>globalThis.requestAnimationFrame(callback),cancelFrame=id=>globalThis.cancelAnimationFrame(id)}) {
   let active=true,pending=null,frame=null,generation=0;
-  function cancel(){generation++;pending=null;if(frame!==null)cancelFrame(frame);frame=null;}
+  const publication=createKeyboardPublicationTask({scheduleFrame,cancelFrame});
+  function cancel(){generation++;pending=null;if(frame!==null)publication.cancel(frame);frame=null;}
   function eligible(context){return active&&context?.enabled===true&&!context.modal&&!context.gestureActive;}
   function flush(){
     frame=null;const work=pending;pending=null;
@@ -31,7 +33,7 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     if(intent.status==='unavailable'){onUnavailable(intent.reason,context);return;}
     if(intent.status==='noop')return;context.takeControl?.();
     pending={owner:context.owner,initial:context.view,view:intent.view,projection,repeated:!!pending?.repeated||!!event.repeat,horizontal:!!pending?.horizontal||event.key==='ArrowLeft'||event.key==='ArrowRight'};
-    if(frame===null){const ticket=generation;frame=scheduleFrame(()=>{if(ticket===generation)flush();});}
+    if(frame===null){const ticket=generation;frame=publication.request(()=>{if(ticket===generation)flush();});}
   }
   function pointerdown(event){
     // A physical pointer is already active at window capture. It may focus its
@@ -46,5 +48,5 @@ export function createViewerKeyboardController({element,readContext,applyView,on
   element.addEventListener('keyup',keyup);
   element.addEventListener('pointerdown',pointerdown,true);
   element.addEventListener('blur',cancel);
-  return {cancel,dispose(){active=false;cancel();element.removeEventListener('keydown',keydown);element.removeEventListener('keyup',keyup);element.removeEventListener('pointerdown',pointerdown,true);element.removeEventListener('blur',cancel);}};
+  return {cancel,dispose(){active=false;cancel();publication.dispose();element.removeEventListener('keydown',keydown);element.removeEventListener('keyup',keyup);element.removeEventListener('pointerdown',pointerdown,true);element.removeEventListener('blur',cancel);}};
 }
