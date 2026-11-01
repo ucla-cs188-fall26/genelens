@@ -1,0 +1,39 @@
+Actual generated overview coverage: distinct remaining continuity gap
+
+Source-only audit: projectOverviewTracks adds gene-span-coverage from the actual
+matchingOverview.bins, with value=coverage and an explicit not-expression label.
+This is supported wide sequence/Gene evidence, not a signal bar invented in
+ChromosomeOverview. Existing metadata-only source receipts cannot qualify it:
+the producer actually creates new numeric records. Current signal observation
+constructor recognizes neither its derivation nor the genuine overview parent.
+
+Controlled original-source counterexample:
+  node --test problems/v5-mega-refactor/overview-generated-coverage-continuity-red.mjs
+  0 PASS / 1 FAIL, 1577.3361 ms; case 1154.7492 ms.
+  Log: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/overview-generated-coverage-red.txt
+Only failure is pending visible coverage bars > 0. Actual original native GET
+loader decodes, validates and freezes 512 varied coverage bins. An authentic
+readOwnedChromosomeOverview lease is paid/current throughout. Original shared
+browse/action projection and projectOverviewTracks feed the real Molecule.
+Initial/final actual bars render; old ray/click callbacks deny after viewport
+change. A 100002 -> 100001 same-source wide sequence viewport leaves no bars
+while genuine original projection scheduler is held. Source was not retired.
+The initial/terminal values remain the original observed coverage values; no
+expression interpretation, freshness, completeness or action grant is inferred.
+
+Proposed next seam (NOT implemented): only the actual generated coverage
+producer writes a weak source/derived-array/style receipt. A constructor must
+independently readOwnedChromosomeOverview with the real evidence scope and
+acquire its full original physical source before numeric snapshot admission.
+The original parent already holds bins as part of the full decoded overview;
+no caller identifier or cloned bins can substitute. Validate exact assembly,
+chromosome, original source membership and the original map's numeric/style
+contract. Preserve original ready-output receipt authentication, grant-before-
+bounded-copy, source retirement, scene/DOM ACKs and false stale action gates.
+The desired-source identity port must recognize only this exact original
+producer and admitted overview, not a DTO or source label. Any added fixed
+receipt/loan metadata needs explicit finite accounting. Existing remote/native
+source paths and public scientific coverage metadata remain unchanged.
+
+No runtime changes, build, browser or full suite run for this investigation.
+This diagnostic is outside the default green suite until an approved fix.
