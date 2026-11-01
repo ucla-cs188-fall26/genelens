@@ -48,7 +48,9 @@ const pins={
  // Reviewed constructor-owned GeneStructure span buffers/gates and label wrapper;
  // original Molecule/BasePairs geometry, edits and lifecycle effects unchanged.
  // Reviewed only pure destructured parameter order; entire renderer body and BasePairs are byte-identical.
- '../src/SceneMolecularRenderers.jsx':'15a72d36fad4e954489c96124d2af5191152537d',
+ // Reviewed current source-capsule/structural-parts routing and existing
+ // transcript inspection forwarding; base effects unchanged, pairing prose repaired.
+ '../src/SceneMolecularRenderers.jsx':'4a984af601979b1f7c081b3ac2dadca2958622e1',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.
@@ -141,3 +143,4 @@ test('composed actual Molecule/BasePairs substitutions and same-DNA model update
   await f.close();
  });}finally{if(previous===undefined)delete globalThis.__moleculeLifecycleEffects;else globalThis.__moleculeLifecycleEffects=previous;}
 });
+

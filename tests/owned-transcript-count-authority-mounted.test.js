@@ -1,8 +1,10 @@
+import {transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useMemo} from 'react';
 import {readFile} from 'node:fs/promises';
-import {createRoot} from '@react-three/fiber';
+import {createRoot,useThree} from '@react-three/fiber';
+import {canonicalSpanRecords,canonicalSpanGate} from '../src/owned-canonical-transcript-presentation.js';
 import {api} from '../src/api.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {createEvidenceResourceGovernor} from '../shared/evidence-resource-governor.js';
@@ -18,7 +20,7 @@ import {prioritizeTranscripts,transcriptSourceIdentity} from '../shared/transcri
 
 const moleculeSource=await readFile(new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),'utf8'),gateStart=moleculeSource.indexOf('  const geneMarkers=genePresentation.models;'),gateEnd=moleculeSource.indexOf('  const transcriptPartsOwner=',gateStart);
 assert.ok(gateStart>=0&&gateEnd>gateStart);
-const actualMoleculeGates=new Function('useMemo','useGeneStructureGates','providedTranscriptPreparation','evidenceOwner','min','max','transcriptScope','canInspectTranscript','stagedEvidence','genePresentation','preparedGenePresentation','selectedFeature','canonicalTranscriptModels','prioritizeTranscripts','transcriptSourceIdentity',moleculeSource.slice(gateStart,gateEnd)+';return {transcriptProjectionGate,transcriptModels};');
+const actualMoleculeGates=new Function('useThree','canonicalSpanRecords','canonicalSpanGate','transcriptSpanSegments','useMemo','useGeneStructureGates','providedTranscriptPreparation','evidenceOwner','min','max','transcriptScope','canInspectTranscript','stagedEvidence','genePresentation','preparedGenePresentation','selectedFeature','canonicalTranscriptModels','prioritizeTranscripts','transcriptSourceIdentity',moleculeSource.slice(gateStart,gateEnd)+';return {transcriptProjectionGate,transcriptModels};');
 
 test('a held actual model chooser survives complete count publications but never source intent retirement',async()=>{
  const originalFetch=globalThis.fetch,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,priorWindow=globalThis.window,priorDiagnostic=priorWindow?.__BIOLENS_TRANSCRIPT_AUTHORITY_DIAGNOSTIC__;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -39,7 +41,7 @@ test('a held actual model chooser survives complete count publications but never
   independentPresentation=await prepareOwnedCanonicalTranscriptPresentation(catalogue,{scope,min:0,max:512,selected:model,isCurrent:catalogue.isCurrent,schedule:()=>Promise.resolve(),workQuantum:8});let unrelatedStageLive=true,permission=true,moleculeAuthority,moleculeGate;
   const diagnostic={enabled:true,events:[]};if(!globalThis.window)globalThis.window={};globalThis.window.__BIOLENS_TRANSCRIPT_AUTHORITY_DIAGNOSTIC__=diagnostic;
   const stagedEvidence={viewportGate:{isCurrent:()=>unrelatedStageLive,subscribe:()=>()=>{}}},canInspectOwned=()=>permission,preparedGenePresentation={models:independentPresentation.models,gates:null};
-  function MoleculeGateProbe(){const actual=actualMoleculeGates(useMemo,useGeneStructureGates,independentPresentation,sceneOwner,0,512,sceneOwner,canInspectOwned,stagedEvidence,preparedGenePresentation,preparedGenePresentation,model,independentPresentation.models,prioritizeTranscripts,transcriptSourceIdentity);moleculeGate=actual.transcriptProjectionGate(model);moleculeAuthority=useTranscriptAuthority({models:actual.transcriptModels,scope:sceneOwner,canInspect:canInspectOwned,onSelect,projectionGateFor:actual.transcriptProjectionGate,preparation:independentPresentation});return null;}
+  function MoleculeGateProbe(){const actual=actualMoleculeGates(useThree,canonicalSpanRecords,canonicalSpanGate,transcriptSpanSegments,useMemo,useGeneStructureGates,independentPresentation,sceneOwner,0,512,sceneOwner,canInspectOwned,stagedEvidence,preparedGenePresentation,preparedGenePresentation,model,independentPresentation.models,prioritizeTranscripts,transcriptSourceIdentity);moleculeGate=actual.transcriptProjectionGate(model);moleculeAuthority=useTranscriptAuthority({models:actual.transcriptModels,scope:sceneOwner,canInspect:canInspectOwned,onSelect,projectionGateFor:actual.transcriptProjectionGate,preparation:independentPresentation});return null;}
   await act(async()=>root.render(React.createElement(MoleculeGateProbe)));assert.equal(independentPresentation.isCurrent(),true);moleculeAuthority.model({...model});assert.equal(calls.length,2);
   unrelatedStageLive=false;assert.equal(independentPresentation.isCurrent(),true);moleculeAuthority.model({...model});assert.equal(calls.length,3,'actual owned Molecule must not borrow the excluded gene subsystem gate');
   permission=false;assert.equal(moleculeAuthority.model({...model}),false);assert.equal(calls.length,3);permission=true;

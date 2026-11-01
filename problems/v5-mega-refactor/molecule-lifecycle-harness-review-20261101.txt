@@ -1,0 +1,15 @@
+Checkpoint harness corrections; original lifecycle/authority assertions retained
+Full checkpoint file-level Molecule failure was source-pin preflight, before its
+actual mounted lifecycle assertions. Reviewed old15a72d36 to current renderer:
+source-capsule and structural-parts consumer routing changed; base resource,
+geometry/color/glyph effect computations and lifecycle oracles remain intact.
+Authoritative pin is EXACT test algorithm: readFile utf8, CRLF->LF, Buffer byte
+length, Git blob SHA1 =>4a984af601979b1f7c081b3ac2dadca2958622e1.
+Earlier Python/Git hash-object path yielded1ef2738; it was NOT accepted as test
+pin. Original test itself rejected it; exact Node algorithm above was checked.
+Original lifecycle test1PASS1706.457ms after selective pin update, no guard removed.
+Count-authority extracted production block gained real useThree/source-capsule
+calls. Harness now binds actual Fiber useThree, canonicalSpanRecords,
+canonicalSpanGate and transcriptSpanSegments imports. No authority stubs added.
+Held chooser/count/source/local owner/permission assertions all unchanged:
+1PASS924.7897ms. These are test-plumbing corrections, not native/product cures.
