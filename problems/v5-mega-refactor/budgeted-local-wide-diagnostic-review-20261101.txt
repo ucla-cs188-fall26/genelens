@@ -1,0 +1,45 @@
+Remaining native wide-sequence failure: controlled composition, not closure
+
+Actual native42 browser report retains two wide failures (others20 pass):
+D:/BioLens-Verification-Archive/audits/v5-mega-shared-evidence-native-20261101-a/report.json
+No missing-frame assertion is waived by the following Node correctness result.
+
+budgeted-local-wide-signal-diagnostic.mjs composes actual native accepted hg38
+100kb working DNA, original TRACK-created intent and 4096 varied signal rows,
+the selected governed evidence policy/acquisition path, real useEvidenceTracks,
+projectEvidenceData, metadata overview arrival, original Molecule, and actual
+typed compact VIEW ACK/native publication acceptance. Delegate reads the actual
+latest committed workspace for every preparation and readonly source query,
+matching the App hook contract.
+
+Result: PASS (1488.2179 ms standalone before header cleanup).
+Initial: visible1, admitted1, browsingReference=false, private local origin=true,
+source identity matches exact native track=true, original scale identity=true.
+Overview pending: visible1, admitted1.
+Zoom pending: visible1, admitted2, actual local wrapper status=waiting.
+Compact VIEW ACK pending: visible1, admitted2, native track pointer preserved.
+All original visible geometry and actual original source/currentness checks
+remain. Therefore this controlled composition does not reproduce native42's
+blank frames and does not support relaxing reference-browsing or source gates.
+An initial diagnostic delegate accidentally held a static old workspace after
+ACK; correcting it to the actual committed reader removed that author failure.
+
+Narrow independent lifetime cleanup: the local-origin cache previously kept
+four strong tracks/intents header arrays inside its retained currentness closure.
+Those markers need identity only; retaining entire unrelated source headers
+after context/resource cleanup is unnecessary. They are now WeakRefs (undefined
+when no intent header exists), with unchanged exact identity/cache invalidation.
+No source equality, admission or browser-cure claim follows from this cleanup.
+Reviewer independently agreed this finite cleanup and diagnostic qualification.
+
+21 focused PASS, 4529.044 ms including local/native/metadata originals and the
+budgeted composition; no skip/cancel. git diff --check clean.
+Log: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/local-weak-header-and-wide-diagnostic.txt
+
+Next evidence required: distinguish original optional snapshot not yet admitted,
+an actual native GET remint, or a real presentation-owner/limit transition in
+the failing browser. Existing report has two native GET header observations but
+no body identity/admission timing. Tier budgets160/96/48 can retire a reader;
+their actual transition is not recorded in that report. No speculative source
+gate relaxation or version/content matching is proposed. No browser/build/full
+suite run by this source lane.
