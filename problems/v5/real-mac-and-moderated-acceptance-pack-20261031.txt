@@ -104,3 +104,14 @@ under problems/v5-mega-refactor and the original83-clause completion audit.
 Use the actual tested commit/build identity in each session record above; do
 not copy these Windows observations into any UNKNOWN Mac/participant field.
 All physical Mac and moderated outcomes in this pack remain NOT EXECUTED.
+
+Superseding handoff after reopened loading defects, 2026-11-01
+The343-only product identity above is historical. Use v5 checkpoint97057f2c
+or a later explicitly recorded revision; its product runtime is e557c153.
+It includes molecular-cell atomic preparation, ready viewport lease retention,
+and native/remote interval observations. Actual matching full Node run8860PASS,
+held-reference browser2PASS and native BED geometry browser2PASS are recorded
+in problems/v5-mega-refactor/blink-final-local-verification-20261101.txt.
+Matched historical comparison and UI revision08 are complete with finite
+readiness qualifications. No Mac or participant outcome was collected during
+those fixes. All physical/human result fields remain UNKNOWN/NOT EXECUTED.
