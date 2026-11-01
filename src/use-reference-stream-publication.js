@@ -5,7 +5,7 @@ import {prepareReferenceStreamRootReceiver,referenceStreamPublicationReceiver} f
 // independent Canvas/preview/Worker purposes continue to own their own backing.
 // Existing derived scalar copies remain separately qualified.
 export function useReferenceStreamPublication({actorId}={}){
- const [published,setPublished]=useState(null),active=useRef(null),pending=useRef(null),all=useRef(null),lifetime=useRef(0),mounted=useRef(false),committed=useRef(null),releaseObservers=useRef(null);
+ const [published,setPublished]=useState(null),active=useRef(null),pending=useRef(null),all=useRef(null),lifetime=useRef(0),mounted=useRef(false),committed=useRef(null),pendingCommit=useRef(null),releaseObservers=useRef(null);
  // Pending state presence only; an aborted render is not a committed/current source.
  if(published&&published!==committed.current)recordDiagnosticTrigger(globalThis.window,'reference-main-receipt-render');
  if(!all.current)all.current=new Set();
@@ -21,11 +21,11 @@ export function useReferenceStreamPublication({actorId}={}){
   }
   try{const cell=await receiver.prepareMetadataRoot(root,options);try{if(receiver.wantsMolecularControl()&&typeof actorId==='string'&&actorId)await receiver.prepareMolecularControl(cell,{...options,actorId});if(!current())throw new DOMException('Reference publication retired.','AbortError');return cell;}catch(error){receiver.queue.discard(cell);throw error;}}finally{root=null;options=null;}
  },[actorId]);
- const publish=useCallback(cell=>{const receiver=cell?referenceStreamPublicationReceiver(cell):null;if(cell&&!receiver)throw Error('Original reference receipt required.');if(!cell)active.current?.discardCurrent();setPublished(cell?Object.freeze({cell,receiver}):null);},[]);
- useLayoutEffect(()=>{const generation=++lifetime.current;mounted.current=true;return()=>{mounted.current=false;queueMicrotask(()=>{if(lifetime.current!==generation)return;for(const receiver of all.current){receiver.close();receiver.acknowledgeAppUnmount();}all.current.clear();active.current=null;});};},[]);
+ const publish=useCallback((cell,{pendingCoverage,onCommitted}={})=>{const previous=committed.current;if(!cell&&pendingCoverage&&previous?.receiver.retainCurrentForPending(previous.cell,pendingCoverage))return;const receiver=cell?referenceStreamPublicationReceiver(cell):null;if(cell&&!receiver)throw Error('Original reference receipt required.');if(!cell)active.current?.discardCurrent();pendingCommit.current=cell&&onCommitted?{cell,callback:onCommitted}:null;setPublished(cell?Object.freeze({cell,receiver}):null);},[]);
+ useLayoutEffect(()=>{const generation=++lifetime.current;mounted.current=true;return()=>{mounted.current=false;pendingCommit.current=null;queueMicrotask(()=>{if(lifetime.current!==generation)return;for(const receiver of all.current){receiver.close();receiver.acknowledgeAppUnmount();}all.current.clear();active.current=null;});};},[]);
  useLayoutEffect(()=>{
   const previous=committed.current;committed.current=published;
-  if(published)published.receiver.commit(published.cell);
+  if(published&&published.receiver.commit(published.cell)){const pending=pendingCommit.current;if(pending?.cell===published.cell){pendingCommit.current=null;pending.callback();}}
   if(previous&&previous!==published)previous.receiver.acknowledgeAppReplacement(previous.cell);
  },[published]);
  return {prepare,publish,source:published,stream:published?.receiver.readMetadata(published.cell)??null};

@@ -7,7 +7,7 @@ import {isReferenceStreamPublication,abandonReferenceStreamPublication} from './
 
 // Effect-owned presentation lifecycle. Acquiring/caching DNA and releasing its
 // viewport lease remain the acquisition owner's responsibility. No DTO adoption.
-export function createReferenceViewportPublication({ownedStream,governed,evidenceContextOwner,owns:readCurrent,visibleReady,intent,region,setStream,prepareStreamPresentation,publishStreamReceipt,setLoadingTiles,fail,producerIdentity,producerContext,setPresentationEpoch,storeOwner,setStoreEpoch,publishedProducer,releaseViewportLease,settleDemand,demandAttempt,demandProducer}){
+export function createReferenceViewportPublication({publicationCommitted,ownedStream,governed,evidenceContextOwner,owns:readCurrent,visibleReady,intent,region,setStream,prepareStreamPresentation,publishStreamReceipt,setLoadingTiles,fail,producerIdentity,producerContext,setPresentationEpoch,storeOwner,setStoreEpoch,publishedProducer,releaseViewportLease,settleDemand,demandAttempt,demandProducer}){
   let active=true;
   const owns=()=>active&&readCurrent();
     let presentationGeneration=0,presentationController=null,typedReadyOwnsLoading=false;
@@ -40,14 +40,14 @@ export function createReferenceViewportPublication({ownedStream,governed,evidenc
             const previousProducer=publishedProducer.current;
             acceptedProducer=producer;publishedProducer.current=producer;previousProducer?.retire();producer=null;
             const acceptedRoot=root,acceptedCell=cell;
-            startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){recordDiagnosticTrigger(globalThis.window,'reference-receipt-enqueue');publishStreamReceipt(acceptedCell);setLoadingTiles(false);}else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
+            startTransition(()=>{if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){recordDiagnosticTrigger(globalThis.window,'reference-receipt-enqueue');publishStreamReceipt(acceptedCell,{onCommitted:publicationCommitted});setLoadingTiles(false);}else abandonReferenceStreamPublication(acceptedCell,acceptedRoot);});
             root=null;
           }catch(error){if(root&&cell)abandonReferenceStreamPublication(cell,root);if(owns()&&serial===presentationGeneration&&!ownController.signal.aborted){setLoadingTiles(false);if(error?.name!=='AbortError')fail(error.message);}}
           finally{producer?.retire();root?.abandon();if(presentationController===ownController)settleDemand();}
         })();return;
       }
       if(ownedStream&&demandAttempt&&publishedProducer.current===demandProducer&&demandProducer.isCurrent())return;
-      if(ownedStream)publishStreamReceipt(null);
+      if(ownedStream)publishStreamReceipt(null,{pendingCoverage:value});
       startTransition(()=>{if(owns())setStream(region(value));});
     }};
   return Object.freeze({publish,ownsLoading:()=>active&&typedReadyOwnsLoading,acquisitionFailed(){typedReadyOwnsLoading=false;},retire(){

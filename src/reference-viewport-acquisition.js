@@ -3,7 +3,7 @@ import {createReferenceViewportPublication} from './reference-viewport-publicati
 
 // One committed viewport request. Cache/store lifetime and public read access
 // stay outside; this acquisition owns its native lease and completion cleanup.
-export function startReferenceViewportAcquisition({api,setTimeout,clearTimeout,storeOwner,committedScope,scope,governed,resources,work,historyIndex,state,tilePlan,viewportInsideLoaded,timing,sourceKey,intent,isCurrent,ownedStream,publishedProducer,evidenceContextOwner,visibleReady,setStream,setLoadingTiles,publishStreamReceipt,prepareStreamPresentation,fail,producerIdentity,producerContext,setPresentationEpoch,setStoreEpoch,residentPlan}){
+export function startReferenceViewportAcquisition({api,setTimeout,clearTimeout,storeOwner,committedScope,scope,governed,resources,work,historyIndex,state,tilePlan,viewportInsideLoaded,timing,sourceKey,intent,isCurrent,ownedStream,publishedProducer,evidenceContextOwner,visibleReady,setStream,setLoadingTiles,publishStreamReceipt,prepareStreamPresentation,fail,producerIdentity,producerContext,setPresentationEpoch,setStoreEpoch,residentPlan,retainedViewport,retainedOwner,viewportSourceOwner}){
     const owner=storeOwner.current;
     if(governed&&owner?.scope!==scope&&work&&historyIndex===null&&state.genome!=='custom'&&tilePlan&&!viewportInsideLoaded){
       setLoadingTiles(false);
@@ -19,12 +19,13 @@ export function startReferenceViewportAcquisition({api,setTimeout,clearTimeout,s
       !tilePlan ||
       viewportInsideLoaded
     ) {
+      const retained=retainedViewport?.current;if(retained?.owner===viewportSourceOwner){retainedViewport.current=null;retained.release();}
       setStream(null);
       setLoadingTiles(false);
       return;
     }
     const timingObservers=timing?.isCurrent()?timing.reference:null;
-    let dead=false,lease=null,timer=null,optionalError=null;const controller=new AbortController(),generation=timingObservers?.generation??{};
+    let dead=false,lease=null,timer=null,optionalError=null,leaseCommitted=false;const controller=new AbortController(),generation=timingObservers?.generation??{};
     const query={source:JSON.parse(sourceKey),chrom:state.chrom,start:tilePlan.start,end:tilePlan.end};
     const owns=()=>!dead&&storeOwner.current===owner&&committedScope.current===scope&&(!isCurrent||isCurrent())&&(!intent||intent.isCurrent());
     const planningHint={timingGeneration:timingObservers?.generation,scope,owner,workId:work.id,historyIndex,sourceKey,genome:state.genome,chrom:state.chrom,intent,signal:controller.signal,plan:tilePlan};
@@ -33,7 +34,8 @@ export function startReferenceViewportAcquisition({api,setTimeout,clearTimeout,s
     const settleDemand=()=>demandAttempt&&publishedProducer.current===demandProducer&&demandProducer.settle(demandAttempt);
     const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
     const region=coverage=>referenceViewportRegion(coverage,{genome:state.genome,chrom:state.chrom,context:optional(),optionalError,governed});
-    const publication=createReferenceViewportPublication({ownedStream,governed,evidenceContextOwner,owns,visibleReady,intent,region,setStream,prepareStreamPresentation,publishStreamReceipt,setLoadingTiles,fail,producerIdentity,producerContext,setPresentationEpoch,storeOwner,setStoreEpoch,publishedProducer,releaseViewportLease:()=>{forgetPlan();const old=lease;lease=null;old?.release();},settleDemand,demandAttempt,demandProducer});
+    const publicationCommitted=()=>{if(dead||!lease)return;leaseCommitted=true;const old=retainedViewport?.current;if(old?.owner===viewportSourceOwner){retainedViewport.current=null;old.release();}};
+    const publication=createReferenceViewportPublication({publicationCommitted,ownedStream,governed,evidenceContextOwner,owns,visibleReady,intent,region,setStream,prepareStreamPresentation,publishStreamReceipt,setLoadingTiles,fail,producerIdentity,producerContext,setPresentationEpoch,storeOwner,setStoreEpoch,publishedProducer,releaseViewportLease:()=>{forgetPlan();const old=lease;lease=null;old?.release();},settleDemand,demandAttempt,demandProducer});
     const publish=coverage=>{
       if(coverage.status==='ready'&&lease&&owns()&&!controller.signal.aborted){if(residentPlan)residentPlan.current=planningHint;}
       else forgetPlan();
@@ -53,7 +55,10 @@ export function startReferenceViewportAcquisition({api,setTimeout,clearTimeout,s
         publish(lease?.coverage()??owner.store.coverage(query));
       }).catch(error=>{if(owns()&&error?.name!=='AbortError'){optionalError=error.message;fail(error.message);publish(lease?.coverage()??owner.store.coverage(query));}});
     };
-    const retire=()=>{dead=true;forgetPlan();publication.retire();if(timer!==null)clearTimeout(timer);controller.abort();const old=lease;lease=null;old?.release();};
+    const retire=()=>{dead=true;forgetPlan();publication.retire();if(timer!==null)clearTimeout(timer);const old=lease;lease=null;
+      if(ownedStream&&leaseCommitted&&old&&retainedViewport&&retainedOwner.current===viewportSourceOwner){const previous=retainedViewport.current;retainedViewport.current={owner:viewportSourceOwner,release(){controller.abort();old.release();}};previous?.release();}
+      else{controller.abort();old?.release();}
+    };
     if(cached.status==='ready'){
       try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());if(!publication.ownsLoading())setLoadingTiles(false);startOptional();}catch(error){settleDemand();fail(error.message);setLoadingTiles(false);}
       return retire;

@@ -426,3 +426,29 @@ test('a prepared replacement abandoned by the actual Canvas releases its unclaim
  function Child(){return show?React.createElement(Molecular):null;}
  await fixture(async f=>{await f.fire();await f.flush();await f.render({view:{center:50000,span:32}});await f.flush();firstCell=current.source.cell;assert.ok(record.control.isCurrent());abandon=true;await f.render({intent:{isCurrent:()=>true}});await f.flush();const next=current.source;assert.notEqual(next.cell,firstCell);assert.equal(show,false);assert.equal(next.receiver.wantsMolecularControl(),false);assert.equal(next.receiver.readPreparedMolecularControl(next.cell,'actor-A'),null,'unclaimed incoming Canvas control has no lingering source body alias');assert.deepEqual(f.errors,[]);},{base:'A',mainPublication:true,child:Child,observePublication:value=>{current=value;if(abandon&&value?.source?.cell!==firstCell)show=false;}});
 });
+
+
+test('pending outside reference coverage preserves genuine ready overlap without inventing uncovered bases',async()=>{
+ const {Mounted}=await actualReferenceMolecularCaller();let current,view={center:50000,span:72,reducedMotion:true},recording=false,bounds;const observations=[];
+ const oldWindow=globalThis.window;globalThis.window=new EventTarget();globalThis.window.performance=performance;
+ const state={...initialState(),genome:'hg38',chrom:'chr1',start:200000,sequence:'',reference:'',browsingReference:true};
+ const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
+ function Child(){const result=Mounted({referenceSourceReceipt:current?.source,state,view,data:current?.stream,workspaceId:'work',userId:'actor-A',peers:[],onSelect(){},onHover(){},onRange(){},selectedRange:{start:0,end:1}});const pairs=nodes(globalThis.__referenceMolecularTree).find(node=>node.type?.name==='BasePairs');if(recording&&pairs)observations.push(pairs.props.points.map(point=>({coord:point.coord,base:point.base,status:point.sequenceStatus,current:point.isCurrent?.()===true})));return result;}
+ try{await fixture(async f=>{await f.fire();assert.equal(f.requests().length,1);f.requests()[0].respond();await f.flush();bounds={start:current.stream.start,end:current.stream.end};view={...view,center:bounds.end-36};await f.render({view});await f.flush();assert.equal(f.requests().length,1,'edge view remains inside genuine ready extent');const before=current.source;
+  recording=true;view={...view,span:144};await f.render({view});await f.flush();await f.fire();assert.ok(f.requests().some(request=>!request.closed),'actual outside provider request remains pending');
+  assert.equal(current.source,before,'pending same-source extent must retain its current original ready publication');
+  const latest=observations.at(-1),overlap=latest.filter(point=>point.coord>=bounds.start&&point.coord<bounds.end),outside=latest.filter(point=>point.coord>=bounds.end);assert.ok(overlap.length&&outside.length);assert.ok(overlap.every(point=>point.base==='A'),'old observed overlap colors remain ready');assert.ok(outside.every(point=>point.base===null&&point.status==='unloaded'),'uncovered new coordinates remain honestly unloaded');
+  for(const request of f.requests())if(!request.closed&&!request.cancelled)request.respond();await f.flush();assert.deepEqual(f.errors,[]);
+ },{base:'A',held:true,mainPublication:true,presentation:{view:{center:50000,span:72}},child:Child,observePublication:value=>current=value});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
+});
+
+
+for(const change of ['chromosome','actor','history'])test('pending overlap retention releases original source on '+change,async()=>{
+ let current,record;function Child(){record=useReferenceMolecularControl({receiver:current?.source?.receiver,cell:current?.source?.cell,actorId:'actor-A',enabled:!!current?.source});return null;}
+ await fixture(async f=>{await f.fire();f.requests()[0].respond();await f.flush();const end=current.stream.end;await f.render({view:{center:end-36,span:72}});await f.flush();const old=current.source,control=record.control;await f.render({view:{center:end-36,span:144}});await f.flush();await f.fire();assert.equal(current.source,old);assert.equal(control.readBase(end-20).base,'A');
+  if(change==='chromosome')await f.render({state:{...f.props.state,chrom:'chr2'},chromosomes:[{name:'chr1',size:1000000},{name:'chr2',size:1000000}]});
+  if(change==='actor')await f.render({actorId:'actor-B',sessionToken:{},resources:null});
+  if(change==='history')await f.render({historyIndex:0});
+  await f.flush();assert.equal(control.isCurrent(),false);assert.equal(control.readBase(end-20),null);assert.equal(old.receiver.readRoot(old.cell),null);
+ },{base:'A',held:true,mainPublication:true,presentation:{view:{center:50000,span:72}},child:Child,observePublication:value=>current=value});
+});

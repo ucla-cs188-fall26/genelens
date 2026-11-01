@@ -22,7 +22,7 @@ export function useReferenceViewport(options){
   ]);
   const storeOwner=useRef(null),committedScope=useRef(null);
   const [presentationEpoch,setPresentationEpoch]=useState(0),[storeEpoch,setStoreEpoch]=useState(0);
-  const producerContext=useRef(null),publishedProducer=useRef(null),residentPlan=useRef(null);
+  const producerContext=useRef(null),publishedProducer=useRef(null),residentPlan=useRef(null),retainedViewport=useRef(null),retainedOwner=useRef(null);
   const dependencyScope=options.dependencyScope;
   const committedDependencyScope=useRef(null);
   const dependencyEnabled=!!(governed&&resources?.structureReserve&&typeof dependencyScope?.workspaceId==='string'&&dependencyScope.workspaceId===work?.id);
@@ -97,6 +97,9 @@ export function useReferenceViewport(options){
     if(end<=start)return null;
     return {start,end,key:`${state.genome}:${state.chrom}:${start}:${end}`};
   }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes,scope,work?.id,historyIndex,sourceKey,intent]);
+  const viewportSourceOwner=useMemo(()=>Object.freeze({}),[scope,work?.id,historyIndex,sourceKey,state.genome,state.chrom,intent]);
+  useInsertionEffect(()=>{retainedOwner.current=viewportSourceOwner;return()=>{if(retainedOwner.current===viewportSourceOwner)retainedOwner.current=null;};},[viewportSourceOwner]);
+  useEffect(()=>()=>{const old=retainedViewport.current;if(old?.owner===viewportSourceOwner){retainedViewport.current=null;old.release();}},[viewportSourceOwner]);
   const producerIdentity=useMemo(()=>Object.freeze({}),[scope,work?.id,historyIndex,sourceKey,tilePlan?.key,intent]);
   useInsertionEffect(()=>{
     producerContext.current={identity:producerIdentity,isCurrent,intent};
@@ -107,7 +110,7 @@ export function useReferenceViewport(options){
   const readAccess=useReferenceAccess({...accessOptions,scientificOwner:options.readOwner,enabled:options.accessMode==='paired'&&typeof options.readOwner?.isCurrent==='function'});
   const viewportInsideLoaded = !state.browsingReference&&!!state.sequence&&!!tilePlan&&Math.max(0,Math.floor(view.center-view.span/2))>=state.start&&Math.ceil(view.center+view.span/2)<=state.start+state.sequence.length;
   const visibleReady=useReferencePrefetch({governed,resources,config:options.prefetch,scope,storeOwner,sourceKey,chrom:state.chrom,tilePlan,chromosomes,eligible:!!work&&historyIndex===null&&state.genome!=='custom'&&!viewportInsideLoaded,intent,isCurrent});
-  useEffect(() => startReferenceViewportAcquisition({api,setTimeout,clearTimeout,storeOwner,committedScope,scope,governed,resources,work,historyIndex,state,tilePlan,viewportInsideLoaded,timing,sourceKey,intent,isCurrent,ownedStream,publishedProducer,evidenceContextOwner,visibleReady,setStream,setLoadingTiles,publishStreamReceipt,prepareStreamPresentation,fail,producerIdentity,producerContext,setPresentationEpoch,setStoreEpoch,residentPlan}), [
+  useEffect(() => startReferenceViewportAcquisition({api,setTimeout,clearTimeout,storeOwner,committedScope,scope,governed,resources,work,historyIndex,state,tilePlan,viewportInsideLoaded,timing,sourceKey,intent,isCurrent,ownedStream,publishedProducer,evidenceContextOwner,visibleReady,setStream,setLoadingTiles,publishStreamReceipt,prepareStreamPresentation,fail,producerIdentity,producerContext,setPresentationEpoch,setStoreEpoch,residentPlan,retainedViewport,retainedOwner,viewportSourceOwner}), [
     tilePlan?.key,
     viewportInsideLoaded,
     state.genome,

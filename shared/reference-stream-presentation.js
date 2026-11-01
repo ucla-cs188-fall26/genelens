@@ -1,5 +1,5 @@
 import {referenceViewportRegion} from './reference-viewport-region.js';
-import {retainReferencePresentationRootBacking,retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,retainReferenceCoveragePreviewBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
+import {referenceSequenceCoverageSharesSource,retainReferencePresentationRootBacking,retainReferenceCoverageStreamBacking,retainReferenceCoverageChildBacking,retainReferenceCoveragePreviewBacking,prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from './reference-sequence-store.js';
 const owners=new WeakMap(),roots=new WeakMap();
 // A retired App token may remain in React/DOM bookkeeping. Its header owns
 // only this clearable field cell, never the biological record. The fixed
@@ -69,7 +69,7 @@ export async function prepareReferenceStreamPresentation(coverage,{signal}={}){
     }finally{borrowed?.release();if(!accepted){if(replacements.get(owner)===entry)replacements.delete(owner);drop();}}
    })();return entry.promise;
   }
-  const descriptor=Object.freeze({retirementSignal:retirement.signal,isCurrent:current,metadataCurrent,requestBody,capture,captureMetadata,prepareCapture,acknowledgeUnused,hasRoot:()=>record.root,readPreparedRoot:()=>record.root&&current()?record.body:null,matchesControl:control=>referenceStreamReceiverMatches(control,coverageReference.deref()),prepareControl:options=>prepareReferenceStreamReceiverControl(coverageReference.deref(),options)});owners.set(region,descriptor);
+  const descriptor=Object.freeze({matchesPendingCoverage:coverage=>current()&&referenceSequenceCoverageSharesSource(coverageReference.deref(),coverage)&&record.body.start<coverage.end&&record.body.end>coverage.start,retirementSignal:retirement.signal,isCurrent:current,metadataCurrent,requestBody,capture,captureMetadata,prepareCapture,acknowledgeUnused,hasRoot:()=>record.root,readPreparedRoot:()=>record.root&&current()?record.body:null,matchesControl:control=>referenceStreamReceiverMatches(control,coverageReference.deref()),prepareControl:options=>prepareReferenceStreamReceiverControl(coverageReference.deref(),options)});owners.set(region,descriptor);
   let rootValue=region;region=null;
   const root=Object.freeze({retirementSignal:retirement.signal,get value(){return rootValue&&current()?rootValue:null;},isCurrent:current,capture,
    prepareProducerControl:options=>record.root&&current()?record.backing.prepareProducerControl(options):Promise.reject(retired()),
