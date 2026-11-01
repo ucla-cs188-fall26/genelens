@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+﻿import {test,expect} from '@playwright/test';
 import {applyAction} from '../../shared/model.js';
 import {createProjectArchive,verifyProjectArchive} from '../../shared/project-archive.js';
 import {validateProjectBundle} from '../../shared/import-format.js';
@@ -15,7 +15,7 @@ function expectedBars(view){const min=view.center-view.span/2,max=view.center+vi
 
 for(const layout of ['studio','immersive'])test(`${layout}: wide-SEQUENCE loaded-interval metadata retains actual aggregate signal`,async({page},testInfo)=>{
  const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));let work=await json(await page.request.post('/api/workspaces',{data:{name:'SIMULATED aggregate continuity '+layout}}));
- const events=[['load',{genome:'hg38',chrom:'chr1',start:0,sequence:'ACGT'.repeat(55000),source:'SIMULATED',tracks:[]}],['track',{id:trackId,label:'SIMULATED varied conservation',kind:'conservation',type:'bigWig',source:'SIMULATED',sourceVersion:'SIMULATED-signal-v1',signal:true,scaleLock:[-1000,1000],units:'SIMULATED scalar observations',features,status:'ready',completeness:{complete:true,returned:features.length}}],['view',{center:100000,span:120000,sceneLevel:'sequence',dockOpen:false,geneView:false,rotation:0,camera:null,reducedMotion:true}]];
+ const events=[['load',{genome:'hg38',chrom:'chr1',start:0,sequence:'ACGT'.repeat(45000),source:'SIMULATED',tracks:[]}],['track',{id:trackId,label:'SIMULATED varied conservation',kind:'conservation',type:'bigWig',source:'SIMULATED',sourceVersion:'SIMULATED-signal-v1',signal:true,scaleLock:[-1000,1000],units:'SIMULATED scalar observations',features,status:'ready',completeness:{complete:true,returned:features.length}}],['view',{center:100000,span:120000,sceneLevel:'sequence',dockOpen:false,geneView:false,rotation:0,camera:null,reducedMotion:true}]];
  for(const [type,payload]of events){const event={id:crypto.randomUUID(),revision:++work.revision,userId:user.id,time:Date.now(),type,payload};work.state=applyAction(work.state,event);work.events.push(event);}
  const archive=await createProjectArchive(work);validateProjectBundle(archive);expect(await verifyProjectArchive(archive)).toBe(true);work=await json(await page.request.post('/api/workspaces/import',{data:archive}));
  const read=async()=>json(await page.request.get('/api/workspaces/'+work.id)),baseline=await read(),errors=[],jobs=[],nativeReads=[];
@@ -43,3 +43,4 @@ for(const layout of ['studio','immersive'])test(`${layout}: wide-SEQUENCE loaded
   await page.screenshot({path:testInfo.outputPath('true-aggregate-'+layout+'.png')});await originalCanvas.dispose();
  }finally{releaseOverview();await testInfo.attach('wide-sequence-aggregate-native-final',{body:JSON.stringify({...receipt,errors,jobs,nativeReads}),contentType:'application/json'});}
 });
+
