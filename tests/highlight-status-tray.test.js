@@ -1,3 +1,4 @@
+import {createRequire} from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -94,7 +95,7 @@ test('reserved tray CSS restores normal portal flow and keeps scrollbody separat
 });
 
 test('only the reserved status wrapper overrides actual Drei behind-camera display hiding',async()=>{
- const drei=await readFile(new URL('../node_modules/@react-three/drei/web/Html.js',import.meta.url),'utf8'),css=await readFile(new URL('../src/v4.css',import.meta.url),'utf8');
+ const drei=await readFile(createRequire(import.meta.url).resolve('@react-three/drei/web/Html.js'),'utf8'),css=await readFile(new URL('../src/v4.css',import.meta.url),'utf8');
  assert.match(drei,/isObjectBehindCamera\(group\.current, camera\)/);assert.match(drei,/el\.style\.display = visible\.current \? 'block' : 'none'/);
  const uncommented=css.replace(/\/\*[\s\S]*?\*\//g,'');
  const matches=[...uncommented.matchAll(/([^{}]+)\{([^{}]*display\s*:\s*block\s*!important[^{}]*)\}/g)].filter(match=>match[1].includes('highlight-status-portal'));assert.equal(matches.length,1);assert.equal(matches[0][1].trim(),'.highlight-status-host > .highlight-status-portal');

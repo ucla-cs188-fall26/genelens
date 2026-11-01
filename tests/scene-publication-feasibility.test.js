@@ -1,3 +1,4 @@
+import {createRequire} from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +9,7 @@ import {Mesh} from 'three';
 extend({Mesh});
 
 // Test-only experiment. No production scene or event manager is replaced.
-const installed=fs.readFileSync(new URL('../node_modules/@react-three/fiber/dist/react-three-fiber.esm.js',import.meta.url),'utf8');
+const installed=fs.readFileSync(createRequire(import.meta.url).resolve('@react-three/fiber/dist/react-three-fiber.esm.js'),'utf8');
 const prefix='  useIsomorphicLayoutEffect(() => {',start=installed.indexOf(prefix),end=installed.indexOf('\n  });',start);
 assert.ok(start>=0&&end>start,'Installed Canvas layout bridge extraction must remain exact');
 assert.equal(installed.indexOf(prefix,start+prefix.length),-1,'Review changed Canvas before using this fixture');
