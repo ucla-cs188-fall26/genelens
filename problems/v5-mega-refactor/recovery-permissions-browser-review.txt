@@ -1,0 +1,26 @@
+Original recovery/permission/menu preservation ? 2026-11-01
+
+Frozen386f1425 production assets, native Chromium isolated3111/fresh serverdata,
+workers1, original120s/20s deadlines, unchanged original spec cases.
+
+v5-mega-recovery-permissions-20261101-a/report.json:
+12PASS31522.72ms,0fail/skip/flaky. Original four viewer/replay annotation
+permission cases, two real saved-workspace503/network-fault explicit retry cases,
+and six responsive menu/palette role cases all reached. Network source retains
+same Canvas/body and exact saved state; no event POST replay or scientific jobs.
+Role visual fixtures remain explicitly synthetic and do not replace actual
+server-role permission tests. Root personally viewed short/light Immersive image.
+
+v5-mega-recovery-center-20261101-a/report.json:
+Entire original v5-owned-recovery-center.spec.js22PASS49926.308ms,0fail/skip/flaky.
+Both layouts: AF3/pretrained/train/candidate rawfields, AF3 whole-number seed,
+rare/tissue/nanopore original Research input, optimizer export/reopen, preparation
+badge and rejected edit archive. Actual retained inputs recovered through exact
+commands; no model/provider/Research submission. Actual rejected edit is expected
+and kept rejected rather than silently applied. errors[]/overflowfalse in all.
+
+Evidence root D:/BioLens-Verification-Archive/audits/. Parallel reviewer separately
+parsed both reports/receipts. These are original finite behavior checks, not
+proof of executed scientific model results, every18modeRun, every83clause,
+Mac/accessibility/moderated-user gates or wholev5 completion. Current annotation
+visual handover remains pending and excluded from this frozen source.
