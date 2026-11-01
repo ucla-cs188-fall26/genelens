@@ -1,0 +1,44 @@
+Persistent sequence evidence host — source correction, 2026-11-01
+
+Historical31429c62 keeps genuine supported Gene?Bases controlled RED0P2F
+1743.0919ms outside default tests. Both actual App callbacks choose center10/span72
+and identical native signal source/style; distinct real renderer types dropped
+all bars while successor work waited, despite stale actions correctly refusing.
+
+New SequenceEvidenceLayer is one stable Canvas child owning ONE active staged
+evidence reader and ONE EvidenceLanes host across the existing GeneStructure /
+Molecule conditional. Scientific geometry/model bodies remain distinct. Both
+components accept prepared evidence and suppress their duplicate lane host;
+standalone callers retain original local behavior. Disabled local hooks create
+no reader or scheduled work. Broad levels disable the shared hook and render no
+new signal lanes; no cache/publisher/global source registrar is introduced.
+
+Mode policies remain original: Gene excludes gene tracks, uses fullOverflow,
+no guide-complex filtering and its original independent maximum source. Ordinary
+keeps provided-transcript exclusion, displayedGuideComplexes filtering and
+maximaById. The ordinary guide object is computed once and passed to geometry;
+standalone fallback remains. Same-window presentationKey retires only old
+viewport/ray/click gates, not biological source or paid observation lifetime.
+Original selection logic invalidates fullOverflow output without reusing the old
+scientific gate; actual512gapped-row test checks352?512?352 overflow semantics.
+
+Ordinary lanes originally lived inside Molecule's x-rotation group. The stable
+lane group uses the SAME damp8/reduced-motion update; Gene retains zero rotation.
+Actual world quaternion comparisons at rotation0.7 prove alignment with the
+unchanged ordinary DNA group and original unrotated Gene placement. No camera,
+strand, coordinate, sequence, scientific solver or permission math changed.
+BasePairs canonical Git-LF body equals original13495bytes exactly, SHA256
+3e356ddb8362ede1a197a197c9678ead4fa29c8f44d86773e13c74bd33b8b955.
+
+Composed default tests compile the actual new boundary and both actual renderers
+under installed Fiber. They invoke original App Gene/footer callbacks, assert
+same actual mesh UUID before/after, nonempty held-work geometry, old ray/click
+denial, fresh same-bin count and genuine native source currentness. Exactly one
+numeric observation is admitted initially. Explicit disabled-host test proves
+zero work/no duplicate local fallback and physical metadata refund after actual
+host ACK while native source remains paid.
+
+New focused4PASS0FAIL1952.6083ms. Related standalone/staged/exact+aggregate native
+source cohort22PASS0FAIL1844.4926ms. No build/browser/full-suite by this lane.
+Native integrated frame/screenshot verification remains required. Original
+source/cap/style/actor retirement and scene/DOM physical ACK protocols unchanged.

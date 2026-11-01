@@ -12,7 +12,7 @@ function scopeGate(read){
  return {gate:Object.freeze({isCurrent:()=>state.active&&state.read?.()===true,subscribe(listener){if(state.active)state.listeners.add(listener);return()=>state.listeners.delete(listener);}}),retire(){state.active=false;state.read=null;for(const listener of [...state.listeners])try{Promise.resolve(listener()).catch(()=>{});}catch{}state.listeners.clear();}};
 }
 export function useStagedSceneEvidence({
-  owner, prepareSignalObservation,
+  owner, prepareSignalObservation, enabled=true,presentationKey,
   tracks = empty,
   overlays,
   min,
@@ -26,17 +26,17 @@ export function useStagedSceneEvidence({
   scheduler = trackProjectionScheduler
 }) {
   const sceneRoot=useThree(state=>state.get);
-  const token = useMemo(() => Object.freeze({}), [owner, limit, scheduler,prepareSignalObservation,sceneRoot]),
+  const token = useMemo(() => Object.freeze({}), [owner, limit, scheduler,prepareSignalObservation,sceneRoot,enabled]),
     committed = useRef(null),viewportCommitted=useRef(null),
     runtime = useRef(null),
     [, changed] = useState(0);
-  const viewportToken=useMemo(()=>({}),[token,min,max]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
+  const viewportToken=useMemo(()=>({}),[token,min,max,presentationKey]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
   useInsertionEffect(()=>{viewportCommitted.current=viewportToken;return()=>{if(viewportCommitted.current===viewportToken)viewportCommitted.current=null;};},[viewportToken]);
   useLayoutEffect(()=>()=>viewport.retire(),[viewport]);
   const gateFor=useMemo(()=>{const gates=new WeakMap();return track=>{const source=readSceneProjectionGate(track);if(!source)return null;let gate=gates.get(track);if(!gate){gate=combinedPresentationGate(source,viewport.gate);gates.set(track,gate);}return gate;};},[viewport]);
   const input = useMemo(() => ({
     owner: token,
-    isCurrent: () => committed.current === token,
+    isCurrent: () => enabled&&committed.current === token,
     tracks,
     overlays,
     min,
@@ -49,12 +49,13 @@ export function useStagedSceneEvidence({
     maximaById
   }), [token, tracks, overlays, min, max, limit, displayedGuides, selected, excludeGenes, fullOverflow, maximaById]);
   useInsertionEffect(() => {
-    committed.current = token;
+    committed.current = enabled?token:null;
     return () => {
       if (committed.current === token) committed.current = null;
     };
   }, [token]);
   useLayoutEffect(() => {
+    if(!enabled)return;
     const captured = {
       token,
       reader: null
@@ -76,13 +77,13 @@ export function useStagedSceneEvidence({
     };
   }, [token]);
   useLayoutEffect(() => {
-    if (runtime.current?.token === token) runtime.current.reader.commit(input);
+    if (enabled&&runtime.current?.token === token) runtime.current.reader.commit(input);
   }, [input]);
   const captured = runtime.current?.token === token ? runtime.current : null;
   const initial = () => ({
-    status: 'pending',
+    status: enabled?'pending':'idle',
     tracks: empty,
-    layers: tracks.filter(track => (!excludeGenes || track.kind !== 'genes') && overlays?.[track.kind] !== false && overlays?.[track.id] !== false).map(track => ({
+    layers: !enabled?empty:tracks.filter(track => (!excludeGenes || track.kind !== 'genes') && overlays?.[track.kind] !== false && overlays?.[track.id] !== false).map(track => ({
       track,
       status: 'pending'
     }))

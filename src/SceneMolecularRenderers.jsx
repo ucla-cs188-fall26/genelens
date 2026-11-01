@@ -56,7 +56,7 @@ function SourceTranscriptVisualGroup({visualGate,children,...props}){
  const group=useRef();useAutomaticSceneGate(visualGate,group);
  return <group ref={group} {...props}>{children}</group>;
 }
-function GeneStructure({prepareSignalObservation,geneRegionStyles,navigationMeasurement,navigationLayerReaders,state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation}){
+function GeneStructure({stagedEvidence:providedStagedEvidence,prepareSignalObservation,geneRegionStyles,navigationMeasurement,navigationLayerReaders,state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
@@ -67,7 +67,8 @@ function GeneStructure({prepareSignalObservation,geneRegionStyles,navigationMeas
   useAutomaticSceneGate(spanGate,spanGroup,undefined,undefined,invalidateSpans);
   useFrame(()=>{const active=!spanCapsule||canonicalSpanCurrent(spanCapsule);if(spanGroup.current)spanGroup.current.visible=active;if(spanFrame.current)spanFrame.current.active=active;});
   const genes=providedTranscriptPreparation?.models??stagedGenes.genes,displayedGenes=sourceSpans===undefined?(providedTranscriptPreparation?.displayed??stagedGenes.displayed):(sourceSpans??[]),geneStatus=providedTranscriptPreparation?.status??stagedGenes.status;
-  const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,prepareSignalObservation,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
+  const localStagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,enabled:providedStagedEvidence===undefined,prepareSignalObservation,tracks:providedStagedEvidence===undefined?data?.tracks:undefined,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
+  const stagedEvidence=providedStagedEvidence??localStagedEvidence;
   const tracks=stagedEvidence.tracks;
   const models=providedTranscriptPreparation?.models??canonicalTranscriptModels??genes;
   const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,stagedGenes.status,genes]);
@@ -94,7 +95,7 @@ function GeneStructure({prepareSignalObservation,geneRegionStyles,navigationMeas
       </SourceTranscriptVisualGroup>;
     })}</group>
     {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Reference evidence"><div data-gene-evidence-status={stagedEvidence.status}>Reference evidence: {stagedEvidence.status}. Ready sources remain available; pending or unavailable sources do not establish absence.</div></SceneViewInformation>}
-    <EvidenceLanes tracks={tracks} observationOwnerFor={stagedEvidence.observationOwnerFor} requestObservation={stagedEvidence.requestObservation} acknowledgeObservation={stagedEvidence.acknowledgeObservation} visualGateFor={stagedEvidence.visualGateFor} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
+    {providedStagedEvidence===undefined&&<EvidenceLanes tracks={tracks} observationOwnerFor={stagedEvidence.observationOwnerFor} requestObservation={stagedEvidence.requestObservation} acknowledgeObservation={stagedEvidence.acknowledgeObservation} visualGateFor={stagedEvidence.visualGateFor} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>}
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
       return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
@@ -277,7 +278,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     <NavigationBaseTiming measurement={navigationMeasurement} points={points} detailed={detailed} letters={letters} pickTargets={pickTargets} bonds={bonds}/>
   </group>);
 }
-function Molecule({ navigationMeasurement,prepareSignalObservation,referenceSourceReceipt,navigationLayerReaders, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
+function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,guideComplexes:providedGuideComplexes,prepareSignalObservation,referenceSourceReceipt,navigationLayerReaders, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
@@ -327,9 +328,10 @@ function Molecule({ navigationMeasurement,prepareSignalObservation,referenceSour
     () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
     [geometryPoints],
   );
-  const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
+  const guideComplexes=useMemo(()=>providedGuideComplexes??displayedGuideComplexes(state,min,max),[providedGuideComplexes,state.analyses,state.overlays,state.chrom,min,max]);
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
-  const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,prepareSignalObservation,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,excludeGenes:providedTranscriptPreparation!==undefined,maximaById:true,scheduler:projectionScheduler});
+  const localStagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,enabled:providedStagedEvidence===undefined,prepareSignalObservation,tracks:providedStagedEvidence===undefined?data?.tracks:undefined,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,excludeGenes:providedTranscriptPreparation!==undefined,maximaById:true,scheduler:projectionScheduler});
+  const stagedEvidence=providedStagedEvidence??localStagedEvidence;
   const projectedTracks=stagedEvidence.tracks;
   const preparedGenePresentation=useMemo(()=>({models:providedTranscriptPreparation?.models??[],gates:null}),[providedTranscriptPreparation?.models]);
   const genePresentation=useMemo(()=>{
@@ -471,7 +473,7 @@ function Molecule({ navigationMeasurement,prepareSignalObservation,referenceSour
       <TranscriptContextPresentation models={transcriptModels} displayed={displayedGenes} projectionGateFor={transcriptProjectionGate} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} scheduler={projectionScheduler} preparation={transcriptPreparation}/>
       {guideComplexes.total>guideComplexes.displayed.length&&<SceneViewInformation title="Guide complexes">Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</SceneViewInformation>}
       {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Evidence status"><div data-scene-projection-status={stagedEvidence.status}>{stagedEvidence.layers.filter(layer=>layer.status!=='ready').map((layer,index)=><p key={index}>{layer.status!=='pending'?`Evidence unavailable: ${layer.track.label||layer.track.id} · ${layer.reason}`:`Preparing viewport evidence: ${layer.track.label||layer.track.id}`}</p>)}{!canonicalTranscriptModels&&stagedEvidence.layers.some(layer=>layer.track.kind==='genes'&&layer.status!=='ready')&&<p>Transcript context includes ready sources only; pending or failed sources are not absent annotations.</p>}</div></SceneViewInformation>}
-      <EvidenceLanes tracks={projectedTracks} observationOwnerFor={stagedEvidence.observationOwnerFor} requestObservation={stagedEvidence.requestObservation} acknowledgeObservation={stagedEvidence.acknowledgeObservation} visualGateFor={stagedEvidence.visualGateFor} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
+      {providedStagedEvidence===undefined&&<EvidenceLanes tracks={projectedTracks} observationOwnerFor={stagedEvidence.observationOwnerFor} requestObservation={stagedEvidence.requestObservation} acknowledgeObservation={stagedEvidence.acknowledgeObservation} visualGateFor={stagedEvidence.visualGateFor} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>}
       {state.annotations
         .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
         .filter((a) => !a.hidden&&a.status!=="resolved"&&(!a.kind||a.kind==="highlight")&&a.end + state.start > min && a.start + state.start < max)
