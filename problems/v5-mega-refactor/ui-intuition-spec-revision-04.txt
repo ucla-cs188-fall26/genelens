@@ -1,0 +1,20 @@
+V5 UI intuition carried-forward revision04 - true aggregate observations
+2026-11-01; supplements revision03, original83clauses/26families/18modes unchanged.
+
+Concrete trigger
+Actual4096-row SIMULATED conservation native fixture on frozen914 reduced to20signed-absolute-extremum bars. Initial and successor values/signs/bounds independently passed, but native tiny wheel20->19.2928 unmounted allbars for7/90Studio and6/90Immersive sampledRAF. Both failed the unchanged continuity oracle. A final screenshot showed recovered bars and would miss this regression. This is distinct from unchanged <=limit passthrough and transcript handover already verified.
+
+Required truthful behavior
+During same-qualified-source aggregate reprojection, already admitted numeric bins can remain as a separately paid display-only observation. They are not the current scientific projection. Preserve their original absolute intervals, signed values and numeric scale/max; clip/reproject into current bounds, and visibly label '(observed / updating)'. Never silently promote old bins as fresh values or replace signed absolute extrema with means. Final accepted projection must still independently match new-window original aggregation semantics and scale.
+
+Pending observed geometry must not restore old scientific hover/click/raycast/overflow/frame actions. Its source visual gate is separate from the existing scientific/projection gate. Actual source, actor/session/history/load/mapping/strand/overlay/version retirement remains authoritative and immediately hides invalid observations. Numeric VIEW wrappers update committed readers without unnecessarily retiring the biological source; construction cancellation is not source lifetime retirement.
+
+Bounded actual consumers
+Only the original visible evidence lanes request observation preparation through exact source tokens (existing maximum3visible lanes). Independent signal-scale wrappers map back to the original source object before requesting capability. A hidden/unrequested cache entry is not a demand to prepare every track. Source constructor/funding/currentness is peer-owned genuine native proof; argument-capture hook tests establish only React lifetime wiring.
+
+The actual scene host retains its paid numeric parent until physical Three detachment or committed successor ownership on the reused host. Parent layout disposal alone is insufficient acknowledgement. Same-owner StrictMode rebind must not ACK a live scope; late old cleanup cannot ACK its successor. Separately, Html caption borrowing/release commits in its actual DOM root. Source revocation still hides it immediately and cannot revive through ABA.
+
+Current implementation/evidence qualification
+Hook20mounted argument-port tests pass; they are not scientific authority tests. Consumer eeabd4af separates original action gate and visual gate, registers visible-source demand, adds actual DOM observation caption and physicalrefACK. Existing20+helper4 focused tests pass, and actualR3F consumer test proves originalsource remapping/3visible demands, denied oldactions, actualparentnull ACK and complete cleanup. Peer/root actual native512varied Molecule test passes pending continuity and unchanged fresh-extremum oracle. Full source-allocation/retirement negatives are separate source-suite evidence.
+
+Matching production4096native baseline is0PASS2FAIL24259.130ms. No matching fixed-production browser result yet, so aggregate continuity remains OPEN. Original no-zero-bar, fresh extrema, sameCanvas/canonical/nojob assertions stay unchanged; final preservation assertions below baseline failure were not reached. No original deadlines/caps raised and no fake currentness, scheduler or artificialCPU supplied. This revision preserves classic Studio/Immersive and full source/data/feature scope; it is not a redesign or new acceptance requirement.
