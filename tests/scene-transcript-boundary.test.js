@@ -36,3 +36,15 @@ test('production transcript parts retain all overflow records while limiting geo
  try{await f.render(Capture,{gene,min:0,max:2600,center:1300,span:2600,onSelect,onHover});const all=nodes(tree),batches=all.filter(n=>n.type===transcript.TranscriptInstances),overflow=all.find(n=>n.type==='test-overflow');assert.equal(batches.reduce((n,b)=>n+b.props.parts.length,0),128);assert.deepEqual(batches.map(b=>b.key),['unknown']);assert.equal(batches[0].props.onSelect,onSelect);assert.equal(batches[0].props.onHover,onHover);assert.equal(overflow.props.records.length,130);assert.equal(overflow.props.onSelect,onSelect);assert.equal(overflow.props.label,'130 transcript parts · 128 displayed');assert.equal(JSON.stringify(gene),before);
  }finally{await f.close();}
 });
+
+// Ordinary production consumers intentionally suppress overflow controls.
+test('ordinary transcript parts still expose exactly one name label with controls suppressed',async()=>{
+ const f=await fixture(),gene={id:'g',name:'HBB',start:0,end:100},parts=[{start:0,end:20,segmentType:'CDS'},{start:60,end:100,segmentType:'CDS'}];let tree;
+ function Capture(props){tree=transcript.TranscriptParts(props);return null;}
+ try{await f.render(Capture,{gene,preparedParts:parts,min:0,max:100,center:50,span:100,showControls:false,onSelect(){},onHover(){}});
+ const all=nodes(tree),labels=all.filter(node=>node.props?.label?.kind==='Transcript');
+ assert.equal(labels.length,1);assert.equal(labels[0].props.label.text,'HBB');
+ assert.equal(all.filter(node=>node.type===transcript.TranscriptInstances).reduce((n,node)=>n+node.props.parts.length,0),2);
+ assert.equal(all.filter(node=>node.type==='test-overflow').length,0);
+ }finally{await f.close();}
+});
