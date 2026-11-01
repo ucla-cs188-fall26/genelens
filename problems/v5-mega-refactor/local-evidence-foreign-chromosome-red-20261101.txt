@@ -1,0 +1,7 @@
+Original local signal foreign-chromosome RED, 2026-11-01
+
+Command: node --test problems/v5-mega-refactor/local-evidence-foreign-chromosome-red.mjs
+Result: 0 PASS / 1 FAIL; case1358.6802ms, runner1950.1996ms.
+Actual native workspace shape/API decoder admits hg38 chr1 and512 varied SIMULATED scalar rows with no row contig anchors. Original useEvidenceTracks runs against same assembly chr2, actual local debounce/filter. Saved enabled intent remains, but observed features incorrectly contains all512 chr1 rows; final expected0 assertion alone fails. Native owner cleanup/zero-budget assertions pass.
+
+Original enabledTrackIntents strips data without binding document chromosome; resolveEvidenceSourceIntents adds compatible remote context but does not reject this local source. Non-imported local filter checks only optional feature.anchor.contig. Constructor observation refusal is insufficient because fresh projected legacy rows can still draw. This is a source-domain correctness defect, not evidence that genuine independently anchored multi-contig imported records should be hidden. No runtime edit or native browser claim.
