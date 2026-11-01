@@ -15,7 +15,7 @@ export async function prepareEvidenceSourceTrack({scope,intent,tiles,inputs,inte
   await awaitEvidenceOwnership(ticket.ready,signal);if(signal.aborted||!isCurrent())throw abort();
   let start=Infinity,end=-Infinity;for(const tile of tiles){start=Math.min(start,tile.start);end=Math.max(end,tile.end);}
   const track=immutable(mergeEvidenceTiles(intent,tiles,inputs.map(input=>input?.data),{start,end,sourceEnd}));
-  derived=createEvidencePayloadOwnership({...scope,pin:ticket.retain({token:track,cost:estimate.retainedCost})});
+  derived=createEvidencePayloadOwnership({...scope,pin:ticket.retainPhysical({token:track,cost:estimate.retainedCost})});
   ownership=createEvidenceCompositeOwnership([...held,derived,control],scope);
   if(signal.aborted||!isCurrent()||track.versionStatus==='conflicting')throw abort();
   transferred=true;return {track,ownership,counts:estimate.counts};

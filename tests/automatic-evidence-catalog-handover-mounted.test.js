@@ -1,6 +1,10 @@
+import {canonicalSpanGeometry} from '../src/owned-canonical-transcript-presentation.js';
+import {transcriptSourceIdentity} from '../shared/transcript-display.js';
+import {useCanonicalTranscriptSpanScene} from '../src/use-canonical-transcript-span-scene.js';
+import {actualReferenceMolecularCaller} from './helpers/reference-molecular-caller.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React, { act, useMemo } from 'react';
+import React, { act, useMemo, useLayoutEffect } from 'react';
 import { createRoot } from '@react-three/fiber';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -198,7 +202,7 @@ async function fixture(run, {
     workers = [],
     evidenceBodies = [],evidenceRequests=[],preparationObservations=[],
     timers = new Map();
-  let timerSerial = 0,chromosomeSize=1000000;
+  let timerSerial = 0,chromosomeSize=1000000,evidenceObserver=null;
   let root,
     current,
     work = initial;
@@ -474,6 +478,7 @@ async function fixture(run, {
       candidate,
       childDependency
     };
+    useLayoutEffect(()=>{evidenceObserver?.(current);});
     if(coldSupport){const features=evidence.tracks.find(track=>track.id==='a')?.features;if(features?.length)preparationObservations.push(ownedEvidence.readOwnedEvidencePreparationInput(features,{ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken})!==null);}
     return null;
   }
@@ -565,6 +570,7 @@ async function fixture(run, {
       },
       requests,
       workers,
+      observeEvidence:callback=>{evidenceObserver=callback;callback?.(current);},
       setSourceExtent:async size=>{chromosomeSize=size;chromosomes[0].size=size;await render();},
       setView: async patch=>{Object.assign(view,patch);await render();},
       setWireFeatures: (features, signedZero=false) => { wireFeatures = features; wireSignedZero=signedZero; },
@@ -1299,3 +1305,84 @@ test('definite raw version change revokes prior source before refused optional r
   }finally{loan.release();}
  },{coldSupport:true,completeEvidence:true,observeEvidenceRequest});
 });
+
+
+test('same-version real raw enrichment retains existing App and Molecule structure while source replacement is queued',async()=>{
+ const {Mounted}=await actualReferenceMolecularCaller();let armed=false,blocker,smallTransient=0;const blockers=[];
+ const preparationErrors=[];globalThis.__sameVersionPreparationError=(phase,error)=>preparationErrors.push({phase,name:error?.name,message:String(error?.message??error).slice(0,240),stack:String(error?.stack??'').split('\n').slice(0,3).map(line=>line.slice(0,260))});
+ const observeHook=async file=>{const url=new URL('../src/'+file,import.meta.url);let text=await readFile(url,'utf8');text=text.replace("if(current())setSourceResult({source,status:'unavailable',admitted,error});","if(current()){globalThis.__sameVersionPreparationError?.('source',error);setSourceResult({source,status:'unavailable',admitted,error});}").replace("if(current())setViewResult({view,status:'unavailable',error});","if(current()){globalThis.__sameVersionPreparationError?.('view',error);setViewResult({view,status:'unavailable',error});}").replace("if(current())setResult({intent,error});","if(current()){globalThis.__sameVersionPreparationError?.('presentation',error);setResult({intent,error});}");text=text.replace(/from '([^']+)'/g,(_,path)=>'from '+JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));return import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'));};
+ const observedCanonical=(await observeHook('use-owned-workspace-canonical.js')).useOwnedWorkspaceCanonical,observedPresentation=(await observeHook('use-owned-transcript-presentation.js')).useOwnedTranscriptPresentation;
+ const observeEvidenceRequest=(input,ledger,governor,policy)=>{
+  const r=input.reservation;if(r.readers===0&&r.retainedBytes<500000)smallTransient=Math.max(smallTransient,r.transientBytes);
+  if(armed&&r.readers===0&&r.retainedBytes>=500000&&r.rowSlots>8000){
+   const local=ledger.diagnostics(),aggregate=governor.diagnostics(),headroom=2*smallTransient;assert.ok(headroom<r.transientBytes);
+   const remaining=Math.min(local.capacity.transientBytes-policy.evidence.foregroundReserve.transientBytes-policy.evidence.structureReserve.transientBytes-local.used.transientBytes,policy.aggregate.capacity.transientBytes-policy.aggregate.foregroundReserve.transientBytes-policy.aggregate.structureReserve.transientBytes-aggregate.used.transientBytes)-headroom;
+   if(remaining>0){assert.ok(blockers.length<32,'bounded original grant observations');blocker=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,transientBytes:remaining}});blockers.push(blocker);}
+  }
+  return ledger.request(input);
+ };
+ await fixture(async f=>{
+  let loan;
+  const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:'arrival-native'}},owner=createWorkspacePublicationOwner({actorId:'actor',sessionToken:{},authRef:{current:{phase:'verified',userId:'actor'}},statusRef:{current:{userId:'actor'}},workRef,loadRef:{current:0},governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),previousFetch=globalThis.fetch;
+  let cap,appRoot,native,actual,originalGeneKey=null;const observations=[];
+  try{
+   const raw={id:'arrival-native',owner:'actor',members:[{id:'actor'}],revision:0,initial:f.current.canonicalState,state:f.current.canonicalState,events:[]},text=JSON.stringify(raw);
+   cap=await owner.beginRead({workspaceId:raw.id,isCurrent:()=>true});globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});
+   native=await api('/workspaces/'+raw.id,undefined,{workspacePublication:cap});const accepted=owner.prepareAccept(native);workRef.current=native;assert.equal(accepted.commit(),true);owner.finishRead(cap);cap=null;globalThis.fetch=previousFetch;
+   const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),a=app.indexOf('  const sourceData=useMemo('),b=app.indexOf('  const transcriptSource =',a),c=app.indexOf('  const fundedOverviewSource='),d=app.indexOf('  const transcriptPresentation=',c),body=app.slice(a,b)+app.slice(c,d)+';return {canonicalTranscripts,transcriptPreparation,fundedTranscriptOrigin};',publicationOwner={readSupport(work){return readOwnedWorkspacePublication(work,scope)?{scope}:null;}},authority={isCurrent:f.current.scientificAccess.isCurrent};
+   function App({snapshot}){
+    const state=useMemo(()=>browsingState(native.state),[]),evidence=snapshot.evidence,sourceData={...state,tracks:[...state.tracks,...evidence.contextTracks]},trackData=projectEvidenceData({sourceData,state,historyIndex:null,draftPending:false,workspaceId:native.id,analyses:[],evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent},null),bindings={useMemo,useOwnedWorkspaceCanonical:observedCanonical,useOwnedTranscriptPresentation:observedPresentation,historyIndex:null,draftPending:false,state,stream:null,evidence,referenceCatalog:{status:'ready'},work:native,publicationOwner,sceneLevel:'sequence',matchingOverview:null,overviewPublicationScope:f.fundingScope,wideTrackView:false,referenceAuthority:authority,referenceIntent:authority,trackData,automaticResult:null,sceneState:{analyses:native.state.analyses},transcriptContextModels};
+    actual=new Function(...Object.keys(bindings),'shownView','selected',body)(...Object.values(bindings),{center:30,span:10,geneView:false},null);
+    useCanonicalTranscriptSpanScene(actual.transcriptPreparation);
+    useLayoutEffect(()=>{let markers=0,originalMarkers=0;const visit=node=>{if(!node||typeof node!=='object')return;if(node.props?.gene&&Number.isFinite(node.props.min)&&Number.isFinite(node.props.max)&&(!node.props.visualGate||node.props.visualGate.isCurrent())){const sourceSpan=canonicalSpanGeometry(actual.transcriptPreparation?.spanCapsule,node.props.gene);if(sourceSpan?.visualGate)assert.equal(node.props.visualGate,sourceSpan.visualGate,'actual ordinary Molecule chooses the exact private per-model visual witness, not aggregate source visibility');markers++;if(originalGeneKey!==null&&transcriptSourceIdentity(node.props.gene)===originalGeneKey)originalMarkers++;}for(const child of [node.children??node.props?.children].flat(Infinity))visit(child);};visit(globalThis.__referenceMolecularTree);observations.push({markers,originalMarkers,current:actual.canonicalTranscripts.isCurrent(),status:actual.transcriptPreparation?.status});});
+    return React.createElement(Mounted,{state,view:{...state.view,center:30,span:10,geneView:false,reducedMotion:true},data:trackData,peers:[],onSelect(){},onHover(){},onRange(){},transcriptModels:actual.canonicalTranscripts.models,transcriptPreparation:actual.transcriptPreparation});
+   }
+   appRoot=createRoot({width:20,height:20});await appRoot.configure({gl:{domElement:{},render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+   await act(async()=>{f.observeEvidence(snapshot=>appRoot.render(React.createElement(App,{snapshot})));await flush();});
+   await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});assert.equal(actual.transcriptPreparation.status,'ready');assert.equal(actual.transcriptPreparation.isCurrent(),true);assert.ok(observations.at(-1).markers>0);const baselineSource=f.current.evidence.sourceTracks.find(track=>track.id==='a');loan=await ownedEvidence.readOwnedEvidencePreparationInput(baselineSource.features,f.fundingScope).acquire({});assert.equal(loan.isCurrent(),true);originalGeneKey=transcriptSourceIdentity(actual.transcriptPreparation.displayed[0]);observations.length=0;armed=true;
+   const added={id:'same-version-added-gene',name:'SIMULATED additional gene',start:31,end:33,strand:'+',details:{name:'added-transcript',genome:'hg38',chrom:'chr1',txStart:31,txEnd:33,exonStarts:[31],exonEnds:[33],cdsStart:31,cdsEnd:33}};
+   f.setWireFeatures([...f.a.features,added]);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+   assert.ok(blocker);assert.ok(f.fundingScope.ledger.diagnostics().waiting>0,'genuine original capacity holds new full source while viewport has received same-version records');
+   assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features.some(row=>row.id===added.id),true,'additional source row arrived through original decoder/publication');
+   const heldCurrent=loan.isCurrent(),heldSourceCurrent=ownedEvidence.readOwnedEvidencePreparationInput(baselineSource.features,f.fundingScope)!==null,heldObservations=observations.slice();
+   armed=false;for(const held of blockers.splice(0)){held.release();held.finish();}blocker=null;await f.settleEvidence();
+   await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
+   assert.equal(actual.transcriptPreparation.status,'ready','real replacement catalogue and parts finish after the capacity blocker releases '+JSON.stringify(preparationErrors));
+   assert.ok(actual.canonicalTranscripts.sourceModels.some(model=>model.name===added.name),'newly arrived original gene reaches actual canonical source');
+   assert.equal(loan.isCurrent(),false,'old scientific descriptor retires at the accepted replacement, without becoming visual authority');
+   assert.equal(heldCurrent,heldSourceCurrent,'scientific loan follows actual original descriptor retirement, independently of remaining visual handover work');
+   assert.ok(heldObservations.length>0&&heldObservations.every(row=>row.originalMarkers>0),'actual App to Molecule keeps the original source-backed gene while replacement admission waits');
+   assert.ok(observations.length>heldObservations.length&&observations.every(row=>row.originalMarkers>0),'original source visual survives candidate publication, catalogue/parts preparation and actual Canvas ACK');
+   f.setWireFeatures([]);await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();await act(async()=>{await flush();await new Promise(setImmediate);await flush();});
+   assert.equal(actual.transcriptPreparation.status,'ready','completed empty source is a genuine ready publication');assert.equal(actual.canonicalTranscripts.sourceModels.length,0);assert.equal(observations.at(-1).originalMarkers,0,'completed absence replaces old observed model and acknowledges its visual loan');
+  }finally{
+   armed=false;f.observeEvidence(null);if(appRoot)await act(async()=>appRoot.unmount());loan?.release();for(const held of blockers.splice(0)){held.release();held.finish();}blocker=null;await f.settleEvidence();await f.unmount();await act(async()=>{await flush();await new Promise(setImmediate);});if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=previousFetch;delete globalThis.__sameVersionPreparationError;
+  }
+ },{twoModels:true,coldSupport:true,completeEvidence:true,observeEvidenceRequest});
+});
+
+
+test('genuine raw visual loan survives same explicit version scientific replacement and expires on changed version',()=>fixture(async f=>{
+ const initial=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(initial.features,f.fundingScope),science=await descriptor.acquire({}),visual=await descriptor.acquireVisual({});
+ try{
+  assert.equal(visual.sourceQualified,false);f.setWireFetchedAt('2026-10-25T00:00:00Z');await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+  assert.equal(science.isCurrent(),false);assert.equal(visual.isCurrent(),true,'captured observed snapshot remains visual only across explicit equal version');
+  assert.equal(ownedEvidence.readEvidenceSourceVisualIdentity(initial.features,f.fundingScope),visual.identity,'old original array exposes only the same live visual identity after scientific retirement');
+  assert.equal(ownedEvidence.readEvidenceSourceVisualIdentity([...initial.features],f.fundingScope),null,'copied arrays cannot register visual identity');
+  await assert.rejects(descriptor.acquireVisual({}),{name:'AbortError'},'a retired scientific descriptor cannot mint a later visual loan');
+  f.setWireVersion('v2');await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+  assert.equal(visual.isCurrent(),false);assert.equal(visual.retirementSignal.aborted,true);assert.equal(ownedEvidence.readEvidenceSourceVisualIdentity(initial.features,f.fundingScope),null,'definite version replacement invalidates old data-free identity too');const paid=f.usage().retainedBytes;science.release();visual.release();assert.ok(f.usage().retainedBytes<paid,'captured source backing is refunded only after both roles ACK');
+ }finally{science.release();visual.release();}
+},{coldSupport:true,completeEvidence:true}));
+
+for(const change of ['source-removal','extent','actor','unmount'])test('captured raw visual loan revokes on actual '+change+' without early refund',()=>fixture(async f=>{
+ const original=f.current.evidence.sourceTracks.find(track=>track.id==='a'),descriptor=ownedEvidence.readOwnedEvidencePreparationInput(original.features,f.fundingScope),visual=await descriptor.acquireVisual({});
+ try{
+  if(change==='source-removal')await act(async()=>{f.current.evidence.cancel('a');await flush();});
+  else if(change==='extent')await f.setSourceExtent(1000001);
+  else if(change==='actor'){f.retireActor();await f.render();}
+  else await f.unmount();
+  assert.equal(visual.isCurrent(),false);assert.equal(ownedEvidence.readEvidenceSourceVisualIdentity(original.features,f.fundingScope),null);
+  const before=f.usage().retainedBytes;visual.release();assert.ok(f.usage().retainedBytes<before,'actual visual backing remains paid until its own clear/release');
+ }finally{visual.release();}
+},{coldSupport:true,completeEvidence:true}));

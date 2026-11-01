@@ -1,6 +1,6 @@
 import {createCanonicalTranscriptSourceParts} from './canonical-transcript-source-parts.js';
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport,continuesOwnedCanonicalOriginalPlan} from './owned-workspace-canonical-catalogue.js';
+import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport,continuesOwnedCanonicalOriginalPlan,canonicalSourceVisualContext} from './owned-workspace-canonical-catalogue.js';
 import {prepareOwnedCanonicalTranscriptParts} from './owned-canonical-transcript-parts.js';
 import {prepareOwnedCanonicalTranscriptGeometry} from './owned-canonical-transcript-geometry.js';
 import {prepareOwnedCanonicalTranscriptPresentation} from './owned-canonical-transcript-presentation.js';
@@ -16,6 +16,7 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
  const support=enabled?publicationOwner?.readSupport(workspace):null,priorSource=sourceRuntime.current?.source;
  const continuation=!!support&&priorSource?.enabled&&priorSource.publicationOwner===publicationOwner&&priorSource.overviewSource===overviewSource&&priorSource.includeWorking===includeWorking&&continuesOwnedCanonicalOriginalPlan(sourceRuntime.current?.catalogue,workspace,support.scope,projectionTracks,{referenceSources,referenceTrackGroups,overviewSource,includeWorking});
  const source=useMemo(()=>enabled?(continuation?priorSource:Object.freeze({workspace,publicationOwner,referenceSources,referenceTrackGroups,overviewSource,projectionTracks,includeWorking,enabled})):Object.freeze({enabled:false}),[enabled,enabled?workspace:null,enabled?publicationOwner:null,enabled?referenceSources:null,enabled?referenceTrackGroups:null,enabled?overviewSource:null,enabled?projectionTracks:null,enabled?includeWorking:null]);
+ const visualContext=useMemo(()=>enabled&&support&&!overviewSource&&(referenceSources.length||referenceTrackGroups.length)?canonicalSourceVisualContext(workspace,support.scope,{referenceSources,referenceTrackGroups,projectionTracks,includeWorking,overviewSource}):null,[enabled,workspace,support?.scope?.ledger,support?.scope?.actorId,support?.scope?.sessionToken,referenceSources,referenceTrackGroups,projectionTracks,includeWorking,overviewSource]);
  const view=useMemo(()=>Object.freeze({source,min,max}),[source,min,max]);
  const [sourceResult,setSourceResult]=useState(null),[viewResult,setViewResult]=useState(null);
  useInsertionEffect(()=>{committedSource.current=source;return()=>{if(committedSource.current===source)committedSource.current=null;};},[source]);
@@ -46,7 +47,7 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
  return useMemo(()=>{
   const captured=actualSource?.captured,catalogue=actualSource?.catalogue,projection=actualView?.projection;
   const current=()=>committedSource.current===source&&sourceRuntime.current===captured&&catalogue?.isCurrent()===true;
-  return Object.freeze({status:actualSource?.status==='ready'?(actualView?.status??'pending'):(actualSource?.status??(enabled?'pending':'unavailable')),sourceAdmitted:actualSource?.admitted===true,
+  return Object.freeze({visualContext,status:actualSource?.status==='ready'?(actualView?.status??'pending'):(actualSource?.status??(enabled?'pending':'unavailable')),sourceAdmitted:actualSource?.admitted===true,
    models:projection?.models??empty,sourceModels:catalogue?.models??empty,catalogue:catalogue??null,
    isCurrent:()=>current()&&committedView.current===view&&projection?.isCurrent()===true,
    async prepareParts(model,{signal}={}){
@@ -72,5 +73,5 @@ export function useOwnedWorkspaceCanonical({workspace,publicationOwner,reference
     let released=false;const owned=Object.freeze({...presentation,release(){if(released)return;released=true;viewport.presentations.delete(owned);presentation.release();}});viewport.presentations.add(owned);return owned;
    }
   });
- },[source,view,actualSource,actualView,enabled,scheduler,workQuantum]);
+ },[source,view,actualSource,actualView,enabled,scheduler,workQuantum,visualContext]);
 }

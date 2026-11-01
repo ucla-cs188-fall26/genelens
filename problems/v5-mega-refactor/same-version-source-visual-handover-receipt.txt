@@ -1,0 +1,69 @@
+SAME-VERSION REFERENCE SOURCE VISUAL HANDOVER ? 2026-11-01
+
+Scope: explicit same-version full raw reference enrichment through original wire
+parser, owned evidence hooks, extracted actual App declarations, canonical
+catalogue and presentation hooks, actual ordinary Molecule and real Canvas ACK.
+This is source/functional evidence, not a native raster or performance result.
+Root must still run a genuine held-arrival browser campaign on matching build.
+
+Meaningful counterfactual RED:
+The exact new composed test with HEAD's original presentation hook loaded as an
+isolated data module (other real source constructors unchanged) failed:
+"actual App to Molecule keeps the original source-backed gene while replacement
+admission waits". 1 FAIL / 1322.4726 ms. Temporary test author was removed.
+Log: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/visual-witness-presentation-red.log
+An earlier temporary diagnostic failed module resolution and was corrected;
+that failure is not the meaningful RED above.
+
+GREEN and original regressions:
+node --test tests/owned-workspace-canonical-catalogue.test.js tests/owned-canonical-transcript-presentation.test.js tests/owned-transcript-presentation-mounted.test.js tests/canonical-transcript-source-parts.test.js tests/automatic-evidence-catalog-handover-mounted.test.js
+137 PASS / 0 FAIL / 0 skipped / 8678.2414 ms (final rerun after completed-empty replacement negative).
+Log: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/visual-witness-final.log
+No warnings. Timing is functional test runtime only, not an application budget.
+
+Production changes:
+* Source map holds one ready source plus one optional candidate. Fresh original
+  read/project work cancels only uncommitted optional requests, preventing their
+  zero-reader FIFO head from blocking mandatory native/display admission.
+  Ready sources remain live; original capacities, priorities and FIFO unchanged.
+* Genuine raw producer mints a private visual epoch. Only an originally current
+  scientific descriptor can capture a visual loan; an old descriptor cannot mint
+  another. Equal explicit verified/consistent version shares the epoch. Missing
+  version does not establish equality. Source/actor/extent/removal/version
+  retirement invalidates the epoch. Data-free original-array lookup cannot read
+  payload, mint loans or accept cloned feature arrays.
+* Only native-lineage + real reference groups get the new catalogue visual role.
+  Custom/overview paths preserve prior behavior. A distinct native purpose and
+  each genuine raw visual loan are captured while current, separately paid.
+  Exact model gates check native lineage, source epoch, coordinate mapping,
+  overlays and effective gene plan. They do not restore scientific currentness.
+* Derived model metadata has explicit additional reservation. Span visual gate
+  metadata is likewise included. Derived raw/control/structural physical pins
+  remain charged through consumer release, including governor disposal.
+* Presentation retains old observed spans/full structural segments until the
+  successor's structural preparation completes and Canvas acknowledges replacement.
+  Previously clipped parts are never reused. Public section/count/currentPart
+  and actions still require the fresh original scientific viewport.
+* The private per-model gate is consumed by peer renderer1210c947. The composed
+  test asserts actual Molecule selects that gate rather than aggregate visibility.
+  Pending visualStatus is observed-updating; existing pending sections disclose
+  that current detail is preparing. No old consequence/readiness claim is made.
+
+Negative proof:
+Completed same-v1 empty source publishes ready sourceModels=[] and removes the old
+original model after actual Canvas ACK; no indefinite old-snapshot retention.
+Original raw loans survive explicit equal-v1 scientific replacement while old
+science becomes unavailable. Retired scientific descriptors cannot mint another
+visual loan. Copied arrays have no visual identity. v2, source removal, extent,
+actor and actual unmount invalidate visual currentness. Actual paid backing drops
+only on the visual role's own release. Existing source/capsule/Canvas ACK,
+overview, custom, non-gene arrival, plan replacement and source-part cap tests pass.
+
+Test interpretation:
+A real aggregate blocker can hold downstream catalogue work after candidate raw
+publication, so an old scientific descriptor is not falsely required to remain
+current during every blocked observation. The test compares scientific retirement
+to its real descriptor and independently demands the original gene in every
+observed App/Molecule commit through both raw replacement and final Canvas ACK.
+No scientific field filtering, profile change, capacity increase, timer change,
+source-version relaxation or legacy fallback was introduced.
