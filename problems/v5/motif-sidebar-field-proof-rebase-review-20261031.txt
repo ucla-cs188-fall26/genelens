@@ -1,0 +1,28 @@
+Narrow current Sidebar field-proof rebase (2026-10-31)
+
+Only group dynamic-track-original-toggle-and-current-source in the existing
+MENU13 dedicated-field manifest is rebased; no new groups/control domains.
+Original sourceBaseline e7e7631b, referenceInventory path/hash, Full209 test
+source hashes/receipts and other groups remain unchanged.
+
+Current src/WorkspaceCollectionSidebar.jsx raw SHA256:
+ce9c515dbf4c4b9d8868324c0e878be71ded5a88b488a46bf0679f41f420c35a.
+Actual Babel JSXElement layer-toggle button: line93, UTF-16 source offsets
+5844:6620, templateId src/WorkspaceCollectionSidebar.jsx#5844:6620.
+Historical binding line92/5697:6307 and raw SHA256
+edc52be9afe8898f5fe666599d4e005f52425719670fa3db78752c00e3c4be34
+remain embedded as explicit historical source lineage, not current equality.
+
+Reviewed motif source commit36d07215 adds presentation-helper import and changes
+ONLY that icon's background/outline expression. Whole button is NOT byteequal.
+Original key/className/aria-pressed, onToggleOverlay(key,enabled), label, settings
+delegation and source/currentness behavior are unchanged. Removing precisely
+the new import and reversing icon styling restores historical RAW file bytes/
+SHA above, including actual CRLF encoding; canonicalLF also equals prior source.
+
+Requested ORIGINAL tests executed without changes:
+node --test tests/overlay-settings-field-mounted.test.js
+ tests/overlay-opaque-handles-mounted.test.js tests/evidence-scale-permissions.test.js
+11PASS837.8706ms,0fail/skip/cancel/todo. These prove named mounted callback/
+opaque-handle/permission cases, not all control combinations, native device
+behavior or scientific validity. No runtime source or test assertions changed.

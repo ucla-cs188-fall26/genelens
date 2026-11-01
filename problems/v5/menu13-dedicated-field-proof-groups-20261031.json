@@ -1798,13 +1798,13 @@
       "level": "ASSERTED_CONTROL_MOUNTED",
       "sourceTemplateBindings": [
         {
-          "templateId": "src/WorkspaceCollectionSidebar.jsx#5697:6307",
+          "templateId": "src/WorkspaceCollectionSidebar.jsx#5844:6620",
           "source": {
             "file": "src/WorkspaceCollectionSidebar.jsx",
-            "line": 92,
-            "start": 5697,
-            "end": 6307,
-            "sha256": "edc52be9afe8898f5fe666599d4e005f52425719670fa3db78752c00e3c4be34"
+            "line": 93,
+            "start": 5844,
+            "end": 6620,
+            "sha256": "ce9c515dbf4c4b9d8868324c0e878be71ded5a88b488a46bf0679f41f420c35a"
           },
           "tag": "button",
           "label": null,
@@ -1851,7 +1851,48 @@
         "Mounted host callbacks are not native browser hit-testing/activeElement or physical-device proof.",
         "No additional scientific validity/provider behavior beyond the named test assertions."
       ],
-      "blanketModulePass": false
+      "blanketModulePass": false,
+      "historicalSourceTemplateBindings": [
+        {
+          "baseline": "Original Full209/e7e7631b source lineage",
+          "bindings": [
+            {
+              "templateId": "src/WorkspaceCollectionSidebar.jsx#5697:6307",
+              "source": {
+                "file": "src/WorkspaceCollectionSidebar.jsx",
+                "line": 92,
+                "start": 5697,
+                "end": 6307,
+                "sha256": "edc52be9afe8898f5fe666599d4e005f52425719670fa3db78752c00e3c4be34"
+              },
+              "tag": "button",
+              "label": null,
+              "scope": "ONLY tested parameter domain below; not all emitted instances of this reusable source template"
+            }
+          ],
+          "status": "Historical source identity preserved; not current byte equality."
+        }
+      ],
+      "reviewedCurrentSourceDelta": {
+        "sourceCommit": "36d07215",
+        "change": "Generated-motif-only shared color helper import and layer-color background/outline styling.",
+        "wholeButtonByteIdentical": false,
+        "unchanged": [
+          "Original onClick={() => onToggleOverlay(key, enabled)}",
+          "Original key={key}, className=layer-toggle and aria-pressed={enabled}",
+          "Original label and enabled/current-source/settings delegation"
+        ],
+        "byteReversal": {
+          "scope": "Remove only the new presentation import and restore only the generated-motif icon style expression.",
+          "restoredRawFileSha256": "edc52be9afe8898f5fe666599d4e005f52425719670fa3db78752c00e3c4be34",
+          "equalsHistoricalRawFile": true
+        },
+        "currentSourceChecks": {
+          "receipt": "problems/v5/motif-sidebar-field-proof-rebase-review-20261031.txt",
+          "status": "11 original cases PASS; no assertions changed.",
+          "scope": "Original overlay mounted callbacks, opaque handles and evidence-scale permission tests; not a blanket native/platform claim."
+        }
+      }
     },
     {
       "id": "dynamic-signal-original-per-source-scale-controls",
