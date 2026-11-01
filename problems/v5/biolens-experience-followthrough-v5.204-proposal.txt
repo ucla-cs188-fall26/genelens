@@ -48,3 +48,25 @@ retain the failure and revert rather than change the50ms requirement or choose a
 faster locus. No new frame-time budget, global render scheduler, loading shortcut,
 source/readiness waiver or all-device certificate is introduced. Original83clauses,
 26families,18Designmodes and external human/device acceptance remain independent.
+
+2026-10-31 matching normal run AG: runner passes, input proof incomplete
+Matching production build AD/current owned-task candidate ran the unchanged normal
+two-layout navigation author without CPU/timeline/phase/boundary overrides:
+audits/v5-production-navigation-normal-20261031-ag/report.json. Runner result:
+two passed40474.017ms, zero skipped/unexpected/flaky. Studio used the original
+random12.1Mb boundary; Immersive12.7Mb. Both have12 warm samples,14 original full-
+readiness probes, empty browser-error/scientific-POST arrays and no observation-
+array overflow. Other reached original navigation/preservation assertions passed.
+These are finite local Windows/IrisXe/Chromium observations, not physical-device,
+human, universal-locus or whole-V5 acceptance.
+
+Critically, BOTH actual inputSummary objects are INCOMPLETE: complete=false,
+observedCount6,totalCount12,p95=null. Only the observed subset p95 is24ms. The six
+missing/censored/undelivered rows are explicitly unavailable, not zero and not
+proven below50ms. Therefore runner PASS does not establish the original complete
+input p95 requirement and MUST NOT be described as a timing cure. Original AC/AF
+56ms failures remain retained; 204 remains OPEN for the original50ms input proof.
+The controlled source/demand-frame correction and AG's finite functional evidence
+remain valid in their separate scopes. Collector/censor semantics are under review;
+no threshold reduction/raise, substituted fast locus or optimistic missing-value
+classification follows from this receipt. Full220 is pending separately here.
