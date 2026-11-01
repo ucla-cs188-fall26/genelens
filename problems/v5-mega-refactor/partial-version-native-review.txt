@@ -1,0 +1,32 @@
+Partial coverage and independent caption root ? 2026-11-01
+
+Frozenfc1799f3 production buildPASS31.76s. Original4realApp decoded source cases
+still2PASSv2/2FAILsamev1,18.4s. Important finite positive: originalA four specific
+geometry segments present EVERY sampled RAF (Studio34,Imm36), same meshUUIDs.
+RemainingFAIL is caption only:Studio2readyframes,Imm1readyframe. No gap assertion
+changed; no broad blinking cure claimed. Public merged provenance unchanged by
+private present-input version proof. Actual2file142focusedPASS separate scope.
+Evidence v5-mega-partial-version-native-20261101-a/report.json.
+
+Followup DOM scalar diagnostic samefrozenfc:2samev1failures preserved. Everybad
+caption node connected=true, hidden=true, display=none, rect0, disabled=false,
+visibility=visible. GeometryA4throughout. This excludes actual node/mesh unmount;
+points at old DOMvisualgate retirement before independent Html root rebind.
+Evidence v5-mega-caption-handover-diagnostic-20261101-a/report.json.
+
+Controlled exactproductioncaption+actualReactDOM TWOroots RED1FAIL afterold
+CanvasACK while Html commit held:originalbutton incorrectlyhidden. This is
+consumer/lifecycle evidence with declared datafree test ports, NOT scientific
+source proof. Original old-action-denied/new-exactmodelclick/revoke/cleanup
+assertions remain; source API/actual consumer repair must be separately verified.
+Evidence v5-mega-caption-dom-handover-red-20261101-a/report.json.
+
+Later5f9476df separate exacttile-demandexpansion correction145PASS actual2files:
+ready originally admitted snapshot/epoch stays paid while candidate tileswait,
+oldviewportscience retires. Source/actor/mapping/explicitv2/receivedunknown
+negatives retained. Not included infc builtassets. DOMhold proposal must use
+actual current private model role, bounded paidslot, irreversible localcontext
+revocation and release on actualDOMrefcleanup, no old actionauthority revived.
+
+All evidence under D:/BioLens-Verification-Archive/audits/.
+No completev5/allplatform/allinputfeedback/nativefullsuite claim.
