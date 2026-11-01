@@ -189,3 +189,22 @@ chromosome gap; root reproduced no-intent chr1->chr2 requesting old100k rather
 than expected512, then added exact captured genome/chrom checks. Original eight
 focused files73PASS. Independent source review approves finite hint scope;
 matching immutable build/quantitative result remains pending, no timing claim.
+
+Quantitative C independent audit: scoped positives, input coverage OPEN
+Evidence v5-mega-http-budget-20261101-c/report.json, isolated30a98212 original
+random/nooverride flagsOFF2PASS34.8s. Studio cold bytes->exact32.1ms; twelve warm
+exact p95/max20.8ms, pick21.1ms, recorded criticalframe0.8ms. Immersive cold61.0ms;
+twelve warm exact21.0ms,pick21.3ms,criticalframe0.8ms. Two visibleGETs each,
+errors/scientificPosts empty, overflowfalse. Original budgets unchanged. Cold is
+one finite observation, not a populationp95. Physical required reference recording
+and winning recording complete; its acceptanceEligible flag remainsfalse.
+Both retain13corewindows/0drops, same performance timeOrigin as observer, all
+windows inside observation bounds, supported longtask/LoAF and incompletefalse.
+Seven Studio/five Immersive longtasks occurred outside ALL core windows; direct
+interval intersection audit foundzero core overlaps. This is finite-window
+absence evidence, not every future application task guarantee.
+Input EventTiming covers only8of12trusted keys in each layout; four are missing/
+censored. Total p95=null; observed subsetp95=24ms cannot substitute for all-input
+p95 or prove missing values zero. Literal50ms input-to-visible-feedback gate
+therefore remains OPEN despite unchanged runner assertionsPASS. Current12warm
+ready/picking and finite cold publication metrics are genuine scoped positives.
