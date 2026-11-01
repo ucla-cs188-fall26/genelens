@@ -327,7 +327,7 @@ export default function App() {
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
-  const referencePublication=useReferenceStreamPublication();
+  const referencePublication=useReferenceStreamPublication({actorId:user?.id});
   const stream=referencePublication.source?referencePublication.stream:legacyStream;
   const setStream=useCallback(value=>{if(value===null)referencePublication.publish(null);setLegacyStream(value);},[referencePublication.publish]);
   const contextMenuController=useRef(null);

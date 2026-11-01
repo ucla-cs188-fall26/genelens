@@ -1,3 +1,4 @@
+import {prepareReferenceMolecularControl} from './reference-molecular-control.js';
 import {prepareReferenceStreamReceiverControl,referenceStreamReceiverMatches} from '../shared/reference-sequence-store.js';
 import {prepareReferenceStreamPresentation,readReferenceStreamPresentation,readReferenceStreamPresentationRoot} from '../shared/reference-stream-presentation.js';
 import {createClearableDirectStateQueue} from './clearable-direct-state-queue.js';
@@ -24,15 +25,15 @@ export async function prepareReferenceStreamRootReceiver(root,{signal}={}){
 }
 function createReceiver(control){
  try{
-  const queue=createClearableDirectStateQueue(),entries=new WeakMap(),cellEntries=new WeakMap(),appPorts=new Set(),state={control,references:1};control=null;
+  const queue=createClearableDirectStateQueue(),entries=new WeakMap(),cellEntries=new WeakMap(),appPorts=new Set(),molecularConsumers=new Set(),state={control,references:1};control=null;
   let closed=false,generation=0,pendingIntent=null,currentCell=null,releasedListener=null;
   const drop=()=>{if(--state.references)return;const held=state.control;state.control=null;const notify=releasedListener?.deref();releasedListener=null;try{notify?.();}finally{held.release();}};
   function installRoot(root,metadataOnly=false){
    const descriptor=readReferenceStreamPresentationRoot(root);
    if(closed||!state.control?.isCurrent()||!descriptor?.readPreparedRoot()||!descriptor.matchesControl(state.control))throw retired();
    let app=metadataOnly?descriptor.captureMetadata(Symbol('reference metadata')):descriptor.capture('app',Symbol('reference App'));if(!app)throw retired();
-   const token=Object.freeze({}),entry={app,root,descriptor,metadataOnly,frame:null,exposed:false,canvas:new Map()};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
-   entry.releaseApp=()=>{if(!entry.app)return;const held=entry.app;entry.root=null;entry.app=null;appPorts.delete(entry);held.release();drop();};
+   const token=Object.freeze({}),entry={app,root,descriptor,metadataOnly,frame:null,exposed:false,canvas:new Map(),molecular:null};entries.set(token,entry);app=null;state.references++;appPorts.add(entry);
+   entry.releaseApp=()=>{if(!entry.app)return;if(entry.molecular&&!entry.molecular.claimed){entry.molecular.record.control.release();entry.molecular=null;}const held=entry.app;entry.root=null;entry.app=null;appPorts.delete(entry);held.release();drop();};
    const cell=queue.enqueue(token,()=>{entry.app?.retireBody?.();if(!entry.exposed)entry.releaseApp();if(!entry.frame)entry.descriptor.acknowledgeUnused('scene');});
    cellEntries.set(cell,entry);currentCell=cell;
    publications.set(cell,{receiver,descriptor,isCurrent:()=>!closed&&queue.isLatest(cell)&&entry.app?.isCurrent()===true,abandon(){if(entry.exposed||entry.frame)return false;return queue.discard(cell);}});
@@ -60,6 +61,18 @@ function createReceiver(control){
     const pending=entry.descriptor.prepareCapture('scene',owner,{signal});
     capture.promise=pending.then(held=>canvasLoan(held,cell,()=>{if(entry.canvas.get(owner)===capture)entry.canvas.delete(owner);drop();}),error=>{if(entry.canvas.get(owner)===capture)entry.canvas.delete(owner);drop();throw error;});
     return capture.promise;
+   },
+   // One named actual Canvas demand slot; incoming data/control remain separately admitted.
+   requestMolecularControl(owner){if(closed||typeof owner!=='symbol'||molecularConsumers.size>=1)return()=>{};molecularConsumers.add(owner);return()=>{molecularConsumers.delete(owner);queueMicrotask(()=>{if(!molecularConsumers.size)for(const entry of appPorts)if(entry.molecular&&!entry.molecular.claimed){entry.molecular.record.control.release();entry.molecular=null;}})};},
+   wantsMolecularControl:()=>!closed&&molecularConsumers.size>0,
+   readPreparedMolecularControl(cell,actorId){const entry=cellEntries.get(cell),ready=entry?.molecular;return !closed&&ready?.record.actorId===actorId&&ready.record.control.isCurrent()?ready.record:null;},
+   claimPreparedMolecularControl(cell,actorId){const entry=cellEntries.get(cell),ready=entry?.molecular;if(closed||!ready||ready.claimed||ready.record.actorId!==actorId||!ready.record.control.isCurrent())return null;ready.claimed=true;ready.releasePending=null;return ready.record;},
+   releasePreparedMolecularControl(cell,record){const entry=cellEntries.get(cell),ready=entry?.molecular;if(!ready||ready.record!==record||!ready.claimed)return;ready.claimed=false;const stamp=Object.freeze({});ready.releasePending=stamp;queueMicrotask(()=>{if(ready.releasePending!==stamp||ready.claimed)return;ready.releasePending=null;if(entry.molecular===ready)entry.molecular=null;record.control.release();});},
+   async prepareMolecularControl(cell,{actorId,signal}={}){
+    const entry=cellEntries.get(cell);if(closed||!entry||typeof actorId!=='string'||!actorId||entry.molecular)throw retired();
+    let loan,prepared;
+    try{loan=await receiver.prepareFrame(cell,Symbol('incoming molecular Canvas'),{signal});const pending=prepareReferenceMolecularControl(loan,cell,{actorId,signal});loan=null;prepared=await pending;if(closed||signal?.aborted||!queue.isLatest(cell)||!entry.app?.isCurrent())throw retired();if(!molecularConsumers.size)return;entry.molecular={claimed:false,record:Object.freeze({cell,receiver,actorId,control:prepared})};prepared=null;}
+    finally{loan?.release();prepared?.release();}
    },
    prepareRoot(root,{signal}={}){
     const descriptor=readReferenceStreamPresentationRoot(root);if(!descriptor||!descriptor.hasRoot())return Promise.reject(retired());

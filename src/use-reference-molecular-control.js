@@ -6,10 +6,14 @@ import {prepareReferenceMolecularControl} from './reference-molecular-control.js
 // points produced by it contain no coverage/lookup closure.
 export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
  const [record,setRecord]=useState(null);
+ const prepared=enabled&&receiver&&cell?receiver.readPreparedMolecularControl?.(cell,actorId):null;
+ useLayoutEffect(()=>enabled&&receiver?receiver.requestMolecularControl(Symbol('actual molecular Canvas')):undefined,[receiver,enabled]);
  // Diagnostic presence only: never probe permission or mutate the pending cell.
  if(enabled&&receiver&&cell&&record?.cell!==cell)recordDiagnosticTrigger(globalThis.window,'reference-canvas-receipt-render');
  useLayoutEffect(()=>{
   if(!enabled||!receiver||!cell)return;
+  const incoming=receiver.claimPreparedMolecularControl?.(cell,actorId);
+  if(incoming)return()=>receiver.releasePreparedMolecularControl(cell,incoming);
   const owner=Symbol('reference molecular setup');
   let live=true,control=null;const abort=new AbortController();
   if(!receiver.readRoot(cell)){receiver.requestBody(cell);return()=>abort.abort();}
@@ -30,5 +34,5 @@ export function useReferenceMolecularControl({receiver,cell,actorId,enabled}){
   })();
   return()=>{live=false;abort.abort();control?.release();control=null;};
  },[receiver,cell,actorId,enabled]);
- return enabled&&record?.cell===cell&&record.receiver===receiver&&record.actorId===actorId?record:null;
+ return prepared??(enabled&&record?.cell===cell&&record.receiver===receiver&&record.actorId===actorId?record:null);
 }

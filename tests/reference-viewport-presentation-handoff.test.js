@@ -45,7 +45,7 @@ async function fixture(run,options={}){
  props.resources=options.pending?options.pendingValue:makeResources(props.actorId,sessionToken);
  if(options.block&&props.resources)blocker=props.resources.ledger.request({key:'owned-reader-blocker',subscriber:{},priority:'foreground',reservation:{...zero,readers:3}});
  const flush=async()=>{await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});};
- function Harness(){publication=options.mainPublication?useReferenceStreamPublication():null;(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport)(publication?{...props,prepareStreamPresentation:publication.prepare,publishStreamReceipt:publication.publish}:props);options.observePublication?.(publication);return options.child&&!options.strictChild?React.createElement(options.child):null;}
+ function Harness(){publication=options.mainPublication?useReferenceStreamPublication({actorId:props.actorId}):null;(options.observeStore?observedHook.useReferenceViewport:useReferenceViewport)(publication?{...props,prepareStreamPresentation:publication.prepare,publishStreamReceipt:publication.publish}:props);options.observePublication?.(publication);return options.child&&!options.strictChild?React.createElement(options.child):null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>{root.render(React.createElement(Harness));if(strictChild)reconciler.updateContainer(React.createElement(context.Provider,{value:childStore},React.createElement(options.child)),strictChild,null,()=>{});});};
  const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return {pending:job};};
  const regionRequests=()=>requests.filter(request=>request.url.pathname==='/api/region');
@@ -390,4 +390,39 @@ test('overlapping cached reference replacement keeps visible molecular bases thr
   assert.equal(gaps.length,0,'overlapping cached publication replacement must not erase visible base colors while the next Canvas control prepares');
   assert.deepEqual(f.errors,[]);
  },{base:'A',mainPublication:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
+});
+
+test('strict overlapping cached reference replacement keeps visible molecular bases through a genuine new cell',async t=>{
+ const {Mounted}=await actualReferenceMolecularCaller();let current,recording=false,independent,childKey=0;const observations=[];
+ const oldWindow=globalThis.window;globalThis.window=new EventTarget();globalThis.window.performance=performance;
+ const state={...initialState(),genome:'hg38',chrom:'chr1',start:200000,sequence:'',reference:'',browsingReference:true},view={center:50000,span:32,reducedMotion:true};
+ const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
+ function Visible(){const result=Mounted({referenceSourceReceipt:current.source,state,view,data:current.stream,workspaceId:'work',userId:'actor-A',peers:[],onSelect(){},onHover(){},onRange(){},selectedRange:{start:0,end:1}});const pairs=nodes(globalThis.__referenceMolecularTree).find(node=>node.type?.name==='BasePairs');if(recording&&pairs)observations.push({cell:current.source.cell,points:pairs.props.points.map(point=>({base:point.base,current:point.isCurrent?.()===true,status:point.sequenceStatus}))});return result;}
+ function Child(){return current?.stream?React.createElement(Visible,{key:childKey}):null;}
+ try{await fixture(async f=>{
+  await f.fire();await f.flush();await f.render({view});await f.flush();const first=f.publication.source,requests=f.requests().length;
+  const loan=await first.receiver.prepareFrame(first.cell,Symbol('held original overlap'));independent=await prepareReferenceMolecularControl(loan,first.cell,{actorId:'actor-A'});assert.equal(independent.readBase(50000).base,'A');
+  // A genuine new navigation intent requires a new current publication even
+  // though its exact coordinate window is already in the original store.
+  recording=true;await f.render({view,intent:{isCurrent:()=>true}});await f.flush();childKey++;await f.render({});await f.flush();
+  const next=f.publication.source;assert.notEqual(next.cell,first.cell,'actual original producer minted a replacement cell');assert.equal(f.requests().length,requests,'replacement uses admitted cached source, no provider wait');
+  assert.ok(observations.some(row=>row.cell===next.cell&&row.points.every(point=>point.base==='A'&&point.current)),'new control eventually exposes real current bases');
+  const gaps=observations.filter(row=>row.cell===next.cell&&row.points.some(point=>point.base!=='A'||!point.current));
+  t.diagnostic(JSON.stringify({renders:observations.length,gaps:gaps.length,gapOnNewCell:gaps.some(row=>row.cell===next.cell),oldControlCurrent:independent.isCurrent(),oldControlReadable:independent.readBase(50000)!==null,allGapsUnloaded:gaps.every(row=>row.points.every(point=>point.status==='unloaded'))}));
+  assert.equal(gaps.length,0,'overlapping cached publication replacement must not erase visible base colors while the next Canvas control prepares');
+  assert.deepEqual(f.errors,[]);
+ },{base:'A',mainPublication:true,strictChild:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
+});
+
+
+test('preprepared molecular replacement cannot survive actual actor retirement',async()=>{
+ let current,record,actor='actor-A';function Child(){record=useReferenceMolecularControl({receiver:current?.source?.receiver,cell:current?.source?.cell,actorId:actor,enabled:!!current?.source});return null;}
+ await fixture(async f=>{await f.fire();await f.flush();await f.render({view:{center:50000,span:32}});await f.flush();await f.render({intent:{isCurrent:()=>true}});await f.flush();assert.ok(record?.control?.isCurrent());const old=record.control;actor='actor-B';await f.render({actorId:actor,sessionToken:{},resources:null});await f.flush();assert.equal(old.isCurrent(),false);assert.equal(old.readBase(50000),null);assert.ok(!record?.control?.isCurrent());},{base:'A',mainPublication:true,child:Child,observePublication:value=>current=value});
+});
+
+test('a prepared replacement abandoned by the actual Canvas releases its unclaimed control',async()=>{
+ let current,show=true,firstCell,abandon=false,record;
+ function Molecular(){record=useReferenceMolecularControl({receiver:current?.source?.receiver,cell:current?.source?.cell,actorId:'actor-A',enabled:!!current?.source});return null;}
+ function Child(){return show?React.createElement(Molecular):null;}
+ await fixture(async f=>{await f.fire();await f.flush();await f.render({view:{center:50000,span:32}});await f.flush();firstCell=current.source.cell;assert.ok(record.control.isCurrent());abandon=true;await f.render({intent:{isCurrent:()=>true}});await f.flush();const next=current.source;assert.notEqual(next.cell,firstCell);assert.equal(show,false);assert.equal(next.receiver.wantsMolecularControl(),false);assert.equal(next.receiver.readPreparedMolecularControl(next.cell,'actor-A'),null,'unclaimed incoming Canvas control has no lingering source body alias');assert.deepEqual(f.errors,[]);},{base:'A',mainPublication:true,child:Child,observePublication:value=>{current=value;if(abandon&&value?.source?.cell!==firstCell)show=false;}});
 });
