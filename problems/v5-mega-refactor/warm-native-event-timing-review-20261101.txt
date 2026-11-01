@@ -1,0 +1,76 @@
+WARM NATIVE EVENT TIMING ? OFFLINE EVIDENCE REVIEW, 2026-11-01
+
+Outcome: recovered exact native records for all12 trusted keydowns in BOTH layouts,
+including observer-missing rows. This is instrumented browser-compositor evidence;
+it does NOT close the original unprofiled all-input50 gate or certify accepted
+3D content / physical screen photons. No browser, workload or product changes.
+
+Input: audits/v5-mega-gene-info-warm-timeline-20261101-a/report.json
+Original root campaign:2PASS/38.2s, unchanged12keys/thresholds/20MiB capture.
+Report SHA256: 986820f50f0e416dd1e44bd6cfbe34d19989c14c96cab5eb7a64f265691cc6b0
+Compact exact evidence JSON: warm-native-event-timing-review-20261101.json
+JSON SHA256: da4d57639a26b13b3db65aa35e540e8707c0e9e07fe81c00ecba62d44f4dd92a
+Offline analyzer+results retained in the original audit's offline-event-timing-review/.
+Uses existing parsePresentationTrace (unsafe signed64-bit values preserved as
+strings) and presentationStages, with the same async-track stack pairing rule.
+No raw traces copied into the repository. Browser frame/flow IDs are metadata.
+
+                     Studio             Immersive
+Native unique keys:  12/12              12/12
+Web observer keys:   5/12               7/12
+Recovered IDs:       1,3,4,7,8,9,10      1,4,7,8,9
+Trace bytes:         20324180           20853335
+Trace events:        96385              98985
+EventTiming b/e:     1503/1503          1535/1535
+Native end p95*:     35.065ms           20.533ms
+*For12 values p95 is the maximum. Instrumented diagnostic only; not an acceptance
+replacement. Every existing observer row equals rounding its native duration to
+8ms. Actual recovered native durations are in JSON, never assumed zero/below16.
+
+Completeness / identity:
+Both original metadata records: complete=true, eof=true, truncated=false,
+dataLossOccurred=false, captureError=null, incompleteWorkload=false. Original
+observer supported=true/error=null/dropped0,12 actual trusted keydown operations.
+Each has one matching real UserTiming key mark, exact trusted timestamp detail,
+one native keydown within original1ms tolerance, same primary main-frame/pid from
+TracingStartedInBrowser, and a unique paired native interval. Maximum timestamp
+difference0.145ms Studio /0.121ms Immersive. Native stored duration agrees with
+paired end-start EXACTLY. AllEventTiming async pairs have0errors/0open. Repeated
+async IDs are paired in order, not mistaken for many alternative endpoints.
+One original clock marker was captured, not a fabricated dedicated clock pair.
+Native timestamp-origin offsets are constant across12 keys and differ from the
+actual UserTiming startTime anchor by -7us /+72us respectively. All12 trusted
+key marks independently agree; no cross-process wallclock inference is used.
+
+Endpoint semantics:
+Deprecated EventTiming has no fallback_reason. Raw GetEndTime alone would remain
+UNKNOWN because Chromium can use presentation or fallback. However, EACH of24
+matched native entries also has ONE unique KEY_PRESSED EventLatency flow with
+EXACT same start AND end microseconds, plus ONE paired
+SubmitCompositorFrameToPresentationCompositorFrame child on that flow ending
+at its exact end. None has a ToTermination child. This is positive explicit
+browser-compositor endpoint corroboration, not nearest-paint selection.
+No modern EventProcessing/EventEndTime records were captured (latency category
+not enabled); the fallback reason field itself remains unknown. The chain does
+not identify which accepted application/3D frame content was presented.
+Original conservative EventTiming inputSummary remains incomplete/p95null.
+Application-qualified presentation p95 remainsnull; targetCertification=false.
+
+PRIMARY official sources checked:
+https://www.w3.org/TR/event-timing/
+  Web observation minimum16ms and8ms duration granularity; absent rows do not
+  supply individual measurements.
+https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/core/timing/window_performance.cc
+  ReportEventTimingToPerformanceTimeline emits trace independently of observer
+  filtering; current source distinguishes latency and devtools.timeline records.
+https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/core/timing/performance_event_timing.cc
+  GetEndTime may be fallback or presentation; ToTracedValue recalculates exact
+  unrounded duration. Actual binary trace fields, not source-version assumption,
+  establish the captured schema and numerical agreements above.
+https://raw.githubusercontent.com/chromium/chromium/main/cc/metrics/event_latency_tracing_recorder.cc
+  Explicit presentation-stage vs dispatch-to-termination distinction.
+https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/inspector/inspector_performance_timeline_agent.cc
+  CDPPerformanceTimeline supports LCP/layout-shift, not an all-key event bypass.
+
+No new oracle/helper or source changes. No all-input gate, universal device,
+platform, biological or accepted-scene certification is claimed.
