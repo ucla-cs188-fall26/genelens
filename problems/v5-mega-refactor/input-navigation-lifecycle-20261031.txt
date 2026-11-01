@@ -1,0 +1,40 @@
+INPUT / NAVIGATION LIFECYCLE REFACTOR — ORIGINAL V5
+
+Baseline:6e9a127b in C:/Safe Room/Code/BioLens Example. Rebuild branch is separate.
+Owned source: SceneInteraction.jsx, scene-contact-controller.js,
+viewer-wheel-controller.js, wheel-view-transaction.js. App callbacks unchanged.
+No loading gate, source/currentness exemption, capacity, deadline, renderer
+projection, biological coordinate or gesture preference change is introduced.
+
+Responsibilities
+- SceneInteraction retains exact ray geometry, selection/highlight/drawing state,
+  source/actor/workspace ownership and the original DOM listener registrations.
+- scene-contact-controller owns physical touch/pointer contact bookkeeping,
+  delegated OrbitControls cleanup, pinch draining, bounded32 cancellation markers
+  and disposal. It retains contact primitives/pinch geometry, not saved documents.
+- viewer-wheel-controller owns DOM wheel eligibility, native-control/preference
+  ownership, intent classification and unavailable/no-op handling.
+- wheel-view-transaction owns the original pending/awaiting view and single RAF.
+  Owner/preference/view/projection changes still retire queued work. Physical
+  momentum scope remains the existing committed Canvas/session owner.
+
+Controlled bug proof
+When the browser has already retired the final captured touch, a release can
+raise NotFoundError. The old SceneInteraction touchUp leaves cleaning/draining
+set and controls disabled because completion occurs after releasePointerCapture.
+A real mounted production SceneInteraction fixture with that final-release
+exception fails against literal6e9a127b (0PASS1FAIL532.0ms) and passes with this
+controller (1PASS453.2ms). Expected retired-capture errors are handled locally;
+finally paths restore contact cleanup. Unexpected errors are not broadly hidden.
+Unit cases also cover reentrant cleanup, bounded markers/fresh ID reuse,
+delegated mouse ownership, disposal and denial of late old contacts.
+This is controlled lifecycle evidence, NOT a browser reproduction or claim that
+it explains the user's separate wheel-zoom-in report. App owns that investigation.
+
+Focused verification
+Original mounted pinch, source/blur/drain recovery, custom chromosome anchors,
+selection/highlight owners, idle navigation, keyboard ownership, visible source
+contact and wheel physical/semantic transitions remain unchanged assertions.
+Final12-file cohort:73PASS3070.2ms.
+No full suite/build/browser run by this lane. Protected3 problems/v4 files and
+unrelated untracked files were not staged or modified.
