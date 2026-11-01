@@ -20,11 +20,17 @@ function visibleStructuralParts(parts,min,max){
  return visible;
 }
 
+// Opt-in scalar observation only; never supplies source or action authority.
+function observeTranscriptClick(node,detail){
+ if(globalThis.__BIOLENS_TRANSCRIPT_CLICK_OBSERVER__!==true)return;
+ try{node?.dispatchEvent(new CustomEvent('biolens-transcript-click-observed',{bubbles:true,detail}));}catch{}
+}
+
 function TranscriptNameLabel({gene,label,gate,visualGate,center,span,onSelect}){
  const node=useRef(null),bind=useAutomaticDOMGate(visualGate??gate);
  const ref=useMemo(()=>element=>{node.current=element;bind(element);},[bind]);
  useLayoutEffect(()=>{const apply=()=>{if(node.current){node.current.disabled=!automaticGateCurrent(gate);node.current.setAttribute('aria-disabled',String(node.current.disabled));}};apply();return gate?.subscribe(apply);},[gate]);
- return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" disabled={!automaticGateCurrent(gate)} onClick={event=>{if(secondaryPointerActivation(event)||!automaticGateCurrent(gate))return;event.stopPropagation();onSelect(gene,{zoom:framingActivation(event)});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
+ return <Html position={[((label.start+label.end)/2-center)/span*22,-.7,.4]} center><button ref={ref} type="button" className="transcript-name-label" disabled={!automaticGateCurrent(gate)} onClick={event=>{const secondary=secondaryPointerActivation(event);if(secondary){observeTranscriptClick(event.currentTarget,{stage:'secondary'});return;}const current=automaticGateCurrent(gate);observeTranscriptClick(event.currentTarget,{stage:'guard',current});if(!current)return;event.stopPropagation();onSelect(gene,{zoom:framingActivation(event)});observeTranscriptClick(event.currentTarget,{stage:'dispatched'});}} style={{whiteSpace:'nowrap',fontSize:11,color:'var(--panel-text,#ecedf0)',background:'var(--panel-surface,#292e36)',border:'1px solid #537e6c',borderRadius:3,padding:'2px 5px'}}>{label.text}</button></Html>;
 }
 
 export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance,scientificGate,projectionGate,visualGate}){
