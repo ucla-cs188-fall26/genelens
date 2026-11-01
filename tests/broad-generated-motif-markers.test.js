@@ -15,11 +15,11 @@ const compile=actualJsxCompiler({aliases:new Map([[presentation,stub]])});
 const {ChromosomeOverview,Chromosomes}=await import(await compile(new URL('../src/SceneChromosomeRenderers.jsx',import.meta.url)));
 const {default:BroadAutomaticMotifs}=await import(await compile(new URL('../src/BroadAutomaticMotifs.jsx',import.meta.url)));
 extend(THREE);
-function fixture(){
- const state={genome:'hg38',chrom:'chr11',start:100,end:112,sequence:'ACGTACGTACGT',reference:'ACGTACGTACGT',annotations:[],tracks:[],overlays:{},sequenceRevision:{id:'r'}};
- let context={owner:'w',genome:state.genome,chrom:state.chrom,start:100,sequence:state.sequence,revision:'r',domain:'project',historyIndex:null,draftPending:false};
+function fixture({start=100,sequence='ACGTACGTACGT',hits=[{id:'m',start:1,end:4,name:'Local prediction',strand:'+',score:2.75}]}={}){
+ const state={genome:'hg38',chrom:'chr11',start,end:start+sequence.length,sequence,reference:sequence,annotations:[],tracks:[],overlays:{},sequenceRevision:{id:'r'}};
+ let context={owner:'w',genome:state.genome,chrom:state.chrom,start,sequence:state.sequence,revision:'r',domain:'project',historyIndex:null,draftPending:false};
  const source={...context};delete source.owner;delete source.historyIndex;delete source.draftPending;
- const result={owner:'w',source,motifs:{hits:[{id:'m',start:1,end:4,name:'Local prediction',strand:'+',score:2.75}]}};
+ const result={owner:'w',source,motifs:{hits}};
  const publisher=createAutomaticPublisher({setPresentation(){},transition:fn=>fn(),readContext:()=>context});publisher.publish(result,'ready');
  const data=createAutomaticProjectionReader(publisher)({state,sourceData:state,workspaceId:'w',historyIndex:null,draftPending:false,analyses:[],hasEvidenceIntent:false,evidenceTracks:[]},result);
  return {state,publisher,data,result,retire(kind='chrom'){if(kind==='draft'){publisher.invalidateDraft({...context,sequence:context.sequence+'A',revision:'edited'});return;}context={...context,...(kind==='source'?{revision:'new-source'}:kind==='owner'?{owner:'other-workspace'}:{chrom:'chr2'})};publisher.reconcileContext();}};
@@ -83,5 +83,15 @@ test('late chromosome metadata binds the actual recreated marker to original sou
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const f=fixture(),canvas={width:20,height:20},root=createRoot(canvas);let scene;
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1,onCreated:value=>{scene=value.scene;}});
  const draw=chromosomes=>act(async()=>root.render(React.createElement(BroadAutomaticMotifs,{automaticTracks:f.data.tracks,state:f.state,chromosomes,level:'chromosome'})));await draw([]);await draw([{name:'chr11',size:1000000}]);let mesh;scene.traverse(object=>{if(object.userData.diagnosticRole==='generated-motif-marker')mesh=object;});assert.ok(mesh);f.retire();let visible=true;for(let object=mesh;object;object=object.parent)visible&&=object.visible;assert.equal(visible,false,'late-created marker must remain under original synchronous gate');
+ }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
+test('reference genome predictions occupy their actual distinct positions along the chromosome rod',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const f=fixture({start:0,sequence:'A'.repeat(1000),hits:[{id:'near-start',start:90,end:110},{id:'near-end',start:890,end:910}]}),canvas={width:20,height:20},root=createRoot(canvas);let scene;
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1,onCreated:value=>{scene=value.scene;}});
+ await act(async()=>root.render(React.createElement(BroadAutomaticMotifs,{automaticTracks:f.data.tracks,state:f.state,chromosomes:[{name:'chr2',size:2000},{name:'chr11',size:1000}],level:'genome'})));let mesh;scene.traverse(object=>{if(object.userData.diagnosticRole==='generated-motif-marker')mesh=object;});assert.ok(mesh);assert.equal(mesh.count,2);
+ const positions=[0,1].map(index=>{const matrix=new THREE.Matrix4();mesh.getMatrixAt(index,matrix);return new THREE.Vector3().setFromMatrixPosition(matrix);});
+ assert.ok(positions[0].y>1,'near-start prediction belongs near top of chr11 rod, not its center');assert.ok(positions[1].y<.5,'near-end prediction belongs near bottom of chr11 rod');assert.ok(positions.every(p=>p.y>=0&&p.y<=1.5),'both lie within actual half-height chromosome rod');assert.ok(positions[0].distanceTo(positions[1])>1);assert.equal(positions[0].x,positions[1].x);
+ f.retire();assert.equal(mesh.parent.visible,false);
  }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });

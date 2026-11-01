@@ -19,7 +19,9 @@ function BroadMotifTrack({track,state,chromosomes,level,onSelect,onHover}){
  },[track,state.genome,state.chrom,state.start,state.sequence,chromosomes,level]);
  useLayoutEffect(()=>{
   if(!mesh.current)return;const transform=new THREE.Object3D();
-  features.forEach((feature,index)=>{const position=broadSceneFeaturePosition({...feature,genome:state.genome,chrom:state.chrom},state,chromosomes,level);transform.position.set(position[0],position[1],Math.max(.9,position[2]));transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);});
+  const referenceAtlas=level==='genome'&&state.genome!=='custom'?sceneChromosomeLayout(state,chromosomes):null;
+  const atlasIndex=referenceAtlas?.displayed.findIndex(item=>item.name===state.chrom),atlasChromosome=atlasIndex>=0?referenceAtlas.displayed[atlasIndex]:null;
+  features.forEach((feature,index)=>{let position=broadSceneFeaturePosition({...feature,genome:state.genome,chrom:state.chrom},state,chromosomes,level);if(atlasChromosome){const height=3*atlasChromosome.size/referenceAtlas.maximum,fraction=(feature.start/2+feature.end/2)/atlasChromosome.size;position=[((atlasIndex%8)-3.5)*2.8,((referenceAtlas.rows-1)/2-Math.floor(atlasIndex/8))*4.5+(3-height)/2-(fraction-.5)*height,.9];}transform.position.set(position[0],position[1],Math.max(.9,position[2]));transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);});
   mesh.current.count=features.length;mesh.current.instanceMatrix.needsUpdate=true;mesh.current.computeBoundingSphere();
  },[features,state.genome,state.chrom,state.start,state.sequence,chromosomes,level]);
  const raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
