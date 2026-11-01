@@ -18,9 +18,9 @@ export function useSceneSignalObservationSource({workspace,publicationOwner,evid
  return useMemo(()=>{
   const read=()=>committed.current?.owner===owner?committed.current:null;
   const current=()=>!!(read()?.scope||read()?.evidenceScope)&&!owner.controller.signal.aborted&&mapping.historyIndex===null&&!mapping.draftPending&&(!mapping.browsingReference||!!read()?.evidenceScope);
-  const prepare=(track,projection,{limit,signal}={})=>{
+  const prepare=(track,projection,{limit,signal,presentation=false}={})=>{
    const value=read();if(!value||!current())return null;
-   return prepareSceneSignalObservation(track,projection,{workspace:value.workspace,scope:value.scope,evidenceScope:value.evidenceScope,readWorkspace:()=>read()?.workspace,readMapping:()=>read()?.mapping,isCurrent:current,limit,signal:signal?AbortSignal.any([signal,owner.controller.signal]):owner.controller.signal,sourceSignal:owner.controller.signal});
+   return prepareSceneSignalObservation(track,projection,{workspace:value.workspace,scope:value.scope,evidenceScope:value.evidenceScope,readWorkspace:()=>read()?.workspace,readMapping:()=>read()?.mapping,isCurrent:current,limit,presentation,signal:signal?AbortSignal.any([signal,owner.controller.signal]):owner.controller.signal,sourceSignal:owner.controller.signal});
   };
   Object.defineProperty(prepare,'sourceIdentity',{value:track=>{
    const value=read();return value&&current()?readSceneSignalObservationSourceIdentity(track,{workspace:value.workspace,scope:value.scope,evidenceScope:value.evidenceScope,mapping:value.mapping,isCurrent:current}):null;

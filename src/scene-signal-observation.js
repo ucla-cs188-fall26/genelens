@@ -13,7 +13,7 @@ function wait(value,signal){const pending=Promise.resolve(value);if(signal.abort
 function mappingMatches(mapping,workspace){const state=workspace?.state;return !!state&&mapping?.workspaceId===workspace.id&&mapping.historyIndex===null&&mapping.draftPending===false&&mapping.browsingReference===false&&mapping.reference===state.reference&&mapping.genome===state.genome&&mapping.chrom===state.chrom&&mapping.start===state.start&&mapping.sequence===state.sequence&&mapping.sequenceRevisionId===state.sequenceRevision?.id;}
 /** A bounded signal/interval visual observation, never a current action certificate.
  * No DTO registrar: both native input and original ready producer are private. */
-export async function prepareSceneSignalObservation(track,projection,{workspace,scope,evidenceScope,readWorkspace,readMapping,isCurrent,limit,signal,sourceSignal}={}){
+export async function prepareSceneSignalObservation(track,projection,{workspace,scope,evidenceScope,readWorkspace,readMapping,isCurrent,limit,signal,sourceSignal,presentation=false}={}){
  let origin=readSceneSignalProjectionOrigin(projection);
  if(!origin||origin.track!==track||origin.scaleTrack!==track||origin.limit!==limit||typeof readWorkspace!=='function'||typeof readMapping!=='function'||typeof isCurrent!=='function'||!Number.isSafeInteger(limit)||limit<1||limit>presentationBudgets.full.evidenceBins)return null;
  let mapping=readMapping(),sourceTrack=readOriginalOverviewTrackOrigin(track)??track;
@@ -33,7 +33,7 @@ export async function prepareSceneSignalObservation(track,projection,{workspace,
  try{
   if(!current())throw abort();
   // The genuine original-purpose pins the physical body before wrapper waiting.
-  parent=await (native||coverage?source.acquire({signal:controller.signal}):source.acquireVisual({signal:controller.signal,track:sourceTrack}));parent.retirementSignal.addEventListener('abort',stop,{once:true});
+  parent=await (native||coverage?source.acquire({signal:controller.signal}):source.acquireVisual({signal:controller.signal,track:sourceTrack,presentation}));parent.retirementSignal.addEventListener('abort',stop,{once:true});
   if(native?!readOwnedTranscriptWorkspaceTrack(sourceTrack,workspace,scope,parent):coverage?parent.genome!==mapping.genome||parent.chrom!==mapping.chrom:parent.identity!==sourceIdentity||parent.region?.workspaceId!==mapping.workspaceId||parent.region.genome!==mapping.genome||parent.region.chrom!==mapping.chrom)return null;
   if(!current())return null;
   if(localOrigin)releaseLocal=localOrigin.subscribe(()=>{if(!controller.signal.aborted&&!localOrigin.isCurrent(readWorkspace()))controller.abort();});
@@ -47,6 +47,7 @@ export async function prepareSceneSignalObservation(track,projection,{workspace,
   pin=ticket.retainPhysical({token:Object.freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});finish(ticket);ticket=null;
   const record={sourceIdentity:native?sourceTrack:sourceIdentity,signal:isSignal,rows,maximum,min,max,limit,root:null,sceneHold:null,sceneRoot:null,dom:null,scope,controller};
   record.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:current,isCandidateCurrent:current});
+  record.readSuccessorIdentity=()=>parent?.successorIdentity??null;
   record.gate=Object.freeze({isCurrent:()=>record.purpose.isCurrent(),subscribe(listener){record.purpose.signal.addEventListener('abort',listener);return()=>record.purpose.signal.removeEventListener('abort',listener);},captureDOM(){if(record.dom||!record.purpose.isCurrent())return null;let hold=record.purpose.retain();if(!hold)return null;const token=Object.freeze({});record.dom=token;let gate=record.gate,released=false;return Object.freeze({isCurrent:()=>!released&&gate?.isCurrent()===true,subscribe:listener=>!released&&gate?gate.subscribe(listener):()=>{},release(){if(released)return;released=true;const captured=hold;hold=null;gate=null;if(record.dom===token)record.dom=null;captured.release();}});}});
   record.root=record.purpose.commit(()=>{closed=true;record.rows=null;record.sourceIdentity=null;rows=null;record.sceneRoot=null;record.scope=null;signal?.removeEventListener('abort',stop);sourceSignal?.removeEventListener('abort',stop);parent.retirementSignal.removeEventListener('abort',stop);releaseLocal?.();releaseLocal=null;const heldParent=parent,heldPin=pin;parent=null;pin=null;track=null;sourceTrack=null;mapping=null;source=null;readWorkspace=null;readMapping=null;isCurrent=null;scope=null;heldPin.release();heldParent.release();});
   if(!record.root)return null;
@@ -71,3 +72,7 @@ export function readSceneSignalObservationSourceIdentity(track,{workspace,scope,
 }
 
 export function sceneSignalObservationSourceIdentity(token){const r=records.get(token);return r?.purpose.isCurrent()?r.sourceIdentity:null;}
+
+// Only the original retained presentation parent can authorize a successor.
+export function sceneSignalObservationSuccessorIdentity(token){const r=records.get(token);return r?.purpose.isCurrent()?r.readSuccessorIdentity():null;}
+export function retainSceneSignalObservation(token){return records.get(token)?.purpose.retain()??null;}
