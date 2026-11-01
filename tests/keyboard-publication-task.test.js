@@ -34,3 +34,7 @@ test('normal MessageChannel delivery cannot invoke raw callback after reentrant 
 test('MessageChannel close-time successor is frame-gated before external cleanup runs',()=>fixture(async f=>{
  f.queue.request(()=>f.calls.push('A'));let requested=false;f.channels[0].port1.close=()=>{if(!requested){requested=true;f.queue.request(()=>f.calls.push('B'));}};f.tasks[0].run();assert.deepEqual(f.calls,['A']);assert.equal(f.tasks.length,1,'cleanup cannot enqueue another publication before the frame gate');f.frame();assert.equal(f.tasks.length,2);f.tasks[1].run();assert.deepEqual(f.calls,['A','B']);
 },{message:true}));
+
+test('replacement installs its cell before old cleanup so a reentrant newer intent wins',()=>fixture(async f=>{
+ const old=f.queue.request(()=>f.calls.push('A'));let once=true;f.channels[0].port1.close=()=>{if(once){once=false;f.queue.request(()=>f.calls.push('D'));}};const replaced=f.queue.request(()=>f.calls.push('C'));f.queue.cancel(old);f.queue.cancel(replaced);assert.equal(f.tasks.length,2,'only the actually latest replacement owns a task');f.tasks[0].run();f.tasks[1].run();assert.deepEqual(f.calls,['D']);
+},{message:true}));

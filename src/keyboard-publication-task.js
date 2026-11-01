@@ -30,5 +30,5 @@ export function createKeyboardPublicationTask({scheduleFrame=callback=>globalThi
   }
   fallback(cell);
  }
- return {request(callback){if(typeof callback!=='function')throw TypeError('Keyboard publication callback required.');if(!alive)return null;if(pending)retire(pending);const token=Object.freeze({}),cell={token,callback,controller:null,channel:null,frame:null};cells.set(token,cell);pending=cell;start(cell);return token;},cancel,dispose(){if(!alive)return;alive=false;if(pending)retire(pending);const old=gate;gate=null;if(old?.frame!==null&&old?.frame!==undefined)cancelFrame(old.frame);}};
+ return {request(callback){if(typeof callback!=='function')throw TypeError('Keyboard publication callback required.');if(!alive)return null;const previous=pending,token=Object.freeze({}),cell={token,callback,controller:null,channel:null,frame:null};cells.set(token,cell);pending=cell;if(previous)retire(previous);start(cell);return token;},cancel,dispose(){if(!alive)return;alive=false;if(pending)retire(pending);const old=gate;gate=null;if(old?.frame!==null&&old?.frame!==undefined)cancelFrame(old.frame);}};
 }
