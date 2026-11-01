@@ -49,7 +49,9 @@ for(const layout of ['studio','immersive'])for(const response of ['opened','not-
    await page.getByRole('button',{name:'Close tutorial window',exact:true}).click();await expect(guide).toHaveCount(0);
    // The invitation invoker is deliberately gone. Return uses the existing
    // current-root fallback, never a disconnected Choose goals node.
-   const fallback=layout==='immersive'?page.getByRole('button',{name:'Workspace menu',exact:true}):page.locator('.studio-menubar summary').first();
+   // Original ordinary-surface fallback chooses the visible native control,
+   // independent of layout: classic desktop keeps its menubar in Immersive.
+   const fallback=page.locator('[aria-label="Workspace menu"]:visible,.studio-menubar summary:visible').first();
    await expect(fallback).toBeFocused();
   }else await invitation.getByRole('button',{name:'Not now',exact:true}).click();
   await expect(invitation).toHaveCount(0);
