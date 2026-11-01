@@ -1,0 +1,33 @@
+Native replay keyboard focus ? 2026-11-01
+
+Actual native RED: both Studio and Immersive selected Revision0 with Home, then
+failed focused playback range assertion. Evidence v5-mega-history-keyboard-red-
+20261101-a/report.json under D:/BioLens-Verification-Archive/audits/.
+
+Source386f1425 adds one-shot actual trusted active timeline input capture. If
+that exact historyInitial owner's commit hides timeline, transfer focus to same
+app's connected enabled visible playback range, only if focus is still original
+input or body. No transfer if another control focused, owner changed, destination
+hidden/inert/missing, or input untrusted. Original onChange callback retained;
+no forced panel visibility and no document, history or navigation writes.
+Independent parallel source review approved finite ownership checks.
+
+Original focused mounted tests8PASS855.2445ms including original change-handler
+identity plus one-shot/otherfocus/retiredowner/hidden/untrusted cases.
+Actual frozen386f1425 build PASS31.53s (checkpoint-build receipt).
+Native GREEN bothlayouts2PASS5.5s:
+v5-mega-history-keyboard-green-20261101-b/report.json.
+Home?Revision0, ordinary page.keyboard ArrowRight?Revision1, focused playback
+range both times; exact saved revision/state/events unchanged. Root personally
+viewed Studio screenshot with playback slider visibly focused at Revision1of4.
+
+Keep intermediate green-a failure: focus and ArrowRight succeeded, but authored
+canonical baseline was before explicit Open-history VIEW3?4. Final author waits
+that real opening VIEW response and captures baseline after deliberate opening;
+all replay unchanged-state assertions remain exact. No product waiver.
+
+Same snapshot included4150ba9b help-placement change. Original reference main
+consumer native rerun STILL2FAIL at original155glyph occlusion assertion:
+v5-mega-help-placement-green-20261101-a/report.json. UI peer continues actual
+placement diagnosis. Do not mark help fixed from mounted geometry pass alone.
+Neither finite focus fix nor full prior8752test pass proves wholev5 completion.

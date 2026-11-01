@@ -39,3 +39,20 @@ test('retired document handlers cannot focus a replacement document; hidden invo
   await render({historyInitial:props.historyInitial});await act(async()=>{oldInspect({currentTarget:invoker});retiredClose.props.onClick();});assert.equal(host.focuses.length,count,'source ABA cannot borrow retired inspection focus');assert.equal(host.nodes.some(n=>n.props['aria-label']==='Recorded DNA edit comparison'),false,'source ABA cannot reveal a retired comparison');
  },{hostFactory:()=>host});
 });
+
+
+test('revision focus handoff is one-shot and refuses another focus, retired owner and unavailable playback',async()=>{
+ for(const scenario of ['handoff','other-focus','retired-owner','hidden-target','untrusted']){
+  const host=focusHost(),props=fixture(),document={body:{},activeElement:null,defaultView:{getComputedStyle:()=>({visibility:'visible',display:'block'})}},target={isConnected:true,disabled:false,closest:()=>null,getClientRects:()=>scenario==='hidden-target'?[]:[{}],focus:options=>host.focuses.push({node:target,options})};
+  await mountedChrome('WorkspaceHistoryPanel',props,async({render})=>{
+   const input=host.nodes.find(node=>node.props['aria-label']==='History revision'),heading=host.nodes.find(node=>node.tag==='h2');
+   input.ownerDocument=document;document.activeElement=input;heading.closest=selector=>selector==='.app'?{querySelector:()=>target}:null;
+   input.props.onInputCapture({isTrusted:scenario!=='untrusted',currentTarget:input});
+   document.activeElement=scenario==='other-focus'?{}:document.body;
+   await render({open:false,...(scenario==='retired-owner'?{historyInitial:{...props.historyInitial}}:{})});
+   assert.equal(host.focuses.length,scenario==='handoff'?1:0,scenario);
+   if(scenario==='handoff')assert.deepEqual(host.focuses[0],{node:target,options:{preventScroll:true}});
+   await render({open:false});assert.equal(host.focuses.length,scenario==='handoff'?1:0,'no repeated focus after request consumed');
+  },{hostFactory:()=>host});
+ }
+});
