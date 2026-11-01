@@ -368,3 +368,26 @@ test('cached typed ready does not enqueue a separate loading clear ahead of its 
    assert.ok(observations.length>0);assert.ok(observations.every(points=>points.every(point=>point.base==='A'&&point.current)),'no intermediate new-cell render may erase verified compatible base colors');assert.deepEqual(f.errors,[]);
   },{base:'A',mainPublication:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
  });
+
+
+test('overlapping cached reference replacement keeps visible molecular bases through a genuine new cell',async t=>{
+ const {Mounted}=await actualReferenceMolecularCaller();let current,recording=false,independent;const observations=[];
+ const oldWindow=globalThis.window;globalThis.window=new EventTarget();globalThis.window.performance=performance;
+ const state={...initialState(),genome:'hg38',chrom:'chr1',start:200000,sequence:'',reference:'',browsingReference:true},view={center:50000,span:32,reducedMotion:true};
+ const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
+ function Visible(){const result=Mounted({referenceSourceReceipt:current.source,state,view,data:current.stream,workspaceId:'work',userId:'actor-A',peers:[],onSelect(){},onHover(){},onRange(){},selectedRange:{start:0,end:1}});const pairs=nodes(globalThis.__referenceMolecularTree).find(node=>node.type?.name==='BasePairs');if(recording&&pairs)observations.push({cell:current.source.cell,points:pairs.props.points.map(point=>({base:point.base,current:point.isCurrent?.()===true,status:point.sequenceStatus}))});return result;}
+ function Child(){return current?.stream?React.createElement(Visible):null;}
+ try{await fixture(async f=>{
+  await f.fire();await f.flush();await f.render({view});await f.flush();const first=f.publication.source,requests=f.requests().length;
+  const loan=await first.receiver.prepareFrame(first.cell,Symbol('held original overlap'));independent=await prepareReferenceMolecularControl(loan,first.cell,{actorId:'actor-A'});assert.equal(independent.readBase(50000).base,'A');
+  // A genuine new navigation intent requires a new current publication even
+  // though its exact coordinate window is already in the original store.
+  recording=true;await f.render({view,intent:{isCurrent:()=>true}});await f.flush();
+  const next=f.publication.source;assert.notEqual(next.cell,first.cell,'actual original producer minted a replacement cell');assert.equal(f.requests().length,requests,'replacement uses admitted cached source, no provider wait');
+  assert.ok(observations.some(row=>row.cell===next.cell&&row.points.every(point=>point.base==='A'&&point.current)),'new control eventually exposes real current bases');
+  const gaps=observations.filter(row=>row.points.some(point=>point.base!=='A'||!point.current));
+  t.diagnostic(JSON.stringify({renders:observations.length,gaps:gaps.length,gapOnNewCell:gaps.some(row=>row.cell===next.cell),oldControlCurrent:independent.isCurrent(),oldControlReadable:independent.readBase(50000)!==null,allGapsUnloaded:gaps.every(row=>row.points.every(point=>point.status==='unloaded'))}));
+  assert.equal(gaps.length,0,'overlapping cached publication replacement must not erase visible base colors while the next Canvas control prepares');
+  assert.deepEqual(f.errors,[]);
+ },{base:'A',mainPublication:true,child:Child,observePublication:value=>current=value,cleanup(){independent?.release();}});}finally{if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;delete globalThis.__referenceMolecularTree;}
+});
