@@ -2,6 +2,38 @@
   "schema": "biolens-original-v5-final-evidence-ledger/1",
   "date": "2026-10-31",
   "completionCertificate": false,
+  "currentVerificationCheckpoint222": {
+    "sourceFreeze": "30e783b5",
+    "runtime": "fc9e366b",
+    "qualification": "Supersedes older pending statements only within these explicit scopes; historical failures retained. Original full scope and budgets unchanged.",
+    "fullUnit": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-full-unit-222-20261031",
+      "passed": 8683,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 132602.0465,
+      "testLogSha256": "d5d8af9348e0bf032338f872b5c3650882b2810db6d8e74d123e661f3a70d45b"
+    },
+    "editPreviewRecoveryE": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-edit-preview-recovery-20261031-e",
+      "passed": 6,
+      "durationMs": 21009.622,
+      "qualification": "Both layouts: original graphics recovery4 plus left-edge pending edit2, complete readable status in existing chrome above actual dock; original marker geometry, journal, caret, same editor and once-only acknowledgment preserved. Finite viewport fixture, not all strands/viewports."
+    },
+    "motifStyleD": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-production-human-default-motif-style-20261031-d",
+      "passed": 2,
+      "durationMs": 52827.054,
+      "qualification": "Both layouts actual current human scan, six actual gold material snapshots, sampled exact dark/light SVG and source/canonical guards. Studio dark screenshot caught later pending publication, not settled gold-raster evidence. Other three 2D screenshots and both light3D screenshots inspected."
+    },
+    "sourceInventoryP": {
+      "path": "D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-p.json",
+      "bytes": 19002872,
+      "sha256": "0b702061e6eefd807a2a20a7d0d5262db5fa4c4d29ea15d9bb2323fd97a7a362",
+      "acceptance": false
+    },
+    "remaining": "Original50ms input-to-visible-camera/selection feedback, remaining finite original feature/control review, source publication churn investigation, physical Mac/Safari/input/VoiceOver and moderated human acceptance remain open. Instrumented native frame association is not uninstrumented performance closure."
+  },
   "currentVerificationCheckpoint220": {
     "sourceFreeze": "286b9664",
     "qualification": "Supersedes older freshness and pending-work statements only within the explicit scopes below. Original requirements remain unchanged; no completion certificate.",

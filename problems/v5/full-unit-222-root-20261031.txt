@@ -1,0 +1,38 @@
+Full222 current source verification, 2026-10-31
+
+Source freeze30e783b5/runtimefc9e366b includes generated motif presentation,
+actual-visible-dock information placement, light-theme fixes, and all verbose
+intended-edit status in existing View information with original 3D markers.
+Original node --test tests/*.test.js, exact .venv Python launcher, fresh TEMP/TMP.
+Terminalexit0:8683PASS0FAIL0skip/cancel/todo132602.0465ms.
+Evidence D:/BioLens-Verification-Archive/audits/v5-full-unit-222-20261031
+test.log SHA256
+d5d8af9348e0bf032338f872b5c3650882b2810db6d8e74d123e661f3a70d45b
+
+Full221 failures and fixture-only repairs remain separately recorded; this is
+a genuine fresh full-suite run rather than failed-full plus focused-delta math.
+
+Matching buildAJ38.53s native browser E6PASS21009.622ms: original graphics
+recovery4 plus spatial left-edge2. Both edge receipts105/105 glyphs, no missing,
+clipped or toolbar-overlapping glyphs; full explanation above actual editor,
+original dashed marker/source/journal/caret/same-editor/once-ACK checks retained.
+Root personally viewed Immersive spatial success PNG. Scope is these real cases,
+not every viewport or strand. Earlier edgeA0PASS2FAIL remains historical.
+
+Motif style D2PASS52827.054ms remains separate buildAH evidence. All six actual
+scene/material snapshots and sampled dark/light SVG output pass; Studio dark
+PNG caught later PENDING publication, so is not settled gold-raster evidence.
+Later diagnostic filter change is helper/test-only and requires its own focused
+checks; it changes no product renderer or original performance gate.
+
+Original input-to-visible-feedback50ms and external physical/human acceptance
+remain open; full units and finite browser cases do not certify whole-v5.
+
+Current diagnostic-only filter/parser focused19PASS113.9601ms.
+Source-only inventory P regenerated successfully:
+D:/BioLens-Verification-Archive/audits/v5-menu13-per-control-linkage-20261031-root-p.json
+19002872bytes SHA256
+0b702061e6eefd807a2a20a7d0d5262db5fa4c4d29ea15d9bb2323fd97a7a362
+26families/206commands/1171controls, all actual App paths/original command
+bindings;21 dedicated proof groups/53 field IDs. Source linkage only, not
+complete runtime parity or a new universal acceptance gate.
