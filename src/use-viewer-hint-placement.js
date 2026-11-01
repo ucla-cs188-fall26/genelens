@@ -5,8 +5,8 @@ export function useViewerHintPlacement(sceneElement){
  const owned=useRef(null);
  const detach=()=>{const record=owned.current;owned.current=null;record?.dispose();};
  const reconcile=(refreshExisting=true)=>{
-  let scene=sceneElement?.current,node=scene?.querySelector?.(':scope > #viewer-keyboard-hint'),root=scene?.closest?.('.app'),drawer=root?.querySelector?.('.tool-drawer'),dock=root?.querySelector?.('.studio-bottom-dock');
-  if(owned.current?.scene===scene&&owned.current?.node===node&&owned.current?.drawer===drawer&&owned.current?.dock===dock){if(refreshExisting)owned.current?.schedule();return;}
+  let scene=sceneElement?.current,node=scene?.querySelector?.(':scope > #viewer-keyboard-hint'),root=scene?.closest?.('.app'),drawer=root?.querySelector?.('.tool-drawer'),dock=root?.querySelector?.('.studio-bottom-dock'),rail=root?.querySelector?.('.studio-toolrail');
+  if(owned.current?.scene===scene&&owned.current?.node===node&&owned.current?.drawer===drawer&&owned.current?.dock===dock&&owned.current?.rail===rail){if(refreshExisting)owned.current?.schedule();return;}
   detach();if(!scene||!node)return;
   let retired=false,frame=null;const original=node.style.getPropertyValue('max-width'),priority=node.style.getPropertyPriority('max-width'),originalLeft=node.style.getPropertyValue('left'),leftPriority=node.style.getPropertyPriority('left'),originalBottom=node.style.getPropertyValue('bottom'),bottomPriority=node.style.getPropertyPriority('bottom');
   const current=()=>!retired&&owned.current?.scene===scene&&sceneElement.current===scene&&node.parentElement===scene&&scene.isConnected!==false;
@@ -21,7 +21,7 @@ export function useViewerHintPlacement(sceneElement){
    const right=drawerOverlaps?Math.min(d.left-12,a.right-12):a.right-12,available=Math.floor(right-h.left);
    if(!(Number.isFinite(available)&&available>=240))return;
    if(available<h.width)node.style.setProperty('max-width',available+'px');
-   const obstacles=[...(scene.querySelectorAll?.('.scene-record-card,.scene-view-information')??[]),...(dock?[dock]:[])].filter(element=>element.getClientRects().length).map(element=>element.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+   const obstacles=[...(scene.querySelectorAll?.('.scene-record-card,.scene-view-information')??[]),...(dock?[dock]:[]),...(rail?[rail]:[])].filter(element=>element.getClientRects().length).map(element=>element.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
    // Moving only rightward terminates in at most one step per actual obstacle.
    // Preserve the previous drawer repair when no readable free slot remains.
    for(let attempt=0;attempt<=obstacles.length;attempt++){
@@ -54,10 +54,10 @@ export function useViewerHintPlacement(sceneElement){
   };
   const schedule=()=>{if(current()&&frame===null)frame=requestAnimationFrame(place);};
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
-  const changes=typeof MutationObserver==='function'?new MutationObserver(records=>{if(!current())return;if(records.some(entry=>entry.type==='childList'||entry.target===dock||entry.target?.matches?.('.scene-record-card,.scene-view-information')))schedule();}):null;
+  const changes=typeof MutationObserver==='function'?new MutationObserver(records=>{if(!current())return;if(records.some(entry=>entry.type==='childList'||entry.target===dock||entry.target===rail||entry.target?.matches?.('.scene-record-card,.scene-view-information')))schedule();}):null;
   const focus=()=>schedule();
-  const record={scene,node,drawer,dock,schedule,dispose(){retired=true;if(frame!==null)cancelAnimationFrame(frame);frame=null;observer?.disconnect();changes?.disconnect();scene.removeEventListener('focusin',focus);scene.removeEventListener('focusout',focus);globalThis.window?.removeEventListener('resize',schedule);restore();record.scene=null;record.node=null;record.drawer=null;record.dock=null;scene=null;node=null;drawer=null;dock=null;root=null;}};
-  owned.current=record;changes?.observe(scene,{subtree:true,childList:true,attributes:true,attributeFilter:['style','open','hidden']});if(dock)changes?.observe(dock,{attributes:true,attributeFilter:['style','hidden','class']});for(const target of [scene,node,drawer,dock].filter(Boolean))observer?.observe(target);scene.addEventListener('focusin',focus);scene.addEventListener('focusout',focus);globalThis.window?.addEventListener('resize',schedule);place();
+  const record={scene,node,drawer,dock,rail,schedule,dispose(){retired=true;if(frame!==null)cancelAnimationFrame(frame);frame=null;observer?.disconnect();changes?.disconnect();scene.removeEventListener('focusin',focus);scene.removeEventListener('focusout',focus);globalThis.window?.removeEventListener('resize',schedule);restore();record.scene=null;record.node=null;record.drawer=null;record.dock=null;record.rail=null;scene=null;node=null;drawer=null;dock=null;rail=null;root=null;}};
+  owned.current=record;changes?.observe(scene,{subtree:true,childList:true,attributes:true,attributeFilter:['style','open','hidden']});if(dock)changes?.observe(dock,{attributes:true,attributeFilter:['style','hidden','class']});if(rail)changes?.observe(rail,{attributes:true,attributeFilter:['style','hidden','class']});for(const target of [scene,node,drawer,dock,rail].filter(Boolean))observer?.observe(target);scene.addEventListener('focusin',focus);scene.addEventListener('focusout',focus);globalThis.window?.addEventListener('resize',schedule);place();
  };
  // Reconcile every actual commit: a stable ref object can acquire a new scene
  // after early loading/auth branches, or change on workspace replacement.
