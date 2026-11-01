@@ -29,7 +29,7 @@ export function useOwnedTranscriptPresentation({canonical,selected,geneView=fals
  },[intent]);
  const actual=result?.intent===intent?result:null;
  if(actual?.value)return actual.value;
- const active=span.current&&geneView&&enabled&&canonicalSpanMatchesSource(span.current.value,canonical?.catalogue)?span.current.value:undefined;
+ const active=span.current&&enabled&&canonicalSpanMatchesSource(span.current.value,canonical?.catalogue)?span.current.value:undefined;
  const status=!enabled||canonical?.status==='unavailable'||actual?.error?'unavailable':'pending';
  return {spanCapsule:active,spanCleanup:span.current?.value,spanPresenter:presenter.current,status,counts:null,models:canonical?.models??empty,sourceModels:canonical?.sourceModels??empty,displayed:empty,sectionFor:model=>({model,status,parts:empty,geometryParts:empty,visibleExons:null}),fullPartsFor:model=>({model,status,parts:empty}),currentModel:noModel,currentPart:noModel,isCurrent:unavailable,membership:null};
 }

@@ -1,0 +1,9 @@
+Ordinary transcript source-span continuity
+
+Original mounted counterexample 886de069 reproduced on current V5: 0 pass / 1 fail, 784.1153ms. Exact catalogue remained current; old viewport permission retired correctly, but ordinary pending presentation exposed no source spans.
+
+Correction: existing spanSupported constructor now admits the same source-span capsule in ordinary and gene view. Existing spanEnvelope prices metadata before construction and retains the genuine catalogue source; hook fallback exposes that capsule only under its existing exact source/selection/mode/enabled scope. No renderer, source catalogue, clipped geometry, interaction gate, priority or resource policy change.
+
+Full owned-workspace-canonical-catalogue file: 50 pass / 0 fail / 1929.2609ms. Added original held-viewport regression plus old clipped-part denial and disabled ordinary capsule retirement. Existing tests cover actor/source retirement, ABA, independent Canvas ACK, mapped fragments and grant-before-construction. No build/browser or latency claim.
+
+Remaining: clipped exon geometry still retires with its viewport; source-span continuity is not full exon-parts continuity. A separate source-backed full-parts projection boundary is needed before claiming that issue fixed.

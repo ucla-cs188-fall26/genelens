@@ -93,7 +93,7 @@ export async function prepareOwnedCanonicalTranscriptPresentation(catalogue,{sco
   const options=createProjectionWorkScope({workQuantum,isCurrent:()=>!controller.signal.aborted});
   if(geneView){const projected=await run(projectGeneStructureModelsWork(input.models,{min,max,center,selected},options),{check,signal:controller.signal,schedule});models=Object.freeze(projected.genes);displayed=Object.freeze(projected.displayed);}
   else{models=Object.freeze(await run(projectTranscriptContextModelsWork(input.models,{min,max},options),{check,signal:controller.signal,schedule}));const identity=selected&&transcriptSourceIdentity(selected);let selectedIndex=-1;for(let index=0;index<models.length;index++){await step('transcript-presentation-selection');if(identity!=null&&transcriptSourceIdentity(models[index])===identity){selectedIndex=index;break;}}displayed=Object.freeze(selectedIndex>=6?[models[selectedIndex],...models.slice(0,5)]:models.slice(0,6));}
-  if(geneView&&input.spanSupported){
+  if(input.spanSupported){
    let segmentCount=0;for(const model of displayed){check();segmentCount=integer(segmentCount+(Array.isArray(model.mappedSegments)?model.mappedSegments.length:1));}
    const envelope=spanEnvelope(segmentCount,input);spanTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:envelope.reservation});await wait(spanTicket.ready,controller.signal);check();
    const entries=[];let compatible=true;
