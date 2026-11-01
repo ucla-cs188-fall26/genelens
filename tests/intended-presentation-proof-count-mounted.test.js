@@ -36,7 +36,7 @@ const aliases=new Map([
  [projectionURL.href,counted],
  [insetURL.href,adapt(await actualJsxCompiler()(insetURL))],
  [new URL('../src/StableLine.jsx',import.meta.url).href,'data:text/javascript,export default "preview-line";'],
- [new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,'data:text/javascript,export const Html="preview-html";'],
+ [new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,'data:text/javascript,export const Html="preview-html",SceneViewInformation="preview-view-information";'],
 ]);
 const compiler=actualJsxCompiler({aliases});
 const Scene=(await import(adapt(await compiler(new URL('../src/SceneEditPreview.jsx',import.meta.url))))).default;

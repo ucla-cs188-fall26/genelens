@@ -10,7 +10,7 @@ import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 // boundaries are symbolic here, not GPU, portal layout or visibility proof.
 const aliases=new Map([
  [new URL('../src/StableLine.jsx',import.meta.url).href,'data:text/javascript,export default "test-line";'],
- [new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,'data:text/javascript,export const Html="test-html";'],
+ [new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,'data:text/javascript,export const Html="test-html",SceneViewInformation="test-view-information";'],
 ]);
 const {planSceneEditPreview,intendedPreviewBases}=await import(await actualJsxCompiler({aliases})(new URL('../src/SceneEditPreview.jsx',import.meta.url)));
 test('new-base excerpt comes from the exact intended body, never acknowledged geometry offsets',()=>{
