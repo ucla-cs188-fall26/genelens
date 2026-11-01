@@ -40,7 +40,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: real reference exten
   await expect.poll(()=>samples(canvas)).toBeGreaterThan(0);const baseline=await f.read(),requests=providerRows.length,visible=providerRows.filter(row=>row.purpose==='visible-sequence').length;
   const installed=await startColors(canvas,readyBounds);expect(installed.sceneFound).toBe(true);expect(installed.first.count).toBeGreaterThan(0);expect(installed.first.ready).toBe(installed.first.count);expect(installed.first.colorsCorrect).toBe(true);expect(installed.first.overlapCount).toBeGreaterThan(0);
   const box=await canvas.boundingBox();expect(box).toBeTruthy();const point={x:box.x+box.width/2,y:box.y+box.height/2};await page.mouse.move(point.x,point.y);expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,point)).toBe(true);
-  holdOutside=true;await page.mouse.wheel(0,Math.log(2)/.0018);
+  holdOutside=true;await page.mouse.wheel(0,Math.log(2)/2/.0018);await page.mouse.wheel(0,Math.log(2)/2/.0018);
   await expect.poll(()=>held).toBeGreaterThan(0);await expect.poll(async()=>(await f.read()).state.view.span).toBeCloseTo(144,4);
   await page.waitForFunction(()=>globalThis.__tinyZoomColors!==null);await page.evaluate(()=>new Promise(resolve=>{let n=0;const tick=()=>++n>=90?resolve():requestAnimationFrame(tick);requestAnimationFrame(tick);}));
   observation=await page.evaluate(()=>globalThis.__tinyZoomColors.stop());await testInfo.attach('held-reference-overlap-observation',{body:JSON.stringify({layout,observation,readyBounds,providerRows,held}),contentType:'application/json'});
