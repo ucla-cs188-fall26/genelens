@@ -155,7 +155,7 @@ export function createStagedSceneEvidenceReader({
       owner,
       gate
     } = outputOwner();
-    owner.current = () => entry.outputOwner === owner && live(entry);
+    owner.current = () => entry.outputOwner === owner && live(entry) && observations.sourceCurrent(entry.signalScope,entry.track);
     entry.outputOwner = owner;
     entry.output = value;
     entry.status = 'ready';
@@ -350,7 +350,7 @@ export function createStagedSceneEvidenceReader({
       let status = 'pending';
       if (compatible(entry, item)) {
         const signature = entry.projection ? selectionSignature(entry.projection, input.selected) : null;
-        if(!automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])||entry.sourceRetired)status='unavailable';else if (entry.status === 'ready' && !(item.track.status==='waiting'&&item.track.features?.length===0) && sameKey(signature, entry.signature) && entry.fullOverflow === !!input.fullOverflow) status = 'ready';else if (entry.status === 'failed') status = 'failed';
+        if(!automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])||entry.sourceRetired)status='unavailable';else if (entry.status === 'ready' && observations.sourceCurrent(entry.signalScope,item.track) && !(item.track.status==='waiting'&&item.track.features?.length===0) && sameKey(signature, entry.signature) && entry.fullOverflow === !!input.fullOverflow) status = 'ready';else if (entry.status === 'failed') status = 'failed';
       }
       layers.push({
         track: item.track,
