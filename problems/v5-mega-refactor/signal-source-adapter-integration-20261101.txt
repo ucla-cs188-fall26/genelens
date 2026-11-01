@@ -1,0 +1,96 @@
+Signal source adapter integration (work in progress)
+
+Root-owned files: src/use-scene-signal-observation-source.js and the App import,
+hook invocation, and GenomeScene prepareSignalObservation property.
+
+The committed source identity includes workspace, genome/chromosome/start,
+sequence/revision, reference, strand, history/draft/browse mode, load generation,
+publication owner, and actual actor/session/ledger. Neutral view wrappers update
+the committed workspace reader without replacing this identity. Aborted renders
+do not publish reader state. Construction cancellation is separate from accepted
+observation lifetime; source changes/unmount abort the independent source signal.
+
+This adapter does not authorize caller data, mint native receipts, or own a
+resource pool. The scientific constructor must validate the private original
+producer output, native track membership, native source parent, displayed mapping,
+grant-before-copy accounting, and actual scene/DOM release acknowledgements.
+Source peer owns those checks and their native scientific tests.
+
+Independent reviewer found no adapter edit required. Requested constructor
+reference equality is forwarded to its owner for implementation and a negative
+test. UI peer owns mounted adapter tests with an argument-observation port only;
+those tests cannot substitute for genuine source authority or browser continuity.
+
+Executed after App wiring:
+node --check src/use-scene-signal-observation-source.js: PASS
+node --test tests/app-runtime-resource-wiring.test.js
+  tests/app-funded-transcript-wiring.test.js
+  tests/workspace-command-app-wiring.test.js:
+  11 PASS, 0 fail/cancel/skip/todo, 338.771 ms.
+These checks preserve existing App source/command boundaries; no claim that the
+new aggregate geometry fix passes the real failing browser case yet.
+
+Mounted adapter tests committed independently as 7ea3c2f4; root reran actual
+tests/scene-signal-observation-source-mounted.test.js: 20 PASS, zero
+fail/cancel/skip/todo, 203.7261 ms. New VIEW workspace/state objects preserve
+the source identity while advancing the committed reader; seventeen context
+changes retire old ports irreversibly, including history zero, actor/session,
+unavailable owner, load and reference changes. Caller construction cancellation
+preserves source lifetime; actual unmount aborts it. The prepare port is only
+an argument-capture substitute, so this is Root wiring evidence, not private
+scientific-source or rendered-geometry certification.
+
+Follow-up reviewer correction: removed the unnecessary async delegate wrapper.
+It now directly returns the constructor promise (or null), so the outer adapter
+does not adopt a promise with an activation retaining the original derived
+projection argument during admission wait. The private constructor still must
+clear its own original output alias before waiting. Mounted adapter tests after
+this correction: 20 PASS, zero fail/cancel/skip/todo, 203.9009 ms.
+
+Root independently executed the current genuine constructor/manager plus original
+reader/backing cohort:
+node --test tests/scene-signal-observation.test.js
+  tests/staged-scene-evidence.test.js tests/scene-evidence-backing.test.js
+30 PASS, zero fail/cancel/skip/todo, 2347.883 ms. This includes original native
+producer receipt rejection, initial reference mismatch, real compact VIEW ACK
+successor, numeric-only visual rows, scene/DOM paid ACK, sticky mapping changes,
+optional grant cancellation without blocking replacement projection, and
+cap/scale/hide/removal retirement. It does not yet certify the composed real
+Molecule/EvidenceLane consumer, browser continuity, or remote/mapped/derived
+origins. Reviewer identified parent disposal before physical child ACK; peer
+changed disposal to release its producer root while exact child detach retains
+the actual scene acknowledgement responsibility. Actual mounted consumer ordering
+is still to be checked before claiming full physical cleanup acceptance.
+
+Root independently ran the promoted genuine aggregate mounted regression:
+node --test tests/non-gene-signal-aggregate-continuity-mounted.test.js
+1 PASS, zero fail/cancel/skip/todo, 1249.4194 ms. Actual native 512 varied rows
+and real Molecule/EvidenceLanes now retain observed bins during held replacement
+work, reject captured stale ray/click interactions, and match every final bin
+against an independent signed-absolute-extremum oracle after completion.
+This promotes the original actual aggregation RED into the default test suite;
+it is stronger than the earlier exact-raw-row identity optimization. It is still
+mounted CPU evidence, not native browser/GPU or all-origin completion.
+
+Selective original molecule/edit lifecycle review: entire Molecular source diff
+is two destructured props and signal-observation hook/consumer forwarding in
+GeneStructure and Molecule. Complete BasePairs body is byte-identical after LF
+normalization. Updated only reviewed Git-blob pin to
+b7a9be80d0c8e04efb3b49516bb532649fe0ab55 and its review comment; original
+assertions untouched. Original tests/molecule-edit-lifecycle-mounted.test.js:
+1 PASS, zero fail/cancel/skip/todo, 1110.2706 ms. This preserves the original
+substitution/same-DNA resource/effect oracle, not GPU or new signal acceptance.
+
+Independent root verification after source/consumer follow-ups:
+- scene-signal-observation.test.js: 14 PASS, 2974.8727 ms, including actual
+  native version/row/actor retirement and same-ready-output recapture after
+  demand cleanup or canceled optional admission. The recapture omission was
+  found in Root review and corrected before source freeze.
+- scene-evidence-observation-consumer-mounted.test.js: 1 PASS, 284.4246 ms;
+  actual Fiber host consumer demands only three visible original sources,
+  rejects stale actions and ACKs with parent detached. This consumer fixture
+  does not mint private native scientific authority.
+- scene-observation-ref-ack.test.js: 4 PASS, 104.3927 ms; actual Three host
+  removal, already-detached cleanup, same-owner StrictMode rebind and successor
+  token ownership. None failed/skipped/canceled.
+These add physical-ref ordering evidence; real browser continuity remains next.

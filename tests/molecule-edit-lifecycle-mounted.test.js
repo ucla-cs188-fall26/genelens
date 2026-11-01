@@ -54,7 +54,9 @@ const pins={
  // rows/labels only. BasePairs, edit effects and all lifecycle oracles unchanged.
  // Reviewed only source-gated GeneStructure span prose relocation into View
  // information; BasePairs, geometry/edit effects and lifecycle assertions unchanged.
- '../src/SceneMolecularRenderers.jsx':'9a8e65c4f97c38340486569600c91d43d4ae8225',
+ // Reviewed signal-observation preparation, visual gate and physical child ACK
+ // forwarding only; complete BasePairs body and original assertions unchanged.
+ '../src/SceneMolecularRenderers.jsx':'b7a9be80d0c8e04efb3b49516bb532649fe0ab55',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.

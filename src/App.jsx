@@ -192,6 +192,7 @@ import {savedAnnotationCard} from './saved-annotation-card.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import {useOwnedCustomGeneOverview,matchesNativeWorkingOverviewState} from './use-owned-custom-gene-overview.js';
+import {useSceneSignalObservationSource} from './use-scene-signal-observation-source.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import {createSavedRegionCopyOriginal} from './saved-region-copy-original.js';
 import {useSavedRegionScope} from './use-saved-region-scope.js';
@@ -572,6 +573,7 @@ export default function App() {
   const sceneLevel = resolveSceneLevel(shownView);
   const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
+  const prepareSignalObservation=useSceneSignalObservationSource({workspace:work,publicationOwner,state,historyIndex,draftPending,strand:activeStrand,generation:loadGeneration.current});
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis:recordedAppAnalysis??activeAnalysis,workspaceId:work?.id,actorId:referenceAuthority.actorId,actorSession:authIdentity.current,draftPending,historyIndex})};
   },[state,activeAnalysis,recordedAppAnalysis,work?.id,referenceAuthority.actorId,authIdentity.current,draftPending,historyIndex]);
@@ -1509,7 +1511,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene referenceSourceReceipt={referencePublication.source} recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene prepareSignalObservation={prepareSignalObservation} referenceSourceReceipt={referencePublication.source} recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}
