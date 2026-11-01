@@ -1,0 +1,70 @@
+V5 MEGA REFACTOR - EXECUTION PLAN
+
+Authority and preservation
+Work directly on original v5 branch, source baseline6e9a127b. Rebuild branch is
+preserved separately (latest f471a2b6 plus reviewer docs); it is not the base.
+Three existing dirty problems/v4 scripts and all preexisting untracked outputs
+are excluded from edits/staging. Original user dev servers are not terminated.
+Immutable detached baseline is problems/v5-mega-baseline. Test evidence stays
+under D:/BioLens-Verification-Archive/audits. No full-feature completion is implied.
+
+Required outcomes
+1 Intermittent inward wheel must be reproduced and corrected, retaining outward
+  wheel, buttons, Ctrl framing, range drag plus wheel, native control ownership.
+2 Same-source loading/zoom must not remove already-admitted valid scene evidence.
+  Actual source/account retirement still hides invalid data and rejects actions.
+3 Preserve v5 scientific tools, automatic context, annotations/sketches, editing,
+  history, privacy/source/permission boundaries, imports/exports and job behavior.
+  Original83 requirement clauses/26 surfaces/18 Design modes and quantitative,
+  native Mac/AT/human gates remain requirements, not silently waived by refactor.
+
+Parallel responsibility cuts
+A Input: SceneInteraction contact lifecycle -> scene-contact-controller; separate
+  wheel DOM classification from pending view transaction. Exact biological/ray
+  guards stay with scene. Genuine capture cleanup counterexample and old original
+  pinch/continuous-wheel/projection/owner tests required. Never add loading gate.
+B Reference: separate acquisition/store/cache/priority lease, effect publication,
+  and accepted presentation. Genuine constructor->producer->receiver path retained.
+  Optional completion cannot retire current DNA or block local camera input.
+C Evidence: separate stable admitted source retention from viewport job/output.
+  Reuse only complete full-resolution exact source backing while original lease
+  remains current/accounted; fresh viewport gates/geometry. Signals/caps/changed
+  source retain appropriate rebuild. No hidden cache or resurrected retired gate.
+D App: extract local command-intent/follow ownership into one coherent adapter;
+  preserve factories/ACK checks and remote-vs-local distinction. Then reduce
+  overlapping session/context wiring at committed boundaries, not opaque App bags.
+E Integration: unify explicit lifecycle contracts and document actual ownership,
+  remove proven duplicate wiring only. No replacement solver/results/data policy.
+
+Verification sequence
+- Full Node baseline runs against immutable6e9 snapshot; baseline failures retained.
+- Each lane supplies genuine RED where changing behavior, original focused tests,
+  source/actor/retirement/cancellation negatives and exact owned-file receipt.
+- Root runs build and real isolated native Chromium/Playwright (port3111, fresh
+  external data), personally views captures. Heavy full/build/browser jobs serial.
+- Reproduce user zoom and flicker in rendered browser including held DNA/optional
+  tracks and cached revisits. A structural extraction or unit-only pass is not a
+  claim of user-visible cure. Preserve original time/resource/performance gates.
+- Final full Node/integration and source-level feature audit on committed tree;
+  document remaining failures/limitations explicitly and keep goal active.
+
+Current evidence (not final acceptance)
+Reference publication first cut5efb09c0 focused47PASS. Existing prefetch512vs72
+failure reproduced unchanged on original6e9; retain it, do not weaken assertion.
+Evidence mountedRED5c830b18 reproduces same-source visible mesh disappearance.
+Input extraction focused73PASS; original capture NotFoundError counterexample
+fixed under mounted cleanup test. Inward-only user wheel state is still OPEN.
+
+Baseline/evidence update:
+ Original immutable full Node:8690 cases,8666PASS24FAIL,516952.844ms. Retain all
+ failures as baseline; no blanket green/completion claim. Original buildPASS40s.
+ Original common native8direction reversalsPASS11s; intermittent/burst case and
+ stale-atlas/own-echo counterexamples remain required (ordinary case not cure).
+ Root command-follow boundary now one module with unchanged9domain factory APIs.
+ Actual conflict props/factory observer follows real extracted module;26 focused
+ PASS2691.775ms. Viewer harness now includes actual original wheel-session owner
+ declaration; original unchanged6e9 counterfactual had10ReferenceErrors. Stale
+ busy-disabled assertion contradicted6e9code/userrequirement; replaced with a
+ stronger actual camera-moves-while-loading check, graphics failure still blocks.
+ Root supplies strict current-descriptor predicate BEFORE atlas wheel interception;
+ original onChromosome rechecks remain. Native verification pending.

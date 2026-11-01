@@ -1,17 +1,16 @@
+import {createLocalWorkspaceCommandFactories} from '../src/workspace-local-command-factories.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import React,{act,useInsertionEffect,useRef,useState} from 'react';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
-import {createWorkspaceRevisionCommands as buildWorkspaceRevisionCommands} from '../src/workspace-revision-commands.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createModalSession} from '../shared/modal-session.js';
 import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {workspaceHasMember} from '../shared/workspace-membership.js';
-import {bindFollowLocalCommands} from '../shared/follow-input-intent.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
@@ -26,7 +25,8 @@ walk(ast);assert.ok(factory&&opening&&historyWriter);
 function findClose(node){if(!node||typeof node!=='object')return;if(node.type==='FunctionDeclaration'&&node.id?.name==='closeRecoveryDialog')closeRecovery=node;for(const [key,value]of Object.entries(node))if(!['loc','start','end'].includes(key)){if(Array.isArray(value))value.forEach(findClose);else if(value&&typeof value==='object')findClose(value);}}
 findClose(ast);assert.ok(closeRecovery);
 const code=node=>source.slice(node.start,node.end),evaluate=expression=>Function('e','with(e){return ('+expression+');}');
-const wrapper=Function('buildWorkspaceRevisionCommands','localCommands','return ('+code(declarations.get('createWorkspaceRevisionCommands').init)+');');
+// Follow the actual extracted factory; App's real factory call/props remain observed below.
+assert.match(source,/createLocalWorkspaceCommandFactories\(stopFollowing\)/);
 const factoryCall=evaluate(code(factory.init)),boundNames=factory.id.properties.map(property=>property.value.name);
 const attributes=new Map(opening.attributes.filter(attribute=>attribute.type==='JSXAttribute'&&attribute.value?.type==='JSXExpressionContainer').map(attribute=>[attribute.name.name,evaluate(code(attribute.value.expression))]));
 const scopeFirst=declarations.get('conflictActorEpoch'),scopeLast=declarations.get('conflictReviewScope');
@@ -53,7 +53,7 @@ async function fixture(run){
   base.canDispatchWorkspaceRecovery=()=>{const current=f.workRef.current,actor=f.statusIdentity.current?.userId;return !!current&&!!actor&&f.committedDraftAcceptance.current?.historyIndex===null&&f.navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');};
   f.scope=scopeHook(React,base);base.conflictReviewScope=f.scope;const capturedScope=f.scope;base.conflictReferences=React.useMemo(()=>createOwnedConflictReferences({store:f.referenceStore,workspaceId:f.work.id,userId:'actor',isCurrent:()=>capturedScope.isCurrent(capturedScope.owner),storage:()=>f.referenceStorage}),[capturedScope.owner]);
   const recovery=recoveryHook(React,base);base.closeRecoveryDialog=recovery.closeRecoveryDialog;f.closeRecoveryDialog=recovery.closeRecoveryDialog;
-  const make=wrapper(buildWorkspaceRevisionCommands,(commands,names)=>bindFollowLocalCommands(commands,names,()=>{f.follow++;}));base.createWorkspaceRevisionCommands=make;f.commands=factoryCall(base);for(const name of boundNames)base[name]=f.commands[name];
+  const make=createLocalWorkspaceCommandFactories(()=>{f.follow++;}).createWorkspaceRevisionCommands;base.createWorkspaceRevisionCommands=make;f.commands=factoryCall(base);for(const name of boundNames)base[name]=f.commands[name];
   const actual={};for(const name of ['onResolve','onPrepareConflict','onConfirmConflict','reviewScope','readConflictAttempt','subscribeConflictAttempts','conflictAttemptsSnapshot','onReadConflictStatus','conflictReferences','readOnly','onClose'])if(attributes.has(name))actual[name]=attributes.get(name)(base);
   return {store:createActionStatus(()=>({workspaceId:work.id,userId:'actor'})),identity:{workspaceId:work.id,userId:'actor'},readLocalEntries:()=>[],conflicts:f.work.conflicts,range:base.range,events:f.work.events,...actual};
  }});}finally{globalThis.fetch=previous;verified.retire();}

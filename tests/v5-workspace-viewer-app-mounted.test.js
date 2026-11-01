@@ -18,7 +18,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser'),source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=[];
 function walk(node){if(!node||typeof node!=='object')return;if(node.type)ast.push(node);for(const child of Object.values(node))if(Array.isArray(child))child.forEach(walk);else if(child&&typeof child==='object')walk(child);}walk(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return found[0];},declaration=name=>unique(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name===name)),slice=node=>source.slice(node.start,node.end);
-const body=['navigationPreferences','commandGeneration','isCommandOwnerCurrent','commandSession','viewerPointer','viewerNavigationOwner','viewerNavigationHead','viewerNavigation'].map(name=>slice(declaration(name))).join('\n');
+const body=['navigationPreferences','commandGeneration','isCommandOwnerCurrent','commandSession','viewerPointer','viewerNavigationOwner','viewerWheelSessionOwner','viewerNavigationHead','viewerNavigation'].map(name=>slice(declaration(name))).join('\n');
 const region=unique(node=>node.type==='JSXOpeningElement'&&node.name.name==='div'&&node.attributes.some(item=>item.name?.name==='ref'&&item.value?.expression?.name==='sceneElement'));
 const hint=unique(node=>node.type==='JSXElement'&&node.openingElement.attributes.some(item=>item.name?.name==='id'&&item.value?.value==='viewer-keyboard-hint'));
 const callback=unique(node=>node.type==='ObjectProperty'&&node.key.name==='onResetHeadOn'&&node.value.type==='ArrowFunctionExpression');
@@ -77,9 +77,9 @@ test('committed source ABA retires literal old registration and old pointer inte
  await f.render({work:{...f.work,state:{...f.state,sourceVersion:'SIMULATED-v2'}}});assert.notEqual(f.current.owner,owner);await f.render({work:f.work});assert.notEqual(f.current.owner,owner,'returning source values cannot resurrect registration owner');let called=0;const cleanup=register(()=>{called++;throw Error('retired registration must not be read');},owner,()=>999,{center:500,span:200,level:'sequence'});oldPointer({clientX:500,clientY:300,target:f.elementRef.current});
  f.elementRef.current.focus();f.keyEvent('ArrowRight');await f.flush();cleanup();assert.equal(called,0);assert.equal(f.current.shownView.center,520);
 }));
-test('graphics failure/pending operation has truthful disabled reset rather than enabled silent no-op',()=>mounted(async f=>{
+test('graphics failure disables navigation while pending loading preserves real camera input',()=>mounted(async f=>{
  await f.render({work:f.work,graphicsLost:true});const reset=[...f.nodes].find(node=>node.tag==='button');assert.equal(reset.props.disabled,true);f.elementRef.current.focus();assert.equal(f.keyEvent().prevented,undefined);assert.equal(f.frames.size,0);
- await f.render({graphicsLost:false,busy:'Loading source'});assert.equal([...f.nodes].find(node=>node.tag==='button').props.disabled,true);assert.equal(f.keyEvent().prevented,undefined);assert.equal(f.frames.size,0);
+ await f.render({graphicsLost:false,busy:'Loading source'});assert.equal([...f.nodes].find(node=>node.tag==='button').props.disabled,false);assert.equal(f.keyEvent().prevented,true);await f.flush();assert.equal(f.current.shownView.center,520,'loading must not block an owned camera command');
 }));
 test('actual App geometric pan carries camera through original bounded producer while preserving coarse context and immediate replay locality',()=>mounted(async f=>{
  await f.render({work:f.work});const camera={position:[0,3,30],target:[0,3,0]};await act(async()=>f.current.navigation.wheelContext.applyPanView({center:500,span:1000,camera}));await f.flush();assert.deepEqual(f.current.shownView.camera,camera);assert.equal(f.current.shownView.sceneLevel,'chromosome');assert.equal(f.events.length,0);

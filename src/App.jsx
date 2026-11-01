@@ -1,3 +1,4 @@
+import {createLocalWorkspaceCommandFactories} from "./workspace-local-command-factories.js";
 import {useViewerHintPlacement} from './use-viewer-hint-placement.js';
 import {useOwnedAutomaticInputFamily} from './use-owned-automatic-input-family.js';
 import {useOwnedAutomaticJasparAppPort} from './use-owned-automatic-jaspar-port.js';
@@ -30,7 +31,7 @@ import {useOwnedWorkspaceCanonical} from './use-owned-workspace-canonical.js';
 import {useOwnedTranscriptPresentation} from './use-owned-transcript-presentation.js';
 import TranscriptContextFallback from './TranscriptContextFallback.jsx';
 import {transcriptContextModels} from '../shared/transcript-context.js';
-import {followInputTakesControl,bindFollowLocalCommands,followViewPatchTakesControl} from '../shared/follow-input-intent.js';
+import {followInputTakesControl} from '../shared/follow-input-intent.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {useRetainedWorkspaceUndo} from './use-retained-workspace-undo.js';
@@ -39,8 +40,6 @@ import {createWorkspaceTransport} from './workspace-transport.js';
 import {createWorkspaceListController} from './workspace-list-controller.js';
 import {useWorkspaceSavedRead} from './use-workspace-saved-read.js';
 import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
-import {createWorkspaceNavigation as buildWorkspaceNavigation} from './workspace-navigation.js';
-import {createWorkspaceViewCommands as buildWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
 import {useReferenceStreamPublication} from './use-reference-stream-publication.js';
 import {useReferenceStreamPreviewControl} from './use-reference-stream-preview-control.js';
@@ -77,12 +76,9 @@ import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
 import {reloadDurableImport,reloadWorkspaceChoice,observeDurableImportRecovery} from './durable-import-reload.js';
-import {createWorkspaceScience as buildWorkspaceScience} from './workspace-science.js';
-import {createWorkspaceAnnotationCommands as buildWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
 import {exactToolAvailability} from '../shared/exact-tool-availability.js';
-import {createWorkspaceRevisionCommands as buildWorkspaceRevisionCommands} from './workspace-revision-commands.js';
 import {useWorkspaceBootstrap,useWorkspaceSocket} from './use-workspace-session-lifecycle.js';
-import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands as buildWorkspaceDraftCommands} from './workspace-editor-controller.js';
+import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext} from './workspace-editor-controller.js';
 import {useEditFeedback} from './use-edit-feedback.js';
 import {useAdvancedEditScope} from './use-advanced-edit-scope.js';
 import {useAdvancedCoordinateDraft} from './use-advanced-coordinate-draft.js';
@@ -180,9 +176,6 @@ import {captureWorkspaceExportSnapshot,prepareWorkspaceArchiveBundle} from './wo
 import AccountDialog from './AccountDialog.jsx';
 import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
-import {createAnnotationManagerCommands as buildAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
-import {createAutomaticResultCommands as buildAutomaticResultCommands} from './workspace-automatic-result-commands.js';
-import {createEvidenceRecordCommands as buildEvidenceRecordCommands} from './workspace-evidence-record-commands.js';
 import {createSelectionFocusCommand} from './workspace-selection-focus.js';
 import {createSceneTypingHandoff,sceneTypingTarget,sceneOwnsTypingEvent} from './scene-typing-handoff.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
@@ -412,33 +405,7 @@ export default function App() {
   // These are local semantic entry points, including keyboard/AT click-only
   // activation. Remote socket updates and asynchronous result publication use
   // their existing stores directly and deliberately do not cross this boundary.
-  const localCommands=(commands,names)=>bindFollowLocalCommands(commands,names,stopFollowing);
-  const createWorkspaceNavigation=input=>localCommands(buildWorkspaceNavigation(input),['navigate','organismChange','restoreWorkingTarget','frameWorkingDNA','frameOpenedDNA']);
-  const createWorkspaceViewCommands=input=>{
-    const commands=buildWorkspaceViewCommands(input);
-    return {...localCommands(commands,['zoom','resetHeadOn','panGenome','pinchView','pinchChromosome']),updateView:patch=>{if(followViewPatchTakesControl(patch))stopFollowing();return commands.updateView(patch);}};
-  };
-  const createWorkspaceAnnotationCommands=input=>{
-    const commands=buildWorkspaceAnnotationCommands(input);
-    return {...localCommands(commands,['selectFeature','sceneSelectFeature','placePin','selectIntervals','selectGraphicalIntervals','annotate','prepareExactRange','annotateExact']),selectRange:(next,...args)=>{
-      // A layout/caret restoration can emit an unchanged native selection.
-      // Actual same-target pointer ownership is handled by capture instead.
-      if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
-      return commands.selectRange(next,...args);
-    },previewExactRange:next=>{
-      if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
-      return commands.previewExactRange(next);
-    }};
-  };
-  const createWorkspaceRevisionCommands=input=>localCommands(buildWorkspaceRevisionCommands(input),['undo','confirmVersionRestore','resolvePreservedConflict','applyPreparedConflict','selectNamedVersion']);
-  const createWorkspaceDraftCommands=input=>{
-    const commands=buildWorkspaceDraftCommands(input);
-    return {...localCommands(commands,['applyEdit']),editDNA:(payload,options)=>{if(!options?.retry)stopFollowing();return commands.editDNA(payload,options);}};
-  };
-  const createWorkspaceScience=input=>localCommands(buildWorkspaceScience(input),['applySequenceProposal','focusAnalysisResult','showGuides']);
-  const createAnnotationManagerCommands=input=>localCommands(buildAnnotationManagerCommands(input),['onAction','onFocus','onEditNote','onReturnWorking']);
-  const createAutomaticResultCommands=input=>localCommands(buildAutomaticResultCommands(input),['onSelect','focus']);
-  const createEvidenceRecordCommands=input=>localCommands(buildEvidenceRecordCommands(input),['select','focus']);
+  const {createWorkspaceNavigation, createWorkspaceViewCommands, createWorkspaceAnnotationCommands, createWorkspaceRevisionCommands, createWorkspaceDraftCommands, createWorkspaceScience, createAnnotationManagerCommands, createAutomaticResultCommands, createEvidenceRecordCommands} = createLocalWorkspaceCommandFactories(stopFollowing);
   const scenePointer = useRef(null);
   const searchEpoch = useRef(0), resumedWorkspace = useRef(null), workingTargets = useRef(new Map());
   const searchComposition = useRef(false);
@@ -1312,7 +1279,7 @@ export default function App() {
     isCurrent:()=>isCommandOwnerCurrent()&&authIdentity.current===commandSession&&workRef.current?.state===viewerNavigationHead,
     enabled:!!work&&authPhase==='verified'&&!graphicsLost,
     blocked:!!modal||!!contextMenu||runSnapshotInspection?.workspaceId===work?.id,
-    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,applyPanView:next=>pinchView(next,{preserveSceneLevel:true}),resetView:menuCallbacks.onResetHeadOn,preferences:navigationPreferences,takeControl:stopFollowing,onWheelUnavailable:reason=>setNotice(reason),onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
+    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,applyPanView:(next,options)=>pinchView(next,{...options,preserveSceneLevel:true}),resetView:menuCallbacks.onResetHeadOn,preferences:navigationPreferences,takeControl:stopFollowing,onWheelUnavailable:reason=>setNotice(reason),onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
   const graphicalSelection=useGenomicSelectionGesture({owner:viewerNavigationOwner,isCurrent:()=>viewerNavigation.wheelContext.current()&&historyIndex===null&&!state.browsingReference&&!busy&&!draftPending&&!bulkEditPreview&&!navigationPreview&&!modal&&!contextMenu&&runSnapshotInspection?.workspaceId!==work?.id,selectionIntent,selectedWriter:setSelected,range,state,scope:scientificTaskOwner,readOnly:readOnlyProject,onRange:selectRange,onIntervals:selectGraphicalIntervals,onUnavailable:reason=>setNotice(reason)});
   const viewportWheel=useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame,bridge:viewerNavigation});
   if (!work)
@@ -1636,6 +1603,14 @@ export default function App() {
                           onSelect={(feature,options)=>evidenceRecordCommands.select(feature,{...options,scene:true})}
                           onHover={setHover}
                           peers={shownPeers}
+                          canWheelOpenChromosome={c => {
+                            if(committedSceneCardLifetime.current!==sceneCardLifetime||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id||historyIndex!==committedDraftAcceptance.current?.historyIndex)return false;
+                            if(state.genome==='custom'){
+                              const working=historyIndex===null?workRef.current.state:inspectionDocument;
+                              return working?.genome==='custom'&&c?.name===working.chrom;
+                            }
+                            return historyIndex===null&&ownsChromosomeDescriptor(c,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken);
+                          }}
                           onChromosome={async c => {
                             if(state.genome==='custom'){
                               if(workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id||historyIndex!==committedDraftAcceptance.current?.historyIndex)return;
