@@ -1,5 +1,5 @@
 import {useInsertionEffect,useMemo,useRef} from 'react';
-import {prepareSceneSignalObservation} from './scene-signal-observation.js';
+import {prepareSceneSignalObservation,readSceneSignalObservationSourceIdentity} from './scene-signal-observation.js';
 
 // Camera changes update the committed workspace reader without retiring the
 // biological source. Construction cancellation and source retirement differ.
@@ -15,10 +15,16 @@ export function useSceneSignalObservationSource({workspace,publicationOwner,evid
  const committed=useRef(null);
  useInsertionEffect(()=>{const value={workspace,scope,evidenceScope,mapping,owner};committed.current=value;return()=>{if(committed.current===value)committed.current=null;};},[workspace,scope,evidenceScope,mapping,owner]);
  useInsertionEffect(()=>()=>owner.controller.abort(),[owner]);
- return useMemo(()=>(track,projection,{limit,signal}={})=>{
+ return useMemo(()=>{
   const read=()=>committed.current?.owner===owner?committed.current:null;
   const current=()=>!!(read()?.scope||read()?.evidenceScope)&&!owner.controller.signal.aborted&&mapping.historyIndex===null&&!mapping.draftPending&&(!mapping.browsingReference||!!read()?.evidenceScope);
-  const value=read();if(!value||!current())return null;
-  return prepareSceneSignalObservation(track,projection,{workspace:value.workspace,scope:value.scope,evidenceScope:value.evidenceScope,readWorkspace:()=>read()?.workspace,readMapping:()=>read()?.mapping,isCurrent:current,limit,signal:signal?AbortSignal.any([signal,owner.controller.signal]):owner.controller.signal,sourceSignal:owner.controller.signal});
+  const prepare=(track,projection,{limit,signal}={})=>{
+   const value=read();if(!value||!current())return null;
+   return prepareSceneSignalObservation(track,projection,{workspace:value.workspace,scope:value.scope,evidenceScope:value.evidenceScope,readWorkspace:()=>read()?.workspace,readMapping:()=>read()?.mapping,isCurrent:current,limit,signal:signal?AbortSignal.any([signal,owner.controller.signal]):owner.controller.signal,sourceSignal:owner.controller.signal});
+  };
+  Object.defineProperty(prepare,'sourceIdentity',{value:track=>{
+   const value=read();return value&&current()?readSceneSignalObservationSourceIdentity(track,{workspace:value.workspace,scope:value.scope,evidenceScope:value.evidenceScope,mapping:value.mapping,isCurrent:current}):null;
+  }});
+  return Object.freeze(prepare);
  },[owner,mapping]);
 }

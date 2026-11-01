@@ -11,8 +11,8 @@ import {pathToFileURL} from 'node:url';
 const require=createRequire(import.meta.url),key='__signalSourceHookPort_'+process.pid,captures=[];
 globalThis[key]=async(...args)=>{const value={track:args[0],projection:args[1],options:args[2]};captures.push(value);return value;};
 let source=await readFile(new URL('../src/use-scene-signal-observation-source.js',import.meta.url),'utf8');
-const dependency="import {prepareSceneSignalObservation} from './scene-signal-observation.js';";assert.ok(source.includes(dependency));
-source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(dependency,`const prepareSceneSignalObservation=(...args)=>globalThis[${JSON.stringify(key)}](...args);`);
+const dependency="import {prepareSceneSignalObservation,readSceneSignalObservationSourceIdentity} from './scene-signal-observation.js';";assert.ok(source.includes(dependency));
+source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(dependency,`const prepareSceneSignalObservation=(...args)=>globalThis[${JSON.stringify(key)}](...args);const readSceneSignalObservationSourceIdentity=(track,options)=>({track,options});`);
 const {useSceneSignalObservationSource}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 async function fixture(run){
@@ -25,6 +25,15 @@ async function fixture(run){
  try{await render({});await run({get prepare(){return prepare;},get props(){return props;},scope,render,close});}finally{await close();}
 }
 const invoke=prepare=>prepare({id:'SIMULATED-track'},{features:[]},{limit:160});
+
+test('source identity lookup reads committed context without starting numeric preparation and retires with its owner',()=>fixture(async f=>{
+ const prepare=f.prepare,track={id:'SIMULATED identity lookup'},before=captures.length,a=prepare.sourceIdentity(track),mapping=a.options.mapping;
+ assert.equal(a.track,track);assert.equal(a.options.workspace,f.props.workspace);assert.equal(captures.length,before);
+ const workspace={...f.props.workspace,revision:2,state:{...f.props.state,view:{center:21,span:19}}};await f.render({workspace,state:workspace.state});
+ const b=prepare.sourceIdentity(track);assert.equal(b.options.workspace,workspace);assert.equal(b.options.mapping,mapping);assert.equal(b.options.isCurrent(),true);assert.equal(captures.length,before);
+ await f.render({state:{...workspace.state,chrom:'other'}});assert.equal(prepare.sourceIdentity(track),null);
+ const fresh=f.prepare;await f.close();assert.equal(fresh.sourceIdentity(track),null);
+}));
 
 test('reference browse forwards the actual evidence scope and keeps absolute mapping across streamed windows',()=>fixture(async f=>{
  const evidenceScope={ledger:{},actorId:'actor-A',sessionToken:{}},state={...f.props.state,genome:'hg38',chrom:'chr11',start:100,sequence:'ACGT',browsingReference:true};

@@ -32,3 +32,21 @@ baseline frozen914 report v5-mega-remote-signal-aggregate-baseline-20261101-a
 oracle/90RAF. Preserve this as an initial-data/setup failure. UI reviewer owns
 investigation and must establish genuine initial bins before continuity proof.
 No source/timeout/oracle relaxation follows from that failed precondition.
+
+Follow-up actual browser author uses an explicit saved EMPTY source intent, then
+fetches all4096 numeric rows exclusively through progressive counted provider
+decode. Corrected baseline B is a genuine continuity RED:0PASS2FAIL14516.459ms,
+initial/final independent signed-extremum matrices established; Studio7/90 and
+Immersive5/90 samples have zero bars while scene remains present. Preserving
+sameCanvas/canonical/no-job assertions below the failure remain unreached.
+The original failed initial-data setup is retained separately, not relabeled.
+
+Real remote pipeline also replaces original published viewport wrappers during
+zoom. Root now forwards a synchronous readonly prepare.sourceIdentity method to
+the original private source-identity reader with actual committed scopes/mapping.
+It creates no numeric observation, grant, source-ID map or DTO registration.
+Native and provider/private final-wrapper/region/epoch checks remain source peer
+responsibility. Existing25 plus actual method-lifetime case26PASS238.9666ms;
+the method uses current committed workspace after neutral VIEW, starts no numeric
+preparation, and returns null after owner retirement/unmount. These adapter tests
+still use argument capture, so they do not establish scientific authority.
