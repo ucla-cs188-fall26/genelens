@@ -61,7 +61,14 @@ for(const blocked of ['foreground','memory'])test('actual hook '+blocked+' cance
 test('actual hook reversal retires forward prediction and zoom-only intent never speculates',()=>fixture(async f=>{
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
  await f.render({view:{center:50000,span:100000}});await f.flush();assert.equal(f.requests().length,2);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.timers.size,0,'reverse target at left contig edge has no adjacent left interval');
- await f.render({view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.latest.sequence.length,72);assert.equal(f.requests().length,2);assert.deepEqual(f.errors,[]);
+ const zoomView={center:50000,span:72};await f.render({view:zoomView});await f.flush();assert.equal(f.timers.size,0);
+ // The original producer publishes its bounded stable source tile, not a
+ // view-span slice. This tiny viewport reuses already verified resident DNA.
+ const tileSize=Math.min(100000,2**Math.ceil(Math.log2(Math.max(512,zoomView.span*2)))),step=tileSize/2;
+ const start=Math.max(0,Math.floor((zoomView.center-zoomView.span/2)/step)*step),end=start+tileSize;
+ assert.deepEqual([f.latest.start,f.latest.end],[start,end]);assert.equal(f.latest.sequence.length,end-start);
+ assert.ok(f.latest.start<=Math.floor(zoomView.center-zoomView.span/2)&&f.latest.end>=Math.ceil(zoomView.center+zoomView.span/2));
+ assert.equal(f.requests().length,2);assert.deepEqual(f.errors,[]);
 }));
 
 test('actual higher-work cancellation retains started speculative decoder debit until real cleanup',()=>fixture(async f=>{
