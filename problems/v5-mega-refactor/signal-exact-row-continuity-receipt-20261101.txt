@@ -1,0 +1,77 @@
+EXACT RAW SIGNAL COMPUTATION REUSE ? FIRST FINITE FIX, 2026-11-01
+
+Scope: NOT a general signal/remote/aggregation flicker completion. Original
+projectSignalWork returns original rows unchanged for <=limit inputs. Existing
+scene backing already reuses a current full uncapped interval entry. Extending
+that existing mathematical identity to immutable exact raw signals avoids an
+unnecessary asynchronous empty interval; no observed old aggregate is retained.
+
+Original reviewer RED: eight mutable same-object .5 rows, span20->19 held worker,
+0visible bars, old ray/click denied, eventual value correct. Original source is
+preserved verbatim in non-gene-signal-original-red.txt. That mutable input is now
+an explicit refusal control, not falsely treated as immutable/native authority.
+A stronger original native API/parser/shape/owner fixture (real parent loan,
+actual frozen native rows, varied positive/negative values, matching actor/work)
+failed only pending visibility before source fix:1PASS1FAIL1541.1319ms in
+signal-native-exact-red.log. Earlier GREEN attempt uncovered a missing
+intersections field in the authored fresh-click event; corrected to original
+actual renderer event shape, no source workaround.
+
+Source change: scene-evidence-backing permits signal passthrough only when:
+- existing source/owner current, exact original whole row list <=original limit;
+- visible/projected/output rows all original row identities, no mapping/cap/bin;
+- frozen plain track/array/plain rows with own finite numeric geometry/value
+  (null signal remains missing), no accessor/array callback overrides;
+- immutable source identity fields and frozen numeric scale lock;
+- exact same original maximum source (scaleTrack), original reader maximum value,
+  limit/scale/source/owner guards remain.
+The reader only passes its actual scaleTrack into the existing check. Every
+original row must overlap new bounds. New transforms use current min/max; no
+old viewport interaction gate is kept. Old ray AND click functions are captured
+before view changes, denied afterwards; fresh viewport ray/click works.
+
+No source certificate from Object.freeze: immutability is solely computation
+identity under the SAME existing current entry/allocation/source contract.
+Remote/view-scoped source retirement still denies reuse. No new registrar,
+App port, grant, physical loan, source freeze/mutation, scientific math or timing
+threshold change. Native source parent remains its original held allocation;
+actual scene teardown precedes original loan release and all dimensions zero.
+
+Validation exact existing/new files:
+node --test tests/scene-evidence-backing.test.js tests/staged-scene-evidence.test.js tests/staged-scene-evidence-mounted.test.js tests/non-gene-signal-visual-continuity-mounted.test.js
+37PASS0FAIL0skip4467.2448ms, signal-exact-cohort.log.
+Audit directory: D:/BioLens-Verification-Archive/audits/v5-mega-reference-publication-20261031/
+Includes shallow-freeze/accessor/mutable-scale/foreign-max refusal, changed max,
+cap/scale/source/owner, unrelated source arrival, actual native actor abort hides
+immediately and stale actions deny. Original interval path/assertions preserved.
+
+TRUE AGGREGATED GOAL REMAINS OPEN:
+node --test problems/v5-mega-refactor/signal-aggregate-continuity-red.mjs
+512 actual native frozen rows, VARIED signed values and nonuniform overlaps,
+>160 original full presentation budget. Independent successor bin bounds and ALL
+rendered signed-absolute-extremum values verified after drain; successor differs
+from previous bins. Old ray/click refused. ONLY final pending visibility fails:
+0PASS1FAIL1609.5832ms in signal-native-aggregate-red.log. This intentional RED is
+outside default tests/ and must not be represented as a passing regression.
+Original math is signed absolute extremum, NOT mean; no averaging/imputation.
+UI is authoring a real native large-signal campaign separately; no browser run here.
+
+NEXT SOURCE/API PROPOSAL (not implemented):
+For real aggregates, retain only bounded numeric old bin geometry (absolute
+start/end/value plus captured scale) as OBSERVED/updating/noninteractive, clipped
+to fresh viewport. Do not keep original visible/index Maps or arbitrary full
+aggregation member arrays. Admit metadata/numeric snapshot before copying and
+hold genuine native/raw parent loan; one old + one replacement per source.
+Actual Canvas removal/ACK clears aliases before physical refund; source/actor/
+version/mapping/removal/scale/cap revoke immediately but do not refund live aliases.
+
+Native source reader must come from actual readOwnedWorkspaceTrack/canonical
+publication, exact original member/mapping and current native branch; no boolean
+ID/content certificate. Root App can forward that original reader narrowly if
+needed. Remote non-gene tracks need the ORIGINAL full raw source producer to mint
+its paid visual role (currently fullraw preparation is gene-only), plus original
+viewport-derivative lineage to that raw source. A clipped view descriptor alone
+cannot supply this. Source/version/actor retirement and observation disclosure
+must remain independent of fresh scientific actions/counts. This larger contract
+requires root/renderer coordination before runtime edits; first exact-row fix is
+not a substitute or completion claim.

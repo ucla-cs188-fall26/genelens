@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mountedSceneEvidence} from './helpers/staged-scene-fixture.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+const THREE=createRequire(import.meta.url)('three');
+
+test('actual signal bars retain observed source geometry while tiny same-source viewport projection is held',()=>mountedSceneEvidence(async f=>{
+ const sourceGate={isCurrent:()=>true,subscribe:()=>()=>{}},rows=Array.from({length:8},(_,index)=>({id:'signal-'+index,start:1+index*2,end:2+index*2,value:.5}));
+ const track={id:'signal',kind:'conservation',label:'SIMULATED original signal',source:'SIMULATED fixture',sourceVersion:'same-v1',versionStatus:'consistent',features:rows,[AUTOMATIC_PRESENTATION_GATE]:sourceGate};
+ await f.render({data:{...f.props.data,tracks:[track]},view:{...f.props.view,center:10,span:20}});await f.scheduler.drain();
+ const old=f.meshes().find(mesh=>mesh.userData.trackId==='signal');assert.ok(old,'actual ready signal mesh exists');const oldRay=f.instanceRayFor(old),hits=[];old.raycast(oldRay,hits);assert.ok(hits.length);const oldClick=old.__r3f.handlers.onClick;
+ await f.render({view:{...f.props.view,center:10,span:19}});assert.ok(f.scheduler.size,'original successor projection is held');
+ const stale=[];old.raycast(oldRay,stale);assert.equal(stale.length,0,'old viewport is not current inspectable data');oldClick({instanceId:0,object:old,intersections:[{object:old,instanceId:0}],point:new THREE.Vector3(),stopPropagation(){}});assert.equal(f.selected.length,0,'retired viewport click cannot select');
+ const pendingVisible=f.meshes().filter(mesh=>mesh.userData.trackId==='signal'&&mesh.visible&&mesh.count>0).length;
+ await f.scheduler.drain();const next=f.meshes().find(mesh=>mesh.userData.trackId==='signal');assert.ok(next,'actual newly projected signal returns');next.__r3f.handlers.onClick({instanceId:0,object:next,intersections:[{object:next,instanceId:0}],point:new THREE.Vector3(),stopPropagation(){}});assert.equal(f.selected.length,1);assert.equal(f.selected[0][0].value,.5,'independent constant input has exact same current mean');assert.equal(track.features,rows);assert.equal(sourceGate.isCurrent(),true);
+ assert.ok(pendingVisible>0,'current source visual signal must not disappear while successor bins prepare');
+}));

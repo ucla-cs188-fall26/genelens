@@ -155,7 +155,7 @@ export function createStagedSceneEvidenceReader({
     entry.output = value;
     entry.status = 'ready';
     outputGates.set(value, gate);
-    entry.backing?.release();entry.backing=entry.guideIds===null?createSceneEvidenceBacking({track:entry.track,projection:entry.projection,output:value,limit:entry.limit,isCurrent:()=>live(entry)}):null;
+    entry.backing?.release();entry.backing=entry.guideIds===null?createSceneEvidenceBacking({track:entry.track,projection:entry.projection,output:value,limit:entry.limit,scaleTrack:entry.scaleTrack,isCurrent:()=>live(entry)}):null;
   }
   function select(entry, input) {
     if (!entry.projection) return;

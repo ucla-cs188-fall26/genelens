@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {mountedSceneEvidence} from './staged-scene-fixture.js';
+import {api} from '../../src/api.js';
+import {createWorkspacePublicationOwner,workspacePublicationScope,readOwnedWorkspaceTrack} from '../../src/owned-workspace-publication.js';
+import {createEvidenceResourceGovernor} from '../../shared/evidence-resource-governor.js';
+import {evidenceRuntimePolicy} from '../../shared/evidence-runtime-policy.js';
+import {workspaceJSONShape,WORKSPACE_SHAPE_HEADER} from '../../server/workspace-json-publication.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../../shared/automatic-scene-gate.js';
+export async function nativeSignalScene(run,{rows,configure=track=>track}={}){return mountedSceneEvidence(async f=>{
+ const source={id:'signal',kind:'conservation',label:'SIMULATED native signal',source:'SIMULATED original fixture',sourceVersion:'same-v1',versionStatus:'consistent',features:rows??Array.from({length:8},(_,i)=>({id:'s'+i,start:1+i*2,end:2+i*2,value:[.2,-.7,.5,.9,-.4,.6,.1,-.3][i]}))},state={...f.state,tracks:[configure(source)]},raw={id:'signal-native',owner:'A',members:[{id:'A'}],revision:0,initial:state,state,events:[]},policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),workRef={current:{id:raw.id}},authRef={current:{phase:'verified',userId:'A'}},owner=createWorkspacePublicationOwner({actorId:'A',sessionToken:{},authRef,statusRef:{current:{userId:'A'}},workRef,loadRef:{current:0},governor,policy:policy.evidence,priority:'foreground',schedule:()=>Promise.resolve()}),scope=workspacePublicationScope(owner),priorFetch=globalThis.fetch;let cap,held;
+ try{cap=await owner.beginRead({workspaceId:raw.id,isCurrent:()=>true});const text=JSON.stringify(raw);globalThis.fetch=async()=>new Response(text,{headers:{[WORKSPACE_SHAPE_HEADER]:JSON.stringify(workspaceJSONShape(text))}});const workspace=await api('/workspaces/'+raw.id,undefined,{workspacePublication:cap}),accept=owner.prepareAccept(workspace);workRef.current=workspace;assert.equal(accept.commit(),true);owner.finishRead(cap);cap=null;globalThis.fetch=priorFetch;
+  const original=workspace.state.tracks[0],descriptor=readOwnedWorkspaceTrack(original,workspace,scope);assert.ok(descriptor);held=await descriptor.acquire({});const gate={isCurrent:held.isCurrent,subscribe(listener){held.retirementSignal.addEventListener('abort',listener);return()=>held.retirementSignal.removeEventListener('abort',listener);}},track=Object.freeze({...original,[AUTOMATIC_PRESENTATION_GATE]:gate});assert.ok(Object.isFrozen(original)&&Object.isFrozen(original.features)&&original.features.every(Object.isFrozen));
+  await run({...f,track,workspace,owner,scope,governor,held,render:patch=>f.render({workspaceId:workspace.id,userId:workspace.owner,...patch}),get props(){return f.props;}});
+ }finally{await f.close();held?.release();if(cap)owner.finishRead(cap);owner.retire();governor.dispose();globalThis.fetch=priorFetch;assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});}
+ });}
