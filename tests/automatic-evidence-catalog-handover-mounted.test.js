@@ -1,3 +1,4 @@
+import {readSceneProjectionGate} from '../src/staged-scene-evidence.js';
 import {signalObservationOwner,signalObservationVisualGate} from '../src/scene-signal-observation-manager.js';
 import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
 import {canonicalSpanGeometry,setCanonicalSpanVisualContext} from '../src/owned-canonical-transcript-presentation.js';
@@ -82,7 +83,8 @@ async function fixture(run, {
   neighborVersionFrom = 1,
   observeEvidenceRequest = null,
   isolateOwnedSource = false,
-  secondGeneSource = false
+  secondGeneSource = false,
+  secondIntervalSource = false
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -150,8 +152,8 @@ async function fixture(run, {
       source: 'UCSC',
       assembly: 'hg38',
       sourceTrack: 'provider-b',
-      kind: secondGeneSource?'genes':'conservation',
-      type: secondGeneSource?'bigGenePred':'bigWig',
+      kind: secondGeneSource?'genes':secondIntervalSource?'custom':'conservation',
+      type: secondGeneSource?'bigGenePred':secondIntervalSource?'bed':'bigWig',
       features: []
     },
     state = applyAction(initialState(), {
@@ -1464,3 +1466,14 @@ test('actual delayed remote source-control confirmation retries first unavailabl
   }finally{hold=false;for(const release of gates.splice(0))release();demand?.();reader.dispose();reader.acknowledgeObservation(token);}
  },{coldSupport:true,completeEvidence:true,observeEvidenceRequest});
 });
+
+
+for(const version of ['v2',null])test('actual remote interval source retains observed pending geometry and revokes received '+version,()=>fixture(async f=>{
+ f.setSecondSourceFeatures(Array.from({length:512},(_,i)=>({id:'remote-bed-'+i,start:25+i%8,end:26+i%8,name:'SIMULATED remote interval '+i})));await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();const track=f.current.evidence.tracks.find(track=>track.id==='b');assert.equal(track.type,'bed');assert.ok(track.features.length>160);
+ const scheduler=sceneScheduler(),workspace={id:'workspace'},mapping={workspaceId:'workspace',genome:'hg38',chrom:'chr1',strand:'+',historyIndex:null,draftPending:false,browsingReference:true},options={workspace,evidenceScope:f.fundingScope,readWorkspace:()=>workspace,readMapping:()=>mapping,isCurrent:()=>f.fundingScope.ledger.owns(f.fundingScope)},prepare=(track,output,opts)=>prepareSceneSignalObservation(track,output,{...options,...opts});prepare.sourceIdentity=track=>readSceneSignalObservationSourceIdentity(track,{...options,mapping});
+ const root=()=>{},reader=createStagedSceneEvidenceReader({scheduler,sceneRoot:root,prepareSignalObservation:prepare}),owner={},input={owner,isCurrent:()=>true,tracks:[track],min:25,max:35,limit:160};let demand,token;
+ try{reader.commit(input);await scheduler.drain();const old=reader.read(input).tracks[0];assert.equal(old.signal,false);token=signalObservationOwner(old);demand=reader.requestObservation(token);for(let i=0;i<200&&!signalObservationVisualGate(old);i++)await new Promise(resolve=>setImmediate(resolve));assert.ok(signalObservationVisualGate(old),'original interval producer must supply its admitted raw-source visual derivation');
+  await f.setView({center:30.5,span:9});await f.settleEvidence();const next={...input,tracks:[f.current.evidence.tracks.find(track=>track.id==='b')],min:26,max:35};reader.commit(next);const pending=reader.read(next);assert.equal(pending.status,'pending');assert.equal(pending.tracks.length,1);assert.equal(pending.tracks[0].signal,false);assert.equal(pending.tracks[0].observation,'observed-updating');assert.equal(readSceneProjectionGate(pending.tracks[0]).isCurrent(),false,'old viewport intervals are never current actions');
+  f.setWireVersion(version);await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();assert.equal(signalObservationVisualGate(old)?.isCurrent()??false,false,'unknown or changed actual version revokes prior interval visuals');
+ }finally{demand?.();reader.dispose();reader.acknowledgeObservation(token);}
+},{coldSupport:true,completeEvidence:true,secondIntervalSource:true}));
