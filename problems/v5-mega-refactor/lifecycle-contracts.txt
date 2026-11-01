@@ -1,0 +1,24 @@
+V5 refactor lifecycle contracts - current checkpoint, not acceptance
+
+Biological source and display intent are separate.
+use-owned-workspace-canonical owns a real admitted source catalogue and independent viewport projections. owned-workspace-canonical-catalogue constructs model identity only after native workspace/evidence admission. VIEW-only continuation uses the exact native transcript lineage and constructor-minted source recipe. Equal payloads/coordinates do not establish authority. Source/account/descriptor/mapping/plan changes retire the old catalogue.
+Reference recipes are now installed for real native+reference inputs (f9b85b7f). The previous custom-only path could not preserve reference rows. Current runtime render matcher allocates transient containers; streaming comparison followup remains open. Current native acceptance must match built source.
+
+Structural source data is distinct from clipped scientific/action data.
+canonical-transcript-source-parts owns bounded six ordinary/two gene source demand slots. Each consumer holds a separately funded original borrow. Eviction removes cache ownership; live borrowers retain their backing until release. Source retirement invalidates every action immediately; Canvas acknowledgement releases the visual alias. Duplicate release is harmless.
+owned-canonical-transcript-presentation creates source span/structural capsules and independent viewport section/count preparation. use-owned-transcript-presentation retains current source capsules across viewport preparation only. currentModel/currentPart and sectionFor remain viewport scientific checks. structuralPartsFor is visual geometry only.
+
+Scene consumers must actually use the source lifetime.
+Molecule and GeneStructure consume canonicalSpanRecords with the actual Fiber root, then project current min/max. They must not unmount the rows merely because viewport displayed=[] is pending. SceneTranscriptRenderers separates source visual gates from viewport action gates. Retained source labels stay visible; pending action remains disabled. No per-exon/intron floating prose; one transcript-name button keeps its exact original model identity.
+Actual native failures showed consumer-only fixes insufficient because App could switch owned to legacy upstream. Source recipe continuation and native matched verification are required; component-only PASS is insufficient.
+
+Camera ownership is independent of loading and uncertain annotation mutation.
+viewer-wheel-controller owns DOM classification; wheel-view-transaction owns pending wheel view transactions. Already coalesced wheel frames use existing Canvas/DOM frame admission with frameCoalesced=true; do not add an extra App RAF. Current physical wheel session survives semantic view updates. Exact source/owner retirement and native form/menu scroll ownership still apply.
+Chromosome wheel interception checks synchronous canWheelOpenChromosome before setting its consumed marker. Original navigation command rechecks source ownership.
+SceneInteraction physical contact lifecycle is separate from highlight submission. A timed-out highlight remains failed/not saved, yet does not consume ordinary camera wheel. No late completion automatically submits/validates an annotation. Normal loading must not gate camera input.
+
+Application command assembly has one local intent boundary.
+workspace-local-command-factories captures follow-control for existing nine domain factories. Factories still own original role/currentness/ACK guards; remote publication does not pass through local intent ownership. Do not merge all App owners: history presentation, scientific tasks, modal opening, physical wheel and exact reference source deliberately have different lifetimes.
+
+Evidence required at release
+Original focused source/actor/retirement/cancellation checks; actual reference producer composition (not custom-only); matching production build; native source zoom with geometry+caption observations and actual click inspection; original selection/held-load/base-color journeys; unfiltered full Node comparison; original performance/platform/accessibility/human gates. None is replaced by this document or a total test-run duration.
