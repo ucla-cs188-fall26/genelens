@@ -63,3 +63,41 @@ paused-sync/Resume controls. This proves normal small/failure navigation remains
 in-page after conditional large-source handoff was added. It does not certify
 large-to-large reload, duplicate-name visible selection or all network outcomes.
 Those original manual-choice consequences remain PENDING under this revision.
+
+2026-10-31 matching actual large choice B
+The finite same-name recovery selection and conditional large-workspace handoff
+are VERIFIED in both classic layouts: v5-production-large-workspace-choice-20261031-b,
+two passed135546.001 ms, zero skipped/unexpected/flaky, matching build AB/current
+conditional source e543 and labels f47. Actual visible labels Untitled genome
+followed by prefixes8f4a9a60 and8c9cc261 identify the selected full UUIDs; original
+names and native option values remain unchanged. Both actual settled PNGs were
+personally inspected: matching prefix selected, classic target scene and Saved
+footer visible, and pending saved-read status absent after settlement.
+
+The three target GETs have distinct ORIGINAL purposes, not duplicate imports or
+an arbitrary waived count. Epoch1 explicit choice receives successful native
+headers then terminates ERR_ABORTED during the genuine document reload. Epoch2
+boot GET finishes; one real owned-get WebSocket sync immediately precedes the
+third GET, which also finishes. All three headers are200 with native shape.
+Old runtime marker is absent, timeOrigin changes, navigation type is reload and
+pageshow persisted is false. During renewal the visible status says Reading saved
+workspace and Retry is disabled; after renewal the status is absent. A's mere
+Retry-control screenshot was therefore not proof of a failure; its old exact-two
+GET author expectation failed before final canonical assertions and remains
+retained as0passed/2failed112000.75 ms.
+
+B reaches full final canonical comparisons for BOTH original and selected large
+documents, no POST/job/browser errors, one sync frame, dropped0 and no request
+failures other than retained navigation ERR_ABORTED events. No data was removed to
+fit or source promoted from a label/header. The target must still pass the original
+fresh native reader. Small HTTP503/network explicit Retry remains separately
+verified in-place/sameCanvas by the earlier original two-case receipt. Unsafe
+memory-only drafts remain protected by V5.202's actual Main two-case proof.
+
+Full219 independently reported8646passed129952.8905 ms, no failed/skipped/cancelled,
+for frozen f3 runtimee543/labelsf47. This is unit coverage, not whole-V5 acceptance.
+Original normal navigation AC remains FAILED1pass/1fail: Studio inputp9556>50,
+Immersive original gates pass; the50ms requirement is unchanged. Original83clauses,
+26families,18Designmodes, applicableAC02-25 and real human/device validation retain
+independent evidence status. No all-workspace/all-network/contrast/performance or
+external completion certificate follows from this finite recovery repair.
