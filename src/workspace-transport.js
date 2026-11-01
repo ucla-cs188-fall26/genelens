@@ -67,7 +67,9 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         clearTimeout(viewTimer.current);
         gestureSamples.current = [];
         viewDirty.current = false;
-        setPanel(w.state.view.panel || "explore");
+        // Opening a document restores its scientific state and camera, while
+        // tool drawers wait for an explicit choice in this browser session.
+        setPanel("explore");
         setRange({start:0,end:Math.min(1,w.state.sequence?.length??0)});
         setSelected(null);
         setUnresolvedResume?.(null);

@@ -46,6 +46,18 @@ function fixture({gate=Promise.resolve(),api:customApi}={}){
  return {input,refs,status,events,requests,retained,removed,environment,get range(){return range;},get draft(){return draft;},set draft(value){draft=value;},create:patch=>createWorkspaceTransport({...input,...patch})};
 }
 
+test('opening a workspace preserves saved camera state without reopening a saved scientific drawer',()=>{
+ const f=fixture(),transport=f.create(),prior=f.refs.workRef.current;
+ const destination={...prior,id:'B',state:{...prior.state,view:{...prior.state.view,panel:'analysis',center:5,span:8}}};
+ transport.accept(destination);
+ assert.deepEqual(f.events.filter(([name])=>name==='setPanel'),[['setPanel','explore']]);
+ assert.equal(f.refs.workRef.current.state.view.panel,'analysis');
+ assert.equal(f.refs.workRef.current.state.view.center,5);
+ f.events.length=0;
+ transport.accept({...destination,revision:1});
+ assert.equal(f.events.some(([name])=>name==='setPanel'),false,'same-workspace updates must not close an explicitly opened tool');
+});
+
 test('actual saved read and transport commit the funded destination once after exact work/load publication',async()=>{
  const f=fixture(),policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),original=globalThis.fetch,authRef={current:{phase:'verified',userId:'u'}},statuses=[];
  f.refs.workRef.current.members=[{id:'u'}];
