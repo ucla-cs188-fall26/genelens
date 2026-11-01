@@ -36,7 +36,9 @@ function EvidenceSpatialTitle({track,gate,visualGate}){
   const borrow=visualGate?.captureDOM?.(),domGate=typeof visualGate?.captureDOM==='function'?borrow??unavailableObservedDOMGate:visualGate??gate;
   let unbind;try{unbind=bindAutomaticSceneGate(domGate,{elements:[node]});}catch(error){borrow?.release();throw error;}
   let active=true;const release=()=>{if(!active)return;active=false;unbind();borrow?.release();if(cleanup===release)cleanup=null;};cleanup=release;return release;
- };},[gate,visualGate]);
+ // The visual DOM lease survives viewport-action gate changes. Its own source
+ // gate still retires the caption; scientific controls use their separate gate.
+ };},[visualGate??gate]);
  return <span ref={ref} className="scene-evidence-spatial-title">{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{evidenceSpatialTitle(track)}{track.observation==='observed-updating'&&<span> (observed / updating)</span>}</span>;
 }
 function EvidenceLane({track,projectionGate,visualGate,observationToken,requestObservation,acknowledgeObservation,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
