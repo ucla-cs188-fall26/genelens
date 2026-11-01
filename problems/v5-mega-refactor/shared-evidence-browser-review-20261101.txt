@@ -32,6 +32,17 @@ input, export, durable ledger, reload and historical playback assertions.
 This validates the declared reference classifier, not ancestry percentages,
 biological accuracy beyond the supplied oracle, or all possible inputs.
 
+Original tutorial cohort on the same immutable42 production build:
+D:/BioLens-Verification-Archive/audits/v5-mega-tutorial-preservation-20261101-c/report.json
+14 passed in26.4s: first-visit opening/declining, exact saved-step resume,
+malformed/unsupported preference preservation, pretrained task handoff at
+1440/390 widths, both layouts. Campaign A10P4F exposed obsolete raw workspace
+fixture transport; B13P1F exposed a hidden short-menu focus expectation after
+the accepted classic UI change. Reviewed fixture-only corrections use original
+server publication/summary codecs, current actor/workspace layout preferences,
+and the actual visible menu fallback. Exact focus/no-job/no-setup assertions
+remain intact. Both earlier failed campaigns remain recorded, not product fixes.
+
 Unfiltered Node verification of this immutable checkpoint finished with
 8842 passed and 2 failed, zero skipped/cancelled, in 127102.6627ms:
 D:/BioLens-Verification-Archive/audits/v5-mega-shared-evidence-node-full-20261101-a.txt
