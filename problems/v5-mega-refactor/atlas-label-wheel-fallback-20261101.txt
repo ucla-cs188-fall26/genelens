@@ -1,0 +1,13 @@
+Atlas label wheel fallback: actual hook ownership correction
+Native integrated4743: transcript continuity/Inspector now passes, but historical
+label-wheel failure targetSPAN.atlas-chromosome-size,trusted -40, preventedfalse,
+atlasConsumedfalse. Predicate correctly refused navigation; default hook ordinary
+ownership then treated the containing label button as native, swallowing fallback.
+Actual useViewerWheel + real controller mounted RED:0PASS1FAIL226.6917ms.
+Scoped correction opts contained .atlas-chromosome-label descendants into ordinary
+camera fallback as well as atlas classification. Dialog/menu/tooltip/input-owner
+surfaces and nested other controls veto; all unrelated buttons keep native input.
+No source/history/currentness or chromosome-navigation predicate is weakened.
+Original controller/source transition/chromosome cohort plus new mounted test:
+4files30PASS1490.6229ms. Native matching GREEN pending root rebuild/run. Earlier
+historical passes remain compatibility observations, not deterministic defect cure.
