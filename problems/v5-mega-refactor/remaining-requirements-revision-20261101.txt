@@ -208,3 +208,28 @@ censored. Total p95=null; observed subsetp95=24ms cannot substitute for all-inpu
 p95 or prove missing values zero. Literal50ms input-to-visible-feedback gate
 therefore remains OPEN despite unchanged runner assertionsPASS. Current12warm
 ready/picking and finite cold publication metrics are genuine scoped positives.
+
+Source-preservation browser a: new finite UI defect, source invariants retained
+Evidence v5-mega-source-preservation-20261101-a/report.json:6PASS2FAIL31.1s.
+Annotation2cases: actual annotation/update/remove/restore once each, replacement
+GET0/errors[]. Tutorial4cases: bothlayouts1440/390px, sourceUnchangedtrue,
+scientificJobs[]/errors[]. Reference2cases reached owned source, sameCanvastrue,
+workingSequencePreservedtrue/jobs[]/errors[] then failed original full focused
+viewer guidance paint assertion line68. Paint155glyphs each; obscuredByOther
+4Studio/5Imm plus coverage failures. Preserve exact failed screenshots/geometry;
+UI peer screenshot/source diagnosis: actual occluder is LEFT studio-toolrail,
+not Dock; placement obstacles omit toolrail. Dock is the observed test condition.
+UI peer owns help placement correction. This is not a source-currentness failure
+and does not negate earlier reached source assertions, nor complete final oracles.
+No newly absent v5 subsystem identified by original clause audit: beyond concrete
+witness/help/focus/cleanup issues above, remaining scope is current feature
+verification/reconciliation, complete input measurement and external device/human
+evidence. Original18Design/26surfaces remain existing features to preserve.
+
+Frozen observation checkpoint full suite
+Unfiltered npm test on immutable30a98212:8752PASS/0FAIL/0skip/0cancel,
+132071.3728ms. External log v5-mega-observation-node-full-20261101-a.txt.
+This verifies original assertions at that source freeze; peer witness and current
+help/focus WIP are excluded. No full feature/native/performance/external blanket
+closure follows. Root is reproducing actual Home->ordinary ArrowRight replay
+focus loss before any proposed focus handoff production patch.
