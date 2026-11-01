@@ -1,0 +1,33 @@
+Zoom continuity investigation — source comparison, not a completed fix
+
+Baseline: main 181bd6bce423b0a290d56ae5a05b7bc48c9bf39f.
+Current investigation: v5, following the user's reports of disappearing base colors,
+blinking tracks on wheel changes, and drag-selection failures.
+
+Main App.jsx chooses a bounded power-of-two reference request window with a
+minimum 512-base size and at most 100,000 bases. Its tile key can remain stable
+through small changes in the visible window. Current use-reference-viewport.js
+keys the request on the exact floor/ceil visible bounds. A small wheel change
+therefore replaces the viewport acquisition even when its bases are resident.
+The old consumer's release invalidates dependent captured reference controls;
+use-reference-molecular-control.js also returns no control while a changed cell
+prepares. Synchronous molecular geometry then reads unloaded bases and loses
+their nucleotide colors. This identifies a source mechanism, not yet a native
+browser confirmation of every reported blank frame.
+
+Main GenomeScene.jsx filters and projects track members synchronously from the
+current data. Current use-staged-scene-evidence.js includes exact min/max in its
+runtime token, disposes the reader when they change, and initially returns no
+tracks while asynchronous replacement projection runs. This introduces an
+empty presentation interval absent from the original synchronous path.
+
+Repair constraints: retain only current, owned, source-compatible DNA/track
+backing; never revive a released consumer or bypass source/actor/chromosome
+checks. A prior track projection cannot simply be shown under new bounds:
+out-of-window members must be filtered and current viewport geometry rebuilt.
+New pending coverage must remain distinguishable from complete coverage.
+
+Selection is being reproduced independently with native pointer down/move/up
+and committed range assertions. App currently blocks graphical selection during
+reference browsing, busy operations, and navigation preview; the relationship
+between those restrictions and this user's observed regression remains open.
