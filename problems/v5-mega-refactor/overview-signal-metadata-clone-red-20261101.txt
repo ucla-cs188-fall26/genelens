@@ -1,0 +1,31 @@
+Wide sequence overview metadata clone — diagnostic only, 2026-11-01
+
+Author: overview-signal-metadata-clone-red.mjs (outside default tests).
+Actual original native workspace response/parse/accept establishes hg38/chr1
+working DNA and512 varied signal observations under unchanged selected policy.
+Actual Molecule/EvidenceLanes first admits the genuine native observation and
+renders it at sequence span100002. The original projectOverviewTracks function
+then receives wideTrackView=true plus SIMULATED empty chromosome overview data.
+That overview supplies NO signal values/ownership; it only activates the exact
+original loaded-interval label/scope/truncated adapter.
+
+The output track is a distinct object, while features, kind, type and scaleLock
+are exactly unchanged. The actual staged reader schedules replacement work.
+Before draining, every signal mesh is absent/empty. After original work drains,
+the real original signal reappears. Intended final assertion fails:
+  same paid native source must not blank merely because original overview
+  producer labels its loaded interval.
+0PASS1FAIL /1209.3785ms (test body866.4248ms). Earlier initial-author failure used
+nonexistent owner.readSupport; that precondition was corrected before this RED.
+
+No production source edits. No claim about unsupported signal lanes in the
+separate ChromosomeOverview renderer. This is the existing wide sequence/Gene
+loaded-interval metadata path, not a new all-level requirement.
+
+Narrow candidate: metadata-only private receipt emitted by the original
+projectOverviewTracks producer, read-only linking its exact output to its exact
+original input. Authentic signal construction would still separately validate
+actual native/remote source ownership, unchanged features and math configuration,
+original ready output, mapping/source retirement, grants and physical ACKs.
+No ID/name/content-matching certificate. Mapped imports and renderer crossings
+remain separate questions until an actual supported counterexample warrants work.
