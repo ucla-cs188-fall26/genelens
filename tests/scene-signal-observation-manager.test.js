@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {nativeSignalScene} from './helpers/native-signal-scene-fixture.js';
 import {sceneScheduler} from './helpers/staged-scene-fixture.js';
 import {createStagedSceneEvidenceReader} from '../src/staged-scene-evidence.js';
-import {prepareSceneSignalObservation} from '../src/scene-signal-observation.js';
+import {prepareSceneSignalObservation,readSceneSignalObservationSourceIdentity} from '../src/scene-signal-observation.js';
 import {signalObservationOwner,signalObservationVisualGate} from '../src/scene-signal-observation-manager.js';
 const rows=Array.from({length:512},(_,i)=>({id:'r'+i,start:i/26,end:i/26+.07,value:Math.sin(i*1.7)*(1+i%11)}));
 const settle=async check=>{for(let i=0;i<200;i++){if(check())return;await new Promise(resolve=>setImmediate(resolve));}assert.fail('actual source observation did not settle');};
@@ -27,3 +27,12 @@ test('delayed real DOM hold bounds live original observations to two and release
  dom.release();dom=null;reader.commit({...latest,tracks:[f.nativeTrack]});await settle(()=>accepted===3);assert.notEqual(signalObservationVisualGate(reader.read(latest).tracks[0]),second,'released old token pruned; actual ready successor can now acquire bounded role');
  }finally{dom?.release();demand?.();reader.dispose();reader.acknowledgeObservation(token);}
 },{rows}));
+
+
+test('adaptive limit reduction retains an admitted observed signal whose actual numeric rows fit the new cap',()=>nativeSignalScene(async f=>{
+ const s=f.workspace.state,mapping={workspaceId:f.workspace.id,genome:s.genome,chrom:s.chrom,start:s.start,sequence:s.sequence,sequenceRevisionId:s.sequenceRevision?.id,reference:s.reference,strand:'+',historyIndex:null,draftPending:false,browsingReference:false},options={workspace:f.workspace,scope:f.scope,readWorkspace:()=>f.workspace,readMapping:()=>mapping,isCurrent:()=>true},prepare=(track,output,opts)=>prepareSceneSignalObservation(track,output,{...options,...opts});prepare.sourceIdentity=track=>readSceneSignalObservationSourceIdentity(track,{...options,mapping});
+ const scheduler=sceneScheduler(),root=()=>{},reader=createStagedSceneEvidenceReader({scheduler,sceneRoot:root,prepareSignalObservation:prepare}),input={owner:{},isCurrent:()=>true,tracks:[f.nativeTrack],min:0,max:20,limit:160};let demand,token;
+ try{reader.commit(input);await scheduler.drain();const initial=reader.read(input).tracks[0];assert.ok(initial.features.length>0&&initial.features.length<=48);token=signalObservationOwner(initial);demand=reader.requestObservation(token);await settle(()=>!!signalObservationVisualGate(initial));
+  const next={...input,limit:96,min:.25,max:19.75};reader.commit(next);const pending=reader.read(next);assert.equal(pending.status,'pending');assert.ok(pending.tracks[0]?.features.length,'same source numeric observation fitting smaller adaptive cap remains visible during reproject');assert.equal(pending.tracks[0].observation,'observed-updating');
+ }finally{demand?.();reader.dispose();reader.acknowledgeObservation(token);}
+},{rows:Array.from({length:512},(_,i)=>({id:'cap-'+i,start:i%20,end:i%20+1,value:Math.sin(i)*3}))}));
