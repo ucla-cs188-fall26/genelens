@@ -109,3 +109,23 @@ test('original spatial request tiles stay bounded at chromosome edges and retain
  for(const view of [{center:20,span:32},{center:999990,span:20},{center:500000,span:100000}]){const f=await fixture();try{await f.render({view});await f.tick();const url=f.requests.find(value=>value.includes('tracks=false'));assert.ok(url);const query=new URL(url,'http://fixture').searchParams,start=Number(query.get('start')),end=Number(query.get('end'));assert.ok(start>=0&&end<=1000000&&end>start);assert.ok(end-start<=100000,'original100kb request cap unchanged');assert.ok(start<=Math.max(0,Math.floor(view.center-view.span/2)));assert.ok(end>=Math.min(1000000,Math.ceil(view.center+view.span/2)));}finally{await f.close();}}
  const f=await fixture();try{await f.render({state:{...f.props.state,start:4964,end:5036,sequence:'A'.repeat(72)},view:{center:5000,span:72}});assert.equal(f.timers.size,0);assert.equal(f.requests.some(url=>url.startsWith('/region?')),false,'spatialtile padding cannot force fetch when actual visible DNA is already loaded');}finally{await f.close();}
 });
+
+
+test('resident visible navigation observes the actual warm store without replacing its publication',async()=>{
+ const {createNavigationTimingRecorder}=await import('../shared/navigation-timing.js');
+ const recorder=createNavigationTimingRecorder(),owner=recorder.activate(),f=await fixture();
+ const begin=()=>{const handle=recorder.begin(owner,{intervalSize:32,lodFrom:'sequence',lodTo:'sequence',source:'ucsc-reference'});return {isCurrent:()=>true,reference:recorder.referenceObservers(handle)};};
+ try{
+  await f.render({evidenceContextOwner:'source-intent',timing:begin()});await f.tick();
+  const publication=f.streams.at(-1),requests=f.requests.length;
+  await f.render({view:{center:5001,span:32},timing:begin()});
+  const sample=recorder.snapshot(owner).samples.at(-1);
+  assert.equal(sample.segments.cache,'warm');
+  assert.notEqual(sample.stages['cache-lookup-start'],null);
+  assert.notEqual(sample.stages['cache-lookup-end'],null);
+  assert.equal(f.streams.at(-1),publication);
+  assert.equal(f.requests.length,requests);assert.equal(f.timers.size,0);
+  await f.render({view:{center:5002,span:32},timing:{...begin(),isCurrent:()=>false}});
+  assert.equal(recorder.snapshot(owner).samples.at(-1).segments.cache,'unavailable','retired measurement cannot observe a cache hit');
+ }finally{await f.close();recorder.dispose();}
+});

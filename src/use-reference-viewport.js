@@ -121,6 +121,19 @@ export function useReferenceViewport(options){
     work?.id,scope,sourceKey,evidenceContextOwner,intent,prepareStreamPresentation,publishStreamReceipt,
     presentationEpoch,storeEpoch,
   ]);
+  // A later accepted navigation may consume an already resident window without
+  // restarting its producer. Observe a real bounded visible-interval lookup;
+  // this snapshot is diagnostic only and never supplies presentation authority.
+  useEffect(()=>{
+    const resident=residentPlan.current,observer=timing?.reference;
+    if(!observer||!timing.isCurrent?.()||!resident||resident.timingGeneration===observer.generation||resident.signal.aborted||resident.scope!==scope||resident.owner!==storeOwner.current||committedScope.current!==scope||resident.workId!==work?.id||resident.historyIndex!==historyIndex||resident.sourceKey!==sourceKey||resident.genome!==state.genome||resident.chrom!==state.chrom||resident.intent!==intent||sceneLevel!=='sequence'||!tilePlan||resident.plan!==tilePlan)return;
+    try{
+      if(isCurrent&&isCurrent()!==true||intent&&intent.isCurrent()!==true)return;
+      const start=Math.max(resident.plan.start,Math.floor(view.center-view.span/2)),end=Math.min(resident.plan.end,Math.ceil(view.center+view.span/2));
+      if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>100000)return;
+      resident.owner.store.coverage({source:JSON.parse(sourceKey),chrom:state.chrom,start,end,onTiming:observer.onTiming});
+    }catch{/* An unavailable observation cannot change scientific loading. */}
+  },[timing,view.center,view.span,tilePlan,scope,work?.id,historyIndex,sourceKey,state.genome,state.chrom,intent,isCurrent,sceneLevel]);
   return options.accessMode==='paired'?{scientific:referenceAccess,read:readAccess}:referenceAccess;
 }
 

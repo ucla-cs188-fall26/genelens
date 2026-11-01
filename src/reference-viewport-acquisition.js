@@ -27,7 +27,7 @@ export function startReferenceViewportAcquisition({api,setTimeout,clearTimeout,s
     let dead=false,lease=null,timer=null,optionalError=null;const controller=new AbortController(),generation=timingObservers?.generation??{};
     const query={source:JSON.parse(sourceKey),chrom:state.chrom,start:tilePlan.start,end:tilePlan.end};
     const owns=()=>!dead&&storeOwner.current===owner&&committedScope.current===scope&&(!isCurrent||isCurrent())&&(!intent||intent.isCurrent());
-    const planningHint={scope,owner,workId:work.id,historyIndex,sourceKey,genome:state.genome,chrom:state.chrom,intent,signal:controller.signal,plan:tilePlan};
+    const planningHint={timingGeneration:timingObservers?.generation,scope,owner,workId:work.id,historyIndex,sourceKey,genome:state.genome,chrom:state.chrom,intent,signal:controller.signal,plan:tilePlan};
     const forgetPlan=()=>{if(residentPlan?.current===planningHint)residentPlan.current=null;};
     const demandProducer=ownedStream?publishedProducer.current:null,demandAttempt=demandProducer?.pending();
     const settleDemand=()=>demandAttempt&&publishedProducer.current===demandProducer&&demandProducer.settle(demandAttempt);
