@@ -1,5 +1,5 @@
 import {EVIDENCE_LANES_PER_PAGE} from '../shared/evidence-lane-pages.js';
-import {sceneSignalObservationCurrent,readSceneSignalObservation,retireSceneSignalObservation,releaseSceneSignalObservation,acknowledgeSceneSignalObservation,sceneSignalObservationReleased,sceneSignalObservationGate} from './scene-signal-observation.js';
+import {sceneSignalObservationCurrent,readSceneSignalObservation,retireSceneSignalObservation,releaseSceneSignalObservation,acknowledgeSceneSignalObservation,sceneSignalObservationReleased,sceneSignalObservationGate,sceneSignalObservationSourceIdentity} from './scene-signal-observation.js';
 const outputs=new WeakMap(),tokens=new WeakMap();
 export const signalObservationOwner=output=>outputs.get(output)?.token??null;
 export const signalObservationVisualGate=output=>{const record=outputs.get(output);return record?.gate??sceneSignalObservationGate(record?.scope?.snapshot);};
@@ -7,10 +7,10 @@ export const signalObservationVisualGate=output=>{const record=outputs.get(outpu
  * owns no scientific source authority: the native constructor independently
  * checks the original producer receipt and retains its actual native parent. */
 export function createSignalObservationManager({prepare,changed,root}={}){
- const scopes=new Set(),snapshots=new Set();let disposed=false,visible=0;
+ const scopes=new Set(),visibleScopes=new Set(),snapshots=new Set();let disposed=false,visible=0;
  function cancel(s){const p=s.pending;s.pending=null;if(p)s.captured=null;p?.abort();}
  function prune(s){for(const token of s.snapshots)if(sceneSignalObservationReleased(token)){s.snapshots.delete(token);snapshots.delete(token);}}
- function retire(s){if(!s?.active)return;s.active=false;cancel(s);for(const token of s.snapshots)retireSceneSignalObservation(token);}
+ function retire(s){if(!s?.active)return;s.active=false;cancel(s);for(const token of s.snapshots)retireSceneSignalObservation(token);s.track=null;s.scaleTrack=null;s.identity=null;s.output=null;s.captured=null;}
  function capture(s){
   if(disposed||!s.active||!s.visible||s.pending||typeof prepare!=='function')return;
   prune(s);if(s.snapshots.size>=2)return; // One observed role plus one candidate, including delayed DOM consumers.
@@ -20,26 +20,33 @@ export function createSignalObservationManager({prepare,changed,root}={}){
   let pending;try{pending=prepare(s.track,output,{limit:s.limit,signal:controller.signal});}catch{if(s.pending===controller)s.pending=null;output=null;return;}
   output=null;
   Promise.resolve(pending).then(token=>{
-   if(s.pending===controller)s.pending=null;
-   if(!token)return;
+   const exactPending=s.pending===controller;if(exactPending)s.pending=null;
+   if(!token){if(exactPending&&!s.snapshot)s.captured=null;return;}
    if(disposed||!s.active||controller.signal.aborted){retireSceneSignalObservation(token);releaseSceneSignalObservation(token);return;}
    snapshots.add(token);s.snapshots.add(token);
-   const old=s.snapshot;s.snapshot=token;
+   const old=s.snapshot;s.snapshot=token;s.identity=sceneSignalObservationSourceIdentity(token);
    if(old)releaseSceneSignalObservation(old);
    changed?.();
   },()=>{if(s.pending===controller)s.pending=null;});
  }
+ const sourceIdentity=track=>{try{return prepare?.sourceIdentity?.(track)??null;}catch{return null;}};
+ const sameShape=(s,entry)=>s.limit===entry.limit&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&s.scaleTrack===s.track&&entry.scaleTrack===entry.track&&s.track.kind===entry.track.kind&&s.track.type===entry.track.type&&s.track.scaleLock===entry.track.scaleLock&&s.track.sharedScale===entry.track.sharedScale&&s.track.units===entry.track.units&&s.track.metadata?.units===entry.track.metadata?.units;
+ const matches=(s,entry)=>s?.active&&s.limit===entry.limit&&s.maximumProvided===entry.maximumProvided&&Object.is(s.maximumValue,entry.maximumValue)&&(s.track===entry.track&&s.scaleTrack===entry.scaleTrack||s.identity!==null&&s.identity===sourceIdentity(entry.track)&&sameShape(s,entry));
+ const find=entry=>{const identity=sourceIdentity(entry.track);if(identity===null)return null;for(const s of visibleScopes)if(s.active&&s.identity===identity&&sameShape(s,entry))return s;return null;};
  return {
+  find,matches,
   obtain(entry,prior){
+   prior=prior??find(entry);
    if(prior&&prior.active&&prior.track===entry.track&&prior.limit===entry.limit&&prior.scaleTrack===entry.scaleTrack&&prior.maximumProvided===entry.maximumProvided&&Object.is(prior.maximumValue,entry.maximumValue))return prior;
+   const equivalent=prior?.active&&prior.identity!==null&&prior.identity===sourceIdentity(entry.track)&&sameShape(prior,entry);if(equivalent){prior.track=entry.track;prior.scaleTrack=entry.scaleTrack;return prior;}
    retire(prior);
-   const s={active:true,track:entry.track,limit:entry.limit,scaleTrack:entry.scaleTrack,maximumProvided:entry.maximumProvided,maximumValue:entry.maximumValue,visible:0,output:null,captured:null,pending:null,snapshot:null,snapshots:new Set(),token:Object.freeze({})};
+   const s={active:true,identity:sourceIdentity(entry.track),track:entry.track,limit:entry.limit,scaleTrack:entry.scaleTrack,maximumProvided:entry.maximumProvided,maximumValue:entry.maximumValue,visible:0,output:null,captured:null,pending:null,snapshot:null,snapshots:new Set(),token:Object.freeze({})};
    scopes.add(s);tokens.set(s.token,{manager:this,scope:s});return s;
   },
   ready(s,output){if(!s?.active)return;s.output=new WeakRef(output);outputs.set(output,{token:s.token,scope:s,gate:null});capture(s);},
   cancelPending(){for(const s of scopes)cancel(s);},
   retire,
-  request(token){const data=tokens.get(token),s=data?.scope;if(disposed||data?.manager!==this||!s?.active||!s.visible&&visible>=EVIDENCE_LANES_PER_PAGE)return()=>{};if(s.visible++===0)visible++;capture(s);let released=false;return()=>{if(released)return;released=true;if(--s.visible===0){visible--;cancel(s);s.captured=null;/* Actual child removal is an ACK, not source revocation. */if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}}};},
+  request(token){const data=tokens.get(token),s=data?.scope;if(disposed||data?.manager!==this||!s?.active||!s.visible&&visible>=EVIDENCE_LANES_PER_PAGE)return()=>{};if(s.visible++===0){visible++;visibleScopes.add(s);}capture(s);let released=false;return()=>{if(released)return;released=true;if(--s.visible===0){visible--;visibleScopes.delete(s);cancel(s);s.captured=null;/* Actual child removal is an ACK, not source revocation. */if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}}};},
   acknowledgeOwner(token){const d=tokens.get(token);if(d?.manager!==this)return;for(const value of d.scope.snapshots){acknowledgeSceneSignalObservation(value,root);if(sceneSignalObservationReleased(value)){d.scope.snapshots.delete(value);snapshots.delete(value);}}},
   observed(s,min,max){
    if(!s?.active||!s.visible||!s.snapshot||!sceneSignalObservationCurrent(s.snapshot))return null;
@@ -48,6 +55,6 @@ export function createSignalObservationManager({prepare,changed,root}={}){
    outputs.set(output,{token:s.token,gate:value.visualGate});return {output,token:s.snapshot};
   },
   acknowledge(used=[]){const keep=new Set(used);for(const token of snapshots){if(!keep.has(token))acknowledgeSceneSignalObservation(token,root);if(sceneSignalObservationReleased(token))snapshots.delete(token);}for(const s of scopes)prune(s);for(const s of scopes)if(!s.active){if(s.snapshot){releaseSceneSignalObservation(s.snapshot);s.snapshot=null;}scopes.delete(s);}},
-  dispose(){if(disposed)return;disposed=true;for(const s of scopes){retire(s);if(s.snapshot)releaseSceneSignalObservation(s.snapshot);}scopes.clear();/* Actual child ref detach acknowledges numeric aliases after parent cleanup. */}
+  dispose(){if(disposed)return;disposed=true;for(const s of scopes){retire(s);if(s.snapshot)releaseSceneSignalObservation(s.snapshot);}scopes.clear();visibleScopes.clear();/* Actual child ref detach acknowledges numeric aliases after parent cleanup. */}
  };
 }

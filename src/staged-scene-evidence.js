@@ -328,7 +328,7 @@ export function createStagedSceneEvidenceReader({
       } else if (entry.projection) select(entry, input);
       next.set(item.track, entry);
     }
-    for (const [track, entry] of entries) if (!next.has(track)) retire(entry);
+    for (const [track, entry] of entries) if (!next.has(track)) retire(entry,next.get(entry.signalScope?.track)?.signalScope===entry.signalScope);
     if (disposed || serial !== commitSerial) return;
     entries = next;
     for(const entry of entries.values()){watchSource(entry);if(disposed||serial!==commitSerial)return;}
@@ -346,6 +346,7 @@ export function createStagedSceneEvidenceReader({
       tracks = [], signalObservationTokens=[];
     for (const item of items) {
       const entry = matching ? entries.get(item.track) : null;
+      const visualScope=entry?.signalScope??(matching?observations.find(item):null);
       let status = 'pending';
       if (compatible(entry, item)) {
         const signature = entry.projection ? selectionSignature(entry.projection, input.selected) : null;
@@ -359,7 +360,7 @@ export function createStagedSceneEvidenceReader({
         } : {})
       });
       if (status === 'ready') tracks.push(entry.output);
-      else if(entry&&entry.limit===item.limit&&entry.scaleTrack===item.scaleTrack&&entry.maximumProvided===item.maximumProvided&&Object.is(entry.maximumValue,item.maximumValue)){const observed=observations.observed(entry.signalScope,input.min,input.max);if(observed){tracks.push(observed.output);signalObservationTokens.push(observed.token);outputGates.set(observed.output,Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}}));}}
+      else if(observations.matches(visualScope,item)){const observed=observations.observed(visualScope,input.min,input.max);if(observed){tracks.push(observed.output);signalObservationTokens.push(observed.token);outputGates.set(observed.output,Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}}));}}
     }
     const status = layers.some(layer => layer.status === 'pending') ? 'pending' : layers.some(layer => layer.status === 'failed') ? 'failed' : layers.some(layer=>layer.status==='unavailable')?'unavailable':'ready';
     return {

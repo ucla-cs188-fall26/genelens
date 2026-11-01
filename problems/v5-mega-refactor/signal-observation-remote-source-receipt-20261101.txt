@@ -1,0 +1,55 @@
+Remote original signal derivation / visual handover — source checkpoint 2026-11-01
+
+Native checkpoint19229627 remains immutable: its 16 native journeys, 8823 unit
+checks and two original HTTP budget cases passed separately. Remote baseline
+v5-mega-remote-signal-aggregate-baseline-20261101-b genuinely failed both layouts
+at empty per-RAF geometry after actual4096 progressively decoded signal rows.
+No later unit result retroactively changes that browser failure.
+
+New original-producer proofs: existing prepareSource now supports actual signal
+kinds as well as genes, using the same independent optional control/fullmerge
+admission. A viewport preparation may retain a raw-source visual epoch ONLY
+when its admitted actual positional inputs are exact members of the source
+inputs and all present inputs declare the same verified/consistent nonempty
+version. Missing tile slots do not assert coverage/version. Existing scientific
+currentness, source membership, actor/region/extent/version revocation remain.
+
+Original final published wrappers are privately recorded; cloned wrappers
+cannot acquire a visual derivation merely by copying their feature array. A
+separate private waiting-wrapper identity only identifies the desired live
+source epoch/region: it grants no numeric/source-qualified/scientific output.
+Actual numeric observation still requires the independent original ready
+projection receipt, genuine exact preparation acquisition, native ownership and
+admitted numeric-only copy. The acquired visual parent is sourceQualified:false.
+Reference display mapping is checked against the actual provider region, not
+an unrelated working-DNA chromosome. Working/native mapping checks unchanged.
+
+Reader migration uses the exact opaque private epoch plus unchanged type/kind,
+scaleLock/sharedScale/units/cap/explicit maximum configuration. It searches only
+existing three visible lanes. Old absolute numeric bins remain observed/updating
+and noninteractive while a real successor projects. Original signed absolute
+extremum math and original independent final-bin assertions remain unchanged.
+
+Delayed control confirmation exposed another genuine failure: a subsequent
+foreground publication canceled the optional job, whose pending key suppressed
+its replacement with no retry. A single marker in the existing per-effect set
+now retries after old-ticket cleanup only following an actual overlapping
+request and only while the same effect/controller is current. It rereads latest
+session.raw; no intrinsic-refusal retry loop, new timer, quota or priority change.
+
+The retained entry.inputs reuses the original positional array (no second copy),
+bounded by original P tile/page slots. Original estimateEvidenceProjection has
+1024 retained bytes and16 retained rows per P. Composite ownership pays every
+referenced actual raw parent. releaseProjection clears this new alias BEFORE
+releasing the composite; retired scopes and final tokens clear identity aliases.
+
+Five new genuine decoder/hook cases cover wrapper/DTO rejection, region and
+wrong ledger/actor/session, different working chromosome, received v2/unknown,
+real viewport wrapper replacement and delayed source readiness. Original broad
+source+native/manager/aggregate cohort:115PASS0FAIL/skip,26630.242ms. Cleanup-only
+final focused source/manager/Molecule cohort:18PASS0FAIL/skip,2962.527ms.
+Logs: audits/v5-mega-reference-publication-20261031/signal-observation-remote-final-focused.txt.
+
+Integrated actual remote browser verification is still required. Imported/mapped
+and overview-only clones without original private derivation remain explicitly
+unsupported by this observation role; no blanket all-source completion claim.

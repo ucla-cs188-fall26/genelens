@@ -1,3 +1,4 @@
+import {isSignalTrack} from '../shared/shared-signal-scale.js';
 import {createEvidenceSourceVisualEpoch,observedSourceVersion} from './evidence-source-visual.js';
 import {prepareEvidenceSourceTrack,evidenceSourceVersionConflict} from './evidence-source-track.js';
 import {useEffect,useInsertionEffect,useMemo,useRef,useState} from 'react';
@@ -21,7 +22,7 @@ const abort=()=>new DOMException('Evidence view retired.','AbortError');
 const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
 export const remoteEvidenceIntent=intent=>!intent.source||intent.source==='UCSC';
 const resourceError=error=>error?.name==='ResourceLimitError';
-const preparationInputs=new WeakMap(),visualInputs=new WeakMap();
+const preparationInputs=new WeakMap(),visualInputs=new WeakMap(),publishedPreparationTracks=new WeakMap(),publishedVisualTracks=new WeakMap();
 const finishPreparationTicket=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();};
 function awaitPreparationTicket(value,retirement,caller){
  const observed=Promise.resolve(value);
@@ -41,12 +42,12 @@ function preparationCurrent(state){
   return isEvidencePayloadOwnership(ownership,scope)&&current()===true&&isEvidencePayloadOwnership(ownership,scope)&&state.live&&state.committed&&state.ownership===ownership&&state.current===current;
  }catch{return false;}
 }
-function retirePreparation(state){if(!state)return;state.live=false;state.committed=false;state.retirement?.abort();state.retirement=null;state.ownership=null;state.scope=null;state.current=null;state.features=null;state.track=null;state.counts=null;state.visualEpoch=null;}
+function retirePreparation(state){if(!state)return;state.visualEpochLoan?.release();state.visualEpochLoan=null;state.live=false;state.committed=false;state.retirement?.abort();state.retirement=null;state.ownership=null;state.scope=null;state.current=null;state.features=null;state.track=null;state.counts=null;state.visualEpoch=null;}
 function preparationDescriptor(reference,publishedCounts,intentUnits,priority){
- return Object.freeze({counts:publishedCounts,get visualIdentity(){const state=reference.deref();return preparationCurrent(state)&&state.visualEpoch?.isCurrent()?state.visualEpoch.identity:null;},async acquireVisual({signal}={}){
-  const state=reference.deref();if(!preparationCurrent(state)||!state.visualEpoch?.isCurrent()||signal?.aborted)throw abort();
+ return Object.freeze({counts:publishedCounts,get visualIdentity(){const state=reference.deref();return preparationCurrent(state)&&state.visualEpoch?.isCurrent()?state.visualEpoch.identity:null;},async acquireVisual({signal,track}={}){
+  const state=reference.deref();if(!preparationCurrent(state)||!state.visualEpoch?.isCurrent()||signal?.aborted||track!==undefined&&(track.features!==state.features||track!==state.track&&publishedPreparationTracks.get(track)?.deref()!==state))throw abort();
   const scope=state.scope,epoch=state.visualEpoch.retain(),body=state.ownership.retain(),estimate=estimateEvidenceEnvelope({intentUnits,aliasCount:3});let ticket,pin,transferred=false;
-  try{ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority,reservation:estimate.reservation});await awaitEvidenceOwnership(ticket.ready,signal?AbortSignal.any([signal,epoch.retirementSignal]):epoch.retirementSignal);if(!epoch.isCurrent()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:Object.freeze({}),cost:estimate.retainedCost});let released=false;transferred=true;return Object.freeze({identity:epoch.identity,retirementSignal:epoch.retirementSignal,sourceQualified:false,isCurrent:()=>!released&&epoch.isCurrent(),release(){if(released)return;released=true;body.release();epoch.release();pin.release();}});}finally{finishPreparationTicket(ticket);if(!transferred){pin?.release();body.release();epoch.release();}}
+  try{ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority,reservation:estimate.reservation});await awaitEvidenceOwnership(ticket.ready,signal?AbortSignal.any([signal,epoch.retirementSignal]):epoch.retirementSignal);if(!epoch.isCurrent()||signal?.aborted)throw abort();pin=ticket.retainPhysical({token:Object.freeze({}),cost:estimate.retainedCost});let released=false;transferred=true;return Object.freeze({identity:epoch.identity,region:state.region,retirementSignal:epoch.retirementSignal,sourceQualified:false,isCurrent:()=>!released&&epoch.isCurrent(),release(){if(released)return;released=true;body.release();epoch.release();pin.release();}});}finally{finishPreparationTicket(ticket);if(!transferred){pin?.release();body.release();epoch.release();}}
  },async acquire({signal}={}){
   let ticket,support,wrapper,wrapperPin;
   try{
@@ -66,8 +67,8 @@ function preparationDescriptor(reference,publishedCounts,intentUnits,priority){
   }finally{support?.release();wrapper?.release();wrapperPin?.release();finishPreparationTicket(ticket);}
  }});
 }
-function createPreparation({features,track,ownership,scope,current,counts,intentUnits,priority,visualEpoch=null}){
- const state={features,track,ownership,scope,current,counts,visualEpoch,enumerationBounds:readEvidenceOwnershipConstructionBounds(ownership,scope),live:true,committed:false,retirement:new AbortController()};
+function createPreparation({features,track,ownership,scope,current,counts,intentUnits,priority,visualEpoch=null,region=null}){
+ const state={features,track,ownership,scope,current,counts,visualEpoch,region,enumerationBounds:readEvidenceOwnershipConstructionBounds(ownership,scope),live:true,committed:false,retirement:new AbortController()};
  if(visualEpoch)visualInputs.set(features,{ledger:scope.ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,readIdentity:visualEpoch.readIdentity});
  state.descriptor=preparationDescriptor(new WeakRef(state),Object.freeze({...counts}),intentUnits,priority);return state;
 }
@@ -78,10 +79,12 @@ export function readOwnedEvidencePreparationInput(features,scope){
  if(!state||state.scope?.ledger!==scope?.ledger||state.scope?.actorId!==scope?.actorId||state.scope?.sessionToken!==scope?.sessionToken||!preparationCurrent(state))return null;
  return state.descriptor;
 }
+// Original final-publication identity only; no payload/loan/science registrar.
+export function readOwnedEvidenceVisualSourceIdentity(track,scope,region){const value=publishedVisualTracks.get(track);return value&&value.ledger===scope?.ledger&&value.actorId===scope?.actorId&&value.sessionToken===scope?.sessionToken&&value.region.workspaceId===region?.workspaceId&&value.region.genome===region.genome&&value.region.chrom===region.chrom?value.readIdentity():null;}
 // Identity only: cannot read payloads, mint loans or restore scientific authority.
 export function readEvidenceSourceVisualIdentity(features,scope){const entry=visualInputs.get(features);return entry&&entry.ledger===scope?.ledger&&entry.actorId===scope?.actorId&&entry.sessionToken===scope?.sessionToken?entry.readIdentity():null;}
 function retireSourceEntry(entry,retireVisual=true){if(!entry)return;const pending=entry.pending;entry.pending=null;if(pending)retireSourceEntry(pending);entry.controller.abort();retirePreparation(entry.preparation);if(retireVisual)entry.visualEpoch?.retire();entry.visualEpoch?.release();entry.visualEpoch=null;entry.inputs=null;entry.track=null;entry.ownership?.release();entry.controlOwnership?.release();entry.controlOwnership=null;}
-const releaseProjection=entry=>{retirePreparation(entry?.preparation);entry?.ownership.release();entry?.featureOwnership?.release();};
+const releaseProjection=entry=>{if(entry)entry.inputs=null;retirePreparation(entry?.preparation);entry?.ownership.release();entry?.featureOwnership?.release();};
 const drop=map=>{for(const entry of map.values())releaseProjection(entry);map.clear();};
 
 // Explicit opt-in acquisition lane. Legacy/local materializers remain separate.
@@ -101,7 +104,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  useInsertionEffect(()=>{actorCommit.current=actorToken;return()=>{if(actorCommit.current===actorToken)actorCommit.current=null;};},[actorToken]);
  useInsertionEffect(()=>{viewCommit.current=viewToken;return()=>{if(viewCommit.current===viewToken)viewCommit.current=null;};},[viewToken]);
  const [sourceEpoch,setSourceEpoch]=useState(0);
- const sourceRegion=useMemo(()=>({}),[actorToken,location.genome,location.chrom,location.size]),committedRegion=useRef(null);
+ const sourceRegion=useMemo(()=>Object.freeze({workspaceId:owner,genome:location.genome,chrom:location.chrom,size:location.size}),[actorToken,location.genome,location.chrom,location.size]),committedRegion=useRef(null);
  useInsertionEffect(()=>{committedRegion.current=sourceRegion;return()=>{if(committedRegion.current===sourceRegion)committedRegion.current=null;};},[sourceRegion]);
  const [session,setSession]=useState(null),[publication,setPublication]=useState(null),[metadata,setMetadata]=useState(null),[retry,setRetry]=useState(0),target=useRef(null);
  const actorCurrent=()=>{try{return active&&actorCommit.current===actorToken&&ledger?.owns({actorId:scope.actorId,sessionToken:scope.sessionToken})&&(!scope.isCurrent||scope.isCurrent()===true);}catch{return false;}};
@@ -207,13 +210,22 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   // A changed tile demand is not a changed observed source. Keep the paid
   // ready snapshot until its candidate replaces it; pending jobs still restart.
   for(const [name,entry] of session.sources??[])if(!remote.some(intent=>sourceKey(intent)===name)||(entry.tileKey!==sourceTileKey&&!entry.track)||entry.region!==sourceRegion){session.sources.delete(name);retireSourceEntry(entry);}
+  function attachVisual(intent,source){
+   const entry=session.projections.get(projectionKey(intent)),state=entry?.preparation;
+   if(!preparationCurrent(state)||!preparationCurrent(source?.preparation)||!source.visualEpoch?.isCurrent())return;
+   const version=observedSourceVersion(null,entry.inputs);
+   if(version===null||source.visualEpoch.version!==version)return;
+   for(const input of entry.inputs)if(input&&!source.inputs.some(original=>original?.data===input.data))return;
+   if(state.visualEpoch?.identity===source.visualEpoch.identity)return;
+   state.visualEpochLoan?.release();state.visualEpochLoan=source.visualEpoch.retain();state.visualEpoch=state.visualEpochLoan;state.region=sourceRegion;
+  }
   async function prepareSource(intent){
-   if(resources.preparationSupport!==true||intent.kind!=='genes'||!current(intent.id))return;
+   if(resources.preparationSupport!==true||intent.kind!=='genes'&&!isSignalTrack(intent)||!current(intent.id))return;
    const name=sourceKey(intent),jobKey='source:'+name,token=committedRouting.current?.tokens.get(name),incarnation=committedSources.current?.incarnations.get(name);
-   if(!token||preparing.has(jobKey))return;
+   if(!token)return;if(preparing.has(jobKey)){preparing.add('retry:'+jobKey);return;}
    const ready=session.sources?.get(name),prior=ready?.pending??ready;let same=!!prior&&prior.inputs?.length===tiles.length,hasInput=false;
    for(let index=0;index<tiles.length;index++){const input=session.raw.get(tileKey(intent,tiles[index]));hasInput||=!!input;if(prior?.inputs?.[index]?.data!==input?.data)same=false;}
-   if(same)return prior.promise;if(!hasInput)return;
+   if(same){attachVisual(intent,ready);return prior.promise;}if(!hasInput)return;
    // Only a bounded job key/ticket waits here; no raw aliases, Map entry or
    // AbortController are allocated until this independent control grant.
    preparing.add(jobKey);let ticket,waitTicket,controlOwnership;
@@ -239,13 +251,14 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
      const previous=session.sources.get(name),version=observedSourceVersion(value.track,entry.inputs);
      entry.visualEpoch=version!==null&&previous?.visualEpoch?.isCurrent()&&previous.visualEpoch.version===version?previous.visualEpoch.retain():createEvidenceSourceVisualEpoch({scope:fundScope,controlOwnership:entry.controlOwnership,version,isCurrent:member});
      entry.controlOwnership?.release();entry.controlOwnership=null;
-     entry.preparation=createPreparation({features:value.track.features,track:value.track,ownership:value.ownership,scope:fundScope,current:sourceCurrent,counts:value.counts,intentUnits:name.length,priority:resources.projectionPolicy.priority,visualEpoch:entry.visualEpoch});
+     entry.preparation=createPreparation({features:value.track.features,track:value.track,ownership:value.ownership,scope:fundScope,current:sourceCurrent,counts:value.counts,intentUnits:name.length,priority:resources.projectionPolicy.priority,visualEpoch:entry.visualEpoch,region:sourceRegion});
      entry.preparation.committed=true;preparationInputs.set(value.track.features,new WeakRef(entry.preparation));
      if(previous&&previous!==entry){previous.pending=null;session.sources.set(name,entry);retireSourceEntry(previous,previous.visualEpoch?.identity!==entry.visualEpoch.identity);}else session.sources.set(name,entry);
+     attachVisual(intent,entry);
      setSourceEpoch(value=>value+1);
     }).catch(error=>{const parent=session.sources?.get(name);if(parent===entry)session.sources.delete(name);else if(parent?.pending===entry)parent.pending=null;retireSourceEntry(entry);if(viewCurrent()&&error?.name!=='AbortError')update(intent.id,{retrievalMessage:'Full source preparation is unavailable; viewport observations remain separate.'});});
     return entry.promise;
-   }finally{finish(ticket);controlOwnership?.release();preparing.delete(waitTicket);preparing.delete(jobKey);}
+   }finally{finish(ticket);controlOwnership?.release();preparing.delete(waitTicket);preparing.delete(jobKey);if(preparing.delete('retry:'+jobKey)&&current(intent.id))void prepareSource(intent).catch(error=>{if(current(intent.id)&&error?.name!=='AbortError')update(intent.id,{retrievalMessage:'Full source preparation is unavailable; viewport observations remain separate.'});});}
   }
   const setResource=(id,state)=>{
    if(!current(id))return;
@@ -283,7 +296,10 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     derived=createEvidencePayloadOwnership({...fundScope,pin:projectionTicket.retain({token:track,cost:estimateFor(featureOwner?2:1,canPrepare?1:0).retainedCost})});
     trackOwner=createEvidenceCompositeOwnership([...inputs.filter(Boolean).map(input=>input.ownership),derived,...(featureOwner?[featureOwner]:[])],fundScope);
     const envelopeEstimate=estimateEvidenceEnvelope({intentUnits:intentsKey.length,aliasCount:remote.length});envelopeTicket=await reserve(id,envelopeEstimate,signal);if(!current(id))throw abort();
-    const old=session.projections.get(name),entry={track,ownership:trackOwner,...(featureOwner?{featureOwnership:featureOwner}:{})};
+    // Reuse the already admitted positional-input array (no second container).
+    // Its bounded page aliases use the existing retained pageSlots allocation:
+    // estimateEvidenceProjection reserves 1024 bytes/16 rows for each input.
+    const old=session.projections.get(name),entry={track,inputs,ownership:trackOwner,...(featureOwner?{featureOwnership:featureOwner}:{})};
     if(canPrepare)entry.preparation=preparationState=createPreparation({features:track.features,track,ownership:trackOwner,scope:fundScope,current:()=>current(id)&&session.projections.get(name)===entry&&preparationSourceCurrent(),counts:estimate.counts,intentUnits:sourceName.length,priority:resources.projectionPolicy.priority});
     session.projections.set(name,entry);trackOwner=null;featureOwner=null;releaseProjection(old);
     const entries=remote.map(item=>session.projections.get(projectionKey(item))),tracks=entries.map((entry,index)=>entry?.track??immutable({...remote[index],features:empty,status:'waiting'}));
@@ -357,8 +373,11 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   const retained=previous&&isEvidencePayloadOwnership(previous.ownership,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken})&&selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:candidate},{actorId:scope.actorId,workspaceId:owner,sourceKey:name})?previous.track:null;
   const base=data??retained??{...intent,features:empty,status:'waiting'};
   if(session?.token===actorToken&&session.error)return {...base,status:'waiting',resourceState:{status:'refused',kind:'authority'},retrievalMessage:session.error};
-  return patch||token?{...base,...(patch?Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined)):{}),...(token?{[EVIDENCE_DEPENDENCY_SOURCE]:token}:{})}:base;
- }),[remote,publication?.token,snapshot,viewToken,metadata,session,actorToken,routing,sourceOwner,dependencyScope?.workspaceId,dependencyScope?.isCurrent,sourceKeysKey,active,enabled,resources?.structureReserve,acquisition?.intent]);
+  const output=patch||token?Object.freeze({...base,...(patch?Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined)):{}),...(token?{[EVIDENCE_DEPENDENCY_SOURCE]:token}:{})}):base;
+  const preparation=preparationInputs.get(base.features)?.deref();if(preparationCurrent(preparation)&&preparation.track===base)publishedPreparationTracks.set(output,new WeakRef(preparation));
+  const source=session?.sources?.get(name);if(token&&preparationCurrent(source?.preparation)&&source.visualEpoch?.isCurrent())publishedVisualTracks.set(output,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,region:sourceRegion,readIdentity:source.visualEpoch.readIdentity});
+  return output;
+ }),[remote,publication?.token,snapshot,viewToken,metadata,session,sourceEpoch,actorToken,routing,sourceOwner,dependencyScope?.workspaceId,dependencyScope?.isCurrent,sourceKeysKey,active,enabled,resources?.structureReserve,acquisition?.intent]);
  const sourceTracks=useMemo(()=>!active||!enabled||session?.token!==actorToken||!session.live?empty:remote.map(intent=>session.sources?.get(sourceKey(intent))).filter(entry=>entry?.region===sourceRegion&&entry?.track&&preparationCurrent(entry.preparation)).map(entry=>entry.track),[session,actorToken,sourceMembership,sourceRegion,sourceEpoch,active,enabled]);
  return {tracks,sourceTracks,cache:session?.token===actorToken&&session.live?session.cache:null,cancel:id=>{if(viewCurrent()&&runtime.current?.token===viewToken)runtime.current.cancel(id);},retry:id=>{if(!viewCurrent())return;for(const intent of remote)if(!id||intent.id===id)stopped.current.delete(sourceKey(intent));target.current=id||null;setRetry(value=>value+1);}};
 }

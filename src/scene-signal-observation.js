@@ -1,4 +1,5 @@
-import {readOwnedWorkspaceTranscriptSource,readOwnedTranscriptWorkspaceTrack} from './owned-workspace-publication.js';
+import {readOwnedEvidencePreparationInput,readOwnedEvidenceVisualSourceIdentity} from './use-owned-evidence-tracks.js';
+import {readOwnedWorkspaceTranscriptSource,readOwnedTranscriptWorkspaceTrack,readOwnedWorkspaceTrack} from './owned-workspace-publication.js';
 import {readSceneSignalProjectionOrigin} from './staged-scene-evidence.js';
 import {createRecordedRunPurpose} from '../shared/recorded-run-purpose.js';
 import {presentationBudgets} from '../shared/adaptive-presentation.js';
@@ -9,22 +10,26 @@ function wait(value,signal){const pending=Promise.resolve(value);if(signal.abort
 function mappingMatches(mapping,workspace){const state=workspace?.state;return !!state&&mapping?.workspaceId===workspace.id&&mapping.historyIndex===null&&mapping.draftPending===false&&mapping.browsingReference===false&&mapping.reference===state.reference&&mapping.genome===state.genome&&mapping.chrom===state.chrom&&mapping.start===state.start&&mapping.sequence===state.sequence&&mapping.sequenceRevisionId===state.sequenceRevision?.id;}
 /** A bounded visual observation, never a current aggregation/action certificate.
  * No DTO registrar: both native input and original ready producer are private. */
-export async function prepareSceneSignalObservation(track,projection,{workspace,scope,readWorkspace,readMapping,isCurrent,limit,signal,sourceSignal}={}){
+export async function prepareSceneSignalObservation(track,projection,{workspace,scope,evidenceScope,readWorkspace,readMapping,isCurrent,limit,signal,sourceSignal}={}){
  let origin=readSceneSignalProjectionOrigin(projection);
  if(!origin||origin.track!==track||origin.scaleTrack!==track||origin.limit!==limit||typeof readWorkspace!=='function'||typeof readMapping!=='function'||typeof isCurrent!=='function'||!Number.isSafeInteger(limit)||limit<1||limit>presentationBudgets.full.evidenceBins)return null;
  let source=readOwnedWorkspaceTranscriptSource(workspace,scope),mapping=readMapping();
- if(!source?.identity||!mappingMatches(mapping,workspace)||!Array.isArray(workspace.state.tracks))return null;
- const index=workspace.state.tracks.indexOf(track);if(index<0)return null;
+ const index=workspace?.state?.tracks?.indexOf(track)??-1,native=!!source?.identity&&index>=0&&mappingMatches(mapping,workspace);
+ if(!native){source=readOwnedEvidencePreparationInput(track.features,evidenceScope);if(!source?.visualIdentity)return null;scope=evidenceScope;}
+ const sourceIdentity=native?source.identity:source.visualIdentity;
+ const mapped=next=>native||!mapping?.browsingReference?mappingMatches(mapping,next):!!next&&mapping.workspaceId===next.id&&mapping.historyIndex===null&&mapping.draftPending===false;
+ if(!mapped(workspace))return null;
  const maximum=origin.maximum,min=origin.min,max=origin.max,weakOutput=new WeakRef(projection);origin=null;projection=null;
  if(!Number.isFinite(maximum)||maximum<0)return null;
  const controller=new AbortController();let parent,ticket,pin,rows=null,transferred=false,closed=false,lastHead=new WeakRef(workspace);
  const stop=()=>controller.abort();signal?.addEventListener('abort',stop,{once:true});sourceSignal?.addEventListener('abort',stop,{once:true});if(signal?.aborted||sourceSignal?.aborted)stop();
- const current=()=>{if(closed||controller.signal.aborted)return false;let ready=false;try{const next=readWorkspace();ready=isCurrent()===true&&readMapping()===mapping&&mappingMatches(mapping,next)&&next.state.tracks[index]===track&&(!parent||parent.isCurrent());if(ready&&lastHead.deref()!==next){ready=readOwnedWorkspaceTranscriptSource(next,scope)?.identity===source.identity;lastHead=new WeakRef(next);}}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
+ const current=()=>{if(closed||controller.signal.aborted)return false;let ready=false;try{const next=readWorkspace();ready=isCurrent()===true&&readMapping()===mapping&&mapped(next)&&(!native||next.state.tracks[index]===track)&&(!parent||parent.isCurrent());if(ready&&native&&lastHead.deref()!==next){ready=readOwnedWorkspaceTranscriptSource(next,scope)?.identity===sourceIdentity;lastHead=new WeakRef(next);}if(ready&&!native&&!parent)ready=source.visualIdentity===sourceIdentity;}catch{}if(!ready)controller.abort();return ready&&!controller.signal.aborted;};
  try{
   if(!current())throw abort();
   // The genuine original-purpose pins the physical body before wrapper waiting.
-  parent=await source.acquire({signal:controller.signal});parent.retirementSignal.addEventListener('abort',stop,{once:true});
-  if(!readOwnedTranscriptWorkspaceTrack(track,workspace,scope,parent)||!current())return null;
+  parent=await (native?source.acquire({signal:controller.signal}):source.acquireVisual({signal:controller.signal,track}));parent.retirementSignal.addEventListener('abort',stop,{once:true});
+  if(native?!readOwnedTranscriptWorkspaceTrack(track,workspace,scope,parent):parent.identity!==sourceIdentity||parent.region?.workspaceId!==mapping.workspaceId||parent.region.genome!==mapping.genome||parent.region.chrom!==mapping.chrom)return null;
+  if(!current())return null;
   workspace=null;
   const retainedBytes=16384+2048*limit,rowSlots=512+128*limit;
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{readers:0,transientBytes:retainedBytes+512*limit,retainedBytes,rowSlots:rowSlots+16*limit,keySlots:256+64*limit}});
@@ -33,10 +38,10 @@ export async function prepareSceneSignalObservation(track,projection,{workspace,
   rows=[];for(const row of output.features){if(!Object.isFrozen(row))return null;const start=own(row,'start'),end=own(row,'end'),value=own(row,'value');if(!start||!end||!value||!Object.hasOwn(start,'value')||!Object.hasOwn(end,'value')||!Object.hasOwn(value,'value')||!Number.isFinite(start.value)||!Number.isFinite(end.value)||value.value!==null&&!Number.isFinite(value.value))return null;rows.push(Object.freeze({start:start.value,end:end.value,value:value.value}));}
   output=null;Object.freeze(rows);if(!current())throw abort();
   pin=ticket.retainPhysical({token:Object.freeze({}),cost:{readers:0,transientBytes:0,retainedBytes,rowSlots,keySlots:0}});finish(ticket);ticket=null;
-  const record={rows,maximum,min,max,limit,root:null,sceneHold:null,sceneRoot:null,dom:null,scope,controller};
+  const record={sourceIdentity:native?track:sourceIdentity,rows,maximum,min,max,limit,root:null,sceneHold:null,sceneRoot:null,dom:null,scope,controller};
   record.purpose=createRecordedRunPurpose({ownerSignal:controller.signal,isOwnerCurrent:current,isCandidateCurrent:current});
   record.gate=Object.freeze({isCurrent:()=>record.purpose.isCurrent(),subscribe(listener){record.purpose.signal.addEventListener('abort',listener);return()=>record.purpose.signal.removeEventListener('abort',listener);},captureDOM(){if(record.dom||!record.purpose.isCurrent())return null;let hold=record.purpose.retain();if(!hold)return null;const token=Object.freeze({});record.dom=token;let gate=record.gate,released=false;return Object.freeze({isCurrent:()=>!released&&gate?.isCurrent()===true,subscribe:listener=>!released&&gate?gate.subscribe(listener):()=>{},release(){if(released)return;released=true;const captured=hold;hold=null;gate=null;if(record.dom===token)record.dom=null;captured.release();}});}});
-  record.root=record.purpose.commit(()=>{closed=true;record.rows=null;rows=null;record.sceneRoot=null;record.scope=null;signal?.removeEventListener('abort',stop);sourceSignal?.removeEventListener('abort',stop);parent.retirementSignal.removeEventListener('abort',stop);const heldParent=parent,heldPin=pin;parent=null;pin=null;track=null;mapping=null;source=null;readWorkspace=null;readMapping=null;isCurrent=null;scope=null;heldPin.release();heldParent.release();});
+  record.root=record.purpose.commit(()=>{closed=true;record.rows=null;record.sourceIdentity=null;rows=null;record.sceneRoot=null;record.scope=null;signal?.removeEventListener('abort',stop);sourceSignal?.removeEventListener('abort',stop);parent.retirementSignal.removeEventListener('abort',stop);const heldParent=parent,heldPin=pin;parent=null;pin=null;track=null;mapping=null;source=null;readWorkspace=null;readMapping=null;isCurrent=null;scope=null;heldPin.release();heldParent.release();});
   if(!record.root)return null;
   // View/candidate cancellation ends construction only. Accepted observations
   // retain their independent source lifetime until actual scene/DOM ACK.
@@ -52,3 +57,10 @@ export function acknowledgeSceneSignalObservation(token,root){const r=records.ge
 export function sceneSignalObservationReleased(token){return records.get(token)?.purpose.phase==='released';}
 
 export function sceneSignalObservationGate(token){const r=records.get(token);return r?.purpose.isCurrent()?r.gate:null;}
+
+// Read-only source identity. It cannot mint a snapshot or upgrade actions.
+export function readSceneSignalObservationSourceIdentity(track,{workspace,scope,evidenceScope,mapping,isCurrent}={}){
+ try{if(isCurrent?.()!==true||mapping?.historyIndex!==null||mapping?.draftPending!==false)return null;if(mappingMatches(mapping,workspace)&&readOwnedWorkspaceTrack(track,workspace,scope))return track;return readOwnedEvidenceVisualSourceIdentity(track,evidenceScope,mapping);}catch{return null;}
+}
+
+export function sceneSignalObservationSourceIdentity(token){const r=records.get(token);return r?.purpose.isCurrent()?r.sourceIdentity:null;}
