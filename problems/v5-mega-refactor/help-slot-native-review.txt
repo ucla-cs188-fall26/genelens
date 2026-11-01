@@ -1,0 +1,23 @@
+Viewer guidance native closure ? 2026-11-01
+
+Immutable010b99a9 production build32.52s. Original unmodified
+v5-owned-reference-main-consumers.spec.js two layouts PASS13.7s,
+0fail/skip/flaky. Full155glyph coverage, native enabledReset hit,
+reference owned data, original working DNA/Canvas and exact canonical
+state/history assertions reached. No hiding guidance or replacing native hit.
+Evidence D:/BioLens-Verification-Archive/audits/
+v5-mega-help-slot-native-20261101-a/report.json and artifact PNGs.
+Root personally viewed actual Immersive viewer-help-open-dock.png:
+guidance starts right of rail and ends before card; Reset below text,
+all above View information and reference Dock. Classic preference fixture;
+this does not establish minimal default Immersive chrome budget.
+
+Earlier failures remain: initial4/5glyphs behind rail;4150ba9b rail inclusion
+then original-left-only fallback had no legal candidate and restored baseline,
+causing149glyph Dock obstruction.010b99a9 combines ONE measured rail-right
+left slot with existing finite upward search. Old no-rail behavior, priority,
+readable minimum, restoration and stale-source disposal retained.
+
+This scoped actual help occlusion counterexample is closed on010b99a9.
+Later annotation visual handover/renderer changes are not in this build,
+and fullv5/platform/accessibility/participant acceptance remains unproven.
