@@ -106,3 +106,8 @@
 .studio-app.spec2-app.layout-immersive:not([data-immersive-open~="view"]) :is(.viewer-toolbar,.view-footer),
 .studio-app.spec2-app.layout-immersive:not([data-immersive-open~="location"]) :is(.viewport-title,.scene-heading,.genome-context),
 .studio-app.spec2-app.layout-immersive:not([data-immersive-open~="info"]) :is(.scene-transcript-context,.transcript-context-fallback,.scene-view-information,.scene-bottom,.viewer-keyboard-hint,.stream-note,.studio-statusbar) { display:none; }
+/* Older tops stack these under the toolbars; a closed View group leaves them mid-scene. */
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="view"]) .viewport-title { top:46px; left:8px; }
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="view"]) .scene-heading { top:46px; left:340px; right:auto; width:auto; }
+@media(min-width:761px) { .studio-app.spec2-app.layout-immersive:not([data-immersive-open~="view"]) .genome-context { top:8px; left:auto; right:210px; } }
+.studio-app.spec2-app.layout-immersive .scene-view-information { top:8px; right:8px; left:auto; bottom:auto; }
