@@ -41,9 +41,8 @@ export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef
  useViewerKeyboard({elementRef,context,applyView:apply,onUnavailable:unavailable});
  const commitFrame=useCallback(update=>{
   if(!owns()||!committed.current.enabled||committed.current.blocked)return;
-  return commitNavigationFrame(()=>{
-   if(owns()&&committed.current.enabled&&!committed.current.blocked)return update(committed.current);
-  },currentProjection()?.commitScene);
+  // Wheel frames are already coalesced; a normal update keeps the app interruptible.
+  return update(committed.current);
  },[owns,currentProjection]);
  const wheelContext=useMemo(()=>({owner,current:owns,
   get sessionOwner(){const surface=wheelSurface.current;return owns()&&surface&&surface.scope===committed.current.wheelSessionOwner?surface.token:owner;},

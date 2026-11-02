@@ -117,7 +117,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  const [sourceEpoch,setSourceEpoch]=useState(0);
  const sourceRegion=useMemo(()=>Object.freeze({workspaceId:owner,genome:location.genome,chrom:location.chrom,size:location.size}),[actorToken,location.genome,location.chrom,location.size]),committedRegion=useRef(null);
  useInsertionEffect(()=>{committedRegion.current=sourceRegion;return()=>{if(committedRegion.current===sourceRegion)committedRegion.current=null;};},[sourceRegion]);
- const [session,setSession]=useState(null),[publication,setPublication]=useState(null),[metadata,setMetadata]=useState(null),[retry,setRetry]=useState(0),target=useRef(null);
+ const [session,setSession]=useState(null),[publication,setPublication]=useState(null),[metadata,setMetadata]=useState(null),[retry,setRetry]=useState(0),target=useRef(null),metadataBatch=useRef({frame:null,patches:[]});
  const actorCurrent=()=>{try{return active&&actorCommit.current===actorToken&&ledger?.owns({actorId:scope.actorId,sessionToken:scope.sessionToken})&&(!scope.isCurrent||scope.isCurrent()===true);}catch{return false;}};
  const viewCurrent=()=>actorCurrent()&&viewCommit.current===viewToken&&(!acquisition?.intent||acquisition.intent.isCurrent());
  const remoteKey=JSON.stringify(intents.filter(remoteEvidenceIntent).map(intent=>intent.id));
@@ -156,7 +156,17 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  },[session,actorToken,active,enabled,sourceOwner,sourceKeysKey,dependencyScope?.workspaceId,dependencyScope?.isCurrent,!!resources?.structureReserve]);
  const tileKey=(intent,tile)=>`${JSON.stringify([sourceKey(intent),location.chrom])}:${tile.start}:${tile.end}`;
  const projectionKey=intent=>JSON.stringify([key,sourceKey(intent)]);
- function update(id,patch){if(!viewCurrent())return;setMetadata(previous=>({token:viewToken,values:{...(previous?.token===viewToken?previous.values:{}),[id]:{...(previous?.token===viewToken?previous.values[id]:{}),...patch}}}));}
+ function update(id,patch){
+  if(!viewCurrent())return;
+  // Each source reports several transitions per window, and each one renders App.
+  const batch=metadataBatch.current;batch.patches.push([viewToken,id,patch]);
+  if(batch.frame!==null)return;
+  const flush=()=>{
+   batch.frame=null;const patches=batch.patches;batch.patches=[];
+   setMetadata(previous=>patches.reduce((value,[token,id,patch])=>({token,values:{...(value?.token===token?value.values:{}),[id]:{...(value?.token===token?value.values[id]:{}),...patch}}}),previous));
+  };
+  if(typeof globalThis.requestAnimationFrame==='function')batch.frame=requestAnimationFrame(flush);else flush();
+ }
  useEffect(()=>{
   if(!active||!enabled||!actorCurrent())return;
   let captured;
