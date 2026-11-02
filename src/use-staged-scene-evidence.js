@@ -94,9 +94,13 @@ export function useStagedSceneEvidence({
   // noncurrent: its own retired gate withholds picking and actions.
   const presentedTracks=useMemo(()=>{
     const known=retainedTracks.current?.token===token?retainedTracks.current.tracks:null,ready=new Map(value.tracks.map(track=>[track.id,track]));
-    if(!known||!value.layers.some(layer=>layer.status==='pending'&&!ready.has(layer.track.id)&&known.has(layer.track.id)))return value.tracks;
-    return value.layers.flatMap(layer=>{const current=ready.get(layer.track.id);if(current)return [current];const track=layer.status==='pending'?known.get(layer.track.id):null;if(!track)return [];retiredOutputs.current.add(track);return [track];});
-  },[token,value.tracks,value.layers]);
+    const pending=value.layers.some(layer=>layer.status==='pending'),listed=new Set(value.layers.map(layer=>layer.track.id));
+    // Generated lanes leave the source list between windows; keep them until it settles.
+    const absent=pending&&known?[...known.values()].filter(track=>!listed.has(track.id)&&overlays?.[track.kind]!==false&&overlays?.[track.id]!==false):[];
+    if(!known||!absent.length&&!value.layers.some(layer=>layer.status==='pending'&&!ready.has(layer.track.id)&&known.has(layer.track.id)))return value.tracks;
+    for(const track of absent)retiredOutputs.current.add(track);
+    return [...value.layers.flatMap(layer=>{const current=ready.get(layer.track.id);if(current)return [current];const track=layer.status==='pending'?known.get(layer.track.id):null;if(!track)return [];retiredOutputs.current.add(track);return [track];}),...absent];
+  },[token,value.tracks,value.layers,overlays]);
   useLayoutEffect(()=>{retainedTracks.current={token,tracks:new Map(presentedTracks.map(track=>[track.id,track]))};},[token,presentedTracks]);
   useLayoutEffect(()=>{captured?.reader.acknowledgeSignalObservations(value.signalObservationTokens);});
   const requestObservation=useMemo(()=>token=>captured?.reader.requestObservation(token)??(()=>{}),[captured]);
