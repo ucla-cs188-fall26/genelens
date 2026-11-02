@@ -1,5 +1,6 @@
 import {createLocalWorkspaceCommandFactories} from "./workspace-local-command-factories.js";
 import {useViewerHintPlacement} from './use-viewer-hint-placement.js';
+import ImmersiveToggles,{useImmersiveGroups} from './ImmersiveToggles.jsx';
 import {useOwnedAutomaticInputFamily} from './use-owned-automatic-input-family.js';
 import {useOwnedAutomaticJasparAppPort} from './use-owned-automatic-jaspar-port.js';
 import {secondaryPointerActivation,isAppleKeyboardPlatform,framingGestureLabel} from '../shared/platform-shortcuts.js';
@@ -364,6 +365,7 @@ export default function App() {
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
+  const immersiveGroups=useImmersiveGroups();
   const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,resetArrangement,readLocalPresentationIdentity,pending:pendingLayout,storageError:layoutError,legacyMigration,importLegacyArrangement,keepWorkspaceArrangement} = useLayoutPreferences(user,work?.state.view,work?.id,()=>statusIdentity.current?.userId===user?.id&&workRef.current?.id===work?.id&&authIdentity.current.phase==='verified'&&authIdentity.current.userId===user?.id);
   const navigationPreferences=useNavigationPreferences(user?.id);
   const layoutDraftSession=authIdentity.current,layoutDraftActor=user?.id,layoutDraftWorkspace=work?.id,layoutDraftOpening=captureModalSession();
@@ -1364,7 +1366,8 @@ export default function App() {
     activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
     {...boundMenuCommands}/>;
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={windowArrangement}><NavigationPreferencesContext.Provider value={navigationPreferences}><NavigationViewAdmissionContext.Provider value={viewerNavigation.wheelContext}><RecoveryOverviewProvider identity={{userId:recoveryReadActor,workspaceId:recoveryReadWorkspace}} scope={recoveryReadScope} events={work.events} conflicts={work.conflicts} savedCopy={savedRegionOriginal} syncPaused={syncPause.paused} readCurrentWork={()=>workRef.current}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={windowArrangement}><NavigationPreferencesContext.Provider value={navigationPreferences}><NavigationViewAdmissionContext.Provider value={viewerNavigation.wheelContext}><RecoveryOverviewProvider identity={{userId:recoveryReadActor,workspaceId:recoveryReadWorkspace}} scope={recoveryReadScope} events={work.events} conflicts={work.conflicts} savedCopy={savedRegionOriginal} syncPaused={syncPause.paused} readCurrentWork={()=>workRef.current}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-immersive-open={immersiveGroups.attribute} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+      {layout==='immersive'&&<ImmersiveToggles open={immersiveGroups.open} onToggle={immersiveGroups.toggle}/>}
       <header className="topbar">
         <span className="studio-short-menu"><WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/></span>
         <button
