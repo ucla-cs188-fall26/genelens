@@ -1,3 +1,4 @@
+import {genomeWheelOwnedByControl} from '../shared/genome-input-ownership.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act,useMemo} from 'react';
@@ -57,3 +58,10 @@ test('actual transcript scene and fallback markup own paragraph wheel input in b
  }
  assert.deepEqual(f.zoomed,[],'inner scroll must not also change genomic span/camera');
 }));
+
+test('wheel zooms over click-only scene controls but leaves value controls and declared surfaces native',()=>{
+ const owned=match=>genomeWheelOwnedByControl({target:{closest:selector=>selector.split(',').includes(match)?{}:null}});
+ assert.equal(owned('button'),false);assert.equal(owned('summary'),false);assert.equal(owned('[role="button"]'),false);
+ for(const match of ['input','textarea','select','[role="slider"]','[role="dialog"]','[data-genome-input-owner]','.scene-sequence-lens'])assert.equal(owned(match),true,match);
+ assert.equal(genomeWheelOwnedByControl({target:{isContentEditable:true,closest:()=>null}}),true);
+});

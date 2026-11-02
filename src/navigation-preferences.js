@@ -1,5 +1,5 @@
 ﻿import React,{createContext,useContext,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-import {GENOME_INPUT_SURFACE_SELECTOR} from '../shared/genome-input-ownership.js';
+import {GENOME_INPUT_SURFACE_SELECTOR,genomeWheelOwnedByControl} from '../shared/genome-input-ownership.js';
 import {KEYBOARD_CONTROL_SELECTOR} from '../shared/keyboard-ownership.js';
 import {workspaceFieldStore as actors} from './workspace-field-owner.js';
 import {createWheelGestureSession,normalizeNavigationPreferences,navigationPreferenceWarning,NAVIGATION_PROFILES,NAVIGATION_DIRECTIONS} from '../shared/navigation-wheel.js';
@@ -32,7 +32,7 @@ export function useNavigationPreferences(actorId,{storage}={}){
  }
  function noteNative(event,root){
   if(!current()||!root)return;const native=event.nativeEvent||event,target=native.target;if(!target||!root.contains?.(target))return;
-  const prefs=normalizeNavigationPreferences(active.known),genomic=target.tagName==='CANVAS'||!!target.closest?.('.track-scroll svg,.atlas-chromosome-label'),browser=native.metaKey||native.altKey||native.ctrlKey&&prefs.profile==='mouse',lanes=native.shiftKey&&!!target.closest?.('.track-scroll');if(genomic&&!browser&&!lanes)return;
+  const prefs=normalizeNavigationPreferences(active.known),genomic=target.tagName==='CANVAS'||!!target.closest?.('.track-scroll svg,.atlas-chromosome-label')||!!target.closest?.('[data-scene-html-portal]')&&!genomeWheelOwnedByControl(native),browser=native.metaKey||native.altKey||native.ctrlKey&&prefs.profile==='mouse',lanes=native.shiftKey&&!!target.closest?.('.track-scroll');if(genomic&&!browser&&!lanes)return;
   const node=target.closest?.(GENOME_INPUT_SURFACE_SELECTOR+','+KEYBOARD_CONTROL_SELECTOR+',[data-ordinary-surface],.track-scroll')||target;if(!root.contains(node))return;
   let owner=nativeOwners.current.get(node);if(!owner){owner={};nativeOwners.current.set(node,owner);}session.noteNative(native,{...prefs,owner:active.receipt},owner);
  }
