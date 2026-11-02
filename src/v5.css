@@ -92,3 +92,17 @@
 .snapshot-scene .snapshot-navigation-hint { display:none; position:absolute; z-index:8; top:6px; left:8px; right:8px; margin:0; padding:4px 6px; background:var(--panel-surface,#252a30); font-size:12px; pointer-events:none; }
 .snapshot-scene:focus-visible .snapshot-navigation-hint { display:block; }
 .snapshot-scene:focus-visible,.track-scroll:focus-visible { outline:2px solid #f6bd60; outline-offset:-2px; }
+
+/* Immersive shows only the scene and its toggles until a group is opened.
+   Errors, notices, dialogs and panels the viewer opened are never in a group. */
+.studio-app.spec2-app.layout-immersive .immersive-toggles { position:fixed; top:8px; left:8px; z-index:44; display:flex; gap:2px; padding:2px; border:1px solid #555a65; border-radius:8px; background:#303238de; }
+.studio-app.spec2-app.layout-immersive[data-immersive-open~="menu"] .immersive-toggles { top:90px; }
+.studio-app.spec2-app.layout-immersive .immersive-toggles button { display:inline-flex; align-items:center; gap:3px; min-height:30px; padding:0 8px; border:0; border-radius:6px; background:transparent; font-size:12px; }
+.studio-app.spec2-app.layout-immersive .immersive-toggles button:hover { background:#ffffff1a; }
+.studio-app.spec2-app.layout-immersive .immersive-toggles button[aria-expanded="true"] { background:#ffffff26; }
+.studio-app.spec2-app.layout-immersive .immersive-toggles button[aria-expanded="true"] svg { transform:rotate(180deg); }
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="menu"]) :is(.topbar,.studio-modebar),
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="tools"]) .studio-toolrail,
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="view"]) :is(.viewer-toolbar,.view-footer),
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="location"]) :is(.viewport-title,.scene-heading,.genome-context),
+.studio-app.spec2-app.layout-immersive:not([data-immersive-open~="info"]) :is(.scene-transcript-context,.transcript-context-fallback,.scene-view-information,.scene-bottom,.viewer-keyboard-hint,.stream-note,.studio-statusbar) { display:none; }
