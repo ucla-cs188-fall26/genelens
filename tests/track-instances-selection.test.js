@@ -18,7 +18,7 @@ import {primerPresentationColor} from ${JSON.stringify(new URL('../shared/primer
 import {automaticMotifPresentationColor} from ${JSON.stringify(new URL('../shared/automatic-motif-presentation.js',import.meta.url).href)};
 import {useCommittedEvent} from ${JSON.stringify(new URL('../src/use-committed-event.js',import.meta.url).href)};
 import {useAutomaticSceneGate} from ${JSON.stringify(new URL('../src/use-automatic-scene-gate.js',import.meta.url).href)};
-import {combinedPresentationGate} from ${JSON.stringify(new URL('../shared/combined-presentation-gate.js',import.meta.url).href)};
+import {combinedPresentationGate,sourceVisibilityGate} from ${JSON.stringify(new URL('../shared/combined-presentation-gate.js',import.meta.url).href)};
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from ${JSON.stringify(new URL('../shared/automatic-scene-gate.js',import.meta.url).href)};
 const colors={custom:'#64cbb7'};function Line(){return null;}
 ${source.slice(start,end)}

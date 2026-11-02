@@ -3,8 +3,8 @@ import {createStagedGeneStructure} from './staged-gene-structure.js';
 import {trackProjectionScheduler} from './staged-track-projection.js';
 
 const empty=Object.freeze([]);
-export function useStagedGeneStructure({owner,state,data,chromosomeOverview,min,max,center,selected,enabled=true,scheduler=trackProjectionScheduler}){
-  const token=useMemo(()=>Object.freeze({}),[owner,scheduler,enabled]),committed=useRef(null),runtime=useRef(null),[,changed]=useState(0);
+export function useStagedGeneStructure({owner,contextKey,state,data,chromosomeOverview,min,max,center,selected,enabled=true,scheduler=trackProjectionScheduler}){
+  const token=useMemo(()=>Object.freeze({}),[owner,scheduler,enabled]),committed=useRef(null),runtime=useRef(null),known=useRef(null),[,changed]=useState(0);
   const input=useMemo(()=>({owner:token,state,data,chromosomeOverview,view:{min,max,center,selected},isCurrent:()=>committed.current===token}),[token,state,data,chromosomeOverview,min,max,center,selected]);
   useInsertionEffect(()=>{
     committed.current=token;
@@ -18,5 +18,13 @@ export function useStagedGeneStructure({owner,state,data,chromosomeOverview,min,
     return()=>{if(runtime.current===captured)runtime.current=null;captured.reader.dispose();};
   },[token]);
   useLayoutEffect(()=>{if(runtime.current?.token===token)runtime.current.reader.commit(input);},[input]);
-  return runtime.current?.token===token?runtime.current.reader.read(input):{status:'pending',genes:empty,displayed:empty,isCurrent:()=>false};
+  const result=runtime.current?.token===token?runtime.current.reader.read(input):{status:'pending',genes:empty,displayed:empty,isCurrent:()=>false};
+  useLayoutEffect(()=>{
+    if(result.genes.length)known.current={contextKey,genes:result.genes,displayed:result.displayed};
+    else if(result.status==='ready'||known.current?.contextKey!==contextKey)known.current=null;
+  },[contextKey,result.status,result.genes,result.displayed]);
+  // Streamed reference navigation replaces the owner on every window. Keep the
+  // last context on screen, noncurrent, instead of blanking until staging ends.
+  const context=known.current;
+  return contextKey!==undefined&&result.status==='pending'&&!result.genes.length&&context?.contextKey===contextKey?{status:'pending',genes:context.genes,displayed:context.displayed,isCurrent:()=>false}:result;
 }

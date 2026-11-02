@@ -18,3 +18,13 @@ export function combinedPresentationGate(scientific, projection) {
     }
   });
 }
+// Visibility while a projection is pending: the source gate alone, never pixels
+// tied to viewport currentness. Gates without subscribe stay supported.
+const alwaysCurrent=Object.freeze({isCurrent:()=>true,subscribe:()=>()=>{}});
+const sourceVisibility=new WeakMap();
+export function sourceVisibilityGate(scientific){
+  if(!scientific)return undefined;
+  let gate=sourceVisibility.get(scientific);
+  if(!gate){gate=combinedPresentationGate(scientific,alwaysCurrent);sourceVisibility.set(scientific,gate);}
+  return gate;
+}

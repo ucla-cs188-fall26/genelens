@@ -18,7 +18,7 @@ import {normalizedSignal} from './track-projection.js';
 import {evidenceLegend,evidenceSpatialTitle} from './evidence-legend.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {evidenceLanePage} from '../shared/evidence-lane-pages.js';
-import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
+import {combinedPresentationGate,sourceVisibilityGate} from '../shared/combined-presentation-gate.js';
 import {bindSelectedEvidenceRecord} from '../shared/evidence-selected-source.js';
 
 const colors = {
@@ -50,7 +50,7 @@ function EvidenceLane({track,projectionGate,visualGate,observationToken,requestO
    let active=true;const release=()=>{if(!active)return;active=false;if(committedHost.current===entry)committedHost.current=null;if(group.current===object)group.current=null;acknowledgeDetachedObservation(object,entry.token,()=>committedHost.current,acknowledgeObservation);};
    cleanup=release;return release;
   };},[observationToken,acknowledgeObservation]);
-  useAutomaticSceneGate(visualGate??gate,group);
+  useAutomaticSceneGate(visualGate??sourceVisibilityGate(track[AUTOMATIC_PRESENTATION_GATE]),group);
   useLayoutEffect(()=>observationToken&&requestObservation?requestObservation(observationToken):undefined,[observationToken,requestObservation]);
   const select=(record,...args)=>{if(automaticGateCurrent(gate))onSelect?.(bindSelectedEvidenceRecord(record,track),...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
   return <group ref={attachGroup}>
@@ -140,7 +140,7 @@ function TrackInstancesContent({ track,projectionGate,visualGate, row, min, max,
     return Number.isFinite(pixels)&&pixels>0?Math.max(.018,2/(pixels*.4)):.018;
   },[track.signal,camera,size.width,size.height,baseY,row,rowSpacing]);
   const scientificGate=track[AUTOMATIC_PRESENTATION_GATE],gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
-  useAutomaticSceneGate(visualGate??gate,mesh);
+  useAutomaticSceneGate(visualGate??sourceVisibilityGate(scientificGate),mesh);
   const updateInstances=useCallback(()=>{
     const minimum=pixelScale();minimumScale.current=minimum;
     const transform=new THREE.Object3D();

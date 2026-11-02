@@ -15,7 +15,7 @@ test('mutable signal source retains original asynchronous projection and stale i
  const stale=[];old.raycast(oldRay,stale);assert.equal(stale.length,0,'old viewport is not current inspectable data');oldClick({instanceId:0,object:old,intersections:[{object:old,instanceId:0}],point:new THREE.Vector3(),stopPropagation(){}});assert.equal(f.selected.length,0,'retired viewport click cannot select');
  const pendingVisible=f.meshes().filter(mesh=>mesh.userData.trackId==='signal'&&mesh.visible&&mesh.count>0).length;
  await f.scheduler.drain();const next=f.meshes().find(mesh=>mesh.userData.trackId==='signal');assert.ok(next,'actual newly projected signal returns');next.__r3f.handlers.onClick({instanceId:0,object:next,intersections:[{object:next,instanceId:0}],point:new THREE.Vector3(),stopPropagation(){}});assert.equal(f.selected.length,1);assert.equal(f.selected[0][0].value,.5,'independent constant input has exact same current raw value');assert.equal(track.features,rows);assert.equal(sourceGate.isCurrent(),true);
- assert.equal(pendingVisible,0,'mutable legacy inputs do not qualify for immutable exact-row passthrough');
+ assert.equal(pendingVisible,1,'last projection stays drawn, noncurrent, until its successor is ready');
 }));
 
 test('actual native immutable exact signal rows remain visible with fresh geometry and viewport guards',()=>nativeSignalScene(async f=>{

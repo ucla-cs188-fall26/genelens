@@ -8,10 +8,15 @@ import {useCommittedEvent} from './use-committed-event.js';
 import {transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import {transcriptDisplaySegments} from '../shared/transcript-display.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast,bindAutomaticSceneGate} from '../shared/automatic-scene-gate.js';
-import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
+import {combinedPresentationGate,sourceVisibilityGate} from '../shared/combined-presentation-gate.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {transcriptFloatingLabels} from '../shared/transcript-floating-labels.js';
+
+// A pending projection withholds actions, not pixels. Raycast and click guards
+// keep the full gate; visibility follows only the source and scientific gates.
+const alwaysVisible=Object.freeze({isCurrent:()=>true,subscribe:()=>()=>{}});
+const transcriptVisibilityGate=(visualGate,scientificGate,permissionGate)=>visualGate??(permissionGate?combinedPresentationGate(scientificGate,permissionGate):sourceVisibilityGate(scientificGate))??alwaysVisible;
 
 // Bounded visual projection from a current source-owned lease, never action data.
 function visibleStructuralParts(parts,min,max){
@@ -72,13 +77,13 @@ export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial color={appearance==='utr'?'#bdddd4':color} wireframe={appearance==='unknown'} roughness={.4}/>
   </instancedMesh>;
 }
-export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1",showControls=true,projectionGate,preparedParts,visualGate,structuralParts}){
+export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1",showControls=true,projectionGate,preparedParts,visualGate,permissionGate,structuralParts}){
   const parts=useMemo(()=>structuralParts?visibleStructuralParts(structuralParts,min,max):preparedParts===undefined?transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max):preparedParts||[],[gene,min,max,preparedParts,structuralParts]);
   const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
   const scientificGate=projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),overflowRef=useAutomaticDOMGate(gate),select=useMemo(()=>projectionGate?(...args)=>{if(automaticGateCurrent(gate))onSelect(...args);}:onSelect,[projectionGate,gate,onSelect]);
-  const labels=transcriptFloatingLabels(gene,{min,max});
+  const labels=transcriptFloatingLabels(gene,{min,max}),visibility=transcriptVisibilityGate(visualGate,scientificGate,permissionGate);
   const overflow=<OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={select}/>;
-  return <group>{!showControls&&labels.map(label=><TranscriptNameLabel key={label.text} gene={gene} label={label} gate={gate} visualGate={visualGate} center={center} span={span} onSelect={onSelect}/>)}{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} visualGate={visualGate} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
+  return <group>{!showControls&&labels.map(label=><TranscriptNameLabel key={label.text} gene={gene} label={label} gate={gate} visualGate={visibility} center={center} span={span} onSelect={onSelect}/>)}{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} visualGate={visibility} projectionGate={projectionGate} scientificGate={scientificGate} onSelect={onSelect} onHover={onHover}/>)}{showControls&&parts.length>128&&<Html position={[0,-.6,.4]} center>{projectionGate?<span ref={overflowRef}>{overflow}</span>:overflow}</Html>}</group>;
 }
 export function GeneSpanMarker(props){
   const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
@@ -86,7 +91,7 @@ export function GeneSpanMarker(props){
 }
 const MemoGeneSpanMarker=React.memo(GeneSpanMarkerContent);
 function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,strand="+",showControls=true,projectionGate,preparedParts,visualGate,structuralParts}){
-  const group=useRef(),gate=useMemo(()=>combinedPresentationGate(projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,projectionGate),[gene[AUTOMATIC_PRESENTATION_GATE],projectionGate]),label=useAutomaticDOMGate(gate);useAutomaticSceneGate(visualGate??gate,group);
+  const group=useRef(),gate=useMemo(()=>combinedPresentationGate(projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,projectionGate),[gene[AUTOMATIC_PRESENTATION_GATE],projectionGate]),label=useAutomaticDOMGate(gate);useAutomaticSceneGate(visualGate??sourceVisibilityGate(projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined),group);
   const caption=transcriptFloatingLabels(gene,{min,max})[0];
   const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
   return <group ref={group}>

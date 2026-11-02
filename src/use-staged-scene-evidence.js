@@ -29,11 +29,12 @@ export function useStagedSceneEvidence({
   const token = useMemo(() => Object.freeze({}), [owner, scheduler,prepareSignalObservation,sceneRoot,enabled]),
     committed = useRef(null),viewportCommitted=useRef(null),
     runtime = useRef(null),
+    retainedTracks = useRef(null),retiredOutputs = useRef(new WeakSet()),
     [, changed] = useState(0);
   const viewportToken=useMemo(()=>({}),[token,min,max,limit,presentationKey]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
   useInsertionEffect(()=>{viewportCommitted.current=viewportToken;return()=>{if(viewportCommitted.current===viewportToken)viewportCommitted.current=null;};},[viewportToken]);
   useLayoutEffect(()=>()=>viewport.retire(),[viewport]);
-  const gateFor=useMemo(()=>{const gates=new WeakMap();return track=>{const source=readSceneProjectionGate(track);if(!source)return null;let gate=gates.get(track);if(!gate){gate=combinedPresentationGate(source,viewport.gate);gates.set(track,gate);}return gate;};},[viewport]);
+  const gateFor=useMemo(()=>{const gates=new WeakMap();return track=>{if(retiredOutputs.current.has(track))return unavailableGate;const source=readSceneProjectionGate(track);if(!source)return null;let gate=gates.get(track);if(!gate){gate=combinedPresentationGate(source,viewport.gate);gates.set(track,gate);}return gate;};},[viewport]);
   const input = useMemo(() => ({
     owner: token,
     isCurrent: () => enabled&&committed.current === token,
@@ -89,11 +90,20 @@ export function useStagedSceneEvidence({
     }))
   });
   const value = captured ? captured.reader.read(input) : initial();
+  // Keep each lane's last output on screen while its window is prepared. It stays
+  // noncurrent: its own retired gate withholds picking and actions.
+  const presentedTracks=useMemo(()=>{
+    const known=retainedTracks.current?.token===token?retainedTracks.current.tracks:null,ready=new Map(value.tracks.map(track=>[track.id,track]));
+    if(!known||!value.layers.some(layer=>layer.status==='pending'&&!ready.has(layer.track.id)&&known.has(layer.track.id)))return value.tracks;
+    return value.layers.flatMap(layer=>{const current=ready.get(layer.track.id);if(current)return [current];const track=layer.status==='pending'?known.get(layer.track.id):null;if(!track)return [];retiredOutputs.current.add(track);return [track];});
+  },[token,value.tracks,value.layers]);
+  useLayoutEffect(()=>{retainedTracks.current={token,tracks:new Map(presentedTracks.map(track=>[track.id,track]))};},[token,presentedTracks]);
   useLayoutEffect(()=>{captured?.reader.acknowledgeSignalObservations(value.signalObservationTokens);});
   const requestObservation=useMemo(()=>token=>captured?.reader.requestObservation(token)??(()=>{}),[captured]);
   const acknowledgeObservation=useMemo(()=>token=>captured?.reader.acknowledgeObservation(token),[captured]);
   return {
     ...value,
+    tracks:presentedTracks,
     observationOwnerFor:signalObservationOwner,visualGateFor:signalObservationVisualGate,requestObservation,acknowledgeObservation,
     gateFor,
     viewportGate:captured?viewport.gate:unavailableGate,
