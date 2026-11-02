@@ -19,12 +19,17 @@ export function useStagedGeneStructure({owner,contextKey,state,data,chromosomeOv
   },[token]);
   useLayoutEffect(()=>{if(runtime.current?.token===token)runtime.current.reader.commit(input);},[input]);
   const result=runtime.current?.token===token?runtime.current.reader.read(input):{status:'pending',genes:empty,displayed:empty,isCurrent:()=>false};
+  // A gene source still fetching has answered nothing: its empty rows must not
+  // read as "no genes here" and clear the context drawn for this chromosome.
+  const unsettled=(data?.tracks||[]).some(track=>track.kind==='genes'&&['waiting','retrying'].includes(track.status));
+  const superseded=unsettled&&known.current?.contextKey===contextKey&&result.genes.length<known.current.genes.length;
   useLayoutEffect(()=>{
+    if(superseded)return;
     if(result.genes.length)known.current={contextKey,genes:result.genes,displayed:result.displayed};
-    else if(result.status==='ready'||known.current?.contextKey!==contextKey)known.current=null;
-  },[contextKey,result.status,result.genes,result.displayed]);
+    else if(!unsettled&&result.status==='ready'||known.current?.contextKey!==contextKey)known.current=null;
+  },[contextKey,superseded,unsettled,result.status,result.genes,result.displayed]);
   // Streamed reference navigation replaces the owner on every window. Keep the
   // last context on screen, noncurrent, instead of blanking until staging ends.
   const context=known.current;
-  return contextKey!==undefined&&result.status==='pending'&&!result.genes.length&&context?.contextKey===contextKey?{status:'pending',genes:context.genes,displayed:context.displayed,isCurrent:()=>false}:result;
+  return contextKey!==undefined&&context?.contextKey===contextKey&&(superseded||result.status==='pending'&&!result.genes.length)?{status:'pending',genes:context.genes,displayed:context.displayed,isCurrent:()=>false}:result;
 }
