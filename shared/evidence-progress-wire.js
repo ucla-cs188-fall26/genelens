@@ -63,26 +63,21 @@ export function retainEvidenceConstructionBounds(payload,scope){
 
 // Linear structural scan with per-object key sets, followed by one native parse.
 // No whole-document regexp/backtracking or repeated substring parsing of values.
-function legacyStrictJSON(text){
- let offset=0;const white=()=>{while(offset<text.length&&[' ','\r','\n','\t'].includes(text[offset]))offset++;};
- function string(key=false){const start=offset++;while(offset<text.length){const code=text.charCodeAt(offset++);if(code===34)return key?JSON.parse(text.slice(start,offset)):undefined;if(code===92){if(offset>=text.length)fail('Invalid JSON escape.');offset++;}else if(code<32)fail('Invalid JSON string.');}fail('Unterminated JSON string.');}
- function value(depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');white();const char=text[offset];if(char==='"'){string();return;}if(char==='{'||char==='['){offset++;const close=char==='{'?'}':']',keys=char==='{'?new Set():null;white();if(text[offset]===close){offset++;return;}for(;;){white();if(keys){if(text[offset]!=='"')fail('Invalid JSON key.');const key=string(true);if(keys.has(key))fail('Duplicate JSON key.');keys.add(key);white();if(text[offset++]!==':')fail('Invalid JSON object.');}value(depth+1);white();const token=text[offset++];if(token===close)return;if(token!==',')fail('Invalid JSON separator.');}}
-  for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
-  const start=offset;while(offset<text.length&&'-+0123456789.eE'.includes(text[offset]))offset++;if(start===offset)fail('Invalid JSON value.');
- }
- value(0);white();if(offset!==text.length)fail('Trailing JSON data.');return JSON.parse(text,(_key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))fail('Nonfinite JSON numeric value.');return value;});
-}
-
+// Runs on the main thread for every evidence page, so it stays on char codes.
+const isNumberCode=code=>code>=48&&code<=57||code===45||code===43||code===46||code===101||code===69;
 function strictJSON(text,bounds){
- if(!bounds)return legacyStrictJSON(text);
- let offset=0;const white=()=>{while(offset<text.length&&[' ','\r','\n','\t'].includes(text[offset]))offset++;};
- function string(key=false){const start=offset++;while(offset<text.length){const code=text.charCodeAt(offset++);if(code===34)return key?JSON.parse(text.slice(start,offset)):undefined;if(code===92){if(offset>=text.length)fail('Invalid JSON escape.');offset++;}else if(code<32)fail('Invalid JSON string.');}fail('Unterminated JSON string.');}
- function value(depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');white();const char=text[offset];if(char==='"'){string();return;}if(char==='{'||char==='['){offset++;const close=char==='{'?'}':']',keys=char==='{'?new Set():null;let count=0,units=keys?0:6;const complete=()=>{if(bounds){bounds.maxOwnStringKeys=Math.max(bounds.maxOwnStringKeys,count+(keys?0:1));bounds.maxOwnKeyUnits=Math.max(bounds.maxOwnKeyUnits,units);}};white();if(text[offset]===close){offset++;complete();return;}for(;;){white();if(keys){if(text[offset]!=='"')fail('Invalid JSON key.');const key=string(true);if(keys.has(key))fail('Duplicate JSON key.');keys.add(key);if(bounds)units+=key.length;white();if(text[offset++]!==':')fail('Invalid JSON object.');}else if(bounds){let number=count,digits=1;while(number>=10){number=Math.floor(number/10);digits++;}units+=digits;}count++;value(depth+1);white();const token=text[offset++];if(token===close){complete();return;}if(token!==',')fail('Invalid JSON separator.');}}
-  for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
-  const start=offset;while(offset<text.length&&'-+0123456789.eE'.includes(text[offset]))offset++;if(start===offset)fail('Invalid JSON value.');
+ const length=text.length;let offset=0;
+ const white=()=>{while(offset<length){const code=text.charCodeAt(offset);if(code!==32&&code!==13&&code!==10&&code!==9)return;offset++;}};
+ function string(key=false){const start=offset++;let escaped=false;while(offset<length){const code=text.charCodeAt(offset++);if(code===34)return key?(escaped?JSON.parse(text.slice(start,offset)):text.slice(start+1,offset-1)):undefined;if(code===92){if(offset>=length)fail('Invalid JSON escape.');escaped=true;offset++;}else if(code<32)fail('Invalid JSON string.');}fail('Unterminated JSON string.');}
+ function value(depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');white();const code=text.charCodeAt(offset);if(code===34){string();return;}if(code===123||code===91){offset++;const close=code===123?125:93,keys=code===123?new Set():null;let count=0,units=keys?0:6;const complete=()=>{if(bounds){bounds.maxOwnStringKeys=Math.max(bounds.maxOwnStringKeys,count+(keys?0:1));bounds.maxOwnKeyUnits=Math.max(bounds.maxOwnKeyUnits,units);}};white();if(text.charCodeAt(offset)===close){offset++;complete();return;}for(;;){white();if(keys){if(text.charCodeAt(offset)!==34)fail('Invalid JSON key.');const key=string(true);if(keys.has(key))fail('Duplicate JSON key.');keys.add(key);if(bounds)units+=key.length;white();if(text.charCodeAt(offset++)!==58)fail('Invalid JSON object.');}else if(bounds){let number=count,digits=1;while(number>=10){number=Math.floor(number/10);digits++;}units+=digits;}count++;value(depth+1);white();const token=text.charCodeAt(offset++);if(token===close){complete();return;}if(token!==44)fail('Invalid JSON separator.');}}
+  if(code===116||code===102||code===110)for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
+  const start=offset;let exponent=false;while(offset<length){const digit=text.charCodeAt(offset);if(!isNumberCode(digit))break;if(digit===101||digit===69)exponent=true;offset++;}if(start===offset)fail('Invalid JSON value.');
+  // Only an exponent or a 309+ digit literal can overflow to Infinity.
+  if((exponent||offset-start>308)&&Math.abs(Number(text.slice(start,offset)))===Infinity)fail('Nonfinite JSON numeric value.');
  }
- value(0);white();if(offset!==text.length)fail('Trailing JSON data.');return JSON.parse(text,(_key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))fail('Nonfinite JSON numeric value.');return value;});
+ value(0);white();if(offset!==length)fail('Trailing JSON data.');return JSON.parse(text);
 }
+const legacyStrictJSON=text=>strictJSON(text);
 function boundedJSON(value,maximum){
  const parts=[],ancestors=new Set();let bytes=1; // terminal LF
  function append(part){const size=textEncoder.encode(part).byteLength;if(bytes+size>maximum)fail('Evidence frame byte bound exceeded.');bytes+=size;parts.push(part);}
