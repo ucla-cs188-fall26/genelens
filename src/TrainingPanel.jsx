@@ -456,7 +456,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
                           className="button"
                           key={file}
                           href={
-                            "/api/workspaces/" +
+                            "api/workspaces/" +
                             work.id +
                             "/models/" +
                             m.id +

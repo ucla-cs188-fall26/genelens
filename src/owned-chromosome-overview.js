@@ -28,7 +28,7 @@ export async function loadOwnedChromosomeOverview({scope,genome,chrom,size,isCur
   transportStarted=true;
   // Await native fetch settlement: a cancelled observer never refunds an
   // unconfirmed physical transport merely because its logical owner retired.
-  const response=await fetch('/api/genome/'+encodeURIComponent(genome)+'/chromosome-overview?'+new URLSearchParams({chrom}),{signal:controller.signal});
+  const response=await fetch('api/genome/'+encodeURIComponent(genome)+'/chromosome-overview?'+new URLSearchParams({chrom}),{signal:controller.signal});
   stream=response.body;check();if(!response.ok)throw Object.assign(Error('Chromosome overview request failed.'),{status:response.status});
   const shape=shapeOf(response),cost=workspaceSourceReservation(shape);
   sourceTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});

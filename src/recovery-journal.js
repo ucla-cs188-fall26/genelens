@@ -7,7 +7,7 @@ import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 import {publishRecoveryJournalChange} from './recovery-journal-observation.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
-function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
+function storage(){let store;try{store=localStorage;}catch{throw new Error('Local recovery storage is unavailable.');}if(!store)throw new Error('Local recovery storage is unavailable.');return store;}
 export function list(filter={}){
   const store=storage(),entries=[];
   const scoped=typeof filter.userId==='string'&&!!filter.userId&&typeof filter.workspaceId==='string'&&!!filter.workspaceId?PREFIX+[filter.userId,filter.workspaceId].map(encodeURIComponent).join(':')+':':PREFIX;

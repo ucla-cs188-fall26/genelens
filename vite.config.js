@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import {buildLineage} from './server/build-lineage.js';
 export default defineConfig({
+  base: "./",
   define: {__BIOLENS_BUILD__: JSON.stringify(buildLineage())},
   plugins: [react()],
   // Historical worktrees contain their own HTML entry points. They are evidence,

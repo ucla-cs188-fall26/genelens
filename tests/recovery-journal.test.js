@@ -66,7 +66,7 @@ test('journal keeps immutable parent revision and rejects reused ID with differe
  assert.throws(()=>enqueueRecovery(Array.from({length:JOURNAL_LIMITS.entries},(_,index)=>createRecoveryEntry(request('x'+index),index)),request('overflow')),/full/);
 });
 test('replay retains network failures and conflicts, serializes requests and removes only acknowledged IDs',async()=>{
- const previous=globalThis.localStorage,values=new Map();
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),values=new Map();
  globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};
  try{
   journal.enqueue(request());journal.enqueue(request('later',5));
@@ -88,7 +88,7 @@ test('replay retains network failures and conflicts, serializes requests and rem
   assert.equal(journal.list().length,0);
   const archived=[...values.entries()].find(([key])=>key.startsWith('biolens.recovery-archive.v1:'));
   assert.equal(JSON.parse(archived[1]).request.id,'reviewed');
- }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+ }finally{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage;}
 });
 test('worker fallback validates imports and respects pre-cancelled input',async()=>{
  const result=await parseImportInWorker('>test\nACGT',{format:'fasta'});assert.equal(result.sequences[0].sequence,'ACGT');

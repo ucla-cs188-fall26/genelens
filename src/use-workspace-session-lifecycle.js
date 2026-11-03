@@ -32,7 +32,7 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
     function openSocket(control,serial) {
       if(!ownsSession()||serial!==connection||effectSocket&&socket.current!==effectSocket){control?.retire();return;}
       let ws;try{control?.startTransport();ws = new WebSocket(
-        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}${control?'&events='+OWNED_EVENT_PROTOCOL:''}${control?.members?'&members='+OWNED_MEMBER_PROTOCOL:''}`,
+        new URL(`socket?workspace=${work.id}${publicationOwner?'&source=owned-get':''}${control?'&events='+OWNED_EVENT_PROTOCOL:''}${control?.members?'&members='+OWNED_MEMBER_PROTOCOL:''}`, location.href.replace(/^http/, "ws")),
       );}catch(error){control?.finishTransport();if(ownsSession()){fail(error.message);clearTimeout(retry);retry=setTimeout(connect,1500);}return;}
       activeControl=control;
       socket.current = ws;

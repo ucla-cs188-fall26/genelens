@@ -21,7 +21,7 @@ export function useAtlasGenes(genome,chromosomes,{publicationScope,ownerKey,isCu
           let overview;
           if(publicationScope===null)throw Error('Owned atlas gene publication is unavailable.');
           if(publicationScope){const source=await loadOwnedChromosomeOverview({scope:publicationScope,genome,chrom:chromosome.name,size:chromosome.size,isCurrent:current,signal:controller.signal});if(!current()){source.retire();return;}sources.add(source);overview=source.overview;}else{
-          const response=await fetch(`/api/genome/${encodeURIComponent(genome)}/chromosome-overview?${new URLSearchParams({chrom:chromosome.name})}`,{signal:controller.signal});
+          const response=await fetch(`api/genome/${encodeURIComponent(genome)}/chromosome-overview?${new URLSearchParams({chrom:chromosome.name})}`,{signal:controller.signal});
           overview=await response.json();
           if(!response.ok)throw new Error(overview.error||'Gene annotation request failed');
           }

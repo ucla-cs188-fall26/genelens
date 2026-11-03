@@ -3,6 +3,7 @@
 export function createHttpRequestPolicy({port,rates,readEnvironment,now}) {
   const allowedOrigin = (origin) =>
     !origin ||
+    readEnvironment().PUBLIC_ORIGIN === "*" ||
     [
       readEnvironment().PUBLIC_ORIGIN,
       `http://localhost:${port}`,

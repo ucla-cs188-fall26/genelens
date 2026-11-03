@@ -19,5 +19,5 @@ export function researchArtifactEntry(setId,name){
  return {set,name};
 }
 export function researchArtifactUrl(set,name){
- return set.directory?`/api/research/artifact-sets/${encodeURIComponent(set.id)}/${encodeURIComponent(name)}`:`/api/research/artifacts/${encodeURIComponent(name)}`;
+ return set.directory?`api/research/artifact-sets/${encodeURIComponent(set.id)}/${encodeURIComponent(name)}`:`api/research/artifacts/${encodeURIComponent(name)}`;
 }

@@ -32,7 +32,7 @@ export async function fetchEvidenceProgress(options){
  const abortRetiredTransport=()=>{if(signal?.aborted)forwardAbort();};
  const observeCancel=value=>{const cancellation=Promise.resolve(value);cancellation.then(abortRetiredTransport,abortRetiredTransport);return cancellation;};
  let response;
- try{signal?.addEventListener('abort',forwardAbort,{once:true});if(signal?.aborted)forwardAbort();response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive',...(dependencyContext?{context:dependencyContext.context,workspaceId:dependencyContext.workspaceId}:{})}),{signal:transport.signal});}
+ try{signal?.addEventListener('abort',forwardAbort,{once:true});if(signal?.aborted)forwardAbort();response=await fetch('api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive',...(dependencyContext?{context:dependencyContext.context,workspaceId:dependencyContext.workspaceId}:{})}),{signal:transport.signal});}
  catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
  finally{signal?.removeEventListener('abort',forwardAbort);}
  let cancellationStarted=false;

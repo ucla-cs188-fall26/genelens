@@ -88,7 +88,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       try{const covered=await lease.ready;if(!remoteIsCurrent()||covered.status!=='ready')throw Error(covered.error||'Reference coverage unavailable.');return {genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,sequence:covered.sequence};}finally{lease.release();}
     }
     if(isSourceCurrent||referenceAccess!==undefined)throw Error('Current reference store acquisition is unavailable.');
-    const response=await fetch('/api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,...interval,tracks:'false',purpose}),{signal});const data=await response.json();if(!response.ok)throw Error(data.error||'Reference request failed.');return data;
+    const response=await fetch('api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,...interval,tracks:'false',purpose}),{signal});const data=await response.json();if(!response.ok)throw Error(data.error||'Reference request failed.');return data;
   };
   const transcript=useMemo(()=>{
     const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;

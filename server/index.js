@@ -96,6 +96,7 @@ const shutdown=createServerShutdown({server,peers,save,stopWorkers:stopAllPython
 app.use(shutdown.admission);
 const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()=>db});
 app.disable("x-powered-by");
+if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY);
 // Larger bodies are authorized and parsed only on the project-import endpoint.
 app.use(projectImportBody(authorize));
 app.use(express.json({ limit: "12mb" }));

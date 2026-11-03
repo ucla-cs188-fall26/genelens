@@ -24,7 +24,7 @@ export async function readNativeComputationRun({workspaceId,runId,scope,isCurren
   transport=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...envelope.reservation,readers:1}});await wait(transport.ready,controller.signal);check();metadata=transport.retainPhysical({token:freeze({}),cost:envelope.retainedCost});
   // Await the ACTUAL native fetch settlement, including abort cleanup. Racing a
   // caller signal must not refund a still-running transport.
-  response=await fetch(`/api/workspaces/${workspaceId}/computation-runs/${runId}`,{method:'GET',headers:{'X-BioLens-Owned-Source':'computation-run-v1'},signal:controller.signal});stream=apply(bodyOf,response,[]);check();
+  response=await fetch(`api/workspaces/${workspaceId}/computation-runs/${runId}`,{method:'GET',headers:{'X-BioLens-Owned-Source':'computation-run-v1'},signal:controller.signal});stream=apply(bodyOf,response,[]);check();
   if(!response.ok)throw Object.assign(Error('Original computation run request failed.'),{status:response.status});
   const shape=shapeOf(response),cost=workspaceSourceReservation(shape);
   ticket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:cost.reservation});await wait(ticket.ready,controller.signal);check();

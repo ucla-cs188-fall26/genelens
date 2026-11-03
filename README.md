@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-Production runs at http://127.0.0.1:3001. Set `HOST`, `PORT`, `PUBLIC_ORIGIN`, and `COOKIE_SECURE=1` when serving behind HTTPS. Persistent data is written to `data/`; `BIOLENS_DATA` changes that location. Run one server process per data directory. Back up the data directory, including model adapters.
+Production runs at http://127.0.0.1:3001. Set `HOST`, `PORT`, `PUBLIC_ORIGIN` (or `PUBLIC_ORIGIN=*` to accept any origin), and `COOKIE_SECURE=1` when serving behind HTTPS. Persistent data is written to `data/`; `BIOLENS_DATA` changes that location. Run one server process per data directory. Back up the data directory, including model adapters.
 
 Persistence loads an existing `workspaces.json` as a legacy baseline and saves changed
 workspaces atomically under `workspace-shards/`, with accounts/sessions in `auth.json`.
