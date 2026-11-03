@@ -52,7 +52,7 @@ async function fixture(run){
   // 62352ebb -> fe30cc4a: lane and mesh visibility follow the source gate,
   // so a pending viewport keeps its pixels; pick and click guards are unchanged.
   // The three independently pinned placement blocks below are byte-identical.
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'fe30cc4a2d041e86c7ed6d35a5f4970e5152215b','Reviewed actual full source pin');
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'2ad60b089f34dc6fb86e908b81d697f8d5ff08af','Reviewed actual full source pin');
   for(const [begin,end,hash]of [
    ['  const placeControls=','  const attachControls=','b2a13aa2dbc6a58f7709db5ba7605a0a1035fd640199a70e0c5f7949648aa7b0'],
    ['  const attachControls=','  // Html still','ad3342382b9a1ee9a821ee0c4088620999246a32f55bb1a03b2ddde6390085a7'],

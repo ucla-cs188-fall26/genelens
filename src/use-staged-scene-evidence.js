@@ -4,7 +4,9 @@ import {combinedPresentationGate} from '../shared/combined-presentation-gate.js'
 import { useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createStagedSceneEvidenceReader, readSceneProjectionGate } from './staged-scene-evidence.js';
 import { trackProjectionScheduler } from './staged-track-projection.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 const empty = Object.freeze([]);
+const GENERATED_LANE_GRACE_MS=3000;
 const unavailable=()=>false;
 const unavailableGate=Object.freeze({isCurrent:unavailable,subscribe:()=>()=>{}});
 function scopeGate(read){
@@ -30,7 +32,8 @@ export function useStagedSceneEvidence({
     committed = useRef(null),viewportCommitted=useRef(null),
     runtime = useRef(null),
     retainedTracks = useRef(null),retiredOutputs = useRef(new WeakSet()),
-    [, changed] = useState(0);
+    displayCopies=useRef(new WeakMap()),retiredSources=useRef(new WeakMap()),absentSince=useRef(new Map()),
+    [, changed] = useState(0),[graceTick,setGraceTick]=useState(0);
   const viewportToken=useMemo(()=>({}),[token,min,max,limit,presentationKey]),viewport=useMemo(()=>scopeGate(()=>committed.current===token&&viewportCommitted.current===viewportToken),[token,viewportToken]);
   useInsertionEffect(()=>{viewportCommitted.current=viewportToken;return()=>{if(viewportCommitted.current===viewportToken)viewportCommitted.current=null;};},[viewportToken]);
   useLayoutEffect(()=>()=>viewport.retire(),[viewport]);
@@ -91,17 +94,30 @@ export function useStagedSceneEvidence({
   });
   const value = captured ? captured.reader.read(input) : initial();
   // Keep each lane's last output on screen while its window is prepared. It stays
-  // noncurrent: its own retired gate withholds picking and actions.
+  // noncurrent: its retired gate withholds picking and actions. A generated
+  // automatic lane is kept as a display-only copy without its analysis gate, which
+  // turns off as soon as the new window's analysis starts.
+  const displayOnly=track=>{
+    if(!String(track.id).startsWith('automatic-')){retiredOutputs.current.add(track);return track;}
+    const original=retiredSources.current.get(track)??track;let copy=displayCopies.current.get(original);
+    if(!copy){copy={...original};delete copy[AUTOMATIC_PRESENTATION_GATE];displayCopies.current.set(original,copy);retiredSources.current.set(copy,original);}
+    retiredOutputs.current.add(copy);return copy;
+  };
   const presentedTracks=useMemo(()=>{
     const known=retainedTracks.current?.token===token?retainedTracks.current.tracks:null,ready=new Map(value.tracks.map(track=>[track.id,track]));
-    const pending=value.layers.some(layer=>layer.status==='pending'),listed=new Set(value.layers.map(layer=>layer.track.id));
-    // Generated lanes leave the source list between windows; keep them until it settles.
-    const absent=pending&&known?[...known.values()].filter(track=>!listed.has(track.id)&&overlays?.[track.kind]!==false&&overlays?.[track.id]!==false):[];
+    const pending=value.layers.some(layer=>layer.status==='pending'),listed=new Set(value.layers.map(layer=>layer.track.id)),now=Date.now();
+    // Generated lanes (automatic motifs/ORFs) leave the source list while the new
+    // window is analysed. Keep them until it settles, or briefly once it has
+    // (their analysis can finish after the window's other lanes).
+    const absent=known?[...known.values()].filter(track=>!listed.has(track.id)&&overlays?.[track.kind]!==false&&overlays?.[track.id]!==false&&(pending||String(track.id).startsWith('automatic-')&&now-(absentSince.current.get(track.id)??now)<GENERATED_LANE_GRACE_MS)):[];
+    for(const track of absent)if(!absentSince.current.has(track.id))absentSince.current.set(track.id,now);
+    for(const id of [...absentSince.current.keys()])if(listed.has(id)||!absent.some(track=>track.id===id))absentSince.current.delete(id);
     if(!known||!absent.length&&!value.layers.some(layer=>layer.status==='pending'&&!ready.has(layer.track.id)&&known.has(layer.track.id)))return value.tracks;
-    for(const track of absent)retiredOutputs.current.add(track);
-    return [...value.layers.flatMap(layer=>{const current=ready.get(layer.track.id);if(current)return [current];const track=layer.status==='pending'?known.get(layer.track.id):null;if(!track)return [];retiredOutputs.current.add(track);return [track];}),...absent];
-  },[token,value.tracks,value.layers,overlays]);
+    return [...value.layers.flatMap(layer=>{const current=ready.get(layer.track.id);if(current)return [current];const track=layer.status==='pending'?known.get(layer.track.id):null;return track?[displayOnly(track)]:[];}),...absent.map(displayOnly)];
+  },[token,value.tracks,value.layers,overlays,graceTick]);
   useLayoutEffect(()=>{retainedTracks.current={token,tracks:new Map(presentedTracks.map(track=>[track.id,track]))};},[token,presentedTracks]);
+  // Re-evaluate once the grace for kept generated lanes runs out.
+  useLayoutEffect(()=>{if(!absentSince.current.size)return;const timer=setTimeout(()=>setGraceTick(value=>value+1),GENERATED_LANE_GRACE_MS);return()=>clearTimeout(timer);},[presentedTracks]);
   useLayoutEffect(()=>{captured?.reader.acknowledgeSignalObservations(value.signalObservationTokens);});
   const requestObservation=useMemo(()=>token=>captured?.reader.requestObservation(token)??(()=>{}),[captured]);
   const acknowledgeObservation=useMemo(()=>token=>captured?.reader.acknowledgeObservation(token),[captured]);

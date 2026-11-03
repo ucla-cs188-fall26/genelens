@@ -30,15 +30,17 @@ const colors = {
 };
 const unavailableObservedDOMGate=Object.freeze({isCurrent:()=>false,subscribe:()=>()=>{}});
 // Caption binding commits in the actual Html DOM root, separately from Canvas.
-function EvidenceSpatialTitle({track,gate,visualGate}){
+function EvidenceSpatialTitle({track,visualGate}){
+ // The caption follows the lane's own visibility (as the lane group does), not the
+ // per-window viewport gate, so it stays put while a new zoom/pan window prepares.
+ // Scientific controls keep their separate viewport-bound gate.
+ const domGate=visualGate??sourceVisibilityGate(track[AUTOMATIC_PRESENTATION_GATE]);
  const ref=useMemo(()=>{let cleanup=null;return node=>{
   cleanup?.();cleanup=null;if(!node)return;
-  const borrow=visualGate?.captureDOM?.(),domGate=typeof visualGate?.captureDOM==='function'?borrow??unavailableObservedDOMGate:visualGate??gate;
-  let unbind;try{unbind=bindAutomaticSceneGate(domGate,{elements:[node]});}catch(error){borrow?.release();throw error;}
+  const borrow=visualGate?.captureDOM?.(),bound=typeof visualGate?.captureDOM==='function'?borrow??unavailableObservedDOMGate:domGate;
+  let unbind;try{unbind=bindAutomaticSceneGate(bound,{elements:[node]});}catch(error){borrow?.release();throw error;}
   let active=true;const release=()=>{if(!active)return;active=false;unbind();borrow?.release();if(cleanup===release)cleanup=null;};cleanup=release;return release;
- // The visual DOM lease survives viewport-action gate changes. Its own source
- // gate still retires the caption; scientific controls use their separate gate.
- };},[visualGate??gate]);
+ };},[domGate]);
  return <span ref={ref} className="scene-evidence-spatial-title">{isGeneratedAutomaticMotifTrack(track)&&<span aria-hidden="true" data-generated-motif-swatch="" style={AUTOMATIC_MOTIF_SWATCH_STYLE}/>}{evidenceSpatialTitle(track)}{track.observation==='observed-updating'&&<span> (observed / updating)</span>}</span>;
 }
 function EvidenceLane({track,projectionGate,visualGate,observationToken,requestObservation,acknowledgeObservation,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
@@ -55,7 +57,7 @@ function EvidenceLane({track,projectionGate,visualGate,observationToken,requestO
   const select=(record,...args)=>{if(automaticGateCurrent(gate))onSelect?.(bindSelectedEvidenceRecord(record,track),...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
   return <group ref={attachGroup}>
     <TrackInstances track={track} projectionGate={projectionGate} visualGate={visualGate} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><EvidenceSpatialTitle track={track} gate={gate} visualGate={visualGate}/></Html>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><EvidenceSpatialTitle track={track} visualGate={visualGate}/></Html>
     {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
   </group>;
 }
