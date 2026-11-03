@@ -17,4 +17,7 @@ test('failures and viewer-opened surfaces are never hidden by a closed group',()
  for(const surface of ['.toast','.notice','.inspector','.studio-bottom-dock','.scene-sequence-lens','.saved-workspace-read-status','.workspace-quiet-status','[role="dialog"]'])assert.ok(!hidden.includes(surface),surface);
 });
 
-test('groups start closed on each load',()=>{assert.match(source,/useState\(\(\)=>new Set\(\)\)/);});
+test('menu and tools start open while secondary groups remain closed',()=>{
+ assert.match(source,/useState\(\(\)=>new Set\(\['menu','tools'\]\)\)/);
+ assert.doesNotMatch(source,/new Set\([^)]*'view'/);
+});
