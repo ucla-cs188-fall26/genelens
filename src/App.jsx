@@ -1299,7 +1299,8 @@ export default function App() {
         <button onClick={()=>setModal('auth')}>Account</button>
         {authPhase==='unknown'&&<button onClick={retrySessionCheck}>Retry session check</button>}
         {authPhase==='verified'&&!user&&<button onClick={()=>runAccountMutation('guest',{})}>Continue as guest</button>}
-        {authPhase==='verified'&&user&&<>
+        {/* While a workspace is still opening, show only the status; the chooser and retry are for when it stops or fails. */}
+        {authPhase==='verified'&&user&&(!busy||authSessionError||authDocumentError||error)&&<>
           <label>Verified workspace<select aria-label="Select verified workspace" value="" onChange={changeWorkspace}><option value="" disabled>Choose a workspace</option>{workspaces.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <button disabled={!!busy} onClick={retryWorkspaceLoading}>Retry workspace loading</button>
         </>}
