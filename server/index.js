@@ -6,6 +6,7 @@ import {createHttpRequestPolicy} from './http-request-policy.js';
 import {startWorkspacePeerHeartbeat} from './workspace-peer-heartbeat.js';
 import {apiNotFound} from './api-not-found.js';
 import {installGenomeReferenceRoutes} from './genome-reference-routes.js';
+import {installDeployWebhook} from './deploy-webhook.js';
 import {installDesignToolRoutes} from './design-tool-routes.js';
 import {installAuthRoutes} from './auth-routes.js';
 import {installStructureRoutes} from './structure-routes.js';
@@ -97,6 +98,7 @@ app.use(shutdown.admission);
 const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()=>db});
 app.disable("x-powered-by");
 if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY);
+installDeployWebhook(app);
 // Larger bodies are authorized and parsed only on the project-import endpoint.
 app.use(projectImportBody(authorize));
 app.use(express.json({ limit: "12mb" }));
