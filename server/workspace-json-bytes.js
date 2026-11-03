@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 
-export const WORKSPACE_READ_LIMITS=Object.freeze({maxBytes:128*1024*1024,chunkBytes:64*1024,maxActive:2,maxWaiting:8,deadlineMs:5000,maxAttempts:3,maxDepth:128,maxNodes:4000000});
+// Generous: workspaces keep full snapshots/history and legitimately grow past 50MB / 4M nodes.
+export const WORKSPACE_READ_LIMITS=Object.freeze({maxBytes:1024*1024*1024,chunkBytes:64*1024,maxActive:2,maxWaiting:8,deadlineMs:5000,maxAttempts:3,maxDepth:128,maxNodes:64000000});
 export function readLimits(overrides={}){
   const result={...WORKSPACE_READ_LIMITS,...overrides};
   for(const key of Object.keys(result))if(!Object.hasOwn(WORKSPACE_READ_LIMITS,key)||!Number.isSafeInteger(result[key])||result[key]<1||result[key]>WORKSPACE_READ_LIMITS[key])throw new TypeError('Invalid workspace read limit: '+key);

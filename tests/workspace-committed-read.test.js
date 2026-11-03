@@ -77,7 +77,7 @@ test('external valid-higher, corrupt, truncated, wrong ID or symlink source neve
 });
 
 test('read budgets and admission are finite and over-budget data is unavailable rather than truncated',{timeout:20000},async t=>{
- assert.equal(WORKSPACE_READ_LIMITS.maxBytes,128*1024*1024);const f=await fixture(t,{readOptions:{limits:{maxBytes:8}}});assert.deepEqual(await f.persistence.readCommittedWorkspace('A'),{status:'unavailable',reason:'budget'});assert.equal(f.persistence.getCommittedDescriptor('A').summary.name,'A');assert.equal((await f.persistence.readCommittedWorkspace('unknown')).reason,'absent');
+ assert.equal(WORKSPACE_READ_LIMITS.maxBytes,1024*1024*1024);const f=await fixture(t,{readOptions:{limits:{maxBytes:8}}});assert.deepEqual(await f.persistence.readCommittedWorkspace('A'),{status:'unavailable',reason:'budget'});assert.equal(f.persistence.getCommittedDescriptor('A').summary.name,'A');assert.equal((await f.persistence.readCommittedWorkspace('unknown')).reason,'absent');
 });
 
 test('deadline settles request but holds active slot/handle until blocked I/O actually cleans up; queue stays bounded',{timeout:20000},async t=>{
