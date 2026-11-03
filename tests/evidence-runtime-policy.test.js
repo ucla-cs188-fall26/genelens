@@ -36,7 +36,7 @@ test('two separately charged lower-class deliveries leave the actual third P1 re
   const lower=[];for(const purpose of ['prefetch','motif-halo']){const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:p.reference.priorityByPurpose[purpose],reservation:p.reference.nativeReservation});tickets.push(ticket);lower.push(ticket);}
   for(let i=0;i<40;i++)await Promise.resolve();assert.equal(governor.diagnostics().used.readers,2);await Promise.all(lower.map(ticket=>ticket.ready));
   const visible=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:p.reference.nativeReservation});tickets.push(visible);await visible.ready;assert.equal(governor.diagnostics().used.readers,3);assert.equal(governor.diagnostics().used.transientBytes,192*Mi);
-  assert.equal(p.aggregate.capacity.readers,5);assert.equal(p.aggregate.capacity.transientBytes,1728*Mi);
+  assert.equal(p.aggregate.capacity.readers,5);assert.equal(p.aggregate.capacity.transientBytes,12480*Mi);
  }finally{for(const ticket of tickets){ticket.release();ticket.finish();}storePin?.release();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);}
 });
 
