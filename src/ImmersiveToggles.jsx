@@ -3,9 +3,9 @@ import {ChevronDown} from 'lucide-react';
 
 export const IMMERSIVE_GROUPS=Object.freeze([['menu','Menu'],['tools','Tools'],['view','View'],['location','Location'],['info','Info']]);
 
-/** Local presentation only. Immersive starts with every group closed. */
+/** Local presentation only. Primary navigation starts visible in Immersive. */
 export function useImmersiveGroups(){
- const [open,setOpen]=useState(()=>new Set());
+ const [open,setOpen]=useState(()=>new Set(['menu','tools']));
  const toggle=id=>setOpen(previous=>{const next=new Set(previous);if(!next.delete(id))next.add(id);return next;});
  return {open,toggle,attribute:IMMERSIVE_GROUPS.filter(([id])=>open.has(id)).map(([id])=>id).join(' ')};
 }
