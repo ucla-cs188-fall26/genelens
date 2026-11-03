@@ -14,7 +14,7 @@ function scopeGate(read){
  return {gate:Object.freeze({isCurrent:()=>state.active&&state.read?.()===true,subscribe(listener){if(state.active)state.listeners.add(listener);return()=>state.listeners.delete(listener);}}),retire(){state.active=false;state.read=null;for(const listener of [...state.listeners])try{Promise.resolve(listener()).catch(()=>{});}catch{}state.listeners.clear();}};
 }
 export function useStagedSceneEvidence({
-  owner, prepareSignalObservation, enabled=true,presentationKey,
+  owner, prepareSignalObservation, enabled=true,presentationKey,dnaKey,
   tracks = empty,
   overlays,
   min,
@@ -106,16 +106,23 @@ export function useStagedSceneEvidence({
   const presentedTracks=useMemo(()=>{
     const known=retainedTracks.current?.token===token?retainedTracks.current.tracks:null,ready=new Map(value.tracks.map(track=>[track.id,track]));
     const pending=value.layers.some(layer=>layer.status==='pending'),listed=new Set(value.layers.map(layer=>layer.track.id)),now=Date.now();
-    // Generated lanes (automatic motifs/ORFs) leave the source list while the new
-    // window is analysed. Keep them until it settles, or briefly once it has
-    // (their analysis can finish after the window's other lanes).
-    const absent=known?[...known.values()].filter(track=>!listed.has(track.id)&&overlays?.[track.kind]!==false&&overlays?.[track.id]!==false&&(pending||String(track.id).startsWith('automatic-')&&now-(absentSince.current.get(track.id)??now)<GENERATED_LANE_GRACE_MS)):[];
-    for(const track of absent)if(!absentSince.current.has(track.id))absentSince.current.set(track.id,now);
-    for(const id of [...absentSince.current.keys()])if(listed.has(id)||!absent.some(track=>track.id===id))absentSince.current.delete(id);
-    if(!known||!absent.length&&!value.layers.some(layer=>layer.status==='pending'&&!ready.has(layer.track.id)&&known.has(layer.track.id)))return value.tracks;
-    return [...value.layers.flatMap(layer=>{const current=ready.get(layer.track.id);if(current)return [current];const track=layer.status==='pending'?known.get(layer.track.id):null;return track?[displayOnly(track)]:[];}),...absent.map(displayOnly)];
-  },[token,value.tracks,value.layers,overlays,graceTick]);
-  useLayoutEffect(()=>{retainedTracks.current={token,tracks:new Map(presentedTracks.map(track=>[track.id,track]))};},[token,presentedTracks]);
+    // Only across view changes of the same DNA: after an edit the old result is wrong.
+    const sameDNA=retainedTracks.current?.dnaKey===dnaKey;
+    const generated=id=>sameDNA&&String(id).startsWith('automatic-'),shown=track=>overlays?.[track.kind]!==false&&overlays?.[track.id]!==false;
+    // Generated lanes (automatic motifs/ORFs) are re-analysed for every new window:
+    // meanwhile they leave the list or turn unavailable. Keep their last drawing
+    // until the new one is ready, or briefly once everything else has settled.
+    const kept=new Map();
+    if(known)for(const track of known.values())if(generated(track.id)&&!ready.has(track.id)&&shown(track)){
+      const since=absentSince.current.get(track.id)??now;
+      if(pending||now-since<GENERATED_LANE_GRACE_MS){kept.set(track.id,track);if(!absentSince.current.has(track.id))absentSince.current.set(track.id,now);}
+    }
+    for(const id of [...absentSince.current.keys()])if(!kept.has(id))absentSince.current.delete(id);
+    const retainPending=known&&value.layers.some(layer=>layer.status==='pending'&&!ready.has(layer.track.id)&&known.has(layer.track.id));
+    if(!known||!kept.size&&!retainPending)return value.tracks;
+    return [...value.layers.flatMap(layer=>{const id=layer.track.id,current=ready.get(id);if(current)return [current];const track=kept.get(id)??(layer.status==='pending'?known.get(id):null);kept.delete(id);return track?[displayOnly(track)]:[];}),...[...kept.values()].filter(track=>!listed.has(track.id)).map(displayOnly)];
+  },[token,value.tracks,value.layers,overlays,graceTick,dnaKey]);
+  useLayoutEffect(()=>{retainedTracks.current={token,dnaKey,tracks:new Map(presentedTracks.map(track=>[track.id,track]))};},[token,dnaKey,presentedTracks]);
   // Re-evaluate once the grace for kept generated lanes runs out.
   useLayoutEffect(()=>{if(!absentSince.current.size)return;const timer=setTimeout(()=>setGraceTick(value=>value+1),GENERATED_LANE_GRACE_MS);return()=>clearTimeout(timer);},[presentedTracks]);
   useLayoutEffect(()=>{captured?.reader.acknowledgeSignalObservations(value.signalObservationTokens);});

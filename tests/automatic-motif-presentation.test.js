@@ -10,6 +10,7 @@ import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const generated=()=>projectAutomaticLayer('motifs',{hits:[{id:'local-hit',name:'Local prediction',start:10,end:20,strand:'+',score:2.75,unknown:{kept:true}}]},{start:0});
 test('gold belongs only to exact original generated motif identity and never changes evidence',()=>{
  const track=generated(),before=structuredClone(track);assert.equal(isGeneratedAutomaticMotifTrack(track),true);assert.equal(automaticMotifPresentationColor(track,'#b4bece'),AUTOMATIC_MOTIF_COLOR);assert.deepEqual(track,before);
+ assert.equal(isGeneratedAutomaticMotifTrack({...track,label:track.label+' (loaded interval only)'}),true,'wide-view loaded-interval copy keeps motif identity');
  for(const change of [{id:'user-motifs'},{kind:'genes'},{source:'User import'},{label:'User predictions'}]){const other={...track,...change};assert.equal(isGeneratedAutomaticMotifTrack(other),false);assert.equal(automaticMotifPresentationColor(other,'#b4bece'),'#b4bece');}
  assert.equal(automaticMotifPresentationColor({id:'user',kind:'custom',label:track.label},'#b4bece'),'#b4bece');assert.equal(automaticMotifPresentationColor(undefined,'#fallback'),'#fallback');
 });
