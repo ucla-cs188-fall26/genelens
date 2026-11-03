@@ -20,12 +20,12 @@ function fixture(){
  for(let i=0;i<49;i++)append();indexWorkspaceHistory(w);return {w,append};
 }
 
-test('actual public DTO indexes the captured event prefix and revision50 snapshot before save',()=>{
+test('actual public DTO indexes the captured event prefix before save and carries no full-state snapshot',()=>{
  const {w,append}=fixture();assert.equal(w.presentationEvents.length,49);assert.equal(w.snapshots.length,0);append();
  w.generationRecoveryQuarantines=[{raw:'actor-private-corrupt-journal',receipt:{id:'private'}}];
- const ack=captureWorkspaceAck(w,data);assert.equal(ack.revision,50);assert.deepEqual(ack.presentationEvents,ack.events.map(event=>event.id));assert.deepEqual(ack.documentEvents,[]);assert.equal(ack.snapshots.length,1);assert.equal(ack.snapshots[0].revision,50);assert.deepEqual(ack.snapshots[0].state,ack.state);assert.deepEqual(ack.members,[{id:'u',name:'User'}]);
+ const ack=captureWorkspaceAck(w,data);assert.equal(ack.revision,50);assert.deepEqual(ack.presentationEvents,ack.events.map(event=>event.id));assert.deepEqual(ack.documentEvents,[]);assert.deepEqual(ack.snapshots,[]);assert.deepEqual(ack.members,[{id:'u',name:'User'}]);
  assert.equal(Object.hasOwn(ack,'generationRecoveryQuarantines'),false);assert.equal(JSON.stringify(ack).includes('actor-private-corrupt-journal'),false);
- append();indexWorkspaceHistory(w);assert.equal(ack.events.length,50);assert.equal(ack.presentationEvents.length,50);assert.equal(w.presentationEvents.length,51);assert.notEqual(ack.snapshots[0].state,w.snapshots[0].state);
+ append();indexWorkspaceHistory(w);assert.equal(ack.events.length,50);assert.equal(ack.presentationEvents.length,50);assert.equal(w.presentationEvents.length,51);assert.deepEqual(w.snapshots,[]);
 });
 
 test('captured canonical history metadata equals actual writer-covered disk prefix despite a later live event',{timeout:30000},async()=>{

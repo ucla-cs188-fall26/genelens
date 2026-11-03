@@ -26,6 +26,7 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     if(!arrows.has(event.key)||event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||genomeControlOwnsInput(event,element))return;
     if(element.ownerDocument.activeElement!==element)return;
     const context=readContext();if(!eligible(context))return;
+    if(event.key==='ArrowUp'&&context.openPointerChromosome?.()===true){cancel();event.preventDefault();return;}
     if(pending&&(pending.owner!==context.owner||!sameView(pending.initial,context.view)))cancel();
     const projection=context.readProjection?.();
     const intent=keyboardViewIntent({key:event.key,view:pending?.view||context.view,projection,anchor:context.anchor,bounds:context.bounds});

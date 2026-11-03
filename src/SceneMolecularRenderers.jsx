@@ -37,6 +37,8 @@ import {useStagedTranscriptParts} from './use-staged-transcript-parts.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import {bindSelectedEvidenceRecords} from '../shared/evidence-selected-source.js';
+import {transcriptPreparationWindow} from '../shared/transcript-window.js';
+import {useStableRows} from './use-stable-rows.js';
 
 const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
@@ -79,7 +81,7 @@ function KnownGeneContext({genes,hidden,yFor,min,max,center,span}){
   const x=coord=>(coord-center)/span*22,shown=useRef(!hidden);
   const visibility=useMemo(()=>{const listeners=new Set();return {listeners,gate:Object.freeze({isCurrent:()=>shown.current,subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);}})};},[]);
   useLayoutEffect(()=>{shown.current=!hidden;for(const listener of [...visibility.listeners])listener();},[hidden,visibility]);
-  return genes.map((known,index)=><group key={known.key} position={[0,yFor(index),0]}>
+  return genes.map((known,index)=><group key={known.key} position={[0,yFor(index,known.key),0]}>
     <group visible={!hidden}>{known.spans.filter(segment=>segment.end>min&&segment.start<max).map((segment,i)=><Line key={i} points={[[x(Math.max(min,segment.start)),0,0],[x(Math.min(max,segment.end)),0,0]]} color={known.color} lineWidth={2}/>)}</group>
     <TranscriptParts gene={known.gene} visualGate={visibility.gate} projectionGate={retiredGeneGate} preparedParts={known.parts.filter(part=>part.end>min&&part.start<max)} min={min} max={max} center={center} span={span} color={known.color} onSelect={ignoreRetiredGene} onHover={ignoreRetiredGene} showControls={false}/>
   </group>);
@@ -87,8 +89,9 @@ function KnownGeneContext({genes,hidden,yFor,min,max,center,span}){
 function GeneStructure({stagedEvidence:providedStagedEvidence,prepareSignalObservation,geneRegionStyles,navigationMeasurement,navigationLayerReaders,state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
+  const prep=transcriptPreparationWindow(view.center,view.span);
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
-  const stagedGenes=useStagedGeneStructure({owner:evidenceOwner,contextKey:JSON.stringify([workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,strand]),state,data,chromosomeOverview,min,max,center:view.center,selected:selectedFeature,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
+  const stagedGenes=useStagedGeneStructure({owner:evidenceOwner,contextKey:JSON.stringify([workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,strand]),state,data,chromosomeOverview,min:prep.min,max:prep.max,center:(prep.min+prep.max)/2,selected:selectedFeature,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
   const spanRoot=useThree(value=>value.get),spanCapsule=providedTranscriptPreparation?.spanCapsule,sourceSpans=spanCapsule?canonicalSpanRecords(spanCapsule,spanRoot):undefined,spanGroup=useRef(),spanFrame=useRef(null);
   useLayoutEffect(()=>{if(sourceSpans){const frame=spanFrame.current??(spanFrame.current={});frame.center=view.center;frame.span=view.span;frame.min=min;frame.max=max;frame.active=canonicalSpanCurrent(spanCapsule);}else spanFrame.current=null;},[sourceSpans,view.center,view.span,min,max]);
   const spanGate=canonicalSpanGate(spanCapsule),invalidateSpans=useMemo(()=>()=>{if(spanFrame.current)spanFrame.current.active=false;},[]);
@@ -100,13 +103,14 @@ function GeneStructure({stagedEvidence:providedStagedEvidence,prepareSignalObser
   const stagedEvidence=providedStagedEvidence??localStagedEvidence;
   const tracks=stagedEvidence.tracks;
   const models=providedTranscriptPreparation?.models??canonicalTranscriptModels??genes;
-  const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,stagedGenes.status,genes]);
-  const localParts=useStagedTranscriptParts({scope:modelOwner,sourceOwner:evidenceOwner,sourceModels:models,models,displayed:displayedGenes,min,max,includeGeneExonCounts:true,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
+  const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,prep.min,prep.max,transcriptScope,stagedGenes.status,genes]);
+  const localParts=useStagedTranscriptParts({scope:modelOwner,sourceOwner:evidenceOwner,sourceModels:models,models,displayed:displayedGenes,min:prep.min,max:prep.max,includeGeneExonCounts:true,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined});
   const transcriptPreparation=providedTranscriptPreparation===undefined?localParts:providedTranscriptPreparation;
   const inspectCurrent=useMemo(()=>()=>((providedTranscriptPreparation?.isCurrent??stagedGenes.isCurrent)())&&(!canInspectTranscript||canInspectTranscript()===true),[providedTranscriptPreparation,stagedGenes.isCurrent,canInspectTranscript]);
   const modelGateFor=useGeneStructureGates({owner:modelOwner,models,canInspect:inspectCurrent,membership:transcriptPreparation?.membership??null});
   const inspectionPermission=useMemo(()=>({isCurrent:()=>!canInspectTranscript||canInspectTranscript()===true,subscribe:()=>()=>{}}),[canInspectTranscript]),retainedParts=useRef(new Map());
   const x=coord=>(coord-view.center)/view.span*22;
+  const geneRows=useStableRows(displayedGenes.map(transcriptSourceIdentity));
   const recordStyles=readOwnedWorkingGeneStyles(geneRegionStyles?.binding,displayedGenes);
   const knownGenes=useKnownGenes({enabled:providedTranscriptPreparation!==undefined,displayed:displayedGenes,status:geneStatus,context:JSON.stringify([workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,strand]),preparation:transcriptPreparation,capsule:spanCapsule,retained:retainedParts.current,colorFor:(gene,index)=>recordStyles?.[index]?new THREE.Color(recordStyles[index].color):geneColor(gene.name)});
   return <group>
@@ -115,9 +119,9 @@ function GeneStructure({stagedEvidence:providedStagedEvidence,prepareSignalObser
     {geneStatus==='ready'&&!genes.length&&<SceneViewInformation title="Gene annotation">No gene annotation returned for this window · reference context remains below</SceneViewInformation>}
     <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} scheduler={projectionScheduler} preparation={transcriptPreparation} geneView/>
     {geneRegionStyles&&displayedGenes.length>0&&(!recordStyles||recordStyles.some(style=>!style))&&<SceneViewInformation title="Gene colors">Gene colors use names while source record colors {geneRegionStyles.status==='pending'?'are preparing':'are unavailable for some records'}.</SceneViewInformation>}
-    {knownGenes&&<KnownGeneContext {...knownGenes} yFor={index=>2-index*1.6} min={min} max={max} center={view.center} span={view.span}/>}
+    {knownGenes&&<KnownGeneContext {...knownGenes} yFor={(index,key)=>2-(geneRows.get(key)??index)*1.6} min={min} max={max} center={view.center} span={view.span}/>}
     <group ref={spanGroup}>{displayedGenes.map((gene,index)=>{
-      const y=2-index*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),structural=prepared?.status==='ready'?null:transcriptPreparation?.structuralPartsFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=recordStyles?.[index]?new THREE.Color(recordStyles[index].color):geneColor(gene.name);
+      const y=2-(geneRows.get(transcriptSourceIdentity(gene))??index)*1.6,prepared=transcriptPreparation?.sectionFor?.(gene),structural=prepared?.status==='ready'?null:transcriptPreparation?.structuralPartsFor?.(gene),visibleExons=prepared?.status==='ready'?prepared.visibleExons:null,color=recordStyles?.[index]?new THREE.Color(recordStyles[index].color):geneColor(gene.name);
       const entry=spanCapsule?canonicalSpanGeometry(spanCapsule,gene):null,spans=entry?null:transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
       if(entry&&!entry.segments.some(segment=>segment.end>min&&segment.start<max))return null;
       return <SourceTranscriptVisualGroup visualGate={entry?.visualGate??structural?.visualGate??spanGate} key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
@@ -394,6 +398,7 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
   const transcriptPartsOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,geneMarkers]);
   const localTranscriptParts=useStagedTranscriptParts({scope:transcriptPartsOwner,sourceOwner:evidenceOwner,sourceModels:transcriptModels,models:transcriptModels,displayed:displayedGenes,min,max,scheduler:projectionScheduler,enabled:providedTranscriptPreparation===undefined&&transcriptModels.length>0});
   const transcriptPreparation=providedTranscriptPreparation===undefined?localTranscriptParts:providedTranscriptPreparation;
+  const transcriptRows=useStableRows(displayedGenes.map(transcriptSourceIdentity));
   const retainedParts=useRef(new Map());
   const knownGenes=useKnownGenes({enabled:providedTranscriptPreparation!==undefined,displayed:displayedGenes,status:providedTranscriptPreparation?.status,context:JSON.stringify([workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,strand]),preparation:transcriptPreparation,capsule:transcriptSpanCapsule,retained:retainedParts.current,colorFor:()=>'#66dfb1'});
   useFrame((_, delta) => {
@@ -504,8 +509,8 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
         onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>
-      {knownGenes&&<KnownGeneContext {...knownGenes} yFor={index=>2.65+index*.42} min={min} max={max} center={view.center} span={span}/>}
-      {displayedGenes.map((gene,index)=>{const prepared=transcriptPreparation?.sectionFor?.(gene),structural=prepared?.status==='ready'?null:transcriptPreparation?.structuralPartsFor?.(gene),spanEntry=transcriptSpanCapsule?canonicalSpanGeometry(transcriptSpanCapsule,gene):null;return <GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} projectionGate={transcriptProjectionGate(gene)} preparedParts={retainPreparedParts(retainedParts.current,gene,prepared)} visualGate={spanEntry?.visualGate??structural?.visualGate??sourceTranscriptVisualGate} structuralParts={structural?.geometryParts} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>;})}
+      {knownGenes&&<KnownGeneContext {...knownGenes} yFor={(index,key)=>2.65+(transcriptRows.get(key)??index)*.42} min={min} max={max} center={view.center} span={span}/>}
+      {displayedGenes.map((gene,index)=>{const prepared=transcriptPreparation?.sectionFor?.(gene),structural=prepared?.status==='ready'?null:transcriptPreparation?.structuralPartsFor?.(gene),spanEntry=transcriptSpanCapsule?canonicalSpanGeometry(transcriptSpanCapsule,gene):null;return <GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} projectionGate={transcriptProjectionGate(gene)} preparedParts={retainPreparedParts(retainedParts.current,gene,prepared)} visualGate={spanEntry?.visualGate??structural?.visualGate??sourceTranscriptVisualGate} structuralParts={structural?.geometryParts} index={transcriptRows.get(transcriptSourceIdentity(gene))??index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>;})}
       <TranscriptContextPresentation models={transcriptModels} displayed={displayedGenes} projectionGateFor={transcriptProjectionGate} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript??onSelect} channel={transcriptReportChannel} scheduler={projectionScheduler} preparation={transcriptPreparation}/>
       {guideComplexes.total>guideComplexes.displayed.length&&<SceneViewInformation title="Guide complexes">Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</SceneViewInformation>}
       {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<SceneViewInformation title="Evidence status"><div data-scene-projection-status={stagedEvidence.status}>{stagedEvidence.layers.filter(layer=>layer.status!=='ready').map((layer,index)=><p key={index}>{layer.status!=='pending'?`Evidence unavailable: ${layer.track.label||layer.track.id} · ${layer.reason}`:`Preparing viewport evidence: ${layer.track.label||layer.track.id}`}</p>)}{!canonicalTranscriptModels&&stagedEvidence.layers.some(layer=>layer.track.kind==='genes'&&layer.status!=='ready')&&<p>Transcript context includes ready sources only; pending or failed sources are not absent annotations.</p>}</div></SceneViewInformation>}

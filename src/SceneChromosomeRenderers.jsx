@@ -38,8 +38,9 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,canWheelOpenChromosome,navigationPreferences,atlasGenePublication }) {
+export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,canWheelOpenChromosome,navigationPreferences,atlasGenePublication,pointerChromosome }) {
   const wheelHint=navigationWheelHint(navigationPreferences);
+  useLayoutEffect(()=>()=>{if(pointerChromosome)pointerChromosome.current=null;},[pointerChromosome]);
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
     if(native.biolensChromosomeZoom)return;const intent=wheelNavigation?.classify(native,{atlas:true});if(intent?.kind!=='zoom'||!(intent.factor<1))return;
@@ -77,6 +78,7 @@ export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, 
             key={c.name}
             position={[x, y, 0]}
             onWheel={event => zoomInto(event, c)}
+            onPointerEnter={() => {if(pointerChromosome)pointerChromosome.current={name:c.name,open:()=>{if(typeof canWheelOpenChromosome==='function'&&canWheelOpenChromosome(c)!==true)return false;onHover(null);onChromosome(c);return true;}};}}
             onPointerOver={(event) => {event.stopPropagation();
               onHover({
                 kind: "Chromosome",
@@ -87,7 +89,7 @@ export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, 
                 start: origin,
                 end: origin+c.size,
               });}}
-            onPointerOut={() => onHover(null)}
+            onPointerOut={() => {if(pointerChromosome?.current?.name===c.name)pointerChromosome.current=null;onHover(null);}}
             onClick={choose}
           >
             <mesh ref={macroRod} position={[0,(3-height)/2,0]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2,anchorDepth:ATLAS_PINCH_DEPTH}}}>

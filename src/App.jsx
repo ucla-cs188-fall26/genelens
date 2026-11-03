@@ -29,6 +29,7 @@ import {useChromosomeOverview} from './use-chromosome-overview.js';
 import {useAnnotationDensityReport} from './use-annotation-density-report.js';
 import {useTranscriptContextReport} from './use-transcript-context-report.js';
 import {useOwnedWorkspaceCanonical} from './use-owned-workspace-canonical.js';
+import {transcriptPreparationWindow} from '../shared/transcript-window.js';
 import {useOwnedTranscriptPresentation} from './use-owned-transcript-presentation.js';
 import TranscriptContextFallback from './TranscriptContextFallback.jsx';
 import {transcriptContextModels} from '../shared/transcript-context.js';
@@ -786,7 +787,9 @@ export default function App() {
   const automaticNavigationLayers=useNavigationLayerRegistration({owner:navigationLayerScope,isCurrent:navigationLayerCurrent});
   const viewportNavigationLayers=useNavigationLayerRegistration({owner:navigationLayerScope,isCurrent:navigationLayerCurrent});
   const navigationLayerReaders=useMemo(()=>({acquisition:evidence.navigationLayers,automatic:automaticNavigationLayers.reader,viewportInk:viewportNavigationLayers.reader,isCurrent:navigationLayerCurrent}),[evidence.navigationLayers,automaticNavigationLayers.reader,viewportNavigationLayers.reader,navigationLayerCurrent]);
-  const transcriptScope=JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel,!!shownView.geneView]);
+  // Transcripts are prepared for a snapped, padded window so panning/zooming reuses them.
+  const transcriptWindow=transcriptPreparationWindow(shownView.center,shownView.span);
+  const transcriptScope=JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,transcriptWindow.min,transcriptWindow.max,activeStrand,sceneLevel,!!shownView.geneView]);
   // Staged activation: native custom and certified wide overview sources use
   // the real funded producer. Other origins keep their route until their source
   // constructors are integrated; no graph acquires authority by matching IDs.
@@ -799,7 +802,7 @@ export default function App() {
   // publication, independently of viewport-only evidence array replacements.
   const fundedTranscriptPlan=useMemo(()=>trackData.tracks,[work?.state,state,stream,automaticResult,sceneState.analyses,draftPending,sourceData===state,matchingOverview,wideTrackView,state.genome==='custom'?null:evidence.contextTracks,state.genome==='custom'?null:evidence.tracks,state.genome==='custom'?null:evidence.hasIntent]);
   const includeWorkingTranscripts=state.tracks===work?.state.tracks&&!(stream?.genome===state.genome&&stream?.chrom===state.chrom);
-  const canonicalTranscripts=useOwnedWorkspaceCanonical({workspace:work,publicationOwner,referenceTrackGroups:fundedReferenceTrackGroups,includeWorking:includeWorkingTranscripts,overviewSource:fundedOverviewSource,projectionTracks:fundedTranscriptPlan,enabled:fundedTranscriptCandidate,min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2});
+  const canonicalTranscripts=useOwnedWorkspaceCanonical({workspace:work,publicationOwner,referenceTrackGroups:fundedReferenceTrackGroups,includeWorking:includeWorkingTranscripts,overviewSource:fundedOverviewSource,projectionTracks:fundedTranscriptPlan,enabled:fundedTranscriptCandidate,min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2,padWindow:true});
   // Known native routes stay pending/unavailable until actual source admission.
   // Reminting or a resource failure must not bypass the funded constructor.
   // Unrecognized origins retain their existing staged route.
@@ -1275,7 +1278,7 @@ export default function App() {
     readAction:key=>resolveWorkspaceContextAction(key,{context:workspaceCommands.readContext(),handlers:workspaceCommands.readHandlers(),onAnnotationPrepare:()=>setDockOpen(true)}),
     onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onHighlightClicks:()=>menuCallbacks.onHighlightClicks(),onProperties:()=>setPropertiesOpen(true)});
   useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
-  const viewerPointer=useRef(null),pinToolDragOwner=useRef({});
+  const viewerPointer=useRef(null),pinToolDragOwner=useRef({}),pointerChromosome=useRef(null);
   const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
   const viewerWheelSessionOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex]);
   const viewerNavigationHead=work?.state;
@@ -1283,7 +1286,7 @@ export default function App() {
     isCurrent:()=>isCommandOwnerCurrent()&&authIdentity.current===commandSession&&workRef.current?.state===viewerNavigationHead,
     enabled:!!work&&authPhase==='verified'&&!graphicsLost,
     blocked:!!modal||!!contextMenu||runSnapshotInspection?.workspaceId===work?.id,
-    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,applyPanView:(next,options)=>pinchView(next,{...options,preserveSceneLevel:true}),resetView:menuCallbacks.onResetHeadOn,preferences:navigationPreferences,takeControl:stopFollowing,onWheelUnavailable:reason=>setNotice(reason),onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
+    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,applyPanView:(next,options)=>pinchView(next,{...options,preserveSceneLevel:true}),resetView:menuCallbacks.onResetHeadOn,preferences:navigationPreferences,takeControl:stopFollowing,openPointerChromosome:()=>pointerChromosome.current?.open()===true,onWheelUnavailable:reason=>setNotice(reason),onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
   const graphicalSelection=useGenomicSelectionGesture({owner:viewerNavigationOwner,isCurrent:()=>viewerNavigation.wheelContext.current()&&historyIndex===null&&!state.browsingReference&&!busy&&!draftPending&&!bulkEditPreview&&!navigationPreview&&!modal&&!contextMenu&&runSnapshotInspection?.workspaceId!==work?.id,selectionIntent,selectedWriter:setSelected,range,state,scope:scientificTaskOwner,readOnly:readOnlyProject,onRange:selectRange,onIntervals:selectGraphicalIntervals,onUnavailable:reason=>setNotice(reason)});
   const viewportWheel=useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame,bridge:viewerNavigation});
   if (!work)
@@ -1608,6 +1611,7 @@ export default function App() {
                           onSelect={(feature,options)=>evidenceRecordCommands.select(feature,{...options,scene:true})}
                           onHover={setHover}
                           peers={shownPeers}
+                          pointerChromosome={pointerChromosome}
                           canWheelOpenChromosome={c => {
                             if(committedSceneCardLifetime.current!==sceneCardLifetime||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id||historyIndex!==committedDraftAcceptance.current?.historyIndex)return false;
                             if(state.genome==='custom'){

@@ -59,7 +59,7 @@ const pins={
  // forwarding only; complete BasePairs body and original assertions unchanged.
  // Reviewed exactly two local overlay-owner splits; original transcript owner,
  // complete BasePairs body and original lifecycle assertions unchanged.
- '../src/SceneMolecularRenderers.jsx':'910baf2a599e01af42d609b00bb07e9acb95efe5',
+ '../src/SceneMolecularRenderers.jsx':'93e2480a6ea7cb40d903a65efc6fec3ad11a9e11',
  // Reviewed platform-only secondary/framing dispatch; original geometry and lifecycle bodies unchanged.
  // Reviewed exact canonical splice validation extraction; original edit and
  // BasePairs lifecycle computations/oracles remain unchanged.

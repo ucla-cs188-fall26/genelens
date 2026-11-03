@@ -5,9 +5,9 @@ import {useViewerKeyboard} from './use-viewer-keyboard.js';
 
 /** App-owned semantic adapter. One committed owner, real R3F reader, existing
  * view commands; no document/science state or independent navigation store. */
-export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand=view.strand??'+',runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl}){
+export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand=view.strand??'+',runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl,openPointerChromosome}){
  const committed=useRef(null),projection=useRef(null),wheelSurface=useRef(null);
- useInsertionEffect(()=>{const current={owner,wheelSessionOwner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand,runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
+ useInsertionEffect(()=>{const current={owner,wheelSessionOwner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,strand,runLocalPresentation,applyView,applyPanView,resetView,onUnavailable,onWheelUnavailable,preferences,takeControl,openPointerChromosome};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
  const owns=useCallback(()=>{try{return committed.current?.owner===owner&&committed.current.isCurrent()===true;}catch{return false;}},[owner]);
  const registerProjection=useCallback((read,registeredOwner,readPointer,display,readPan,commitScene,canvas)=>{
   if(!owns()||registeredOwner!==owner||typeof read!=='function')return()=>{};
@@ -30,6 +30,8 @@ export function useWorkspaceViewerNavigation({owner,wheelSessionOwner,elementRef
   get modal(){return !owns()||!!committed.current.blocked;},
   get gestureActive(){if(!owns())return true;try{return committed.current.runLocalPresentation(()=>false);}catch{return true;}},
   takeControl:()=>{if(owns())committed.current.takeControl?.();},
+  // Genome view: zoom-in opens the chromosome under the pointer, like scroll-in.
+  openPointerChromosome:()=>{if(!owns()||committed.current.level!=='genome')return false;try{return committed.current.openPointerChromosome?.()===true;}catch{return false;}},
   readProjection:()=>currentProjection()?.read(),
   get bounds(){if(!owns())return undefined;const current=committed.current,project=current.state.genome==='custom',size=project?current.state.sequence.length:current.chromosomes.find(row=>row.name===current.state.chrom)?.size,start=project?current.state.start:0;return Number.isFinite(size)&&size>=0?{start,end:start+size}:undefined;},
   get anchor(){if(!owns())return undefined;const current=committed.current,pointer=pointerRef.current,coordinate=pointer?.owner===owner?currentProjection()?.readPointer?.(pointer):null;

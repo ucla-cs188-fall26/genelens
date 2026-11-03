@@ -1,3 +1,4 @@
+import {transcriptPreparationWindow} from '../shared/transcript-window.js';
 import {createCanonicalTranscriptSourceParts} from './canonical-transcript-source-parts.js';
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {prepareOwnedWorkspaceCanonicalCatalogue,prepareOwnedCanonicalViewport,continuesOwnedCanonicalOriginalPlan,canonicalSourceVisualContext} from './owned-workspace-canonical-catalogue.js';
@@ -11,7 +12,9 @@ const partHandles=new WeakMap();
  * source; replacing the actual source retires its viewport and all part demands.
  * This hook does not certify mixed/reference/history projections by resemblance.
  */
-export function useOwnedWorkspaceCanonical({workspace,publicationOwner,referenceSources=empty,referenceTrackGroups=empty,overviewSource,projectionTracks,includeWorking=true,enabled=true,min,max,scheduler,workQuantum=2048}){
+export function useOwnedWorkspaceCanonical({workspace,publicationOwner,referenceSources=empty,referenceTrackGroups=empty,overviewSource,projectionTracks,includeWorking=true,enabled=true,min,max,padWindow=false,scheduler,workQuantum=2048}){
+ // padWindow: prepare a snapped, padded window so small pans/zooms reuse the result.
+ if(padWindow)({min,max}=transcriptPreparationWindow((min+max)/2,max-min));
  const committedSource=useRef(null),committedView=useRef(null),sourceRuntime=useRef(null),viewRuntime=useRef(null);
  const support=enabled?publicationOwner?.readSupport(workspace):null,priorSource=sourceRuntime.current?.source;
  const continuation=!!support&&priorSource?.enabled&&priorSource.publicationOwner===publicationOwner&&priorSource.overviewSource===overviewSource&&priorSource.includeWorking===includeWorking&&continuesOwnedCanonicalOriginalPlan(sourceRuntime.current?.catalogue,workspace,support.scope,projectionTracks,{referenceSources,referenceTrackGroups,overviewSource,includeWorking});

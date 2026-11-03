@@ -78,7 +78,7 @@ export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,
   </instancedMesh>;
 }
 export function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1",showControls=true,projectionGate,preparedParts,visualGate,permissionGate,structuralParts}){
-  const parts=useMemo(()=>structuralParts?visibleStructuralParts(structuralParts,min,max):preparedParts===undefined?transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max):preparedParts||[],[gene,min,max,preparedParts,structuralParts]);
+  const parts=useMemo(()=>structuralParts?visibleStructuralParts(structuralParts,min,max):preparedParts===undefined?transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max):(preparedParts||[]).filter(part=>part.end>min&&part.start<max),[gene,min,max,preparedParts,structuralParts]);
   const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
   const scientificGate=projectionGate?gene[AUTOMATIC_PRESENTATION_GATE]:undefined,gate=useMemo(()=>combinedPresentationGate(scientificGate,projectionGate),[scientificGate,projectionGate]),overflowRef=useAutomaticDOMGate(gate),select=useMemo(()=>projectionGate?(...args)=>{if(automaticGateCurrent(gate))onSelect(...args);}:onSelect,[projectionGate,gate,onSelect]);
   const labels=transcriptFloatingLabels(gene,{min,max}),visibility=transcriptVisibilityGate(visualGate,scientificGate,permissionGate);

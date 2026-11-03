@@ -16,10 +16,9 @@ export function indexWorkspaceHistory(workspace) {
     (presentationTypes.has(event.type) ? workspace.presentationEvents : workspace.documentEvents).push(event.id);
   }
   historyIndexes.set(workspace, { events, count: events.length, lastId: events.at(-1)?.id, documents: workspace.documentEvents, presentation: workspace.presentationEvents });
-  workspace.snapshots ||= [];
-  if (workspace.state && workspace.revision > 0 && workspace.revision % 50 === 0 && !workspace.snapshots.some(snapshot => snapshot.revision === workspace.revision)) {
-    workspace.snapshots.push({ revision: workspace.revision, sequenceRevision: workspace.state.sequenceRevision?.id || null, state: structuredClone(workspace.state) });
-  }
+  // Edits persist as ordered events (deltas from `initial`); history replays them.
+  // Full-state copies were redundant and dominated workspace size, so none are kept.
+  if (!Array.isArray(workspace.snapshots) || workspace.snapshots.length) workspace.snapshots = [];
 }
 export async function init() {
   db = await persistence.load();

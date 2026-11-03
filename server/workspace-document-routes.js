@@ -65,7 +65,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
 });
 }
 
-export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads,getDatabase}){
+export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads,getDatabase,importCapacity}){
 app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   if(req.headers?.['x-biolens-owned-source']==='tracks-v1')res.json=function(value){return sendWorkspaceJSON(this,value);};
   const w = workspace(req);
@@ -84,7 +84,7 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   };
   let next=proposed();
   if(ownedImport){
-    const capacity=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.capacity;
+    const capacity=importCapacity??evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.capacity;
     // Exact native ACK and GET constructor costs, not a VCF row heuristic.
     // Retain the original head during decode; unrelated cache pressure remains
     // ordinary client scheduling, not a new server capacity guarantee.
