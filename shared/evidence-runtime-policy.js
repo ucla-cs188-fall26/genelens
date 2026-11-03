@@ -4,7 +4,8 @@ const Mi=1024*1024,fields=['readers','transientBytes','retainedBytes','rowSlots'
 const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;};
 const vector=(readers,transientBytes,retainedBytes,rowSlots,keySlots)=>Object.fromEntries(fields.map((key,i)=>{const value=[readers,transientBytes,retainedBytes,rowSlots,keySlots][i];if(!Number.isSafeInteger(value)||value<0)throw RangeError('Unsafe logical policy vector.');return [key,value];}));
 const add=(a,b)=>vector(...fields.map(key=>{const value=a[key]+b[key];if(!Number.isSafeInteger(value))throw RangeError('Logical policy arithmetic overflow.');return value;}));
-const evidence={capacity:vector(2,1536*Mi,1024*Mi,4194304,1280*Mi),foregroundReserve:vector(0,0,0,0,0),
+// Logical accounting units, not measured memory. Generous so large legacy workspaces (and history views of them) open; the browser is the real limit.
+const evidence={capacity:vector(2,12288*Mi,8192*Mi,1073741824,10240*Mi),foregroundReserve:vector(0,0,0,0,0),
  readerPolicy:{priority:'evidence',reservation:evidenceReservationFromLimits(EVIDENCE_PROGRESS_LIMITS)},
  cachePolicy:{maxEntries:96,maxBytes:32*Mi},projectionPolicy:{kind:'logical-v1',priority:'evidence'}};
 const reference={capacity:vector(3,192*Mi,128*Mi,65536,16*Mi),foregroundReserve:vector(1,64*Mi,36*Mi,16384,4*Mi),

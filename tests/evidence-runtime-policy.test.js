@@ -13,7 +13,7 @@ test('explicit named policy is immutable and preserves literal original accepted
  assert.equal(policy.units,'logical-accounting-v1');assert.equal(policy.wireLimits,EVIDENCE_PROGRESS_LIMITS);assert.deepEqual(policy.wireLimits,{maxFrameBytes:8*Mi,maxTotalBytes:32*Mi,terminalReserveBytes:64*1024,maxPageFrames:7,maxRowsPerPage:5000,maxObservedRows:35000,maxFinalRows:20000});
  assert.deepEqual(policy.evidence.readerPolicy,{priority:'evidence',reservation:evidenceReservationFromLimits(EVIDENCE_PROGRESS_LIMITS)});
  assert.deepEqual(policy.evidence.readerPolicy.reservation,{readers:1,transientBytes:440*Mi,retainedBytes:80*Mi,rowSlots:180000,keySlots:320*Mi});
- assert.deepEqual(policy.evidence.capacity,{readers:2,transientBytes:1536*Mi,retainedBytes:1024*Mi,rowSlots:4194304,keySlots:1280*Mi});
+ assert.deepEqual(policy.evidence.capacity,{readers:2,transientBytes:12288*Mi,retainedBytes:8192*Mi,rowSlots:1073741824,keySlots:10240*Mi});
  assert.deepEqual(policy.evidence.cachePolicy,{maxEntries:96,maxBytes:32*Mi});assert.deepEqual(policy.evidence.projectionPolicy,{kind:'logical-v1',priority:'evidence'});
  assert.throws(()=>{policy.evidence.capacity.readers=20;},TypeError);assert.throws(()=>{policy.reference.priorityByPurpose['visible-sequence']='evidence';},TypeError);assert.equal(evidenceRuntimePolicy('desktop-wire-logical-v1'),policy);
  for(const value of [undefined,null,'auto','smaller',{},''])assert.throws(()=>evidenceRuntimePolicy(value),TypeError);
