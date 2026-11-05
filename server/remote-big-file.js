@@ -4,6 +4,8 @@ import zlib from "node:zlib";
 // halfway cases rounded to even (C) rather than up (Number#toPrecision).
 export function printfG(value) {
   if (!Number.isFinite(value) || value === 0) return value;
+  // An exact halfway case rounds to ...5 at 7 digits; anything else needs no check.
+  if (Math.abs(value).toExponential(6)[7] !== "5") return Number(value.toPrecision(6));
   const exact = Math.abs(value).toExponential(100), digits = exact.slice(0, 1) + exact.slice(2, 102);
   if (digits[6] !== "5" || /[1-9]/.test(digits.slice(7))) return Number(value.toPrecision(6));
   const rounded = Number(value.toPrecision(6)), truncated = Number((Math.sign(value) * Number(exact.slice(0, 7) + exact.slice(102))).toPrecision(6));

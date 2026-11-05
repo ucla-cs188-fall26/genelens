@@ -94,3 +94,31 @@ test('first page cannot consume an authority whose explicit incomplete terminal 
  await assert.rejects(w.page({authority:large,page}),/reserve|terminal|bound/i);assert.deepEqual(res.headers,{});assert.equal(res.chunks.length,0);assert.equal(res.ends,0);assert.equal(w.snapshot().phase,'idle');
 });
 
+
+test('compact wire omits derivable feature origins and terminal rows, and reads back identically',async()=>{
+ const {normalizeEvidence}=await import('../shared/evidence.js');
+ const {createEvidenceProgressWriter}=await library();
+ const at=(start,end)=>({start,end,sourceVersion:'v1',fetchedAt:'observed-'+start+'-'+end});
+ const feature=(row,origin)=>{const value=normalizeEvidence(row,{assembly:'hg38',chrom:'chr1',track:'ncbiRefSeqCurated',format:'bed',fetchedAt:origin.fetchedAt,family:'interval',sourceVersion:'v1',sample:null,units:'count'});return {...value,provenance:{...value.provenance,retrievals:[origin]}};};
+ const rows=[{chrom:'chr1',chromStart:2,chromEnd:5,name:'a',score:1},{chrom:'chr1',chromStart:9,chromEnd:12,name:'b',score:2}];
+ const root=at(0,16),left=at(0,8),right=at(8,16);
+ // A producer feature whose keys do not end in anchor/provenance/measurement stays whole.
+ const odd=({anchor,provenance,measurement,...rest})=>({...rest,measurement,anchor,provenance});
+ const pages=[{...root,depth:0,features:rows.map(row=>feature(row,root)),returnedRows:2,truncated:true,rowProvenance:[root,root]},{...left,depth:1,features:[odd(feature(rows[0],left))],returnedRows:1,truncated:false,rowProvenance:[left]},{...right,depth:1,features:[feature(rows[1],right)],returnedRows:1,truncated:false,rowProvenance:[right]}];
+ const final={id:'ncbiRefSeqCurated',features:[pages[1].features[0],pages[2].features[0]],status:'ready',truncated:false,sourceVersion:'v1',sourceVersions:['v1'],versionStatus:'consistent',retrievals:[root,left,right],completeness:{complete:true,returned:2}};
+ const results={};
+ for(const compact of [false,true]){
+  const res=new ResponseProtocol(),w=createEvidenceProgressWriter(res,options({compact}));
+  const seen=[];for(const page of pages)await w.page({authority,page});await w.complete(final);
+  const result=await readEvidenceProgress(new Response(res.bytes(),{headers:res.headers}),{expected:authority,onPage:page=>{seen.push(page);}});
+  results[compact]={result,seen,text:res.bytes().toString()};
+ }
+ assert.equal(results.true.result.status,'complete');
+ assert.equal(JSON.stringify(results.true.result),JSON.stringify(results.false.result),'same snapshot, same key order');
+ assert.equal(JSON.stringify(results.true.seen),JSON.stringify(results.false.seen),'same validated pages');
+ const frames=results.true.text.trim().split('\n').map(line=>JSON.parse(line));
+ assert.equal(Object.hasOwn(frames[0].page.features[0],'anchor'),false);assert.equal(Object.hasOwn(frames[0].page.features[0],'provenance'),false);
+ assert.equal(Object.hasOwn(frames[1].page.features[0],'anchor'),true,'nonstandard key order is sent whole');
+ assert.equal(frames[3].snapshot.featuresFromPages,true);assert.equal(Object.hasOwn(frames[3].snapshot,'features'),false);
+ assert.ok(results.true.text.length<results.false.text.length);
+});

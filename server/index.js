@@ -101,8 +101,12 @@ const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()
 app.disable("x-powered-by");
 if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY);
 // Gene overviews and the app bundle compress to under a third of their size.
-// Evidence progress streams stay uncompressed so each page arrives as written.
-app.use(compression({filter:(req,res)=>!String(res.getHeader('content-type')||'').includes('ndjson')&&compression.filter(req,res)}));
+// Evidence progress streams (per-base signal pages are several MB of JSON each)
+// compress too; their writer flushes after every frame so pages still arrive
+// as written.
+const ndjson=res=>String(res.getHeader('content-type')||'').includes('ndjson');
+app.use(compression({filter:(req,res)=>!ndjson(res)&&compression.filter(req,res)}));
+app.use(compression({level:1,filter:(req,res)=>ndjson(res)}));
 installDeployWebhook(app);
 // Larger bodies are authorized and parsed only on the project-import endpoint.
 app.use(projectImportBody(authorize));

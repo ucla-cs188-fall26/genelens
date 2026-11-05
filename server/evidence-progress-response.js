@@ -7,7 +7,7 @@ import {bindDependencyReadContext} from './dependency-read-context.js';
 // local: a bounded incomplete frame if viable, otherwise only owned close.
 export async function respondProgressiveTrack(req,res,{session,read,context=null}){
  const identity=context?.identity??session(req),controller=new AbortController(),demand=bindDependencyReadContext({principal:identity?'account:'+identity.userId:'anonymous',kind:'background',signal:controller.signal},context);
- const writer=createEvidenceProgressWriter(res,{signal:controller.signal,streamId:randomUUID()});let mappingIncomplete=false;
+ const writer=createEvidenceProgressWriter(res,{signal:controller.signal,streamId:randomUUID(),compact:req.query?.wire==='compact'});let mappingIncomplete=false;
  const abort=()=>controller.abort();
  const cleanup=()=>{req.removeListener?.('aborted',abort);res.removeListener?.('close',abort);res.removeListener?.('finish',cleanup);};
  const closeOwned=()=>{abort();if(!res.destroyed&&!res.writableEnded){try{res.destroy();}catch{/* Never fall through to a second JSON error response. */}}};

@@ -395,9 +395,18 @@ async function ucscProvider(endpoint, params, ttl, demand) {
     lease.release();
   }
 }
+// Catalogs derived from a cached UCSC response are built once per response
+// object (every track request looks up its chromosome and catalog entry).
+const derivedCatalogs = new WeakMap();
+function derivedFrom(response, key, build) {
+  let entries = derivedCatalogs.get(response);
+  if (!entries) derivedCatalogs.set(response, entries = new Map());
+  if (!entries.has(key)) entries.set(key, build());
+  return entries.get(key).slice();
+}
 export async function chromosomes(genome,demand={}) {
   const j = await ucsc("list/chromosomes", { genome: genomeId(genome) },undefined,demand);
-  return referenceSequenceCatalog(j.chromosomes);
+  return derivedFrom(j, "chromosomes", () => referenceSequenceCatalog(j.chromosomes));
 }
 export function hubSource(hubUrl) {
   if(!hubUrl)return {};
@@ -413,7 +422,7 @@ export async function catalog(genome, options = {},demand={}) {
     trackLeavesOnly: 1,
   },undefined,demand);
   if(!j[genome]||typeof j[genome]!=='object'||Array.isArray(j[genome]))throw Object.assign(new Error('Source catalog did not contain the requested assembly; verify the hub assembly mapping.'),{status:404});
-  const all = Object.entries(j[genome] || {}).map(([id, v]) => ({
+  return derivedFrom(j, genome + " " + (source.hubUrl || ""), () => Object.entries(j[genome] || {}).map(([id, v]) => { const compatibility = trackCompatibility(v); return {
     id:source.hubUrl?`hub-${sha256(source.hubUrl).slice(0,12)}.${id}`:id,
     sourceTrack:id,...source,
     label: v.shortLabel,
@@ -423,10 +432,9 @@ export async function catalog(genome, options = {},demand={}) {
     units:v.units||'unspecified',
     measurementFamily:v.measurementFamily||null,measurementRole:v.measurementRole||null,
     source:"UCSC",assembly:genome,parent:v.parent||null,sample:v.sample||v.biosample||v.cell||null,
-    compatibility:trackCompatibility(v),
-    displaySemantics:{geometry:trackCompatibility(v).renderer||'unavailable',units:v.units||'unspecified',baseline:trackCompatibility(v).renderer==='signal'?0:null,strand:'source strand; unknown remains unspecified',aggregation:trackCompatibility(v).renderer==='signal'?'signed absolute extremum for geometry; overlap-weighted observed-row mean in density table':'observed overlapping record count',measurementRole:v.measurementRole||'unspecified; annotation scores are not assay measurements'},
-  }));
-  return all;
+    compatibility,
+    displaySemantics:{geometry:compatibility.renderer||'unavailable',units:v.units||'unspecified',baseline:compatibility.renderer==='signal'?0:null,strand:'source strand; unknown remains unspecified',aggregation:compatibility.renderer==='signal'?'signed absolute extremum for geometry; overlap-weighted observed-row mean in density table':'observed overlapping record count',measurementRole:v.measurementRole||'unspecified; annotation scores are not assay measurements'},
+  }; }));
 }
 export async function trackSchema(genome, id, options={},demand={}) {
   const definition=(await catalog(genome,options,demand)).find(track=>track.id===id);

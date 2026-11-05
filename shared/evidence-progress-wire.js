@@ -78,14 +78,18 @@ function strictJSON(text,bounds){
  value(0);white();if(offset!==length)fail('Trailing JSON data.');return JSON.parse(text);
 }
 const legacyStrictJSON=text=>strictJSON(text);
-function boundedJSON(value,maximum){
- const parts=[],ancestors=new Set();let bytes=1; // terminal LF
- function append(part){const size=textEncoder.encode(part).byteLength;if(bytes+size>maximum)fail('Evidence frame byte bound exceeded.');bytes+=size;parts.push(part);}
+function boundedJSON(value,maximum,encodedOnly=false){
+ // UTF-16 units never exceed UTF-8 bytes, so the running unit count fails early
+ // without encoding each part; the exact byte bound is checked once at the end.
+ const parts=[],ancestors=new Set();let bytes=1; // terminal LF (unit count until the end)
+ function append(part){bytes+=part.length;if(bytes>maximum)fail('Evidence frame byte bound exceeded.');parts.push(part);}
  function string(value){if(value.length>maximum)fail('Evidence frame byte bound exceeded.');append(JSON.stringify(value));}
  function visit(value,depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');if(value===null){append('null');return;}if(typeof value==='string'){string(value);return;}if(typeof value==='number'){if(!Number.isFinite(value))fail('Nonfinite JSON scalar.');append(JSON.stringify(value));return;}if(typeof value==='boolean'){append(String(value));return;}if(!object(value)&&!Array.isArray(value))fail('Non-JSON frame value.');if(ancestors.has(value))fail('Cyclic JSON frame.');const array=Array.isArray(value),proto=Object.getPrototypeOf(value);if(!array&&proto!==Object.prototype&&proto!==null)fail('Nonplain JSON frame.');ancestors.add(value);append(array?'[':'{');const keys=array?null:Object.keys(value),count=array?value.length:keys.length;if(count>maximum-bytes)fail('Evidence frame member bound exceeded.');for(let index=0;index<count;index++){if(index)append(',');const key=array?String(index):keys[index],descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor||!Object.hasOwn(descriptor,'value'))fail('Accessor or sparse JSON frame.');if(!array){string(key);append(':');}visit(descriptor.value,depth+1);}append(array?']':'}');ancestors.delete(value);}
- visit(value,0);return parts.join('')+'\n';
+ visit(value,0);const text=parts.join('')+'\n',encoded=textEncoder.encode(text);
+ if(encoded.byteLength>maximum)fail('Evidence frame byte bound exceeded.');
+ return encodedOnly?encoded:text;
 }
-export function encodeEvidenceFrame(frame,{limits}={}){const bound=limitsOf(limits);if(frame?.schema!==SCHEMA)fail('Unsupported evidence stream schema.');return textEncoder.encode(boundedJSON(frame,bound.maxFrameBytes));}
+export function encodeEvidenceFrame(frame,{limits}={}){const bound=limitsOf(limits);if(frame?.schema!==SCHEMA)fail('Unsupported evidence stream schema.');return boundedJSON(frame,bound.maxFrameBytes,true);}
 export function awaitEvidenceOwnership(value,signal){const observed=Promise.resolve(value);if(!signal)return observed;if(signal.aborted){observed.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});observed.then(result=>{signal.removeEventListener('abort',stop);if(signal.aborted)reject(abort());else resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
 const owned=awaitEvidenceOwnership;
 function baseIdentity(frame,expected,streamId){if(!object(frame)||frame.schema!==SCHEMA)fail('Unsupported evidence stream schema.');if(frame.streamId!==streamId)fail('Evidence stream identity mismatch.');for(const key of ['source','chrom','start','end','requestedSourceVersion'])if(!same(frame[key],expected[key]))fail('Evidence source/bounds/version mismatch.');if(!integer(frame.seq))fail('Invalid evidence frame sequence.');}
@@ -115,6 +119,36 @@ function mergeChildren(children){const groups=new Map();for(const child of child
  group[index]={...group[index],provenance:{...group[index].provenance,retrievals:[...group[index].provenance.retrievals,...feature.provenance.retrievals]}};
  }else group[index]=feature;groups.set(key,group);}}return [...groups.values()].flat();}
 function completeRows(pages,start,end,depth=0){const page=pages.find(page=>page.start===start&&page.end===end&&page.depth===depth);if(!page)fail('Missing compatible gap-free page coverage.');if(page.mappingIncomplete)fail('Unmapped evidence rows remain incomplete.');if(!page.truncated)return page.features;if(depth>=2||end-start<=1)fail('Capped page remains incomplete.');const mid=Math.floor((start+end)/2);return mergeChildren([completeRows(pages,start,mid,depth+1),completeRows(pages,mid,end,depth+1)]);}
+// Compact wire (opt-in, ?wire=compact): a feature's anchor and provenance are
+// exactly what validatePage requires of them, so the writer omits them when they
+// equal this reconstruction and the reader restores them before validation. A
+// complete terminal may likewise omit features equal to the merged pages.
+function sourceFeatureOrigin(feature,page,expected){
+ return {anchor:{kind:feature.start===feature.end?'boundary':'interval',assembly:expected.source.assembly,contig:expected.chrom,revision:page.sourceVersion??'reference',coordinateDomain:'reference',start0:feature.start,end0:feature.end,strand:feature.strand,sample:expected.source.sample??null},
+  provenance:{source:expected.source.source,track:expected.source.catalogId,sourceVersion:page.sourceVersion??'not supplied',coordinateConvention:'0-based-half-open',sample:expected.source.sample??null,fetchedAt:page.fetchedAt,retrievals:[{start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt}]}};
+}
+export function compactEvidencePage(page,authority){
+ return {...page,features:page.features.map(feature=>{
+  if(!object(feature)||!object(feature.anchor)||!object(feature.provenance))return feature;
+  // Restored in place (just before measurement), so key order survives too.
+  const keys=Object.keys(feature),at=keys.indexOf('anchor');
+  if(keys[at+1]!=='provenance'||keys[at+2]!=='measurement')return feature;
+  const origin=sourceFeatureOrigin(feature,page,authority);
+  if(!same(feature.anchor,origin.anchor)||!same(feature.provenance,origin.provenance))return feature;
+  const {anchor,provenance,...rest}=feature;return rest;
+ })};
+}
+function restoreCompactPage(page,expected){
+ if(!object(page)||!Array.isArray(page.features))return page;
+ return {...page,features:page.features.map(feature=>{
+  if(!object(feature)||Object.hasOwn(feature,'anchor')||Object.hasOwn(feature,'provenance')||!Object.hasOwn(feature,'measurement')||!Number.isSafeInteger(feature.start)||!Number.isSafeInteger(feature.end))return feature;
+  const origin=sourceFeatureOrigin(feature,page,expected),restored={};
+  for(const key of Object.keys(feature)){if(key==='measurement'){restored.anchor=origin.anchor;restored.provenance=origin.provenance;}restored[key]=feature[key];}
+  return restored;
+ })};
+}
+// The merged features a complete terminal must carry for these pages, or null.
+export function completeEvidenceFeatures(pages,start,end){try{return completeRows(pages,start,end);}catch{return null;}}
 function incompleteSnapshot(root){return frozen({features:root.features,status:'partial',truncated:true,sourceVersion:root.sourceVersion,rowProvenance:root.rowProvenance,completeness:{complete:false,returned:root.returnedRows}});}
 
 // Same finite/duplicate-key/depth64 core; callers MUST bound UTF8 bytes before
@@ -132,7 +166,7 @@ export async function readEvidenceProgress(response,options={}){
  const reader=response.body.getReader(),buffer=new Uint8Array(limits.maxFrameBytes),pages=[],versions=new Set();let used=0,total=0,rows=0,seq=0,terminal=null,root=null,cleanEOF=false;
  async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const bounds=constructionSupport!==undefined&&getConstruction(constructionContexts,constructionSupport)?.live()&&constructionEnvironmentCurrent()?{maxOwnStringKeys:0,maxOwnKeyUnits:0}:undefined;const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw),bounds);baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
   if(value.type==='page'){
-   if(pages.length>=limits.maxPageFrames)fail('Evidence page limit exceeded.');validatePage(value.page,expected,limits);const page=value.page;
+   if(pages.length>=limits.maxPageFrames)fail('Evidence page limit exceeded.');const page=restoreCompactPage(value.page,expected);validatePage(page,expected,limits);
    if(!pages.length&&(page.start!==expected.start||page.end!==expected.end||page.depth!==0))fail('Initial page does not cover requested source bounds.');if(pages.some(prior=>prior.start===page.start&&prior.end===page.end&&prior.depth===page.depth))fail('Duplicate evidence page bounds.');
    if(pages.length&&!pages.some(parent=>{const mid=Math.floor((parent.start+parent.end)/2);return parent.truncated&&page.depth===parent.depth+1&&((page.start===parent.start&&page.end===mid)||(page.start===mid&&page.end===parent.end));}))fail('Page is not an observed capped parent child.');
    if(page.sourceVersion!==null)versions.add(page.sourceVersion);if(versions.size>1)fail('Conflicting provider versions.');rows+=page.returnedRows;if(rows>limits.maxObservedRows)fail('Evidence observed row bound exceeded.');
@@ -140,7 +174,8 @@ export async function readEvidenceProgress(response,options={}){
   }
   if(!root)fail('Terminal without original partial page.');
   if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');if(onValidatedIncomplete){await owned(onValidatedIncomplete(frozen(value.error),Object.freeze({frameBytes:raw.byteLength+1,rows:0})),signal);current();}terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
-  if(value.type!=='complete')fail('Unknown evidence frame type.');const snapshot=value.snapshot;
+  if(value.type!=='complete')fail('Unknown evidence frame type.');let snapshot=value.snapshot;
+  if(object(snapshot)&&snapshot.featuresFromPages===true&&!Object.hasOwn(snapshot,'features')){const features=completeRows(pages,expected.start,expected.end);snapshot=Object.fromEntries(Object.entries(snapshot).map(([key,item])=>key==='featuresFromPages'?['features',features]:[key,item]));}
   if(!object(snapshot)||!Array.isArray(snapshot.features)||snapshot.features.length>limits.maxFinalRows||snapshot.completeness?.complete!==true||snapshot.truncated!==false||!['ready','empty','complete'].includes(snapshot.status))fail('Invalid complete terminal row bound/status.');
   const features=completeRows(pages,expected.start,expected.end);if(!same(features,snapshot.features))fail('Terminal features/provenance do not match observed compatible pages.');
   const unknown=pages.some(page=>page.sourceVersion===null),version=unknown?null:[...versions][0]??null;if(snapshot.sourceVersion!==version||!same(snapshot.sourceVersions||[],[...versions])||snapshot.versionStatus!==(unknown?'unverified':'consistent')||snapshot.completeness.returned!==features.length)fail('Terminal source version/count differs from observations.');
