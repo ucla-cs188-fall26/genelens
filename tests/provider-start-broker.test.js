@@ -85,3 +85,10 @@ test('ordinary background stays spaced even with saved foreground tokens',async(
  const f=await fixture({foregroundBurst:4});for(let i=0;i<3;i++)f.enqueue('bg'+i);await f.timer.advance(2100);
  assert.deepEqual(f.starts.map(s=>s.at),[10000,11050,12100]);f.broker.dispose();
 });
+test('configured burst kinds let on-screen track reads skip background spacing; background stays spaced',async()=>{
+ const f=await fixture({foregroundBurst:4,burstKinds:['foreground','structure','evidence']});f.enqueue('bg0');await f.timer.advance();
+ f.enqueue('genes','a','structure');f.enqueue('conservation','a','evidence');f.enqueue('bg1');f.enqueue('prefetch','a','prefetch');await f.timer.advance();
+ assert.deepEqual(f.starts.map(s=>s.key),['bg0','genes','conservation'],'visible structure/evidence reads start at once');
+ await f.timer.advance(1050);assert.equal(f.starts.at(-1).key,'bg1');assert.equal(f.starts.at(-1).at,11050,'background waits out the spacing');
+ f.broker.dispose();await assert.rejects(fixture({foregroundBurst:4,burstKinds:['visible']}),/Invalid provider broker bound/);
+});

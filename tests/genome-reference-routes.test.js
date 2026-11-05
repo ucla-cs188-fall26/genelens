@@ -71,5 +71,15 @@ test('bootstrap invokes reference registration once at original route position',
 test('chromosome overviews may be kept by the browser but are always revalidated',async()=>{
   const f=fixture();await f.invoke(2,{chrom:'chr1'});
   assert.equal(f.responseHeaders[0].get('Cache-Control'),'private, no-cache');
-  for(const index of [0,3,6]){const g=fixture();await g.invoke(index,{chrom:'chr1',start:'0',end:'10'});assert.equal(g.responseHeaders[0].get('Cache-Control'),undefined,'other reference routes keep the global no-store');}
+  for(const index of [0,6]){const g=fixture();await g.invoke(index,{chrom:'chr1',start:'0',end:'10'});assert.equal(g.responseHeaders[0].get('Cache-Control'),undefined,'other reference routes keep the global no-store');}
+});
+
+test('catalog context view keeps only available gene-renderer sources; both views revalidate by ETag',async()=>{
+  const routes=[],responses=[],headers=new Map();
+  const tracks=[{id:'g1',compatibility:{state:'available',renderer:'gene'}},{id:'s1',compatibility:{state:'available',renderer:'signal'}},{id:'g2',compatibility:{state:'unsupported',renderer:'gene'}},{id:'g3',compatibility:{state:'available',renderer:'gene'}}];
+  installGenomeReferenceRoutes({get:(...args)=>routes.push(args)},{chromosomes(){},demonstration(){},chromosomeOverview(){},catalog:async()=>tracks,trackSchema(){},search(){},region(){},trackData(){}});
+  const handler=routes.find(([path])=>path==='/api/genome/:genome/tracks')[1],res={json:value=>responses.push(value),set(key,value){headers.set(key,value);return this;},get:key=>headers.get(key)};
+  await handler({query:{view:'context'},params:{genome:'hg38'}},res);await handler({query:{},params:{genome:'hg38'}},res);
+  assert.deepEqual(responses[0].map(track=>track.id),['g1','g3']);assert.equal(responses[1],tracks);assert.equal(headers.get('Cache-Control'),'private, no-cache');
+  await assert.rejects(handler({query:{view:'everything'},params:{genome:'hg38'}},res),{status:400});
 });

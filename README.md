@@ -42,6 +42,17 @@ curl -s https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/md5sum.txt | gre
 Other assemblies work the same way (`data/genomes/<assembly>.2bit`); the server picks
 up a new file within a minute, with no restart.
 
+Gene annotation tables can be served locally the same way. Download a UCSC table dump
+(the default gene track for hg38 is `ncbiRefSeqCurated`, 4.8 MB) with:
+
+```bash
+node server/download-annotations.js hg38 ncbiRefSeqCurated
+```
+
+This writes `data/annotations/hg38/` and records the table metadata UCSC's API reports,
+so local answers match the API exactly. Tables without a local copy still come from
+the UCSC API, cached for 30 days.
+
 ## Workspace
 
 ### Version 4 layouts and automation

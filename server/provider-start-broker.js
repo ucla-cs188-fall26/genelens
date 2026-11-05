@@ -6,9 +6,10 @@ const capacity=()=>Object.assign(new Error('Provider admission capacity exhauste
 /** Server-internal admission only. Callers must supply canonical principals and
  * finite trusted purposes; this module does not authorize client-supplied IDs.
  * Bounds cover retained task/subscriber metadata, not response/body heap bytes. */
-export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,maxTasks=256,maxSubscribers=1024,maxPrincipals=64,maxActive=6,backgroundLimit=5,spacing=1050,burstLimit=4,aging=8400,foregroundBurst=0,report=()=>{}}={}){
+export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,maxTasks=256,maxSubscribers=1024,maxPrincipals=64,maxActive=6,backgroundLimit=5,spacing=1050,burstLimit=4,aging=8400,foregroundBurst=0,burstKinds=['foreground'],report=()=>{}}={}){
  for(const value of [maxTasks,maxSubscribers,maxPrincipals,maxActive,backgroundLimit,spacing,burstLimit,aging])if(!Number.isSafeInteger(value)||value<=0)throw Error('Invalid provider broker bound.');
- if(!Number.isSafeInteger(foregroundBurst)||foregroundBurst<0)throw Error('Invalid provider broker bound.');
+ if(!Number.isSafeInteger(foregroundBurst)||foregroundBurst<0||!Array.isArray(burstKinds)||!burstKinds.every(kind=>kinds.has(kind)))throw Error('Invalid provider broker bound.');
+ const burstable=new Set(burstKinds);
  if(backgroundLimit>=maxActive)throw Error('Foreground transport reservation is required.');
  const tasks=new Set(),resources=new Map(),principals=new Map(),turns=[];
  let subscriberCount=0,active=0,lastStart=null,backoffUntil=0,timer=null,disposed=false,serial=0;
@@ -17,7 +18,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
  // may spend saved tokens at once instead of waiting behind background spacing.
  let tokens=foregroundBurst,tokenTime=now();
  const refill=()=>{const at=now();if(at>tokenTime){tokens=Math.min(foregroundBurst,tokens+(at-tokenTime)/spacing);tokenTime=at;}};
- const foregroundWaiting=()=>[...tasks].some(task=>task.waiter&&!task.cancelled&&liveKind(task)==='foreground');
+ const foregroundWaiting=()=>[...tasks].some(task=>task.waiter&&!task.cancelled&&burstable.has(liveKind(task)));
  const bursting=()=>{if(!foregroundBurst)return false;refill();return tokens>=1&&foregroundWaiting();};
  const emit=value=>{try{report(value);}catch{/* Optional telemetry cannot alter admission. */}};
  const authorized=sub=>{try{return !sub.isCurrent||sub.isCurrent()===true;}catch{return false;}};
@@ -64,9 +65,9 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
   // no class/key mutation. Revoke just the stale queued subscriber.
   for(const task of [...tasks])if(task.waiter)for(const sub of [...task.subscribers])if(!authorized(sub))release(sub);
   let selected,principal;
-  // Inside the spacing only a foreground start may spend a burst token, and only
+  // Inside the spacing only a burstable (on-screen) start may spend a token, and only
   // when the aged-background fairness rule would not choose otherwise.
-  for(const id of turns){const share=principals.get(id),task=share&&candidate(share);if(task&&!spaced&&liveKind(task)!=='foreground')continue;if(task){selected=task;principal=share;break;}}
+  for(const id of turns){const share=principals.get(id),task=share&&candidate(share);if(task&&!spaced&&!burstable.has(liveKind(task)))continue;if(task){selected=task;principal=share;break;}}
   if(!selected)return;
   const kind=liveKind(selected),waiter=selected.waiter;selected.waiter=null;
   // Exactly one selected live principal is charged, regardless of subscribers.

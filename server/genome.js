@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import {existsSync} from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {referenceSequenceCatalog} from '../shared/reference-sequences.js';
@@ -9,6 +10,7 @@ import {createProviderStartBroker} from './provider-start-broker.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 import {hasDependencyReadContext} from './dependency-read-context.js';
 import {openTwoBit} from './two-bit.js';
+import {loadAnnotationTable} from './local-annotations.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function validateDemonstrationFixture(fixture){
@@ -110,14 +112,40 @@ function localGenome(genome) {
   if (known && (known.ready || Date.now() < known.retryAt)) return known.reader;
   // A missing file is looked for again after a minute, so a newly downloaded
   // genome is picked up without a restart.
-  const entry = { ready: false, retryAt: Date.now() + 60000 };
-  entry.reader = openTwoBit(path.join(twoBitDir, genome + ".2bit")).then(reader => { entry.ready = true; return reader; }, () => null);
+  const entry = { ready: false, retryAt: Date.now() + 60000, reader: null }, file = path.join(twoBitDir, genome + ".2bit");
+  if (existsSync(file)) entry.reader = openTwoBit(file).then(reader => { entry.ready = true; return reader; }, () => null);
   twoBits.set(genome, entry);
   return entry.reader;
 }
+// Local UCSC annotation table dumps (data/annotations/<genome>/<table>.*, from
+// server/download-annotations.js) answer getData/track for those tables in
+// milliseconds, with the rows UCSC's API returns; other tracks use the API.
+const annotationDir = path.resolve(process.env.BIOLENS_DATA || "data", "annotations"), annotationTables = new Map();
+function localAnnotation(genome, table) {
+  const key = genome + "/" + table, known = annotationTables.get(key);
+  if (known && (known.ready || Date.now() < known.retryAt)) return known.table;
+  // A synchronous existence check keeps API-only tracks free of any extra await.
+  const entry = { ready: false, retryAt: Date.now() + 60000, table: null };
+  if (existsSync(path.join(annotationDir, genome, table + ".json")))
+    entry.table = loadAnnotationTable(annotationDir, genome, table).then(loaded => { entry.ready = true; return loaded; }, () => null);
+  annotationTables.set(key, entry);
+  return entry.table;
+}
+// Returns null at once when no local table applies; otherwise a promise of the envelope.
+function localTrackEnvelope(params) {
+  const { genome, track, chrom, hubUrl } = params, start = Number(params.start), end = Number(params.end);
+  if (hubUrl || ![genome, track, chrom].every(value => typeof value === "string" && /^\w[\w.-]*$/.test(value)) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) return null;
+  const pending = localAnnotation(genome, track);
+  return pending && pending.then(table => {
+    if (!table) return null;
+    const envelope = table.query({ chrom, start, end, maxItemsOutput: Number(params.maxItemsOutput) });
+    retrievalTimes.set(envelope, new Date().toISOString());
+    return envelope;
+  });
+}
 export async function localSequence(genome, chrom, start, end) {
   if (typeof genome !== "string" || !/^[A-Za-z0-9][\w-]*$/.test(genome)) return null;
-  const reader = await localGenome(genome);
+  const pending = localGenome(genome), reader = pending && await pending;
   if (!reader?.has(chrom)) return null;
   try { return await reader.sequence(chrom, start, end); }
   catch { return null; }
@@ -132,9 +160,10 @@ function remember(key, entry) {
   memory.set(key, entry);
   while (memory.size > 128) memory.delete(memory.keys().next().value);
 }
-// On-screen DNA may spend up to four saved starts at once, so zooming in is as
-// fast as UCSC itself; the long-run rate stays one start per spacing.
-const providerBroker=createProviderStartBroker({foregroundBurst:4});
+// On-screen DNA and track tiles (structure/evidence reads come only from the
+// current view) may spend up to four saved starts at once; the long-run rate
+// stays one start per spacing, as UCSC asks.
+const providerBroker=createProviderStartBroker({foregroundBurst:4,burstKinds:['foreground','structure','evidence']});
 export const referenceProviderStats=()=>providerBroker.stats();
 export const stats = { hits: 0, misses: 0, upstream: 0, cacheWriteFailures:0, cacheWriteDrops:0 };
 const cacheWrites=createDisposableCacheWrites({
@@ -161,8 +190,12 @@ function cancelProviderBody(body,signal){
     }).then(value=>finish(resolve,value),error=>finish(reject,error));
   });
 }
-export async function ucsc(endpoint, params, ttl = 86400000, demand = {}) {
+// Reference data (getData/*) changes only with UCSC table releases, so cached
+// reads stay valid for 30 days; catalogs and search refresh daily.
+export async function ucsc(endpoint, params, ttl = endpoint.startsWith("getData/") ? 30 * 86400000 : 86400000, demand = {}) {
   if(demand.signal?.aborted)throw new DOMException('Provider demand was released.','AbortError');
+  const localTrack = endpoint === "getData/track" ? localTrackEnvelope(params) : null;
+  if (localTrack) { const local = await localTrack; if (local) { stats.hits++; return local; } }
   const url =
       "https://api.genome.ucsc.edu/" +
       endpoint +

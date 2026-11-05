@@ -27,9 +27,15 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
     res.set("Cache-Control","private, no-cache");
     return respond(req,res,'background',demand=>chromosomeOverview(req.params.genome,req.query.chrom,demand),null,sendChromosomeOverviewJSON);
   });
-  app.get("/api/genome/:genome/tracks", async (req, res) =>
-    respond(req,res,'background',demand=>catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand)),
-  );
+  // The full catalog (~25k tracks, 35 MB of JSON for hg38) is for the track
+  // browser. view=context keeps only available gene-renderer sources, the rows
+  // that startup gene-source resolution reads. Both revalidate by ETag.
+  app.get("/api/genome/:genome/tracks", async (req, res) => {
+    if(req.query.view!==undefined&&req.query.view!=='context')throw Object.assign(Error('Unsupported catalog view.'),{status:400});
+    res.set("Cache-Control","private, no-cache");
+    const context=req.query.view==='context';
+    return respond(req,res,'background',async demand=>{const tracks=await catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand);return context&&Array.isArray(tracks)?tracks.filter(track=>track?.compatibility?.state==='available'&&track.compatibility.renderer==='gene'):tracks;});
+  });
   app.get("/api/genome/:genome/schema", async (req,res) =>
     respond(req,res,'background',demand=>trackSchema(req.params.genome,req.query.id,{hubUrl:req.query.hubUrl},demand)),
   );

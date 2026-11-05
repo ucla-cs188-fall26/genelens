@@ -3,6 +3,8 @@ import {api} from './api.js';
 import {freezeEvidenceDependencyCatalog} from '../shared/evidence-dependency-source-receipt.js';
 const EMPTY=[];
 // Optional source metadata, never a dependency of visible sequence delivery.
+// Startup reads only the gene-source context view; the full catalog exceeds this
+// metadata bound for hg38 and is loaded by the track browser on demand.
 export function useReferenceSourceCatalog({actorId,sessionToken,isCurrent,source,enabled}){
  const [result,setResult]=useState(null),[retry,setRetry]=useState(0);
  const owner=useMemo(()=>({}),[actorId,sessionToken,isCurrent,source?.assembly,source?.hubUrl,retry]),committed=useRef(null);
@@ -11,7 +13,7 @@ export function useReferenceSourceCatalog({actorId,sessionToken,isCurrent,source
  useEffect(()=>{
   if(!allowed||isCurrent&&!isCurrent())return;let stopped=false;const controller=new AbortController(),current=()=>!stopped&&committed.current===owner&&(!isCurrent||isCurrent());
   setResult({owner,status:'loading',catalog:EMPTY,error:null});
-  api('/genome/'+encodeURIComponent(source.assembly)+'/tracks',undefined,{signal:controller.signal}).then(catalog=>{
+  api('/genome/'+encodeURIComponent(source.assembly)+'/tracks?view=context',undefined,{signal:controller.signal}).then(catalog=>{
    if(!current())return;
    if(!Array.isArray(catalog)||catalog.length>20000||JSON.stringify(catalog).length*2>16*1024*1024)throw Error('Reference source catalog is invalid or exceeds its metadata bound.');
    setResult({owner,status:'ready',catalog:freezeEvidenceDependencyCatalog(catalog),error:null});
