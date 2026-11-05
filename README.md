@@ -60,6 +60,15 @@ load in the background at startup (about 7 s); the API answers until they are re
 and whenever a range read fails. Tables without a local copy still come from the UCSC
 API, cached for 30 days.
 
+Most of UCSC's catalog (bigWig and bigBed tracks, including gene predictions,
+dbSNP, peaks and bar charts) needs no download: the server reads only the blocks a
+view needs straight from UCSC's download server, using each file's own index, in
+about 0.2 s uncached and milliseconds once cached. The first view of such a track
+still uses the API; the server then reads the same window from the file and switches
+the track over only if the result is identical. Tracks whose files are not published
+on the download server, or that do not match, stay on the API (rechecked weekly).
+Decisions are kept in `data/cache/big-tracks.json`; delete it to recheck everything.
+
 New workspaces show genes and conservation without enabling anything. The default
 conservation track loads at base-pair zoom only, since per-base values at gene zoom
 are tens of MB per tile; add it from the track catalog to load it at every zoom, or

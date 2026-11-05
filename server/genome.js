@@ -12,6 +12,7 @@ import {hasDependencyReadContext} from './dependency-read-context.js';
 import {openTwoBit} from './two-bit.js';
 import {loadAnnotationTable} from './local-annotations.js';
 import {loadWiggleTable} from './local-wiggle.js';
+import {openBigFile,bigTrackEnvelope,BigFileChanged,DEFAULT_MAX_ITEMS,MAX_ITEMS} from './remote-big-file.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function validateDemonstrationFixture(fixture){
@@ -160,6 +161,88 @@ function localTrackEnvelope(params, signal) {
     return envelope;
   });
 }
+// bigWig/bigBed tracks (most of UCSC's catalog) are read straight from UCSC's
+// download server with range requests (server/remote-big-file.js), skipping the
+// rate-limited API. A track is read this way only after one API response for it
+// has been reproduced exactly from the file; the check repeats if the file
+// changes, and a track that does not match stays on the API (rechecked weekly).
+// Results persist in <cache>/big-tracks.json.
+const bigTrackPath = path.join(dir, "big-tracks.json"), BIG_RECHECK = 7 * 86400000, BIG_RETRY = 10 * 60000;
+const bigFiles = new Map(), bigChecks = new Map();
+let bigTracks = null, bigTrackWrite = Promise.resolve();
+function bigTrackRecords() {
+  if (!bigTracks) {
+    bigTracks = new Map();
+    try { for (const [key, record] of Object.entries(JSON.parse(readFileSync(bigTrackPath, "utf8")))) bigTracks.set(key, record); } catch {}
+  }
+  return bigTracks;
+}
+function saveBigTracks() {
+  const body = JSON.stringify(Object.fromEntries(bigTrackRecords()), null, 1) + "\n", temporary = bigTrackPath + "." + process.pid + ".tmp";
+  bigTrackWrite = bigTrackWrite.then(async () => { await fs.mkdir(dir, {recursive: true}); await fs.writeFile(temporary, body); await fs.rename(temporary, bigTrackPath); }).catch(error => console.warn(`Could not save ${bigTrackPath}: ${error.message}`));
+}
+export const flushBigTrackRecords = () => bigTrackWrite;
+function bigFile(bigDataUrl) {
+  if (!bigFiles.has(bigDataUrl)) {
+    const opened = openBigFile("https://hgdownload.soe.ucsc.edu" + bigDataUrl);
+    opened.catch(() => bigFiles.delete(bigDataUrl));
+    bigFiles.set(bigDataUrl, opened);
+  }
+  return bigFiles.get(bigDataUrl);
+}
+function bigTrackQuery(params) {
+  const { genome, track, chrom, hubUrl } = params, start = Number(params.start), end = Number(params.end);
+  const maxItemsOutput = params.maxItemsOutput === undefined ? DEFAULT_MAX_ITEMS : Number(params.maxItemsOutput);
+  if (hubUrl || ![genome, track, chrom].every(value => typeof value === "string" && /^\w[\w.-]*$/.test(value)) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || !Number.isSafeInteger(maxItemsOutput) || maxItemsOutput < 1 || maxItemsOutput > MAX_ITEMS) return null;
+  return { key: genome + "/" + track, genome, track, chrom, start, end, maxItemsOutput };
+}
+// Returns null at once unless the track is verified; otherwise a promise of the
+// envelope, or of null when the API should answer instead.
+function remoteBigTrackEnvelope(params, signal) {
+  const query = bigTrackQuery(params), record = query && bigTrackRecords().get(query.key);
+  if (record?.status !== "verified") return null;
+  return (async () => {
+    try {
+      const envelope = await bigTrackEnvelope(await bigFile(record.bigDataUrl), record, { ...query, signal });
+      if (envelope) retrievalTimes.set(envelope, new Date().toISOString());
+      return envelope;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (error instanceof BigFileChanged) { bigFiles.delete(record.bigDataUrl); bigTrackRecords().delete(query.key); saveBigTracks(); }
+      console.warn(`Remote file for ${query.key} unreadable; using the UCSC API: ${error.message}`);
+      return null;
+    }
+  })();
+}
+// Compares an API response with the same window read from the track's file.
+function checkBigTrack(params, response) {
+  const query = bigTrackQuery(params);
+  if (!query || typeof response?.bigDataUrl !== "string" || !/^\/gbdb\/[\w./-]+\.(bw|bb|bigWig|bigBed)$/i.test(response.bigDataUrl) || !/^big/.test(response.trackType || "")) return;
+  const record = bigTrackRecords().get(query.key), now = Date.now();
+  if (record?.status === "verified" && record.bigDataUrl === response.bigDataUrl) return;
+  if (record?.status === "rejected" && record.bigDataUrl === response.bigDataUrl && now - record.checkedAt < BIG_RECHECK) return;
+  if (bigChecks.has(query.key) && (bigChecks.get(query.key) === "running" || now < bigChecks.get(query.key))) return;
+  bigChecks.set(query.key, "running");
+  const fixed = new Set(["downloadTime", "downloadTimeStamp", "genome", "track", "chrom", "chromSize", "bigDataUrl", "start", "end", "itemsReturned", "maxItemsLimit", "dataDownloadUrl", query.track]);
+  const header = Object.fromEntries(Object.entries(response).filter(([key]) => !fixed.has(key)));
+  const candidate = { status: "verified", bigDataUrl: response.bigDataUrl, header, checkedAt: now };
+  const comparable = ({ downloadTime, downloadTimeStamp, ...rest }) => JSON.stringify(rest);
+  (async () => {
+    let local;
+    try { local = await bigTrackEnvelope(await bigFile(response.bigDataUrl), candidate, query); }
+    catch (error) {
+      bigFiles.delete(response.bigDataUrl);
+      // Unreadable or unsupported files are a mismatch; network trouble is retried later.
+      if (/fetch failed|timed out|TimeoutError|HTTP 5\d\d/i.test(error.message || error.name)) { bigChecks.set(query.key, Date.now() + BIG_RETRY); return; }
+      local = { error: error.message };
+    }
+    const matched = local && !local.error && comparable(local) === comparable(response);
+    bigTrackRecords().set(query.key, matched ? candidate : { status: "rejected", bigDataUrl: response.bigDataUrl, checkedAt: now, reason: local?.error || "file read differs from the UCSC API" });
+    if (!matched) console.warn(`Track ${query.key} stays on the UCSC API: ${local?.error || "its file read differs from the API response"}.`);
+    saveBigTracks();
+    bigChecks.delete(query.key);
+  })().catch(error => { bigChecks.set(query.key, Date.now() + BIG_RETRY); console.warn(`Could not check ${query.key} against its file: ${error.message}`); });
+}
 export async function localSequence(genome, chrom, start, end) {
   if (typeof genome !== "string" || !/^[A-Za-z0-9][\w-]*$/.test(genome)) return null;
   const pending = localGenome(genome), reader = pending && await pending;
@@ -211,8 +294,13 @@ function cancelProviderBody(body,signal){
 // reads stay valid for 30 days; catalogs and search refresh daily.
 export async function ucsc(endpoint, params, ttl = endpoint.startsWith("getData/") ? 30 * 86400000 : 86400000, demand = {}) {
   if(demand.signal?.aborted)throw new DOMException('Provider demand was released.','AbortError');
-  const localTrack = endpoint === "getData/track" ? localTrackEnvelope(params, demand.signal) : null;
+  const localTrack = endpoint === "getData/track" ? localTrackEnvelope(params, demand.signal) ?? remoteBigTrackEnvelope(params, demand.signal) : null;
   if (localTrack) { const local = await localTrack; if (local) { stats.hits++; return local; } }
+  const value = await ucscProvider(endpoint, params, ttl, demand);
+  if (endpoint === "getData/track") checkBigTrack(params, value);
+  return value;
+}
+async function ucscProvider(endpoint, params, ttl, demand) {
   const url =
       "https://api.genome.ucsc.edu/" +
       endpoint +

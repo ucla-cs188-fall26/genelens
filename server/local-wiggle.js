@@ -3,6 +3,7 @@ import path from "node:path";
 import readline from "node:readline";
 import zlib from "node:zlib";
 import {columnsFromSchema} from "./local-annotations.js";
+import {printfG} from "./remote-big-file.js";
 
 // UCSC "wig" tables (e.g. phastCons100way) keep a small row index in MySQL and
 // the values in a large .wib file of one byte per base. The index is local
@@ -83,7 +84,7 @@ export async function loadWiggleTable(dir, genome, table, {fetch: fetchImpl = gl
             const position = entry.start[row] + i * span, byte = bytes[i];
             if (byte >= NO_DATA || position + span <= start || position >= end) continue;
             if (items === limit) { truncated = true; break; }
-            group.push({chrom, start: position, end: position + span, value: Number(Math.fround(lower + range * (byte / MAX_WIG_VALUE)).toPrecision(6))});
+            group.push({chrom, start: position, end: position + span, value: printfG(Math.fround(lower + range * (byte / MAX_WIG_VALUE)))});
             items++;
           }
           if (group.length) groups.push(group);
