@@ -20,9 +20,13 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
     respond(req,res,'background',demand=>chromosomes(req.params.genome,demand)),
   );
   app.get('/api/demo',async(req,res)=>res.json(await demonstration()));
-  app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
-    respond(req,res,'background',demand=>chromosomeOverview(req.params.genome,req.query.chrom,demand),null,sendChromosomeOverviewJSON),
-  );
+  // Overviews are ~1 MB each and change only with UCSC releases. The browser
+  // keeps them across reloads and revalidates by ETag, so an unchanged one
+  // costs a bodiless 304 instead of a full download.
+  app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>{
+    res.set("Cache-Control","private, no-cache");
+    return respond(req,res,'background',demand=>chromosomeOverview(req.params.genome,req.query.chrom,demand),null,sendChromosomeOverviewJSON);
+  });
   app.get("/api/genome/:genome/tracks", async (req, res) =>
     respond(req,res,'background',demand=>catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand)),
   );

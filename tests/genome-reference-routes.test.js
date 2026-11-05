@@ -67,3 +67,9 @@ test('bootstrap invokes reference registration once at original route position',
   assert.match(await readFile(new URL('../server/model-routes.js',import.meta.url),'utf8'),/checkpointDirectory\(w.id, model.id\)/);
   assert.doesNotMatch(source,/app\.get\("\/api\/genome\/:genome\//);
 });
+
+test('chromosome overviews may be kept by the browser but are always revalidated',async()=>{
+  const f=fixture();await f.invoke(2,{chrom:'chr1'});
+  assert.equal(f.responseHeaders[0].get('Cache-Control'),'private, no-cache');
+  for(const index of [0,3,6]){const g=fixture();await g.invoke(index,{chrom:'chr1',start:'0',end:'10'});assert.equal(g.responseHeaders[0].get('Cache-Control'),undefined,'other reference routes keep the global no-store');}
+});

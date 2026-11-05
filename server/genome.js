@@ -8,6 +8,7 @@ import {createDisposableCacheWrites} from './disposable-cache-writes.js';
 import {createProviderStartBroker} from './provider-start-broker.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 import {hasDependencyReadContext} from './dependency-read-context.js';
+import {openTwoBit} from './two-bit.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function validateDemonstrationFixture(fixture){
@@ -100,6 +101,27 @@ export const organisms = [
 const dir = path.resolve(process.env.BIOLENS_DATA || "data", "cache"),
   memory = new Map();
 const retrievalTimes = new WeakMap();
+// A local UCSC .2bit file (data/genomes/<genome>.2bit, from hgdownload bigZips)
+// serves base pairs from disk in milliseconds with the same text UCSC returns.
+// Without one, or if a local read fails, sequences come from UCSC as before.
+const twoBitDir = path.resolve(process.env.BIOLENS_DATA || "data", "genomes"), twoBits = new Map();
+function localGenome(genome) {
+  const known = twoBits.get(genome);
+  if (known && (known.ready || Date.now() < known.retryAt)) return known.reader;
+  // A missing file is looked for again after a minute, so a newly downloaded
+  // genome is picked up without a restart.
+  const entry = { ready: false, retryAt: Date.now() + 60000 };
+  entry.reader = openTwoBit(path.join(twoBitDir, genome + ".2bit")).then(reader => { entry.ready = true; return reader; }, () => null);
+  twoBits.set(genome, entry);
+  return entry.reader;
+}
+export async function localSequence(genome, chrom, start, end) {
+  if (typeof genome !== "string" || !/^[A-Za-z0-9][\w-]*$/.test(genome)) return null;
+  const reader = await localGenome(genome);
+  if (!reader?.has(chrom)) return null;
+  try { return await reader.sequence(chrom, start, end); }
+  catch { return null; }
+}
 // UCSC endpoints used here return named-field JSON envelopes. Payload arrays
 // belong inside that envelope (tracks/search/schema), never at its root.
 const providerEnvelope=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -439,7 +461,8 @@ export async function region({ genome, chrom, start, end, tracks = true },demand
     end - start > 100000
   )
     throw new Error("Request a range of 1–100,000 bases.");
-  const j = await ucsc("getData/sequence", { genome, chrom, start, end },undefined,hasDependencyReadContext(demand,'transcript-tool')?{...demand,kind:'structure'}:demand);
+  const local = await localSequence(genome, chrom, start, end);
+  const j = local !== null ? { dna: local } : await ucsc("getData/sequence", { genome, chrom, start, end },undefined,hasDependencyReadContext(demand,'transcript-tool')?{...demand,kind:'structure'}:demand);
   const optionalDemand={...demand,kind:'background'};
   let defs = [],
     data = [],

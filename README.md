@@ -29,6 +29,19 @@ data directory**: `workspaces.json` alone no longer contains all recent changes.
 Restart the API server after upgrading; do not run old and new versions against the
 same data directory or downgrade without exporting the current workspaces first.
 
+Base pairs load from a local UCSC `.2bit` genome file when one is present, in
+milliseconds instead of a UCSC round trip; without one they come from the UCSC API.
+To add hg38 (835 MB), download and verify it into the data directory:
+
+```bash
+mkdir -p data/genomes && cd data/genomes
+curl -O https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+curl -s https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/md5sum.txt | grep ' hg38.2bit$' | md5sum -c -
+```
+
+Other assemblies work the same way (`data/genomes/<assembly>.2bit`); the server picks
+up a new file within a minute, with no restart.
+
 ## Workspace
 
 ### Version 4 layouts and automation
