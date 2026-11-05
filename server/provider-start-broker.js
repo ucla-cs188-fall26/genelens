@@ -6,11 +6,19 @@ const capacity=()=>Object.assign(new Error('Provider admission capacity exhauste
 /** Server-internal admission only. Callers must supply canonical principals and
  * finite trusted purposes; this module does not authorize client-supplied IDs.
  * Bounds cover retained task/subscriber metadata, not response/body heap bytes. */
-export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,maxTasks=256,maxSubscribers=1024,maxPrincipals=64,maxActive=6,backgroundLimit=5,spacing=1050,burstLimit=4,aging=8400,report=()=>{}}={}){
+export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,maxTasks=256,maxSubscribers=1024,maxPrincipals=64,maxActive=6,backgroundLimit=5,spacing=1050,burstLimit=4,aging=8400,foregroundBurst=0,report=()=>{}}={}){
  for(const value of [maxTasks,maxSubscribers,maxPrincipals,maxActive,backgroundLimit,spacing,burstLimit,aging])if(!Number.isSafeInteger(value)||value<=0)throw Error('Invalid provider broker bound.');
+ if(!Number.isSafeInteger(foregroundBurst)||foregroundBurst<0)throw Error('Invalid provider broker bound.');
  if(backgroundLimit>=maxActive)throw Error('Foreground transport reservation is required.');
  const tasks=new Set(),resources=new Map(),principals=new Map(),turns=[];
  let subscriberCount=0,active=0,lastStart=null,backoffUntil=0,timer=null,disposed=false,serial=0;
+ // Optional foreground burst: every start spends a token refilled once per
+ // spacing, so the long-run provider rate is unchanged, but an on-screen read
+ // may spend saved tokens at once instead of waiting behind background spacing.
+ let tokens=foregroundBurst,tokenTime=now();
+ const refill=()=>{const at=now();if(at>tokenTime){tokens=Math.min(foregroundBurst,tokens+(at-tokenTime)/spacing);tokenTime=at;}};
+ const foregroundWaiting=()=>[...tasks].some(task=>task.waiter&&!task.cancelled&&liveKind(task)==='foreground');
+ const bursting=()=>{if(!foregroundBurst)return false;refill();return tokens>=1&&foregroundWaiting();};
  const emit=value=>{try{report(value);}catch{/* Optional telemetry cannot alter admission. */}};
  const authorized=sub=>{try{return !sub.isCurrent||sub.isCurrent()===true;}catch{return false;}};
  const liveKind=task=>{let kind='prefetch';for(const sub of task.subscribers)if(rank[sub.kind]<rank[kind])kind=sub.kind;return kind;};
@@ -18,7 +26,8 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
  function schedule(){
   if(disposed)return;if(timer!==null)clearTimer(timer);
   timer=null;if(![...tasks].some(task=>task.waiter&&!task.cancelled))return;
-  timer=setTimer(()=>{timer=null;pump();},Math.max(0,(lastStart===null?now():lastStart+spacing)-now(),backoffUntil-now()));
+  const spacingAt=bursting()?now():lastStart===null?now():lastStart+spacing,tokenAt=foregroundBurst&&tokens<1?tokenTime+(1-tokens)*spacing:now();
+  timer=setTimer(()=>{timer=null;pump();},Math.max(0,Math.ceil(Math.max(spacingAt,tokenAt)-now()),backoffUntil-now()));
  }
  function removeSubscriber(sub){
   if(sub.done)return;sub.done=true;sub.signal?.removeEventListener('abort',sub.abort);
@@ -49,18 +58,21 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
  }
  function pump(){
   if(disposed)return;
-  if(now()<backoffUntil||lastStart!==null&&now()<lastStart+spacing){schedule();return;}
+  const spaced=lastStart===null||now()>=lastStart+spacing;
+  if(now()<backoffUntil||!spaced&&!bursting()||foregroundBurst&&tokens<1){schedule();return;}
   // Existing permitted-start opportunity only: no permission polling timer and
   // no class/key mutation. Revoke just the stale queued subscriber.
   for(const task of [...tasks])if(task.waiter)for(const sub of [...task.subscribers])if(!authorized(sub))release(sub);
   let selected,principal;
-  for(const id of turns){const share=principals.get(id),task=share&&candidate(share);if(task){selected=task;principal=share;break;}}
+  // Inside the spacing only a foreground start may spend a burst token, and only
+  // when the aged-background fairness rule would not choose otherwise.
+  for(const id of turns){const share=principals.get(id),task=share&&candidate(share);if(task&&!spaced&&liveKind(task)!=='foreground')continue;if(task){selected=task;principal=share;break;}}
   if(!selected)return;
   const kind=liveKind(selected),waiter=selected.waiter;selected.waiter=null;
   // Exactly one selected live principal is charged, regardless of subscribers.
   turns.splice(turns.indexOf(principal.id),1);turns.push(principal.id);
   for(let level=1;level<=4;level++)principal.higherStarts[level]=rank[kind]<level?Math.min(burstLimit,principal.higherStarts[level]+1):0;
-  active++;lastStart=now();
+  active++;lastStart=now();if(foregroundBurst)tokens--;
   const permit={kind,released:false,release(){if(permit.released)return;permit.released=true;if(selected.permit===permit)selected.permit=null;active--;schedule();}};
   selected.permit=permit;emit({event:'start',kind,waitMs:now()-waiter.queuedAt,demandAgeMs:now()-selected.queuedAt,active});waiter.resolve(permit);schedule();
  }
@@ -90,5 +102,5 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
   return {ready,coalesced:!!existing,release:()=>release(sub)};
  }
  function dispose(){if(disposed)return;disposed=true;if(timer!==null)clearTimer(timer);timer=null;for(const task of [...tasks])for(const sub of [...task.subscribers])release(sub);}
- return {acquire,dispose,deferUntil(until){if(!Number.isFinite(until))throw Error('Finite provider backoff required.');backoffUntil=Math.max(backoffUntil,Math.min(now()+60000,until));schedule();},stats:()=>({tasks:tasks.size,subscribers:subscriberCount,principals:principals.size,active,backgroundActive:backgroundActive(),disposed})};
+ return {acquire,dispose,deferUntil(until){if(!Number.isFinite(until))throw Error('Finite provider backoff required.');backoffUntil=Math.max(backoffUntil,Math.min(now()+60000,until));if(foregroundBurst){refill();tokens=Math.min(tokens,1);tokenTime=Math.max(tokenTime,backoffUntil);}schedule();},stats:()=>({tasks:tasks.size,subscribers:subscriberCount,principals:principals.size,active,backgroundActive:backgroundActive(),disposed})};
 }

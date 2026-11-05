@@ -12,7 +12,8 @@ async function mounted(hook,initial,run){
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
-  globalThis.fetch=(url,options)=>new Promise(resolve=>requests.push({url,options,resolve,chrom:new URL(url,'http://localhost').searchParams.get('chrom')}));
+  // Like native fetch, an aborted request rejects.
+  globalThis.fetch=(url,options)=>new Promise((resolve,reject)=>{requests.push({url,options,resolve,chrom:new URL(url,'http://localhost').searchParams.get('chrom')});options?.signal?.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true});});
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await render({});
   await run({requests,render,get current(){return current;},settle:(index,chrom)=>act(async()=>requests[index].resolve({ok:true,json:async()=>({genome:'hg38',chrom,size:100,genes:[{name:chrom,start:10,end:20}]})}))});
@@ -21,15 +22,17 @@ async function mounted(hook,initial,run){
 const chromosomes=[1,2,3,4].map(n=>({name:`chr${n}`,size:100}));
 const atlas=({genome,chromosomes,...options})=>useAtlasGenes(genome,chromosomes,options);
 
-test('atlas reads the current chromosome first and keeps loaded genes while inactive',()=>mounted(atlas,{genome:'hg38',chromosomes,priority:'chr3'},async f=>{
+test('atlas reads the current chromosome first, keeps loaded genes while inactive and cancels in-flight reads',()=>mounted(atlas,{genome:'hg38',chromosomes,priority:'chr3'},async f=>{
  assert.deepEqual(f.requests.map(request=>request.chrom),['chr3','chr1'],'current chromosome is read before assembly order');
  await f.settle(0,'chr3');assert.equal(f.current.chr3.overview.genes[0].name,'chr3');assert.equal(f.requests.at(-1).chrom,'chr2');
  await f.render({active:false});
- await f.settle(1,'chr1');await f.settle(2,'chr2');
- assert.equal(f.requests.length,3,'an inactive atlas finishes in-flight reads but starts no new ones');
- assert.equal(f.current.chr1.status,'ready');assert.equal(f.current.chr3.status,'ready');
+ assert.ok(f.requests[1].options.signal.aborted&&f.requests[2].options.signal.aborted,'leaving the genome view cancels in-flight atlas reads');
+ await act(async()=>{await new Promise(resolve=>setImmediate(resolve));});
+ assert.equal(f.requests.length,3,'an inactive atlas starts no new reads');
+ assert.equal(f.current.chr1,undefined,'a cancelled read is pending again, not failed');assert.equal(f.current.chr3.status,'ready');
  await f.render({active:true});
- assert.deepEqual(f.requests.slice(3).map(request=>request.chrom),['chr4'],'reactivation resumes without rereading loaded chromosomes');
+ assert.deepEqual(f.requests.slice(3).map(request=>request.chrom).sort(),['chr1','chr2'],'cancelled chromosomes resume first without rereading loaded ones');
+ await f.settle(3,f.requests[3].chrom);assert.equal(f.requests.at(-1).chrom,'chr4');
  assert.equal(f.current.chr3.overview.genes[0].name,'chr3','loaded genes survive the inactive period');
 }));
 

@@ -64,3 +64,24 @@ test('retry telemetry separates per-attempt queue wait from original demand age'
  const read=f.enqueue('retry','a','foreground',async context=>{let permit=await context.startAttempt();await new Promise(resolve=>{complete=resolve;});permit.release();permit=await context.startAttempt();permit.release();return 'done';});
  await f.timer.advance(20000);complete();await f.timer.advance();assert.equal(await read.ready,'done');const starts=events.filter(event=>event.event==='start');assert.equal(starts.length,2);assert.equal(starts[1].waitMs,0);assert.equal(starts[1].demandAgeMs,20000);f.broker.dispose();
 });
+
+test('foreground burst starts visible DNA at once behind background spacing, then refills one per spacing',async()=>{
+ const f=await fixture({foregroundBurst:4});f.enqueue('bg0');await f.timer.advance();assert.equal(f.starts.length,1);
+ for(let i=0;i<6;i++)f.enqueue('DNA'+i,'a','foreground');f.enqueue('bg1');await f.timer.advance();
+ assert.deepEqual(f.starts.map(s=>s.key),['bg0','DNA0','DNA1','DNA2'],'three saved tokens start visible tiles without waiting for spacing');assert.ok(f.starts.every(s=>s.at===10000));
+ await f.timer.advance(1050);assert.equal(f.starts.at(-1).key,'DNA3');assert.equal(f.starts.at(-1).at,11050,'an empty bucket refills one start per spacing');
+ await f.timer.advance(20000);assert.equal(f.starts.at(-1).key,'bg1','background keeps its turn once visible DNA drains');f.broker.dispose();
+});
+test('foreground burst never raises the long-run start rate',async()=>{
+ const f=await fixture({foregroundBurst:4});for(let i=0;i<60;i++)f.enqueue('DNA'+i,'a','foreground');
+ await f.timer.advance(21000);assert.equal(f.starts.length,4+20,'four saved starts plus one per elapsed spacing');f.broker.dispose();
+});
+test('foreground burst never bypasses provider backoff and resumes spaced after it',async()=>{
+ const f=await fixture({foregroundBurst:4});f.broker.deferUntil(f.timer.now()+5000);for(let i=0;i<3;i++)f.enqueue('DNA'+i,'a','foreground');
+ await f.timer.advance(4999);assert.equal(f.starts.length,0);await f.timer.advance(1);assert.deepEqual(f.starts.map(s=>s.at),[15000]);
+ await f.timer.advance(1050);assert.deepEqual(f.starts.map(s=>s.at),[15000,16050],'no burst immediately after a provider backoff');f.broker.dispose();
+});
+test('ordinary background stays spaced even with saved foreground tokens',async()=>{
+ const f=await fixture({foregroundBurst:4});for(let i=0;i<3;i++)f.enqueue('bg'+i);await f.timer.advance(2100);
+ assert.deepEqual(f.starts.map(s=>s.at),[10000,11050,12100]);f.broker.dispose();
+});

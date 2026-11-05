@@ -110,7 +110,9 @@ function remember(key, entry) {
   memory.set(key, entry);
   while (memory.size > 128) memory.delete(memory.keys().next().value);
 }
-const providerBroker=createProviderStartBroker();
+// On-screen DNA may spend up to four saved starts at once, so zooming in is as
+// fast as UCSC itself; the long-run rate stays one start per spacing.
+const providerBroker=createProviderStartBroker({foregroundBurst:4});
 export const referenceProviderStats=()=>providerBroker.stats();
 export const stats = { hits: 0, misses: 0, upstream: 0, cacheWriteFailures:0, cacheWriteDrops:0 };
 const cacheWrites=createDisposableCacheWrites({
