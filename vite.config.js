@@ -16,5 +16,17 @@ export default defineConfig({
       "/socket": { target: "ws://127.0.0.1:3001", ws: true },
     },
   },
-  build: { chunkSizeWarningLimit: 1200 },
+  build: {
+    chunkSizeWarningLimit: 1200,
+    // Vendor code changes far less often than the app, so a redeploy leaves
+    // these immutable chunks cached in the browser.
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/node_modules\/three\//.test(id)) return "vendor-three";
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "vendor-react";
+        },
+      },
+    },
+  },
 });

@@ -26,6 +26,7 @@ import React, {
 import {useReducedMotion} from './use-reduced-motion.js';
 import UndoTargetRecovery from './UndoTargetRecovery.js';
 import {useChromosomeOverview} from './use-chromosome-overview.js';
+import {useAtlasGenes} from './use-atlas-genes.js';
 import {useAnnotationDensityReport} from './use-annotation-density-report.js';
 import {useTranscriptContextReport} from './use-transcript-context-report.js';
 import {useOwnedWorkspaceCanonical} from './use-owned-workspace-canonical.js';
@@ -619,7 +620,15 @@ export default function App() {
   const overviewPublicationScope=useMemo(()=>runtimeResources.evidence?{ledger:runtimeResources.evidence.ledger,actorId:referenceAuthority.actorId,sessionToken:referenceAuthority.sessionToken}:null,[runtimeResources.evidence,referenceAuthority.actorId,referenceAuthority.sessionToken]);
   const prepareSignalObservation=useSceneSignalObservationSource({workspace:work,publicationOwner,evidenceScope:overviewPublicationScope,state,historyIndex,draftPending,strand:activeStrand,generation:loadGeneration.current});
   const atlasGenePublication=useMemo(()=>({publicationScope:historyIndex===null?overviewPublicationScope:null,ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),isCurrent:()=>referenceAuthority.isCurrent()&&committedDraftAcceptance.current?.historyIndex===historyIndex}),[overviewPublicationScope,historyIndex,user?.id,work?.id,referenceAuthority]);
-  const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api,publicationScope:overviewPublicationScope});
+  // One atlas per workspace, outliving the genome view, so returning from a
+  // chromosome keeps every loaded gene and each chromosome is read once.
+  const atlasChromosomes=useMemo(()=>state.genome==='custom'?[]:sceneChromosomeLayout(state,matchingChromosomeMetadata(state,chromosomes,chromosomeAssembly)).displayed,[state.genome,chromosomes,chromosomeAssembly]);
+  const workspaceAtlasGenes=useAtlasGenes(state.genome,atlasChromosomes,{...atlasGenePublication,enabled:historyIndex===null,active:sceneLevel==='genome',priority:state.chrom});
+  const atlasChromosomeOverview=workspaceAtlasGenes[state.chrom]?.status==='ready'?workspaceAtlasGenes[state.chrom].overview:null;
+  const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api,publicationScope:overviewPublicationScope,available:atlasChromosomeOverview});
+  // A chromosome read before the atlas reached it is shown in the atlas at once.
+  const retainedOverview=chromosomeOverviewRead.retained,atlasSeed=!atlasChromosomeOverview&&retainedOverview?.genome===state.genome&&retainedOverview?.chrom===state.chrom?retainedOverview:null;
+  const atlasGenes=useMemo(()=>atlasSeed?{...workspaceAtlasGenes,[state.chrom]:{status:'ready',overview:atlasSeed}}:workspaceAtlasGenes,[workspaceAtlasGenes,state.chrom,atlasSeed]);
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
@@ -1518,7 +1527,7 @@ export default function App() {
                           </div>
                         }
                       >
-                        <GenomeScene prepareSignalObservation={prepareSignalObservation} referenceSourceReceipt={referencePublication.source} recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
+                        <GenomeScene prepareSignalObservation={prepareSignalObservation} referenceSourceReceipt={referencePublication.source} recordedInspectionPublishers={recordedPublishers} recordedDisplayReceiver={recordedDisplayReceiver} recordedDisplayReceipt={recordedNavigationReceipt} pinToolDragOwner={pinToolDragOwner.current} highlightPlacement={highlightPlacement} geneRegionStyles={state.genome==='custom'&&shownView.geneView?workingGeneStyles:undefined} graphicalSelection={graphicalSelection} atlasGenePublication={atlasGenePublication} atlasGenes={historyIndex===null?atlasGenes:undefined} wheelNavigation={viewportWheel} navigationPreferences={navigationPreferences}
                           navigationMeasurement={navigationMeasurement}
                           navigationLayerReaders={navigationLayerReaders}
                           intendedEdit={intendedEdit}

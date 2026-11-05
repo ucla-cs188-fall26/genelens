@@ -1,5 +1,6 @@
 import {publishOwnedEventNotice} from '../shared/owned-event-notice.js';
 import express from "express";
+import compression from "compression";
 import {createSocketLifecycleDiagnostic} from './socket-lifecycle-diagnostic.js';
 import {createServerShutdown} from './server-shutdown.js';
 import {createHttpRequestPolicy} from './http-request-policy.js';
@@ -98,6 +99,9 @@ app.use(shutdown.admission);
 const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()=>db});
 app.disable("x-powered-by");
 if (process.env.TRUST_PROXY) app.set("trust proxy", process.env.TRUST_PROXY);
+// Gene overviews and the app bundle compress to under a third of their size.
+// Evidence progress streams stay uncompressed so each page arrives as written.
+app.use(compression({filter:(req,res)=>!String(res.getHeader('content-type')||'').includes('ndjson')&&compression.filter(req,res)}));
 installDeployWebhook(app);
 // Larger bodies are authorized and parsed only on the project-import endpoint.
 app.use(projectImportBody(authorize));
@@ -194,6 +198,8 @@ app.use(apiNotFound);
 const dist = path.resolve("dist");
 try {
   await fs.access(path.join(dist, "index.html"));
+  // Vite content-hashes everything under assets/, so a cached copy never goes stale.
+  app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
   app.use(express.static(dist));
   app.get("/{*splat}", (req, res) =>
     res.sendFile(path.join(dist, "index.html")),

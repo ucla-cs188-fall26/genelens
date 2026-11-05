@@ -38,7 +38,7 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,canWheelOpenChromosome,navigationPreferences,atlasGenePublication,pointerChromosome }) {
+export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview,wheelNavigation,canWheelOpenChromosome,navigationPreferences,atlasGenePublication,atlasGenes:retainedAtlasGenes,pointerChromosome }) {
   const wheelHint=navigationWheelHint(navigationPreferences);
   useLayoutEffect(()=>()=>{if(pointerChromosome)pointerChromosome.current=null;},[pointerChromosome]);
   const zoomInto = (event, chromosome) => {
@@ -55,7 +55,9 @@ export function Chromosomes({ automaticTracks,chromosomes, state, onChromosome, 
   };
   const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
   const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,currentChromosomes),columns=8;
-  const providerAtlasGenes=useAtlasGenes(state.genome,cs,atlasGenePublication),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
+  // The workspace may own a retained atlas that outlives this view; only a
+  // standalone atlas reads its own genes.
+  const ownAtlasGenes=useAtlasGenes(state.genome,cs,{...atlasGenePublication,enabled:retainedAtlasGenes===undefined}),providerAtlasGenes=retainedAtlasGenes??ownAtlasGenes,workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const macroRod=useWorkingMacroRod(workingOverview);
   const atlasGenes=workingOverview?{[state.chrom]:{overview:workingOverview,status:'ready'}}:providerAtlasGenes;
   const caption=atlasCaption(state,{candidates,primary,displayed:cs});
