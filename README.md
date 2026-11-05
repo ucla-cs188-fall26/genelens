@@ -42,16 +42,28 @@ curl -s https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/md5sum.txt | gre
 Other assemblies work the same way (`data/genomes/<assembly>.2bit`); the server picks
 up a new file within a minute, with no restart.
 
-Gene annotation tables can be served locally the same way. Download a UCSC table dump
-(the default gene track for hg38 is `ncbiRefSeqCurated`, 4.8 MB) with:
+Annotation tables can be served locally the same way. Download the default hg38
+tracks, genes (`ncbiRefSeqCurated`, 4.8 MB) and conservation (`phastCons100way`,
+79 MB), with:
 
 ```bash
-node server/download-annotations.js hg38 ncbiRefSeqCurated
+node server/download-annotations.js hg38 ncbiRefSeqCurated phastCons100way
 ```
 
-This writes `data/annotations/hg38/` and records the table metadata UCSC's API reports,
-so local answers match the API exactly. Tables without a local copy still come from
-the UCSC API, cached for 30 days.
+This writes `data/annotations/hg38/` and records the table metadata UCSC's API reports.
+A table is installed only if sample windows match the live API exactly. Row tables
+(genes, intervals) are served whole from the dump. For "wig" signal tables such as
+conservation only the index is stored; the per-base values (2.9 GB for
+`phastCons100way`) are read on demand with HTTP range requests from UCSC's download
+server, about 0.2 s per uncached view instead of rate-limited API calls. Signal indexes
+load in the background at startup (about 7 s); the API answers until they are ready,
+and whenever a range read fails. Tables without a local copy still come from the UCSC
+API, cached for 30 days.
+
+New workspaces show genes and conservation without enabling anything. The default
+conservation track loads at base-pair zoom only, since per-base values at gene zoom
+are tens of MB per tile; add it from the track catalog to load it at every zoom, or
+hide it with the Conservation toggle under Annotation Layers.
 
 ## Workspace
 

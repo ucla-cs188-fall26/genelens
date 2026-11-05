@@ -155,6 +155,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             return;
           }
           if(budgeted)return; // The owned lane admits and funds remote work.
+          if(intent.maxTileSpan&&tiles.some(tile=>tile.end-tile.start>intent.maxTileSpan)){tracks[index]={...intent,features:[],status:'unavailable',error:'Zoom in to base-pair detail to load default conservation; add the track from the catalog to load it at every zoom.'};publishAll();return;}
           const pages = tiles.map(tile => {const tileKey=`${sourceIdentity}:${tile.start}:${tile.end}`,page=pageSnapshot.pages.get(tileKey)||requestCache.get(tileKey);if(page)pageSnapshot.pages.set(tileKey,page);return page;});
           const publish = () => { if(dead||cancelled.has(intent.id))return;tracks[index] = mergeEvidenceTiles(intent, tiles, pages, { start, end,sourceEnd:location.size });publishAll(); };
           // On retry the current displayed snapshot can exceed cache capacity.

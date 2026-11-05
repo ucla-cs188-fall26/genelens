@@ -44,6 +44,7 @@ import {
   search,
   trackData,
   stats,
+  warmLocalAnnotations,
 } from "./genome.js";
 import {
   initialState,
@@ -215,6 +216,8 @@ markStartupStage('listen-request');
 server.listen(port, host, () => {
   markStartupStage('listening');
   console.log(`BioLens server listening on http://${host}:${server.address().port}`);
+  // Local track indexes load in the background; the UCSC API answers until they are ready.
+  warmLocalAnnotations();
   // Recover only durable, explicitly armed activations. Unknown prior dispatches
   // retain their request identity and never acquire a fresh reservation.
   for(const w of Object.values(db.workspaces)){

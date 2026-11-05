@@ -3,7 +3,7 @@ import {api} from './api.js';
 import {freezeEvidenceDependencyCatalog} from '../shared/evidence-dependency-source-receipt.js';
 const EMPTY=[];
 // Optional source metadata, never a dependency of visible sequence delivery.
-// Startup reads only the gene-source context view; the full catalog exceeds this
+// Startup reads only the context view (gene sources and the default conservation track); the full catalog exceeds this
 // metadata bound for hg38 and is loaded by the track browser on demand.
 export function useReferenceSourceCatalog({actorId,sessionToken,isCurrent,source,enabled}){
  const [result,setResult]=useState(null),[retry,setRetry]=useState(0);

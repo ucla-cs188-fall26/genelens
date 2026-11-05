@@ -1,3 +1,4 @@
+import {selectCoreEvidence} from '../shared/evidence-source-identity.js';
 import {respondProgressiveTrack} from './evidence-progress-response.js';
 import {sendChromosomeOverviewJSON} from './workspace-json-publication.js';
 import {resolveDependencyReadContext,bindDependencyReadContext} from './dependency-read-context.js';
@@ -34,7 +35,7 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
     if(req.query.view!==undefined&&req.query.view!=='context')throw Object.assign(Error('Unsupported catalog view.'),{status:400});
     res.set("Cache-Control","private, no-cache");
     const context=req.query.view==='context';
-    return respond(req,res,'background',async demand=>{const tracks=await catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand);return context&&Array.isArray(tracks)?tracks.filter(track=>track?.compatibility?.state==='available'&&track.compatibility.renderer==='gene'):tracks;});
+    return respond(req,res,'background',async demand=>{const tracks=await catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand);if(!context||!Array.isArray(tracks))return tracks;const core=new Set(selectCoreEvidence(tracks).map(track=>track.id));return tracks.filter(track=>track?.compatibility?.state==='available'&&(track.compatibility.renderer==='gene'||core.has(track.id)));});
   });
   app.get("/api/genome/:genome/schema", async (req,res) =>
     respond(req,res,'background',demand=>trackSchema(req.params.genome,req.query.id,{hubUrl:req.query.hubUrl},demand)),

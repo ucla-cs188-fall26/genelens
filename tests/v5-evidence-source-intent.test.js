@@ -15,6 +15,17 @@ test('source-intent resolver deduplicates exact selected/default authority witho
  const configured={...gene,id:'hub',hubUrl:'https://example.org/hub.txt'};assert.deepEqual(resolveEvidenceSourceIntents({state:{tracks:[],overlays:{}},assembly:'hg38',catalog:[gene],geneSource:configured}).intents,[configured]);
  assert.equal(resolveEvidenceSourceIntents({state:{tracks:[],overlays:{}},assembly:'hg19',catalog:[gene]}).status,'unavailable');
 });
+test('default conservation joins context unless the workspace hides it or already enables it',async()=>{
+ const {resolveEvidenceSourceIntents}=await import('../shared/evidence-source-intents.js');
+ const conservation={id:'phastCons100way',sourceTrack:'phastCons100way',source:'UCSC',assembly:'hg38',compatibility:{state:'available',renderer:'signal'}},catalog=[gene,conservation];
+ const resolved=resolveEvidenceSourceIntents({state:{tracks:[],overlays:{}},assembly:'hg38',catalog});
+ assert.deepEqual(resolved.contextIds,['gene','phastCons100way'],'gene stays first: it decides context status');assert.deepEqual(resolved.enabledIds,[]);
+ assert.equal(resolved.intents.find(item=>item.id==='phastCons100way').kind,'conservation');assert.equal(resolved.intents.find(item=>item.id==='phastCons100way').maxTileSpan,4096,'default signal loads only at base-pair zoom');
+ for(const overlays of [{conservation:false},{phastCons100way:false}])assert.deepEqual(resolveEvidenceSourceIntents({state:{tracks:[],overlays},assembly:'hg38',catalog}).contextIds,['gene']);
+ const enabled=resolveEvidenceSourceIntents({state:{tracks:[],trackIntents:[{...conservation,id:'mine',catalogId:'phastCons100way',kind:'conservation'}],overlays:{}},assembly:'hg38',catalog});
+ assert.deepEqual(enabled.contextIds,['gene']);assert.equal(enabled.intents.length,2);
+ assert.deepEqual(resolveEvidenceSourceIntents({state:{tracks:[],overlays:{}},assembly:'hg38',catalog:[conservation]}).contextIds,[],'no gene source: nothing implicit');
+});
 test('actual composed hooks share selected/default gene acquisition while held context never blocks DNA',async()=>{
  const previous={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT},timers=new Map(),requests=[],streams=[];let serial=0,current,root;
  let sessionToken={},actorId='actor',geneSource=null,state={genome:'hg38',chrom:'chr1',start:100,end:104,sequence:'ACGT',tracks:[],trackIntents:[{...gene,id:'selected'}],overlays:{}};const view={center:512,span:1024};

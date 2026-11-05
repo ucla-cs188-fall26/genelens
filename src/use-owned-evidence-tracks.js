@@ -348,6 +348,8 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     const id=intent.id,signal=controllers.get(id).signal,force=retry>0&&(!target.current||target.current===id);
     if(!current(id))return;
     if(intent.assembly&&intent.assembly!==location.genome){update(id,{status:'unavailable',error:'Source assembly differs; no coordinate conversion was assumed.'});return;}
+    // Default per-base signal is fetched only at close zoom; wide tiles would be tens of MB.
+    if(intent.maxTileSpan&&tiles.some(tile=>tile.end-tile.start>intent.maxTileSpan)){update(id,{status:'unavailable',error:'Zoom in to base-pair detail to load default conservation; add the track from the catalog to load it at every zoom.'});return;}
     for(const tile of tiles){
      if(!current(id))break;const name=tileKey(intent,tile),old=session.raw.get(name);
      if(old&&!force&&!['partial','failed'].includes(old.data.status))continue;

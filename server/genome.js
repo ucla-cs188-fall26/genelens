@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import {existsSync} from "node:fs";
+import {existsSync, readFileSync, readdirSync} from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {referenceSequenceCatalog} from '../shared/reference-sequences.js';
@@ -11,6 +11,7 @@ import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/
 import {hasDependencyReadContext} from './dependency-read-context.js';
 import {openTwoBit} from './two-bit.js';
 import {loadAnnotationTable} from './local-annotations.js';
+import {loadWiggleTable} from './local-wiggle.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function validateDemonstrationFixture(fixture){
@@ -121,24 +122,40 @@ function localGenome(genome) {
 // server/download-annotations.js) answer getData/track for those tables in
 // milliseconds, with the rows UCSC's API returns; other tracks use the API.
 const annotationDir = path.resolve(process.env.BIOLENS_DATA || "data", "annotations"), annotationTables = new Map();
+// Index-only wig tables (values read remotely) take seconds to load, so they load
+// in the background and the API answers meanwhile; small tables are awaited.
 function localAnnotation(genome, table) {
   const key = genome + "/" + table, known = annotationTables.get(key);
-  if (known && (known.ready || Date.now() < known.retryAt)) return known.table;
+  if (known && (known.ready || known.loading || Date.now() < known.retryAt)) return known;
   // A synchronous existence check keeps API-only tracks free of any extra await.
-  const entry = { ready: false, retryAt: Date.now() + 60000, table: null };
-  if (existsSync(path.join(annotationDir, genome, table + ".json")))
-    entry.table = loadAnnotationTable(annotationDir, genome, table).then(loaded => { entry.ready = true; return loaded; }, () => null);
+  const entry = { ready: false, loading: false, background: false, retryAt: Date.now() + 60000, table: null }, base = path.join(annotationDir, genome, table);
+  if (existsSync(base + ".json")) {
+    let wiggle = false;
+    try { wiggle = /^wig\b/.test(JSON.parse(readFileSync(base + ".json", "utf8")).trackType || ""); } catch {}
+    entry.background = wiggle; entry.loading = true;
+    entry.table = (wiggle ? loadWiggleTable : loadAnnotationTable)(annotationDir, genome, table)
+      .then(loaded => { entry.ready = true; return loaded; }, error => { console.warn(`Local table ${key} unavailable: ${error.message}`); return null; })
+      .finally(() => { entry.loading = false; });
+  }
   annotationTables.set(key, entry);
-  return entry.table;
+  return entry;
 }
-// Returns null at once when no local table applies; otherwise a promise of the envelope.
-function localTrackEnvelope(params) {
+export function warmLocalAnnotations() {
+  try { for (const genome of readdirSync(annotationDir)) for (const file of readdirSync(path.join(annotationDir, genome))) if (/^\w+\.json$/.test(file) && /^\w+$/.test(genome)) localAnnotation(genome, file.slice(0, -5)); }
+  catch {}
+}
+// Returns null at once when no local table applies; otherwise a promise of the
+// envelope, or of null when the API should answer instead.
+function localTrackEnvelope(params, signal) {
   const { genome, track, chrom, hubUrl } = params, start = Number(params.start), end = Number(params.end);
   if (hubUrl || ![genome, track, chrom].every(value => typeof value === "string" && /^\w[\w.-]*$/.test(value)) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) return null;
-  const pending = localAnnotation(genome, track);
-  return pending && pending.then(table => {
+  const entry = localAnnotation(genome, track);
+  if (!entry.table || entry.background && !entry.ready) return null;
+  return entry.table.then(async table => {
     if (!table) return null;
-    const envelope = table.query({ chrom, start, end, maxItemsOutput: Number(params.maxItemsOutput) });
+    let envelope;
+    try { envelope = await table.query({ chrom, start, end, maxItemsOutput: Number(params.maxItemsOutput), signal }); }
+    catch (error) { if (signal?.aborted) throw error; console.warn(`Local table ${genome}/${track} read failed; using the UCSC API: ${error.message}`); return null; }
     retrievalTimes.set(envelope, new Date().toISOString());
     return envelope;
   });
@@ -194,7 +211,7 @@ function cancelProviderBody(body,signal){
 // reads stay valid for 30 days; catalogs and search refresh daily.
 export async function ucsc(endpoint, params, ttl = endpoint.startsWith("getData/") ? 30 * 86400000 : 86400000, demand = {}) {
   if(demand.signal?.aborted)throw new DOMException('Provider demand was released.','AbortError');
-  const localTrack = endpoint === "getData/track" ? localTrackEnvelope(params) : null;
+  const localTrack = endpoint === "getData/track" ? localTrackEnvelope(params, demand.signal) : null;
   if (localTrack) { const local = await localTrack; if (local) { stats.hits++; return local; } }
   const url =
       "https://api.genome.ucsc.edu/" +
