@@ -37,6 +37,22 @@ test('actual F3/N/Home/F shortcuts preserve focus, functional toggle and canonic
  }finally{await f.close();}
 });
 
+test('Delete and Backspace delete a selected scene window only when the current command accepts ownership',async()=>{
+ const f=await fixture(),accepted=[];try{
+  await f.render({onDeleteSelection:event=>{accepted.push(event.key);return true;}});
+  for(const name of ['Backspace','Delete'])assert.equal(f.press(key(name)).defaultPrevented,true);
+  assert.deepEqual(accepted,['Backspace','Delete']);
+  for(const kind of ['text','control'])assert.equal(f.press(key('Backspace',target(kind))).defaultPrevented,false);
+  const count=accepted.length;
+  assert.equal(f.press(key('Delete',target(),{metaKey:true})).defaultPrevented,false);
+  assert.equal(accepted.length,count);
+  await f.render({onDeleteSelection:()=>false});
+  assert.equal(f.press(key('Backspace')).defaultPrevented,false);
+  await f.render({historyIndex:1,onDeleteSelection:()=>{throw Error('history cannot delete');}});
+  assert.equal(f.press(key('Delete')).defaultPrevented,false);
+ }finally{await f.close();}
+});
+
 test('actual pointerdown popup lifecycle preserves context containment and inside/outside native menus',async()=>{
  const f=await fixture();try{await f.render();f.pointer(target('neutral',true,0));assert.equal(f.calls.length,0);assert.equal(f.menus[0].open,true);assert.equal(f.menus[1].open,false);f.pointer(target());assert.deepEqual(f.calls,[['setContextMenu',null]]);assert.ok(f.menus.every(menu=>!menu.open));
  }finally{await f.close();}

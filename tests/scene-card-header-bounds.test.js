@@ -27,7 +27,7 @@ test('fallback is derived from original natural target and restores after chrome
 test('impossibly short space does not hide title or force an invented zero-height card',()=>{
  const small={...bounds,bottom:180};assert.equal(cardHeaderSafeBounds(small,target,header,chrome),small);
 });
-test('measured adapter includes the original Studio Window presets/Precision view-footer',()=>{
+test('measured adapter includes the Studio view-level footer',()=>{
  const footer={className:'view-footer',getClientRects:()=>[1],getBoundingClientRect:()=>({left:60,top:122,right:790,bottom:172,width:730,height:50})};
  // Controlled source adapter, not browser geometry: only actual matching CSS
  // classes are returned. Ignoring the selector would miss the native D defect.

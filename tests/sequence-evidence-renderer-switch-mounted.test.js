@@ -19,7 +19,13 @@ fixture=fixture.replace('get props(){return props;}','advance:timestamp=>store.a
 let native=await readFile(nativeURL,'utf8');const tracks='tracks:[configure(source)]';assert.ok(native.includes(tracks));native=native.replace(tracks,'tracks:[configure(source),'+JSON.stringify({id:'preset-context',kind:'genes',label:'SIMULATED native preset context',source:'SIMULATED',features:[{id:'gene-for-preset',name:'SIMULATED native gene',kind:'Gene',genome:'custom',chrom:'construct',start:4,end:16,details:{genome:'custom',chrom:'construct',exonStarts:[4],exonEnds:[16],cdsStart:6,cdsEnd:14}}]})+']');
 const {nativeSignalScene}=await import(moduleURL(native,nativeURL,new Map([['./staged-scene-fixture.js',moduleURL(fixture,fixtureURL)]])));
 const frameStart=app.indexOf('  async function frameGene() {'),frameEnd=app.indexOf('  const exactToolsAvailability=',frameStart);assert.ok(frameStart>=0&&frameEnd>frameStart);const frameBody=app.slice(frameStart,frameEnd);
-const detailStart=app.indexOf('onDetail={(label,span)=>',app.indexOf('const sceneControlFooter=')),detailEnd=app.indexOf('} onRotationChange=',detailStart);assert.ok(detailStart>=0&&detailEnd>detailStart);const detailBody=app.slice(detailStart+'onDetail={'.length,detailEnd);
+const appAst=require('@babel/parser').parse(app,{sourceType:'module',plugins:['jsx']});let detailExpression;
+function findDetail(node){
+ if(!node||typeof node!=='object'||detailExpression)return;
+ if(node.type==='JSXOpeningElement'&&node.name?.name==='WorkspaceViewFooter')detailExpression=node.attributes.find(attribute=>attribute.name?.name==='onDetail')?.value?.expression;
+ for(const value of Object.values(node)){if(Array.isArray(value))value.forEach(findDetail);else if(value&&typeof value==='object')findDetail(value);}
+}
+findDetail(appAst);assert.ok(detailExpression);const detailBody=app.slice(detailExpression.start,detailExpression.end);
 const rows=Array.from({length:512},(_,i)=>({id:'switch-'+i,start:1+i*18/512,end:1+i*18/512+.07+(i%3)*.01,value:Math.sin(i*1.7)*(1+i%11)}));
 for(const initialGene of [false,true])test(`actual persistent evidence: ${initialGene?'Gene?Bases':'Bases?Gene'} component switch preserves ready same-source signal while successor work is held`,()=>nativeSignalScene(async f=>{
  const state=f.workspace.state,work=f.workspace,mapping={workspaceId:work.id,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,sequenceRevisionId:state.sequenceRevision?.id,reference:state.reference,strand:'+',historyIndex:null,draftPending:false,browsingReference:false},options={workspace:work,scope:f.scope,readWorkspace:()=>f.workRef.current,readMapping:()=>mapping,isCurrent:()=>f.workRef.current===work};let admitted=0;

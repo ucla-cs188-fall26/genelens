@@ -16,8 +16,8 @@ test('manual window changes do not claim a rendered mode or retain Gene active o
 
 test('actual preset labels distinguish window choice from camera distance and preserve exact destinations',async()=>{
  let clicked;const tree=await render({span:450,onDetail:(...args)=>{clicked=args;}}),buttons=nodes(tree);
- const group=tree.groups.find(node=>node.props['aria-label']==='Genomic window and context presets');assert.ok(group);
- assert.match(chromeText(group),/Window presets/);
+ const group=tree.groups.find(node=>node.props['aria-label']==='View level');assert.ok(group);
+ assert.match(chromeText(group),/View level/);assert.match(chromeText(group),/Molecule/);assert.match(chromeText(group),/Genomic context/);
  assert.deepEqual(buttons.filter(node=>node.props.className==='active').map(node=>node.props.children),['Helix']);
  for(const [label,span]of [['Bases',72],['Helix',450],['Sequence overview',100000],['Chromosome',1000000],['Genome',300000000]]){const button=buttons.find(node=>node.props.children===label);assert.match(button.props.title,/camera distance is separate/);button.props.onClick();assert.deepEqual(clicked,[label,span]);}
 });

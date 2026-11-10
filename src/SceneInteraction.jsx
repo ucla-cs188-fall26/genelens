@@ -33,7 +33,7 @@ function SelectionBand({start,end,active=false}){
 }
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, highlightPlacement='drag', selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome,wheelNavigation,graphicalSelection, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,pinToolDragOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, highlightPlacement='drag', selectedRange, selectionDeletion=null, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome,wheelNavigation,graphicalSelection, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,pinToolDragOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -46,7 +46,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const previewRef=useRef(null);
   const numericPreviewOrigin=useRef(null);
   const setPreview=value=>{const next=value?{...value,origin:value.origin??gestureOrigin()}:null;previewRef.current=next;setPreviewState(next);};
-  latest.current = { state, view, selectedRange, referenceRange, interactionMode, highlightPlacement, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,wheelNavigation,graphicalSelection,sceneLevel,readOnly,workspaceId,userId,onReferenceHighlight, onReferenceRange,readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange, chromosomes,highlightChromosomeAssembly };
+  latest.current = { state, view, selectedRange, selectionDeletion, referenceRange, interactionMode, highlightPlacement, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,wheelNavigation,graphicalSelection,sceneLevel,readOnly,workspaceId,userId,onReferenceHighlight, onReferenceRange,readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange, chromosomes,highlightChromosomeAssembly };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
   const projectedPublisher = useRef(null);
@@ -637,7 +637,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       const left=localXAtCoordinate(state.start+range.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+range.end,view)*(strand==="-"?-1:1);
       return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionBand key={index} start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))}/>:null;
     })}
-    {enabled&&state.selection?.kind!=="interval-set"&&committedRange&&(()=>{const left=localXAtCoordinate(state.start+committedRange.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+committedRange.end,view)*(strand==="-"?-1:1);return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionBand start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))}/>:null;})()}
+    {enabled&&state.selection?.kind!=="interval-set"&&committedRange&&(()=>{const deleting=latest.current.selectionDeletion?.start===committedRange.start&&latest.current.selectionDeletion?.end===committedRange.end;if(deleting)return null;const left=localXAtCoordinate(state.start+committedRange.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+committedRange.end,view)*(strand==="-"?-1:1);return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionBand start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))}/>:null;})()}
     {enabled&&state.selection?.kind!=="interval-set"&&visibleRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
       {dragRange&&<Html position={[0,-2.5,0]} center><div className="scene-user" role="status">Region: {state.chrom}:{(state.start+dragRange.start+1).toLocaleString()}–{(state.start+dragRange.end).toLocaleString()} · Wheel zoom · Hold right button to pan</div></Html>}
       {dragRange&&<SelectionBand start={Math.max(-11,Math.min(start,end))} end={Math.min(11,Math.max(start,end))} active/>}
