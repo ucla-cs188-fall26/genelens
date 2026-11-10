@@ -15,6 +15,7 @@ function fixture({modal='scene-controls',replace=false}={}){
 test('actual App destination handlers execute original commands then hand off current Scene controls',()=>{
  const expected={onDock:['dock',true],onLayers:['layers',true],onProperties:['properties',true],onHistory:['panel','history'],onToggleTracks:['tracks'],onTracks:['presentation',{tracksOpen:true}]};for(const name of Object.keys(expected)){const f=fixture();f.handlers[name]();assert.deepEqual(f.calls,[expected[name],['modal',null]]);assert.equal(f.modal,null);}
  assert.match(app,/onMode=\{chooseTool\}/);assert.match(app,/onFrame=\{frameOpenedDNA\}/);assert.match(app,/onRetryMetadata=\{retryChromosomeMetadata\}/);assert.match(app,/onMetadataDetails=\{\(\)=>setModal\('chromosome-metadata'\)\}/);
+ assert.match(app,/const chooseTool=mode=>\{if\(mode==='select'\)resetHeadOn\(\);chooseAnnotationTool\(mode\);\}/);
 });
 test('retained Scene controls handlers cannot run or close a newer dialog or reopened ABA session',()=>{
  for(const next of ['auth','scene-controls']){const f=fixture();f.setModal('other');f.setModal(next);const before=[...f.calls];f.handlers.onDock();assert.deepEqual(f.calls,before);assert.equal(f.modal,next);}

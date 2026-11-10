@@ -31,7 +31,7 @@ const {code}=await transform(component,{loader:'jsx',format:'esm'});
 const {default:BasePairs}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 
-test('actual BasePairs selection updates colors only; geometry/source/theme/strand remain correct',async()=>{
+test('actual BasePairs keeps biological colors while selection, source, theme and strand change',async()=>{
   const oldDocument=globalThis.document;
   globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillText(){}})})};
   const canvas={width:640,height:480},root=createRoot(canvas);
@@ -48,7 +48,7 @@ test('actual BasePairs selection updates colors only; geometry/source/theme/stra
     const colorAt=(mesh,index)=>{const color=new THREE.Color();mesh.getColorAt(index,color);return color.toArray();};
     const expectedColor=value=>new THREE.Color(value).toArray();
     const close=(a,b)=>a.forEach((value,index)=>assert.ok(Math.abs(value-b[index])<1e-6));
-    close(colorAt(bonds,0),expectedColor('#fff19c'));close(colorAt(bonds,2),expectedColor(BASE_COLORS.G));
+    close(colorAt(bonds,0),expectedColor(BASE_COLORS.A));close(colorAt(bonds,2),expectedColor(BASE_COLORS.G));
     assert.equal(letters.geometry.attributes.glyph.getX(0),0);assert.equal(letters.geometry.attributes.glyph.getX(1),3);
     const originalMatrices=meshes().map(mesh=>Array.from(mesh.instanceMatrix.array));
     const versions=meshes().map(mesh=>mesh.instanceMatrix.version),glyphVersion=letters.geometry.attributes.glyph.version,letterVersion=letters.geometry.attributes.letterColor.version;
@@ -59,11 +59,11 @@ test('actual BasePairs selection updates colors only; geometry/source/theme/stra
     assert.deepEqual(meshes().map(mesh=>mesh.instanceMatrix.version),versions);
     assert.deepEqual(meshes().map(mesh=>Array.from(mesh.instanceMatrix.array)),originalMatrices);
     assert.equal(letters.geometry.attributes.glyph.version,glyphVersion);assert.equal(letters.geometry.attributes.letterColor.version,letterVersion);
-    close(colorAt(bonds,0),expectedColor(BASE_COLORS.A));close(colorAt(bonds,2),expectedColor('#fff19c'));
+    close(colorAt(bonds,0),expectedColor(BASE_COLORS.A));close(colorAt(bonds,2),expectedColor(BASE_COLORS.G));
     const selectionColorVersion=bonds.instanceColor.version;await render({selectedRange:{start:1,end:2}});assert.equal(bonds.instanceColor.version,selectionColorVersion,'same selection values do not upload unchanged colors');
     await render({selectedIntervals:[{start:0,end:1}],theme:'light'});
     assert.equal(calls.matrix,0);assert.equal(calls.bounds,0);
-    close(colorAt(bonds,0),expectedColor('#a35a00'));close(colorAt(bonds,2),expectedColor('#6544a0'));
+    close(colorAt(bonds,0),expectedColor('#147e68'));close(colorAt(bonds,2),expectedColor('#6544a0'));
     await render({editableStart:99});
     close(colorAt(bonds,0),expectedColor('#147e68')); // same absolute point now outside interval
     assert.equal(calls.matrix,0);assert.equal(calls.bounds,0);

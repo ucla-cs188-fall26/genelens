@@ -1,6 +1,6 @@
 ﻿import {pinchContacts,genomicPinchView,withPinchControlCleanup} from '../shared/genomic-pinch.js';
 
-const navigationModes=['orbit','inspect','select',undefined];
+const navigationModes=['orbit','inspect',undefined];
 /** Canvas contact lifetimes only; biological ownership and ray geometry stay in SceneInteraction. */
 export function createSceneContactController({canvas,controls,readContext,readGesture,preparePinch,readPinchPoint,onBeginPinch,onSuppressClick,
  makeCancel=id=>new PointerEvent('pointercancel',{pointerId:id,pointerType:'touch',bubbles:true})}){

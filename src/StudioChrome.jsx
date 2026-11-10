@@ -33,7 +33,7 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   const ordered=[...shown].sort((a,b)=>{const rank=label=>order.includes(label)?order.indexOf(label):order.length+shelfLabels.indexOf(label);return rank(a[0])-rank(b[0]);});
   if(!ordered.length)return null;
   return <div className="studio-toolrail" data-density={density} role="toolbar" aria-label="Viewport tools">
-    {ordered.map(([label, Icon, callback, active]) => <button key={label} type="button" title={label}
+    {ordered.map(([label, Icon, callback, active]) => <button key={label} type="button" data-tooltip={label === "Orbit molecule" ? "Rotate DNA — drag the viewport" : label}
       draggable={label === "Pin between bases"} onDragStart={event => { if (label === "Pin between bases") { if(beginPinToolDrag(pinToolDragOwner,event.dataTransfer))onMode("pin");else event.preventDefault?.(); } }}
       onDragEnd={endPinToolDrag} aria-label={label} aria-pressed={active} disabled={busy && ["Select DNA in 3D", "Free-form annotation", "Pin between bases", "Highlight interval", "Anchored text"].includes(label)} className={active ? "active" : ""} onClick={callback}>
       <Icon size={18} />
