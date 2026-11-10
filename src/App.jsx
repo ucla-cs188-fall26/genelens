@@ -322,6 +322,8 @@ export default function App() {
     [contextMenu, rawSetContextMenu] = useState(null),
     [lensOpen, setLensOpen] = useState(false),
     [focusToken, setFocusToken] = useState(0),
+    [selectionDeletion, setSelectionDeletion] = useState(null),
+    [selectionWindowHidden, setSelectionWindowHidden] = useState(false),
     [pinPreview, setPinPreview] = useState(null),
     [numericPinBoundary, rawSetNumericPinBoundary] = useState(null),
     [noteEditor, setNoteEditor] = useState(null),
@@ -334,6 +336,7 @@ export default function App() {
   const stream=referencePublication.source?referencePublication.stream:legacyStream;
   const setStream=useCallback(value=>{if(value===null)referencePublication.publish(null);setLegacyStream(value);},[referencePublication.publish]);
   const contextMenuController=useRef(null);
+  const selectionDeletionIntent=useRef(null),selectionDeletionTimer=useRef(null);
   const advancedScopeControls=useRef(null);
   const conflictHistoryIntent=useRef({});
   const [conflictAttempts]=useState(createConflictResolutionAttempts);
@@ -350,6 +353,7 @@ export default function App() {
     return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrapWithReceipt(value=>rawSetSelected(value)),setEditSequence:intent.wrapForm(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
   });
   const {setRange,setSelected,setEditSequence,setInteractionMode,setNumericPinBoundary}=selectionIntent;
+  useEffect(()=>{if(selected?.kind==='Selection')setSelectionWindowHidden(false);},[selected]);
   const statusIdentity=useRef(null);
   const highlightStatusPortal=useRef(null);
   const automaticPublicationContext=useRef(null);
@@ -905,6 +909,33 @@ export default function App() {
   },captureModalSession,isCurrentModalSession,selectionIntent,exactSelectionScope:scientificTaskOwner,conflictAttempts,conflictReferences,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
   useLayoutEffect(()=>{if(conflictReviewScope.isReadCurrent(conflictReviewScope.owner))reconcileConflictAttempts();},[work,conflictReviewScope,conflictReferences]);
   const {editDNA,applyEdit,prepareAdvancedEdit,applyPreparedEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,onEditNotIssued:editFeedback.markNotIssued,readEditEvidence:editFeedback.readEvidence,selectionIntent,exactSelectionScope:scientificTaskOwner,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
+  function deleteSelectedWindow(){
+    if(selectionDeletionIntent.current)return true;
+    if(!work||historyIndex!==null||readOnlyProject||busy||draftPending||bulkEditPreview||modal||contextMenu||navigationPreviewRef.current||state.browsingReference||state.selection?.kind==='interval-set'||range.end<=range.start)return false;
+    const target=selected?.kind==='Selection'?sceneTypingTarget({work,userId:user.id,selected,range,strand:activeStrand}):null;
+    if(!target||target.start!==range.start||target.end!==range.end)return false;
+    const preview={id:crypto.randomUUID(),workspaceId:work.id,userId:user.id,start:range.start,end:range.end};
+    selectionDeletionIntent.current=preview;
+    setSelectionDeletion(preview);
+    setNotice(`Deleting ${range.end-range.start} selected base${range.end-range.start===1?'':'s'}…`);
+    selectionDeletionTimer.current=globalThis.setTimeout(async()=>{
+      const current=workRef.current;
+      if(current?.id!==preview.workspaceId||statusIdentity.current?.userId!==preview.userId){if(selectionDeletionIntent.current===preview)selectionDeletionIntent.current=null;setSelectionDeletion(value=>value?.id===preview.id?null:value);return;}
+      const expectedSequence=current.state.sequence.slice(0,preview.start)+current.state.sequence.slice(preview.end);
+      try{
+        await applyEdit('delete');
+        const accepted=workRef.current;
+        if(accepted?.id===preview.workspaceId&&statusIdentity.current?.userId===preview.userId&&accepted.state.sequence===expectedSequence){
+          const boundary=Math.min(preview.start,accepted.state.sequence.length);
+          setSelected(null);setRange({start:boundary,end:boundary});setEditSequence('');setLensOpen(false);setSelectionWindowHidden(true);
+        }
+      }
+      catch(error){fail(error?.message||String(error));}
+      finally{if(selectionDeletionIntent.current===preview)selectionDeletionIntent.current=null;setSelectionDeletion(value=>value?.id===preview.id?null:value);}
+    },shownView.reducedMotion||systemReducedMotion?80:700);
+    return true;
+  }
+  useEffect(()=>()=>{if(selectionDeletionTimer.current!==null)globalThis.clearTimeout(selectionDeletionTimer.current);selectionDeletionIntent.current=null;},[]);
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,authIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const savedRegionOriginal=useMemo(()=>createSavedRegionCopyOriginal({store:workspaceFieldStore,actor:surfaceActor,workspaceId:surfaceWorkspace}),[surfaceActor,surfaceWorkspace,conflictActorEpoch]);
   useSyncExternalStore(savedRegionOriginal.subscribe,savedRegionOriginal.snapshot,savedRegionOriginal.snapshot);
@@ -1098,7 +1129,7 @@ export default function App() {
     const surface=event.target?.closest?.('[data-ordinary-surface]')?.getAttribute('data-ordinary-surface');
     return ordinarySurfaces.dismiss(surface);
   }
-  useWorkspaceKeyboard({rootRef:workspaceRoot,toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection(),onDismissTransient:dismissWorkspaceTransient});
+  useWorkspaceKeyboard({rootRef:workspaceRoot,toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection(),onDeleteSelection:typeof deleteSelectedWindow==='function'?deleteSelectedWindow:undefined,onDismissTransient:dismissWorkspaceTransient});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
@@ -1367,11 +1398,11 @@ export default function App() {
     onHistory={()=>handoffSceneControl(()=>activatePanel("history"))} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={()=>handoffSceneControl(toggleTracks)} navigationDisabled={historyIndex!==null}
     onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
     metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>;
-  const sceneControlFooter=<WorkspaceViewFooter showInputSettings={modal==='scene-controls'} rotationOwner={referenceIntent.token} isRotationCurrent={referenceIntent.isCurrent} chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
+  const sceneControlFooter=<WorkspaceViewFooter showInputSettings={modal==='scene-controls'} chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span}
     onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,
       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
-    })} onRotationChange={e=>{if(referenceIntent.isCurrent())updateView({rotation:Number(e.target.value)});}}/>;
+    })}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:syntheticBasesUnavailable(state.syntheticReference),genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
   const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>{navigationWheelHint(navigationPreferences)} · {framingGestureLabel()}: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
@@ -1564,6 +1595,7 @@ export default function App() {
                           highlightChromosomeAssembly={chromosomeAssembly}
                           sceneLevel={sceneLevel}
                           interactionMode={interactionMode}
+                          selectionDeletion={selectionDeletion}
                           strand={activeStrand}
                           readOnly={historyIndex !== null || !!busy || readOnlyProject}
                           selectedFeature={selected}
@@ -1603,7 +1635,7 @@ export default function App() {
                             const start=Math.max(0,Math.min(context.size-span,Math.floor(anchor-span/2)));
                             return navigate({genome:context.genome,chrom:context.chrom,start,end:start+span},{preserveSelection:true,onActivated});
                           }}
-                          selectedRange={range}
+                          selectedRange={selectionWindowHidden?null:range}
                           onRange={(r, final) => selectRange(r, final)}
                           onCameraChange={camera => updateView({ camera })}
                           onGenomicPan={panGenome}
@@ -1665,7 +1697,7 @@ export default function App() {
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor sequenceLength={state.sequence.length} key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                   {modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
-                  {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools highlightPlacement={highlightPlacement} onHighlightPlacementChange={value=>{if(!['drag','clicks'].includes(value))return;try{runLocalPresentation(()=>setHighlightPlacement(value));}catch(error){setNotice(error.message);}}} state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
+                  {["pin", "highlight", "text"].includes(interactionMode) && <ExactTools highlightPlacement={highlightPlacement} onHighlightPlacementChange={value=>{if(!['drag','clicks'].includes(value))return;try{runLocalPresentation(()=>setHighlightPlacement(value));}catch(error){setNotice(error.message);}}} state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
                     key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
                     color={color} onColor={setColor}
                     previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}

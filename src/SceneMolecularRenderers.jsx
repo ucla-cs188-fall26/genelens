@@ -155,7 +155,7 @@ function GeneStructure({stagedEvidence:providedStagedEvidence,prepareSignalObser
     <SceneViewInformation title="Gene view legend">Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} transcripts shown; choose alternatives above`:""}<br/>Thick: CDS · thin pale: UTR · outlined: coding unknown / noncoding · connectors: introns · arrows: strand<br/>Reference tracks are not recomputed by DNA edits · not physical folding</SceneViewInformation>
   </group>;
 }
-function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark", navigationMeasurement }) {
+function BasePairs({ points, geometryPoints=points, presentationCount=points.length, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark", navigationMeasurement }) {
   const readyBases=useMemo(()=>points.map(point=>point.base?(point.isCurrent??true):false),[points]);
   const referenceCurrent=useMemo(()=>points.find(point=>point.isCurrent)?.isCurrent,[points]);
   const phaseRender=beginPhaseRender(globalThis.window,'BasePairs');
@@ -169,7 +169,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     if(pickTargets.current)pickTargets.current.visible=current&&interactionMode==='select'&&detailed;
     if(!current){if(letters.current)letters.current.visible=false;return;}
     if(!letters.current||points.length<2)return;
-    const [a,b,c]=projection,scale=Math.min(3,72/Math.max(1,points.length));
+    const [a,b,c]=projection,scale=Math.min(3,72/Math.max(1,presentationCount));
     a.set(points[0].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld);
     b.set(points[1].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld);
     c.setFromMatrixColumn(camera.matrixWorld,1).multiplyScalar(.29*scale).add(a);
@@ -221,7 +221,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       bonds.current.setMatrixAt(instance,transform.matrix);
       transform.position.set(...(strand?point.b:point.a));transform.quaternion.identity();transform.scale.setScalar(radialScale);transform.updateMatrix();
       sugars.current.setMatrixAt(instance,transform.matrix);sugars.current.setColorAt(instance,color.set(strand?"#8198d4":"#81e0c2"));
-      transform.position.set(point.x,(strand?-1.8:1.8)*radialScale,0);transform.scale.setScalar(Math.min(3,72/Math.max(1,points.length)));transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
+      transform.position.set(point.x,(strand?-1.8:1.8)*radialScale,0);transform.scale.setScalar(Math.min(3,72/Math.max(1,presentationCount)));transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
       if(displayedStrand==="-"){transform.scale.x*=-1;transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);}
       transform.position.set(point.x,0,2.2);transform.quaternion.identity();
       transform.scale.set(Math.max(.04,Math.abs(points[1]?.x-points[0]?.x)||.3),4,.02);transform.updateMatrix();
@@ -232,7 +232,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       ref.current.computeBoundingSphere();
     }
     sugars.current.instanceColor&&(sugars.current.instanceColor.needsUpdate=true);
-  },[geometryPoints,detailed,labelGeometry,radialScale,displayedStrand]);
+  },[geometryPoints,detailed,labelGeometry,radialScale,displayedStrand,presentationCount]);
   // Native caret/interval changes only recolor bonds. They must not rebuild
   // matrices, precision-pick geometry, letter glyphs or four bounding spheres.
   useLayoutEffect(()=>{
@@ -328,11 +328,11 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     <NavigationBaseTiming measurement={navigationMeasurement} points={points} detailed={detailed} letters={letters} pickTargets={pickTargets} bonds={bonds}/>
   </group>);
 }
-function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,guideComplexes:providedGuideComplexes,prepareSignalObservation,referenceSourceReceipt,navigationLayerReaders, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
+function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,guideComplexes:providedGuideComplexes,prepareSignalObservation,referenceSourceReceipt,navigationLayerReaders, state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, selectionDeletion=null, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,onInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels,transcriptPreparation:providedTranscriptPreparation }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
-  const group = useRef();
+  const group = useRef(),deletionMovingFlank=useRef(),deletionAnimation=useRef(null);
   const invalidate=useThree(state=>state.invalidate);
   const systemReducedMotion=useReducedMotion();
   const reducedMotion=view.reducedMotion||systemReducedMotion;
@@ -378,6 +378,18 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
     () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
     [geometryPoints],
   );
+  const deletionFlanks=useMemo(()=>{
+    if(!selectionDeletion)return null;
+    const left=[],right=[];
+    for(const point of points){
+      if(point.index<selectionDeletion.start)left.push(point);
+      else if(point.index>=selectionDeletion.end)right.push(point);
+    }
+    const shift=(selectionDeletion.end-selectionDeletion.start)/span*22;
+    return strand==='-'
+      ?{stationary:right,moving:left,shift}
+      :{stationary:left,moving:right,shift:-shift};
+  },[points,selectionDeletion?.id,selectionDeletion?.start,selectionDeletion?.end,span,strand]);
   const guideComplexes=useMemo(()=>providedGuideComplexes??displayedGuideComplexes(state,min,max),[providedGuideComplexes,state.analyses,state.overlays,state.chrom,min,max]);
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
   const localEvidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,data?.genome,data?.chrom,strand]);
@@ -416,8 +428,14 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
   const retainedParts=useRef(new Map());
   const transcriptRowsRoot=useRef();
   const knownGenes=useKnownGenes({enabled:true,displayed:displayedGenes,status:providedTranscriptPreparation?.status,context:JSON.stringify([workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,strand]),preparation:transcriptPreparation,capsule:transcriptSpanCapsule,retained:retainedParts.current,colorFor:()=>'#66dfb1'});
-  useFrame((_, delta) => {
+  useFrame(({clock}, delta) => {
     if(transition.t<1){setTransition(current=>({...current,t:Math.min(1,current.t+delta/.3)}));invalidate();}
+    if(selectionDeletion&&deletionMovingFlank.current&&deletionFlanks){
+      if(deletionAnimation.current?.id!==selectionDeletion.id)deletionAnimation.current={id:selectionDeletion.id,started:clock.elapsedTime};
+      const elapsed=clock.elapsedTime-deletionAnimation.current.started,progress=Math.min(1,elapsed/.7),eased=progress*progress*(3-2*progress);
+      deletionMovingFlank.current.position.x=deletionFlanks.shift*eased;
+      if(progress<1)invalidate();
+    }else deletionAnimation.current=null;
     if (group.current) {
       const target = view.rotation || 0;
       group.current.rotation.x = reducedMotion?target:THREE.MathUtils.damp(
@@ -431,7 +449,7 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
   });
   return endPhaseRender(phaseRender,(
     <group ref={group}>
-      {lines.map((line, i) => (
+      {!deletionFlanks&&lines.map((line, i) => (
         <Line
           key={i}
           userData={{genomicTarget:"sequence"}}
@@ -440,6 +458,14 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
           lineWidth={skeleton ? 1 : Math.max(.6,Math.min(12,5*radialScale))}
         />
       ))}
+      {deletionFlanks&&<>
+        {deletionFlanks.stationary.length>1&&[deletionFlanks.stationary.map(point=>point.a),deletionFlanks.stationary.map(point=>point.b)].map((line,i)=><Line key={`delete-stationary-${i}`} userData={{genomicTarget:"sequence"}} points={line} color={i ? "#607cb9" : "#64cbb7"} lineWidth={skeleton ? 1 : Math.max(.6,Math.min(12,5*radialScale))}/>)}
+        <group ref={deletionMovingFlank}>
+          {deletionFlanks.moving.length>1&&[deletionFlanks.moving.map(point=>point.a),deletionFlanks.moving.map(point=>point.b)].map((line,i)=><Line key={`delete-moving-${i}`} userData={{genomicTarget:"sequence"}} points={line} color={i ? "#607cb9" : "#64cbb7"} lineWidth={skeleton ? 1 : Math.max(.6,Math.min(12,5*radialScale))}/>)}
+          <BasePairs points={deletionFlanks.moving} geometryPoints={deletionFlanks.moving} presentationCount={points.length} detailed={detailed} skeleton={skeleton} radialScale={radialScale} displayedStrand={strand} theme={view.theme} labels={detail.labels&&Boolean(data?.sequence)} chrom={state.chrom} onSelect={onSelect} onHover={onHover} interactionMode="orbit" onRange={onRange} selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
+        </group>
+        <BasePairs points={deletionFlanks.stationary} geometryPoints={deletionFlanks.stationary} presentationCount={points.length} detailed={detailed} skeleton={skeleton} radialScale={radialScale} displayedStrand={strand} theme={view.theme} labels={detail.labels&&Boolean(data?.sequence)} chrom={state.chrom} onSelect={onSelect} onHover={onHover} interactionMode="orbit" onRange={onRange} selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
+      </>}
       {state.overlays.crispr !== false &&
         guideComplexes.displayed
           .map(({g,geometry}) => {
@@ -516,13 +542,13 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
             );
           })}
       <NavigationLayerTiming measurement={navigationMeasurement} readers={navigationLayerReaders} evidence={stagedEvidence} transcripts={transcriptPreparation} transcriptCount={transcriptModels.length} state={state}/>
-      <BasePairs navigationMeasurement={navigationMeasurement} points={points} geometryPoints={geometryPoints} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
+      {!deletionFlanks&&<BasePairs navigationMeasurement={navigationMeasurement} points={points} geometryPoints={geometryPoints} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
         displayedStrand={strand}
         theme={view.theme}
         selectedIntervals={state.selection?.kind==="interval-set"?state.selection.intervals:undefined}
         labels={detail.labels && (referenceSourceReceipt?referenceMolecular?.control?.isCurrent()===true:Boolean(data?.sequence))} chrom={state.chrom}
         onSelect={onSelect} onHover={onHover} interactionMode={interactionMode} onRange={onRange}
-        selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
+        selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>}
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>
       {knownGenes&&<KnownGeneContext {...knownGenes} covered={()=>providedTranscriptPreparation?.status==='ready'&&!displayedGenes.length&&sourceTranscriptModels!==null||anyDrawnVisible(transcriptRowsRoot.current)} yFor={(index,key)=>2.65+(transcriptRows.get(key)??index)*.42} min={min} max={max} center={view.center} span={span}/>}
       <group ref={transcriptRowsRoot}>{displayedGenes.map((gene,index)=>{const prepared=transcriptPreparation?.sectionFor?.(gene),structural=prepared?.status==='ready'?null:transcriptPreparation?.structuralPartsFor?.(gene),spanEntry=transcriptSpanCapsule?canonicalSpanGeometry(transcriptSpanCapsule,gene):null;return <GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} projectionGate={transcriptProjectionGate(gene)} preparedParts={retainPreparedParts(retainedParts.current,gene,prepared)} visualGate={spanEntry?.visualGate??structural?.visualGate??sourceTranscriptVisualGate} structuralParts={structural?.geometryParts} index={transcriptRows.get(transcriptSourceIdentity(gene))??index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>;})}</group>

@@ -32,9 +32,9 @@ async function mounted(file,run,{panel='scene-controls',patch={}}={}){
 test('existing Scene controls and workspace status are real searchable shared destinations, not fabricated execution',()=>{
  for(const id of ['view.scene-controls','workspace.status']){const descriptor=resolveWorkspaceCommand(id);assert.ok(descriptor,id+' needs a shared descriptor');assert.equal(descriptor.enabled,false,'an unwired handler must fail closed');}
 });
-test('all six actual representation controls and rotation gain exact focus without changing locus or rotation',()=>mounted('WorkspaceViewFooter.jsx',async f=>{
- assert.equal([...f.nodes].filter(node=>node.tag==='button').length,6);assert.equal([...f.nodes].find(node=>node.tag==='input').props.value,0);assert.deepEqual(f.calls,[]);
- for(const key of ['bases','helix','sequence','gene','chromosome','genome','rotation']){const id='settings.navigation.'+(key==='rotation'?key:'scale.'+key),before=f.focuses.length;await f.render(id);assert.equal(f.focuses.length,before+1,id+' must focus its actual field');assert.equal(f.focuses.at(-1).props['data-settings-control'],id);assert.deepEqual(f.calls,[],'arrival must not frame/rotate');}
+test('all six actual view-level controls gain exact focus without changing locus',()=>mounted('WorkspaceViewFooter.jsx',async f=>{
+ assert.equal([...f.nodes].filter(node=>node.tag==='button').length,6);assert.equal([...f.nodes].filter(node=>node.tag==='input').length,0);assert.deepEqual(f.calls,[]);
+ for(const key of ['bases','helix','sequence','gene','chromosome','genome']){const id='settings.navigation.scale.'+key,before=f.focuses.length;await f.render(id);assert.equal(f.focuses.length,before+1,id+' must focus its actual field');assert.equal(f.focuses.at(-1).props['data-settings-control'],id);assert.deepEqual(f.calls,[],'arrival must not frame');}
 }));
 test('actual 2D tracks and failed metadata controls gain exact destinations without toggling or reading',()=>mounted('WorkspaceViewportToolbar.jsx',async f=>{
  assert.ok([...f.nodes].some(node=>node.tag==='button'&&f.text(node.props.children).includes('2D tracks')));assert.ok([...f.nodes].some(node=>node.tag==='button'&&f.text(node.props.children)==='Retry chromosome metadata'));assert.deepEqual(f.calls,[]);
@@ -48,9 +48,8 @@ test('current pending-save status retains exact Sync and Retry actions while add
 test('unknown chromosome size focuses the actual unavailable reason and never substitutes a guessed span',()=>mounted('WorkspaceViewFooter.jsx',async f=>{
  await f.render('settings.navigation.scale.chromosome',{chromosomeSpan:null});assert.equal(f.focuses.length,1);assert.equal(f.focuses[0].props['data-settings-unavailable'],'settings.navigation.scale.chromosome');assert.equal([...f.nodes].find(node=>node.tag==='button'&&f.text(node.props.children)==='Chromosome').props.disabled,true);assert.deepEqual(f.calls,[]);
 }));
-test('actual scale and rotation callbacks are preserved and execute only after explicit action',()=>mounted('WorkspaceViewFooter.jsx',async f=>{
+test('actual scale callbacks are preserved and execute only after explicit action',()=>mounted('WorkspaceViewFooter.jsx',async f=>{
  await f.render('settings.navigation.scale.genome');assert.deepEqual(f.calls,[]);await act(async()=>f.focuses[0].props.onClick());assert.deepEqual(f.calls,[['detail','Genome',300000000]]);
- await f.render('settings.navigation.rotation');const event={target:{value:'.6'}};await act(async()=>f.focuses.at(-1).props.onChange(event));assert.equal(f.calls[1][0],'rotation');assert.equal(f.calls[1][1],event,'existing event/argument contract remains literal');
 }));
 test('all actual pan/zoom/head-on destinations preserve exact native callbacks without navigation on arrival',()=>mounted('WorkspaceViewportToolbar.jsx',async f=>{
  for(const key of ['pan-left','pan-right','zoom-in','zoom-out','head-on']){const before=f.focuses.length;await f.render('settings.navigation.'+key);assert.equal(f.focuses.length,before+1);assert.equal(f.focuses.at(-1).props['data-settings-control'],'settings.navigation.'+key);assert.deepEqual(f.calls,[]);}

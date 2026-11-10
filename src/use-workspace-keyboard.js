@@ -3,8 +3,9 @@ import {useEffect} from 'react';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {useCommittedEvent} from './use-committed-event.js';
 
-export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDismissTransient,rootRef,platform=globalThis.navigator?.platform??''}){
+export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDeleteSelection,onDismissTransient,rootRef,platform=globalThis.navigator?.platform??''}){
   const frameSelection=useCommittedEvent(onFrameSelection);
+  const deleteSelection=useCommittedEvent(onDeleteSelection);
   const dismissTransient=useCommittedEvent(onDismissTransient);
   useEffect(() => {
     let active=true;const ownedRoot=rootRef?.current;
@@ -43,6 +44,7 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
       if (primaryShortcutModifier(event,platform) && event.key.toLowerCase() === "z" && historyIndex === null && !readOnlyProject) { event.preventDefault(); undo(event.shiftKey); return; }
       if (keyboardControlOwnsEvent(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (["Backspace", "Delete"].includes(event.key) && historyIndex === null && !readOnlyProject && deleteSelection(event) === true) { event.preventDefault(); return; }
       if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }
       if (event.key === "Home" && historyIndex === null) { event.preventDefault(); frameOpenedDNA(); }

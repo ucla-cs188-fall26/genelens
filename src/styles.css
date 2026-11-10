@@ -1006,10 +1006,34 @@ body { overflow: hidden; }
 }
 .lod-switch {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   border: 1px solid #2b404b;
   border-radius: 5px;
-  padding: 2px;
+  padding: 4px;
+  gap: 6px;
+}
+.view-level-title {
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #d5dbe3;
+  white-space: nowrap;
+}
+.view-level-group {
+  display: flex;
+  align-items: center;
   gap: 2px;
+  padding-left: 6px;
+  border-left: 1px solid #4b515b;
+}
+.view-level-category {
+  margin-right: 2px;
+  font-size: 8px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #8e98a7;
+  white-space: nowrap;
 }
 .lod-switch button {
   border: 0;

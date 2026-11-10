@@ -172,6 +172,9 @@
   box-shadow: 0 2px 8px #0003;
 }
 .studio-app .lod-switch { border: 0; padding: 0; gap: 2px; border-radius: 2px; }
+.studio-app .view-level-title { color: #e2e5eb; }
+.studio-app .view-level-group { border-left-color: #555962; }
+.studio-app .view-level-category { color: #9ea5b1; }
 .studio-app .lod-switch button { min-height: 23px; padding: 4px 9px; font-size: 10px; color: #b9bec8; }
 .studio-app .lod-switch button.active { background: #795939; color: #ffddb5; }
 .studio-app .rotate-control { color: #b2b7c2; }
