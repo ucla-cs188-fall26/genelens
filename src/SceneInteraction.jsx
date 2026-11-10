@@ -17,9 +17,19 @@ import {workingHighlightContext,highlightInterval,highlightOwnerStatus,highlight
 
 // Scalar projected endpoints keep unchanged selection geometry stable across
 // acknowledgments and scientific-result publications without delaying movement.
-function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3}){
+function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3,color="#63d9ff"}){
   const points=useMemo(()=>[[start,bottom,.03],[end,top,.03]],[start,end,bottom,top]);
-  return <Line points={points} color="#ffe58c" lineWidth={lineWidth}/>;
+  return <Line points={points} color={color} lineWidth={lineWidth}/>;
+}
+function SelectionBand({start,end,active=false}){
+  const left=Math.min(start,end),right=Math.max(start,end),width=Math.max(.04,right-left),color=active?'#35e1ff':'#789cff';
+  return <group>
+    <mesh position={[(left+right)/2,0,-.06]} scale={[width,4.15,1]} raycast={()=>null}>
+      <planeGeometry args={[1,1]}/><meshBasicMaterial color={color} transparent opacity={active ? .18 : .09} depthWrite={false} side={THREE.DoubleSide}/>
+    </mesh>
+    <SelectionLine start={left} end={right} bottom={2.08} lineWidth={active?4:2} color={color}/>
+    <SelectionLine start={left} end={right} bottom={-2.08} lineWidth={active?4:2} color={color}/>
+  </group>;
 }
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
@@ -27,7 +37,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
-  const [dragRange,setDragRange]=useState(null);
+  const [dragRange,setDragRange]=useState(null),[dragOriginRange,setDragOriginRange]=useState(null);
   const [referenceRange,setReferenceRange]=useState(null);
   const pendingHighlight=useRef(null),highlightVisualKey=useRef(''),highlightProjectionKey=useRef('');
   const [highlightUI,setHighlightUI]=useState(null),[highlightVisual,setHighlightVisual]=useState(null);
@@ -273,9 +283,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if (!active || (event?.pointerId !== undefined && event.pointerId !== active.pointerId)) return;
       gesture.current = null;
       setDragRange(null);
+      setDragOriginRange(null);
       suppressClick.current=performance.now()+300;
       if (canvas.hasPointerCapture?.(active.pointerId)) canvas.releasePointerCapture(active.pointerId);
-      if (controls.current) controls.current.enabled = ["orbit","inspect","select",undefined].includes(latest.current.interactionMode);
+      if (controls.current) controls.current.enabled = ["orbit","inspect",undefined].includes(latest.current.interactionMode);
       latest.current.onGestureState?.(null);
       if(active.owner==='highlight'){
         if(cancel){clearTimeout(active.navigationTimer);clearHighlight('Highlight cancelled — nothing saved.');return;}
@@ -361,9 +372,13 @@ export default function SceneInteraction({ state, view, controls, interactionMod
           return true;
         });
         if(hit?.object.userData.genomicTarget==="evidence")return;
+        // Rotate mode owns every ordinary primary drag, including one that
+        // starts directly on visible DNA. Selection is exclusive to Select.
+        delegateControl(event);return;
       }
       const handle=["orbit","inspect","select","highlight"].includes(data.interactionMode)?endpointAt(event):null;
       if(handle){
+        setDragOriginRange(data.selectedRange?{...data.selectedRange}:null);setDragRange(data.selectedRange?{...data.selectedRange}:null);
         gesture.current={owner:"handle",pointerId:event.pointerId,fixed:handle.fixed,range:{...data.selectedRange},initialRange:{...data.selectedRange},revision:data.state.sequenceRevision?.id};
       }else if (data.interactionMode === "draw") {
         const selection=data.selectedRange;
@@ -385,7 +400,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         if(owner==='selection'&&!hit.reference&&hit.kind==='base'&&data.graphicalSelection&&!selectionTicket){event.preventDefault();event.stopImmediatePropagation();return;}
         gesture.current={owner,selectionTicket,pointerId:event.pointerId,target:hit,pickPlane:hit.pickPlane,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id,style:{color:data.annotationColor,width:2},sourceStart:data.state.start,highlightContext:data.interactionMode==='highlight'?sequenceHighlightContext(data.state,data.state.genome==='custom'?data.state.sequence.length:data.chromosomes.find(chromosome=>chromosome.name===data.state.chrom)?.size,data.workspaceId,hit.reference):null};
         if(owner==="pin") {setPreview(hit);data.onPinPreview?.(hit);}
-        else {setDragRange(selectionTicket?data.graphicalSelection.getSnapshot().range:{start:hit.start,end:hit.end});if(!selectionTicket&&!hit.reference&&hit.start>=0&&hit.end<=data.state.sequence.length)data.onRange?.({start:hit.start,end:hit.end},false);}
+        else {setDragOriginRange(data.selectedRange?{...data.selectedRange}:null);setDragRange(selectionTicket?data.graphicalSelection.getSnapshot().range:{start:hit.start,end:hit.end});if(!selectionTicket&&!hit.reference&&hit.start>=0&&hit.end<=data.state.sequence.length)data.onRange?.({start:hit.start,end:hit.end},false);}
       }
       if(controls.current)controls.current.enabled=false;
       gesture.current.ownerKey=ownerKey();
@@ -443,7 +458,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         if(active.owner==="handle"){
           const point=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
           const boundary=Math.max(0,Math.min(data.state.sequence.length,Math.round(coordinateAtLocalX(point.x*direction(),data.view)-data.state.start)));
-          active.range={start:Math.min(active.fixed,boundary),end:Math.max(active.fixed,boundary)};data.onRange?.(active.range,false);return;
+          active.range={start:Math.min(active.fixed,boundary),end:Math.max(active.fixed,boundary)};setDragRange(active.range);data.onRange?.(active.range,false);return;
         }
         if(active.owner==="pin"){setPreview(hit);data.onPinPreview?.(hit);return;}
         if(Math.hypot(event.clientX-active.x,event.clientY-active.y)>=(event.pointerType==="touch"?8:4))active.moved=true;
@@ -599,6 +614,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const key=JSON.stringify({...value,x:Math.round(x),y:Math.round(y)});
     if(key!==projected.current){projected.current=key;data.onEditAnchor?.(value);}
   });
+  const committedRange=dragRange?dragOriginRange:selectedRange;
   const visibleRange=dragRange||referenceRange||selectedRange;
   const start=visibleRange?localXAtCoordinate(state.start+visibleRange.start,view)*(strand==="-"?-1:1):null;
   const end=visibleRange?localXAtCoordinate(state.start+visibleRange.end,view)*(strand==="-"?-1:1):null;
@@ -619,13 +635,14 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     </section></Html>}
     {enabled&&state.selection?.kind==="interval-set"&&state.selection.intervals.map((range,index)=>{
       const left=localXAtCoordinate(state.start+range.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+range.end,view)*(strand==="-"?-1:1);
-      return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionLine key={index} start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))} lineWidth={4}/>:null;
+      return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionBand key={index} start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))}/>:null;
     })}
+    {enabled&&state.selection?.kind!=="interval-set"&&committedRange&&(()=>{const left=localXAtCoordinate(state.start+committedRange.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+committedRange.end,view)*(strand==="-"?-1:1);return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionBand start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))}/>:null;})()}
     {enabled&&state.selection?.kind!=="interval-set"&&visibleRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
       {dragRange&&<Html position={[0,-2.5,0]} center><div className="scene-user" role="status">Region: {state.chrom}:{(state.start+dragRange.start+1).toLocaleString()}–{(state.start+dragRange.end).toLocaleString()} · Wheel zoom · Hold right button to pan</div></Html>}
-      <SelectionLine start={Math.max(-11,Math.min(start,end))} end={Math.min(11,Math.max(start,end))}/>
-      {[start,end].map((x,i)=><SelectionLine key={i} start={x} end={x} bottom={-2.1} top={2} lineWidth={2}/>)}
-      {!referenceRange&&!gesture.current?.target?.reference&&[start,end].map((x,i)=><mesh key={`handle-${i}`} position={[x,-1.9,0]}><sphereGeometry args={[.095,12,8]}/><meshBasicMaterial color="#fff2bd" depthTest={false}/></mesh>)}
+      {dragRange&&<SelectionBand start={Math.max(-11,Math.min(start,end))} end={Math.min(11,Math.max(start,end))} active/>}
+      {[start,end].map((x,i)=><SelectionLine key={i} start={x} end={x} bottom={-2.1} top={2} lineWidth={dragRange?4:2} color={dragRange?'#35e1ff':'#789cff'}/>)}
+      {!referenceRange&&!gesture.current?.target?.reference&&[start,end].map((x,i)=><mesh key={`handle-${i}`} position={[x,-1.9,0]}><sphereGeometry args={[.095,12,8]}/><meshBasicMaterial color={dragRange?'#35e1ff':'#789cff'} depthTest={false}/></mesh>)}
     </group>}
     {preview&&<group position={preview.point}>
       <Line points={[[0,-1.8,0],[0,2.2,0]]} color={gesture.current?.style?.color||annotationColor} lineWidth={3}/>

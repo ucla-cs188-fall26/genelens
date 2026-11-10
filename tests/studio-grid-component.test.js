@@ -28,10 +28,11 @@ const interactionSource=await readFile(new URL('../src/SceneInteraction.jsx',imp
 const selectionStart=interactionSource.indexOf('function SelectionLine('),selectionEnd=interactionSource.indexOf('/** A single DOM',selectionStart);
 assert.ok(selectionStart>=0&&selectionEnd>selectionStart);
 const selectionCode=await transform(`import React,{useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import Line from ${JSON.stringify(lineUrl)};
 ${interactionSource.slice(selectionStart,selectionEnd)}
-export default SelectionLine;`,{loader:'jsx',format:'esm'});
-const {default:SelectionLine}=await import('data:text/javascript;base64,'+Buffer.from(selectionCode.code).toString('base64'));
+export {SelectionBand};export default SelectionLine;`,{loader:'jsx',format:'esm'});
+const {default:SelectionLine,SelectionBand}=await import('data:text/javascript;base64,'+Buffer.from(selectionCode.code).toString('base64'));
 
 test('actual selection lines retain unchanged geometry and immediately update every projected endpoint',async()=>{
   const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -56,9 +57,19 @@ test('actual selection lines retain unchanged geometry and immediately update ev
       close(point(line,'instanceEnd'),[props.end,props.top??props.bottom??-1.9,.03]);
       const updated=line.geometry;await render({...props});assert.equal(line.geometry,updated);
     }
-    assert.equal(disposals,1);assert.equal(material.color.getHex(),0xffe58c);
+    assert.equal(disposals,1);assert.equal(material.color.getHex(),0x63d9ff);
     let finalDisposals=0;line.geometry.addEventListener('dispose',()=>finalDisposals++);
     await act(async()=>root.render(null));assert.equal(finalDisposals,1);
+  }finally{await act(async()=>root.unmount());if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+});
+
+test('selection band uses a faint committed overlay and a brighter active replacement preview',async()=>{
+  const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const canvas={width:640,height:480},root=createRoot(canvas);let scene;
+  try{
+    await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:640,height:480,top:0,left:0},frameloop:'never',dpr:1,onCreated:state=>{scene=state.scene;}});
+    await act(async()=>root.render(React.createElement(SelectionBand,{start:-3,end:4})));let band=scene.children[0].children.find(node=>node.isMesh);assert.equal(band.material.color.getHex(),0x789cff);assert.equal(band.material.opacity,.09);assert.deepEqual(band.scale.toArray(),[7,4.15,1]);
+    await act(async()=>root.render(React.createElement(SelectionBand,{start:-1,end:2,active:true})));band=scene.children[0].children.find(node=>node.isMesh);assert.equal(band.material.color.getHex(),0x35e1ff);assert.equal(band.material.opacity,.18);assert.deepEqual(band.scale.toArray(),[3,4.15,1]);
   }finally{await act(async()=>root.unmount());if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
 });
 

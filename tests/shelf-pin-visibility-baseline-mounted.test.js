@@ -15,7 +15,7 @@ test('actual arrangement retains all original reorder actions before requiring o
 
 test('actual shelf executes original callbacks before requiring explicit visible stable IDs',async()=>{
  const calls=[];await mountedChrome('StudioChrome',{mode:'orbit',order:[],density:'comfortable',visibleToolIds:['orbit'],onMode:value=>calls.push(['mode',value]),onDock:()=>calls.push(['dock']),onLayers:()=>calls.push(['layers']),onProperties:()=>calls.push(['properties']),onHistory:()=>calls.push(['history']),onFrame:()=>calls.push(['frame'])},async({env})=>{
-  const buttons=env.nativeNodes().filter(node=>node.tag==='button');const orbit=buttons.find(node=>node.props['aria-label']==='Orbit molecule');assert.ok(orbit);await act(async()=>orbit.props.onClick());assert.deepEqual(calls,[['mode','orbit']]);
+  const buttons=env.nativeNodes().filter(node=>node.tag==='button');const orbit=buttons.find(node=>node.props['aria-label']==='Orbit molecule');assert.ok(orbit);assert.equal(orbit.props['data-tooltip'],'Rotate DNA — drag the viewport');assert.equal(orbit.props.title,undefined);await act(async()=>orbit.props.onClick());assert.deepEqual(calls,[['mode','orbit']]);
   assert.deepEqual(buttons.map(node=>node.props['aria-label']),['Orbit molecule'],'explicit one-ID visibility must not silently render all eleven tools');
  },{componentExport:'StudioToolShelf'});
 });

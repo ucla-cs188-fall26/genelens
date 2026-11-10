@@ -25,8 +25,8 @@ test('actual Line2 backbone uses rendered pixel width, not a world-space picking
  },{level:'sequence',length:4000,origin:0,interactionMode:'orbit'});
 });
 
-test('ordinary modes capture a real coarse backbone and extend off it, but reject nearby blank space',async()=>{
- for(const mode of ['orbit','inspect','select',undefined]){
+test('Select captures a real coarse backbone and extends off it, but rejects nearby blank space',async()=>{
+ for(const mode of ['select']){
   const ranges=[];
   await mountedHighlight(async f=>{
    const geometry=new LineGeometry().setPositions([-11,.025,0,11,.025,0]);

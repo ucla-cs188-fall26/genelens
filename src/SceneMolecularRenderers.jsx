@@ -170,9 +170,10 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     if(!current){if(letters.current)letters.current.visible=false;return;}
     if(!letters.current||points.length<2)return;
     const [a,b,c]=projection,scale=Math.min(3,72/Math.max(1,points.length));
-    a.set(points[0].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
-    b.set(points[1].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
-    c.set(points[0].x,1.8*radialScale+.29*scale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
+    a.set(points[0].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld);
+    b.set(points[1].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld);
+    c.setFromMatrixColumn(camera.matrixWorld,1).multiplyScalar(.29*scale).add(a);
+    a.project(camera);b.project(camera);c.project(camera);
     const spacing=Math.hypot((b.x-a.x)*size.width/2,(b.y-a.y)*size.height/2),height=Math.hypot((c.x-a.x)*size.width/2,(c.y-a.y)*size.height/2);
     letters.current.visible=Boolean(labels&&spacing>=12&&height>=12);
   });
@@ -193,10 +194,13 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     return geometry;
   },[]);
   const labelMaterial=useMemo(()=>new THREE.ShaderMaterial({
-    uniforms:{atlas:{value:atlas}},transparent:true,depthWrite:false,
+    uniforms:{atlas:{value:atlas}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:`attribute float glyph; attribute vec3 letterColor; varying vec2 letterUV; varying vec3 tint; varying float exactBase;
       void main(){exactBase=step(0.0,glyph);letterUV=vec2((uv.x+max(0.0,glyph))/15.0,uv.y);tint=letterColor;
-      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}`,
+      vec4 center=modelViewMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0);
+      vec2 scale=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+      center.xy+=position.xy*scale;
+      gl_Position=projectionMatrix*center;}`,
     fragmentShader:`uniform sampler2D atlas; varying vec2 letterUV; varying vec3 tint; varying float exactBase;
       void main(){if(exactBase<0.5)discard;vec4 ink=texture2D(atlas,letterUV);if(ink.a<0.05)discard;gl_FragColor=vec4(tint,ink.a);
       #include <tonemapping_fragment>
@@ -232,24 +236,22 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   // Native caret/interval changes only recolor bonds. They must not rebuild
   // matrices, precision-pick geometry, letter glyphs or four bounding spheres.
   useLayoutEffect(()=>{
-    const color=new THREE.Color(),ranges=selectedIntervals||(selectedRange?[selectedRange]:[]);let dirty=false;
+    const color=new THREE.Color();let dirty=false;
     // Three allocates instance colors on first setColorAt. Subsequent writes
     // compare exact Float32 values and preserve pending upload ranges.
     if(!bonds.current.instanceColor&&points.length)bonds.current.setColorAt(0,color.set(0));
     const attribute=bonds.current.instanceColor;
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
       const base=point.base?((strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base):null;
-      const offset=Math.floor(point.coord)-editableStart;
-      const highlighted=ranges.some(range=>offset>=range.start&&offset<range.end);
       const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":!base?'#8596a6':baseColor);
+      color.set(!base?'#8596a6':baseColor);
       const colorOffset=(index*2+strand)*3;
       dirty=writeDirtyFloatComponent(attribute,colorOffset,color.r)||dirty;
       dirty=writeDirtyFloatComponent(attribute,colorOffset+1,color.g)||dirty;
       dirty=writeDirtyFloatComponent(attribute,colorOffset+2,color.b)||dirty;
     }
     if(dirty)attribute.needsUpdate=true;
-  },[points,selectedRange,selectedIntervals,editableStart,displayedStrand,theme]);
+  },[points,displayedStrand,theme]);
   useLayoutEffect(()=>{
     const color=new THREE.Color(),glyph=labelGeometry.attributes.glyph,letterColor=labelGeometry.attributes.letterColor;let glyphDirty=false,colorDirty=false;
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
@@ -519,7 +521,7 @@ function Molecule({ navigationMeasurement,stagedEvidence:providedStagedEvidence,
         theme={view.theme}
         selectedIntervals={state.selection?.kind==="interval-set"?state.selection.intervals:undefined}
         labels={detail.labels && (referenceSourceReceipt?referenceMolecular?.control?.isCurrent()===true:Boolean(data?.sequence))} chrom={state.chrom}
-        onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
+        onSelect={onSelect} onHover={onHover} interactionMode={interactionMode} onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>
       {knownGenes&&<KnownGeneContext {...knownGenes} covered={()=>providedTranscriptPreparation?.status==='ready'&&!displayedGenes.length&&sourceTranscriptModels!==null||anyDrawnVisible(transcriptRowsRoot.current)} yFor={(index,key)=>2.65+(transcriptRows.get(key)??index)*.42} min={min} max={max} center={view.center} span={span}/>}

@@ -35,40 +35,28 @@ async function realControls(f,run,mode='select'){
  });
  try{await run({controls,event,poses,cameraGesture});assert.ok(poses.every(pose=>[pose.position,pose.target].every(vector=>vector.length===3&&vector.every(Number.isFinite))),'real controls must publish finite physical poses');}finally{controls.dispose();}
 }
-test('select mode delegates blank drag to real controls but exact DNA owns its full drag and release',()=>mountedHighlight(async f=>realControls(f,async c=>{
- visibleDNA(f);
- const original=f.camera.position.toArray();assert.equal(c.controls.enabled,true);
- await c.event('pointerdown',0,0);assert.equal(c.controls.enabled,false);assert.equal(c.cameraGesture.current,false);await c.event('pointermove',3,4);await c.event('pointerup',3,4,{buttons:0});assert.equal(c.controls.enabled,true);assert.deepEqual(f.camera.position.toArray(),original);assert.deepEqual(c.poses,[]);
- await c.event('pointerdown',0,5);assert.equal(c.cameraGesture.current,true);await c.event('pointermove',3,5);await c.event('pointerup',3,5,{buttons:0});assert.notDeepEqual(f.camera.position.toArray(),original);assert.equal(c.poses.length,1);assert.deepEqual(c.poses[0].position,f.camera.position.toArray());assert.equal(c.cameraGesture.current,false);
-}),{level:'sequence',interactionMode:'select'}));
+test('select mode locks rotation while exact DNA owns its full drag and release',()=>{const ranges=[];return mountedHighlight(async f=>realControls(f,async c=>{
+  visibleDNA(f);
+  const original=f.camera.position.toArray();assert.equal(c.controls.enabled,false);
+  await c.event('pointerdown',0,0);assert.equal(c.controls.enabled,false);assert.equal(c.cameraGesture.current,false);await c.event('pointermove',3,4);await c.event('pointerup',3,4,{buttons:0});assert.equal(c.controls.enabled,false);assert.deepEqual(f.camera.position.toArray(),original);assert.deepEqual(c.poses,[]);assert.equal(ranges.at(-1).final,true);
+  const before=ranges.length;await c.event('pointerdown',0,5);await c.event('pointermove',3,5);await c.event('pointerup',3,5,{buttons:0});assert.deepEqual(f.camera.position.toArray(),original);assert.deepEqual(c.poses,[]);assert.equal(ranges.length,before);
+ },'select'),{level:'sequence',interactionMode:'select',actionFactory:()=>({onRange:(range,final)=>ranges.push({range,final})})});});
 
-test('ordinary modes delegate near-band empty space but visible DNA captures and continues outside geometry',async()=>{
- for(const mode of ['orbit','inspect','select',undefined]){
+test('rotate modes delegate both blank space and visible DNA to camera controls',async()=>{
+ for(const mode of ['orbit','inspect']){
   const ranges=[];
   await mountedHighlight(async f=>realControls(f,async c=>{
    const original=f.camera.position.toArray();
    // This blank ray is inside the former mathematical |y|<=2.1 band.
-   await c.event('pointerdown',0,1);assert.equal(c.controls.enabled,true);assert.equal(c.cameraGesture.current,true);assert.equal(f.captured,0);assert.deepEqual(ranges,[]);
+   await c.event('pointerdown',0,1);assert.equal(c.controls.enabled,true,String(mode));assert.equal(c.cameraGesture.current,true,String(mode));assert.equal(f.captured,0);assert.deepEqual(ranges,[]);
    await c.event('pointermove',2,1);await c.event('pointerup',2,1,{buttons:0});assert.notDeepEqual(f.camera.position.toArray(),original);assert.equal(c.poses.length,1);assert.deepEqual(ranges,[]);
    // Restore the real camera for independent geometry hit testing, not a fake hit.
    f.camera.position.fromArray(original);f.camera.lookAt(0,0,0);c.controls.target.set(0,0,0);c.controls.update();
    const mesh=visibleDNA(f);mesh.visible=false;
    await c.event('pointerdown',0,0);assert.equal(c.controls.enabled,true);assert.equal(f.captured,0);await c.event('pointerup',0,0,{buttons:0});
    mesh.visible=true;const pose=f.camera.position.toArray(),before=c.poses.length;
-   await c.event('pointerdown',0,0);assert.equal(c.controls.enabled,false);assert.equal(f.captured,1);assert.ok(ranges.length>0);
-   await c.event('pointermove',4,1);await c.event('pointerup',4,1,{buttons:0});assert.equal(c.controls.enabled,true);assert.equal(f.captured,0);assert.deepEqual(f.camera.position.toArray(),pose);assert.equal(c.poses.length,before);
-   assert.equal(ranges.at(-1).final,true);assert.ok(ranges.at(-1).range.end-ranges.at(-1).range.start>1,'Captured selection extends beyond the one-unit visible mesh');
+   await c.event('pointerdown',0,0);assert.equal(c.controls.enabled,true);assert.equal(f.captured,0);
+   await c.event('pointermove',4,1);await c.event('pointerup',4,1,{buttons:0});assert.equal(c.controls.enabled,true);assert.equal(f.captured,0);assert.notDeepEqual(f.camera.position.toArray(),pose);assert.equal(c.poses.length,before+1);assert.deepEqual(ranges,[]);
   },mode),{level:'sequence',interactionMode:mode,defaultInteraction:mode===undefined,actionFactory:()=>({onRange:(range,final)=>ranges.push({range,final})})});
  }
-});
-test('delegated select contacts retire on blur, source ownership change and pointer cancellation without publishing completed pose',async()=>{
- for(const ending of ['blur','workspace','pointercancel','lostpointercapture'])await mountedHighlight(async f=>realControls(f,async c=>{
-  await c.event('pointerdown',0,5);await c.event('pointermove',2,5);assert.equal(c.cameraGesture.current,true);
-  if(ending==='blur')await act(async()=>window.dispatchEvent(new Event('blur')));
-  else if(ending==='workspace')await f.transition({workspaceId:'other'});
-  else await c.event(ending,2,5,{buttons:0});
-  assert.equal(c.cameraGesture.current,false,ending);assert.equal(c.controls.enabled,true,ending);assert.deepEqual(c.poses,[],ending);
-  const cancelled=f.camera.position.toArray();await c.event('pointermove',4,5);assert.deepEqual(f.camera.position.toArray(),cancelled,'Retired original contact has no controls listener');
-  await c.event('pointerdown',0,5,{pointerId:2});await c.event('pointermove',2,5,{pointerId:2});await c.event('pointerup',2,5,{pointerId:2,buttons:0});assert.equal(c.poses.length,1,'A fresh completed navigation remains available');
- }),{level:'sequence',interactionMode:'select'});
 });

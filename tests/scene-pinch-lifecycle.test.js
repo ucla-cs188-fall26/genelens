@@ -22,7 +22,7 @@ test('mounted production pinch cancels unfinished selection, drains contacts and
  const send=(type,id,x,y=400)=>act(async()=>canvas.dispatchEvent(new Pointer(type,{pointerId:id,clientX:x,clientY:y})));
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},camera:{position:[0,0,28]},size:{width:1000,height:800,top:0,left:0},frameloop:'never',dpr:1});await render();
-  await send('pointerdown',1,470);await send('pointerdown',2,530);assert.equal(controls.current.enabled,false);assert.deepEqual(ranges.at(-1),[{start:10,end:12},false]);
+  await send('pointerdown',1,470);await send('pointerdown',2,530);assert.equal(controls.current.enabled,false);assert.deepEqual(ranges,[]);
   await send('pointermove',2,560);assert.ok(views.length);assert.ok(views.at(-1).span<200);
   await send('pointerup',2,560);const count=views.length;await send('pointermove',1,450);assert.equal(views.length,count);await send('pointerup',1,450);assert.equal(controls.current.enabled,true);assert.equal(captured.size,0);assert.deepEqual(annotations,[]);
   for(const ending of ['source','blur']){
