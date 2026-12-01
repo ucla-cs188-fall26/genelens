@@ -181,6 +181,7 @@ import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
 import {createSelectionFocusCommand} from './workspace-selection-focus.js';
 import {createSceneTypingHandoff,sceneTypingTarget,sceneOwnsTypingEvent} from './scene-typing-handoff.js';
+import {referenceEditIntent,referenceEditNotice} from '../shared/reference-edit-intent.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
 import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
@@ -1374,7 +1375,18 @@ export default function App() {
   const canInspectTranscript=()=>!!readSceneCardContext();
   const inspectTranscript=(feature,options)=>evidenceRecordCommands.select(feature,options);
   const frameSelection=createSelectionFocusCommand({selected,range,work,user,displayState:state,workingStrand:dockEditorStrand,workingTargets,readSceneCardContext,evidenceRecordCommands,automaticResultCommands,focusSceneRecord,frameWorkingDNA,fail});
+  // An edit keystroke over a browsed reference region opens that region
+  // instead of being dropped. Navigation alone still creates nothing.
+  function openReferenceForEditIntent(event){
+    const intent=referenceEditIntent(event,{browsingReference:state.browsingReference,canOpen:canOpenStream&&!navigationPreview&&!busy&&!draftPending&&!modal&&historyIndex===null&&!readOnlyProject});
+    if(!intent)return false;
+    event.preventDefault();event.stopPropagation();
+    setNotice(referenceEditNotice(intent));
+    openStream();
+    return true;
+  }
   function typeFromScene(event){
+    if(openReferenceForEditIntent(event))return;
     if(!sceneOwnsTypingEvent(event)||modal||historyIndex!==null||readOnlyProject||busy||draftPending||bulkEditPreview||state.browsingReference||state.selection?.kind==='interval-set'||navigationPreviewRef.current||!['orbit','select'].includes(interactionMode))return;
     const context=readSceneCardContext(),current=workRef.current,actor=statusIdentity.current?.userId;
     if(!context||actor!==user.id||current?.id!==work.id||current.state.selection?.kind==='interval-set'||state.genome!==current.state.genome||state.chrom!==current.state.chrom||state.start!==current.state.start||state.sequence!==current.state.sequence)return;
