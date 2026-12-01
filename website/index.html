@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="BioLens project case study: a browser-based workspace for exploring, editing, and designing with genomic data."
+    />
+    <meta name="theme-color" content="#071815" />
+    <title>BioLens — Project Case Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="#top" aria-label="BioLens home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>BioLens</span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Toggle navigation</span>
+        <span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+        <a href="#problem">Problem</a>
+        <a href="#research">Research</a>
+        <a href="#prototypes">Prototypes</a>
+        <a href="#final-design">Final design</a>
+        <a href="#testing">Testing</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-noise" aria-hidden="true"></div>
+        <div class="hero-copy reveal">
+          <p class="eyebrow">Genomic work, made visible</p>
+          <h1>See the sequence.<br /><em>Understand the change.</em></h1>
+          <p class="hero-summary">
+            BioLens is a browser-based genome workbench that brings 3D exploration,
+            sequence editing, live evidence, collaboration, and design tools into one
+            continuous workspace.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#demo">Watch the demo</a>
+            <a class="text-link" href="#process">Explore the process <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" data-delay="1">
+          <div class="sequence-orbit" aria-hidden="true">
+            <span>G</span><span>A</span><span>T</span><span>C</span><span>C</span><span>G</span><span>A</span><span>T</span>
+          </div>
+          <figure class="app-window">
+            <div class="window-bar"><span></span><span></span><span></span><b>BioLens / BRCA1</b></div>
+            <img src="assets/final-workspace.png" alt="BioLens immersive genome workspace showing a 3D DNA sequence and editing tools" />
+          </figure>
+          <div class="signal-card signal-card-a"><small>LOCUS</small><strong>chr17:43.04M</strong></div>
+          <div class="signal-card signal-card-b"><small>SELECTION</small><strong>24 bp</strong></div>
+        </div>
+
+        <div class="hero-footer" aria-label="Project summary">
+          <div><span>01</span><p>Explore genomic context</p></div>
+          <div><span>02</span><p>Edit with confidence</p></div>
+          <div><span>03</span><p>Design with provenance</p></div>
+        </div>
+      </section>
+
+      <div id="process"></div>
+
+      <section class="section problem-section" id="problem">
+        <div class="section-kicker reveal"><span>01</span> The challenge</div>
+        <div class="section-grid">
+          <div class="section-heading reveal">
+            <h2>Genomics tools are powerful.<br /><em>The workflows are fragmented.</em></h2>
+          </div>
+          <div class="section-body reveal" data-delay="1">
+            <p class="lead">
+              Researchers often move between genome browsers, sequence editors,
+              analysis scripts, and collaboration tools to answer one question.
+              Context is lost between those surfaces, and it can be hard to tell what
+              changed, which data was used, or whether a result is still current.
+            </p>
+            <blockquote>
+              <p>How might we make complex genomic exploration and editing feel spatial, traceable, and safe—without hiding the scientific detail?</p>
+              <cite>Project framing</cite>
+            </blockquote>
+          </div>
+        </div>
+        <div class="challenge-row reveal">
+          <article><span class="challenge-icon">⌁</span><h3>Scattered context</h3><p>Reference sequence, evidence, and analysis live in separate tools.</p></article>
+          <article><span class="challenge-icon">◫</span><h3>Unclear scope</h3><p>It is easy to lose track of which locus, selection, or sequence a tool affects.</p></article>
+          <article><span class="challenge-icon">↺</span><h3>Fragile history</h3><p>Edits and results need a durable trail that collaborators can inspect and recover.</p></article>
+        </div>
+      </section>
+
+      <section class="section research-section" id="research">
+        <div class="section-kicker reveal"><span>02</span> User research</div>
+        <div class="section-grid">
+          <div class="section-heading reveal">
+            <h2>We studied the moments where <em>confidence breaks down.</em></h2>
+          </div>
+          <div class="section-body reveal" data-delay="1">
+            <p class="lead">
+              The repository documents a moderated task plan for both genome-domain
+              newcomers and experienced browser users. It focuses on navigation,
+              selection, editing, provenance, and recovering from mistakes.
+            </p>
+            <div class="research-meta">
+              <div><small>Participants</small><strong>Add your participant count + roles</strong></div>
+              <div><small>Methods</small><strong>Moderated tasks · observation · follow-up interview</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-grid reveal">
+          <article class="quote-card">
+            <span class="quote-mark">“</span>
+            <p>Add an exact participant quote about navigating or zooming the genome.</p>
+            <footer>Participant 01 · <span>role / experience</span></footer>
+          </article>
+          <article class="quote-card quote-card-accent">
+            <span class="quote-mark">“</span>
+            <p>Add an exact participant quote about understanding a sequence edit.</p>
+            <footer>Participant 02 · <span>role / experience</span></footer>
+          </article>
+          <article class="quote-card">
+            <span class="quote-mark">“</span>
+            <p>Add an exact participant quote about evidence, scope, or collaboration.</p>
+            <footer>Participant 03 · <span>role / experience</span></footer>
+          </article>
+        </div>
+        <p class="editor-note reveal"><strong>Research content needed:</strong> Replace these clearly marked cards with your real participant quotes and update the participant summary before submission.</p>
+      </section>
+
+      <section class="section sketches-section" id="sketches">
+        <div class="section-kicker reveal"><span>03</span> Early thinking</div>
+        <div class="section-grid compact">
+          <div class="section-heading reveal"><h2>Sketch first.<br /><em>Commit later.</em></h2></div>
+          <div class="section-body reveal" data-delay="1"><p class="lead">Early sketches explored how a genomic object, its evidence, and its editing controls could remain visible together without overwhelming the workspace.</p></div>
+        </div>
+        <div class="sketch-grid reveal">
+          <figure class="upload-placeholder">
+            <div class="sketch-doodle" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+            <figcaption><strong>Add sketch scan 01</strong><span>Workspace layout and hierarchy</span></figcaption>
+          </figure>
+          <figure class="upload-placeholder">
+            <div class="storyboard-doodle" aria-hidden="true"><i></i><i></i><i></i></div>
+            <figcaption><strong>Add storyboard</strong><span>Core scenario from search to saved edit</span></figcaption>
+          </figure>
+          <figure class="upload-placeholder">
+            <div class="sketch-doodle alternate" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+            <figcaption><strong>Add sketch scan 02</strong><span>Selection and edit feedback</span></figcaption>
+          </figure>
+        </div>
+        <p class="editor-note reveal"><strong>Image content needed:</strong> Export your sketches/storyboards into <code>website/assets/</code>, then replace these three placeholder figures.</p>
+      </section>
+
+      <section class="section prototypes-section" id="prototypes">
+        <div class="section-kicker reveal"><span>04</span> Parallel prototypes</div>
+        <div class="section-grid compact">
+          <div class="section-heading reveal"><h2>Three ways to hold<br /><em>the same complexity.</em></h2></div>
+          <div class="section-body reveal" data-delay="1"><p class="lead">We compared a conventional track browser, a panel-led studio, and an immersive workspace. Each prototype preserved scientific capability while changing what stayed visually primary.</p></div>
+        </div>
+        <div class="prototype-grid">
+          <article class="prototype-card reveal">
+            <figure><img src="assets/prototype-tracks.png" alt="Conventional two-dimensional genome tracks prototype" loading="lazy" /></figure>
+            <div class="prototype-copy"><div class="prototype-label">Prototype A</div><h3>Conventional tracks</h3><p>Familiar and information-dense, but the genome competes with panels and controls.</p></div>
+          </article>
+          <article class="prototype-card reveal" data-delay="1">
+            <figure><img src="assets/prototype-studio.png" alt="Panel-led studio prototype" loading="lazy" /></figure>
+            <div class="prototype-copy"><div class="prototype-label">Prototype B</div><h3>Studio workspace</h3><p>Persistent tools support power users, but reduce the space available to inspect DNA.</p></div>
+          </article>
+          <article class="prototype-card selected reveal" data-delay="2">
+            <div class="chosen-badge">Chosen direction</div>
+            <figure><img src="assets/prototype-immersive.png" alt="Chosen immersive BioLens workspace prototype" loading="lazy" /></figure>
+            <div class="prototype-copy"><div class="prototype-label">Prototype C</div><h3>Immersive lens</h3><p>The genomic object becomes the workspace; tools appear in context when they are needed.</p></div>
+          </article>
+        </div>
+        <div class="decision-band reveal">
+          <span>Why this direction</span>
+          <p>We chose the immersive lens because it makes DNA the visual anchor while still allowing the same underlying document, history, and scientific tools to move between layouts. The final system also retains Studio mode for tasks that benefit from persistent panels.</p>
+        </div>
+      </section>
+
+      <section class="section goals-section" id="final-design">
+        <div class="section-kicker reveal"><span>05</span> Design goals</div>
+        <div class="section-grid compact">
+          <div class="section-heading reveal"><h2>The final system is guided by <em>four promises.</em></h2></div>
+          <div class="section-body reveal" data-delay="1"><p class="lead">The interface should reduce cognitive load without reducing scientific honesty. Every design goal maps to visible behavior in the product.</p></div>
+        </div>
+        <div class="goal-list reveal">
+          <article><span>01</span><div><h3>Genome first</h3><p>Immersive mode keeps the sequence and genomic context primary, with transient task surfaces instead of permanent chrome.</p></div><strong>Reflected</strong></article>
+          <article><span>02</span><div><h3>Scope should be obvious</h3><p>Selection summaries, locus labels, and tool input context identify the object an action will affect.</p></div><strong>Reflected</strong></article>
+          <article><span>03</span><div><h3>Every change should be recoverable</h3><p>Version history, diffs, replay, saved run records, and explicit apply actions preserve a trail of decisions.</p></div><strong>Reflected</strong></article>
+          <article class="goal-partial"><span>04</span><div><h3>Complexity should arrive progressively</h3><p>The system offers goal-based guidance and contextual tools, but the breadth of advanced analysis still creates discoverability and terminology challenges.</p></div><strong>In progress</strong></article>
+        </div>
+      </section>
+
+      <section class="product-story">
+        <div class="product-story-copy reveal">
+          <p class="eyebrow">Final system</p>
+          <h2>One workspace.<br /><em>A continuous scientific story.</em></h2>
+          <p>Search a locus, inspect live UCSC evidence, select or edit DNA, run a design tool, and revisit the full record without translating context between applications.</p>
+          <div class="feature-pills"><span>Live genomic data</span><span>3D + 2D views</span><span>Sequence editing</span><span>Collaboration</span><span>Version history</span><span>Design tools</span></div>
+        </div>
+        <figure class="product-story-visual reveal" data-delay="1"><img src="assets/final-workspace.png" alt="Final BioLens workspace interface" loading="lazy" /></figure>
+      </section>
+
+      <section class="section demo-section" id="demo">
+        <div class="section-kicker reveal"><span>06</span> Core scenario</div>
+        <div class="section-grid compact">
+          <div class="section-heading reveal"><h2>From question to<br /><em>traceable change.</em></h2></div>
+          <div class="section-body reveal" data-delay="1"><p class="lead">The two-minute demo should show the project’s core scenario: finding a genomic region, inspecting evidence, making an edit or annotation, and confirming that the action is recorded.</p></div>
+        </div>
+        <figure class="demo-video reveal">
+          <video
+            controls
+            preload="metadata"
+            poster="assets/final-workspace.png"
+            aria-label="BioLens usage scenarios demo"
+          >
+            <source src="assets/Usage%20Scenarios.mp4" type="video/mp4" />
+            Your browser does not support embedded MP4 video. You can
+            <a href="assets/Usage%20Scenarios.mp4">download the demo video</a> instead.
+          </video>
+          <figcaption>
+            <strong>BioLens usage scenarios</strong>
+            <span>Core workflow demonstration</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="section testing-section" id="testing">
+        <div class="section-kicker reveal"><span>07</span> Usability testing</div>
+        <div class="section-grid">
+          <div class="section-heading reveal"><h2>What worked, what didn’t,<br /><em>and what comes next.</em></h2></div>
+          <div class="section-body reveal" data-delay="1"><p class="lead">The current project documentation proposes measurable usability tasks, but does not claim that a completed human study exists. Add your observed findings below before submitting.</p></div>
+        </div>
+        <div class="findings-grid reveal">
+          <article><div class="finding-top"><span class="finding-status positive">Worked</span><small>Finding 01</small></div><h3>Add a successful behavior</h3><p>Describe what participants completed unassisted and the evidence you observed.</p></article>
+          <article><div class="finding-top"><span class="finding-status friction">Friction</span><small>Finding 02</small></div><h3>Add a point of confusion</h3><p>Describe where participants hesitated, made an error, or formed the wrong expectation.</p></article>
+          <article><div class="finding-top"><span class="finding-status next">Next</span><small>Finding 03</small></div><h3>Add your next iteration</h3><p>Connect the finding to a concrete design change you would make next.</p></article>
+        </div>
+        <div class="next-steps reveal">
+          <h3>What we would change next</h3>
+          <ol>
+            <li><span>01</span><p><strong>Validate navigation on real hardware.</strong> Test trackpad, mouse, keyboard, and assistive technology behavior with both newcomers and experienced users.</p></li>
+            <li><span>02</span><p><strong>Clarify editing feedback.</strong> Keep a persistent, concise before-and-after summary beside ordinary sequence edits.</p></li>
+            <li><span>03</span><p><strong>Simplify tool discovery.</strong> Organize advanced tools around user goals while preserving exact inputs, assumptions, and provenance.</p></li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>BioLens</strong></div>
+      <p>A project case study about making genomic work more visible, contextual, and recoverable.</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
+  </body>
+</html>
