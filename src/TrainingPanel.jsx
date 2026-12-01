@@ -37,8 +37,10 @@ import {useScopedFileImport} from './use-scoped-file-import.js';
 import {useScientificDestination,useScientificDestinationContext} from './scientific-destination-context.js';
 import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
 import {MODEL_STEPS,datasetSummary,generationChecklist} from '../shared/model-task-clarity.js';
+import FunctionRequestChat from './FunctionRequestChat.jsx';
+import GeneratedDnaScene from './GeneratedDnaScene.jsx';
 // Prototype A: presentation only, and kept in this file so the panel has no
-// child-component import to resolve. Every control described already exists.
+// child-component file to resolve. Every control described already exists.
 const READINESS_ICON={done:Check,todo:Circle,blocked:Clock};
 function ReadinessChecklist({checklist}){
   return <section className="readiness" aria-label="Before this can run">
@@ -65,8 +67,6 @@ function DatasetSummaryCard({summary}){
     </ul>}
   </section>;
 }
-import FunctionRequestChat from './FunctionRequestChat.jsx';
-import GeneratedDnaScene from './GeneratedDnaScene.jsx';
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
 function trainingLossPoints(losses){
