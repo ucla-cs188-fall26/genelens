@@ -65,6 +65,7 @@ function DatasetSummaryCard({summary}){
     </ul>}
   </section>;
 }
+import FunctionRequestChat from './FunctionRequestChat.jsx';
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
 function trainingLossPoints(losses){
@@ -95,6 +96,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     [draftFunctionText, setFunctionText] = field('functionText',
       "DNA containing the EcoRI recognition site GAATTC",
     ),
+    [requestTurns, setRequestTurns] = field('requestTurns', []),
     [draftResult, setResult] = field('result', null),
     [obsoleteBusy, retireBusy] = field('busy', false),
     [draftTemperature, setTemperature] = field('temperature', 0);
@@ -616,6 +618,11 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             </details>
           </>:<p role="status">{!modelId?'Choose a completed run to inspect its recorded metadata.':selectedModelChoices.length>1?'Selected metadata is ambiguous: multiple completed records use this identifier. Inspect original run history.':'Selected completed model metadata is unavailable in the current displayed source.'}</p>}
         </section>
+        {/* Prototype B: the plain-English way in. It only fills the field
+            below, which stays editable and is still what gets submitted. */}
+        {!readOnly&&<FunctionRequestChat turns={requestTurns} onTurns={next=>writeWorkspaceToolUserDraft(setRequestTurns,next)}
+          disabled={mutationBlocked} disabledReason={sharedReason||''}
+          onUse={request=>writeWorkspaceToolUserDraft(setFunctionText,request)}/>}
         <label className="field-label">Desired function</label>
         <textarea
           ref={destinations.generate.fieldRef}
