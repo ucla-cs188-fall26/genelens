@@ -16,7 +16,6 @@ Then open `http://localhost:8080`.
 
 Search `index.html` for `Add`, `Replace`, and `needed` to find the intentionally marked placeholders for:
 
-- participant count, roles, and real participant quotes;
 - sketch and storyboard scans;
 - observed usability-test findings.
 
