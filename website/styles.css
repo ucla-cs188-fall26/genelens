@@ -103,9 +103,9 @@ code { border-radius: .25rem; background: rgba(7,24,21,.08); padding: .1rem .35r
 .participant-roster > span, .research-finding > span { color: var(--aqua); font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; }
 .participant-roster p { margin: 0; color: rgba(255,255,255,.68); font-size: .86rem; }
 .participant-roster strong { color: #fff; font-weight: 600; }
-.quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: clamp(4rem,8vw,7rem); }
+.quote-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: clamp(4rem,8vw,7rem); }
 .quote-card { display: flex; flex-direction: column; min-height: 330px; border: 1px solid rgba(255,255,255,.14); padding: 1.75rem; background: rgba(255,255,255,.035); }
-.quote-card-accent { background: var(--mint); color: var(--ink); transform: translateY(1.5rem); }
+.quote-card-accent { background: var(--mint); color: var(--ink); }
 .quote-mark { color: var(--aqua); font-family: Georgia, serif; font-size: 4rem; line-height: 1; }
 .quote-card-accent .quote-mark { color: var(--ink); }
 .quote-card p { margin: 1rem 0 auto; font-family: var(--display); font-size: clamp(1.2rem,2vw,1.65rem); line-height: 1.35; }
