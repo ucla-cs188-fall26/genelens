@@ -1,3 +1,5 @@
+<img src="docs/biolens-logo.jpg" alt="BioLens" width="520">
+
 # BioLens
 
 A genome workbench that runs in your browser: look at DNA in 3D, pull live gene
