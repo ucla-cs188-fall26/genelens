@@ -1,4 +1,5 @@
 import {isGeneratedAutomaticMotifTrack} from '../shared/automatic-motif-presentation.js';
+import {motifLaneCaption} from '../shared/motif-lane-names.js';
 import {isSignalTrack,signalScaleLabel} from './track-projection.js';
 import {evidenceCoverageLabel} from '../shared/evidence.js';
 
@@ -13,4 +14,9 @@ export function evidenceLegend(track){
 }
 
 // Shorten only the exact generated local motif lane; original source/legend stays full.
-export const evidenceSpatialTitle=track=>isGeneratedAutomaticMotifTrack(track)?'Motif predictions':`${trackContextLabel(track)} \u00b7 ${track.label||track.id}`;
+export const evidenceSpatialTitle=track=>{
+ if(!isGeneratedAutomaticMotifTrack(track))return `${trackContextLabel(track)} \u00b7 ${track.label||track.id}`;
+ // Name what was matched; an unnamed mark reads as an unexplained blob.
+ const names=motifLaneCaption(track.features);
+ return names?`Motifs · ${names}`:'Motif predictions';
+};
