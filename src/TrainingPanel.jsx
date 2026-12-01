@@ -66,6 +66,7 @@ function DatasetSummaryCard({summary}){
   </section>;
 }
 import FunctionRequestChat from './FunctionRequestChat.jsx';
+import GeneratedDnaScene from './GeneratedDnaScene.jsx';
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
 function trainingLossPoints(losses){
@@ -665,10 +666,16 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         </div>
         {result && (
           <>
-            <pre className="sequence-result">
-              {result.sequence || result.error ||
-                "The model generated an end-of-sequence token."}
-            </pre>
+            {/* Prototype C: the same returned sequence, shown as something you
+                can look at. The exact text stays below it, unchanged. */}
+            {result.sequence&&<GeneratedDnaScene sequence={result.sequence} requestText={functionText}/>}
+            <details className="generated-dna-text" open={!result.sequence}>
+              <summary>The sequence as text</summary>
+              <pre className="sequence-result">
+                {result.sequence || result.error ||
+                  "The model generated an end-of-sequence token."}
+              </pre>
+            </details>
             <p className="assumption">{result.limitations}</p>
             <p className="assumption">Proposal {resultCurrency} · predicted sequence, not validated function. {resultCurrency!=='current'&&'This belongs to its original run; it can be opened separately, but cannot replace the current working DNA.'}</p>
             <button onClick={()=>download('dna-proposal.json',JSON.stringify(result,null,2))}>Export proposal and run inputs</button>

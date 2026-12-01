@@ -1,0 +1,120 @@
+/* Prototype C: the generated sequence shown as a picture, with every match
+   placed on the bases it was found at. */
+.generated-dna {
+  margin: 14px 0;
+}
+.generated-dna-canvas {
+  position: relative;
+  height: 280px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  background: #0b1419;
+}
+.generated-dna-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.generated-span-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  padding: 2px 7px;
+  border: 1px solid #2d4350;
+  border-radius: 999px;
+  background: #0f1c24;
+  color: #dae5e9;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.generated-span-label[data-selected] {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.generated-dna-figures {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 11px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.generated-dna-figures svg {
+  color: var(--mint);
+}
+.generated-dna-requested {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.generated-dna-requested li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 8px;
+  color: #e8c37a;
+}
+.generated-dna-requested li > svg {
+  margin-top: 2px;
+}
+.generated-dna-requested li[data-satisfied] {
+  color: var(--muted);
+}
+.generated-dna-requested li[data-satisfied] > svg {
+  color: var(--mint);
+}
+.generated-dna-requested strong,
+.generated-dna-requested small {
+  display: block;
+}
+.generated-dna-requested small {
+  font-size: 11px;
+  line-height: 1.45;
+}
+.generated-dna-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+.generated-dna-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.generated-dna-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.generated-dna-chosen {
+  margin: 11px 0 0;
+  min-height: 2.6em;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #0d161b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.generated-dna-empty {
+  margin: 14px 0;
+  color: var(--muted);
+}
+.generated-dna-text {
+  margin: 12px 0;
+  font-size: 12px;
+}
+.generated-dna-text > summary {
+  cursor: pointer;
+  color: var(--muted);
+}

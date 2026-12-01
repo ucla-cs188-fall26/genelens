@@ -231,6 +231,7 @@ import './v4.css';
 import './v5.css';
 import './model-clarity.css';
 import './request-chat.css';
+import './generated-dna.css';
 import { browsingState } from '../shared/browsing.js';
 import SourceCatalogDialog from './SourceCatalogDialog.jsx';
 import WorkspaceShareDialog from './WorkspaceShareDialog.jsx';
