@@ -16,8 +16,7 @@ Then open `http://localhost:8080`.
 
 Search `index.html` for `Add`, `Replace`, and `needed` to find the intentionally marked placeholders for:
 
-- sketch and storyboard scans;
-- observed usability-test findings.
+- sketch and storyboard scans.
 
 The site does not invent these materials because the repository does not contain them.
 

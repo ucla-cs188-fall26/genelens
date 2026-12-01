@@ -80,6 +80,7 @@ code { border-radius: .25rem; background: rgba(7,24,21,.08); padding: .1rem .35r
 .section-grid.compact { align-items: end; }
 .section-heading h2, .product-story h2 { font-size: clamp(2.7rem, 5.5vw, 6rem); }
 .section-heading em, .product-story em { color: #4a7168; }
+.problem-label { margin: 0 0 .7rem; color: #3f7267; font-family: var(--mono); font-size: .66rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
 .section-body .lead { margin: 0; color: var(--ink-soft); font-size: clamp(1.02rem, 1.5vw, 1.2rem); }
 .section-body blockquote { margin: 2.5rem 0 0; border-left: 2px solid var(--mint); padding-left: 1.25rem; }
 .section-body blockquote p { margin: 0; font-family: var(--display); font-size: 1.25rem; line-height: 1.45; }

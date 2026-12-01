@@ -84,11 +84,11 @@
             <h2>Genomics tools are powerful.<br /><em>The workflows are fragmented.</em></h2>
           </div>
           <div class="section-body reveal" data-delay="1">
+            <p class="problem-label">Problem statement</p>
             <p class="lead">
-              Researchers often move between genome browsers, sequence editors,
-              analysis scripts, and collaboration tools to answer one question.
-              Context is lost between those surfaces, and it can be hard to tell what
-              changed, which data was used, or whether a result is still current.
+              Students and non-life-science academics who are interested in genetics
+              research are often turned away by the complexity and copious amount of
+              expert notation in current genetics tools.
             </p>
             <blockquote>
               <p>How might we make complex genomic exploration and editing feel spatial, traceable, and safe—without hiding the scientific detail?</p>
@@ -260,19 +260,19 @@
         <div class="section-kicker reveal"><span>07</span> Usability testing</div>
         <div class="section-grid">
           <div class="section-heading reveal"><h2>What worked, what didn’t,<br /><em>and what comes next.</em></h2></div>
-          <div class="section-body reveal" data-delay="1"><p class="lead">The current project documentation proposes measurable usability tasks, but does not claim that a completed human study exists. Add your observed findings below before submitting.</p></div>
+          <div class="section-body reveal" data-delay="1"><p class="lead">Our interviews included think-aloud tasks: participants searched for a gene, moved between genomic scales, navigated the sequence, and attempted a direct edit. Their behavior exposed a clear divide between exploration—which worked well—and editing—which did not yet match their expectations.</p></div>
         </div>
         <div class="findings-grid reveal">
-          <article><div class="finding-top"><span class="finding-status positive">Worked</span><small>Finding 01</small></div><h3>Add a successful behavior</h3><p>Describe what participants completed unassisted and the evidence you observed.</p></article>
-          <article><div class="finding-top"><span class="finding-status friction">Friction</span><small>Finding 02</small></div><h3>Add a point of confusion</h3><p>Describe where participants hesitated, made an error, or formed the wrong expectation.</p></article>
-          <article><div class="finding-top"><span class="finding-status next">Next</span><small>Finding 03</small></div><h3>Add your next iteration</h3><p>Connect the finding to a concrete design change you would make next.</p></article>
+          <article><div class="finding-top"><span class="finding-status positive">Worked</span><small>Finding 01</small></div><h3>Genomic scale felt intuitive</h3><p>Sai successfully found BRCA1 and described moving between genome, chromosome, gene, helix, and bases as the most intuitive part. Ryan likewise valued seeing a gene’s position from the whole genome “all the way down.”</p></article>
+          <article><div class="finding-top"><span class="finding-status friction">Friction</span><small>Finding 02</small></div><h3>Navigation and editing broke expectations</h3><p>Ryan and Arnav struggled to move horizontally through a sequence. Sai and Arnav could not complete an edit using the expected Delete or Backspace controls, while the number of visible tools made the next action harder to identify.</p></article>
+          <article><div class="finding-top"><span class="finding-status next">Next</span><small>Finding 03</small></div><h3>Explain controls in context</h3><p>Reduce the default control set, add hover summaries for unfamiliar tools, make arrow and deletion keys behave predictably, and keep a clear before-and-after summary beside every sequence edit.</p></article>
         </div>
         <div class="next-steps reveal">
           <h3>What we would change next</h3>
           <ol>
-            <li><span>01</span><p><strong>Validate navigation on real hardware.</strong> Test trackpad, mouse, keyboard, and assistive technology behavior with both newcomers and experienced users.</p></li>
-            <li><span>02</span><p><strong>Clarify editing feedback.</strong> Keep a persistent, concise before-and-after summary beside ordinary sequence edits.</p></li>
-            <li><span>03</span><p><strong>Simplify tool discovery.</strong> Organize advanced tools around user goals while preserving exact inputs, assumptions, and provenance.</p></li>
+            <li><span>01</span><p><strong>Make movement predictable.</strong> Let arrow keys pan through DNA, separate trackpad navigation from selection, and expose a visible navigation affordance.</p></li>
+            <li><span>02</span><p><strong>Clarify editing feedback.</strong> Honor familiar Delete and Backspace behavior, show exactly which bases are selected, and retain a concise before-and-after summary after each edit.</p></li>
+            <li><span>03</span><p><strong>Reveal complexity gradually.</strong> Keep the genome visually primary, move advanced controls behind goal-based entry points, and explain unfamiliar tools through hover summaries and contextual guidance.</p></li>
           </ol>
         </div>
       </section>
