@@ -1,0 +1,110 @@
+/* Prototype B: a chat that turns plain English into the request the existing
+   generate action already takes. It fills a field; it never submits. */
+.request-chat {
+  margin: 0 0 18px;
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0d161b;
+}
+.request-chat-intro {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.request-chat-transcript {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.request-chat-transcript:empty {
+  display: none;
+}
+.request-chat-said {
+  margin: 0 0 7px;
+  padding: 8px 10px;
+  border-radius: 8px 8px 8px 2px;
+  background: #16252d;
+}
+.request-chat-who {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.request-chat-read {
+  padding-left: 11px;
+  border-left: 2px solid var(--mint);
+}
+.request-chat-read > p {
+  margin: 0;
+}
+.request-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.request-chat-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid #2d4350;
+  border-radius: 999px;
+  background: #0f2228;
+  font-size: 11px;
+}
+.request-chat-chips svg {
+  color: var(--mint);
+}
+.request-chat-question {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 7px;
+  margin: 8px 0 0;
+  color: #e8c37a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.request-chat-outcome {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+.request-chat-canonical {
+  margin: 5px 0 6px;
+  padding: 9px 10px;
+  border: 1px solid #2d4350;
+  border-radius: 7px;
+  background: #091014;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.request-chat-note {
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.request-chat-entry {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+}
+.request-chat-entry textarea {
+  width: 100%;
+  resize: vertical;
+}
+.request-chat-entry button {
+  justify-self: start;
+}
