@@ -10,6 +10,10 @@ import {
   Dna,
   CheckCircle2,
   Loader2,
+  Check,
+  Circle,
+  Clock,
+  AlertTriangle,
 } from "lucide-react";
 import { api, download } from "./api.js";
 import { trainingExample } from "../shared/training-example.js";
@@ -32,6 +36,35 @@ import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {useScientificDestination,useScientificDestinationContext} from './scientific-destination-context.js';
 import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
+import {MODEL_STEPS,datasetSummary,generationChecklist} from '../shared/model-task-clarity.js';
+// Prototype A: presentation only, and kept in this file so the panel has no
+// child-component import to resolve. Every control described already exists.
+const READINESS_ICON={done:Check,todo:Circle,blocked:Clock};
+function ReadinessChecklist({checklist}){
+  return <section className="readiness" aria-label="Before this can run">
+    <p className="readiness-summary" role="status">{checklist.summary}</p>
+    <ul>{checklist.items.map(item=>{
+      const Icon=READINESS_ICON[item.state]||Circle;
+      return <li key={item.id} data-state={item.state}>
+        <Icon size={14} aria-hidden="true"/>
+        <span><strong>{item.label}</strong><small>{item.detail}</small></span>
+      </li>;
+    })}</ul>
+  </section>;
+}
+function DatasetSummaryCard({summary}){
+  return <section className="dataset-summary" data-status={summary.status} aria-label="What this dataset contains">
+    <p className="dataset-summary-headline"><strong>{summary.headline}</strong></p>
+    <p className="dataset-summary-detail">{summary.detail}</p>
+    {summary.tasks.length>0&&<details className="dataset-summary-tasks">
+      <summary>{summary.tasks.length===1?'The one thing it teaches':`The ${summary.tasks.length} things it teaches`}</summary>
+      <ul>{summary.tasks.map(task=><li key={task}>{task}</li>)}</ul>
+    </details>}
+    {summary.problems.length>0&&<ul className="dataset-summary-problems">
+      {summary.problems.map(problem=><li key={problem}><AlertTriangle size={13} aria-hidden="true"/>{problem}</li>)}
+    </ul>}
+  </section>;
+}
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
 function trainingLossPoints(losses){
@@ -249,6 +282,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const pretrainedReason=sharedReason||(!pretrainedPrompt.trim()?'Enter a pretrained prompt.':pretrainedMode==='chat'&&pretrainedMessages.length>16?'Clear or shorten the conversation before another chat turn.':null);
   const trainReason=sharedReason;
   const generateReason=sharedReason||(temperatureDraft.dirty?'Commit or discard the temperature draft before generation.':!temperatureDraft.valid?temperatureDraft.error||'Enter a valid generation temperature.':!modelId?'Choose a completed model run before generation.':selectedModelChoices.length===0?'The selected completed model is unavailable. Choose a current completed run before generation.':selectedModelChoices.length>1?'The selected model identity is ambiguous. Inspect the recorded runs and choose a unique completed model before generation.':null);
+  const generationReadiness=generationChecklist({modelId,modelChoices:selectedModelChoices.length,functionText,
+    temperatureReady:temperatureDraft.valid&&!temperatureDraft.dirty,temperatureNote:temperatureDraft.error||temperatureDraft.guidance||'',blockedReason:sharedReason});
   const availabilityId=React.useId();
   const parsedTrainingConfig=useMemo(()=>{try{return JSON.parse(config);}catch{return null;}},[config]);
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
@@ -277,7 +312,14 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           {modelTaskContext}
         </span>
       </div>
-      <div role="group" aria-label="Model task">{[['pretrained','Use pretrained'],['train','Train'],['generate','Generate']].map(([task,label])=><button key={task} type="button" aria-pressed={selectedTask===task} onClick={()=>chooseTask(task)}>{label}</button>)}</div>
+      {/* The numbered rail stays inline: these three buttons are this panel's
+          own task controls, and their labels are unchanged. */}
+      <div role="group" aria-label="Model task" className="model-steps">{MODEL_STEPS.map((step,index)=>
+        <span key={step.id} className="model-step" data-active={selectedTask===step.id?true:undefined}>
+          <span className="model-step-number" aria-hidden="true">{index+1}</span>
+          <button type="button" aria-pressed={selectedTask===step.id} aria-describedby={`${availabilityId}-step-${step.id}`} onClick={()=>chooseTask(step.id)}>{step.label}</button>
+          <small id={`${availabilityId}-step-${step.id}`} className="model-step-summary">{step.summary}</small>
+        </span>)}</div>
       {[['pretrained',pretrainedReason],['train',trainReason],['generate',generateReason]].filter(([,reason])=>reason).map(([task,reason])=><p key={task} id={`${availabilityId}-${task}`} role="status" hidden={selectedTask!==task}>{reason}</p>)}
       {!readOnly&&flightReason&&<p role="status" aria-label="Model computation status">{flightReason}</p>}
       {active&&<button type="button" onClick={()=>chooseTask('train')}>View training runs</button>}
@@ -341,6 +383,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
               Reset example
             </button>
           </div>
+          <DatasetSummaryCard summary={datasetSummary(config)}/>
           <TrainingDatasetPreview config={config} actorId={userId} owner={trainingPreviewOwner} readOnly={readOnly} sourceContext={{workspaceId:work.id,history:readOnly?replaySnapshot?.key:null}}/>
           <label className="field-label" htmlFor="training-config">
             Training configuration & function/DNA pairs
@@ -479,14 +522,16 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
       </section>
       {(result||generationRecovery)&&<button type="button" onClick={()=>chooseTask('generate')}>View generation preparation and candidate</button>}
       <div className="generation-panel">
+        {/* Folded only while there is nothing recorded to act on; anything
+            unresolved opens it, because that needs attention. */}
+        <details className="generation-records" open={Boolean(generationRecovery||generationInventory.length||unreadableGeneration?.key===generationKey||generationLedgerInspection?.key===generationKey)}>
+        <summary>Past requests, exports and recovery</summary>
+        <p className="generation-records-note">Everything here looks at work already recorded. Opening it never starts a new run.</p>
         {!readOnly&&<button onClick={()=>{try{const raw=generationSubmissionRaw({userId,workspaceId:work.id});if(raw!==null)download('generation-original-recovery.json',raw);else setGenerationMessage('No local generation recovery record exists.');}catch(error){setGenerationMessage(error.message);}}}>Export original generation recovery</button>}
         {!readOnly&&unreadableGeneration?.key===generationKey&&<section aria-label="Unreadable generation recovery review">
           <p>Original local content is unreadable and has not been discarded. Export is optional and does not prove a file was saved. Preserve it in durable quarantine and reconcile the authenticated ledger before resetting. Any unresolved remote generation blocks this reset; unknown identities are never cleared. Oversized content or unavailable durable storage stays local for reviewed recovery.</p>
           <button disabled={mutationBlocked||busy} onClick={preserveUnreadableGeneration}>Preserve unreadable recovery and reconcile before reset</button>
         </section>}
-        {generationMessage&&<p role="status">{generationMessage}</p>}
-        {generationMonitorMessage?.key===generationKey&&<p role="status" aria-label="Generation history monitoring">{generationMonitorMessage.message}</p>}
-        {generationRecovery&&<p role="status">Generation identity {generationRecovery.manifest.id} · {generationRecovery.status}. Unconfirmed retries reuse this original immutable input; reload only reconciles stored status.</p>}
         {!readOnly&&generationInventory.length>0&&<details><summary>Original generation requests ({generationInventory.length}/32)</summary>
           <p>Different inputs may prepare a separate request. Unresolved original identities are never discarded; the local inventory is limited to 32 requests / 1 MB. Export preserves the raw inventory, but does not silently free capacity or authorize another unresolved submission.</p>
           {generationInventory.map(record=><div key={record.manifest.id}>
@@ -532,6 +577,10 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           <button onClick={()=>download(`generation-ledger-${generationLedgerInspection.snapshot.id}.json`,JSON.stringify(generationLedgerInspection.snapshot,null,2))}>Export original generation ledger without client source</button>
         </section>}
         <GenerationRecoveryQuarantines workspaceId={work.id} userId={userId} readOnly={readOnly}/>
+        </details>
+        {generationMessage&&<p role="status">{generationMessage}</p>}
+        {generationMonitorMessage?.key===generationKey&&<p role="status" aria-label="Generation history monitoring">{generationMonitorMessage.message}</p>}
+        {generationRecovery&&<p role="status">Generation identity {generationRecovery.manifest.id} · {generationRecovery.status}. Unconfirmed retries reuse this original immutable input; reload only reconciles stored status.</p>}
         <section data-model-task="generate" hidden={selectedTask!=='generate'}>
         <div className="panel-header">
           <h2 ref={destinations.generate.headingRef} tabIndex={-1} data-scientific-destination="models.generate">Generate a DNA candidate</h2>
@@ -554,6 +603,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         </select>
         <section aria-label="Selected completed model metadata">
           {selectedModelMetadata?<>
+            <p className="model-metadata-headline"><strong>{selectedModelMetadata.name??`Training run ${selectedModelMetadata.id??'(no recorded name)'}`}</strong>{selectedModelMetadata.trainingPairs!==undefined&&selectedModelMetadata.trainingPairs!==null?` · taught on ${selectedModelMetadata.trainingPairs} examples`:''}{selectedModelMetadata.completedAt?` · finished ${selectedModelMetadata.completedAt}`:''}</p>
+            <details className="model-metadata-record"><summary>Exactly what was recorded for this run</summary>
             <p>Training run: {selectedModelMetadata.id??'Unavailable'}. Recorded name: {selectedModelMetadata.name??'Unavailable — no recorded human name'}.</p>
             <p>Base model: {selectedModelMetadata.baseModel??'Unavailable'}. Base revision: {selectedModelMetadata.baseRevision??'Unavailable'}.</p>
             <p>Run method/version declaration: {selectedModelMetadata.method??'Unavailable'}.</p>
@@ -562,6 +613,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             <p>Completion time: {selectedModelMetadata.completedAt??'Unavailable'}. Creation time (not completion): {selectedModelMetadata.createdAt??'Unavailable'}.</p>
             {selectedModelMetadata.issues.map((issue,index)=><p key={index}>{issue}</p>)}
             <p>Recorded metadata only; missing fields are not reconstructed from current settings. Original run artifacts remain in Training runs. Counts, completion and loss do not establish biological function or generalization.</p>
+            </details>
           </>:<p role="status">{!modelId?'Choose a completed run to inspect its recorded metadata.':selectedModelChoices.length>1?'Selected metadata is ambiguous: multiple completed records use this identifier. Inspect original run history.':'Selected completed model metadata is unavailable in the current displayed source.'}</p>}
         </section>
         <label className="field-label">Desired function</label>
@@ -574,6 +626,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           readOnly={readOnly}
           onChange={(e) => writeWorkspaceToolUserDraft(setFunctionText,e.target.value)}
         />
+        <ReadinessChecklist checklist={generationReadiness}/>
         <div className="inline-actions">
           <label>
             Temperature (dimensionless sampling parameter, 0–2){" "}
