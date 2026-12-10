@@ -1,4 +1,4 @@
-<img src="docs/v2.jpg" alt="BioLens" width="520">
+<img src="docs/v2.png" alt="BioLens" width="520">
 
 # BioLens
 
